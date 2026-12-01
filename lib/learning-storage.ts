@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { unzipSync } from "fflate";
 
 export const LEARNING_AUDIO_BUCKET = "learning-audio";
 export const CERTIFICATE_BUCKET = "certificates";
@@ -40,7 +41,17 @@ async function ensureBucket(
 ) {
   const supabase = getSupabaseAdmin();
   const { data } = await supabase.storage.getBucket(bucket);
-  if (data) return supabase;
+  if (data) {
+    if (bucket === LEARNING_AUDIO_BUCKET && data.public) {
+      const { error } = await supabase.storage.updateBucket(bucket, {
+        public: false,
+        allowedMimeTypes: options.mimeTypes ? [...options.mimeTypes] : undefined,
+        fileSizeLimit: options.fileSizeLimit ? `${options.fileSizeLimit}B` : undefined,
+      });
+      if (error) throw error;
+    }
+    return supabase;
+  }
   const { error } = await supabase.storage.createBucket(bucket, {
     public: options.public,
     allowedMimeTypes: options.mimeTypes ? [...options.mimeTypes] : undefined,
@@ -52,31 +63,61 @@ async function ensureBucket(
   return supabase;
 }
 
+function hasAudioSignature(mimeType: string, bytes: Uint8Array) {
+  const startsWith = (...values: number[]) => values.every((value, index) => bytes[index] === value);
+  switch (mimeType) {
+    case "audio/webm": return startsWith(0x1a, 0x45, 0xdf, 0xa3);
+    case "audio/ogg": return startsWith(0x4f, 0x67, 0x67, 0x53);
+    case "audio/mpeg": return startsWith(0x49, 0x44, 0x33) || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
+    case "audio/wav": return startsWith(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45;
+    case "audio/mp4": return bytes.length >= 12 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70;
+    default: return false;
+  }
+}
+
 export function validateLearningAudio(input: {
   mimeType: string;
   size: number;
+  bytes?: Uint8Array;
 }) {
-  if (
-    !LEARNING_AUDIO_MIME_TYPES.includes(
-      input.mimeType as (typeof LEARNING_AUDIO_MIME_TYPES)[number]
-    )
-  ) {
-    return {
-      valid: false as const,
-      error: "Envie um áudio WebM, OGG, MP3, WAV ou MP4.",
-    };
+  if (!LEARNING_AUDIO_MIME_TYPES.includes(input.mimeType as (typeof LEARNING_AUDIO_MIME_TYPES)[number])) {
+    return { valid: false as const, error: "Envie um áudio WebM, OGG, MP3, WAV ou MP4." };
   }
-  if (
-    !Number.isFinite(input.size) ||
-    input.size <= 0 ||
-    input.size > LEARNING_AUDIO_MAX_BYTES
-  ) {
-    return {
-      valid: false as const,
-      error: "O áudio deve ter no máximo 15 MB.",
-    };
+  if (!Number.isFinite(input.size) || input.size <= 0 || input.size > LEARNING_AUDIO_MAX_BYTES) {
+    return { valid: false as const, error: "O áudio deve ter no máximo 15 MB." };
+  }
+  if (input.bytes && !hasAudioSignature(input.mimeType, input.bytes)) {
+    return { valid: false as const, error: "O conteúdo do arquivo não corresponde ao formato de áudio informado." };
   }
   return { valid: true as const };
+}
+
+function getLearningAudioObjectPath(value: string) {
+  const normalized = value.trim();
+  if (!normalized) throw new Error("Caminho de áudio inválido.");
+  if (!/^https?:\/\//i.test(normalized)) return normalized;
+
+  const marker = `/storage/v1/object/public/${LEARNING_AUDIO_BUCKET}/`;
+  const pathname = new URL(normalized).pathname;
+  const markerIndex = pathname.indexOf(marker);
+  if (markerIndex < 0) throw new Error("URL de áudio inválida.");
+  return decodeURIComponent(pathname.slice(markerIndex + marker.length));
+}
+
+export async function createSignedLearningAudioUrl(value: string, expiresIn = 300) {
+  const objectPath = getLearningAudioObjectPath(value);
+  const supabase = await ensureBucket(LEARNING_AUDIO_BUCKET, {
+    public: false,
+    mimeTypes: LEARNING_AUDIO_MIME_TYPES,
+    fileSizeLimit: LEARNING_AUDIO_MAX_BYTES,
+  });
+  const { data, error } = await supabase.storage
+    .from(LEARNING_AUDIO_BUCKET)
+    .createSignedUrl(objectPath, expiresIn);
+  if (error || !data?.signedUrl) {
+    throw error ?? new Error("Não foi possível gerar o link seguro do áudio.");
+  }
+  return data.signedUrl;
 }
 
 export async function uploadLearningAudio(
