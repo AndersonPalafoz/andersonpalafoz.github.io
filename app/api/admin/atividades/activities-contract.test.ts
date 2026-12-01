@@ -8,7 +8,7 @@ describe("activity management contract", () => {
   it("requires teacher/admin authorization and course ownership", () => {
     expect(routeSource).toContain("getAccess(existing.courseId)");
     expect(routeSource).toContain('status: 403');
-    expect(routeSource).toContain("course.instructor === teacher.name");
+    expect(routeSource).toContain("canManageCourse(session, courseId)");
   });
 
   it("exposes edit and delete controls for class activities", () => {

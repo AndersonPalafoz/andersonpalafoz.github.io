@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { courses, users, certificateTemplates } from "@/drizzle/schema";
@@ -11,11 +10,8 @@ import { loadOfficialPrincipalLogoBytes } from "@/lib/brand-assets-server";
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (
-      !session?.user ||
-      !["admin", "super_admin", "professor"].includes(session.user.role || "")
-    ) {
+    const session = await requireTeacherOrAdmin();
+    if (!session?.user) {
       return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     }
 

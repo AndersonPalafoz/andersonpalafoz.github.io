@@ -41,7 +41,7 @@ describe("integração dos pilotos de medalhas", () => {
     const studentRoute = read("app/api/user/medals/route.ts");
     const gallery = read("components/profile-medals-gallery.tsx");
 
-    expect(adminRoute).toContain("canAccessAdminPortal");
+    expect(adminRoute).toContain("requireAdmin");
     expect(studentRoute).toContain("PILOT_MEDALS.filter");
     expect(studentRoute).toContain("grantsByCode");
     expect(studentRoute).toContain("grantType: grant?.grantType");

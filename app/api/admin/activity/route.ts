@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { and, desc, eq } from "drizzle-orm";
-import { authOptions } from "@/lib/auth";
+import { requireSuperAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { adminAuditLogs } from "@/drizzle/schema";
-
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
 const ACTIONS = ["approve", "reject", "role_change", "soft_delete", "restore", "create"] as const;
 
@@ -17,9 +14,9 @@ function extractOfferId(details: string | null) {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await requireSuperAdmin();
 
-    if (session?.user?.email?.toLowerCase() !== SUPER_ADMIN_EMAIL) {
+    if (!session) {
       return NextResponse.json({ error: "Acesso restrito ao super-admin." }, { status: 403 });
     }
 

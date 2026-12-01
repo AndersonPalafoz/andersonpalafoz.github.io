@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db, getCertificateTemplateById } from "@/lib/db";
 import { certificates, courses, users } from "@/drizzle/schema";
 import { and, eq, inArray } from "drizzle-orm";
@@ -28,11 +27,8 @@ function parseOptionalBoolean(value: unknown) {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (
-      !session?.user ||
-      !["admin", "super_admin", "professor"].includes(session.user.role || "")
-    ) {
+    const session = await requireTeacherOrAdmin();
+    if (!session?.user) {
       return NextResponse.json(
         { error: "Acesso restrito a administradores e professores." },
         { status: 403 }
@@ -69,11 +65,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (
-      !session?.user ||
-      !["admin", "super_admin", "professor"].includes(session.user.role || "")
-    ) {
+    const session = await requireTeacherOrAdmin();
+    if (!session?.user) {
       return NextResponse.json(
         { error: "Acesso restrito a administradores e professores." },
         { status: 403 }
@@ -119,6 +112,9 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+    if (session.user.role === "professor" && !courseId) {
+      return NextResponse.json({ error: "Professores só podem emitir certificados em cursos atribuídos." }, { status: 403 });
+    }
 
     const templateId =
       body.templateId == null || body.templateId === ""
@@ -146,6 +142,9 @@ export async function POST(request: NextRequest) {
     let course: any = null;
     if (courseId) {
       course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
+      if (session.user.role === "professor" && !(await canManageCourse(session, courseId))) {
+        return NextResponse.json({ error: "Professores só podem emitir certificados em cursos atribuídos." }, { status: 403 });
+      }
     }
 
     if (!course && !customCourseTitle) {
@@ -312,11 +311,8 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (
-      !session?.user ||
-      !["admin", "super_admin", "professor"].includes(session.user.role || "")
-    ) {
+    const session = await requireTeacherOrAdmin();
+    if (!session?.user) {
       return NextResponse.json(
         { error: "Acesso restrito a administradores e professores." },
         { status: 403 }
@@ -344,6 +340,7 @@ export async function DELETE(request: NextRequest) {
     const existingCertificates = await db
       .select({
         id: certificates.id,
+        courseId: certificates.courseId,
         certificateUrl: certificates.certificateUrl,
         signedPdfUrl: certificates.signedPdfUrl,
       })
@@ -355,6 +352,14 @@ export async function DELETE(request: NextRequest) {
         { error: "Nenhum dos certificados selecionados foi encontrado." },
         { status: 404 }
       );
+    }
+
+    if (session.user.role === "professor") {
+      for (const certificate of existingCertificates) {
+        if (!certificate.courseId || !(await canManageCourse(session, certificate.courseId))) {
+          return NextResponse.json({ error: "Professores só podem excluir certificados de cursos atribuídos." }, { status: 403 });
+        }
+      }
     }
 
     const existingIds = existingCertificates.map(certificate => certificate.id);

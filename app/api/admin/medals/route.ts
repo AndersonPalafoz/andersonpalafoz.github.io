@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { medalsCatalog, notifications, userMedals, users } from "@/drizzle/schema";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { getPilotMedal, PILOT_MEDALS } from "@/lib/medal-pilot-catalog";
-import { canAccessAdminPortal } from "@/lib/role-capabilities";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 
@@ -14,9 +12,9 @@ const MAX_JUSTIFICATION_LENGTH = 500;
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !canAccessAdminPortal({ email: session.user.email, role: session.user.role })) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await requireAdmin();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     const storedCatalog = await db.select().from(medalsCatalog).orderBy(medalsCatalog.title);
@@ -52,12 +50,12 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !canAccessAdminPortal({ email: session.user.email, role: session.user.role })) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await requireAdmin();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    const adminId = Number.parseInt(session.user.id || "", 10);
+    const adminId = Number(session.user.id || 0);
     const body = await request.json().catch(() => ({}));
     if (body.action === "create") {
       const code = typeof body.code === "string" ? body.code.trim().toLowerCase() : "";
@@ -138,9 +136,9 @@ export async function POST(request: Request) {
 // a revogação libera o código para ser concedido novamente no futuro se fizer sentido.
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !canAccessAdminPortal({ email: session.user.email, role: session.user.role })) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await requireAdmin();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     const grantId = Number(new URL(request.url).searchParams.get("grantId"));

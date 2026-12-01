@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { articles } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
@@ -8,9 +7,9 @@ import { eq } from "drizzle-orm";
 // GET /api/admin/blog - Listar todas as postagens
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await requireAdmin();
 
-    if (!session?.user || session.user.role !== "admin") {
+    if (!session?.user) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
@@ -43,9 +42,9 @@ export async function GET() {
 // POST /api/admin/blog - Criar nova postagem
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await requireAdmin();
 
-    if (!session?.user || session.user.role !== "admin") {
+    if (!session?.user) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }

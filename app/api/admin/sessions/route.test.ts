@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 const mocks = vi.hoisted(() => ({
   getServerSession: vi.fn(),
   canManageCourseOffer: vi.fn(),
+  requireTeacherOrAdmin: vi.fn(),
   userFindFirst: vi.fn(),
   offerFindFirst: vi.fn(),
   insert: vi.fn(),
@@ -49,11 +50,12 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("@/lib/admin-auth", () => ({
   canManageCourseOffer: mocks.canManageCourseOffer,
+  requireTeacherOrAdmin: mocks.requireTeacherOrAdmin,
 }));
 
 import { DELETE, GET, PATCH, POST } from "./route";
 
-const teacherSession = { user: { email: "teacher@example.com", role: "professor" } };
+const teacherSession = { user: { id: 7, email: "teacher@example.com", role: "professor" } };
 
 function request(method: string, body: Record<string, unknown>) {
   return new Request("http://localhost/api/admin/sessions", {
@@ -67,6 +69,7 @@ describe("API de sessões — autorização por oferta", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.getServerSession.mockResolvedValue(teacherSession);
+    mocks.requireTeacherOrAdmin.mockResolvedValue(teacherSession);
     mocks.canManageCourseOffer.mockResolvedValue(false);
     mocks.userFindFirst.mockResolvedValue({ id: 7, email: "teacher@example.com", role: "professor" });
     mocks.offerFindFirst.mockResolvedValue({ courseId: 5 });

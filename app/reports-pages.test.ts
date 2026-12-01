@@ -12,7 +12,7 @@ describe("academic report pages", () => {
     expect(source).toContain("db.select().from(courses)");
     expect(source).toContain("db.select().from(enrollments)");
     expect(source).toContain("db.select().from(progress)");
-    expect(source).toContain("session.user.role !== \"admin\"");
+    expect(source).toContain("requireAdmin()");
   });
 
   it("uses stable direct queries on the individual teacher progress page", () => {
