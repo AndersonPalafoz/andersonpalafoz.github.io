@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { passwordResetTokens, users } from "@/drizzle/schema";
 import { sendEmailNotification } from "@/lib/email";
 import { isPasswordAcceptable, hashPassword } from "@/lib/password";
+import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 
 function hashToken(token: string) { return createHash("sha256").update(token).digest("hex"); }
 
@@ -34,10 +35,18 @@ function escapeHtml(value: string) {
   })[character] || character);
 }
 
+const recoveryResponse = () => NextResponse.json({ accepted: true, message: "Se o e-mail estiver cadastrado, enviaremos instruções de recuperação." });
+
 export async function POST(request: Request) {
   try {
+    const ip = getRequestIp(request.headers);
+    if (!(await allowLimitedRequest("password-recovery-ip", ip, 20))) return recoveryResponse();
+
     const { email } = await request.json();
-    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    if (normalizedEmail.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return recoveryResponse();
+    if (!(await allowLimitedRequest("password-recovery-email", normalizedEmail, 3))) return recoveryResponse();
+
     const user = await db.query.users.findFirst({ where: eq(users.email, normalizedEmail) });
     const canRecoverExternalPassword = user?.loginMethod === "external-password" && user.mustChangePassword === false && user.approvalStatus === "approved";
     if (user?.email && canRecoverExternalPassword) {
@@ -56,10 +65,10 @@ export async function POST(request: Request) {
         });
       }
     }
-    return NextResponse.json({ accepted: true, message: "Se o e-mail estiver cadastrado, enviaremos instruções de recuperação." });
+    return recoveryResponse();
   } catch (error) {
     console.error("Forgot password error:", error);
-    return NextResponse.json({ accepted: true, message: "Se o e-mail estiver cadastrado, enviaremos instruções de recuperação." });
+    return recoveryResponse();
   }
 }
 
