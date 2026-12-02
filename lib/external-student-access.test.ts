@@ -34,7 +34,10 @@ describe("external student access", () => {
     const recovery = read("app/api/auth/forgot-password/route.ts");
     expect(recovery).toContain('user?.loginMethod === "external-password"');
     expect(recovery).toContain('user.mustChangePassword === false');
-    expect(recovery).toContain('resetUser?.loginMethod === "external-password"');
+    expect(recovery).toContain('eq(users.loginMethod, "external-password")');
+    expect(recovery).toContain('eq(users.mustChangePassword, false)');
+    expect(recovery).toContain('eq(users.approvalStatus, "approved")');
+    expect(recovery).toContain('isNull(users.deletedAt)');
   });
 
   it("supports individual administrative resend and live password requirements", () => {
