@@ -1,13 +1,51 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { and, desc, eq } from "drizzle-orm";
-import { activities, userActivityProgress, users } from "@/drizzle/schema";
-import { canManageCourse, canManageCourseOffer, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { and, desc, eq, exists, isNull, ne, or, sql } from "drizzle-orm";
+import { activities, courseOffers, courseOfferTeacherAssignments, courses, userActivityProgress, users } from "@/drizzle/schema";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { createSignedLearningAudioUrl } from "@/lib/learning-storage";
 
 export const dynamic = "force-dynamic";
+
+function speakingAccessScope(userId: number, isAdministrator: boolean) {
+  const activeActor = exists(db.select({ id: users.id }).from(users).where(and(
+    eq(users.id, userId),
+    eq(users.role, isAdministrator ? "admin" : "professor"),
+    eq(users.approvalStatus, "approved"),
+    isNull(users.deletedAt),
+  )));
+
+  if (isAdministrator) return activeActor;
+
+  const assignedOffer = exists(db.select({ id: courseOffers.id }).from(courseOffers).where(and(
+    eq(courseOffers.id, activities.offerId),
+    or(
+      eq(courseOffers.ownerTeacherId, userId),
+      exists(db.select({ id: courseOfferTeacherAssignments.id }).from(courseOfferTeacherAssignments).where(and(
+        eq(courseOfferTeacherAssignments.offerId, courseOffers.id),
+        eq(courseOfferTeacherAssignments.teacherId, userId),
+      ))),
+    ),
+  )));
+  const legacyCourse = exists(db.select({ id: courses.id }).from(courses)
+    .innerJoin(users, eq(users.id, userId))
+    .where(and(
+      eq(courses.id, activities.courseId),
+      ne(sql`trim(${courses.instructor})`, ""),
+      or(
+        eq(sql`lower(${courses.instructor})`, sql`lower(${users.name})`),
+        eq(sql`lower(${courses.instructor})`, sql`lower(${users.email})`),
+      ),
+    )));
+  const assignedActivity = exists(db.select({ id: activities.id }).from(activities).where(and(
+    eq(activities.id, userActivityProgress.activityId),
+    or(assignedOffer, and(isNull(activities.offerId), legacyCourse)),
+  )));
+
+  return and(activeActor, assignedActivity);
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -22,30 +60,22 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Atividade inválida." }, { status: 400 });
     }
 
+    const userId = session.user.id;
+    if (!userId) return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
+    const isAdministrator = session.user.role === "admin" || session.user.role === "super_admin";
     const submissions = await db.query.userActivityProgress.findMany({
-      where: activityId ? eq(userActivityProgress.activityId, activityId) : undefined,
+      where: and(
+        speakingAccessScope(userId, isAdministrator),
+        activityId ? eq(userActivityProgress.activityId, activityId) : undefined,
+      ),
       with: { user: true, activity: true },
       orderBy: desc(userActivityProgress.submittedAt),
       limit: 500,
     });
-    const isAdministrator = session.user.role === "admin" || session.user.role === "super_admin";
-    const permissionCache = new Map<string, boolean>();
     const speakingSubmissions = [];
 
     for (const submission of submissions) {
       if (!submission.audioResponseUrl?.trim() || !submission.activity) continue;
-      if (!isAdministrator) {
-        const activity = submission.activity;
-        const key = `${activity.courseId}:${activity.offerId ?? "legacy"}`;
-        let permitted = permissionCache.get(key);
-        if (permitted === undefined) {
-          permitted = activity.offerId
-            ? await canManageCourseOffer(session, activity.offerId)
-            : await canManageCourse(session, activity.courseId);
-          permissionCache.set(key, permitted);
-        }
-        if (!permitted) continue;
-      }
 
       speakingSubmissions.push({
         id: submission.id,
@@ -134,19 +164,9 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "ID de progresso inválido." }, { status: 400 });
     }
 
-    const progress = await db.query.userActivityProgress.findFirst({
-      where: eq(userActivityProgress.id, progressId),
-      with: { activity: true },
-    });
-    if (!progress?.activity) return NextResponse.json({ error: "Submissão não encontrada." }, { status: 404 });
-
+    const userId = session.user.id;
+    if (!userId) return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     const isAdministrator = session.user.role === "admin" || session.user.role === "super_admin";
-    if (!isAdministrator) {
-      const allowed = progress.activity.offerId
-        ? await canManageCourseOffer(session, progress.activity.offerId)
-        : await canManageCourse(session, progress.activity.courseId);
-      if (!allowed) return NextResponse.json({ error: "Submissão não encontrada." }, { status: 404 });
-    }
 
     const feedback = typeof body.feedback === "string" ? body.feedback.trim().slice(0, 5000) : "";
     const score = body.score !== undefined ? Number(body.score) : 100;
@@ -158,7 +178,7 @@ export async function PATCH(request: Request) {
       .set({ teacherFeedback: feedback, score, status: "completed" })
       .where(and(
         eq(userActivityProgress.id, progressId),
-        eq(userActivityProgress.activityId, progress.activityId),
+        speakingAccessScope(userId, isAdministrator),
       ))
       .returning();
 

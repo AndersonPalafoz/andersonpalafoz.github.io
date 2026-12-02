@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { PgDialect } from "drizzle-orm/pg-core";
+import type { SQL } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import * as schema from "@/drizzle/schema";
+import * as relations from "@/drizzle/relations";
 
 const mocks = vi.hoisted(() => ({
   getServerSession: vi.fn(),
   requireTeacherOrAdmin: vi.fn(),
-  canManageCourse: vi.fn(),
-  canManageCourseOffer: vi.fn(),
   findMany: vi.fn(),
-  findFirst: vi.fn(),
   update: vi.fn(),
   updateSet: vi.fn(),
   updateWhere: vi.fn(),
@@ -17,30 +19,24 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next-auth", () => ({ getServerSession: mocks.getServerSession }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
-vi.mock("@/lib/admin-auth", () => ({
-  requireTeacherOrAdmin: mocks.requireTeacherOrAdmin,
-  canManageCourse: mocks.canManageCourse,
-  canManageCourseOffer: mocks.canManageCourseOffer,
-}));
-vi.mock("@/lib/db", () => ({
-  db: {
-    query: {
-      userActivityProgress: {
-        findMany: mocks.findMany,
-        findFirst: mocks.findFirst,
-      },
+vi.mock("@/lib/admin-auth", () => ({ requireTeacherOrAdmin: mocks.requireTeacherOrAdmin }));
+vi.mock("@/lib/db", async () => {
+  const { drizzle } = await import("drizzle-orm/postgres-js");
+  const queryBuilder = drizzle.mock();
+  return {
+    db: {
+      select: queryBuilder.select.bind(queryBuilder),
+      query: { userActivityProgress: { findMany: mocks.findMany } },
+      update: mocks.update,
     },
-    update: mocks.update,
-  },
-}));
-vi.mock("@/lib/learning-storage", () => ({
-  createSignedLearningAudioUrl: mocks.createSignedLearningAudioUrl,
-}));
+  };
+});
+vi.mock("@/lib/learning-storage", () => ({ createSignedLearningAudioUrl: mocks.createSignedLearningAudioUrl }));
 
 import { GET, PATCH } from "./route";
 
 const teacherSession = { user: { id: 7, email: "teacher@example.com", role: "professor" } };
-const activity = { id: 12, courseId: 5, offerId: null, title: "Prática oral" };
+const activity = { id: 12, courseId: 5, offerId: 8, title: "Prática oral" };
 const submission = {
   id: 31,
   userId: 22,
@@ -62,14 +58,30 @@ function patchRequest(body: Record<string, unknown>) {
   });
 }
 
-describe("API de Speaking — autorização por curso", () => {
+function query(condition: SQL) {
+  return new PgDialect().sqlToQuery(condition);
+}
+
+function expectTeacherScope(condition: SQL) {
+  const { sql, params } = query(condition);
+  expect(sql).toContain('"approvalStatus"');
+  expect(sql).toContain('"deletedAt" is null');
+  expect(sql).toContain('"course_offers"');
+  expect(sql).toContain('"ownerTeacherId"');
+  expect(sql).toContain('"course_offer_teacher_assignments"');
+  expect(sql).toContain('"teacherId"');
+  expect(sql).toContain('"activities"');
+  expect(sql).toContain('"offerId" is null');
+  expect(sql).toContain('lower("courses"."instructor")');
+  expect(sql).toContain('"userActivityProgress"."activityId"');
+  expect(params).toEqual(expect.arrayContaining([7, "professor", "approved"]));
+}
+
+describe("API de Speaking — autorização por curso e turma", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.requireTeacherOrAdmin.mockResolvedValue(teacherSession);
-    mocks.canManageCourse.mockResolvedValue(false);
-    mocks.canManageCourseOffer.mockResolvedValue(false);
     mocks.findMany.mockResolvedValue([submission]);
-    mocks.findFirst.mockResolvedValue(submission);
     mocks.createSignedLearningAudioUrl.mockResolvedValue("https://storage.example/signed-audio");
     mocks.returning.mockResolvedValue([{ ...submission, status: "completed", score: 90 }]);
     mocks.updateWhere.mockReturnValue({ returning: mocks.returning });
@@ -77,80 +89,70 @@ describe("API de Speaking — autorização por curso", () => {
     mocks.update.mockReturnValue({ set: mocks.updateSet });
   });
 
-  it("nega listagem para usuário sem papel autorizado", async () => {
+  it("nega listagem e avaliação sem sessão autorizada", async () => {
     mocks.requireTeacherOrAdmin.mockResolvedValue(null);
-
-    const response = await GET(new NextRequest("http://localhost/api/speaking"));
-    const payload = await response.json();
-
-    expect(response.status).toBe(403);
-    expect(payload.submissions).toBeUndefined();
+    expect((await GET(new NextRequest("http://localhost/api/speaking"))).status).toBe(403);
+    expect((await PATCH(patchRequest({ progressId: 31, score: 90 }))).status).toBe(403);
     expect(mocks.findMany).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 
-  it("não expõe gravações de cursos não atribuídos ao professor", async () => {
+  it("aplica o escopo docente na consulta antes do limite e retorna áudio assinado", async () => {
     const response = await GET(new NextRequest("http://localhost/api/speaking"));
     const payload = await response.json();
-
     expect(response.status).toBe(200);
-    expect(payload.submissions).toEqual([]);
-    expect(mocks.canManageCourse).toHaveBeenCalledWith(teacherSession, activity.courseId);
-    expect(mocks.createSignedLearningAudioUrl).not.toHaveBeenCalled();
-  });
-
-  it("lista apenas gravações autorizadas com URL assinada", async () => {
-    mocks.canManageCourse.mockResolvedValue(true);
-
-    const response = await GET(new NextRequest("http://localhost/api/speaking"));
-    const payload = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(payload.submissions).toHaveLength(1);
     expect(payload.submissions[0].audioUrl).toBe("https://storage.example/signed-audio");
-    expect(mocks.createSignedLearningAudioUrl).toHaveBeenCalledWith(submission.audioResponseUrl);
+    expectTeacherScope(mocks.findMany.mock.calls[0][0].where);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
-  it("não avalia submissão de curso não atribuído e não executa UPDATE", async () => {
-    const response = await PATCH(patchRequest({ progressId: submission.id, score: 90, feedback: "Muito bem" }));
+  it("mantém os vínculos correlacionados na consulta relacional gerada", async () => {
+    await GET(new NextRequest("http://localhost/api/speaking"));
+    const builder = drizzle.mock({ schema: { ...schema, ...relations } });
+    const sql = builder.query.userActivityProgress.findMany({
+      where: mocks.findMany.mock.calls[0][0].where,
+      with: { user: true, activity: true },
+    }).toSQL().sql;
+    expect(sql).toContain('"activities"."id" = "userActivityProgress"."activityId"');
+    expect(sql).toContain('"course_offers"."id" = "activities"."offerId"');
+    expect(sql).toContain('"course_offer_teacher_assignments"."offerId" = "course_offers"."id"');
+    expect(sql).toContain('"courses"."id" = "activities"."courseId"');
+  });
 
+  it("não assina nem retorna gravações quando a consulta não encontra submissões autorizadas", async () => {
+    mocks.findMany.mockResolvedValue([]);
+    const response = await GET(new NextRequest("http://localhost/api/speaking"));
+    expect((await response.json()).submissions).toEqual([]);
+    expect(mocks.createSignedLearningAudioUrl).not.toHaveBeenCalled();
+  });
+
+  it("inclui a autorização atual na própria atualização da avaliação", async () => {
+    const response = await PATCH(patchRequest({ progressId: 31, score: 90, feedback: "Boa pronúncia" }));
+    expect(response.status).toBe(200);
+    expect(mocks.updateSet).toHaveBeenCalledWith({ teacherFeedback: "Boa pronúncia", score: 90, status: "completed" });
+    expectTeacherScope(mocks.updateWhere.mock.calls[0][0]);
+    expect(query(mocks.updateWhere.mock.calls[0][0]).params).toContain(31);
+  });
+
+  it("retorna o mesmo erro para submissão inexistente ou acesso revogado", async () => {
+    mocks.returning.mockResolvedValue([]);
+    const response = await PATCH(patchRequest({ progressId: 31, score: 90 }));
     expect(response.status).toBe(404);
-    expect(mocks.canManageCourse).toHaveBeenCalledWith(teacherSession, activity.courseId);
+    expect(await response.json()).toEqual({ error: "Submissão não encontrada." });
+  });
+
+  it("rejeita nota inválida sem alterar a submissão", async () => {
+    expect((await PATCH(patchRequest({ progressId: 31, score: 101 }))).status).toBe(400);
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
-  it("permite avaliação no curso atribuído e limita nota ao intervalo válido", async () => {
-    mocks.canManageCourse.mockResolvedValue(true);
-
-    const response = await PATCH(patchRequest({ progressId: submission.id, score: 90, feedback: "Boa pronúncia" }));
-    const payload = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(payload.success).toBe(true);
-    expect(mocks.update).toHaveBeenCalledOnce();
-    expect(mocks.updateSet).toHaveBeenCalledWith({
-      teacherFeedback: "Boa pronúncia",
-      score: 90,
-      status: "completed",
-    });
-  });
-
-  it("rejeita nota fora do intervalo sem alterar a submissão", async () => {
-    mocks.canManageCourse.mockResolvedValue(true);
-
-    const response = await PATCH(patchRequest({ progressId: submission.id, score: 101 }));
-
-    expect(response.status).toBe(400);
-    expect(mocks.update).not.toHaveBeenCalled();
-  });
-
-  it("permite administrador revisar submissão sem verificar atribuição docente", async () => {
-    mocks.requireTeacherOrAdmin.mockResolvedValue({ user: { role: "admin", email: "admin@example.com" } });
-
-    const response = await PATCH(patchRequest({ progressId: submission.id, score: 85 }));
-
-    expect(response.status).toBe(200);
-    expect(mocks.canManageCourse).not.toHaveBeenCalled();
-    expect(mocks.canManageCourseOffer).not.toHaveBeenCalled();
+  it("revalida a conta administrativa na atualização", async () => {
+    mocks.requireTeacherOrAdmin.mockResolvedValue({ user: { id: 3, role: "admin", email: "admin@example.com" } });
+    expect((await PATCH(patchRequest({ progressId: 31, score: 85 }))).status).toBe(200);
+    const { sql, params } = query(mocks.updateWhere.mock.calls[0][0]);
+    expect(sql).toContain('"approvalStatus"');
+    expect(sql).toContain('"deletedAt" is null');
+    expect(sql).not.toContain('"course_offer_teacher_assignments"');
+    expect(params).toEqual(expect.arrayContaining([3, "admin", "approved"]));
   });
 });
