@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { unzipSync } from "fflate";
+import { matchesUploadContent, readValidatedUpload, UploadValidationError } from "@/lib/upload-content";
 
 export const LEARNING_AUDIO_BUCKET = "learning-audio";
 export const CERTIFICATE_BUCKET = "certificates";
@@ -63,18 +63,6 @@ async function ensureBucket(
   return supabase;
 }
 
-function hasAudioSignature(mimeType: string, bytes: Uint8Array) {
-  const startsWith = (...values: number[]) => values.every((value, index) => bytes[index] === value);
-  switch (mimeType) {
-    case "audio/webm": return startsWith(0x1a, 0x45, 0xdf, 0xa3);
-    case "audio/ogg": return startsWith(0x4f, 0x67, 0x67, 0x53);
-    case "audio/mpeg": return startsWith(0x49, 0x44, 0x33) || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
-    case "audio/wav": return startsWith(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45;
-    case "audio/mp4": return bytes.length >= 12 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70;
-    default: return false;
-  }
-}
-
 export function validateLearningAudio(input: {
   mimeType: string;
   size: number;
@@ -86,7 +74,7 @@ export function validateLearningAudio(input: {
   if (!Number.isFinite(input.size) || input.size <= 0 || input.size > LEARNING_AUDIO_MAX_BYTES) {
     return { valid: false as const, error: "O áudio deve ter no máximo 15 MB." };
   }
-  if (input.bytes && !hasAudioSignature(input.mimeType, input.bytes)) {
+  if (input.bytes && !matchesUploadContent(input.mimeType, input.bytes)) {
     return { valid: false as const, error: "O conteúdo do arquivo não corresponde ao formato de áudio informado." };
   }
   return { valid: true as const };
@@ -129,7 +117,8 @@ export async function uploadLearningAudio(
     mimeType: file.type,
     size: file.size,
   });
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new UploadValidationError(validation.error, file.size > LEARNING_AUDIO_MAX_BYTES ? 413 : 400);
+  const bytes = await readValidatedUpload(file, file.type);
   const supabase = await ensureBucket(LEARNING_AUDIO_BUCKET, {
     public: true,
     mimeTypes: LEARNING_AUDIO_MIME_TYPES,
@@ -140,7 +129,7 @@ export async function uploadLearningAudio(
   const objectPath = `${kind}/${ownerId}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
     .from(LEARNING_AUDIO_BUCKET)
-    .upload(objectPath, new Uint8Array(await file.arrayBuffer()), {
+    .upload(objectPath, bytes, {
       contentType: file.type,
       cacheControl: "3600",
       upsert: false,
@@ -309,33 +298,25 @@ export async function uploadCertificateTemplate(adminId: number, file: File) {
     size: file.size,
     fileName: file.name,
   });
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new UploadValidationError(validation.error, file.size > CERTIFICATE_TEMPLATE_MAX_BYTES ? 413 : 400);
+  const mimeType = file.type === "application/octet-stream"
+    ? file.name.toLowerCase().endsWith(".png") ? "image/png"
+      : file.name.toLowerCase().endsWith(".docx") ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        : "application/pdf"
+    : file.type;
+  const bytes = await readValidatedUpload(file, mimeType);
   const supabase = await ensureBucket(CERTIFICATE_TEMPLATE_BUCKET, {
     public: false,
     mimeTypes: CERTIFICATE_TEMPLATE_MIME_TYPES,
     fileSizeLimit: CERTIFICATE_TEMPLATE_MAX_BYTES,
   });
-  const fileName = file.name.toLowerCase();
-  const extension =
-    file.type === "image/png" || fileName.endsWith(".png")
-      ? "png"
-      : file.type ===
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-          fileName.endsWith(".docx")
-        ? "docx"
-        : "pdf";
+  const extension = mimeType === "image/png" ? "png"
+    : mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ? "docx" : "pdf";
   const objectPath = `admin/${adminId}/templates/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
     .from(CERTIFICATE_TEMPLATE_BUCKET)
-    .upload(objectPath, new Uint8Array(await file.arrayBuffer()), {
-      contentType:
-        file.type === "application/octet-stream"
-          ? extension === "png"
-            ? "image/png"
-            : extension === "docx"
-              ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              : "application/pdf"
-          : file.type,
+    .upload(objectPath, bytes, {
+      contentType: mimeType,
       cacheControl: "31536000",
       upsert: false,
     });
@@ -422,7 +403,8 @@ export async function uploadSignedCertificatePdf(
     size: file.size,
     fileName: file.name,
   });
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new UploadValidationError(validation.error, file.size > SIGNED_CERTIFICATE_MAX_BYTES ? 413 : 400);
+  const bytes = await readValidatedUpload(file, "application/pdf");
   const supabase = await ensureBucket(SIGNED_CERTIFICATE_BUCKET, {
     public: false,
     mimeTypes: ["application/pdf"],
@@ -431,7 +413,7 @@ export async function uploadSignedCertificatePdf(
   const objectPath = `admin/${adminId}/certificates/${certificateId}/${crypto.randomUUID()}.pdf`;
   const { error } = await supabase.storage
     .from(SIGNED_CERTIFICATE_BUCKET)
-    .upload(objectPath, new Uint8Array(await file.arrayBuffer()), {
+    .upload(objectPath, bytes, {
       contentType: "application/pdf",
       cacheControl: "31536000",
       upsert: false,

@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { getUserByEmail, updateUserProfile } from "@/lib/db";
 import { uploadAvatar } from "@/lib/avatar";
+import { UploadValidationError } from "@/lib/upload-content";
 
 export async function GET() {
   try {
@@ -72,6 +73,7 @@ export async function PUT(request: Request) {
 
     return NextResponse.json({ success: true, user: updated[0] });
   } catch (error) {
+    if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error updating profile:", error);
     const message = error instanceof Error ? error.message : "Falha ao atualizar perfil";
     const isValidationError = /imagem|foto|2 MB|JPG|PNG|WebP|Selecione/i.test(message);
