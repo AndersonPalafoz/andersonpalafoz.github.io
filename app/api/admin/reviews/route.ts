@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { courseReviewReplies, courseReviews, courses, notifications, users } from "@/drizzle/schema";
-
-function adminOnly(session: { user?: { role?: string | null } } | null) {
-  return Boolean(session?.user?.role === "admin");
-}
 
 function parseCourseId(value: string | null) {
   const parsed = Number(value);
@@ -32,8 +27,8 @@ async function loadReviews(courseId: number) {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!adminOnly(session)) return NextResponse.json({ error: "Acesso restrito a administradores." }, { status: 403 });
+    const session = await requireAdmin();
+    if (!session?.user) return NextResponse.json({ error: "Acesso restrito a administradores." }, { status: 403 });
     const courseId = parseCourseId(request.nextUrl.searchParams.get("courseId"));
     const availableCourses = await db.query.courses.findMany({ where: isNull(courses.deletedAt), columns: { id: true, title: true }, orderBy: (table, { asc }) => asc(table.title) });
     const reviews = courseId ? await loadReviews(courseId) : [];
@@ -46,8 +41,8 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!adminOnly(session) || !session?.user?.email) return NextResponse.json({ error: "Acesso restrito a administradores." }, { status: 403 });
+    const session = await requireAdmin();
+    if (!session?.user?.email) return NextResponse.json({ error: "Acesso restrito a administradores." }, { status: 403 });
     const body = await request.json();
     const courseId = parseCourseId(String(body.courseId || ""));
     const reviewId = Number(body.reviewId);

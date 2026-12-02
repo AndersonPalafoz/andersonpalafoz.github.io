@@ -1,23 +1,11 @@
-import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { courses, enrollments, users } from "@/drizzle/schema";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
+import { requireSuperAdmin } from "@/lib/admin-auth";
 
 const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
-
-async function requireSuperAdmin() {
-  const session = await getServerSession(authOptions);
-  const email = session?.user?.email?.toLowerCase();
-
-  if (!session?.user || email !== SUPER_ADMIN_EMAIL) {
-    return null;
-  }
-
-  return session;
-}
 
 function parsePositiveInteger(value: unknown) {
   const parsed = typeof value === "number" ? value : Number(value);

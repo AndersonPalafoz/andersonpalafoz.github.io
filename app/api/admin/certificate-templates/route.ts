@@ -4,6 +4,7 @@ import { certificateTemplates, users } from "@/drizzle/schema";
 import { db, getCertificateTemplates } from "@/lib/db";
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { uploadCertificateTemplate } from "@/lib/learning-storage";
+import { UploadValidationError } from "@/lib/upload-content";
 
 export const dynamic = "force-dynamic";
 
@@ -148,6 +149,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error creating certificate template:", error);
     return NextResponse.json(
       {

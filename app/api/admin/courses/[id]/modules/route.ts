@@ -1,16 +1,11 @@
-import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { and, asc, eq } from "drizzle-orm";
-import { authOptions } from "@/lib/auth";
+import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { courses, modules } from "@/drizzle/schema";
 import { isCompleteOrder } from "@/lib/academic-hierarchy";
 
 type RouteContext = { params: Promise<{ id: string }> };
-
-function canManage(role?: string | null) {
-  return role === "professor" || role === "admin";
-}
 
 async function getCourseId(context: RouteContext) {
   const { id } = await context.params;
@@ -20,13 +15,14 @@ async function getCourseId(context: RouteContext) {
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !canManage(session.user.role)) {
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const courseId = await getCourseId(context);
     if (!courseId) return NextResponse.json({ error: "ID do curso inválido" }, { status: 400 });
+    if (!(await canManageCourse(session, courseId))) return NextResponse.json({ error: "Acesso restrito a este curso." }, { status: 403 });
 
     const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
     if (!course) return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
@@ -44,13 +40,14 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
 export async function POST(request: NextRequest, context: RouteContext) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !canManage(session.user.role)) {
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const courseId = await getCourseId(context);
     if (!courseId) return NextResponse.json({ error: "ID do curso inválido" }, { status: 400 });
+    if (!(await canManageCourse(session, courseId))) return NextResponse.json({ error: "Acesso restrito a este curso." }, { status: 403 });
     const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
     if (!course) return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
 
@@ -84,13 +81,14 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
 export async function PUT(request: NextRequest, context: RouteContext) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !canManage(session.user.role)) {
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const courseId = await getCourseId(context);
     if (!courseId) return NextResponse.json({ error: "ID do curso inválido" }, { status: 400 });
+    if (!(await canManageCourse(session, courseId))) return NextResponse.json({ error: "Acesso restrito a este curso." }, { status: 403 });
     const body = await request.json();
     const moduleIds = Array.isArray(body.moduleIds) ? body.moduleIds.map(Number) : [];
     if (moduleIds.length === 0 || moduleIds.some((id: number) => !Number.isInteger(id) || id <= 0)) {

@@ -1,7 +1,5 @@
-import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, inArray, or, isNull } from "drizzle-orm";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   attendances,
@@ -12,7 +10,7 @@ import {
   courses,
   users,
 } from "@/drizzle/schema";
-import { canManageCourseOffer, type AdminAuthSession } from "@/lib/admin-auth";
+import { canManageCourseOffer, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 
 const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 const GLOBAL_ROLES = new Set(["admin", "super_admin"]);
@@ -30,16 +28,6 @@ type SessionPayload = {
   status?: "scheduled" | "completed" | "cancelled";
   attendanceRecords?: Array<{ studentId: number; status: "present" | "absent" | "justified"; notes?: string }>;
 };
-
-async function requireAdminOrTeacher(): Promise<AdminAuthSession | null> {
-  const session = await getServerSession(authOptions);
-  const email = session?.user?.email?.toLowerCase();
-  if (!session?.user || !email) return null;
-  if (email === SUPER_ADMIN_EMAIL || GLOBAL_ROLES.has(session.user.role || "") || session.user.role === "professor") {
-    return session as AdminAuthSession;
-  }
-  return null;
-}
 
 function hasGlobalAccess(session: AdminAuthSession) {
   return session.user.email?.toLowerCase() === SUPER_ADMIN_EMAIL || GLOBAL_ROLES.has(session.user.role || "");
@@ -60,13 +48,13 @@ async function getManagedOfferIds(userId: number) {
   return offers.map((offer) => offer.id);
 }
 
-async function canManage(session: NonNullable<Awaited<ReturnType<typeof requireAdminOrTeacher>>>, offerId: number) {
+async function canManage(session: NonNullable<Awaited<ReturnType<typeof requireTeacherOrAdmin>>>, offerId: number) {
   return hasGlobalAccess(session) || canManageCourseOffer(session, offerId);
 }
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await requireAdminOrTeacher();
+    const session = await requireTeacherOrAdmin();
     if (!session) {
       return NextResponse.json({ error: "Acesso restrito a professores e administradores." }, { status: 403 });
     }
@@ -130,7 +118,7 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: Request) {
   try {
-    const session = await requireAdminOrTeacher();
+    const session = await requireTeacherOrAdmin();
     if (!session) return NextResponse.json({ error: "Acesso restrito." }, { status: 403 });
     const body = await request.json() as SessionPayload;
     const id = Number(body.id);
@@ -159,7 +147,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const session = await requireAdminOrTeacher();
+    const session = await requireTeacherOrAdmin();
     if (!session) return NextResponse.json({ error: "Acesso restrito." }, { status: 403 });
     const body = await request.json() as { id?: number; offerId?: number };
     const id = Number(body.id);
@@ -179,7 +167,7 @@ export async function DELETE(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const session = await requireAdminOrTeacher();
+    const session = await requireTeacherOrAdmin();
     if (!session) return NextResponse.json({ error: "Acesso restrito." }, { status: 403 });
     const body = await request.json() as SessionPayload;
     const offerId = Number(body.offerId);

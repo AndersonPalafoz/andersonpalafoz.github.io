@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { certificates, courses, users, certificateTemplates } from "@/drizzle/schema";
 import { inArray, eq } from "drizzle-orm";
@@ -12,8 +11,8 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || (session.user.role !== "admin" && session.user.role !== "professor")) {
+    const session = await requireTeacherOrAdmin();
+    if (!session?.user) {
       return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
     }
 
@@ -29,6 +28,7 @@ export async function POST(request: NextRequest) {
     // Buscar certificados selecionados
     const certRows = await db.select({
       id: certificates.id,
+      courseId: certificates.courseId,
       studentName: users.name,
       studentEmail: users.email,
       courseTitle: courses.title,
@@ -46,6 +46,13 @@ export async function POST(request: NextRequest) {
 
     if (certRows.length === 0) {
       return NextResponse.json({ error: "Nenhum registro correspondente encontrado." }, { status: 404 });
+    }
+    if (session.user.role === "professor") {
+      for (const certificate of certRows) {
+        if (!certificate.courseId || !(await canManageCourse(session, certificate.courseId))) {
+          return NextResponse.json({ error: "Professores só podem exportar certificados de cursos atribuídos." }, { status: 403 });
+        }
+      }
     }
 
     // Carregar templates se houver

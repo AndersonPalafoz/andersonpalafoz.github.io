@@ -11,7 +11,7 @@ describe("moderação de comentários do blog", () => {
     expect(route).toContain('moderationStatus');
     expect(route).toContain('["hide", "restore", "delete"]');
     expect(route).toContain('moderationStatus = action === "hide" ? "hidden" : action === "delete" ? "deleted" : "visible"');
-    expect(route).toContain('session?.user?.role === "admin"');
+    expect(route).toContain("requireAdmin()");
   });
 
   it("não publica comentários ocultos ou excluídos", () => {

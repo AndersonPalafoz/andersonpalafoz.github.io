@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { contactMessages } from "@/drizzle/schema";
 import { eq, count } from "drizzle-orm";
@@ -9,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !["admin", "super_admin", "professor"].includes(session.user.role || "")) {
+    const session = await requireAdmin();
+    if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 

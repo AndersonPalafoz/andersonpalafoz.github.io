@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { validateAssessmentImage } from "@/lib/assessment-image";
 import { uploadEducationalImage } from "@/lib/media-image";
 import { uploadLearningAudio } from "@/lib/learning-storage";
+import { UploadValidationError } from "@/lib/upload-content";
 
 export async function POST(req: Request) {
   try {
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
     const uploaded = await uploadEducationalImage(ownerId, file, storageContext);
     return NextResponse.json({ success: true, url: uploaded.url, key: uploaded.objectPath, type: file.type });
   } catch (err) {
+    if (err instanceof UploadValidationError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("Upload error:", err);
     return NextResponse.json({ error: err instanceof Error ? err.message : "Erro ao realizar upload do arquivo" }, { status: 500 });
   }

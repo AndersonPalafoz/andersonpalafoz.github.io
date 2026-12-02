@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { speakingAttempts, users, lessonProgress, userActivityProgress, courseOfferStudents } from "@/drizzle/schema";
 import { uploadLearningAudio } from "@/lib/learning-storage";
+import { UploadValidationError } from "@/lib/upload-content";
 import { buildPedagogicalInterventions } from "@/lib/pedagogical-interventions";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
 import { and, eq, inArray } from "drizzle-orm";
@@ -174,6 +175,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, progress: updated[0], teacherAudioFeedbackUrl, revisionRequested: requestRevision, context: context ? { kind: context.kind, offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null });
   } catch (error) {
+    if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error updating feedback:", error);
     return NextResponse.json({ error: "Failed to update feedback" }, { status: 500 });
   }

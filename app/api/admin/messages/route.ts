@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { contactMessages } from "@/drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await requireAdmin();
     const email = session?.user?.email?.toLowerCase();
-    const isAdmin = session?.user?.role === "admin" || email === "palafozanderson@gmail.com";
 
-    if (!isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     const messages = await db
@@ -30,12 +28,11 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await requireAdmin();
     const email = session?.user?.email?.toLowerCase();
-    const isAdmin = session?.user?.role === "admin" || email === "palafozanderson@gmail.com";
 
-    if (!isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     const body = await req.json();

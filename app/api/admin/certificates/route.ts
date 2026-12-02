@@ -1,5 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
+import { UploadValidationError } from "@/lib/upload-content";
 import {
   adminAuditLogs,
   certificateSignatureTypes,
@@ -344,6 +345,7 @@ export async function POST(request: NextRequest) {
       storageCleanup,
     });
   } catch (error) {
+    if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Erro ao enviar certificado assinado:", error);
     return NextResponse.json(
       {

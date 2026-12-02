@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { users, courses, enrollments, progress } from "@/drizzle/schema";
 import { desc } from "drizzle-orm";
@@ -8,8 +7,8 @@ import { desc } from "drizzle-orm";
 export async function GET(request: Request) {
   const search = new URL(request.url).searchParams.get("search")?.trim().slice(0, 100).toLowerCase() || "";
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || session.user.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await requireAdmin();
+    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
 
     const [userRows, courseRows, enrollmentRows, progressRows] = await Promise.all([
       db.select().from(users),

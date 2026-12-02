@@ -1,22 +1,14 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
 import { adminAuditLogs, manualAccessGrants, users } from "@/drizzle/schema";
 
 const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
-async function requireSuperAdmin() {
-  const session = await getServerSession(authOptions);
-  const email = session?.user?.email?.toLowerCase();
-  if (!email || email !== SUPER_ADMIN_EMAIL) return null;
-  return db.query.users.findFirst({ where: eq(users.email, email) });
-}
-
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const admin = await requireSuperAdmin();
+    const admin = await requireSuperAdminUser();
     if (!admin) return NextResponse.json({ error: "Acesso restrito ao super administrador." }, { status: 403 });
 
     const grantId = Number((await context.params).id);

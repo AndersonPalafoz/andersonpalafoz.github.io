@@ -6,6 +6,7 @@ import { requireAdmin, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { uploadEducationalImage, MEDIA_IMAGE_BUCKET } from "@/lib/media-image";
 import { createClient } from "@supabase/supabase-js";
 import { getMediaPaginationMeta, parseMediaListQuery } from "@/lib/media-pagination";
+import { UploadValidationError } from "@/lib/upload-content";
 
 function getSupabaseAdmin() {
   const url = process.env.SUPABASE_URL;
@@ -124,6 +125,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, asset: inserted[0] }, { status: 201 });
   } catch (error) {
+    if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Erro ao salvar ativo de mídia:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Erro interno ao salvar arquivo." }, { status: 500 });
   }

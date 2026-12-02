@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { readValidatedUpload, UploadValidationError } from "@/lib/upload-content";
 
 export const AVATAR_BUCKET = "profile-avatars";
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -55,15 +56,15 @@ async function ensureAvatarBucket(supabase: ReturnType<typeof getSupabaseAdmin>)
 export async function uploadAvatar(userId: number, file: File) {
   const validation = validateAvatarInput({ mimeType: file.type, size: file.size });
   if (!validation.valid) {
-    throw new Error(validation.error);
+    throw new UploadValidationError(validation.error, file.size > AVATAR_MAX_BYTES ? 413 : 400);
   }
 
+  const bytes = await readValidatedUpload(file, file.type);
   const supabase = getSupabaseAdmin();
   await ensureAvatarBucket(supabase);
 
   const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
   const objectPath = `users/${userId}/${crypto.randomUUID()}.${extension}`;
-  const bytes = new Uint8Array(await file.arrayBuffer());
   const storage = supabase.storage.from(AVATAR_BUCKET);
 
   const { error } = await storage.upload(objectPath, bytes, {

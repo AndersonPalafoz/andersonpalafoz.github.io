@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { readValidatedUpload, UploadValidationError } from "@/lib/upload-content";
 
 export const MEDIA_IMAGE_BUCKET = "educational-images";
 export const MEDIA_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
@@ -32,13 +33,14 @@ async function ensureBucket(supabase: ReturnType<typeof getSupabaseAdmin>) {
 
 export async function uploadEducationalImage(ownerId: number, file: File, context: "course" | "material" | "assessment") {
   const validation = validateMediaImage({ mimeType: file.type, size: file.size });
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new UploadValidationError(validation.error, file.size > MEDIA_IMAGE_MAX_BYTES ? 413 : 400);
+  const bytes = await readValidatedUpload(file, file.type);
   const supabase = getSupabaseAdmin();
   await ensureBucket(supabase);
   const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1] || "bin";
   const objectPath = `${context}/${ownerId}/${crypto.randomUUID()}.${extension}`;
   const storage = supabase.storage.from(MEDIA_IMAGE_BUCKET);
-  const { error } = await storage.upload(objectPath, new Uint8Array(await file.arrayBuffer()), { contentType: file.type, cacheControl: "31536000", upsert: false });
+  const { error } = await storage.upload(objectPath, bytes, { contentType: file.type, cacheControl: "31536000", upsert: false });
   if (error) throw error;
   const { data } = storage.getPublicUrl(objectPath);
   return { objectPath, url: data.publicUrl };

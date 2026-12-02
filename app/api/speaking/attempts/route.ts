@@ -6,6 +6,7 @@ import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
 import { createSpeakingAttempt, db, getSpeakingAttempts } from "@/lib/db";
 import { activities, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
 import { uploadLearningAudio } from "@/lib/learning-storage";
+import { UploadValidationError } from "@/lib/upload-content";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";
 import { awardMedalIfEligible } from "@/lib/medal-awards";
 
@@ -111,6 +112,7 @@ export async function POST(request: NextRequest) {
       comparison: previous ? { previousScore: previous.aiScore, improvement: analysis.score - (previous.aiScore || 0) } : null,
     });
   } catch (error) {
+    if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error creating speaking attempt:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível salvar a gravação." }, { status: 500 });
   }

@@ -1,28 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { activities, courses, users } from "@/drizzle/schema";
+import { activities, users } from "@/drizzle/schema";
 import { desc, eq } from "drizzle-orm";
+import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
 
 type TaskMetadata = { tag?: string; status?: "pending" | "completed"; subtasks?: Array<{ id: string; title: string; completed: boolean }>; attachments?: Array<{ id: string; name: string; url: string }>; order?: number };
 
-function canManage(role?: string | null) { return role === "professor" || role === "admin"; }
+function canManage(role?: string | null) { return role === "professor" || role === "admin" || role === "super_admin"; }
 function serializeActivity(activity: any) {
   const metadata = (activity.metadata || {}) as TaskMetadata;
   return { ...activity, tag: metadata.tag ?? null, status: metadata.status ?? null, subtasks: metadata.subtasks ?? null, attachments: metadata.attachments ?? null, order: metadata.order ?? null };
 }
 
 async function getAccess(courseId?: number) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || !canManage(session.user.role)) return { response: NextResponse.json({ error: "Não autorizado." }, { status: 403 }) };
-  if (session.user.role === "admin") return { session };
+  const session = await requireTeacherOrAdmin();
+  if (!session || !canManage(session.user.role)) return { response: NextResponse.json({ error: "Não autorizado." }, { status: 403 }) };
+  if (session.user.role === "admin" || session.user.role === "super_admin") return { session };
   const teacher = session.user.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
   if (!teacher || teacher.role !== "professor") return { response: NextResponse.json({ error: "Professor não encontrado." }, { status: 403 }) };
-  if (courseId !== undefined) {
-    const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-    const belongs = course && (course.instructor === "Anderson Palafoz" || course.instructor === teacher.name);
-    if (!belongs) return { response: NextResponse.json({ error: "Você não tem acesso a este curso." }, { status: 403 }) };
+  if (courseId !== undefined && !(await canManageCourse(session, courseId))) {
+    return { response: NextResponse.json({ error: "Você não tem acesso a este curso." }, { status: 403 }) };
   }
   return { session, teacher };
 }
@@ -32,9 +29,16 @@ export async function GET() {
     const access = await getAccess();
     if (access.response) return access.response;
     const allActivities = await db.query.activities.findMany({ with: { course: true }, orderBy: [desc(activities.createdAt)] });
-    if (access.session?.user?.role === "admin") return NextResponse.json({ activities: allActivities.map(serializeActivity) });
-    const teacherName = access.teacher?.name;
-    const filtered = allActivities.filter((activity) => activity.course && (activity.course.instructor === "Anderson Palafoz" || activity.course.instructor === teacherName));
+    if (access.session?.user?.role === "admin" || access.session?.user?.role === "super_admin") {
+      return NextResponse.json({ activities: allActivities.map(serializeActivity) });
+    }
+    const allowedCourseIds = new Set<number>();
+    for (const activity of allActivities) {
+      if (activity.courseId && await canManageCourse(access.session!, activity.courseId)) {
+        allowedCourseIds.add(activity.courseId);
+      }
+    }
+    const filtered = allActivities.filter((activity) => allowedCourseIds.has(activity.courseId));
     return NextResponse.json({ activities: filtered.map(serializeActivity) });
   } catch (error) { console.error("Erro ao carregar atividades:", error); return NextResponse.json({ error: "Não foi possível carregar as atividades." }, { status: 500 }); }
 }

@@ -1,15 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { articleComments, articleCommentReplies, articles, notifications, users } from "@/drizzle/schema";
 
 export const dynamic = "force-dynamic";
-
-function adminOnly(session: { user?: { role?: string | null } } | null) {
-  return Boolean(session?.user?.role === "admin");
-}
 
 function parseId(value: string | null) {
   const parsed = Number(value);
@@ -53,8 +48,8 @@ async function loadArticleReviews(articleId: number) {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!adminOnly(session)) {
+    const session = await requireAdmin();
+    if (!session?.user) {
       return NextResponse.json({ error: "Acesso restrito a administradores." }, { status: 403 });
     }
 
@@ -71,8 +66,8 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!adminOnly(session) || !session?.user?.email) {
+    const session = await requireAdmin();
+    if (!session?.user?.email) {
       return NextResponse.json({ error: "Acesso restrito a administradores." }, { status: 403 });
     }
 
