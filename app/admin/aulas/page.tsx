@@ -306,7 +306,7 @@ export default function AdminAulasPage() {
                   <div className="relative flex gap-2">
                     <Headphones className="absolute left-3 top-3.5 text-gray-400 dark:text-slate-500" size={18} />
                     <input
-                      type="url"
+                      type="text"
                       value={formData.audioUrl}
                       onChange={(e) => setFormData({ ...formData, audioUrl: e.target.value })}
                       placeholder="https://.../listening.mp3"

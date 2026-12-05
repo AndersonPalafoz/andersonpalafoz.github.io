@@ -4,6 +4,7 @@ import { strToU8, zipSync } from "fflate";
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
   getBucket: vi.fn(),
+  createBucket: vi.fn(),
   from: vi.fn(),
   upload: vi.fn(),
   getPublicUrl: vi.fn(),
@@ -13,7 +14,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
 import { matchesUploadContent, UploadValidationError } from "@/lib/upload-content";
 import { uploadAvatar, AVATAR_MAX_BYTES } from "@/lib/avatar";
 import { uploadEducationalImage } from "@/lib/media-image";
-import { uploadCertificateTemplate, uploadLearningAudio, uploadSignedCertificatePdf } from "@/lib/learning-storage";
+import { getLearningAudioObjectPath, uploadCertificateTemplate, uploadLearningAudio, uploadSignedCertificatePdf } from "@/lib/learning-storage";
 
 const signatures: [string, number[]][] = [
   ["image/jpeg", [0xff, 0xd8, 0xff, 0xe0]],
@@ -43,7 +44,8 @@ describe("verificação de conteúdo em uploads", () => {
     mocks.from.mockReturnValue({ upload: mocks.upload, getPublicUrl: mocks.getPublicUrl });
     mocks.upload.mockResolvedValue({ error: null });
     mocks.getPublicUrl.mockReturnValue({ data: { publicUrl: "https://storage.example.com/file" } });
-    mocks.createClient.mockReturnValue({ storage: { getBucket: mocks.getBucket, from: mocks.from } });
+    mocks.createBucket.mockResolvedValue({ error: null });
+    mocks.createClient.mockReturnValue({ storage: { getBucket: mocks.getBucket, createBucket: mocks.createBucket, from: mocks.from } });
   });
 
   it.each(signatures)("reconhece assinatura %s e rejeita conteúdo disfarçado", (mimeType, signature) => {
@@ -82,6 +84,35 @@ describe("verificação de conteúdo em uploads", () => {
     await upload(file(bytes, name, type));
     expect(mocks.upload).toHaveBeenCalledOnce();
     expect(mocks.upload.mock.calls[0][1]).toEqual(bytes);
+  });
+
+  it("aceita somente referências de áudio reconhecidas do storage configurado", () => {
+    expect(getLearningAudioObjectPath("learning-audio/student-attempt/1/abc-123.webm")).toBe("student-attempt/1/abc-123.webm");
+    expect(getLearningAudioObjectPath("https://storage.example.com/storage/v1/object/public/learning-audio/teacher-feedback/2/abc.webm")).toBe("teacher-feedback/2/abc.webm");
+    expect(() => getLearningAudioObjectPath("https://evil.example/storage/v1/object/public/learning-audio/student-attempt/1/abc.webm")).toThrow();
+    expect(() => getLearningAudioObjectPath("student-attempt/1/../2/audio.webm")).toThrow();
+  });
+
+  it("recusa gravações quando o bucket existente é público", async () => {
+    mocks.getBucket.mockResolvedValue({ data: { public: true } });
+    await expect(uploadLearningAudio(1, file(signatures[4][1], "audio.webm", "audio/webm"), "student-attempt")).rejects.toThrow("precisa ser privado");
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(mocks.getPublicUrl).not.toHaveBeenCalled();
+  });
+
+  it("cria bucket privado e salva apenas a referência do objeto", async () => {
+    mocks.getBucket.mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: { public: false }, error: null });
+    const result = await uploadLearningAudio(1, file(signatures[4][1], "audio.webm", "audio/webm"), "student-attempt");
+    expect(mocks.createBucket).toHaveBeenCalledWith("learning-audio", expect.objectContaining({ public: false }));
+    expect(result.url).toMatch(/^learning-audio\/student-attempt\/1\//);
+    expect(mocks.getPublicUrl).not.toHaveBeenCalled();
+  });
+
+  it("recusa upload se outro processo criou o bucket público", async () => {
+    mocks.getBucket.mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: { public: true }, error: null });
+    mocks.createBucket.mockResolvedValue({ error: { message: "already exists" } });
+    await expect(uploadLearningAudio(1, file(signatures[4][1], "audio.webm", "audio/webm"), "student-attempt")).rejects.toThrow("privacidade");
+    expect(mocks.upload).not.toHaveBeenCalled();
   });
 
   it("não confunde a extensão do nome com o MIME verificado", async () => {

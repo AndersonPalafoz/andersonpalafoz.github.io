@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     if (!Number.isInteger(parsedCourseId) || parsedCourseId <= 0 || !title?.trim()) return NextResponse.json({ error: "courseId e title são obrigatórios" }, { status: 400 });
 
     const normalizedAudioUrl = typeof audioUrl === "string" ? audioUrl.trim() : "";
-    if (normalizedAudioUrl) {
+    if (normalizedAudioUrl && !/^learning-audio\/teacher-listening\/[1-9]\d*\/[a-zA-Z0-9-]+\.(webm|ogg|mp3|wav|mp4)$/.test(normalizedAudioUrl)) {
       try {
         const parsedAudioUrl = new URL(normalizedAudioUrl);
         if (!['http:', 'https:'].includes(parsedAudioUrl.protocol)) throw new Error();
