@@ -31,9 +31,9 @@ vi.mock("@/lib/db", async () => {
     },
   };
 });
-vi.mock("@/lib/learning-storage", () => ({ createSignedLearningAudioUrl: mocks.createSignedLearningAudioUrl }));
+vi.mock("@/lib/learning-storage", () => ({ createSignedLearningAudioUrl: mocks.createSignedLearningAudioUrl, getLearningAudioObjectPath: (value: string) => value.replace(/^learning-audio\//, "") }));
 
-import { GET, PATCH } from "./route";
+import { GET, PATCH, POST } from "./route";
 
 const teacherSession = { user: { id: 7, email: "teacher@example.com", role: "professor" } };
 const activity = { id: 12, courseId: 5, offerId: 8, title: "Prática oral" };
@@ -124,6 +124,18 @@ describe("API de Speaking — autorização por curso e turma", () => {
     const response = await GET(new NextRequest("http://localhost/api/speaking"));
     expect((await response.json()).submissions).toEqual([]);
     expect(mocks.createSignedLearningAudioUrl).not.toHaveBeenCalled();
+  });
+
+  it("não assina referência de gravação pertencente a outro aluno", async () => {
+    mocks.findMany.mockResolvedValue([{ ...submission, audioResponseUrl: "learning-audio/student-attempt/99/attempt.webm" }]);
+    const response = await GET(new NextRequest("http://localhost/api/speaking"));
+    expect((await response.json()).submissions).toEqual([]);
+    expect(mocks.createSignedLearningAudioUrl).not.toHaveBeenCalled();
+  });
+
+  it("não aceita referências arbitrárias pelo envio legado", async () => {
+    expect((await POST()).status).toBe(410);
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 
   it("inclui a autorização atual na própria atualização da avaliação", async () => {

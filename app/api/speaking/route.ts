@@ -1,51 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { and, desc, eq, exists, isNull, ne, or, sql } from "drizzle-orm";
-import { activities, courseOffers, courseOfferTeacherAssignments, courses, userActivityProgress, users } from "@/drizzle/schema";
+import { and, desc, eq } from "drizzle-orm";
+import { userActivityProgress } from "@/drizzle/schema";
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { createSignedLearningAudioUrl } from "@/lib/learning-storage";
+import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
+import { speakingAccessScope } from "@/lib/speaking-access";
 
 export const dynamic = "force-dynamic";
-
-function speakingAccessScope(userId: number, isAdministrator: boolean) {
-  const activeActor = exists(db.select({ id: users.id }).from(users).where(and(
-    eq(users.id, userId),
-    eq(users.role, isAdministrator ? "admin" : "professor"),
-    eq(users.approvalStatus, "approved"),
-    isNull(users.deletedAt),
-  )));
-
-  if (isAdministrator) return activeActor;
-
-  const assignedOffer = exists(db.select({ id: courseOffers.id }).from(courseOffers).where(and(
-    eq(courseOffers.id, activities.offerId),
-    or(
-      eq(courseOffers.ownerTeacherId, userId),
-      exists(db.select({ id: courseOfferTeacherAssignments.id }).from(courseOfferTeacherAssignments).where(and(
-        eq(courseOfferTeacherAssignments.offerId, courseOffers.id),
-        eq(courseOfferTeacherAssignments.teacherId, userId),
-      ))),
-    ),
-  )));
-  const legacyCourse = exists(db.select({ id: courses.id }).from(courses)
-    .innerJoin(users, eq(users.id, userId))
-    .where(and(
-      eq(courses.id, activities.courseId),
-      ne(sql`trim(${courses.instructor})`, ""),
-      or(
-        eq(sql`lower(${courses.instructor})`, sql`lower(${users.name})`),
-        eq(sql`lower(${courses.instructor})`, sql`lower(${users.email})`),
-      ),
-    )));
-  const assignedActivity = exists(db.select({ id: activities.id }).from(activities).where(and(
-    eq(activities.id, userActivityProgress.activityId),
-    or(assignedOffer, and(isNull(activities.offerId), legacyCourse)),
-  )));
-
-  return and(activeActor, assignedActivity);
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -76,6 +37,8 @@ export async function GET(request: NextRequest) {
 
     for (const submission of submissions) {
       if (!submission.audioResponseUrl?.trim() || !submission.activity) continue;
+      const audioPath = getLearningAudioObjectPath(submission.audioResponseUrl);
+      if (!audioPath.startsWith(`student-attempt/${submission.userId}/`)) continue;
 
       speakingSubmissions.push({
         id: submission.id,
@@ -84,7 +47,7 @@ export async function GET(request: NextRequest) {
         studentEmail: submission.user?.email || "",
         activityId: submission.activityId,
         activityTitle: submission.activity.title || "Prática de Speaking",
-        audioUrl: await createSignedLearningAudioUrl(submission.audioResponseUrl),
+        audioUrl: await createSignedLearningAudioUrl(audioPath),
         transcript: "",
         feedback: submission.teacherFeedback || "",
         score: submission.score || 0,
@@ -100,55 +63,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Faça login para enviar sua gravação." }, { status: 401 });
-    }
-
-    const body = await request.json().catch(() => null);
-    if (!body || !body.activityId || !body.audioUrl) {
-      return NextResponse.json({ error: "Atividade e URL do áudio são obrigatórias." }, { status: 400 });
-    }
-
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!user) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 401 });
-
-    const activityId = Number(body.activityId);
-    const audioUrl = String(body.audioUrl);
-    const submissionText = body.transcript ? String(body.transcript) : "";
-
-    // Verificar se já existe progresso para esta atividade
-    const existing = await db.query.userActivityProgress.findFirst({
-      where: and(eq(userActivityProgress.userId, user.id), eq(userActivityProgress.activityId, activityId)),
-    });
-
-    if (existing) {
-      const [updated] = await db.update(userActivityProgress)
-        .set({
-          audioResponseUrl: audioUrl,
-          status: "in_progress",
-          submittedAt: new Date(),
-        })
-        .where(eq(userActivityProgress.id, existing.id))
-        .returning();
-      return NextResponse.json({ success: true, progress: updated });
-    } else {
-      const [inserted] = await db.insert(userActivityProgress).values({
-        userId: user.id,
-        activityId,
-        audioResponseUrl: audioUrl,
-        status: "in_progress",
-        score: 0,
-        submittedAt: new Date(),
-      }).returning();
-      return NextResponse.json({ success: true, progress: inserted });
-    }
-  } catch (error) {
-    console.error("Error saving speaking submission:", error);
-    return NextResponse.json({ error: "Erro ao salvar áudio da atividade." }, { status: 500 });
-  }
+export async function POST() {
+  return NextResponse.json({ error: "Envie gravações pela rota de tentativas de Speaking." }, { status: 410 });
 }
 
 export async function PATCH(request: Request) {
