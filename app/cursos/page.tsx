@@ -89,7 +89,8 @@ export default async function CursosPage() {
               </p>
             </div>
 
-            {/* Stats */}
+            {/* Stats — ocultas enquanto não há cursos publicados */}
+            {cursos.length > 0 && (
             <div className="grid max-w-2xl grid-cols-3 gap-3 pt-8 sm:gap-6">
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 p-4 sm:p-5">
                 <p className="text-3xl font-black text-red-600">{cursos.length}</p>
@@ -104,6 +105,7 @@ export default async function CursosPage() {
                 <p className="text-gray-600 dark:text-slate-400 text-sm">Níveis no catálogo</p>
               </div>
             </div>
+            )}
           </div>
         </div>
       </section>
@@ -174,9 +176,15 @@ export default async function CursosPage() {
           <CourseTypeLegend />
 
           {cursos.length === 0 ? (
-            <p className="text-center text-gray-600 dark:text-slate-400">
-              Nenhum curso publicado no momento. Volte em breve!
-            </p>
+            <div className="mx-auto max-w-xl text-center">
+              <p className="text-gray-600 dark:text-slate-400">
+                Nenhum curso publicado no momento. Fale comigo no WhatsApp para conhecer as modalidades, os níveis e os próximos passos.
+              </p>
+              <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-red-600 px-8 py-4 text-lg font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2">
+                <MessageCircle size={20} aria-hidden="true" />
+                Falar no WhatsApp
+              </a>
+            </div>
           ) : (
             <CourseCatalog
               courses={cursos.map((curso) => ({
@@ -216,9 +224,16 @@ export default async function CursosPage() {
               <MessageCircle size={20} aria-hidden="true" />
               Conversar sobre meu nível
             </a>
-            <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              Ver cursos
-            </Link>
+            {cursos.length === 0 ? (
+              <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <MessageCircle size={20} aria-hidden="true" />
+                Falar no WhatsApp
+              </a>
+            ) : (
+              <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                Ver cursos
+              </Link>
+            )}
           </div>
         </div>
       </section>
