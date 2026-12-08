@@ -67,7 +67,9 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
     return courses.filter((course) => {
       const courseLevel = normalizeLevel(course.level);
       const matchesGoal =
-        !goalEntry || goalEntry.levels.includes(courseLevel) || courseLevel === "";
+        !goalEntry ||
+        (goalEntry.levels as readonly string[]).includes(courseLevel) ||
+        courseLevel === "";
       const matchesLevel =
         level === "unknown" || level === "all" || courseLevel === level || courseLevel === "";
       return matchesGoal && matchesLevel && matchesFormat(course, format);
