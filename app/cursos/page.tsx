@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookOpen, MessageCircle, Target, ArrowRight, Lightbulb, PencilLine, Mic2, RotateCcw } from "lucide-react";
 import { CONTACT_WHATSAPP_HOMEPAGE_URL } from "@/lib/contact";
 import { CourseCatalog } from "@/components/course-catalog";
+import { CourseFinder } from "@/components/course-finder";
 import { CourseTypeLegend } from "@/components/course-type-legend";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -170,6 +171,21 @@ export default async function CursosPage() {
           <h2 className="mb-16 text-center text-4xl font-black text-slate-900 dark:text-white md:text-5xl">
             Encontre seu curso
           </h2>
+
+          <CourseFinder
+            courses={cursos.map((curso) => ({
+              id: curso.id,
+              title: curso.title,
+              level: curso.level,
+              category: curso.category,
+              description: curso.description,
+              courseType: curso.courseType,
+              syncModality: curso.syncModality,
+              modalities: (publishedOffersByCourse.get(curso.id) ?? [])
+                .map((offer) => offer.modality)
+                .filter((m): m is string => Boolean(m)),
+            }))}
+          />
 
           <CourseTypeLegend />
 

@@ -43,6 +43,16 @@ export function HomepageHero({ title }: { title: string }) {
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </div>
+            <p className="mt-4 text-sm text-white/85">
+              Não sabe seu nível?{" "}
+              <Link
+                href="/teste-de-nivel"
+                onClick={() => track("homepage_cta_click", { action: "level-test", placement: "hero" })}
+                className="font-bold text-white underline underline-offset-4 hover:text-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                Faça o teste gratuito de nível
+              </Link>
+            </p>
           </div>
 
           <div className="relative order-1 aspect-[16/9] overflow-hidden bg-red-950 min-[900px]:order-2 min-[900px]:aspect-auto min-[900px]:min-h-[450px]">
