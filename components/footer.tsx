@@ -54,3 +54,5 @@ export function Footer() {
         <div className="mt-12 grid gap-5 border-t border-white/10 pt-7 text-center sm:grid-cols-[1fr_auto] sm:text-left"><p className="font-display text-sm italic leading-6 text-stone-400">“Tudo quanto fizerdes, fazei-o de todo coração, como para o Senhor.”<span className="not-italic text-stone-500"> — Colossenses 3:23</span></p><p className="text-xs text-stone-500 sm:text-right">© 2026 Anderson Palafoz.<br className="sm:hidden" /> Todos os direitos reservados.</p></div>
       </div>
     </footer>
+  );
+}
