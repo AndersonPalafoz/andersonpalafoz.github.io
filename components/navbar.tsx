@@ -164,7 +164,7 @@ export function Navbar() {
   }, [session]);
 
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-  const linkClass = (href: string) => `relative flex min-h-11 items-center rounded-full px-3.5 py-2 text-[13px] font-bold transition-all hover:-translate-y-0.5 ${isActive(href) ? "bg-red-50 text-red-700 shadow-sm ring-1 ring-red-200/70 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-900/40" : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-400"}`;
+  const linkClass = (href: string) => `relative flex min-h-11 items-center rounded-full px-3.5 py-2 text-[13px] font-bold transition-all hover:-translate-y-0.5 ${isActive(href) ? "bg-amber-50 text-amber-800 shadow-sm ring-1 ring-amber-200/70 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30" : "text-gray-700 dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-[#3A2C1E] hover:text-amber-700 dark:hover:text-amber-300"}`;
 
   return (
     <>
@@ -176,10 +176,10 @@ export function Navbar() {
       )}
 
       {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className="fixed inset-0 top-[4.75rem] z-40 cursor-default bg-slate-950/25 backdrop-blur-[1px] lg:hidden" />}
-      <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b transition-all duration-300 ${scrolled ? "border-slate-200/80 bg-white/90 shadow-[0_12px_40px_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-slate-800 dark:bg-slate-900/90" : "border-slate-200/60 bg-white/95 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-900/95"}`}>
+      <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b transition-all duration-300 ${scrolled ? "border-[#E7DCC8]/80 bg-[#FFFDF7]/90 shadow-[0_12px_40px_rgba(59,42,24,0.08)] backdrop-blur-2xl dark:border-[#3A2C1E] dark:bg-[#241A10]/90" : "border-[#E7DCC8]/60 bg-[#FFFDF7]/95 shadow-[0_8px_30px_rgba(59,42,24,0.04)] backdrop-blur-xl dark:border-[#3A2C1E]/70 dark:bg-[#241A10]/95"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex min-h-[4.75rem] items-center justify-between gap-4">
-            <Link href="/" className="group shrink-0 rounded-2xl border border-slate-200/70 bg-white/95 px-2.5 py-1.5 shadow-[0_8px_22px_rgba(15,23,42,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-red-600 dark:border-slate-700 dark:bg-slate-100" aria-label="Anderson Palafoz — página inicial">
+            <Link href="/" className="group shrink-0 rounded-2xl border border-[#E7DCC8]/70 bg-[#FFFDF7]/95 px-2.5 py-1.5 shadow-[0_8px_22px_rgba(59,42,24,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-amber-700 dark:border-[#3A2C1E] dark:bg-[#FFFDF7]" aria-label="Anderson Palafoz — página inicial">
               <Image
                 src={BRAND_ASSETS.horizontal}
                 alt="Anderson Palafoz — Professor de Inglês"
@@ -202,12 +202,12 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-bold text-gray-700 dark:text-gray-200 transition hover:border-red-300 hover:shadow-sm"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-bold text-gray-700 dark:text-gray-200 transition hover:border-amber-300 hover:shadow-sm"
                   aria-expanded={themeDropdownOpen}
                   aria-label="Opções de tema e acessibilidade"
                   title="Alterar tema visual"
                 >
-                  <Palette size={16} className="text-red-600 dark:text-red-400" />
+                  <Palette size={16} className="text-amber-700 dark:text-amber-300" />
                   <span className="capitalize">{themeMode === "contrast" ? "Alto Contraste" : themeMode}</span>
                 </button>
 
@@ -216,21 +216,21 @@ export function Navbar() {
                     <button
                       type="button"
                       onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }}
-                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${themeMode === "light" ? "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"}`}
+                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${themeMode === "light" ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"}`}
                     >
                       <Sun size={15} /> Modo Claro
                     </button>
                     <button
                       type="button"
                       onClick={() => { applyTheme("dark"); setThemeDropdownOpen(false); }}
-                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${themeMode === "dark" ? "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"}`}
+                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${themeMode === "dark" ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"}`}
                     >
                       <Moon size={15} /> Modo Escuro
                     </button>
                     <button
                       type="button"
                       onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }}
-                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${themeMode === "system" ? "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"}`}
+                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${themeMode === "system" ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"}`}
                     >
                       <Laptop size={15} /> Automático (Sistema)
                     </button>
@@ -246,13 +246,13 @@ export function Navbar() {
               </div>
 
               {session ? <>
-                <Link href="/dashboard/desejos" aria-label={`Abrir Lista de Desejos${wishlistCount ? `, ${wishlistCount} cursos salvos` : ""}`} className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 transition hover:border-red-200 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 ${wishlistPulse ? "animate-pulse" : ""}`}>
-                  <Heart size={17} className={wishlistCount > 0 || wishlistPulse ? "fill-red-500 text-red-500" : ""} />
-                  {wishlistCount > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-5 text-white">{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
+                <Link href="/dashboard/desejos" aria-label={`Abrir Lista de Desejos${wishlistCount ? `, ${wishlistCount} cursos salvos` : ""}`} className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 transition hover:border-amber-200 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700 ${wishlistPulse ? "animate-pulse" : ""}`}>
+                  <Heart size={17} className={wishlistCount > 0 || wishlistPulse ? "fill-amber-600 text-amber-600" : ""} />
+                  {wishlistCount > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-amber-700 px-1.5 py-0.5 text-center text-[10px] font-black leading-5 text-white">{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
                 </Link>
                 <NotificationBell />
                 {/* Links de Professor e Admin movidos estritamente para o dashboard conforme solicitado */}
-                <Link href="/dashboard" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-600 px-4 text-xs font-black text-white shadow-sm shadow-red-600/20 transition hover:-translate-y-0.5 hover:bg-red-700"><LayoutDashboard size={15} /> Minha área</Link>
+                <Link href="/dashboard" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-amber-700 px-4 text-xs font-black text-white shadow-sm shadow-amber-700/20 transition hover:-translate-y-0.5 hover:bg-amber-800"><LayoutDashboard size={15} /> Minha área</Link>
                 
                 {/* Indicador de Ofensiva Diária (Streak) Dinâmico */}
                 <StreakBadge />
@@ -262,14 +262,14 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 p-1 pl-2 transition hover:border-red-300 hover:shadow-sm"
+                    className="flex items-center gap-2 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 p-1 pl-2 transition hover:border-amber-300 hover:shadow-sm"
                     aria-expanded={userDropdownOpen}
                   >
                     <span className="text-xs font-bold text-gray-800 dark:text-gray-200 max-w-[100px] truncate">{session.user?.name || "Conta"}</span>
                     {session.user?.image ? (
                       <Image src={session.user.image} alt={session.user?.name || "Avatar"} width={28} height={28} className="h-7 w-7 rounded-full object-cover" />
                     ) : (
-                      <div className="h-7 w-7 rounded-full bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 flex items-center justify-center font-bold text-xs">
+                      <div className="h-7 w-7 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-xs">
                         {session.user?.name ? session.user.name.charAt(0).toUpperCase() : "U"}
                       </div>
                     )}
@@ -282,13 +282,13 @@ export function Navbar() {
                         <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">{session.user?.email}</p>
                       </div>
                       <div className="py-1">
-                        <Link href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
+                        <Link href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700">
                           <User size={15} /> Meu Perfil
                         </Link>
-                        <Link href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
+                        <Link href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700">
                           <Receipt size={15} /> Faturamento e Recibos
                         </Link>
-                        <Link href="/dashboard" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
+                        <Link href="/dashboard" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700">
                           <LayoutDashboard size={15} /> Painel do Aluno
                         </Link>
                       </div>
@@ -296,7 +296,7 @@ export function Navbar() {
                         <button
                           type="button"
                           onClick={() => { setUserDropdownOpen(false); void signOut(); }}
-                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10"
                         >
                           <LogOut size={15} /> Sair da conta
                         </button>
@@ -304,7 +304,7 @@ export function Navbar() {
                     </div>
                   )}
                 </div>
-              </> : <Link href="/login" className="inline-flex h-10 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-black text-white shadow-sm shadow-red-600/20 transition hover:-translate-y-0.5 hover:bg-red-700"><LogIn size={16} /> Entrar</Link>}
+              </> : <Link href="/login" className="inline-flex h-10 items-center gap-2 rounded-full bg-amber-700 px-5 text-sm font-black text-white shadow-sm shadow-amber-700/20 transition hover:-translate-y-0.5 hover:bg-amber-800"><LogIn size={16} /> Entrar</Link>}
             </div>
 
             <div className="flex items-center gap-2 lg:hidden">
@@ -324,23 +324,23 @@ export function Navbar() {
               >
                 {themeMode === "dark" ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} />}
               </button>
-              <button type="button" onClick={() => setIsOpen((open) => !open)} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 transition hover:border-red-200 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600" aria-label={isOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={isOpen} aria-controls="mobile-navigation">
+              <button type="button" onClick={() => setIsOpen((open) => !open)} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 transition hover:border-amber-200 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700" aria-label={isOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={isOpen} aria-controls="mobile-navigation">
                 {isOpen ? <X size={21} /> : <Menu size={21} />}
               </button>
             </div>
           </div>
 
-          {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className="my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl border border-slate-200/80 bg-white/95 px-2 py-4 shadow-[0_20px_50px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95 lg:hidden">
-            {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between rounded-2xl bg-red-600 px-3.5 py-3 text-sm font-black text-white shadow-sm shadow-red-600/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-[10px] font-bold uppercase tracking-[0.12em] text-red-100">Painel</span></Link>}
+          {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className="my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[#E7DCC8]/80 bg-[#FFFDF7]/95 px-2 py-4 shadow-[0_20px_50px_rgba(59,42,24,0.12)] backdrop-blur-xl dark:border-[#3A2C1E] dark:bg-[#241A10]/95 lg:hidden">
+            {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between rounded-2xl bg-amber-700 px-3.5 py-3 text-sm font-black text-white shadow-sm shadow-amber-700/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-[10px] font-bold uppercase tracking-[0.12em] text-amber-100">Painel</span></Link>}
             <div className="grid gap-1">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.label}</Link>)}
             </div>
             <div className="mt-3 grid gap-2 border-t border-gray-100 dark:border-slate-800 pt-3">
               {session ? <>
-                <Link href="/dashboard/desejos" onClick={() => setIsOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600"><span className="flex items-center gap-2"><Heart size={17} className={wishlistCount > 0 ? "fill-red-500 text-red-500" : ""} /> Lista de Desejos</span>{wishlistCount > 0 && <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-black text-white">{wishlistCount}</span>}</Link>
-                <Link href="/dashboard/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600"><User size={17} /> Meu Perfil e Faturamento</Link>
-                <button type="button" onClick={() => signOut()} className="flex items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"><LogOut size={17} /> Sair</button>
-              </> : <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-xl bg-red-600 px-3 py-3 text-sm font-black text-white"><LogIn size={17} /> Entrar</Link>}
+                <Link href="/dashboard/desejos" onClick={() => setIsOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700"><span className="flex items-center gap-2"><Heart size={17} className={wishlistCount > 0 ? "fill-amber-600 text-amber-600" : ""} /> Lista de Desejos</span>{wishlistCount > 0 && <span className="rounded-full bg-amber-700 px-2 py-0.5 text-[10px] font-black text-white">{wishlistCount}</span>}</Link>
+                <Link href="/dashboard/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-amber-500/10 hover:text-amber-700"><User size={17} /> Meu Perfil e Faturamento</Link>
+                <button type="button" onClick={() => signOut()} className="flex items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10"><LogOut size={17} /> Sair</button>
+              </> : <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-xl bg-amber-700 px-3 py-3 text-sm font-black text-white"><LogIn size={17} /> Entrar</Link>}
             </div>
           </div>}
         </div>
