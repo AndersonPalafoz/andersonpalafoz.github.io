@@ -43,6 +43,51 @@ const config: Config = {
           navy: "#1D3557",
           navylight: "#2E5A88",
         },
+        /* Azul-marinho da identidade (inglês), em tons — usado no lugar dos
+           azuis genéricos do Tailwind (blue/sky/indigo). */
+        navy: {
+          50: "#EEF2F7",
+          100: "#DCE6F0",
+          200: "#B9CBE0",
+          300: "#8FA9C6",
+          400: "#5B7FA6",
+          500: "#3E6491",
+          600: "#2E5A88",
+          700: "#1D3557",
+          800: "#16263F",
+          900: "#101C2E",
+          950: "#0B1524",
+        },
+        /* Verde de sucesso da identidade (sálvia contido), no lugar do
+           emerald genérico. */
+        success: {
+          50: "#EFF6F1",
+          100: "#DDECE1",
+          200: "#BFD9C7",
+          300: "#9CC3A8",
+          400: "#6FA382",
+          500: "#4A7A5B",
+          600: "#3E6850",
+          700: "#33543F",
+          800: "#2A4434",
+          900: "#223729",
+          950: "#121F16",
+        },
+        /* Âmbar de aviso da identidade (dourado quente), no lugar do amber
+           genérico em alertas. O dourado continua só nas estrelas/chamas. */
+        warn: {
+          50: "#FDF6E7",
+          100: "#FAEBCB",
+          200: "#F5D795",
+          300: "#EDBE5C",
+          400: "#E3A82F",
+          500: "#D97706",
+          600: "#B45309",
+          700: "#92400E",
+          800: "#78350F",
+          900: "#451A03",
+          950: "#2A1203",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

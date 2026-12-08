@@ -77,9 +77,9 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
   return (
     <div className="flex flex-wrap gap-2">
       <Button onClick={exportCSV} variant="outline" className="h-10 gap-2">
-        <Download size={16} className="text-red-600" /> Exportar CSV
+        <Download size={16} className="text-primary" /> Exportar CSV
       </Button>
-      <Button onClick={exportPDF} className="h-10 gap-2 bg-red-600 text-white hover:bg-red-700">
+      <Button onClick={exportPDF} className="h-10 gap-2 bg-primary text-white hover:bg-primary/90">
         <FileText size={16} /> Exportar PDF
       </Button>
     </div>

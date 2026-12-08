@@ -15,7 +15,7 @@ export function MaterialCard({ id, title, type, level, description }: MaterialCa
     <article className="surface-card interactive-card flex h-full flex-col p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="inline-flex rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-red-700 dark:bg-red-950/40 dark:text-red-300">{type}</span>
+          <span className="inline-flex rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-primary dark:bg-primary/15 dark:text-red-300">{type}</span>
           <p className="mt-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Nível {level}</p>
         </div>
         <FileText size={19} className="text-primary" aria-hidden="true" />

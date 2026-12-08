@@ -65,100 +65,100 @@ export default function MeusCursosExternosPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 font-sans text-slate-900 dark:bg-slate-950 dark:text-white md:p-10">
+    <main className="min-h-screen bg-muted/60 p-6 font-sans text-foreground dark:bg-background dark:text-foreground md:p-10">
       <div className="mx-auto max-w-5xl space-y-8">
-        <header className="flex items-center justify-between border-b border-slate-200 pb-6 dark:border-slate-800">
+        <header className="flex items-center justify-between border-b border-border pb-6 dark:border-border">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition shadow-xs"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-navy-800 transition shadow-xs"
                 title="Voltar ao Dashboard"
               >
                 <ArrowLeft size={18} />
               </Link>
-              <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                <BookOpen className="text-red-600" size={26} /> Meus Cursos, Notas e Frequências Externas
+              <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-foreground dark:text-foreground">
+                <BookOpen className="text-primary" size={26} /> Meus Cursos, Notas e Frequências Externas
               </h1>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 pl-13">
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground pl-13">
               Acompanhe seu desempenho acadêmico, notas lançadas pelos professores, taxa de presença e materiais disponibilizados.
             </p>
           </div>
         </header>
 
         {loading ? (
-          <div className="py-24 text-center text-gray-400 text-xs font-semibold flex flex-col items-center justify-center gap-3">
-            <Loader2 size={24} className="animate-spin text-red-600" /> Carregando seus registros acadêmicos...
+          <div className="py-24 text-center text-muted-foreground text-xs font-semibold flex flex-col items-center justify-center gap-3">
+            <Loader2 size={24} className="animate-spin text-primary" /> Carregando seus registros acadêmicos...
           </div>
         ) : enrollments.length === 0 ? (
-          <div className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center space-y-3 shadow-sm">
-            <Building2 size={32} className="mx-auto text-gray-400" />
-            <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">Nenhum curso externo vinculado</h3>
-            <p className="text-xs text-gray-500">Seu e-mail não está associado a nenhuma turma institucional ou externa no momento.</p>
+          <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-12 text-center space-y-3 shadow-sm">
+            <Building2 size={32} className="mx-auto text-muted-foreground" />
+            <h3 className="text-sm font-bold text-foreground dark:text-muted-foreground">Nenhum curso externo vinculado</h3>
+            <p className="text-xs text-muted-foreground">Seu e-mail não está associado a nenhuma turma institucional ou externa no momento.</p>
           </div>
         ) : (
           <div className="space-y-8">
             {enrollments.map(({ student, classItem, grades, materials, attendanceStats }) => (
-              <div key={classItem.id} className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-8 shadow-sm space-y-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 dark:border-slate-800 pb-4">
+              <div key={classItem.id} className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-6 md:p-8 shadow-sm space-y-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border dark:border-border pb-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border border-slate-200 bg-slate-100 text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300">
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300">
                         {classItem.institution}
                       </span>
-                      <span className="text-xs font-bold text-gray-500">Período: {classItem.academicTerm}</span>
+                      <span className="text-xs font-bold text-muted-foreground">Período: {classItem.academicTerm}</span>
                     </div>
-                    <h2 className="text-xl font-black text-gray-950 dark:text-white">{classItem.className}</h2>
-                    <p className="text-xs font-semibold text-red-600 dark:text-red-400">{classItem.courseName}</p>
+                    <h2 className="text-xl font-black text-foreground dark:text-foreground">{classItem.className}</h2>
+                    <p className="text-xs font-semibold text-primary dark:text-red-400">{classItem.courseName}</p>
                   </div>
-                  <div className="bg-gray-50 dark:bg-slate-800/60 px-4 py-3 rounded-2xl text-right">
-                    <p className="text-[10px] font-bold uppercase text-gray-500">Aluno Matriculado</p>
-                    <p className="text-xs font-black text-gray-950 dark:text-white">{student.name}</p>
-                    {student.studentIdNumber && <p className="text-[10px] text-gray-400">Matrícula: {student.studentIdNumber}</p>}
+                  <div className="bg-muted/60 dark:bg-muted/60 px-4 py-3 rounded-2xl text-right">
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground">Aluno Matriculado</p>
+                    <p className="text-xs font-black text-foreground dark:text-foreground">{student.name}</p>
+                    {student.studentIdNumber && <p className="text-[10px] text-muted-foreground">Matrícula: {student.studentIdNumber}</p>}
                   </div>
                 </div>
 
                 {/* Estatísticas de Frequência */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 space-y-1">
-                    <p className="text-[10px] font-bold uppercase text-gray-500 flex items-center gap-1.5">
-                      <Calendar size={14} className="text-red-600" /> Frequência / Presença
+                  <div className="p-4 rounded-2xl border border-border bg-muted/60 dark:border-border dark:bg-card border border-border dark:border-border space-y-1">
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground flex items-center gap-1.5">
+                      <Calendar size={14} className="text-primary" /> Frequência / Presença
                     </p>
-                    <p className="text-lg font-black text-gray-950 dark:text-white">{attendanceStats.attendanceRate}%</p>
-                    <p className="text-[11px] text-gray-500">{attendanceStats.presentCount} presenças em {attendanceStats.totalClasses} aulas chamadas</p>
+                    <p className="text-lg font-black text-foreground dark:text-foreground">{attendanceStats.attendanceRate}%</p>
+                    <p className="text-[11px] text-muted-foreground">{attendanceStats.presentCount} presenças em {attendanceStats.totalClasses} aulas chamadas</p>
                   </div>
-                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 space-y-1">
-                    <p className="text-[10px] font-bold uppercase text-gray-500 flex items-center gap-1.5">
-                      <Award size={14} className="text-blue-600" /> Avaliações Realizadas
+                  <div className="p-4 rounded-2xl border border-border bg-muted/60 dark:border-border dark:bg-card border border-border dark:border-border space-y-1">
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground flex items-center gap-1.5">
+                      <Award size={14} className="text-navy-600" /> Avaliações Realizadas
                     </p>
-                    <p className="text-lg font-black text-gray-950 dark:text-white">{grades.length}</p>
-                    <p className="text-[11px] text-gray-500">Notas registradas pelo professor</p>
+                    <p className="text-lg font-black text-foreground dark:text-foreground">{grades.length}</p>
+                    <p className="text-[11px] text-muted-foreground">Notas registradas pelo professor</p>
                   </div>
-                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 space-y-1">
-                    <p className="text-[10px] font-bold uppercase text-gray-500 flex items-center gap-1.5">
-                      <FileText size={14} className="text-amber-600" /> Materiais Disponíveis
+                  <div className="p-4 rounded-2xl border border-border bg-muted/60 dark:border-border dark:bg-card border border-border dark:border-border space-y-1">
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground flex items-center gap-1.5">
+                      <FileText size={14} className="text-warn-600" /> Materiais Disponíveis
                     </p>
-                    <p className="text-lg font-black text-gray-950 dark:text-white">{materials.length}</p>
-                    <p className="text-[11px] text-gray-500">Arquivos e links de estudo</p>
+                    <p className="text-lg font-black text-foreground dark:text-foreground">{materials.length}</p>
+                    <p className="text-[11px] text-muted-foreground">Arquivos e links de estudo</p>
                   </div>
                 </div>
 
                 {/* Lista de Notas */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">Minhas Notas e Feedbacks</h3>
+                  <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground dark:text-muted-foreground">Minhas Notas e Feedbacks</h3>
                   {grades.length === 0 ? (
-                    <p className="text-xs text-gray-400 py-3 text-center bg-gray-50/50 dark:bg-slate-800/20 rounded-2xl">Nenhuma nota lançada nesta turma ainda.</p>
+                    <p className="text-xs text-muted-foreground py-3 text-center bg-muted/50 dark:bg-muted/20 rounded-2xl">Nenhuma nota lançada nesta turma ainda.</p>
                   ) : (
-                    <div className="divide-y divide-gray-100 dark:divide-slate-800 border border-gray-100 dark:border-slate-800 rounded-2xl px-4 py-2">
+                    <div className="divide-y divide-border dark:divide-border border border-border dark:border-border rounded-2xl px-4 py-2">
                       {grades.map(g => (
                         <div key={g.id} className="py-3 flex items-center justify-between gap-4 text-xs">
                           <div>
-                            <p className="font-bold text-gray-900 dark:text-white">{g.assessmentTitle}</p>
-                            {g.feedback && <p className="text-gray-500 italic mt-0.5">Feedback: &quot;{g.feedback}&quot;</p>}
+                            <p className="font-bold text-foreground dark:text-foreground">{g.assessmentTitle}</p>
+                            {g.feedback && <p className="text-muted-foreground italic mt-0.5">Feedback: &quot;{g.feedback}&quot;</p>}
                           </div>
                           <div className="text-right whitespace-nowrap">
-                            <span className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300 font-black text-sm">
+                            <span className="px-3 py-1.5 rounded-xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300 font-black text-sm">
                               {g.score} / {g.maxScore}
                             </span>
                           </div>
@@ -170,9 +170,9 @@ export default function MeusCursosExternosPage() {
 
                 {/* Lista de Materiais */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">Materiais Didáticos da Turma</h3>
+                  <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground dark:text-muted-foreground">Materiais Didáticos da Turma</h3>
                   {materials.length === 0 ? (
-                    <p className="text-xs text-gray-400 py-3 text-center bg-gray-50/50 dark:bg-slate-800/20 rounded-2xl">Nenhum material publicado até o momento.</p>
+                    <p className="text-xs text-muted-foreground py-3 text-center bg-muted/50 dark:bg-muted/20 rounded-2xl">Nenhum material publicado até o momento.</p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {materials.map(m => (
@@ -181,14 +181,14 @@ export default function MeusCursosExternosPage() {
                           href={m.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-4 rounded-2xl border border-gray-200 dark:border-slate-800 hover:border-red-600 dark:hover:border-red-500 bg-gray-50 dark:bg-slate-800/50 transition flex items-start gap-3 group"
+                          className="p-4 rounded-2xl border border-border dark:border-border hover:border-primary dark:hover:border-red-500 bg-muted/60 dark:bg-muted/60 transition flex items-start gap-3 group"
                         >
-                          <div className="p-2 rounded-xl border border-slate-200 bg-slate-100 text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300 mt-0.5">
+                          <div className="p-2 rounded-xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300 mt-0.5">
                             <FileText size={16} />
                           </div>
                           <div className="space-y-1">
-                            <p className="font-bold text-xs text-gray-900 dark:text-white group-hover:text-red-600 transition">{m.title}</p>
-                            {m.description && <p className="text-[11px] text-gray-500 line-clamp-2">{m.description}</p>}
+                            <p className="font-bold text-xs text-foreground dark:text-foreground group-hover:text-primary transition">{m.title}</p>
+                            {m.description && <p className="text-[11px] text-muted-foreground line-clamp-2">{m.description}</p>}
                           </div>
                         </a>
                       ))}

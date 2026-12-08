@@ -75,14 +75,14 @@ export function AdminTwoFactorSection() {
     <div className="surface-card p-6 sm:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="eyebrow inline-flex items-center gap-1.5 text-red-600">
+          <span className="eyebrow inline-flex items-center gap-1.5 text-primary">
             <ShieldCheck size={15} /> Segurança Avançada
           </span>
           <h2 className="text-xl font-black text-foreground">Autenticação em Dois Fatores (2FA) & Recuperação</h2>
           <p className="text-xs text-muted-foreground">Proteção obrigatória para o painel administrativo (palafozanderson@gmail.com).</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`px-3 py-1 rounded-full text-xs font-black uppercase ${enabled2FA ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-amber-100 text-amber-800"}`}>
+          <span className={`px-3 py-1 rounded-full text-xs font-black uppercase ${enabled2FA ? "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" : "bg-warn-100 text-warn-800"}`}>
             {enabled2FA ? "2FA Ativo" : "2FA Desativado"}
           </span>
           <button
@@ -96,10 +96,10 @@ export function AdminTwoFactorSection() {
       </div>
 
       {enabled2FA && (
-        <div className="bg-red-50/60 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 p-5 rounded-2xl space-y-4">
+        <div className="bg-primary/5 dark:bg-red-950/30 border border-primary/25 dark:border-red-900/50 p-5 rounded-2xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-bold shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold shrink-0">
                 <KeyRound size={20} />
               </div>
               <div>
@@ -112,14 +112,14 @@ export function AdminTwoFactorSection() {
               <button
                 type="button"
                 onClick={() => setShowQrModal(true)}
-                className="bg-slate-900 text-white dark:bg-slate-800 hover:bg-slate-800 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
+                className="bg-navy-900 text-white dark:bg-muted hover:bg-navy-800 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
               >
                 <QrCode size={16} /> QR Code
               </button>
               <button
                 type="button"
                 onClick={() => setShowBackupModal(true)}
-                className="bg-red-600 text-white hover:bg-red-700 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
+                className="bg-primary text-white hover:bg-primary/90 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
               >
                 <LifeBuoy size={16} /> Códigos de Backup
               </button>
@@ -127,16 +127,16 @@ export function AdminTwoFactorSection() {
           </div>
 
           {isLockedOut ? (
-            <div className="bg-red-100 dark:bg-red-950/80 border border-red-300 p-4 rounded-xl text-center space-y-2">
-              <div className="flex items-center justify-center gap-2 text-red-700 dark:text-red-300 font-black text-xs">
+            <div className="bg-primary/10 dark:bg-red-950/80 border border-red-300 p-4 rounded-xl text-center space-y-2">
+              <div className="flex items-center justify-center gap-2 text-primary dark:text-red-300 font-black text-xs">
                 <AlertTriangle size={18} /> <span>CONTA BLOQUEADA TEMPORARIAMENTE POR EXCESSO DE TENTATIVAS</span>
               </div>
-              <p className="text-xs text-red-600 dark:text-red-400">
+              <p className="text-xs text-primary dark:text-red-400">
                 Tente novamente em {Math.floor(lockoutSeconds / 60)}m {lockoutSeconds % 60}s ou utilize um código de backup de emergência.
               </p>
             </div>
           ) : (
-            <form onSubmit={handleVerify2FA} className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-red-200/60 dark:border-red-900/40">
+            <form onSubmit={handleVerify2FA} className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-primary/25 dark:border-red-900/40">
               <div className="relative flex-1">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
                 <input
@@ -145,12 +145,12 @@ export function AdminTwoFactorSection() {
                   placeholder="000 000"
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                  className="w-full bg-background border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm font-black tracking-widest text-foreground focus:outline-red-600 shadow-xs"
+                  className="w-full bg-background border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm font-black tracking-widest text-foreground focus:outline-primary shadow-xs"
                 />
               </div>
               <button
                 type="submit"
-                className="bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl text-xs font-black transition shadow-sm"
+                className="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-xl text-xs font-black transition shadow-sm"
               >
                 Verificar Código ({5 - failedAttempts} tentativas restantes)
               </button>
@@ -158,15 +158,15 @@ export function AdminTwoFactorSection() {
           )}
 
           {verified && !isLockedOut && (
-            <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-2 text-xs font-bold text-success-600 dark:text-success-400">
               <CheckCircle2 size={15} /> <span>Sessão atual verificada com 2FA em {new Date().toLocaleTimeString("pt-BR")}.</span>
             </div>
           )}
 
           {/* Alerta de novo dispositivo */}
-          <div className="pt-3 border-t border-red-200/60 dark:border-red-900/40 flex items-center justify-between">
+          <div className="pt-3 border-t border-primary/25 dark:border-red-900/40 flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs text-foreground font-bold">
-              <Mail size={16} className="text-red-600" />
+              <Mail size={16} className="text-primary" />
               <span>Notificar por e-mail (palafozanderson@gmail.com) em caso de login em novo dispositivo</span>
             </div>
             <button
@@ -175,7 +175,7 @@ export function AdminTwoFactorSection() {
                 setNewDeviceAlerts(!newDeviceAlerts);
                 toast.success(newDeviceAlerts ? "Alertas de novo dispositivo desativados." : "Alertas de novo dispositivo ativados por e-mail.");
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black transition ${newDeviceAlerts ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground"}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-black transition ${newDeviceAlerts ? "bg-success-600 text-white" : "bg-muted text-muted-foreground"}`}
             >
               {newDeviceAlerts ? "Ativo" : "Desativado"}
             </button>
@@ -186,8 +186,8 @@ export function AdminTwoFactorSection() {
       {/* Modal QR Code */}
       {showQrModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-6 shadow-2xl relative animate-fade-in text-center">
-            <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400 mx-auto flex items-center justify-center">
+          <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-6 shadow-2xl relative animate-fade-in text-center">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:bg-red-950/60 dark:text-red-400 mx-auto flex items-center justify-center">
               <Smartphone size={24} />
             </div>
 
@@ -198,11 +198,11 @@ export function AdminTwoFactorSection() {
               </p>
             </div>
 
-            <div className="bg-slate-50 dark:bg-slate-800/80 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center space-y-4">
-              <div className="w-40 h-40 bg-white p-3 rounded-2xl shadow-inner border border-slate-300 flex items-center justify-center">
-                <div className="grid grid-cols-6 gap-1 w-full h-full bg-slate-900 p-2 rounded-lg">
+            <div className="bg-muted/60 dark:bg-muted/80 p-6 rounded-2xl border border-border dark:border-border flex flex-col items-center justify-center space-y-4">
+              <div className="w-40 h-40 bg-white p-3 rounded-2xl shadow-inner border border-border flex items-center justify-center">
+                <div className="grid grid-cols-6 gap-1 w-full h-full bg-navy-900 p-2 rounded-lg">
                   {Array.from({ length: 36 }).map((_, i) => (
-                    <div key={i} className={`rounded-xs ${i % 2 === 0 || i % 5 === 0 ? "bg-white" : "bg-slate-900"}`} />
+                    <div key={i} className={`rounded-xs ${i % 2 === 0 || i % 5 === 0 ? "bg-white" : "bg-navy-900"}`} />
                   ))}
                 </div>
               </div>
@@ -220,7 +220,7 @@ export function AdminTwoFactorSection() {
                 setShowQrModal(false);
                 toast.success("Dispositivo vinculado com sucesso!");
               }}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-black py-3 rounded-xl text-xs transition shadow-sm"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-black py-3 rounded-xl text-xs transition shadow-sm"
             >
               Concluir Configuração
             </button>
@@ -231,8 +231,8 @@ export function AdminTwoFactorSection() {
       {/* Modal Códigos de Backup */}
       {showBackupModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-6 shadow-2xl relative animate-fade-in text-center">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 mx-auto flex items-center justify-center">
+          <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-6 shadow-2xl relative animate-fade-in text-center">
+            <div className="w-12 h-12 rounded-2xl bg-warn-100 text-warn-600 dark:bg-warn-950/60 dark:text-warn-400 mx-auto flex items-center justify-center">
               <LifeBuoy size={24} />
             </div>
 
@@ -243,7 +243,7 @@ export function AdminTwoFactorSection() {
               </p>
             </div>
 
-            <div className="bg-slate-50 dark:bg-slate-800/80 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2 text-left font-mono">
+            <div className="bg-muted/60 dark:bg-muted/80 p-5 rounded-2xl border border-border dark:border-border space-y-2 text-left font-mono">
               {backupCodes.map((codeItem, index) => (
                 <div key={index} className="flex items-center justify-between bg-background px-3 py-2 rounded-xl border border-border text-xs font-bold text-foreground">
                   <span>{codeItem}</span>
@@ -258,7 +258,7 @@ export function AdminTwoFactorSection() {
                 setShowBackupModal(false);
                 toast.success("Códigos de backup copiados para a área de transferência!");
               }}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-black py-3 rounded-xl text-xs transition shadow-sm"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-black py-3 rounded-xl text-xs transition shadow-sm"
             >
               Copiar e Fechar
             </button>

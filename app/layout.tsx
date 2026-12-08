@@ -101,7 +101,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${poppins.variable} ${inter.variable} ${display.variable} site-shell font-sans text-slate-900 antialiased`}>
+      <body className={`${poppins.variable} ${inter.variable} ${display.variable} site-shell font-sans text-foreground antialiased`}>
         <SessionProviderWrapper>
           <ThemeProvider>
             <SiteFrame>{children}</SiteFrame>

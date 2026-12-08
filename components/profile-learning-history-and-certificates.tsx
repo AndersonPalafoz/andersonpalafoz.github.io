@@ -78,10 +78,10 @@ export function ProfileLearningHistoryAndCertificates() {
 
   if (loading) {
     return (
-      <div className="p-6 rounded-xl border border-gray-200 bg-white space-y-4 animate-pulse">
-        <div className="h-6 w-56 bg-gray-200 rounded"></div>
-        <div className="h-24 bg-gray-100 rounded-xl"></div>
-        <div className="h-24 bg-gray-100 rounded-xl"></div>
+      <div className="p-6 rounded-xl border border-border bg-white space-y-4 animate-pulse">
+        <div className="h-6 w-56 bg-muted rounded"></div>
+        <div className="h-24 bg-muted rounded-xl"></div>
+        <div className="h-24 bg-muted rounded-xl"></div>
       </div>
     );
   }
@@ -89,24 +89,24 @@ export function ProfileLearningHistoryAndCertificates() {
   return (
     <div className="space-y-6">
       {/* Seção Histórico de Aprendizado */}
-      <div className="p-6 rounded-xl border border-gray-200 bg-white space-y-5 shadow-xs">
+      <div className="p-6 rounded-xl border border-border bg-white space-y-5 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-lg bg-primary/5 text-primary flex items-center justify-center font-bold">
               <GraduationCap size={22} />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-base">
+              <h3 className="font-bold text-foreground text-base">
                 Histórico de Aprendizado
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Cursos matriculados, andamento e progresso geral
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/meus-cursos"
-            className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1"
+            className="text-xs font-bold text-primary hover:text-primary flex items-center gap-1"
           >
             Ver todos <ArrowRight size={14} />
           </Link>
@@ -117,16 +117,16 @@ export function ProfileLearningHistoryAndCertificates() {
             {enrollments.map(enrol => (
               <div
                 key={enrol.id}
-                className="p-4 rounded-lg border border-gray-100 bg-gray-50/50 space-y-3"
+                className="p-4 rounded-lg border border-border bg-muted/50 space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h4 className="font-bold text-gray-900 text-sm">
+                    <h4 className="font-bold text-foreground text-sm">
                       {enrol.course?.title}
                     </h4>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       Nível:{" "}
-                      <span className="font-semibold text-gray-700">
+                      <span className="font-semibold text-foreground">
                         {enrol.course?.level || "Geral"}
                       </span>
                     </p>
@@ -134,8 +134,8 @@ export function ProfileLearningHistoryAndCertificates() {
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
                       enrol.progress >= 100
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-blue-50 text-blue-700"
+                        ? "bg-success-50 text-success-700"
+                        : "bg-navy-50 text-navy-700"
                     }`}
                   >
                     {enrol.progress >= 100 ? (
@@ -146,9 +146,9 @@ export function ProfileLearningHistoryAndCertificates() {
                     {enrol.progress}% Concluído
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-muted h-2 rounded-full overflow-hidden">
                   <div
-                    className="bg-red-600 h-full transition-all duration-300"
+                    className="bg-primary h-full transition-all duration-300"
                     style={{ width: `${Math.min(100, enrol.progress)}%` }}
                   />
                 </div>
@@ -156,14 +156,14 @@ export function ProfileLearningHistoryAndCertificates() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-            <BookOpen className="mx-auto text-gray-400 mb-2" size={32} />
-            <p className="text-sm text-gray-600">
+          <div className="text-center py-8 bg-muted/60 rounded-xl border border-dashed border-border">
+            <BookOpen className="mx-auto text-muted-foreground mb-2" size={32} />
+            <p className="text-sm text-muted-foreground">
               Você ainda não se matriculou em nenhum curso.
             </p>
             <Link
               href="/cursos"
-              className="mt-3 inline-block bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-red-700 transition"
+              className="mt-3 inline-block bg-primary text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-primary/90 transition"
             >
               Explorar Cursos
             </Link>
@@ -172,24 +172,24 @@ export function ProfileLearningHistoryAndCertificates() {
       </div>
 
       {/* Seção Certificados Conquistados */}
-      <div className="p-6 rounded-xl border border-gray-200 bg-white space-y-5 shadow-xs">
+      <div className="p-6 rounded-xl border border-border bg-white space-y-5 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-lg bg-primary/5 text-primary flex items-center justify-center font-bold">
               <Award size={22} />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-base">
+              <h3 className="font-bold text-foreground text-base">
                 Certificados e Conquistas
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Baixe certificados assinados (manual ou gov.br) ao concluir 100%
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/certificados"
-            className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1"
+            className="text-xs font-bold text-primary hover:text-primary flex items-center gap-1"
           >
             Galeria completa <ArrowRight size={14} />
           </Link>
@@ -200,20 +200,20 @@ export function ProfileLearningHistoryAndCertificates() {
             {certificates.map(cert => (
               <div
                 key={cert.id}
-                className="p-4 rounded-lg border border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="p-4 rounded-lg border border-border bg-muted/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-bold text-gray-900 text-sm">
+                    <h4 className="font-bold text-foreground text-sm">
                       {cert.course?.title || "Curso"}
                     </h4>
-                    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600">
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
                       {cert.includeSiteBranding
                         ? "Logo da plataforma"
                         : "Modelo institucional"}
                     </span>
                     {cert.hasSignedPdf && (
-                      <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 bg-success-50 text-success-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
                         <ShieldCheck size={12} />{" "}
                         {cert.signatureType === "govbr"
                           ? "Assinado gov.br"
@@ -221,7 +221,7 @@ export function ProfileLearningHistoryAndCertificates() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     Concluído em{" "}
                     {new Date(cert.issuedAt).toLocaleDateString("pt-BR")}
                   </p>
@@ -235,7 +235,7 @@ export function ProfileLearningHistoryAndCertificates() {
                         `/api/certificates/${cert.id}/download`
                       }
                       download
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <Download size={14} /> Baixar PDF Assinado
                     </a>
@@ -245,12 +245,12 @@ export function ProfileLearningHistoryAndCertificates() {
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <Download size={14} /> Baixar PDF
                     </a>
                   ) : (
-                    <span className="text-center text-xs italic text-gray-400">
+                    <span className="text-center text-xs italic text-muted-foreground">
                       Disponível em breve
                     </span>
                   )}
@@ -263,9 +263,9 @@ export function ProfileLearningHistoryAndCertificates() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-            <Award className="mx-auto text-gray-400 mb-2" size={32} />
-            <p className="text-sm text-gray-600">
+          <div className="text-center py-8 bg-muted/60 rounded-xl border border-dashed border-border">
+            <Award className="mx-auto text-muted-foreground mb-2" size={32} />
+            <p className="text-sm text-muted-foreground">
               Nenhum certificado emitido ainda. Conclua os módulos para
               conquistar o seu!
             </p>

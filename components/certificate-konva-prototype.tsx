@@ -123,19 +123,19 @@ export function CertificateKonvaPrototype() {
 
   return (
     <div className="space-y-6">
-      <Card className="border-blue-200 shadow-md">
-        <CardHeader className="bg-blue-50/50 pb-4">
+      <Card className="border-navy-200 shadow-md">
+        <CardHeader className="bg-navy-50/50 pb-4">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-xl font-bold text-blue-900 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-blue-600" />
+              <CardTitle className="text-xl font-bold text-navy-900 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-navy-600" />
                 Konva.js Engine — Camadas Reativas e Réplica DOCX
               </CardTitle>
               <CardDescription>
                 Gerenciador em camadas com personalização total de títulos, alunos, signatários e textos institucionais.
               </CardDescription>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-700">
+            <span className="inline-flex items-center gap-1 rounded-full bg-navy-500/10 px-3 py-1 text-xs font-bold text-navy-700">
               Konva Pro Engine
             </span>
           </div>
@@ -212,18 +212,18 @@ export function CertificateKonvaPrototype() {
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-xl border border-blue-200/70 bg-blue-50/50 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
-                <Label className="text-xs font-black text-blue-900 dark:text-blue-100">Blocos e camadas rápidas</Label>
+              <div className="space-y-2 rounded-xl border border-navy-200/70 bg-navy-50/50 p-3 dark:border-navy-900/50 dark:bg-navy-950/20">
+                <Label className="text-xs font-black text-navy-900 dark:text-navy-100">Blocos e camadas rápidas</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {CERTIFICATE_ELEMENT_PRESETS.slice(0, 4).map(item => (
                     <Button key={item.id} type="button" variant="outline" size="sm" onClick={() => handleAddPreset(item.id)} className="h-8 justify-start truncate text-[10px]">{item.label}</Button>
                   ))}
                 </div>
-                <p className="text-[10px] leading-relaxed text-blue-800/70 dark:text-blue-200/70">Os blocos entram na composição única e também aparecem na prévia e no PDF.</p>
+                <p className="text-[10px] leading-relaxed text-navy-800/70 dark:text-navy-200/70">Os blocos entram na composição única e também aparecem na prévia e no PDF.</p>
               </div>
 
               <div className="pt-4">
-                <Button onClick={handleExportPDF} disabled={isExporting} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl">
+                <Button onClick={handleExportPDF} disabled={isExporting} className="w-full bg-navy-600 hover:bg-navy-700 text-white font-bold py-3 rounded-xl">
                   {isExporting ? <RefreshCw className="animate-spin mr-2" size={16} /> : <Download className="mr-2" size={16} />}
                   Exportar PDF (Konva Engine)
                 </Button>

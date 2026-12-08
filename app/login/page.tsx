@@ -75,12 +75,12 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="site-shell flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 text-slate-900 dark:bg-slate-950 dark:text-white sm:px-6 lg:px-8">
+    <main className="site-shell flex min-h-screen flex-col justify-center bg-muted/60 px-4 py-12 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <Link href="/" className="text-sm font-semibold text-red-600 hover:underline flex items-center gap-1 mb-6 justify-center">
+        <Link href="/" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center">
           <ArrowLeft size={16} /> Voltar para a Página Inicial
         </Link>
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-red-600 flex items-center justify-center text-white font-bold text-2xl shadow-lg mb-4">
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white font-bold text-2xl shadow-lg mb-4">
           AP
         </div>
         <h2 className="text-center text-3xl font-black tracking-tight text-foreground">
@@ -110,12 +110,12 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 h-11 rounded-xl">
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-11 rounded-full">
                 {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Enviando...</> : "Enviar Link de Recuperação"}
               </Button>
 
               <div className="text-center pt-2">
-                <button type="button" onClick={() => setAuthMode("login")} className="text-xs text-red-600 font-bold hover:underline">
+                <button type="button" onClick={() => setAuthMode("login")} className="text-xs text-primary font-bold hover:underline">
                   Voltar ao Login
                 </button>
               </div>
@@ -137,7 +137,7 @@ export default function LoginPage() {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="block text-xs font-semibold uppercase text-muted-foreground">Senha</label>
-                  <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs text-red-600 font-semibold hover:underline">
+                  <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs text-primary font-semibold hover:underline">
                     Esqueceu a senha?
                   </button>
                 </div>
@@ -151,7 +151,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 h-11 rounded-xl">
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-11 rounded-full">
                 {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Autenticando...</> : "Entrar na Plataforma"}
               </Button>
 
@@ -159,7 +159,7 @@ export default function LoginPage() {
                 <button type="button" onClick={() => setAuthMode("login")} className="text-muted-foreground hover:underline">
                   Voltar às opções
                 </button>
-                <Link href="/cadastro" className="text-red-600 font-bold hover:underline">
+                <Link href="/cadastro" className="text-primary font-bold hover:underline">
                   Criar uma conta
                 </Link>
               </div>
@@ -209,7 +209,7 @@ export default function LoginPage() {
 
           <div className="border-t border-border/70 pt-5 text-center text-xs leading-5 text-muted-foreground">
             <p>Seu acesso é protegido. Use um e-mail cadastrado ou entre com Google para continuar.</p>
-            <Link href="/cadastro" className="mt-2 inline-block font-bold text-red-600 hover:underline">Ainda não tem conta? Cadastre-se</Link>
+            <Link href="/cadastro" className="mt-2 inline-block font-bold text-primary hover:underline">Ainda não tem conta? Cadastre-se</Link>
           </div>
         </div>
       </div>

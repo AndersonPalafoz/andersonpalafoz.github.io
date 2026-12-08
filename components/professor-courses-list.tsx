@@ -242,7 +242,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-black text-foreground flex items-center gap-2">
-            Cursos <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">({filteredCourses.length})</span>
+            Cursos <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 dark:bg-red-950/60 text-primary dark:text-red-400">({filteredCourses.length})</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">Gerenciamento, pesquisa e exportação do catálogo acadêmico.</p>
         </div>
@@ -263,7 +263,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
           >
             <FileText size={13} /> PDF com Logotipo
           </Button>
-          <Link href="/professor/cursos" className="text-red-600 hover:text-red-700 font-bold text-xs sm:text-sm flex items-center gap-1 pl-2">
+          <Link href="/professor/cursos" className="text-primary hover:text-primary font-bold text-xs sm:text-sm flex items-center gap-1 pl-2">
             Novo curso
           </Link>
         </div>
@@ -278,7 +278,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Pesquisar curso por nome, nível (A1-C2) ou categoria..."
-            className="w-full rounded-2xl border border-border bg-muted/30 pl-10 pr-4 py-3 text-xs sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-600 transition"
+            className="w-full rounded-2xl border border-border bg-muted/30 pl-10 pr-4 py-3 text-xs sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
           />
         </div>
 
@@ -295,7 +295,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             <button
               key={tab.value}
               onClick={() => setStatusFilter(tab.value)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${statusFilter === tab.value ? "bg-red-600 text-white shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${statusFilter === tab.value ? "bg-primary text-white shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               {tab.label}
             </button>
@@ -315,15 +315,15 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             const currentStatus = course.status || ((course.modules || 0) > 0 ? "Ativo & Pronto" : "Em Breve");
             const statusBadgeClass =
               currentStatus === "Ativo & Pronto"
-                ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-200"
+                ? "bg-success-100 dark:bg-success-950/60 text-success-700 dark:text-success-300 border border-success-200 dark:border-success-800 hover:bg-success-200"
                 : currentStatus === "Lotado"
                 ? "bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-200"
-                : "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-200";
+                : "bg-warn-100 dark:bg-warn-950/60 text-warn-700 dark:text-warn-300 border border-warn-200 dark:border-warn-800 hover:bg-warn-200";
 
             return (
               <div
                 key={course.id}
-                className={`relative rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${isRecentlyUpdated ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20 ring-2 ring-emerald-500/30 scale-[1.01]" : "border-border/70 bg-muted/40 hover:border-red-200"}`}
+                className={`relative rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${isRecentlyUpdated ? "border-success-500 bg-success-50/50 dark:bg-success-950/20 ring-2 ring-success-500/30 scale-[1.01]" : "border-border/70 bg-muted/40 hover:border-primary/25"}`}
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -351,10 +351,10 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                             <button
                               key={st}
                               onClick={() => void handleStatusChange(course.id, st)}
-                              className={`flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold rounded-xl transition text-left ${currentStatus === st ? "bg-red-50 dark:bg-red-950/50 text-red-600" : "text-foreground hover:bg-muted"}`}
+                              className={`flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold rounded-xl transition text-left ${currentStatus === st ? "bg-primary/5 dark:bg-red-950/50 text-primary" : "text-foreground hover:bg-muted"}`}
                             >
                               {st}
-                              {currentStatus === st && <Check size={12} className="text-red-600" />}
+                              {currentStatus === st && <Check size={12} className="text-primary" />}
                             </button>
                           ))}
                         </div>
@@ -369,7 +369,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/cursos/${course.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-bold px-3.5 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition shadow-sm"
+                    className="inline-flex items-center gap-1 text-xs font-bold px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary/90 transition shadow-sm"
                   >
                     <Eye size={13} /> Ver
                   </Link>
@@ -396,12 +396,12 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                           onClick={() => { setOpenMenuId(null); setStatusDropdownId(course.id); }}
                           className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-foreground hover:bg-muted rounded-xl transition text-left"
                         >
-                          <Edit2 size={13} className="text-blue-600" /> Alterar status do curso
+                          <Edit2 size={13} className="text-navy-600" /> Alterar status do curso
                         </button>
                         <button
                           onClick={() => void handleSoftDelete(course.id, course.title)}
                           disabled={actionLoading === course.id}
-                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition text-left"
+                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-warn-600 hover:bg-warn-50 dark:hover:bg-warn-950/40 rounded-xl transition text-left"
                         >
                           {actionLoading === course.id ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Enviar para Lixeira
                         </button>
@@ -411,7 +411,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                             setDeleteModal({ isOpen: true, id: course.id, title: course.title });
                           }}
                           disabled={actionLoading === course.id}
-                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl transition text-left border-t border-border mt-1 pt-2"
+                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-xl transition text-left border-t border-border mt-1 pt-2"
                         >
                           <Trash2 size={13} /> Excluir Definitivamente
                         </button>}
@@ -441,7 +441,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
       {deleteModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
-            <div className="flex items-center gap-3 text-red-600">
+            <div className="flex items-center gap-3 text-primary">
               <AlertCircle size={28} />
               <h3 className="text-lg font-black text-foreground">Exclusão Definitiva de Curso</h3>
             </div>
@@ -459,7 +459,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
               <Button
                 variant="default"
                 onClick={() => void handlePermanentDelete()}
-                className="rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white gap-1"
+                className="rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white gap-1"
               >
                 <Trash2 size={14} /> Sim, Excluir Definitivamente
               </Button>

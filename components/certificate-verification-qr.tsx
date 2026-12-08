@@ -37,9 +37,9 @@ export function CertificateVerificationQr({ code, compact = false }: Certificate
     <div className={`flex items-center gap-3 rounded-2xl border border-border/70 bg-muted/20 ${compact ? "p-2.5" : "p-3"}`}>
       {src ? <img src={src} alt="QR Code para validar este certificado" className={`${compact ? "h-16 w-16" : "h-20 w-20"} shrink-0 rounded-lg bg-white p-1`} /> : <div className={`${compact ? "h-16 w-16" : "h-20 w-20"} shrink-0 animate-pulse rounded-lg bg-muted`} aria-label="Gerando QR Code" />}
       <div className="min-w-0 space-y-1">
-        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300"><ShieldCheck size={13} /> Validação pública</p>
+        <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-success-700 dark:text-success-300"><ShieldCheck size={13} /> Validação pública</p>
         <p className="truncate font-mono text-[11px] font-bold text-foreground">{code}</p>
-        <a href={verificationUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline">
+        <a href={verificationUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
           Verificar certificado <ExternalLink size={12} />
         </a>
       </div>

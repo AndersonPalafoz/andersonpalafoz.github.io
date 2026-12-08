@@ -40,19 +40,19 @@ function AcademicTooltip({ active, payload, metric }: AcademicTooltipProps) {
   if (!point) return null;
 
   return (
-    <div className="min-w-[190px] rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-      <p className="text-xs font-black uppercase tracking-wide text-gray-500">{point.month} · {point.monthKey}</p>
+    <div className="min-w-[190px] rounded-xl border border-border bg-white p-3 shadow-xl dark:border-border dark:bg-card">
+      <p className="text-xs font-black uppercase tracking-wide text-muted-foreground">{point.month} · {point.monthKey}</p>
       {metric === "grade" ? (
         <>
-          <p className="mt-2 text-lg font-black text-red-600">{point.averageGrade === null ? "Sem nota" : `${point.averageGrade.toFixed(1)} pts`}</p>
-          <p className="mt-1 text-xs text-gray-600">Média de {point.gradeCount} avaliação(ões) com nota.</p>
-          {point.classAverageGrade !== null && <p className="mt-1 text-xs font-semibold text-gray-500">Média da turma: {point.classAverageGrade.toFixed(1)} pts</p>}
+          <p className="mt-2 text-lg font-black text-primary">{point.averageGrade === null ? "Sem nota" : `${point.averageGrade.toFixed(1)} pts`}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Média de {point.gradeCount} avaliação(ões) com nota.</p>
+          {point.classAverageGrade !== null && <p className="mt-1 text-xs font-semibold text-muted-foreground">Média da turma: {point.classAverageGrade.toFixed(1)} pts</p>}
         </>
       ) : (
         <>
-          <p className="mt-2 text-lg font-black text-emerald-700">{point.attendanceRate === null ? "Sem chamada" : `${point.attendanceRate}%`}</p>
-          <p className="mt-1 text-xs text-gray-600">{point.attendancePresent} presença(s) em {point.attendanceTotal} registro(s).</p>
-          {point.classAttendanceRate !== null && <p className="mt-1 text-xs font-semibold text-gray-500">Média da turma: {point.classAttendanceRate}%</p>}
+          <p className="mt-2 text-lg font-black text-success-700">{point.attendanceRate === null ? "Sem chamada" : `${point.attendanceRate}%`}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{point.attendancePresent} presença(s) em {point.attendanceTotal} registro(s).</p>
+          {point.classAttendanceRate !== null && <p className="mt-1 text-xs font-semibold text-muted-foreground">Média da turma: {point.classAttendanceRate}%</p>}
         </>
       )}
     </div>
@@ -201,42 +201,42 @@ export default function HistoricoAcademicoPage() {
 
   if (loading) {
     return (
-      <div className="space-y-8 rounded-3xl bg-slate-50 pb-12 font-sans animate-pulse dark:bg-slate-950">
+      <div className="space-y-8 rounded-3xl bg-muted/60 pb-12 font-sans animate-pulse dark:bg-background">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="h-4 w-48 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
-            <div className="h-8 w-80 bg-gray-200 dark:bg-slate-800 rounded-xl"></div>
-            <div className="h-4 w-96 bg-gray-100 dark:bg-slate-800/60 rounded-lg"></div>
+            <div className="h-4 w-48 bg-muted dark:bg-muted rounded-lg"></div>
+            <div className="h-8 w-80 bg-muted dark:bg-muted rounded-xl"></div>
+            <div className="h-4 w-96 bg-muted dark:bg-muted/60 rounded-lg"></div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="h-10 w-40 bg-gray-200 dark:bg-slate-800 rounded-2xl"></div>
-            <div className="h-10 w-32 bg-gray-200 dark:bg-slate-800 rounded-2xl"></div>
+            <div className="h-10 w-40 bg-muted dark:bg-muted rounded-2xl"></div>
+            <div className="h-10 w-32 bg-muted dark:bg-muted rounded-2xl"></div>
           </div>
         </div>
 
-        <div className="h-16 w-full bg-gray-200 dark:bg-slate-800 rounded-2xl"></div>
+        <div className="h-16 w-full bg-muted dark:bg-muted rounded-2xl"></div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="h-32 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-            <div className="h-4 w-28 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
-            <div className="h-8 w-20 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
+          <div className="h-32 bg-white dark:bg-card rounded-2xl border border-border dark:border-border p-5 space-y-3">
+            <div className="h-4 w-28 bg-muted dark:bg-muted rounded-lg"></div>
+            <div className="h-8 w-20 bg-muted dark:bg-muted rounded-lg"></div>
           </div>
-          <div className="h-32 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-            <div className="h-4 w-28 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
-            <div className="h-8 w-20 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
+          <div className="h-32 bg-white dark:bg-card rounded-2xl border border-border dark:border-border p-5 space-y-3">
+            <div className="h-4 w-28 bg-muted dark:bg-muted rounded-lg"></div>
+            <div className="h-8 w-20 bg-muted dark:bg-muted rounded-lg"></div>
           </div>
-          <div className="h-32 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-            <div className="h-4 w-28 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
-            <div className="h-8 w-20 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
+          <div className="h-32 bg-white dark:bg-card rounded-2xl border border-border dark:border-border p-5 space-y-3">
+            <div className="h-4 w-28 bg-muted dark:bg-muted rounded-lg"></div>
+            <div className="h-8 w-20 bg-muted dark:bg-muted rounded-lg"></div>
           </div>
         </div>
 
-        <div className="h-64 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div className="h-5 w-48 bg-gray-200 dark:bg-slate-800 rounded-lg"></div>
+        <div className="h-64 bg-white dark:bg-card rounded-3xl border border-border dark:border-border p-6 space-y-4">
+          <div className="h-5 w-48 bg-muted dark:bg-muted rounded-lg"></div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="h-24 bg-gray-100 dark:bg-slate-800/60 rounded-2xl"></div>
-            <div className="h-24 bg-gray-100 dark:bg-slate-800/60 rounded-2xl"></div>
-            <div className="h-24 bg-gray-100 dark:bg-slate-800/60 rounded-2xl"></div>
+            <div className="h-24 bg-muted dark:bg-muted/60 rounded-2xl"></div>
+            <div className="h-24 bg-muted dark:bg-muted/60 rounded-2xl"></div>
+            <div className="h-24 bg-muted dark:bg-muted/60 rounded-2xl"></div>
           </div>
         </div>
       </div>
@@ -245,17 +245,17 @@ export default function HistoricoAcademicoPage() {
 
   if (loadError) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] text-center p-6 space-y-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="p-4 bg-red-50 dark:bg-red-950/40 text-red-600 rounded-2xl">
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-center p-6 space-y-4 bg-white dark:bg-card rounded-3xl border border-border dark:border-border shadow-sm">
+        <div className="p-4 bg-primary/5 dark:bg-primary/15 text-primary rounded-2xl">
           <AlertTriangle size={32} aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-lg font-black text-gray-950 dark:text-white">Não foi possível carregar o histórico acadêmico.</h2>
-          <p className="mt-1 text-xs text-gray-500 max-w-md">{loadError}</p>
+          <h2 className="text-lg font-black text-foreground dark:text-foreground">Não foi possível carregar o histórico acadêmico.</h2>
+          <p className="mt-1 text-xs text-muted-foreground max-w-md">{loadError}</p>
         </div>
         <button
           onClick={() => window.location.reload()}
-          className="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-6 py-3 rounded-2xl shadow-md transition"
+          className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 py-3 rounded-2xl shadow-md transition"
         >
           Tentar Novamente
         </button>
@@ -264,23 +264,23 @@ export default function HistoricoAcademicoPage() {
   }
 
   return (
-    <main className="space-y-8 bg-slate-50 pb-12 font-sans text-slate-900 dark:bg-slate-950 dark:text-white">
+    <main className="space-y-8 bg-muted/60 pb-12 font-sans text-foreground dark:bg-background dark:text-foreground">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
             <Cloud size={14} aria-hidden="true" /> Registros acadêmicos persistidos
           </p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white">Histórico Acadêmico e Relatórios</h1>
-          <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-slate-600 dark:text-slate-300">Acompanhe notas e frequência usando somente registros acadêmicos reais da sua conta.</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Histórico Acadêmico e Relatórios</h1>
+          <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Acompanhe notas e frequência usando somente registros acadêmicos reais da sua conta.</p>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 rounded-2xl shadow-xs">
-            <Filter size={15} className="text-red-600 shrink-0" />
+          <div className="flex items-center gap-2 bg-white dark:bg-card border border-border dark:border-border p-2.5 rounded-2xl shadow-xs">
+            <Filter size={15} className="text-primary shrink-0" />
             <select
               value={selectedSemester}
               onChange={(e) => setSelectedSemester(e.target.value)}
-              className="bg-transparent text-xs font-bold text-gray-800 dark:text-gray-200 focus:outline-none"
+              className="bg-transparent text-xs font-bold text-foreground dark:text-muted-foreground focus:outline-none"
             >
               <option value="all">Todos os semestres registrados</option>
               {semesterOptions.map((semester) => <option key={semester} value={semester}>{semester}</option>)}
@@ -290,7 +290,7 @@ export default function HistoricoAcademicoPage() {
           <button
             type="button"
             onClick={handleExportPDF}
-            className="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-5 py-3 rounded-2xl shadow-md transition flex items-center gap-2"
+            className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-5 py-3 rounded-2xl shadow-md transition flex items-center gap-2"
           >
             <Download size={15} /> Exportar PDF
           </button>
@@ -299,13 +299,13 @@ export default function HistoricoAcademicoPage() {
 
       {/* Resumo calculado a partir dos registros carregados */}
       <div className={`p-4 rounded-2xl border flex items-center gap-3.5 shadow-xs ${
-        performanceAlert.type === "success" ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200" :
-        performanceAlert.type === "warning" ? "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200" :
-        "bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 text-blue-900 dark:text-blue-200"
+        performanceAlert.type === "success" ? "bg-success-50 dark:bg-success-950/40 border-success-200 dark:border-success-900 text-success-900 dark:text-success-200" :
+        performanceAlert.type === "warning" ? "bg-warn-50 dark:bg-warn-950/40 border-warn-200 dark:border-warn-900 text-warn-900 dark:text-warn-200" :
+        "bg-navy-50 dark:bg-navy-950/40 border-navy-200 dark:border-navy-900 text-navy-900 dark:text-navy-200"
       }`}>
-        {performanceAlert.type === "success" ? <CheckCircle2 size={20} className="text-emerald-600 shrink-0" /> :
-         performanceAlert.type === "warning" ? <AlertTriangle size={20} className="text-amber-600 shrink-0" /> :
-         <TrendingUp size={20} className="text-blue-600 shrink-0" />}
+        {performanceAlert.type === "success" ? <CheckCircle2 size={20} className="text-success-600 shrink-0" /> :
+         performanceAlert.type === "warning" ? <AlertTriangle size={20} className="text-warn-600 shrink-0" /> :
+         <TrendingUp size={20} className="text-navy-600 shrink-0" />}
         <div className="text-xs font-bold">
           <span className="uppercase tracking-wider block text-[10px] opacity-75 mb-0.5">Resumo do desempenho registrado</span>
           {performanceAlert.text}
@@ -313,30 +313,30 @@ export default function HistoricoAcademicoPage() {
       </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-gray-500">Média das Notas</span><Award size={20} className="text-red-600" /></div><p className="mt-3 text-3xl font-black text-gray-950 dark:text-white">{gradeAverage}</p><p className="mt-1 text-xs text-gray-500">pontuação média no filtro</p></div>
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-gray-500">Frequência Geral</span><CalendarCheck size={20} className="text-emerald-600" /></div><p className="mt-3 text-3xl font-black text-emerald-700 dark:text-emerald-400">{presenceRate}</p><p className="mt-1 text-xs text-gray-500">presenças registradas</p></div>
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-gray-500">Avaliações Filtradas</span><TrendingUp size={20} className="text-blue-600" /></div><p className="mt-3 text-3xl font-black text-gray-950 dark:text-white">{filteredGrades.length}</p><p className="mt-1 text-xs text-gray-500">atividades pontuadas</p></div>
+        <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Média das Notas</span><Award size={20} className="text-primary" /></div><p className="mt-3 text-3xl font-black text-foreground dark:text-foreground">{gradeAverage}</p><p className="mt-1 text-xs text-muted-foreground">pontuação média no filtro</p></div>
+        <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Frequência Geral</span><CalendarCheck size={20} className="text-success-600" /></div><p className="mt-3 text-3xl font-black text-success-700 dark:text-success-400">{presenceRate}</p><p className="mt-1 text-xs text-muted-foreground">presenças registradas</p></div>
+        <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Avaliações Filtradas</span><TrendingUp size={20} className="text-navy-600" /></div><p className="mt-3 text-3xl font-black text-foreground dark:text-foreground">{filteredGrades.length}</p><p className="mt-1 text-xs text-muted-foreground">atividades pontuadas</p></div>
       </section>
 
       {/* Visão Detalhada por Disciplina */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
+      <section className="bg-white dark:bg-card border border-border dark:border-border p-6 rounded-3xl shadow-sm space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-black text-gray-950 dark:text-white flex items-center gap-2">
-            <BookOpen size={18} className="text-red-600" /> Desempenho por Disciplina / Curso
+          <h2 className="text-base font-black text-foreground dark:text-foreground flex items-center gap-2">
+            <BookOpen size={18} className="text-primary" /> Desempenho por Disciplina / Curso
           </h2>
-          <span className="text-xs font-bold text-gray-500">{gradesByCourse.length} disciplina(s) ativa(s)</span>
+          <span className="text-xs font-bold text-muted-foreground">{gradesByCourse.length} disciplina(s) ativa(s)</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {gradesByCourse.map((item, idx) => (
-            <div key={idx} className="p-4 rounded-2xl border border-gray-100 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-800/50 space-y-2">
+            <div key={idx} className="p-4 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted/60 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-gray-900 dark:text-white truncate max-w-[180px]">{item.courseTitle}</span>
-                <span className="bg-red-600 text-white font-black text-xs px-2.5 py-0.5 rounded-full">{item.avg} pts</span>
+                <span className="text-xs font-black text-foreground dark:text-foreground truncate max-w-[180px]">{item.courseTitle}</span>
+                <span className="bg-primary text-white font-black text-xs px-2.5 py-0.5 rounded-full">{item.avg} pts</span>
               </div>
-              <p className="text-[11px] text-gray-500">{item.count} atividade(s) avaliada(s)</p>
-              <div className="w-full bg-gray-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                <div className="bg-red-600 h-full" style={{ width: `${Math.min(Number(item.avg) || 0, 100)}%` }} />
+              <p className="text-[11px] text-muted-foreground">{item.count} atividade(s) avaliada(s)</p>
+              <div className="w-full bg-muted dark:bg-muted h-1.5 rounded-full overflow-hidden">
+                <div className="bg-primary h-full" style={{ width: `${Math.min(Number(item.avg) || 0, 100)}%` }} />
               </div>
             </div>
           ))}
@@ -344,8 +344,8 @@ export default function HistoricoAcademicoPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
-          <div className="mb-5 flex items-start justify-between gap-3"><div><h2 className="text-lg font-black text-gray-950 dark:text-white flex items-center gap-2"><Calendar size={18} className="text-red-600" /> Evolução Gráfica das Notas</h2><p className="mt-1 text-xs text-gray-500">Comparativo temporal entre seu desempenho e a média da turma.</p></div><BarChart3 size={20} className="text-red-600" /></div>
+        <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm sm:p-6">
+          <div className="mb-5 flex items-start justify-between gap-3"><div><h2 className="text-lg font-black text-foreground dark:text-foreground flex items-center gap-2"><Calendar size={18} className="text-primary" /> Evolução Gráfica das Notas</h2><p className="mt-1 text-xs text-muted-foreground">Comparativo temporal entre seu desempenho e a média da turma.</p></div><BarChart3 size={20} className="text-primary" /></div>
           <div className="h-72 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartTimeline} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -361,21 +361,21 @@ export default function HistoricoAcademicoPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-black text-gray-950 dark:text-white mb-1">Detalhamento das Avaliações</h2>
-          <p className="text-xs text-gray-500 mb-4">Registro completo de notas do semestre filtrado.</p>
+        <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm sm:p-6">
+          <h2 className="text-lg font-black text-foreground dark:text-foreground mb-1">Detalhamento das Avaliações</h2>
+          <p className="text-xs text-muted-foreground mb-4">Registro completo de notas do semestre filtrado.</p>
           
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
             {filteredGrades.length === 0 ? (
-              <p className="text-xs text-gray-500 text-center py-10">Nenhuma avaliação encontrada para o semestre selecionado.</p>
+              <p className="text-xs text-muted-foreground text-center py-10">Nenhuma avaliação encontrada para o semestre selecionado.</p>
             ) : (
               filteredGrades.map((g, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3.5 rounded-xl border border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/40">
+                <div key={idx} className="flex items-center justify-between p-3.5 rounded-xl border border-border dark:border-border bg-muted/50 dark:bg-muted/40">
                   <div>
-                    <p className="text-xs font-black text-gray-900 dark:text-white">{g.activityTitle}</p>
-                    <p className="text-[10px] text-gray-500">{g.courseTitle} • {g.submittedAt ? new Date(g.submittedAt).toLocaleDateString("pt-BR") : "Data não informada"}</p>
+                    <p className="text-xs font-black text-foreground dark:text-foreground">{g.activityTitle}</p>
+                    <p className="text-[10px] text-muted-foreground">{g.courseTitle} • {g.submittedAt ? new Date(g.submittedAt).toLocaleDateString("pt-BR") : "Data não informada"}</p>
                   </div>
-                  <span className="bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 font-black text-xs px-3 py-1 rounded-full border border-red-200 dark:border-red-900/40">
+                  <span className="bg-primary/5 dark:bg-red-950 text-primary dark:text-red-400 font-black text-xs px-3 py-1 rounded-full border border-primary/25 dark:border-red-900/40">
                     {g.score !== null ? `${g.score} pts` : "Pendente"}
                   </span>
                 </div>

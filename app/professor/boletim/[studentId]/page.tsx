@@ -81,21 +81,21 @@ export default function StudentReportPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-gray-500 text-xs font-semibold gap-3">
-        <Loader2 size={24} className="animate-spin text-red-600" /> Gerando boletim acadêmico consolidado...
+      <div className="min-h-screen bg-muted/60 dark:bg-background flex flex-col items-center justify-center p-6 text-muted-foreground text-xs font-semibold gap-3">
+        <Loader2 size={24} className="animate-spin text-primary" /> Gerando boletim acadêmico consolidado...
       </div>
     );
   }
 
   if (errorMsg || !report) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center space-y-4">
-        <ShieldAlert size={40} className="text-red-600 mx-auto" />
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white">Não foi possível carregar o boletim</h2>
-        <p className="text-xs text-gray-500 max-w-md">{errorMsg || "Aluno não encontrado ou sem permissão de acesso."}</p>
+      <div className="min-h-screen bg-muted/60 dark:bg-background flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <ShieldAlert size={40} className="text-primary mx-auto" />
+        <h2 className="text-lg font-bold text-foreground dark:text-foreground">Não foi possível carregar o boletim</h2>
+        <p className="text-xs text-muted-foreground max-w-md">{errorMsg || "Aluno não encontrado ou sem permissão de acesso."}</p>
         <Link
           href="/professor/turmas-externas"
-          className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition"
+          className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition"
         >
           Voltar para Turmas Externas
         </Link>
@@ -104,87 +104,87 @@ export default function StudentReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-2 text-gray-900 dark:bg-slate-950 dark:text-white sm:p-4 md:p-10 font-sans">
+    <div className="min-h-screen bg-muted/60 py-2 text-foreground dark:bg-background dark:text-foreground sm:p-4 md:p-10 font-sans">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Cabeçalho de Navegação */}
-        <header className="flex flex-col items-stretch gap-3 border-b border-gray-200 pb-5 print:hidden dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
+        <header className="flex flex-col items-stretch gap-3 border-b border-border pb-5 print:hidden dark:border-border sm:flex-row sm:items-center sm:justify-between sm:pb-6">
           <Link
             href="/professor/turmas-externas"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs transition hover:bg-gray-100 dark:border-slate-800 dark:bg-slate-900 dark:text-gray-300 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2 text-xs font-bold text-foreground shadow-xs transition hover:bg-muted dark:border-border dark:bg-card dark:text-muted-foreground sm:w-auto"
           >
             <ArrowLeft size={16} /> Voltar para Gestão de Turmas
           </Link>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 sm:w-auto"
           >
             <FileText size={16} /> Imprimir / Salvar PDF
           </button>
         </header>
 
         {/* Cartão de Identificação do Aluno */}
-        <section className="space-y-4 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <section className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-red-950/60 text-primary dark:text-red-300">
                 Boletim Acadêmico Consolidado
               </span>
-              <h1 className="mt-1 break-words text-2xl font-black text-gray-950 dark:text-white">{report.studentInfo.name}</h1>
+              <h1 className="mt-1 break-words text-2xl font-black text-foreground dark:text-foreground">{report.studentInfo.name}</h1>
             </div>
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-600/10 text-lg font-bold text-red-600">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-lg font-bold text-primary">
               <User size={24} />
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100 dark:border-slate-800 text-xs">
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-              <Mail size={14} className="text-red-600" />
-              <span>E-mail: <strong className="text-gray-900 dark:text-white">{report.studentInfo.email || "Não informado"}</strong></span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border dark:border-border text-xs">
+            <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+              <Mail size={14} className="text-primary" />
+              <span>E-mail: <strong className="text-foreground dark:text-foreground">{report.studentInfo.email || "Não informado"}</strong></span>
             </div>
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-              <Award size={14} className="text-red-600" />
-              <span>Matrícula / ID: <strong className="text-gray-900 dark:text-white">{report.studentInfo.studentIdNumber || "Não informada"}</strong></span>
+            <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+              <Award size={14} className="text-primary" />
+              <span>Matrícula / ID: <strong className="text-foreground dark:text-foreground">{report.studentInfo.studentIdNumber || "Não informada"}</strong></span>
             </div>
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-              <Building2 size={14} className="text-red-600" />
-              <span>Oferta: <strong className="text-gray-900 dark:text-white">{report.context?.offerId ? `#${report.context.offerId}` : "Legada"}</strong> · Matrícula acadêmica: <strong className="text-gray-900 dark:text-white">{report.studentInfo.courseOfferStudentId ?? "legada"}</strong></span>
+            <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+              <Building2 size={14} className="text-primary" />
+              <span>Oferta: <strong className="text-foreground dark:text-foreground">{report.context?.offerId ? `#${report.context.offerId}` : "Legada"}</strong> · Matrícula acadêmica: <strong className="text-foreground dark:text-foreground">{report.studentInfo.courseOfferStudentId ?? "legada"}</strong></span>
             </div>
           </div>
         </section>
 
         {/* Histórico de Matrículas e Cursos Externos */}
         <section className="space-y-4">
-          <h2 className="text-sm font-black uppercase tracking-wider text-gray-600 dark:text-gray-400 flex items-center gap-2">
-            <Building2 size={16} className="text-red-600" /> Matrículas e Cursos Externos ({report.enrollments.length})
+          <h2 className="text-sm font-black uppercase tracking-wider text-muted-foreground dark:text-muted-foreground flex items-center gap-2">
+            <Building2 size={16} className="text-primary" /> Matrículas e Cursos Externos ({report.enrollments.length})
           </h2>
 
           {report.enrollments.length === 0 ? (
-            <div className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-xs text-gray-500">
+            <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-8 text-center text-xs text-muted-foreground">
               Nenhuma matrícula vinculada encontrada para este aluno.
             </div>
           ) : (
             <div className="space-y-4">
               {report.enrollments.map((enrol, idx) => (
-                <article key={idx} className="space-y-4 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+                <article key={idx} className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card sm:p-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-gray-200">
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-muted dark:bg-muted text-foreground dark:text-muted-foreground">
                           {enrol.institution}
                         </span>
-                        <span className="text-xs font-semibold text-gray-500 flex items-center gap-1">
+                        <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                           <Calendar size={12} /> Período: {enrol.academicTerm}
                         </span>
                       </div>
-                      <h3 className="text-base font-black text-gray-950 dark:text-white">{enrol.courseName}</h3>
-                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">Turma: {enrol.className}</p>
+                      <h3 className="text-base font-black text-foreground dark:text-foreground">{enrol.courseName}</h3>
+                      <p className="text-xs font-semibold text-primary dark:text-red-400">Turma: {enrol.className}</p>
                     </div>
                     <div>
                       <span className={`text-xs font-bold px-3 py-1 rounded-full ${
                         enrol.status === "completed"
-                          ? "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                          ? "bg-navy-100 text-navy-700 dark:bg-navy-950/60 dark:text-navy-300"
                           : enrol.status === "inactive"
-                          ? "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                          ? "bg-muted text-foreground dark:bg-muted dark:text-muted-foreground"
                           : "bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300"
                       }`}>
                         {enrol.status === "completed" ? "Concluído" : enrol.status === "inactive" ? "Inativo" : "Ativo (Cursando)"}
@@ -193,26 +193,26 @@ export default function StudentReportPage() {
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
-                      <div className="mb-3 flex items-center justify-between"><strong className="text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white">Notas lançadas</strong><span className="text-[10px] text-gray-500">{enrol.grades.length} registro(s)</span></div>
-                      {enrol.grades.length === 0 ? <p className="text-xs text-gray-500">Nenhuma nota lançada nesta turma.</p> : <div className="space-y-2">{enrol.grades.map((grade) => <div key={grade.id} className="flex items-start justify-between gap-3 border-b border-gray-200/70 pb-2 text-xs last:border-0 last:pb-0 dark:border-slate-700"><div className="min-w-0 flex-1"><p className="break-words font-bold text-gray-900 dark:text-white">{grade.assessmentTitle}</p>{grade.feedback && <p className="mt-0.5 break-words text-gray-500">{grade.feedback}</p>}</div><span className="shrink-0 whitespace-nowrap font-black text-red-600">{grade.score} / {grade.maxScore}</span></div>)}</div>}
+                    <div className="rounded-2xl border border-border bg-muted/60 p-4 dark:border-border dark:bg-muted/60">
+                      <div className="mb-3 flex items-center justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Notas lançadas</strong><span className="text-[10px] text-muted-foreground">{enrol.grades.length} registro(s)</span></div>
+                      {enrol.grades.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma nota lançada nesta turma.</p> : <div className="space-y-2">{enrol.grades.map((grade) => <div key={grade.id} className="flex items-start justify-between gap-3 border-b border-border/70 pb-2 text-xs last:border-0 last:pb-0 dark:border-border"><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{grade.assessmentTitle}</p>{grade.feedback && <p className="mt-0.5 break-words text-muted-foreground">{grade.feedback}</p>}</div><span className="shrink-0 whitespace-nowrap font-black text-primary">{grade.score} / {grade.maxScore}</span></div>)}</div>}
                     </div>
-                    <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4 dark:border-slate-800 dark:bg-slate-800/50 space-y-3">
-                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><strong className="text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white">Frequência registrada</strong><span className="text-[10px] font-semibold text-gray-500">Limite máx. faltas: {enrol.maxAbsencePercent}%</span></div>
-                      {enrol.attendance.length === 0 ? <p className="text-xs text-gray-500">Nenhuma presença registrada nesta turma.</p> : (
+                    <div className="rounded-2xl border border-border bg-muted/60 p-4 dark:border-border dark:bg-muted/60 space-y-3">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Frequência registrada</strong><span className="text-[10px] font-semibold text-muted-foreground">Limite máx. faltas: {enrol.maxAbsencePercent}%</span></div>
+                      {enrol.attendance.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma presença registrada nesta turma.</p> : (
                         <>
                           <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
-                            <div className="rounded-xl bg-emerald-50 p-2 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"><strong className="block text-base">{enrol.attendanceSummary.present}</strong>Presenças</div>
-                            <div className="rounded-xl bg-red-50 p-2 text-red-700 dark:bg-red-950/30 dark:text-red-300"><strong className="block text-base">{enrol.attendanceSummary.absent}</strong>Faltas ({enrol.attendanceSummary.absencePercent ?? 0}%)</div>
-                            <div className="rounded-xl bg-amber-50 p-2 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300"><strong className="block text-base">{enrol.attendanceSummary.late}</strong>Atrasos</div>
+                            <div className="rounded-xl bg-success-50 p-2 text-success-700 dark:bg-success-950/30 dark:text-success-300"><strong className="block text-base">{enrol.attendanceSummary.present}</strong>Presenças</div>
+                            <div className="rounded-xl bg-primary/5 p-2 text-primary dark:bg-red-950/30 dark:text-red-300"><strong className="block text-base">{enrol.attendanceSummary.absent}</strong>Faltas ({enrol.attendanceSummary.absencePercent ?? 0}%)</div>
+                            <div className="rounded-xl bg-warn-50 p-2 text-warn-700 dark:bg-warn-950/30 dark:text-warn-300"><strong className="block text-base">{enrol.attendanceSummary.late}</strong>Atrasos</div>
                           </div>
                           {enrol.attendanceSummary.isAboveAbsenceLimit ? (
-                            <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-red-100 dark:bg-red-950/70 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-200 text-xs font-bold">
-                              <ShieldAlert size={16} className="shrink-0 text-red-600 dark:text-red-400" />
+                            <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-primary/10 dark:bg-red-950/70 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-200 text-xs font-bold">
+                              <ShieldAlert size={16} className="shrink-0 text-primary dark:text-red-400" />
                               <span>Alerta: Aluno ultrapassou o limite máximo de faltas ({enrol.attendanceSummary.absencePercent}% &gt; {enrol.maxAbsencePercent}%)! Risco de reprovação por frequência.</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-100/60 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
+                            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-success-100/60 dark:bg-success-950/40 text-success-800 dark:text-success-300 text-[11px] font-semibold">
                               <span>Frequência dentro do limite regulamentar (&le; {enrol.maxAbsencePercent}% de faltas).</span>
                             </div>
                           )}
@@ -220,7 +220,7 @@ export default function StudentReportPage() {
                       )}
                     </div>
                   </div>
-                  {enrol.notes && <div className="rounded-2xl border border-gray-100 bg-gray-50 p-3.5 text-xs text-gray-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-gray-300"><strong className="mb-0.5 block text-gray-900 dark:text-white">Observações Acadêmicas:</strong>{enrol.notes}</div>}
+                  {enrol.notes && <div className="rounded-2xl border border-border bg-muted/60 p-3.5 text-xs text-muted-foreground dark:border-border dark:bg-muted/60 dark:text-muted-foreground"><strong className="mb-0.5 block text-foreground dark:text-foreground">Observações Acadêmicas:</strong>{enrol.notes}</div>}
                 </article>
               ))}
             </div>

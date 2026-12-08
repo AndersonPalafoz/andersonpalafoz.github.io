@@ -40,11 +40,11 @@ const actionLabels: Record<ActivityAction, string> = {
 };
 
 const actionStyles: Record<ActivityAction, string> = {
-  approve: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
-  reject: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
-  role_change: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300",
-  soft_delete: "bg-muted text-gray-700",
-  restore: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
+  approve: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300",
+  reject: "bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300",
+  role_change: "bg-navy-50 text-navy-700 dark:bg-navy-950/40 dark:text-navy-300",
+  soft_delete: "bg-muted text-foreground",
+  restore: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300",
   create: "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300",
 };
 
@@ -100,15 +100,15 @@ export default function AdminActivitiesPage() {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-700"><ArrowLeft size={16} />Voltar ao painel</Link>
-            <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-red-600">Governança</p>
+            <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary"><ArrowLeft size={16} />Voltar ao painel</Link>
+            <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-primary">Governança</p>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Atividades do super-admin</h1>
             <p className="mt-2 max-w-2xl text-muted-foreground">Histórico de aprovações, recusas, alterações de papel, exclusões lógicas e recuperações de contas.</p>
           </div>
           <Button type="button" variant="outline" onClick={() => void fetchActivities()} className="gap-2"><RefreshCw size={16} />Atualizar histórico</Button>
         </div>
 
-        <div className="mb-6 rounded-2xl border border-blue-500/30 bg-blue-950/20 text-blue-200"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Este registro é somente para consulta. Cada entrada identifica a conta afetada, o administrador responsável e o horário da ação.</p></div></div>
+        <div className="mb-6 rounded-2xl border border-navy-500/30 bg-navy-950/20 text-navy-200"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Este registro é somente para consulta. Cada entrada identifica a conta afetada, o administrador responsável e o horário da ação.</p></div></div>
 
         <div className="mb-6 flex flex-wrap gap-2">
           <select value={filter} onChange={(event) => { setFilter(event.target.value as ActivityFilter); setOffset(0); }} className="field-control h-11 max-w-xs font-medium">
@@ -127,9 +127,9 @@ export default function AdminActivitiesPage() {
           {loading ? (
             <div className="space-y-4 p-6"><div className="h-20 animate-pulse rounded-xl bg-muted" /><div className="h-20 animate-pulse rounded-xl bg-muted" /><div className="h-20 animate-pulse rounded-xl bg-muted" /></div>
           ) : error ? (
-            <div className="p-10 text-center"><p className="font-semibold text-red-700">{error}</p><button type="button" onClick={() => void fetchActivities()} className="mt-4 text-sm font-semibold text-red-600 hover:underline">Tentar novamente</button></div>
+            <div className="p-10 text-center"><p className="font-semibold text-primary">{error}</p><button type="button" onClick={() => void fetchActivities()} className="mt-4 text-sm font-semibold text-primary hover:underline">Tentar novamente</button></div>
           ) : filteredActivities.length === 0 ? (
-            <div className="p-12 text-center"><Clock3 size={32} className="mx-auto text-gray-300" /><p className="mt-3 font-semibold text-foreground">Nenhuma atividade registrada</p><p className="mt-1 text-sm text-muted-foreground">As próximas ações administrativas aparecerão aqui.</p></div>
+            <div className="p-12 text-center"><Clock3 size={32} className="mx-auto text-muted-foreground" /><p className="mt-3 font-semibold text-foreground">Nenhuma atividade registrada</p><p className="mt-1 text-sm text-muted-foreground">As próximas ações administrativas aparecerão aqui.</p></div>
           ) : (
             <ol className="divide-y divide-border/70">
               {filteredActivities.map((activity) => (
@@ -138,7 +138,7 @@ export default function AdminActivitiesPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div><p className="font-semibold text-foreground">{actionLabels[activity.action]}</p><p className="mt-1 text-sm text-muted-foreground">{activity.targetName || "Usuário sem nome"}{activity.targetEmail ? ` · ${activity.targetEmail}` : ""}</p></div><time className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground" dateTime={activity.createdAt}><Clock3 size={13} />{formatDate(activity.createdAt)}</time></div>
                     {activity.details && <p className="mt-3 rounded-xl border border-border/70 bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{activity.details}</p>}
-                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">Oferta #{activity.offerId}</Link>}
+                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex rounded-full border border-navy-200 bg-navy-50 px-2.5 py-1 text-[11px] font-bold text-navy-700 hover:bg-navy-100 dark:border-navy-900/50 dark:bg-navy-950/30 dark:text-navy-200">Oferta #{activity.offerId}</Link>}
                     <p className="mt-3 text-xs text-muted-foreground">Executado por {activity.adminEmail}</p>
                   </div>
                 </li>

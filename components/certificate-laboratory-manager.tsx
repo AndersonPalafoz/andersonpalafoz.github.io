@@ -9,8 +9,8 @@ import { Code, FileText, Layers, Palette, Sliders, Sparkles, CheckCircle2, Mouse
 
 function EditorLoading({ tone = "red" }: { tone?: "red" | "blue" | "purple" }) {
   const toneClasses = {
-    red: "border-red-500/20 bg-red-500/5",
-    blue: "border-blue-500/20 bg-blue-500/5",
+    red: "border-primary/25 bg-primary/5",
+    blue: "border-navy-500/20 bg-navy-500/5",
     purple: "border-purple-500/20 bg-purple-500/5",
   }[tone];
 
@@ -18,7 +18,7 @@ function EditorLoading({ tone = "red" }: { tone?: "red" | "blue" | "purple" }) {
     <div className={`flex min-h-[320px] items-center justify-center rounded-2xl border p-6 ${toneClasses}`}>
       <div className="flex max-w-sm flex-col items-center gap-3 text-center">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-black/5" aria-hidden="true">
-          <WandSparkles className="animate-pulse text-red-600" size={20} />
+          <WandSparkles className="animate-pulse text-primary" size={20} />
         </div>
         <p className="text-sm font-black text-foreground">Preparando o editor visual</p>
         <p className="text-xs leading-relaxed text-muted-foreground">
@@ -90,8 +90,8 @@ type WorkflowStepProps = {
 
 function WorkflowStep({ number, title, description, active = false }: WorkflowStepProps) {
   return (
-    <div className={`flex items-start gap-3 rounded-2xl border p-3.5 transition sm:p-4 ${active ? "border-red-200 bg-red-50/80 shadow-sm dark:border-red-900/60 dark:bg-red-950/20" : "border-border/70 bg-background/70"}`}>
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black ${active ? "bg-red-600 text-white shadow-lg shadow-red-600/20" : "bg-muted text-muted-foreground"}`}>
+    <div className={`flex items-start gap-3 rounded-2xl border p-3.5 transition sm:p-4 ${active ? "border-primary/25 bg-primary/5 shadow-sm dark:border-primary/30 dark:bg-red-950/20" : "border-border/70 bg-background/70"}`}>
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black ${active ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-muted text-muted-foreground"}`}>
         {number}
       </span>
       <div className="min-w-0">
@@ -116,7 +116,7 @@ export function CertificateLaboratoryManager() {
                 <Palette size={22} />
               </div>
               <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-red-200/80 bg-red-50/80 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-700 dark:border-red-900/70 dark:bg-red-950/30 dark:text-red-300">
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-primary dark:border-primary/30 dark:bg-red-950/30 dark:text-red-300">
                   <Sparkles size={13} /> Central de composição
                 </div>
                 <CardTitle className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xl font-black tracking-tight text-foreground sm:text-2xl">
@@ -127,9 +127,9 @@ export function CertificateLaboratoryManager() {
                 </CardDescription>
               </div>
             </div>
-            <div className="flex w-fit flex-wrap items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            <div className="flex w-fit flex-wrap items-center gap-2 rounded-2xl border border-success-500/20 bg-success-500/10 px-3.5 py-2.5 text-xs font-bold text-success-700 dark:text-success-300">
               <CheckCircle2 size={15} /> Estado sincronizado
-              <span className="hidden h-4 w-px bg-emerald-500/20 sm:block" />
+              <span className="hidden h-4 w-px bg-success-500/20 sm:block" />
               <span className="text-[10px] font-black uppercase tracking-[0.12em] opacity-80">Prévia → Ajustes → Emissão</span>
             </div>
           </div>
@@ -149,15 +149,15 @@ export function CertificateLaboratoryManager() {
                   const Icon = option.icon;
                   const isActive = activeTab === key;
                   const activeClasses = {
-                    emerald: "data-[state=active]:border-emerald-500/40 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-emerald-600/20",
-                    red: "data-[state=active]:border-red-500/40 data-[state=active]:bg-red-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-red-600/20",
-                    blue: "data-[state=active]:border-blue-500/40 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-600/20",
+                    emerald: "data-[state=active]:border-success-500/40 data-[state=active]:bg-success-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-success-600/20",
+                    red: "data-[state=active]:border-red-500/40 data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20",
+                    blue: "data-[state=active]:border-navy-500/40 data-[state=active]:bg-navy-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-navy-600/20",
                     purple: "data-[state=active]:border-purple-500/40 data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-purple-600/20",
                   }[option.color];
                   const iconClasses = {
-                    emerald: "text-emerald-600 dark:text-emerald-300",
-                    red: "text-red-600 dark:text-red-300",
-                    blue: "text-blue-600 dark:text-blue-300",
+                    emerald: "text-success-600 dark:text-success-300",
+                    red: "text-primary dark:text-red-300",
+                    blue: "text-navy-600 dark:text-navy-300",
                     purple: "text-purple-600 dark:text-purple-300",
                   }[option.color];
 
@@ -195,25 +195,25 @@ export function CertificateLaboratoryManager() {
             </div>
 
             <TabsContent value="standard" className="mt-0 space-y-4 focus-visible:outline-none">
-              <div className="flex flex-col gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-300" size={15} /><span><strong className="text-emerald-700 dark:text-emerald-300">Gerador oficial:</strong> fluxo completo de seleção, prévia, emissão e gestão dos certificados.</span></div>
-                <span className="w-fit rounded-lg bg-emerald-500/10 px-2.5 py-1 font-bold text-emerald-700 dark:text-emerald-300">Pronto para emissão</span>
+              <div className="flex flex-col gap-3 rounded-2xl border border-success-500/25 bg-success-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 shrink-0 text-success-600 dark:text-success-300" size={15} /><span><strong className="text-success-700 dark:text-success-300">Gerador oficial:</strong> fluxo completo de seleção, prévia, emissão e gestão dos certificados.</span></div>
+                <span className="w-fit rounded-lg bg-success-500/10 px-2.5 py-1 font-bold text-success-700 dark:text-success-300">Pronto para emissão</span>
               </div>
               <CertificateStandardManager />
             </TabsContent>
 
             <TabsContent value="fabric" className="mt-0 space-y-4 focus-visible:outline-none">
-              <div className="flex flex-col gap-3 rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div className="flex items-start gap-2"><MousePointer2 className="mt-0.5 shrink-0 text-red-600 dark:text-red-300" size={15} /><span><strong className="text-red-700 dark:text-red-300">Fabric.js:</strong> arraste elementos, organize camadas e experimente uma composição livre.</span></div>
-                <span className="w-fit rounded-lg bg-red-500/10 px-2.5 py-1 font-bold text-red-700 dark:text-red-300">Canvas interativo</span>
+              <div className="flex flex-col gap-3 rounded-2xl border border-red-500/25 bg-primary/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex items-start gap-2"><MousePointer2 className="mt-0.5 shrink-0 text-primary dark:text-red-300" size={15} /><span><strong className="text-primary dark:text-red-300">Fabric.js:</strong> arraste elementos, organize camadas e experimente uma composição livre.</span></div>
+                <span className="w-fit rounded-lg bg-primary/10 px-2.5 py-1 font-bold text-primary dark:text-red-300">Canvas interativo</span>
               </div>
               <CertificateFabricPrototype />
             </TabsContent>
 
             <TabsContent value="konva" className="mt-0 space-y-4 focus-visible:outline-none">
-              <div className="flex flex-col gap-3 rounded-2xl border border-blue-500/25 bg-blue-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div className="flex items-start gap-2"><Layers className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-300" size={15} /><span><strong className="text-blue-700 dark:text-blue-300">Konva.js:</strong> teste uma prancheta reativa com foco em transformação e precisão.</span></div>
-                <span className="w-fit rounded-lg bg-blue-500/10 px-2.5 py-1 font-bold text-blue-700 dark:text-blue-300">Camadas reativas</span>
+              <div className="flex flex-col gap-3 rounded-2xl border border-navy-500/25 bg-navy-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex items-start gap-2"><Layers className="mt-0.5 shrink-0 text-navy-600 dark:text-navy-300" size={15} /><span><strong className="text-navy-700 dark:text-navy-300">Konva.js:</strong> teste uma prancheta reativa com foco em transformação e precisão.</span></div>
+                <span className="w-fit rounded-lg bg-navy-500/10 px-2.5 py-1 font-bold text-navy-700 dark:text-navy-300">Camadas reativas</span>
               </div>
               <CertificateKonvaPrototype />
             </TabsContent>

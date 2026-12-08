@@ -23,7 +23,7 @@ const resources = [
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-[#101C2E] text-[#F3EAD9] shadow-[0_-20px_70px_rgba(16,28,46,0.25)]">
-      <div className="pointer-events-none absolute -right-32 -top-40 h-80 w-80 rounded-full bg-red-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 -top-40 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.35fr_0.8fr_0.9fr_1.2fr] lg:gap-14">
           <div className="max-w-sm space-y-5">
@@ -40,9 +40,9 @@ export function Footer() {
             </Link>
             <p className="text-sm leading-7 text-stone-300">Ensino de inglês, materiais autorais e formação acadêmica para aprender com clareza, prática e propósito.</p>
             <div className="flex items-center gap-2 pt-1">
-              <a href="https://www.facebook.com/APalafoz/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-stone-300 transition hover:border-red-400/50 hover:bg-red-500/10 hover:text-red-300"><Facebook size={18} /></a>
-              <a href="http://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-stone-300 transition hover:border-red-400/50 hover:bg-red-500/10 hover:text-red-300"><Instagram size={18} /></a>
-              <a href="https://www.linkedin.com/in/andersonpalafoz/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-stone-300 transition hover:border-red-400/50 hover:bg-red-500/10 hover:text-red-300"><Linkedin size={18} /></a>
+              <a href="https://www.facebook.com/APalafoz/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-stone-300 transition hover:border-red-400/50 hover:bg-primary/10 hover:text-red-300"><Facebook size={18} /></a>
+              <a href="http://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-stone-300 transition hover:border-red-400/50 hover:bg-primary/10 hover:text-red-300"><Instagram size={18} /></a>
+              <a href="https://www.linkedin.com/in/andersonpalafoz/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-stone-300 transition hover:border-red-400/50 hover:bg-primary/10 hover:text-red-300"><Linkedin size={18} /></a>
             </div>
           </div>
 

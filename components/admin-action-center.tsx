@@ -76,23 +76,23 @@ export function AdminActionCenter() {
 
   return (
     <section className="surface-card overflow-hidden rounded-3xl border border-border/70 shadow-[0_16px_45px_rgba(15,23,42,0.06)]">
-      <div className="flex flex-col gap-4 border-b border-border/70 bg-gradient-to-r from-red-50/80 via-card to-card p-5 dark:from-red-950/20 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex flex-col gap-4 border-b border-border/70 bg-gradient-to-r from-red-50/80 via-card to-card p-5 dark:from-primary/10 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-lg shadow-red-600/20"><ShieldCheck size={21} /></div>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20"><ShieldCheck size={21} /></div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-red-700 dark:text-red-300">Central de Pendências</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary dark:text-red-300">Central de Pendências</p>
             <h2 className="mt-1 text-xl font-black text-foreground">O que precisa da sua atenção</h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Filtre e priorize os atalhos operacionais com base nos registros reais do painel.</p>
           </div>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-border/70 bg-background/80 px-3 py-2 text-xs font-black text-foreground">
-          {loading ? <Loader2 size={14} className="animate-spin text-red-600" /> : total > 0 ? <span className="flex h-2 w-2 rounded-full bg-amber-500" /> : <CheckCircle2 size={15} className="text-emerald-600" />}
+          {loading ? <Loader2 size={14} className="animate-spin text-primary" /> : total > 0 ? <span className="flex h-2 w-2 rounded-full bg-warn-500" /> : <CheckCircle2 size={15} className="text-success-600" />}
           {loading ? "Atualizando" : total > 0 ? `${total} pendência(s)` : "Tudo em dia"}
         </div>
       </div>
       <div className="flex flex-col gap-3 border-b border-border/70 bg-background/35 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5" aria-label="Filtros das pendências">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {pendingFilters.map((option) => <button key={option.value} type="button" onClick={() => setFilter(option.value)} aria-pressed={filter === option.value} className={`min-h-10 rounded-xl px-3 text-xs font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${filter === option.value ? "bg-red-600 text-white shadow-sm shadow-red-600/20" : "border border-border bg-card text-muted-foreground hover:border-red-200 hover:text-red-700 dark:hover:text-red-300"}`}>{option.label}</button>)}
+          {pendingFilters.map((option) => <button key={option.value} type="button" onClick={() => setFilter(option.value)} aria-pressed={filter === option.value} className={`min-h-10 rounded-xl px-3 text-xs font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${filter === option.value ? "bg-primary text-white shadow-sm shadow-primary/20" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-primary dark:hover:text-red-300"}`}>{option.label}</button>)}
         </div>
         <label className="flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-bold text-muted-foreground">
           <span className="shrink-0">Ordenar</span>
@@ -105,10 +105,10 @@ export function AdminActionCenter() {
       <div className="grid grid-cols-2 gap-2.5 p-3 sm:gap-3 sm:p-5 lg:grid-cols-4">
         {visibleItems.length === 0 ? <p className="col-span-2 rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground lg:col-span-4">Não há pendências nesta categoria.</p> : visibleItems.map(item => {
           const Icon = item.icon;
-          const toneClasses = item.tone === "amber" ? "border-amber-200 bg-amber-50/70 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-100" : item.tone === "violet" ? "border-violet-200 bg-violet-50/70 text-violet-900 dark:border-violet-900/50 dark:bg-violet-950/20 dark:text-violet-100" : item.tone === "blue" ? "border-blue-200 bg-blue-50/70 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-100" : item.tone === "emerald" ? "border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-100" : item.tone === "indigo" ? "border-indigo-200 bg-indigo-50/70 text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-950/20 dark:text-indigo-100" : item.tone === "cyan" ? "border-cyan-200 bg-cyan-50/70 text-cyan-900 dark:border-cyan-900/50 dark:bg-cyan-950/20 dark:text-cyan-100" : item.tone === "orange" ? "border-orange-200 bg-orange-50/70 text-orange-900 dark:border-orange-900/50 dark:bg-orange-950/20 dark:text-orange-100" : "border-red-200 bg-red-50/70 text-red-900 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-100";
+          const toneClasses = item.tone === "amber" ? "border-warn-200 bg-warn-50/70 text-warn-900 dark:border-warn-900/50 dark:bg-warn-950/20 dark:text-warn-100" : item.tone === "violet" ? "border-navy-200 bg-navy-50/70 text-navy-900 dark:border-navy-900/50 dark:bg-navy-950/20 dark:text-navy-100" : item.tone === "blue" ? "border-navy-200 bg-navy-50/70 text-navy-900 dark:border-navy-900/50 dark:bg-navy-950/20 dark:text-navy-100" : item.tone === "emerald" ? "border-success-200 bg-success-50/70 text-success-900 dark:border-success-900/50 dark:bg-success-950/20 dark:text-success-100" : item.tone === "indigo" ? "border-navy-200 bg-navy-50/70 text-navy-900 dark:border-navy-900/50 dark:bg-navy-950/20 dark:text-navy-100" : item.tone === "cyan" ? "border-navy-200 bg-navy-50/70 text-navy-900 dark:border-navy-900/50 dark:bg-navy-950/20 dark:text-navy-100" : item.tone === "orange" ? "border-orange-200 bg-orange-50/70 text-orange-900 dark:border-orange-900/50 dark:bg-orange-950/20 dark:text-orange-100" : "border-primary/25 bg-primary/5 text-red-900 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-100";
           return (
             <Link key={item.key} href={item.href} className={`group min-h-40 rounded-2xl border p-3 transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] sm:min-h-0 sm:p-4 ${toneClasses}`}>
-              <div className="flex items-start justify-between gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/80 shadow-sm dark:bg-black/10 sm:h-9 sm:w-9"><Icon size={16} /></span><span className="text-xl font-black sm:text-2xl">{loading || item.count === null ? "—" : item.count}</span></div>
+              <div className="flex items-start justify-between gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-card/80 shadow-sm dark:bg-black/10 sm:h-9 sm:w-9"><Icon size={16} /></span><span className="text-xl font-black sm:text-2xl">{loading || item.count === null ? "—" : item.count}</span></div>
               <p className="mt-3 text-xs font-black leading-snug sm:text-sm">{item.label}</p>
               <p className="mt-1 text-[10px] leading-relaxed opacity-75 sm:text-[11px]">{item.description}</p>
               <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-black sm:text-[11px]">{item.count === null ? "Abrir operação" : "Abrir fila"} <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" /></span>

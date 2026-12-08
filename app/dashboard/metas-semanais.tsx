@@ -53,7 +53,7 @@ export function WeeklyGoalsWidget() {
   }
 
   if (error) {
-    return <div className="surface-card flex flex-col gap-4 border-amber-200 bg-amber-50/60 p-6 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between"><p>Não foi possível carregar o resumo semanal.</p><button type="button" onClick={() => { setError(null); setLoading(true); setReloadCount((count) => count + 1); }} className="min-h-11 rounded-xl border border-amber-300 px-4 font-bold transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 dark:border-amber-800 dark:hover:bg-amber-900/40">Tentar novamente</button></div>;
+    return <div className="surface-card flex flex-col gap-4 border-warn-200 bg-warn-50/60 p-6 text-sm text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/20 dark:text-warn-200 sm:flex-row sm:items-center sm:justify-between"><p>Não foi possível carregar o resumo semanal.</p><button type="button" onClick={() => { setError(null); setLoading(true); setReloadCount((count) => count + 1); }} className="min-h-11 rounded-xl border border-warn-300 px-4 font-bold transition hover:bg-warn-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warn-600 focus-visible:ring-offset-2 dark:border-warn-800 dark:hover:bg-warn-900/40">Tentar novamente</button></div>;
   }
 
   if (!summary) return null;
@@ -88,8 +88,8 @@ export function WeeklyGoalsWidget() {
           <h2 id="weekly-summary-title" className="mt-1 text-xl font-black text-foreground">Seu ritmo de estudo</h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">Acompanhe apenas aulas e atividades concluídas e persistidas na plataforma.</p>
         </div>
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center dark:border-red-900/60 dark:bg-red-950/30">
-          <p className="text-2xl font-black text-red-700 dark:text-red-200">{totalItems}</p>
+        <div className="rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-center dark:border-primary/30 dark:bg-red-950/30">
+          <p className="text-2xl font-black text-primary dark:text-red-200">{totalItems}</p>
           <p className="text-[11px] font-bold text-red-800/70 dark:text-red-200/70">conclusões na semana</p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function WeeklyGoalsWidget() {
               <div key={day.key} role="listitem" aria-label={`${day.label}: ${day.lessons} aulas e ${day.activities} atividades concluídas`} className="flex h-full flex-col items-center justify-end gap-2">
                 <span className="text-[10px] font-black text-foreground">{total}</span>
                 <div className="flex h-full w-full max-w-9 items-end overflow-hidden rounded-xl bg-background">
-                  <div aria-hidden="true" className={`w-full rounded-xl transition-all ${total > 0 ? "bg-red-600" : "bg-muted"}`} style={{ height: `${height}%` }} />
+                  <div aria-hidden="true" className={`w-full rounded-xl transition-all ${total > 0 ? "bg-primary" : "bg-muted"}`} style={{ height: `${height}%` }} />
                 </div>
                 <span className="text-[11px] font-bold text-muted-foreground">{day.label}</span>
               </div>
@@ -119,8 +119,8 @@ export function WeeklyGoalsWidget() {
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4"><CheckCircle2 className="text-emerald-600" size={19} /><div><p className="text-lg font-black text-foreground">{summary.totals.lessons}</p><p className="text-xs font-semibold text-muted-foreground">Aulas concluídas</p></div></div>
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4"><Clock3 className="text-blue-600" size={19} /><div><p className="text-lg font-black text-foreground">{summary.totals.activities}</p><p className="text-xs font-semibold text-muted-foreground">Atividades concluídas</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4"><CheckCircle2 className="text-success-600" size={19} /><div><p className="text-lg font-black text-foreground">{summary.totals.lessons}</p><p className="text-xs font-semibold text-muted-foreground">Aulas concluídas</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4"><Clock3 className="text-navy-600" size={19} /><div><p className="text-lg font-black text-foreground">{summary.totals.activities}</p><p className="text-xs font-semibold text-muted-foreground">Atividades concluídas</p></div></div>
       </div>
     </section>
   );

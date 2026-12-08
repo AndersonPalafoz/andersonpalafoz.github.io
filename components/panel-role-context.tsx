@@ -7,10 +7,10 @@ type PanelRoleContextProps = {
 };
 
 const styles = {
-  superadmin: "border-violet-200 bg-violet-50 text-violet-900 dark:border-violet-900/60 dark:bg-violet-950/30 dark:text-violet-100",
-  admin: "border-red-200 bg-red-50 text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100",
-  professor: "border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-100",
-  student: "border-slate-200 bg-slate-50 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100",
+  superadmin: "border-navy-200 bg-navy-50 text-navy-900 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-100",
+  admin: "border-primary/25 bg-primary/5 text-red-900 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-100",
+  professor: "border-navy-200 bg-navy-50 text-navy-900 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-100",
+  student: "border-border bg-muted/60 text-foreground dark:border-border dark:bg-card dark:text-foreground",
 } as const;
 
 export function PanelRoleContext({ panel, email, role }: PanelRoleContextProps) {

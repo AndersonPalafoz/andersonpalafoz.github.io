@@ -55,11 +55,11 @@ interface CourseOffer {
 }
 
 const AVAILABLE_TAGS = [
-  { name: "Urgente", color: "border-slate-200 bg-slate-100 text-red-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300" },
-  { name: "Gramática", color: "bg-blue-100 text-blue-700 border-blue-300 hover:bg-blue-200" },
-  { name: "Conversação", color: "border-slate-200 bg-slate-100 text-emerald-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-emerald-300" },
-  { name: "Vocabulário", color: "border-slate-200 bg-slate-100 text-violet-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-violet-300" },
-  { name: "Avaliação", color: "bg-amber-100 text-amber-700 border-amber-300 hover:bg-amber-200" },
+  { name: "Urgente", color: "border-border bg-muted text-primary hover:bg-border dark:border-border dark:bg-card dark:text-red-300" },
+  { name: "Gramática", color: "bg-navy-100 text-navy-700 border-navy-300 hover:bg-navy-200" },
+  { name: "Conversação", color: "border-border bg-muted text-success-700 hover:bg-border dark:border-border dark:bg-card dark:text-success-300" },
+  { name: "Vocabulário", color: "border-border bg-muted text-navy-700 hover:bg-border dark:border-border dark:bg-card dark:text-navy-300" },
+  { name: "Avaliação", color: "bg-warn-100 text-warn-700 border-warn-300 hover:bg-warn-200" },
 ];
 
 export default function TeacherTasksPage() {
@@ -360,7 +360,7 @@ export default function TeacherTasksPage() {
     const parts = text.split(new RegExp(`(${query})`, "gi"));
     return parts.map((part, i) =>
       part.toLowerCase() === query.toLowerCase() ? (
-        <mark key={i} className="bg-yellow-200 text-gray-900 px-0.5 rounded font-bold">
+        <mark key={i} className="bg-warn-200 text-foreground px-0.5 rounded font-bold">
           {part}
         </mark>
       ) : (
@@ -441,25 +441,25 @@ export default function TeacherTasksPage() {
   const progressPercentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
-    <main className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900"}`}>
+    <main className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-navy-950 text-foreground" : "bg-muted/60 text-foreground"}`}>
       <div className="max-w-7xl mx-auto py-12 px-4 md:px-8 lg:px-12 space-y-8">
-        <header className={`rounded-3xl border p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
+        <header className={`rounded-3xl border p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${darkMode ? "bg-navy-900 border-border" : "bg-white border-border"}`}>
           <div>
-            <Link href="/professor" className="text-sm font-semibold text-red-600 hover:underline flex items-center gap-1 mb-2">
+            <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
             </Link>
             <h1 className="text-3xl font-bold flex items-center gap-3">
-              <CheckSquare className="text-red-600" size={32} aria-hidden="true" />
+              <CheckSquare className="text-primary" size={32} aria-hidden="true" />
               Gerenciamento de Tarefas, Checklists e Anexos
             </h1>
-            <p className={`mt-1 ${darkMode ? "text-gray-400" : "text-gray-600"}`}>
+            <p className={`mt-1 ${darkMode ? "text-muted-foreground" : "text-muted-foreground"}`}>
               Organize prazos, checklists e materiais de apoio em um único fluxo de acompanhamento.
             </p>
-            <div className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${darkMode ? "border-blue-800 bg-blue-950/50 text-blue-200" : "border-blue-200 bg-blue-50 text-blue-800"}`}>
-              <span className="h-2 w-2 rounded-full bg-blue-500" aria-hidden="true" />
+            <div className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${darkMode ? "border-navy-800 bg-navy-950/50 text-navy-200" : "border-navy-200 bg-navy-50 text-navy-800"}`}>
+              <span className="h-2 w-2 rounded-full bg-navy-500" aria-hidden="true" />
               {offerId ? `Contexto da oferta #${offerId}` : classId ? `Contexto da turma legada #${classId}` : "Conteúdo geral por curso"}
             </div>
-            <p className={`mt-3 text-xs font-semibold ${darkMode ? "text-gray-500" : "text-gray-400"}`}>{filteredActivities.length} resultado(s) visível(is) de {totalCount} tarefa(s)</p>
+            <p className={`mt-3 text-xs font-semibold ${darkMode ? "text-muted-foreground" : "text-muted-foreground"}`}>{filteredActivities.length} resultado(s) visível(is) de {totalCount} tarefa(s)</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -472,52 +472,52 @@ export default function TeacherTasksPage() {
             <button
               onClick={exportToPDF}
               disabled={exportingFormat !== null}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-navy-600 hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <FileText size={14} aria-hidden="true" /> {exportingFormat === "pdf" ? "Gerando PDF…" : "Exportar PDF"}
             </button>
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className={`p-3 rounded-xl border transition ${darkMode ? "border-gray-700 bg-gray-700 text-yellow-400 hover:bg-gray-600" : "border-gray-300 bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+              className={`p-3 rounded-xl border transition ${darkMode ? "border-border bg-muted text-warn-400 hover:bg-muted" : "border-border bg-muted text-foreground hover:bg-muted"}`}
             >
               {darkMode ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
             </button>
-            <Button onClick={() => setShowForm(!showForm)} className="bg-red-600 hover:bg-red-700 text-white font-bold h-11 px-6 rounded-xl shadow-md">
+            <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-xl shadow-md">
               {showForm ? "Fechar Formulário" : "+ Nova Tarefa"}
             </Button>
           </div>
         </header>
 
         {/* Barra de Progresso Geral */}
-        <div className={`p-6 rounded-2xl border shadow-sm space-y-3 ${darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
+        <div className={`p-6 rounded-2xl border shadow-sm space-y-3 ${darkMode ? "bg-muted border-border" : "bg-white border-border"}`}>
           <div className="flex justify-between items-center text-sm font-bold">
             <span>Progresso Geral da Conclusão de Tarefas</span>
-            <span className="text-red-600">{completedCount} de {totalCount} concluídas ({progressPercentage}%)</span>
+            <span className="text-primary">{completedCount} de {totalCount} concluídas ({progressPercentage}%)</span>
           </div>
-          <div className="w-full bg-gray-200 dark:bg-gray-700 h-3 rounded-full overflow-hidden">
-            <div className="bg-red-600 h-full transition-all duration-500" style={{ width: `${progressPercentage}%` }} />
+          <div className="w-full bg-muted dark:bg-muted h-3 rounded-full overflow-hidden">
+            <div className="bg-primary h-full transition-all duration-500" style={{ width: `${progressPercentage}%` }} />
           </div>
         </div>
 
         {/* Formulário de Criação Completo */}
         {showForm && (
-          <form onSubmit={handleCreateActivity} className={`p-8 rounded-2xl border shadow-sm space-y-6 animate-in fade-in ${darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
+          <form onSubmit={handleCreateActivity} className={`p-8 rounded-2xl border shadow-sm space-y-6 animate-in fade-in ${darkMode ? "bg-muted border-border" : "bg-white border-border"}`}>
             <h2 className="text-xl font-bold">Criar Nova Tarefa / Deadline</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">Título da Tarefa *</label>
+                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Título da Tarefa *</label>
                 <input
                   type="text"
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Ex: Entrega de Redação - Módulo 2"
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">Oferta / Coorte</label>
+                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Oferta / Coorte</label>
                 <select
                   value={offerId || ""}
                   disabled={Boolean(offerId || classId)}
@@ -525,24 +525,24 @@ export default function TeacherTasksPage() {
                     const value = e.target.value;
                     router.push(value ? `/professor/tarefas?offerId=${value}` : "/professor/tarefas");
                   }}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 >
                   <option value="">Tarefa geral do curso</option>
                   {offers.map((offer) => (
                     <option key={offer.id} value={offer.id}>{offer.offerName} · {offer.academicTerm}</option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-gray-500">Selecione uma oferta para isolar a tarefa na coorte correta.</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">Selecione uma oferta para isolar a tarefa na coorte correta.</p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">Curso Vinculado *</label>
+                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Curso Vinculado *</label>
                   <select
                     required
                     disabled={Boolean(offerId || classId)}
                     value={formData.courseId}
                   onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 >
                   <option value="">Selecione o Curso...</option>
                   {courses.map((c) => (
@@ -552,22 +552,22 @@ export default function TeacherTasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">Data e Hora de Vencimento *</label>
+                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Data e Hora de Vencimento *</label>
                 <input
                   type="datetime-local"
                   required
                   value={formData.dueDate}
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">Etiqueta / Categoria</label>
+                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Etiqueta / Categoria</label>
                 <select
                   value={formData.tag}
                   onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 >
                   {AVAILABLE_TAGS.map((t) => (
                     <option key={t.name} value={t.name}>{t.name}</option>
@@ -576,20 +576,20 @@ export default function TeacherTasksPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">Descrição / Instruções</label>
+                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Descrição / Instruções</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Orientações detalhadas para os alunos realizarem a atividade..."
                   rows={3}
-                  className={`w-full p-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`w-full p-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
               </div>
             </div>
 
             {/* Subtarefas / Checklists no Form */}
             <details open className="border-t pt-4">
-              <summary className="cursor-pointer list-none font-bold text-sm">Subtarefas / Checklist Inicial <span className="ml-1 text-[10px] font-normal text-gray-500">Toque para recolher</span></summary>
+              <summary className="cursor-pointer list-none font-bold text-sm">Subtarefas / Checklist Inicial <span className="ml-1 text-[10px] font-normal text-muted-foreground">Toque para recolher</span></summary>
               <div className="mt-3 space-y-3">
               <div className="flex gap-2">
                 <input
@@ -597,17 +597,17 @@ export default function TeacherTasksPage() {
                   value={newSubtaskText}
                   onChange={(e) => setNewSubtaskText(e.target.value)}
                   placeholder="Adicionar item ao checklist..."
-                  className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
-                <Button type="button" onClick={handleAddFormSubtask} size="sm" className="bg-gray-800 hover:bg-gray-900 text-white h-10 px-4">
+                <Button type="button" onClick={handleAddFormSubtask} size="sm" className="bg-muted hover:bg-navy-900 text-white h-10 px-4">
                   Adicionar Item
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {formSubtasks.map((st) => (
-                  <span key={st.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs font-semibold">
+                  <span key={st.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-muted dark:bg-muted text-xs font-semibold">
                     {st.title}
-                    <button type="button" onClick={() => handleRemoveFormSubtask(st.id)} className="text-red-500 hover:text-red-700 font-bold">×</button>
+                    <button type="button" onClick={() => handleRemoveFormSubtask(st.id)} className="text-red-500 hover:text-primary font-bold">×</button>
                   </span>
                 ))}
               </div>
@@ -616,7 +616,7 @@ export default function TeacherTasksPage() {
 
             {/* Anexos no Form */}
             <details open className="border-t pt-4">
-              <summary className="cursor-pointer list-none font-bold text-sm">Anexos e Links de Referência <span className="ml-1 text-[10px] font-normal text-gray-500">Toque para recolher</span></summary>
+              <summary className="cursor-pointer list-none font-bold text-sm">Anexos e Links de Referência <span className="ml-1 text-[10px] font-normal text-muted-foreground">Toque para recolher</span></summary>
               <div className="mt-3 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
@@ -624,7 +624,7 @@ export default function TeacherTasksPage() {
                   value={newAttachmentName}
                   onChange={(e) => setNewAttachmentName(e.target.value)}
                   placeholder="Nome do Material (Ex: PDF Aula)"
-                  className={`h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                  className={`h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
                 <div className="flex gap-2">
                   <input
@@ -632,18 +632,18 @@ export default function TeacherTasksPage() {
                     value={newAttachmentUrl}
                     onChange={(e) => setNewAttachmentUrl(e.target.value)}
                     placeholder="URL (https://...)"
-                    className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+                    className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
                   />
-                  <Button type="button" onClick={handleAddFormAttachment} size="sm" className="bg-gray-800 hover:bg-gray-900 text-white h-10 px-4">
+                  <Button type="button" onClick={handleAddFormAttachment} size="sm" className="bg-muted hover:bg-navy-900 text-white h-10 px-4">
                     Anexar
                   </Button>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {formAttachments.map((att) => (
-                  <span key={att.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs font-semibold">
+                  <span key={att.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-muted dark:bg-muted text-xs font-semibold">
                     <Paperclip size={12} /> {att.name}
-                    <button type="button" onClick={() => handleRemoveFormAttachment(att.id)} className="text-red-500 hover:text-red-700 font-bold">×</button>
+                    <button type="button" onClick={() => handleRemoveFormAttachment(att.id)} className="text-red-500 hover:text-primary font-bold">×</button>
                   </span>
                 ))}
               </div>
@@ -651,10 +651,10 @@ export default function TeacherTasksPage() {
             </details>
 
             <div className="flex justify-end gap-3 pt-4">
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="border-gray-300">
+              <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="border-border">
                 Cancelar
               </Button>
-              <Button type="submit" disabled={submitting} className="bg-red-600 hover:bg-red-700 text-white font-bold h-11 px-8 rounded-xl">
+              <Button type="submit" disabled={submitting} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-xl">
                 {submitting ? <Loader2 className="animate-spin mr-2" size={16} /> : null} Salvar Tarefa
               </Button>
             </div>
@@ -662,26 +662,26 @@ export default function TeacherTasksPage() {
         )}
 
         {/* Barra de Pesquisa, Filtros e Ordenação */}
-        <div className={`p-4 rounded-2xl border shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 ${darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
+        <div className={`p-4 rounded-2xl border shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 ${darkMode ? "bg-muted border-border" : "bg-white border-border"}`}>
           <div className="relative w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
             <input
               type="text"
               placeholder="Pesquisar tarefas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full h-10 pl-9 pr-4 rounded-xl border text-xs font-medium outline-none ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+              className={`w-full h-10 pl-9 pr-4 rounded-xl border text-xs font-medium outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <div className="flex items-center gap-1 text-xs font-bold text-gray-400">
+            <div className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
               <Filter size={14} /> Filtros:
             </div>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
             >
               <option value="all">Todos os Prazos</option>
               <option value="pending">No Prazo</option>
@@ -692,7 +692,7 @@ export default function TeacherTasksPage() {
             <select
               value={selectedTagFilter}
               onChange={(e) => setSelectedTagFilter(e.target.value)}
-              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
             >
               <option value="all">Todas as Tags</option>
               {AVAILABLE_TAGS.map((t) => (
@@ -703,7 +703,7 @@ export default function TeacherTasksPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-gray-900 border-gray-700 text-white" : "bg-gray-50 border-gray-300"}`}
+              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
             >
               <option value="dueDate">Ordenar por Prazo</option>
               <option value="title">Ordenar por Título</option>
@@ -714,13 +714,13 @@ export default function TeacherTasksPage() {
         {/* Lista de Tarefas (Cards com Arrastar e Soltar, Progresso, Recolhíveis) */}
         <div className="space-y-4">
           {loading ? (
-            <div className="grid gap-4" aria-busy="true" aria-label="Carregando tarefas"><div className="h-44 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" /><div className="h-44 animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-800" /></div>
+            <div className="grid gap-4" aria-busy="true" aria-label="Carregando tarefas"><div className="h-44 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><div className="h-44 animate-pulse rounded-2xl bg-muted dark:bg-muted" /></div>
           ) : loadError ? (
-            <div className={`rounded-2xl border p-8 text-center ${darkMode ? "border-red-900 bg-red-950/20" : "border-red-200 bg-red-50"}`}>
-              <AlertTriangle className="mx-auto mb-3 text-red-600" size={28} /><p className="font-bold">Não foi possível carregar as tarefas</p><p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{loadError}</p><Button onClick={() => void fetchData()} className="mt-4 bg-red-600 text-white hover:bg-red-700">Tentar novamente</Button>
+            <div className={`rounded-2xl border p-8 text-center ${darkMode ? "border-red-900 bg-red-950/20" : "border-primary/25 bg-primary/5"}`}>
+              <AlertTriangle className="mx-auto mb-3 text-primary" size={28} /><p className="font-bold">Não foi possível carregar as tarefas</p><p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">{loadError}</p><Button onClick={() => void fetchData()} className="mt-4 bg-primary text-white hover:bg-primary/90">Tentar novamente</Button>
             </div>
           ) : filteredActivities.length === 0 ? (
-            <div className={`p-12 text-center rounded-2xl border ${darkMode ? "bg-gray-800 border-gray-700 text-gray-400" : "bg-white border-gray-200 text-gray-500"}`}>
+            <div className={`p-12 text-center rounded-2xl border ${darkMode ? "bg-muted border-border text-muted-foreground" : "bg-white border-border text-muted-foreground"}`}>
               Nenhuma tarefa encontrada.
             </div>
           ) : (
@@ -746,13 +746,13 @@ export default function TeacherTasksPage() {
                   onDragEnd={handleDragEnd}
                   className={`p-6 rounded-2xl border shadow-sm transition space-y-4 cursor-grab active:cursor-grabbing ${
                     isExpired
-                      ? darkMode ? "bg-red-950/20 border-red-900" : "bg-red-50/50 border-red-200"
-                      : darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"
+                      ? darkMode ? "bg-red-950/20 border-red-900" : "bg-primary/5 border-primary/25"
+                      : darkMode ? "bg-muted border-border" : "bg-white border-border"
                   }`}
                 >
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
-                      <div className="text-gray-400 hover:text-gray-600 mt-1">
+                      <div className="text-muted-foreground hover:text-muted-foreground mt-1">
                         <GripVertical size={18} />
                       </div>
                       <div className="space-y-1">
@@ -761,16 +761,16 @@ export default function TeacherTasksPage() {
                             {act.tag}
                           </span>
                           {act.course && (
-                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-muted dark:bg-muted text-foreground dark:text-muted-foreground">
                               {act.course.title}
                             </span>
                           )}
                           {act.status === "completed" ? (
-                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 flex items-center gap-1"><CheckCircle2 size={12} /> Concluída</span>
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-success-100 text-success-700 flex items-center gap-1"><CheckCircle2 size={12} /> Concluída</span>
                           ) : isExpired ? (
-                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-600 text-white flex items-center gap-1"><AlertTriangle size={12} /> Atrasada</span>
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-primary text-white flex items-center gap-1"><AlertTriangle size={12} /> Atrasada</span>
                           ) : isDueToday ? (
-                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1"><AlertTriangle size={12} /> Vence hoje</span>
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-warn-100 text-warn-800 flex items-center gap-1"><AlertTriangle size={12} /> Vence hoje</span>
                           ) : (
                             <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-green-100 text-green-700 flex items-center gap-1">No prazo</span>
                           )}
@@ -782,24 +782,24 @@ export default function TeacherTasksPage() {
                               type="text"
                               value={editTitle}
                               onChange={(e) => setEditTitle(e.target.value)}
-                              className="px-3 py-1 rounded-lg border text-sm font-bold bg-white text-gray-950 w-64"
+                              className="px-3 py-1 rounded-lg border text-sm font-bold bg-white text-foreground w-64"
                             />
                             <input
                               type="datetime-local"
                               value={editDueDate}
                               onChange={(e) => setEditDueDate(e.target.value)}
-                              className="px-3 py-1 rounded-lg border text-xs bg-white text-gray-950"
+                              className="px-3 py-1 rounded-lg border text-xs bg-white text-foreground"
                             />
                             <select
                               value={editTag}
                               onChange={(e) => setEditTag(e.target.value)}
-                              className="px-2 py-1 rounded-lg border text-xs bg-white text-gray-950"
+                              className="px-2 py-1 rounded-lg border text-xs bg-white text-foreground"
                             >
                               {AVAILABLE_TAGS.map((t) => (
                                 <option key={t.name} value={t.name}>{t.name}</option>
                               ))}
                             </select>
-                            <select value={editStatus} onChange={(e) => setEditStatus(e.target.value as "pending" | "completed")} className="px-2 py-1 rounded-lg border text-xs bg-white text-gray-950">
+                            <select value={editStatus} onChange={(e) => setEditStatus(e.target.value as "pending" | "completed")} className="px-2 py-1 rounded-lg border text-xs bg-white text-foreground">
                               <option value="pending">Pendente</option>
                               <option value="completed">Concluída</option>
                             </select>
@@ -814,7 +814,7 @@ export default function TeacherTasksPage() {
                         )}
 
                         {act.description && (
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                          <p className="text-xs text-muted-foreground dark:text-muted-foreground">
                             {highlightText(act.description, searchQuery)}
                           </p>
                         )}
@@ -823,8 +823,8 @@ export default function TeacherTasksPage() {
 
                     <div className="flex items-center gap-2">
                       <div className="text-right mr-2 hidden sm:block">
-                        <span className="text-xs font-bold text-gray-400 block">Prazo</span>
-                        <span className="text-xs font-mono font-bold text-gray-700 dark:text-gray-300">
+                        <span className="text-xs font-bold text-muted-foreground block">Prazo</span>
+                        <span className="text-xs font-mono font-bold text-foreground dark:text-muted-foreground">
                           {act.dueDate ? new Date(act.dueDate).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Sem prazo"}
                         </span>
                       </div>
@@ -841,8 +841,8 @@ export default function TeacherTasksPage() {
 
                       {editingId !== act.id && (
                         <>
-                          <Button variant="outline" size="sm" onClick={() => startEdit(act)} className="border-gray-300 dark:border-gray-700 text-xs font-semibold h-9"><Edit3 size={14} /></Button>
-                          <Button variant="outline" size="sm" onClick={() => void duplicateActivity(act)} className="border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold h-9" title="Duplicar tarefa"><Copy size={14} /></Button>
+                          <Button variant="outline" size="sm" onClick={() => startEdit(act)} className="border-border dark:border-border text-xs font-semibold h-9"><Edit3 size={14} /></Button>
+                          <Button variant="outline" size="sm" onClick={() => void duplicateActivity(act)} className="border-navy-200 text-navy-600 hover:bg-navy-50 text-xs font-semibold h-9" title="Duplicar tarefa"><Copy size={14} /></Button>
                         </>
                       )}
 
@@ -850,7 +850,7 @@ export default function TeacherTasksPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => confirmDelete(act)}
-                        className="border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold h-9"
+                        className="border-primary/25 text-primary hover:bg-primary/5 text-xs font-semibold h-9"
                       >
                         <Trash2 size={14} />
                       </Button>
@@ -868,15 +868,15 @@ export default function TeacherTasksPage() {
 
                   {/* Subtarefas, Barra de Progresso por Card e Anexos (Recolhível) */}
                   {isExpanded && (
-                    <div className="pt-4 border-t border-gray-100 dark:border-gray-700 space-y-4 animate-in fade-in">
+                    <div className="pt-4 border-t border-border dark:border-border space-y-4 animate-in fade-in">
                       {/* Barra de progresso específica do card */}
                       <div className="space-y-1">
-                        <div className="flex justify-between items-center text-xs font-bold text-gray-500">
+                        <div className="flex justify-between items-center text-xs font-bold text-muted-foreground">
                           <span>Checklist da Tarefa ({subDone}/{subTotal})</span>
                           <span>{cardProgress}%</span>
                         </div>
-                        <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                          <div className="h-full bg-red-600 transition-all duration-300" style={{ width: `${cardProgress}%` }} />
+                        <div className="w-full h-2 bg-muted dark:bg-muted rounded-full overflow-hidden">
+                          <div className="h-full bg-primary transition-all duration-300" style={{ width: `${cardProgress}%` }} />
                         </div>
                       </div>
 
@@ -890,10 +890,10 @@ export default function TeacherTasksPage() {
                               className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-semibold text-left transition ${
                                 st.completed
                                   ? "bg-green-50 border-green-200 text-green-800 line-through"
-                                  : darkMode ? "bg-gray-900 border-gray-700 text-gray-200" : "bg-gray-50 border-gray-200 text-gray-700"
+                                  : darkMode ? "bg-navy-900 border-border text-border" : "bg-muted/60 border-border text-foreground"
                               }`}
                             >
-                              {st.completed ? <CheckCircle2 size={14} className="text-green-600 shrink-0" /> : <Circle size={14} className="text-gray-400 shrink-0" />}
+                              {st.completed ? <CheckCircle2 size={14} className="text-green-600 shrink-0" /> : <Circle size={14} className="text-muted-foreground shrink-0" />}
                               <span className="truncate">{st.title}</span>
                             </button>
                           ))}
@@ -903,7 +903,7 @@ export default function TeacherTasksPage() {
                       {/* Anexos */}
                       {act.attachments && act.attachments.length > 0 && (
                         <div className="space-y-1.5 pt-2">
-                          <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Anexos & Links de Referência</span>
+                          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Anexos & Links de Referência</span>
                           <div className="flex flex-wrap gap-2">
                             {act.attachments.map((att, idx) => (
                               <a
@@ -911,9 +911,9 @@ export default function TeacherTasksPage() {
                                 href={att.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs font-bold text-red-600 hover:underline"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted dark:bg-navy-900 border border-border dark:border-border text-xs font-bold text-primary hover:underline"
                               >
-                                <Paperclip size={12} /> {att.name} <Link2 size={12} className="text-gray-400 ml-1" />
+                                <Paperclip size={12} /> {att.name} <Link2 size={12} className="text-muted-foreground ml-1" />
                               </a>
                             ))}
                           </div>
@@ -930,21 +930,21 @@ export default function TeacherTasksPage() {
         {/* Modal de Confirmação de Exclusão */}
         {deleteModalOpen && activityToDelete && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className={`max-w-md w-full rounded-3xl p-6 shadow-2xl border space-y-4 animate-in fade-in zoom-in-95 ${darkMode ? "bg-gray-800 border-gray-700 text-white" : "bg-white border-gray-200 text-gray-900"}`}>
-              <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+            <div className={`max-w-md w-full rounded-3xl p-6 shadow-2xl border space-y-4 animate-in fade-in zoom-in-95 ${darkMode ? "bg-muted border-border text-white" : "bg-white border-border text-foreground"}`}>
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
                 <AlertTriangle size={24} />
               </div>
               <div className="text-center space-y-1">
                 <h3 className="font-extrabold text-lg">Confirmar Exclusão de Tarefa</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-muted-foreground dark:text-muted-foreground">
                   Tem certeza que deseja excluir <b>{activityToDelete.title}</b>? Esta ação não pode ser desfeita.
                 </p>
               </div>
               <div className="flex gap-3 pt-2">
-                <Button variant="outline" onClick={() => setDeleteModalOpen(false)} className="flex-1 font-semibold border-gray-300 dark:border-gray-700">
+                <Button variant="outline" onClick={() => setDeleteModalOpen(false)} className="flex-1 font-semibold border-border dark:border-border">
                   Cancelar
                 </Button>
-                <Button onClick={executeDelete} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold">
+                <Button onClick={executeDelete} className="flex-1 bg-primary hover:bg-primary/90 text-white font-bold">
                   Sim, Excluir
                 </Button>
               </div>

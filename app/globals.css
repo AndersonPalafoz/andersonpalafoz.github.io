@@ -335,6 +335,16 @@
     @apply shadow-sm shadow-red-700/20 hover:-translate-y-0.5 hover:shadow-md hover:shadow-red-700/25 active:translate-y-0;
   }
 
+  /* Botão secundário azul-marinho (inglês), em pílula, par do primário vermelho. */
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy-700 px-6 py-3 font-semibold text-white shadow-sm shadow-navy-900/20 transition-all hover:-translate-y-0.5 hover:bg-navy-600 hover:shadow-md active:translate-y-0;
+  }
+
+  /* Selo azul-marinho para informações secundárias. */
+  .badge-navy {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-navy-100 px-3 py-1 text-xs font-bold text-navy-700 dark:bg-navy-950/50 dark:text-navy-200;
+  }
+
   .card {
     @apply rounded-2xl border-slate-200/80 shadow-[0_12px_35px_rgba(59,42,24,0.06)];
   }

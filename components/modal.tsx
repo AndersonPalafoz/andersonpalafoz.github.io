@@ -34,34 +34,34 @@ export function Modal({
       />
 
       {/* Modal */}
-      <div className="relative bg-gray-900 border border-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">
+      <div className="relative bg-navy-900 border border-navy-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition"
+            className="text-muted-foreground hover:text-white transition"
           >
             <X size={24} />
           </button>
         </div>
 
         {/* Content */}
-        <div className="mb-6 text-gray-300">{children}</div>
+        <div className="mb-6 text-muted-foreground">{children}</div>
 
         {/* Footer */}
         <div className="flex gap-3 justify-end">
           <Button
             variant="outline"
             onClick={onClose}
-            className="border-gray-600 text-gray-300 hover:bg-gray-800"
+            className="border-navy-600 text-muted-foreground hover:bg-muted"
           >
             {cancelText}
           </Button>
           {onConfirm && (
             <Button
               onClick={onConfirm}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-primary hover:bg-primary/90"
             >
               {confirmText}
             </Button>

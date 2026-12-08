@@ -73,14 +73,14 @@ export function ProfessorSummaryDashboard() {
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-center text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
-        <AlertCircle className="mx-auto mb-2 text-red-600" size={32} />
+      <div className="rounded-3xl border border-primary/25 bg-primary/5 p-6 text-center text-red-900 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200">
+        <AlertCircle className="mx-auto mb-2 text-primary" size={32} />
         <p className="font-bold">Não foi possível carregar o resumo do professor.</p>
         <p className="mt-1 text-xs opacity-80">{error}</p>
         <button
           type="button"
           onClick={() => void loadSummary()}
-          className="mt-4 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700"
+          className="mt-4 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
         >
           Tentar novamente
         </button>
@@ -90,51 +90,51 @@ export function ProfessorSummaryDashboard() {
 
   return (
     <div className="space-y-8">
-      <section className="overflow-hidden rounded-3xl border border-red-200/70 bg-gradient-to-br from-red-50 via-card to-card p-5 shadow-[0_18px_45px_rgba(220,38,38,0.08)] dark:border-red-900/40 dark:from-red-950/20 sm:p-6">
+      <section className="overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-red-50 via-card to-card p-5 shadow-[0_18px_45px_rgba(220,38,38,0.08)] dark:border-red-900/40 dark:from-primary/10 sm:p-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-red-600">Fila de trabalho docente</p><h2 className="mt-1 text-xl font-black text-foreground">Prioridades da sua área</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Acesse diretamente os fluxos que mais exigem uma decisão pedagógica.</p></div>
-          <span className="w-fit rounded-full border border-red-200 bg-background/80 px-3 py-1 text-[10px] font-black text-red-700 dark:border-red-900/50 dark:text-red-300">{questions.length + classes.length} sinal(is) no resumo</span>
+          <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Fila de trabalho docente</p><h2 className="mt-1 text-xl font-black text-foreground">Prioridades da sua área</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Acesse diretamente os fluxos que mais exigem uma decisão pedagógica.</p></div>
+          <span className="w-fit rounded-full border border-primary/25 bg-background/80 px-3 py-1 text-[10px] font-black text-primary dark:border-red-900/50 dark:text-red-300">{questions.length + classes.length} sinal(is) no resumo</span>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/professor/turmas-externas" className="group rounded-2xl border border-red-200 bg-white/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-red-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300"><MessageSquare size={17} /></span><span className="text-2xl font-black text-foreground">{questions.length}</span></div><p className="mt-3 text-sm font-black text-foreground">Responder dúvidas</p><span className="mt-1 block text-[11px] text-muted-foreground">Materiais e turmas</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-red-600">Abrir fila <ExternalLink size={12} /></span></Link>
-          <Link href="/professor/progresso-aulas" className="group rounded-2xl border border-violet-200 bg-white/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-violet-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"><Mic2 size={17} /></span><span className="text-[10px] font-black uppercase tracking-wide text-violet-700 dark:text-violet-300">Revisão</span></div><p className="mt-3 text-sm font-black text-foreground">Aulas & speaking</p><span className="mt-1 block text-[11px] text-muted-foreground">Avalie progresso e feedback</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-violet-700">Abrir área <ExternalLink size={12} /></span></Link>
-          <Link href="/professor/turmas-externas" className="group rounded-2xl border border-blue-200 bg-white/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-blue-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300"><Users size={17} /></span><span className="text-2xl font-black text-foreground">{classes.length}</span></div><p className="mt-3 text-sm font-black text-foreground">Acompanhar turmas</p><span className="mt-1 block text-[11px] text-muted-foreground">Médias e frequência</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-blue-700">Ver turmas <ExternalLink size={12} /></span></Link>
-          <Link href="/professor/certificados" className="group rounded-2xl border border-amber-200 bg-white/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-amber-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"><Award size={17} /></span><span className="text-[10px] font-black uppercase tracking-wide text-amber-700 dark:text-amber-300">Operação</span></div><p className="mt-3 text-sm font-black text-foreground">Assinar certificados</p><span className="mt-1 block text-[11px] text-muted-foreground">Revisar documentos finais</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-amber-700">Abrir área <ExternalLink size={12} /></span></Link>
+          <Link href="/professor/turmas-externas" className="group rounded-2xl border border-primary/25 bg-card/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-red-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-red-950/50 dark:text-red-300"><MessageSquare size={17} /></span><span className="text-2xl font-black text-foreground">{questions.length}</span></div><p className="mt-3 text-sm font-black text-foreground">Responder dúvidas</p><span className="mt-1 block text-[11px] text-muted-foreground">Materiais e turmas</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-primary">Abrir fila <ExternalLink size={12} /></span></Link>
+          <Link href="/professor/progresso-aulas" className="group rounded-2xl border border-navy-200 bg-card/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-navy-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-100 text-navy-700 dark:bg-navy-950/50 dark:text-navy-300"><Mic2 size={17} /></span><span className="text-[10px] font-black uppercase tracking-wide text-navy-700 dark:text-navy-300">Revisão</span></div><p className="mt-3 text-sm font-black text-foreground">Aulas & speaking</p><span className="mt-1 block text-[11px] text-muted-foreground">Avalie progresso e feedback</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-navy-700">Abrir área <ExternalLink size={12} /></span></Link>
+          <Link href="/professor/turmas-externas" className="group rounded-2xl border border-navy-200 bg-card/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-navy-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-100 text-navy-700 dark:bg-navy-950/50 dark:text-navy-300"><Users size={17} /></span><span className="text-2xl font-black text-foreground">{classes.length}</span></div><p className="mt-3 text-sm font-black text-foreground">Acompanhar turmas</p><span className="mt-1 block text-[11px] text-muted-foreground">Médias e frequência</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-navy-700">Ver turmas <ExternalLink size={12} /></span></Link>
+          <Link href="/professor/certificados" className="group rounded-2xl border border-warn-200 bg-card/80 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-warn-900/50 dark:bg-card/70"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-warn-100 text-warn-700 dark:bg-warn-950/50 dark:text-warn-300"><Award size={17} /></span><span className="text-[10px] font-black uppercase tracking-wide text-warn-700 dark:text-warn-300">Operação</span></div><p className="mt-3 text-sm font-black text-foreground">Assinar certificados</p><span className="mt-1 block text-[11px] text-muted-foreground">Revisar documentos finais</span><span className="mt-3 inline-flex items-center gap-1 text-[11px] font-black text-warn-700">Abrir área <ExternalLink size={12} /></span></Link>
         </div>
       </section>
 
       {/* Listagem de Dúvidas Pendentes */}
-      <div className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-6">
-        <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
+      <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-6 shadow-sm space-y-6">
+        <div className="flex items-center justify-between border-b border-border dark:border-border pb-4">
           <div>
-            <h3 className="font-bold text-gray-900 dark:text-white text-base">Últimas Dúvidas nos Materiais</h3>
-            <p className="text-xs text-gray-500">Acesse diretamente o material para responder à dúvida do aluno.</p>
+            <h3 className="font-bold text-foreground dark:text-foreground text-base">Últimas Dúvidas nos Materiais</h3>
+            <p className="text-xs text-muted-foreground">Acesse diretamente o material para responder à dúvida do aluno.</p>
           </div>
-          <Link href="/professor/turmas-externas" className="text-xs font-bold text-red-600 hover:underline">
+          <Link href="/professor/turmas-externas" className="text-xs font-bold text-primary hover:underline">
             Gerenciar turmas e notas
           </Link>
         </div>
 
         {questions.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
-            <CheckCircle2 className="mx-auto text-emerald-500 mb-2" size={32} />
-            <p className="text-xs font-bold text-gray-700 dark:text-gray-300">Nenhuma dúvida pendente no momento!</p>
+          <div className="text-center py-12 text-muted-foreground">
+            <CheckCircle2 className="mx-auto text-success-500 mb-2" size={32} />
+            <p className="text-xs font-bold text-foreground dark:text-muted-foreground">Nenhuma dúvida pendente no momento!</p>
           </div>
         ) : (
           <div className="space-y-4">
             {questions.map((q) => (
-              <div key={q.id} className="rounded-2xl border border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/40 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div key={q.id} className="rounded-2xl border border-border dark:border-border bg-muted/50 dark:bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-900 dark:text-white">{q.student.name || q.student.email || "Aluno(a)"}</span>
-                    <span className="text-[10px] bg-red-100 dark:bg-red-950/60 text-red-600 px-2 py-0.5 rounded-full font-bold">Material: {q.materialTitle}</span>
+                    <span className="text-xs font-bold text-foreground dark:text-foreground">{q.student.name || q.student.email || "Aluno(a)"}</span>
+                    <span className="text-[10px] bg-primary/10 dark:bg-red-950/60 text-primary px-2 py-0.5 rounded-full font-bold">Material: {q.materialTitle}</span>
                   </div>
-                  <p className="text-xs text-gray-600 dark:text-gray-300">&ldquo;{q.content}&rdquo;</p>
-                  <time className="text-[10px] text-gray-400">{new Date(q.createdAt).toLocaleString("pt-BR")}</time>
+                  <p className="text-xs text-muted-foreground dark:text-muted-foreground">&ldquo;{q.content}&rdquo;</p>
+                  <time className="text-[10px] text-muted-foreground">{new Date(q.createdAt).toLocaleString("pt-BR")}</time>
                 </div>
                 <Link
                   href={`/materiais/${q.materialId}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 shrink-0"
                 >
                   Responder <ExternalLink size={13} />
                 </Link>
@@ -145,34 +145,34 @@ export function ProfessorSummaryDashboard() {
       </div>
 
       {/* Médias de Notas por Turma */}
-      <div className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-6">
-        <div className="border-b border-gray-100 dark:border-slate-800 pb-4">
-          <h3 className="font-bold text-gray-900 dark:text-white text-base">Média de Notas por Turma Externa</h3>
-          <p className="text-xs text-gray-500">Visão consolidada do desempenho acadêmico das turmas parceiras e institucionais.</p>
+      <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-6 shadow-sm space-y-6">
+        <div className="border-b border-border dark:border-border pb-4">
+          <h3 className="font-bold text-foreground dark:text-foreground text-base">Média de Notas por Turma Externa</h3>
+          <p className="text-xs text-muted-foreground">Visão consolidada do desempenho acadêmico das turmas parceiras e institucionais.</p>
         </div>
 
         {classes.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-muted-foreground">
             <AlertCircle className="mx-auto text-amber-500 mb-2" size={32} />
-            <p className="text-xs font-bold text-gray-700 dark:text-gray-300">Nenhuma turma externa cadastrada.</p>
+            <p className="text-xs font-bold text-foreground dark:text-muted-foreground">Nenhuma turma externa cadastrada.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {classes.map((cls) => (
-              <div key={cls.id} className="rounded-2xl border border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/40 p-5 space-y-3">
+              <div key={cls.id} className="rounded-2xl border border-border dark:border-border bg-muted/50 dark:bg-muted/40 p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-red-600">{cls.institution}</span>
-                    <h4 className="font-black text-gray-900 dark:text-white text-sm">{cls.name}</h4>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-primary">{cls.institution}</span>
+                    <h4 className="font-black text-foreground dark:text-foreground text-sm">{cls.name}</h4>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-black text-gray-900 dark:text-white">{cls.averageScore === null ? "—" : cls.averageScore}</span>
-                    <span className="block text-[10px] text-gray-500">{cls.gradesCount} notas lançadas</span>
+                    <span className="text-2xl font-black text-foreground dark:text-foreground">{cls.averageScore === null ? "—" : cls.averageScore}</span>
+                    <span className="block text-[10px] text-muted-foreground">{cls.gradesCount} notas lançadas</span>
                   </div>
                 </div>
-                <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-slate-700 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-muted dark:bg-muted overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-red-600 transition-all"
+                    className="h-full rounded-full bg-primary transition-all"
                     style={{ width: `${cls.averageScore === null ? 0 : Math.min(Math.max((cls.averageScore / 10) * 100, 0), 100)}%` }}
                   />
                 </div>

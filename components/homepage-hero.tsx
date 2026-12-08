@@ -11,7 +11,7 @@ const heroImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image
 export function HomepageHero({ title }: { title: string }) {
   return (
     <section aria-labelledby="homepage-hero-title" className="paper-texture bg-[#FAF6EE] px-5 py-6 dark:bg-[#0F1B2D] sm:px-8 sm:py-8 lg:px-12">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#101C2E] via-[#1D3557] to-[#274C77] text-[#FBF3E4] shadow-[0_30px_70px_rgba(59,42,24,0.35)] ring-1 ring-red-200/20">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#101C2E] via-[#1D3557] to-[#274C77] text-[#FBF3E4] shadow-[0_30px_70px_rgba(59,42,24,0.35)] ring-1 ring-primary/30">
         <div className="grid min-[900px]:min-h-[450px] min-[900px]:grid-cols-[0.92fr_1.08fr]">
           <div className="order-2 flex flex-col items-start justify-center px-6 py-9 sm:px-10 sm:py-11 min-[900px]:order-1 min-[900px]:px-12 min-[900px]:py-8">
             <p className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-red-200 sm:text-sm">
@@ -31,7 +31,7 @@ export function HomepageHero({ title }: { title: string }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("homepage_cta_click", { action: "whatsapp", placement: "hero" })}
-                className="homepage-hero-primary-cta inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#C1272D] px-5 text-sm font-bold text-white shadow-[0_10px_25px_rgba(0,0,0,0.25)] transition-colors hover:bg-[#D62828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1272D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101C2E]"
+                className="homepage-hero-primary-cta inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#C1272D] px-5 text-sm font-bold text-white shadow-[0_10px_25px_rgba(0,0,0,0.25)] transition-colors hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1272D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101C2E]"
               >
                 Fale no WhatsApp
                 <MessageCircle size={17} aria-hidden="true" />
@@ -57,7 +57,7 @@ export function HomepageHero({ title }: { title: string }) {
               className="object-cover object-[75%_center]"
             />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101C2E]/45 via-transparent to-transparent" />
-            <div aria-hidden="true" className="absolute inset-0 ring-1 ring-inset ring-red-200/20" />
+            <div aria-hidden="true" className="absolute inset-0 ring-1 ring-inset ring-primary/30" />
           </div>
         </div>
       </div>

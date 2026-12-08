@@ -220,7 +220,7 @@ export function CertificateCompositionPreview({
         return (
           <div
             key={key}
-            className={`absolute z-[3] overflow-hidden whitespace-pre-wrap break-words ${interactive ? "cursor-move rounded-lg px-1.5 py-0.5 transition hover:bg-white/70 hover:shadow-sm" : ""}`}
+            className={`absolute z-[3] overflow-hidden whitespace-pre-wrap break-words ${interactive ? "cursor-move rounded-lg px-1.5 py-0.5 transition hover:bg-card/70 hover:shadow-sm" : ""}`}
             style={fieldStyle(key, composition, variant)}
             title={interactive ? `Arraste ${LABELS[key]} no editor visual` : LABELS[key]}
           >
@@ -263,7 +263,7 @@ export function CertificateCompositionPreview({
         <span>{variant.footerLabel}</span>
         <span className="mr-[12%]">Prévia antes da emissão</span>
       </div>
-      <div className="pointer-events-none absolute bottom-[6%] right-[5%] z-[7] grid h-[12%] w-[9%] place-items-center rounded border bg-white/90 text-[5px] font-black uppercase tracking-[0.12em]" style={{ borderColor: variant.border, color: variant.muted }} aria-hidden="true">
+      <div className="pointer-events-none absolute bottom-[6%] right-[5%] z-[7] grid h-[12%] w-[9%] place-items-center rounded border bg-card/90 text-[5px] font-black uppercase tracking-[0.12em]" style={{ borderColor: variant.border, color: variant.muted }} aria-hidden="true">
         QR<br />Validação
       </div>
     </div>

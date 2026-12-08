@@ -51,7 +51,7 @@ export function RolePreviewToolbar() {
   if (!enabled || actualRole !== "superadmin") return null;
 
   return (
-    <div className="shrink-0 rounded-xl border border-violet-200 bg-violet-50/90 px-2.5 py-1.5 text-violet-950 dark:border-violet-900/60 dark:bg-violet-950/30 dark:text-violet-100">
+    <div className="shrink-0 rounded-xl border border-navy-200 bg-navy-50/90 px-2.5 py-1.5 text-navy-950 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-100">
       <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.08em]">
         <Eye size={14} aria-hidden="true" />
         <span className="sr-only">Visualizar interface como</span>
@@ -65,9 +65,9 @@ export function RolePreviewToolbar() {
           <option value="admin">Visualizar admin</option>
           <option value="professor">Visualizar professor</option>
         </select>
-        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="rounded-lg p-0.5 text-violet-700 hover:bg-violet-100 dark:text-violet-200 dark:hover:bg-violet-900/50" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
+        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="rounded-lg p-0.5 text-navy-700 hover:bg-navy-100 dark:text-navy-200 dark:hover:bg-navy-900/50" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
       </label>
-      {previewRole && <p className="mt-1 max-w-[260px] text-[9px] font-semibold normal-case leading-snug text-violet-800 dark:text-violet-200">Modo visual: sua sessão e as permissões reais permanecem inalteradas.</p>}
+      {previewRole && <p className="mt-1 max-w-[260px] text-[9px] font-semibold normal-case leading-snug text-navy-800 dark:text-navy-200">Modo visual: sua sessão e as permissões reais permanecem inalteradas.</p>}
     </div>
   );
 }

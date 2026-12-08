@@ -21,14 +21,14 @@ export default async function PerfilPage() {
   const dbUser = session?.user?.email ? await getUserByEmail(session.user.email) : null;
 
   return (
-    <main className="space-y-6 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
-      <header className="border-b border-slate-200 pb-6 dark:border-slate-800">
-        <span className="inline-flex rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300">Minha conta</span>
-        <h1 className="mt-3 mb-2 text-3xl font-black tracking-tight text-slate-900 dark:text-white">Meu Perfil</h1>
-        <p className="text-slate-600 dark:text-slate-300">Gerencie suas informações pessoais e visualize suas conquistas</p>
+    <main className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
+      <header className="border-b border-border pb-6 dark:border-border">
+        <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">Minha conta</span>
+        <h1 className="mt-3 mb-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Meu Perfil</h1>
+        <p className="text-muted-foreground dark:text-muted-foreground">Gerencie suas informações pessoais e visualize suas conquistas</p>
       </header>
 
-      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-black text-red-700 transition hover:border-red-300 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300 md:hidden">
+      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-border bg-muted px-4 py-3 text-sm font-black text-primary transition hover:border-primary/25 hover:bg-border dark:border-border dark:bg-card dark:text-red-300 md:hidden">
         <span className="inline-flex min-w-0 items-center gap-2"><Award size={18} aria-hidden="true" className="shrink-0" /> <span>Ver minhas medalhas e emblemas</span></span>
         <span aria-hidden="true">→</span>
       </Link>
@@ -36,7 +36,7 @@ export default async function PerfilPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Avatar e Info Principal */}
         <div className="md:col-span-1 space-y-6">
-          <div className="p-6 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4 text-center">
+          <div className="p-6 rounded-xl border border-border dark:border-border bg-white dark:bg-card space-y-4 text-center">
             {dbUser?.avatarUrl ?? session?.user?.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -45,32 +45,32 @@ export default async function PerfilPage() {
                 className="w-24 h-24 rounded-full mx-auto object-cover"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-red-100 flex items-center justify-center mx-auto">
-                <User className="text-red-600" size={40} aria-hidden="true" />
+              <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <User className="text-primary" size={40} aria-hidden="true" />
               </div>
             )}
             <div>
-              <h2 className="font-bold text-gray-900 dark:text-white text-lg">
+              <h2 className="font-bold text-foreground dark:text-foreground text-lg">
                 {dbUser?.name ?? session?.user?.name ?? "Aluno"}
               </h2>
-              <p className="text-sm text-gray-500 dark:text-slate-400">
+              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                 {ROLE_LABEL[session?.user?.role ?? "user"] ?? "Aluno"}
               </p>
             </div>
             {dbUser?.location && (
-              <p className="text-sm text-gray-500 dark:text-slate-400">{dbUser.location}</p>
+              <p className="text-sm text-muted-foreground dark:text-muted-foreground">{dbUser.location}</p>
             )}
           </div>
 
-          <div className="p-6 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
-            <h3 className="font-bold text-gray-900 dark:text-white text-sm">Conta</h3>
+          <div className="p-6 rounded-xl border border-border dark:border-border bg-white dark:bg-card space-y-4">
+            <h3 className="font-bold text-foreground dark:text-foreground text-sm">Conta</h3>
             <div className="flex items-center gap-3">
-              <Mail size={16} aria-hidden="true" className="text-red-600 flex-shrink-0" />
-              <p className="text-sm text-gray-700 dark:text-slate-300 truncate">{session?.user?.email}</p>
+              <Mail size={16} aria-hidden="true" className="text-primary flex-shrink-0" />
+              <p className="text-sm text-foreground dark:text-muted-foreground truncate">{session?.user?.email}</p>
             </div>
             <div className="flex items-center gap-3">
-              <ShieldCheck size={16} aria-hidden="true" className="text-red-600 flex-shrink-0" />
-              <p className="text-sm text-gray-700 dark:text-slate-300">Conectado via Google</p>
+              <ShieldCheck size={16} aria-hidden="true" className="text-primary flex-shrink-0" />
+              <p className="text-sm text-foreground dark:text-muted-foreground">Conectado via Google</p>
             </div>
           </div>
 
@@ -79,8 +79,8 @@ export default async function PerfilPage() {
 
         {/* Formulário de Edição e Faturamento */}
         <div className="md:col-span-2 space-y-6">
-          <div className="p-6 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            <h3 className="font-bold text-gray-900 dark:text-white mb-6">Editar Informações</h3>
+          <div className="p-6 rounded-xl border border-border dark:border-border bg-white dark:bg-card">
+            <h3 className="font-bold text-foreground dark:text-foreground mb-6">Editar Informações</h3>
             <ProfileForm
               initialName={dbUser?.name ?? session?.user?.name ?? ""}
               initialSocialName={dbUser?.socialName ?? ""}

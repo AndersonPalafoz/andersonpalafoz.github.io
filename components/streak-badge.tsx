@@ -47,9 +47,9 @@ export function StreakBadge() {
 
   if (loading) {
     return (
-      <div className="hidden sm:flex items-center gap-2 bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 px-3 py-1.5 rounded-full animate-pulse">
-        <div className="h-4 w-4 bg-amber-300 dark:bg-amber-800 rounded-full" />
-        <div className="h-3 w-6 bg-amber-300 dark:bg-amber-800 rounded" />
+      <div className="hidden sm:flex items-center gap-2 bg-warn-50/60 dark:bg-warn-950/20 border border-warn-200/60 dark:border-warn-900/40 px-3 py-1.5 rounded-full animate-pulse">
+        <div className="h-4 w-4 bg-warn-300 dark:bg-warn-800 rounded-full" />
+        <div className="h-3 w-6 bg-warn-300 dark:bg-warn-800 rounded" />
       </div>
     );
   }
@@ -63,7 +63,7 @@ export function StreakBadge() {
       <button
         type="button"
         onClick={() => setPopoverOpen(!popoverOpen)}
-        className="hidden sm:flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 px-3.5 py-1.5 rounded-full text-xs font-black text-amber-700 dark:text-amber-400 shadow-xs transition hover:scale-105 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+        className="hidden sm:flex items-center gap-1.5 bg-warn-50 dark:bg-warn-950/40 border border-warn-200 dark:border-warn-900/50 px-3.5 py-1.5 rounded-full text-xs font-black text-warn-700 dark:text-warn-400 shadow-xs transition hover:scale-105 hover:bg-warn-100 dark:hover:bg-warn-900/40"
         title={`🔥 ${streakDays} dias de ofensiva contínua! Clique para ver o calendário recente.`}
         aria-expanded={popoverOpen}
       >
@@ -75,7 +75,7 @@ export function StreakBadge() {
         <div className="absolute right-0 mt-2 w-72 rounded-3xl border border-border/80 bg-card p-5 text-card-foreground shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between border-b border-border/70 pb-3">
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300">
                 <Flame size={18} className="fill-amber-500" />
               </div>
               <div>
@@ -96,7 +96,7 @@ export function StreakBadge() {
               <div className="grid grid-cols-7 gap-1 pt-1">
                 {recentDays.map((d) => (
                   <div key={d.dateKey} className="flex flex-col items-center gap-1 text-center">
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-xl text-[11px] font-bold transition ${d.active ? "bg-amber-500 text-white shadow-xs" : "bg-muted text-muted-foreground"}`}>
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-xl text-[11px] font-bold transition ${d.active ? "bg-warn-500 text-white shadow-xs" : "bg-muted text-muted-foreground"}`}>
                       {d.active ? <CheckCircle2 size={13} /> : <span className="text-[10px]">{d.dayLabel[0]}</span>}
                     </span>
                     <span className="text-[9px] font-semibold text-muted-foreground">{d.dayLabel}</span>
