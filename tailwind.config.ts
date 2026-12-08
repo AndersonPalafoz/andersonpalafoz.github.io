@@ -11,6 +11,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-poppins)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
       colors: {
         background: "hsl(var(--background))",
@@ -32,6 +33,15 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         primary: "hsl(var(--primary))",
         "primary-foreground": "hsl(var(--primary-foreground))",
+        story: {
+          cream: "#FAF6EE",
+          paper: "#FFFDF7",
+          ink: "#2E2118",
+          amber: "#B45309",
+          amberdark: "#92400E",
+          honey: "#E5A33C",
+          sage: "#5F7161",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
