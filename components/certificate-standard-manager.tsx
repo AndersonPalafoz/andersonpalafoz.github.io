@@ -728,7 +728,7 @@ export function CertificateStandardManager() {
           </div>
 
           {selectedIds.length > 0 && (
-            <section className="sticky bottom-3 z-20 mt-4 rounded-2xl border border-primary/25 bg-card/95 p-3 shadow-lg shadow-slate-900/10 backdrop-blur dark:border-primary/30 md:hidden" aria-label="Ações em lote para certificados selecionados">
+            <section className="sticky bottom-3 z-20 mt-4 rounded-2xl border border-primary/25 bg-card/95 p-3 shadow-lg shadow-stone-800/10 backdrop-blur dark:border-primary/30 md:hidden" aria-label="Ações em lote para certificados selecionados">
               <div className="mb-3 flex items-center justify-between gap-3 text-xs">
                 <span className="font-black text-foreground" aria-live="polite">{selectedIds.length} selecionado(s)</span>
                 <button type="button" onClick={() => setSelectedIds([])} disabled={isBulkExporting || isBulkDeleting} className="min-h-10 px-2 text-xs font-bold text-primary underline-offset-2 hover:underline disabled:opacity-50 dark:text-red-300">Limpar seleção</button>

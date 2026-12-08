@@ -328,23 +328,23 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
 
           <section
             aria-labelledby="google-drive-materials-title"
-            className="relative overflow-hidden rounded-3xl border border-navy-200 dark:border-navy-900/70 bg-gradient-to-br from-navy-50 via-white to-navy-50 dark:from-navy-950/30 dark:via-background dark:to-navy-950/25 p-5 shadow-sm sm:p-7"
+            className="relative overflow-hidden rounded-3xl border border-brand-100 dark:border-stone-800/70 bg-gradient-to-br from-brand-50 via-white to-brand-50 dark:from-stone-900/30 dark:via-background dark:to-stone-900/25 p-5 shadow-sm sm:p-7"
           >
-            <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-navy-100/70 dark:bg-navy-900/30 blur-2xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-brand-50/70 dark:bg-stone-800/30 blur-2xl" aria-hidden="true" />
             <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white dark:bg-navy-950/50 text-navy-700 dark:text-navy-200 shadow-sm ring-1 ring-navy-100 dark:ring-navy-900/70" aria-hidden="true">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white dark:bg-stone-900/50 text-brand-700 dark:text-brand-100 shadow-sm ring-1 ring-brand-50 dark:ring-stone-800/70" aria-hidden="true">
                   <HardDrive size={22} strokeWidth={2.2} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-navy-700">Materiais complementares</p>
+                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Materiais complementares</p>
                   <h2 id="google-drive-materials-title" className="text-xl font-bold text-foreground dark:text-foreground">Materiais no Google Drive</h2>
                   <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">
                     Acesse os arquivos disponibilizados para este curso em uma nova aba, diretamente no Google Drive.
                   </p>
                 </div>
               </div>
-              <span className="w-fit shrink-0 rounded-full bg-white dark:bg-card/60 px-3 py-1 text-xs font-semibold text-navy-700 dark:text-navy-200 shadow-sm ring-1 ring-navy-100 dark:ring-navy-900/70">
+              <span className="w-fit shrink-0 rounded-full bg-white dark:bg-card/60 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-100 shadow-sm ring-1 ring-brand-50 dark:ring-stone-800/70">
                 {driveLinks.length} {driveLinks.length === 1 ? "link disponível" : "links disponíveis"}
               </span>
             </div>
@@ -357,11 +357,11 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                       href={link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-navy-100 dark:border-navy-900/60 bg-card/90 dark:bg-card/40 px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-navy-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-600 focus-visible:ring-offset-2"
+                      className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-brand-50 dark:border-stone-800/60 bg-card/90 dark:bg-card/40 px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
                       aria-label={`Abrir material ${index + 1} no Google Drive em nova aba`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-50 dark:bg-navy-950/50 text-navy-700 dark:text-navy-200" aria-hidden="true">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 dark:bg-stone-900/50 text-brand-700 dark:text-brand-100" aria-hidden="true">
                           <BookOpen size={18} aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
@@ -369,13 +369,13 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                           <span className="block truncate text-xs text-muted-foreground dark:text-muted-foreground">Link direto do Google Drive</span>
                         </span>
                       </span>
-                      <ExternalLink className="shrink-0 text-navy-700 transition-transform group-hover:translate-x-0.5" size={18} aria-hidden="true" />
+                      <ExternalLink className="shrink-0 text-brand-700 transition-transform group-hover:translate-x-0.5" size={18} aria-hidden="true" />
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="relative mt-6 rounded-2xl border border-dashed border-navy-200 dark:border-navy-900/70 bg-card/70 dark:bg-card/30 px-4 py-5 text-sm text-muted-foreground dark:text-muted-foreground">
+              <div className="relative mt-6 rounded-2xl border border-dashed border-brand-100 dark:border-stone-800/70 bg-card/70 dark:bg-card/30 px-4 py-5 text-sm text-muted-foreground dark:text-muted-foreground">
                 Nenhum material do Google Drive está vinculado a este curso no momento.
               </div>
             )}

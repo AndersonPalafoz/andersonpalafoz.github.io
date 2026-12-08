@@ -56,9 +56,9 @@ interface CourseOffer {
 
 const AVAILABLE_TAGS = [
   { name: "Urgente", color: "border-border bg-muted text-primary hover:bg-border dark:border-border dark:bg-card dark:text-red-300" },
-  { name: "Gramática", color: "bg-navy-100 text-navy-700 border-navy-300 hover:bg-navy-200" },
+  { name: "Gramática", color: "bg-brand-50 text-brand-700 border-brand-200 hover:bg-brand-100" },
   { name: "Conversação", color: "border-border bg-muted text-success-700 hover:bg-border dark:border-border dark:bg-card dark:text-success-300" },
-  { name: "Vocabulário", color: "border-border bg-muted text-navy-700 hover:bg-border dark:border-border dark:bg-card dark:text-navy-300" },
+  { name: "Vocabulário", color: "border-border bg-muted text-brand-700 hover:bg-border dark:border-border dark:bg-card dark:text-brand-200" },
   { name: "Avaliação", color: "bg-warn-100 text-warn-700 border-warn-300 hover:bg-warn-200" },
 ];
 
@@ -441,9 +441,9 @@ export default function TeacherTasksPage() {
   const progressPercentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
-    <main className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-navy-950 text-foreground" : "bg-muted/60 text-foreground"}`}>
+    <main className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-stone-900 text-foreground" : "bg-muted/60 text-foreground"}`}>
       <div className="max-w-7xl mx-auto py-12 px-4 md:px-8 lg:px-12 space-y-8">
-        <header className={`rounded-3xl border p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${darkMode ? "bg-navy-900 border-border" : "bg-white border-border"}`}>
+        <header className={`rounded-3xl border p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${darkMode ? "bg-stone-800 border-border" : "bg-white border-border"}`}>
           <div>
             <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
@@ -455,8 +455,8 @@ export default function TeacherTasksPage() {
             <p className={`mt-1 ${darkMode ? "text-muted-foreground" : "text-muted-foreground"}`}>
               Organize prazos, checklists e materiais de apoio em um único fluxo de acompanhamento.
             </p>
-            <div className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${darkMode ? "border-navy-800 bg-navy-950/50 text-navy-200" : "border-navy-200 bg-navy-50 text-navy-800"}`}>
-              <span className="h-2 w-2 rounded-full bg-navy-500" aria-hidden="true" />
+            <div className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${darkMode ? "border-stone-800 bg-stone-900/50 text-brand-100" : "border-brand-100 bg-brand-50 text-stone-800"}`}>
+              <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" />
               {offerId ? `Contexto da oferta #${offerId}` : classId ? `Contexto da turma legada #${classId}` : "Conteúdo geral por curso"}
             </div>
             <p className={`mt-3 text-xs font-semibold ${darkMode ? "text-muted-foreground" : "text-muted-foreground"}`}>{filteredActivities.length} resultado(s) visível(is) de {totalCount} tarefa(s)</p>
@@ -472,7 +472,7 @@ export default function TeacherTasksPage() {
             <button
               onClick={exportToPDF}
               disabled={exportingFormat !== null}
-              className="px-4 py-2 rounded-xl bg-navy-600 hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <FileText size={14} aria-hidden="true" /> {exportingFormat === "pdf" ? "Gerando PDF…" : "Exportar PDF"}
             </button>
@@ -512,7 +512,7 @@ export default function TeacherTasksPage() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Ex: Entrega de Redação - Módulo 2"
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
               </div>
 
@@ -525,7 +525,7 @@ export default function TeacherTasksPage() {
                     const value = e.target.value;
                     router.push(value ? `/professor/tarefas?offerId=${value}` : "/professor/tarefas");
                   }}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 >
                   <option value="">Tarefa geral do curso</option>
                   {offers.map((offer) => (
@@ -542,7 +542,7 @@ export default function TeacherTasksPage() {
                     disabled={Boolean(offerId || classId)}
                     value={formData.courseId}
                   onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 >
                   <option value="">Selecione o Curso...</option>
                   {courses.map((c) => (
@@ -558,7 +558,7 @@ export default function TeacherTasksPage() {
                   required
                   value={formData.dueDate}
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
               </div>
 
@@ -567,7 +567,7 @@ export default function TeacherTasksPage() {
                 <select
                   value={formData.tag}
                   onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
-                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`w-full h-11 px-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 >
                   {AVAILABLE_TAGS.map((t) => (
                     <option key={t.name} value={t.name}>{t.name}</option>
@@ -582,7 +582,7 @@ export default function TeacherTasksPage() {
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Orientações detalhadas para os alunos realizarem a atividade..."
                   rows={3}
-                  className={`w-full p-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`w-full p-4 rounded-xl border text-sm outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
               </div>
             </div>
@@ -597,9 +597,9 @@ export default function TeacherTasksPage() {
                   value={newSubtaskText}
                   onChange={(e) => setNewSubtaskText(e.target.value)}
                   placeholder="Adicionar item ao checklist..."
-                  className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
-                <Button type="button" onClick={handleAddFormSubtask} size="sm" className="bg-muted hover:bg-navy-900 text-white h-10 px-4">
+                <Button type="button" onClick={handleAddFormSubtask} size="sm" className="bg-muted hover:bg-stone-800 text-white h-10 px-4">
                   Adicionar Item
                 </Button>
               </div>
@@ -624,7 +624,7 @@ export default function TeacherTasksPage() {
                   value={newAttachmentName}
                   onChange={(e) => setNewAttachmentName(e.target.value)}
                   placeholder="Nome do Material (Ex: PDF Aula)"
-                  className={`h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                  className={`h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                 />
                 <div className="flex gap-2">
                   <input
@@ -632,9 +632,9 @@ export default function TeacherTasksPage() {
                     value={newAttachmentUrl}
                     onChange={(e) => setNewAttachmentUrl(e.target.value)}
                     placeholder="URL (https://...)"
-                    className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+                    className={`flex-1 h-10 px-3 rounded-xl border text-xs outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
                   />
-                  <Button type="button" onClick={handleAddFormAttachment} size="sm" className="bg-muted hover:bg-navy-900 text-white h-10 px-4">
+                  <Button type="button" onClick={handleAddFormAttachment} size="sm" className="bg-muted hover:bg-stone-800 text-white h-10 px-4">
                     Anexar
                   </Button>
                 </div>
@@ -670,7 +670,7 @@ export default function TeacherTasksPage() {
               placeholder="Pesquisar tarefas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full h-10 pl-9 pr-4 rounded-xl border text-xs font-medium outline-none ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+              className={`w-full h-10 pl-9 pr-4 rounded-xl border text-xs font-medium outline-none ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
             />
           </div>
 
@@ -681,7 +681,7 @@ export default function TeacherTasksPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
             >
               <option value="all">Todos os Prazos</option>
               <option value="pending">No Prazo</option>
@@ -692,7 +692,7 @@ export default function TeacherTasksPage() {
             <select
               value={selectedTagFilter}
               onChange={(e) => setSelectedTagFilter(e.target.value)}
-              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
             >
               <option value="all">Todas as Tags</option>
               {AVAILABLE_TAGS.map((t) => (
@@ -703,7 +703,7 @@ export default function TeacherTasksPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-navy-900 border-border text-white" : "bg-muted/60 border-border"}`}
+              className={`h-10 px-3 rounded-xl border text-xs font-semibold ${darkMode ? "bg-stone-800 border-border text-white" : "bg-muted/60 border-border"}`}
             >
               <option value="dueDate">Ordenar por Prazo</option>
               <option value="title">Ordenar por Título</option>
@@ -842,7 +842,7 @@ export default function TeacherTasksPage() {
                       {editingId !== act.id && (
                         <>
                           <Button variant="outline" size="sm" onClick={() => startEdit(act)} className="border-border dark:border-border text-xs font-semibold h-9"><Edit3 size={14} /></Button>
-                          <Button variant="outline" size="sm" onClick={() => void duplicateActivity(act)} className="border-navy-200 text-navy-600 hover:bg-navy-50 text-xs font-semibold h-9" title="Duplicar tarefa"><Copy size={14} /></Button>
+                          <Button variant="outline" size="sm" onClick={() => void duplicateActivity(act)} className="border-brand-100 text-brand-600 hover:bg-brand-50 text-xs font-semibold h-9" title="Duplicar tarefa"><Copy size={14} /></Button>
                         </>
                       )}
 
@@ -890,7 +890,7 @@ export default function TeacherTasksPage() {
                               className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-semibold text-left transition ${
                                 st.completed
                                   ? "bg-green-50 border-green-200 text-green-800 line-through"
-                                  : darkMode ? "bg-navy-900 border-border text-border" : "bg-muted/60 border-border text-foreground"
+                                  : darkMode ? "bg-stone-800 border-border text-border" : "bg-muted/60 border-border text-foreground"
                               }`}
                             >
                               {st.completed ? <CheckCircle2 size={14} className="text-green-600 shrink-0" /> : <Circle size={14} className="text-muted-foreground shrink-0" />}
@@ -911,7 +911,7 @@ export default function TeacherTasksPage() {
                                 href={att.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted dark:bg-navy-900 border border-border dark:border-border text-xs font-bold text-primary hover:underline"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted dark:bg-stone-800 border border-border dark:border-border text-xs font-bold text-primary hover:underline"
                               >
                                 <Paperclip size={12} /> {att.name} <Link2 size={12} className="text-muted-foreground ml-1" />
                               </a>

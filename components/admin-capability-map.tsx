@@ -27,9 +27,9 @@ function CapabilityCard({ item, global = false, superadmin = false }: { item: (t
   const Icon = item.icon;
   return (
     <Link href={item.href} className="group flex min-w-0 items-start gap-3 rounded-2xl border border-border/70 bg-background/80 p-4 transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${superadmin ? "bg-navy-100 text-navy-700 dark:bg-navy-950/50 dark:text-navy-200" : global ? "bg-primary/5 text-primary dark:bg-red-950/30 dark:text-red-300" : "bg-muted text-foreground"}`}><Icon size={18} aria-hidden="true" /></span>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${superadmin ? "bg-brand-50 text-brand-700 dark:bg-stone-900/50 dark:text-brand-100" : global ? "bg-primary/5 text-primary dark:bg-red-950/30 dark:text-red-300" : "bg-muted text-foreground"}`}><Icon size={18} aria-hidden="true" /></span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-sm font-black text-foreground"><span className="truncate">{item.label}</span>{superadmin ? <span className="shrink-0 rounded-full bg-navy-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-navy-700 dark:bg-navy-950/50 dark:text-navy-200">Superadmin</span> : global && <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-primary dark:bg-red-950/50 dark:text-red-300">Admin</span>}</span>
+        <span className="flex items-center gap-2 text-sm font-black text-foreground"><span className="truncate">{item.label}</span>{superadmin ? <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/50 dark:text-brand-100">Superadmin</span> : global && <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-primary dark:bg-red-950/50 dark:text-red-300">Admin</span>}</span>
         <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">{item.detail}</span>
         <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-black text-primary dark:text-red-300">Abrir operação <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" /></span>
       </span>
@@ -57,7 +57,7 @@ function CapabilityColumns({ isSuperadmin }: { isSuperadmin: boolean }) {
 export function AdminCapabilityMap({ isSuperadmin = false }: { isSuperadmin?: boolean }) {
   return (
     <section className="surface-card overflow-hidden rounded-3xl border border-border/70 shadow-[0_16px_45px_rgba(15,23,42,0.06)]" aria-labelledby="admin-capability-map-title">
-      <div className="border-b border-border/70 bg-gradient-to-r from-slate-50 via-card to-red-50/50 p-5 dark:from-navy-950/30 dark:via-card dark:to-red-950/20 sm:p-6">
+      <div className="border-b border-border/70 bg-gradient-to-r from-slate-50 via-card to-red-50/50 p-5 dark:from-stone-900/30 dark:via-card dark:to-red-950/20 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary dark:text-red-300">Matriz operacional</p>

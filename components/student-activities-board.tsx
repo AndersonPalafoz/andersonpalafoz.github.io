@@ -21,7 +21,7 @@ export type StudentActivityItem = {
 
 const statusMeta: Record<ActivityStatus, { label: string; className: string }> = {
   pending: { label: "Pendente", className: "bg-warn-100 text-warn-800 dark:bg-warn-950/50 dark:text-warn-200" },
-  in_progress: { label: "Em andamento", className: "bg-navy-100 text-navy-800 dark:bg-navy-950/50 dark:text-navy-200" },
+  in_progress: { label: "Em andamento", className: "bg-brand-50 text-stone-800 dark:bg-stone-900/50 dark:text-brand-100" },
   completed: { label: "Concluída", className: "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-200" },
 };
 

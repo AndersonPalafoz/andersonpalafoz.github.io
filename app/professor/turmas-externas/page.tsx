@@ -1734,12 +1734,12 @@ export default function TurmasExternasPage() {
   <div className="external-classes-page min-h-screen overflow-x-clip bg-background p-4 pb-24 font-sans text-foreground sm:p-6 lg:px-8 lg:py-7">
       <div className="mx-auto w-full max-w-7xl min-w-0 space-y-5 sm:space-y-6">
         {/* Cabeçalho */}
-        <header className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden rounded-[24px] border border-primary/15 bg-gradient-to-br from-primary/5 via-card/95 to-white px-5 py-5 shadow-sm backdrop-blur dark:border-primary/25 dark:bg-card/90 dark:from-primary/10 dark:via-navy-900/90 dark:to-navy-900 md:px-7 md:py-6">
+        <header className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden rounded-[24px] border border-primary/15 bg-gradient-to-br from-primary/5 via-card/95 to-white px-5 py-5 shadow-sm backdrop-blur dark:border-primary/25 dark:bg-card/90 dark:from-primary/10 dark:via-stone-800/90 dark:to-stone-800 md:px-7 md:py-6">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <Link
                 href="/professor"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-navy-800 transition shadow-xs"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition shadow-xs"
                 title="Voltar ao Painel"
               >
                 <ArrowLeft size={18} />
@@ -1756,7 +1756,7 @@ export default function TurmasExternasPage() {
             <button
               type="button"
               onClick={focusQuickSearch}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-black text-foreground shadow-sm transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted dark:text-border dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-red-300 dark:focus:ring-offset-navy-900 md:hidden"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-black text-foreground shadow-sm transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted dark:text-border dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-red-300 dark:focus:ring-offset-stone-800 md:hidden"
               aria-label="Abrir busca rápida de turmas e alunos"
             >
               <Search size={15} aria-hidden="true" /> Buscar
@@ -1764,7 +1764,7 @@ export default function TurmasExternasPage() {
             {canManage && (<button
               type="button"
               onClick={() => { setIsClassFormOpen(true); window.scrollTo({ top: 420, behavior: "smooth" }); }}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-navy-900"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
             >
               <Plus size={15} aria-hidden="true" /> Nova turma
             </button>)}
@@ -1796,14 +1796,14 @@ export default function TurmasExternasPage() {
                 <button
                   type="button"
                   onClick={() => void loadClasses()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-navy-950"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
                 >
                   <Loader2 size={13} aria-hidden="true" /> Tentar novamente
                 </button>
                 {loadError.action === "Fazer login" && (
                   <Link
                     href="/login"
-                    className="inline-flex items-center rounded-lg border border-red-300 dark:border-red-800 px-3 py-2 text-xs font-bold text-red-800 dark:text-red-200 transition hover:bg-primary/10 dark:hover:bg-red-950/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-navy-950"
+                    className="inline-flex items-center rounded-lg border border-red-300 dark:border-red-800 px-3 py-2 text-xs font-bold text-red-800 dark:text-red-200 transition hover:bg-primary/10 dark:hover:bg-red-950/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
                   >
                     Fazer login
                   </Link>
@@ -1821,7 +1821,7 @@ export default function TurmasExternasPage() {
               operationFeedback.type === "success"
                 ? "border-green-200 bg-green-50 text-green-900 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-200"
                 : operationFeedback.type === "info"
-                  ? "border-navy-200 bg-navy-50 text-navy-900 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-200"
+                  ? "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100"
                   : "border-primary/25 bg-primary/5 text-red-900 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"
             }`}
           >
@@ -1844,7 +1844,7 @@ export default function TurmasExternasPage() {
               </div>
               <div className="flex flex-wrap gap-2 text-[10px] font-bold text-muted-foreground dark:text-muted-foreground" aria-label="Legenda do gráfico">
                 <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" /> Notas</span>
-                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-navy-500" /> Frequência</span>
+                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-brand-500" /> Frequência</span>
               </div>
             </div>
             <div className="mt-5 grid min-w-0 gap-4 xl:grid-cols-2">
@@ -1868,11 +1868,11 @@ export default function TurmasExternasPage() {
                         </div>
                       </div>
                       <div>
-                        <h4 className="mb-2 text-[10px] font-black uppercase tracking-wider text-navy-700 dark:text-navy-300">Frequência</h4>
+                        <h4 className="mb-2 text-[10px] font-black uppercase tracking-wider text-brand-700 dark:text-brand-200">Frequência</h4>
                         <div className="space-y-2.5">
                           {["Abaixo de 75%", "75–89,9%", "90–100%"].map((label, index) => {
                             const value = chart.attendanceBuckets[index];
-                            return <div key={label} className="grid grid-cols-[5.75rem_minmax(0,1fr)_1.25rem] items-center gap-2 text-[10px] font-bold text-muted-foreground dark:text-muted-foreground"><span className="truncate" title={label}>{label}</span><div className="h-2 overflow-hidden rounded-full bg-navy-100 dark:bg-navy-950/50"><span className="block h-full rounded-full bg-navy-500 transition-all" style={{ width: `${(value / attendanceMax) * 100}%` }} /></div><strong className="text-right text-foreground dark:text-foreground">{value}</strong></div>;
+                            return <div key={label} className="grid grid-cols-[5.75rem_minmax(0,1fr)_1.25rem] items-center gap-2 text-[10px] font-bold text-muted-foreground dark:text-muted-foreground"><span className="truncate" title={label}>{label}</span><div className="h-2 overflow-hidden rounded-full bg-brand-50 dark:bg-stone-900/50"><span className="block h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(value / attendanceMax) * 100}%` }} /></div><strong className="text-right text-foreground dark:text-foreground">{value}</strong></div>;
                           })}
                         </div>
                       </div>
@@ -1899,7 +1899,7 @@ export default function TurmasExternasPage() {
               autoComplete="off"
               aria-label="Busca rápida de turmas e alunos"
               aria-describedby="external-class-search-hint"
-              className="min-h-12 w-full rounded-2xl border border-border bg-muted/70 py-3 pl-10 pr-11 text-sm font-semibold text-foreground transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted/80 dark:text-foreground dark:focus:ring-offset-navy-900"
+              className="min-h-12 w-full rounded-2xl border border-border bg-muted/70 py-3 pl-10 pr-11 text-sm font-semibold text-foreground transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted/80 dark:text-foreground dark:focus:ring-offset-stone-800"
             />
             {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); quickSearchInputRef.current?.focus(); }} className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-white hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary dark:hover:bg-muted" aria-label="Limpar busca"><X size={16} aria-hidden="true" /></button>}
             </div>
@@ -2062,7 +2062,7 @@ export default function TurmasExternasPage() {
                 <h2 className="text-base font-black text-foreground dark:text-foreground flex items-center gap-2">
                   <BookOpen size={18} className="text-primary" /> {editingClassId ? "Editar Turma Externa" : "Nova Turma Externa"}
                 </h2>
-                <button type="button" onClick={() => setIsClassFormOpen((current) => !current)} className="rounded-xl border border-border dark:border-border px-3 py-2 text-[11px] font-black text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-navy-800" aria-expanded={isClassFormOpen}>
+                <button type="button" onClick={() => setIsClassFormOpen((current) => !current)} className="rounded-xl border border-border dark:border-border px-3 py-2 text-[11px] font-black text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800" aria-expanded={isClassFormOpen}>
                   {isClassFormOpen ? "Recolher" : "Abrir formulário"}
                 </button>
                 {editingClassId && (
@@ -2204,7 +2204,7 @@ export default function TurmasExternasPage() {
                   <div className="flex items-center justify-between bg-muted/60 dark:bg-muted/60 p-3 rounded-2xl border border-border dark:border-border">
                     <div>
                       <p className="text-xs font-bold text-foreground dark:text-foreground flex items-center gap-1.5">
-                        <span className={`w-2 h-2 rounded-full ${modality === "Remota" ? "bg-navy-500" : "bg-success-500"}`}></span>
+                        <span className={`w-2 h-2 rounded-full ${modality === "Remota" ? "bg-brand-500" : "bg-success-500"}`}></span>
                         Modalidade: {modality}
                       </p>
                       <p className="text-[11px] text-muted-foreground dark:text-muted-foreground mt-0.5">Dias: <span className="font-semibold text-foreground dark:text-muted-foreground">{classDays}</span></p>
@@ -2531,7 +2531,7 @@ export default function TurmasExternasPage() {
                 <button
                   type="submit"
                   disabled={submitting || !selectedClassId}
-                  className="w-full py-3 rounded-xl bg-navy-900 dark:bg-muted hover:bg-navy-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-stone-800 dark:bg-muted hover:bg-stone-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {submitting ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   {editingStudentId ? "Salvar Aluno" : "Matricular Aluno"}
@@ -2544,7 +2544,7 @@ export default function TurmasExternasPage() {
           <div className="min-w-0 space-y-6">
             {loading ? (
               <div role="status" aria-live="polite" className="space-y-4" aria-label="Carregando turmas externas">
-                <div className="flex items-center gap-2 rounded-2xl border border-navy-500/20 bg-navy-500/10 px-4 py-3 text-xs font-bold text-navy-700 dark:text-navy-200"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Carregando turmas, alunos e indicadores…</div>
+                <div className="flex items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-3 text-xs font-bold text-brand-700 dark:text-brand-100"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Carregando turmas, alunos e indicadores…</div>
                 <div className="space-y-6 animate-pulse">
                   {[1, 2].map((i) => (
                     <div key={i} className="rounded-[28px] border border-border/80 dark:border-border bg-white dark:bg-card p-5 sm:p-6 shadow-sm dark:shadow-none space-y-4">
@@ -2612,7 +2612,7 @@ export default function TurmasExternasPage() {
                       setSelectedYearFilter("all");
                       setSelectedSemesterFilter("all");
                     }}
-                    className="inline-flex items-center rounded-lg border border-border dark:border-border px-3 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="inline-flex items-center rounded-lg border border-border dark:border-border px-3 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     Limpar filtros
                   </button>
@@ -2636,7 +2636,7 @@ export default function TurmasExternasPage() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
                             aria-label="Origem: Turma externa institucional"
-                            className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-100 dark:bg-navy-950/60 text-navy-700 dark:text-navy-300"
+                            className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-50 dark:bg-stone-900/60 text-brand-700 dark:text-brand-200"
                           >
                             <Building2 size={12} aria-hidden="true" /> Turma externa
                           </span>
@@ -2661,34 +2661,34 @@ export default function TurmasExternasPage() {
                         </div>
                         {cls.description && <p className="text-xs text-muted-foreground pt-1">{cls.description}</p>}
                         {canManage && (
-                          <details className="mt-3 rounded-2xl border border-navy-200 bg-navy-50/70 p-3 text-xs text-navy-950 dark:border-navy-900/50 dark:bg-navy-950/20 dark:text-navy-100">
+                          <details className="mt-3 rounded-2xl border border-brand-100 bg-brand-50/70 p-3 text-xs text-stone-900 dark:border-stone-800/50 dark:bg-stone-900/20 dark:text-brand-50">
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-black">
                               <span className="inline-flex items-center gap-1.5"><Users size={14} aria-hidden="true" /> Professores atribuídos</span>
-                              <span className="rounded-full bg-card/80 px-2 py-0.5 text-[10px] font-extrabold text-navy-700 dark:bg-card/70 dark:text-navy-200">{(cls.assignedTeachers ?? []).length} ativo(s)</span>
+                              <span className="rounded-full bg-card/80 px-2 py-0.5 text-[10px] font-extrabold text-brand-700 dark:bg-card/70 dark:text-brand-100">{(cls.assignedTeachers ?? []).length} ativo(s)</span>
                             </summary>
-                            <p className="mt-2 leading-relaxed text-navy-800 dark:text-navy-200">O professor criador mantém a responsabilidade principal. Selecione professores adicionais para dar acesso operacional a esta turma.</p>
+                            <p className="mt-2 leading-relaxed text-stone-800 dark:text-brand-100">O professor criador mantém a responsabilidade principal. Selecione professores adicionais para dar acesso operacional a esta turma.</p>
                             <div className="mt-3 grid gap-2 sm:grid-cols-2">
                               {availableTeachers.map((teacher) => {
                                 const selected = assignmentIdsForClass(cls).includes(teacher.id);
                                 return (
-                                  <label key={teacher.id} className="flex cursor-pointer items-start gap-2 rounded-xl border border-navy-200/80 bg-card/80 p-2.5 dark:border-navy-900/50 dark:bg-card/70">
+                                  <label key={teacher.id} className="flex cursor-pointer items-start gap-2 rounded-xl border border-brand-100/80 bg-card/80 p-2.5 dark:border-stone-800/50 dark:bg-card/70">
                                     <input
                                       type="checkbox"
                                       checked={selected}
                                       onChange={(event) => toggleTeacherAssignment(cls.id, teacher.id, event.target.checked, (cls.assignedTeachers ?? []).map((assignment) => assignment.teacherId))}
-                                      className="mt-0.5 h-4 w-4 accent-navy-600"
+                                      className="mt-0.5 h-4 w-4 accent-brand-600"
                                     />
-                                    <span className="min-w-0"><span className="block truncate font-bold">{teacher.name || "Professor sem nome"}</span><span className="block truncate text-[10px] text-navy-700/80 dark:text-navy-300/80">{teacher.email || "E-mail não informado"}</span></span>
+                                    <span className="min-w-0"><span className="block truncate font-bold">{teacher.name || "Professor sem nome"}</span><span className="block truncate text-[10px] text-brand-700/80 dark:text-brand-200/80">{teacher.email || "E-mail não informado"}</span></span>
                                   </label>
                                 );
                               })}
                             </div>
-                            {availableTeachers.length === 0 && <p className="mt-3 rounded-xl bg-card/70 p-2.5 font-semibold text-navy-800 dark:bg-card/70 dark:text-navy-200">Não há professores ativos disponíveis para atribuição.</p>}
+                            {availableTeachers.length === 0 && <p className="mt-3 rounded-xl bg-card/70 p-2.5 font-semibold text-stone-800 dark:bg-card/70 dark:text-brand-100">Não há professores ativos disponíveis para atribuição.</p>}
                             {(savingAssignmentId === cls.id || assignmentState) && (
                               <p
                                 role={assignmentState?.type === "error" ? "alert" : "status"}
                                 aria-live="polite"
-                                className={`mt-3 rounded-xl border px-3 py-2 text-[11px] font-bold ${savingAssignmentId === cls.id || assignmentState?.type === "info" ? "border-navy-200 bg-navy-50 text-navy-800 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-200" : assignmentState?.type === "success" ? "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200" : "border-primary/25 bg-primary/5 text-red-800 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"}`}
+                                className={`mt-3 rounded-xl border px-3 py-2 text-[11px] font-bold ${savingAssignmentId === cls.id || assignmentState?.type === "info" ? "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100" : assignmentState?.type === "success" ? "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200" : "border-primary/25 bg-primary/5 text-red-800 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"}`}
                               >
                                 {savingAssignmentId === cls.id ? "Atualizando os acessos dos professores…" : assignmentState?.message}
                               </p>
@@ -2697,7 +2697,7 @@ export default function TurmasExternasPage() {
                               type="button"
                               onClick={() => void saveTeacherAssignments(cls)}
                               disabled={savingAssignmentId === cls.id}
-                              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-navy-700 px-3 py-2 font-black text-white transition hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-60"
+                              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-brand-700 px-3 py-2 font-black text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {savingAssignmentId === cls.id ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                               Salvar atribuições
@@ -2712,7 +2712,7 @@ export default function TurmasExternasPage() {
                           <button
                             type="button"
                             onClick={() => setActiveQuickActionsId(activeQuickActionsId === cls.id ? null : cls.id)}
-                            className="p-2.5 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted text-foreground dark:text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-red-300 transition flex items-center gap-1 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-navy-900"
+                            className="p-2.5 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted text-foreground dark:text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-red-300 transition flex items-center gap-1 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
                             title="Ações Rápidas da Turma"
                             aria-label="Ações Rápidas"
                           >
@@ -2721,7 +2721,7 @@ export default function TurmasExternasPage() {
 
                           {activeQuickActionsId === cls.id && (
                             <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 space-y-1">
-                              <label className="w-full cursor-pointer px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-navy-800 flex items-center gap-2 text-foreground dark:text-muted-foreground">
+                              <label className="w-full cursor-pointer px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground">
                                 <FileSpreadsheet size={14} className="text-green-600" /> Importar Excel/CSV
                                 <input
                                   type="file"
@@ -2740,9 +2740,9 @@ export default function TurmasExternasPage() {
                                   setActiveQuickActionsId(null);
                                   void downloadStudentTemplate();
                                 }}
-                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-navy-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
+                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
-                                <FileSpreadsheet size={14} className="text-navy-600" /> Baixar modelo de planilha
+                                <FileSpreadsheet size={14} className="text-brand-600" /> Baixar modelo de planilha
                               </button>
 
                               <button
@@ -2751,7 +2751,7 @@ export default function TurmasExternasPage() {
                                   setActiveQuickActionsId(null);
                                   void handleDuplicateClass(cls);
                                 }}
-                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-navy-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
+                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
                                 <Sparkles size={14} className="text-purple-600" /> Duplicar estrutura
                               </button>
@@ -2762,9 +2762,9 @@ export default function TurmasExternasPage() {
                                   setActiveQuickActionsId(null);
                                   startEditClass(cls);
                                 }}
-                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-navy-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
+                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
-                                <Edit3 size={14} className="text-navy-600" /> Editar Turma
+                                <Edit3 size={14} className="text-brand-600" /> Editar Turma
                               </button>
 
                               <button
@@ -2773,7 +2773,7 @@ export default function TurmasExternasPage() {
                                   setActiveQuickActionsId(null);
                                   setClassWorkspaceTab(cls.id, "students");
                                 }}
-                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-navy-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
+                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
                                 <Users size={14} className="text-warn-600" /> Gerenciar Alunos ({cls.students.length})
                               </button>
@@ -2794,9 +2794,9 @@ export default function TurmasExternasPage() {
                                   setActiveQuickActionsId(null);
                                   void exportAcademicXlsx(cls);
                                 }}
-                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-navy-50 dark:hover:bg-navy-950/30 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
+                                className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-brand-50 dark:hover:bg-stone-900/30 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
-                                <FileSpreadsheet size={14} className="text-navy-600" /> Relatório acadêmico Excel
+                                <FileSpreadsheet size={14} className="text-brand-600" /> Relatório acadêmico Excel
                               </button>
                               <button
                                 type="button"
@@ -2846,8 +2846,8 @@ export default function TurmasExternasPage() {
                           <p className="text-sm font-black text-green-600 mt-0.5">{cls.stats.active}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-navy-600">Notas</p>
-                          <p className="text-sm font-black text-navy-600 mt-0.5">{cls.grades?.length || 0}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600">Notas</p>
+                          <p className="text-sm font-black text-brand-600 mt-0.5">{cls.grades?.length || 0}</p>
                         </div>
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-warn-600">Materiais</p>
@@ -2864,7 +2864,7 @@ export default function TurmasExternasPage() {
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "students"
                             ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
-                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-navy-800/70 dark:hover:text-white"
+                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
                         <Users size={14} /> Alunos ({cls.students.length})
@@ -2876,7 +2876,7 @@ export default function TurmasExternasPage() {
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "attendance"
                             ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
-                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-navy-800/70 dark:hover:text-white"
+                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
                         <Calendar size={14} /> Chamada ({cls.attendance?.length || 0})
@@ -2887,7 +2887,7 @@ export default function TurmasExternasPage() {
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "grades"
                             ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
-                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-navy-800/70 dark:hover:text-white"
+                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
                         <Award size={14} /> Notas & Avaliações ({cls.grades?.length || 0})
@@ -2898,7 +2898,7 @@ export default function TurmasExternasPage() {
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "materials"
                             ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
-                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-navy-800/70 dark:hover:text-white"
+                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
                         <FileText size={14} /> Materiais Didáticos ({cls.materials?.length || 0})
@@ -2958,7 +2958,7 @@ export default function TurmasExternasPage() {
                                     <span className="font-bold text-sm text-foreground dark:text-foreground">{st.name}</span>
                                     <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
                                       st.status === "active" ? "bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300" :
-                                      st.status === "completed" ? "bg-navy-100 text-navy-700 dark:bg-navy-950/60 dark:text-navy-300" :
+                                      st.status === "completed" ? "bg-brand-50 text-brand-700 dark:bg-stone-900/60 dark:text-brand-200" :
                                       "bg-muted text-muted-foreground dark:bg-muted dark:text-muted-foreground"
                                     }`}>
                                       {st.status === "active" ? "Ativo" : st.status === "completed" ? "Concluído" : "Inativo"}
@@ -2981,7 +2981,7 @@ export default function TurmasExternasPage() {
                                   {(st.category || st.university || st.component) && (
                                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                                       {st.category && <span className="text-[10px] px-2 py-0.5 rounded bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground font-semibold">{st.category}</span>}
-                                      {st.university && <span className="text-[10px] px-2 py-0.5 rounded bg-navy-50 dark:bg-navy-950/60 text-navy-700 dark:text-navy-300 font-semibold">{st.university}</span>}
+                                      {st.university && <span className="text-[10px] px-2 py-0.5 rounded bg-brand-50 dark:bg-stone-900/60 text-brand-700 dark:text-brand-200 font-semibold">{st.university}</span>}
                                       {st.component && <span className="text-[10px] px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold">Comp: {st.component}</span>}
                                     </div>
                                   )}
@@ -3065,7 +3065,7 @@ export default function TurmasExternasPage() {
                                   <button
                                     type="button"
                                     onClick={() => startEditStudent(st, cls.id)}
-                                    className="p-1.5 rounded-lg border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-navy-800 transition"
+                                    className="p-1.5 rounded-lg border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800 transition"
                                     title="Editar Aluno"
                                   >
                                     <Edit3 size={14} />
@@ -3089,7 +3089,7 @@ export default function TurmasExternasPage() {
                     {/* CONTEÚDO DA ABA: CHAMADA */}
                     {activeTab === "attendance" && (
                       <div className="space-y-4">
-                        <div id={`attendance-editor-${cls.id}`} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-muted/60 p-4 dark:bg-muted/40 ${cls.attendance?.some((item) => item.date === classDate) ? "ring-2 ring-navy-200 dark:ring-navy-900/60" : ""}`}>
+                        <div id={`attendance-editor-${cls.id}`} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-muted/60 p-4 dark:bg-muted/40 ${cls.attendance?.some((item) => item.date === classDate) ? "ring-2 ring-brand-100 dark:ring-stone-800/60" : ""}`}>
                           <div>
                             <h4 className="text-xs font-black uppercase tracking-wider text-foreground dark:text-muted-foreground">{cls.attendance?.some((item) => item.date === classDate) ? "Editar chamada / frequência" : "Nova chamada / frequência"}</h4>
                             <p className="text-[11px] text-muted-foreground">{cls.attendance?.some((item) => item.date === classDate) ? "Os registros desta data foram carregados. Corrija qualquer aluno e salve novamente." : "Selecione a data da aula e marque a presença de cada aluno."}</p>
@@ -3180,7 +3180,7 @@ export default function TurmasExternasPage() {
                                             ...attendanceStatuses,
                                             [cls.id]: { ...currentStatuses, [st.id]: "excused" }
                                           })}
-                                          className="accent-navy-600 cursor-pointer"
+                                          className="accent-brand-600 cursor-pointer"
                                         />
                                       </td>
                                     </tr>
@@ -3199,12 +3199,12 @@ export default function TurmasExternasPage() {
                           ) : (
                             <div className="space-y-2">
                               {cls.attendance.map((att) => (
-                                <div key={att.id} className={`flex items-center justify-between gap-3 rounded-xl p-3 text-xs ${att.date === classDate ? "border border-navy-200 bg-navy-50 dark:border-navy-900/60 dark:bg-navy-950/20" : "bg-muted/60 dark:bg-muted/60"}`}>
+                                <div key={att.id} className={`flex items-center justify-between gap-3 rounded-xl p-3 text-xs ${att.date === classDate ? "border border-brand-100 bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/20" : "bg-muted/60 dark:bg-muted/60"}`}>
                                   <div className="flex min-w-0 items-center gap-2">
-                                    <CheckCircle2 size={14} className={att.date === classDate ? "text-navy-600" : "text-green-600"} />
+                                    <CheckCircle2 size={14} className={att.date === classDate ? "text-brand-600" : "text-green-600"} />
                                     <div className="min-w-0"><span className="block truncate font-bold text-foreground dark:text-foreground">Aula em {att.date}</span><span className="text-[10px] text-muted-foreground">Registrado em {new Date(att.createdAt).toLocaleDateString("pt-BR")}</span></div>
                                   </div>
-                                  <button type="button" onClick={() => handleEditAttendance(cls.id, att.date, cls.attendance || [])} className="shrink-0 rounded-lg border border-navy-200 bg-white px-2.5 py-1.5 text-[10px] font-black text-navy-700 transition hover:bg-navy-50 dark:border-navy-900/60 dark:bg-card dark:text-navy-300 dark:hover:bg-navy-950/40">Editar chamada</button>
+                                  <button type="button" onClick={() => handleEditAttendance(cls.id, att.date, cls.attendance || [])} className="shrink-0 rounded-lg border border-brand-100 bg-white px-2.5 py-1.5 text-[10px] font-black text-brand-700 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-card dark:text-brand-200 dark:hover:bg-stone-900/40">Editar chamada</button>
                                 </div>
                               ))}
                             </div>
@@ -3216,14 +3216,14 @@ export default function TurmasExternasPage() {
                     {/* CONTEÚDO DA ABA: NOTAS */}
                     {activeTab === "grades" && (
                       <div className="space-y-4">
-                        <div className="rounded-2xl border border-navy-100 bg-navy-50/60 p-4 dark:border-navy-950/50 dark:bg-navy-950/15">
+                        <div className="rounded-2xl border border-brand-50 bg-brand-50/60 p-4 dark:border-stone-900/50 dark:bg-stone-900/15">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                              <h4 className="text-xs font-black uppercase tracking-wider text-navy-900 dark:text-navy-200">Resumo calculado por aluno</h4>
-                              <p className="mt-1 text-[11px] text-navy-800/80 dark:text-navy-200/80">As notas decimais são convertidas para uma escala de 0 a 10 antes da média. No SIMAL, a nota final combina prova escrita e apresentação.</p>
-                              <p className="mt-1 text-[11px] font-bold text-navy-900 dark:text-navy-100">Regra desta turma: média mínima {minimumGrade.toFixed(1)} e frequência mínima {minimumAttendance.toFixed(1)}%.</p>
+                              <h4 className="text-xs font-black uppercase tracking-wider text-stone-800 dark:text-brand-100">Resumo calculado por aluno</h4>
+                              <p className="mt-1 text-[11px] text-stone-800/80 dark:text-brand-100/80">As notas decimais são convertidas para uma escala de 0 a 10 antes da média. No SIMAL, a nota final combina prova escrita e apresentação.</p>
+                              <p className="mt-1 text-[11px] font-bold text-stone-800 dark:text-brand-50">Regra desta turma: média mínima {minimumGrade.toFixed(1)} e frequência mínima {minimumAttendance.toFixed(1)}%.</p>
                             </div>
-                            <span className="rounded-full bg-card/80 px-2 py-1 text-[10px] font-black text-navy-800 dark:bg-card/70 dark:text-navy-200">{academicRows.filter((row) => row.averageGrade !== null).length}/{academicRows.length} com média</span>
+                            <span className="rounded-full bg-card/80 px-2 py-1 text-[10px] font-black text-stone-800 dark:bg-card/70 dark:text-brand-100">{academicRows.filter((row) => row.averageGrade !== null).length}/{academicRows.length} com média</span>
                           </div>
                           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                             {academicRows.map(({ student, averageGrade, calculatedAverage, manualAverage, manualAverageReason, simalGrade, gradePassed, failedByGrade, failedByAttendance, attendancePercent }) => {
@@ -3232,42 +3232,42 @@ export default function TurmasExternasPage() {
                               const passed = gradePassed === true && !failedByAttendance;
                               const statusLabel = academicStatusLabel({ attendancePercent, averageGrade, gradePassed, failedByGrade, failedByAttendance });
                               return (
-                                <div key={student.id} className="rounded-xl border border-navy-100 bg-card/80 px-3 py-2.5 dark:border-navy-900/50 dark:bg-card/60">
+                                <div key={student.id} className="rounded-xl border border-brand-50 bg-card/80 px-3 py-2.5 dark:border-stone-800/50 dark:bg-card/60">
                                   <div className="flex items-center justify-between gap-2">
                                     <span className="min-w-0 truncate text-xs font-bold text-foreground dark:text-foreground">{student.name}</span>
                                     <span className={`shrink-0 text-sm font-black ${passed ? "text-success-700 dark:text-success-300" : hasGrade ? "text-warn-700 dark:text-warn-300" : "text-muted-foreground"}`}>{hasGrade ? `${averageGrade.toFixed(1)} / 10` : "—"}</span>
                                   </div>
                                   <p className="mt-1 text-[10px] text-muted-foreground dark:text-muted-foreground">{simalGrade.isSimal ? `SIMAL: prova ${simalGrade.proofScore?.toFixed(1) ?? "—"}/8 + apresentação ${simalGrade.presentationScore?.toFixed(1) ?? "—"}/2` : gradePassed === null ? "Aguardando avaliações" : hasGrade ? (passed ? "Média mínima atingida" : `Mínimo: ${(parseGradeNumber(cls.passingAverage) ?? REPORT_MIN_GRADE).toFixed(1)}`) : "Aguardando avaliações"}</p>
                                   <p className={`mt-1 text-[10px] font-bold ${statusLabel.startsWith("Aprovado") ? "text-success-700 dark:text-success-300" : statusLabel.startsWith("Reprovado") ? "text-primary dark:text-red-300" : "text-warn-700 dark:text-warn-300"}`}>{statusLabel}</p>
-                                  <div className="mt-2 rounded-lg border border-navy-100 bg-navy-50/70 p-2 dark:border-navy-900/50 dark:bg-navy-950/20">
+                                  <div className="mt-2 rounded-lg border border-brand-50 bg-brand-50/70 p-2 dark:border-stone-800/50 dark:bg-stone-900/20">
                                     <div className="flex items-center justify-between gap-2">
-                                      <label htmlFor={`manual-average-${manualAverageKey}`} className="text-[10px] font-black uppercase tracking-wide text-navy-800 dark:text-navy-200">Correção manual da média</label>
+                                      <label htmlFor={`manual-average-${manualAverageKey}`} className="text-[10px] font-black uppercase tracking-wide text-stone-800 dark:text-brand-100">Correção manual da média</label>
                                       {manualAverage !== null && <span className="rounded-full bg-warn-100 px-1.5 py-0.5 text-[9px] font-black text-warn-800 dark:bg-warn-950/50 dark:text-warn-200">Ajustada</span>}
                                     </div>
                                     <div className="mt-1 flex gap-1.5">
-                                      <input id={`manual-average-${manualAverageKey}`} type="text" inputMode="decimal" placeholder={calculatedAverage === null ? "0 a 10" : calculatedAverage.toFixed(1)} value={manualAverageDraft[manualAverageKey] ?? (manualAverage !== null ? manualAverage.toFixed(1) : "")} onChange={(e) => setManualAverageDraft((current) => ({ ...current, [manualAverageKey]: e.target.value }))} className="min-w-0 flex-1 rounded-md border border-navy-200 bg-white px-2 py-1 text-[11px] font-bold text-foreground dark:border-navy-800 dark:bg-card dark:text-foreground" aria-label={`Média manual de ${student.name}`} />
-                                      <button type="button" onClick={() => void handleSaveManualAverage(cls.id, student)} disabled={submitting || savingManualAverageKey === manualAverageKey || gradesClosed} className="rounded-md bg-navy-700 px-2 py-1 text-[10px] font-black text-white transition hover:bg-navy-800 disabled:opacity-50">{savingManualAverageKey === manualAverageKey ? "Salvando…" : "Salvar"}</button>
+                                      <input id={`manual-average-${manualAverageKey}`} type="text" inputMode="decimal" placeholder={calculatedAverage === null ? "0 a 10" : calculatedAverage.toFixed(1)} value={manualAverageDraft[manualAverageKey] ?? (manualAverage !== null ? manualAverage.toFixed(1) : "")} onChange={(e) => setManualAverageDraft((current) => ({ ...current, [manualAverageKey]: e.target.value }))} className="min-w-0 flex-1 rounded-md border border-brand-100 bg-white px-2 py-1 text-[11px] font-bold text-foreground dark:border-stone-800 dark:bg-card dark:text-foreground" aria-label={`Média manual de ${student.name}`} />
+                                      <button type="button" onClick={() => void handleSaveManualAverage(cls.id, student)} disabled={submitting || savingManualAverageKey === manualAverageKey || gradesClosed} className="rounded-md bg-brand-700 px-2 py-1 text-[10px] font-black text-white transition hover:bg-stone-800 disabled:opacity-50">{savingManualAverageKey === manualAverageKey ? "Salvando…" : "Salvar"}</button>
                                     </div>
-                                    <textarea value={manualAverageReasonDraft[manualAverageKey] ?? manualAverageReason ?? ""} onChange={(e) => setManualAverageReasonDraft((current) => ({ ...current, [manualAverageKey]: e.target.value }))} maxLength={500} placeholder="Justificativa do ajuste (mínimo 8 caracteres)" className="mt-1 w-full rounded-md border border-navy-200 bg-white px-2 py-1 text-[10px] text-foreground dark:border-navy-800 dark:bg-card dark:text-muted-foreground" rows={2} aria-label={`Justificativa da média manual de ${student.name}`} />
-                                    <div className="mt-1 flex items-center justify-between gap-2 text-[9px] text-navy-700/80 dark:text-navy-300/80"><span>{manualAverage !== null ? `Calculada: ${calculatedAverage === null ? "—" : calculatedAverage.toFixed(1)} · ajustada: ${manualAverage.toFixed(1)}` : "Sem ajuste: usa o cálculo automático"}</span>{manualAverage !== null && <button type="button" onClick={() => void handleSaveManualAverage(cls.id, student, "", "")} disabled={submitting || savingManualAverageKey === manualAverageKey || gradesClosed} className="font-black underline hover:text-navy-900 disabled:opacity-50 dark:hover:text-navy-100">Restaurar cálculo</button>}</div>
+                                    <textarea value={manualAverageReasonDraft[manualAverageKey] ?? manualAverageReason ?? ""} onChange={(e) => setManualAverageReasonDraft((current) => ({ ...current, [manualAverageKey]: e.target.value }))} maxLength={500} placeholder="Justificativa do ajuste (mínimo 8 caracteres)" className="mt-1 w-full rounded-md border border-brand-100 bg-white px-2 py-1 text-[10px] text-foreground dark:border-stone-800 dark:bg-card dark:text-muted-foreground" rows={2} aria-label={`Justificativa da média manual de ${student.name}`} />
+                                    <div className="mt-1 flex items-center justify-between gap-2 text-[9px] text-brand-700/80 dark:text-brand-200/80"><span>{manualAverage !== null ? `Calculada: ${calculatedAverage === null ? "—" : calculatedAverage.toFixed(1)} · ajustada: ${manualAverage.toFixed(1)}` : "Sem ajuste: usa o cálculo automático"}</span>{manualAverage !== null && <button type="button" onClick={() => void handleSaveManualAverage(cls.id, student, "", "")} disabled={submitting || savingManualAverageKey === manualAverageKey || gradesClosed} className="font-black underline hover:text-stone-800 disabled:opacity-50 dark:hover:text-brand-50">Restaurar cálculo</button>}</div>
                                   </div>
                                 </div>
                               );
                             })}
-                            {academicRows.length === 0 && <p className="text-xs text-navy-800 dark:text-navy-200">Cadastre alunos para visualizar as médias calculadas.</p>}
+                            {academicRows.length === 0 && <p className="text-xs text-stone-800 dark:text-brand-100">Cadastre alunos para visualizar as médias calculadas.</p>}
                           </div>
                         </div>
-                        <div id={`grade-editor-${cls.id}`} className={`bg-muted/60 dark:bg-muted/40 p-4 rounded-2xl space-y-3 ${editingGradeClassId === cls.id ? "ring-2 ring-navy-200 dark:ring-navy-900/60" : ""}`}>
+                        <div id={`grade-editor-${cls.id}`} className={`bg-muted/60 dark:bg-muted/40 p-4 rounded-2xl space-y-3 ${editingGradeClassId === cls.id ? "ring-2 ring-brand-100 dark:ring-stone-800/60" : ""}`}>
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
                               <h4 className="text-xs font-black uppercase tracking-wider text-foreground dark:text-muted-foreground">{editingGradeClassId === cls.id ? "Editar avaliação" : "Lançar avaliação SIMAL"}</h4>
-                              {editingGradeClassId === cls.id && <p className="mt-1 text-[11px] font-bold text-navy-700 dark:text-navy-300">Você está alterando uma avaliação existente. Confira os campos antes de salvar.</p>}
+                              {editingGradeClassId === cls.id && <p className="mt-1 text-[11px] font-bold text-brand-700 dark:text-brand-200">Você está alterando uma avaliação existente. Confira os campos antes de salvar.</p>}
                               <p className="mt-1 text-[11px] text-muted-foreground">Funciona para alunos já cadastrados e para novos alunos adicionados na aba Alunos.</p>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className={`rounded-full px-2 py-1 text-[10px] font-black ${gradesClosed ? "bg-border text-muted-foreground dark:bg-muted dark:text-border" : "bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300"}`}>{gradesClosed ? "Notas fechadas" : "Lançamento aberto"}</span>
                               <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-black text-primary dark:bg-primary/15 dark:text-red-300">Versão A aplicada</span>
-                              {canManage && <button type="button" onClick={() => void handleSetGradeStatus(cls.id, gradesClosed ? "open" : "closed")} disabled={submitting} className="rounded-lg border border-border px-2 py-1 text-[10px] font-black text-foreground transition hover:bg-white disabled:opacity-50 dark:border-border dark:text-border dark:hover:bg-navy-800">{gradesClosed ? "Reabrir notas" : "Fechar notas"}</button>}
+                              {canManage && <button type="button" onClick={() => void handleSetGradeStatus(cls.id, gradesClosed ? "open" : "closed")} disabled={submitting} className="rounded-lg border border-border px-2 py-1 text-[10px] font-black text-foreground transition hover:bg-white disabled:opacity-50 dark:border-border dark:text-border dark:hover:bg-stone-800">{gradesClosed ? "Reabrir notas" : "Fechar notas"}</button>}
                             </div>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -3318,7 +3318,7 @@ export default function TurmasExternasPage() {
                           <input type="text" placeholder="Feedback / comentário (opcional)" value={gradeFeedback[cls.id] || ""} onChange={(e) => setGradeFeedback({ ...gradeFeedback, [cls.id]: e.target.value })} className="w-full bg-white dark:bg-card border border-border dark:border-border rounded-xl p-2.5 text-xs font-semibold text-foreground dark:text-foreground" />
                           <div className="flex flex-wrap items-center gap-2">
                             <button type="button" onClick={() => void handleSaveGrade(cls.id)} disabled={submitting || gradesClosed || cls.students.length === 0} className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50">{editingGradeClassId === cls.id ? "Salvar alterações" : "Salvar nota da avaliação"}</button>
-                            {editingGradeClassId === cls.id && <button type="button" onClick={cancelGradeEdit} disabled={submitting} className="rounded-xl border border-border bg-white px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:bg-navy-800">Cancelar edição</button>}
+                            {editingGradeClassId === cls.id && <button type="button" onClick={cancelGradeEdit} disabled={submitting} className="rounded-xl border border-border bg-white px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:bg-stone-800">Cancelar edição</button>}
                           </div>
                         </div>
 
@@ -3411,7 +3411,7 @@ export default function TurmasExternasPage() {
                               }
                             }}
                             disabled={submitting || gradesClosed || cls.students.length === 0}
-                            className="px-4 py-2 bg-navy-900 dark:bg-muted hover:bg-navy-800 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50"
+                            className="px-4 py-2 bg-stone-800 dark:bg-muted hover:bg-stone-800 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50"
                           >
                             Aplicar Nota em Lote para Todos os Alunos
                           </button>
@@ -3443,7 +3443,7 @@ export default function TurmasExternasPage() {
                                       <button
                                         type="button"
                                         onClick={() => handleEditGrade(cls.id, g)}
-                                        className="rounded-lg border border-navy-200 p-1.5 text-navy-700 transition hover:bg-navy-50 dark:border-navy-900/60 dark:text-navy-300"
+                                        className="rounded-lg border border-brand-100 p-1.5 text-brand-700 transition hover:bg-brand-50 dark:border-stone-800/60 dark:text-brand-200"
                                         title="Editar Nota"
                                       >
                                         <Edit3 size={14} />
@@ -3558,7 +3558,7 @@ export default function TurmasExternasPage() {
 
       {/* Modal para configurar dias da semana e horário */}
       {isDaysModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" role="presentation">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm" role="presentation">
           <div className="w-full max-w-md rounded-3xl border border-border bg-white p-6 text-foreground shadow-2xl dark:border-border dark:bg-card dark:text-foreground space-y-5">
             <div className="flex items-center justify-between border-b border-border dark:border-border pb-4">
               <div className="flex items-center gap-2">
@@ -3568,7 +3568,7 @@ export default function TurmasExternasPage() {
               <button
                 type="button"
                 onClick={() => setIsDaysModalOpen(false)}
-                className="rounded-xl p-1.5 text-muted-foreground hover:bg-muted dark:hover:bg-navy-800"
+                className="rounded-xl p-1.5 text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
               >
                 <X size={18} />
               </button>
@@ -3634,7 +3634,7 @@ export default function TurmasExternasPage() {
 
       {classPendingDeletion && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && deletingClassId === null) setClassPendingDeletion(null);
@@ -3661,7 +3661,7 @@ export default function TurmasExternasPage() {
                 type="button"
                 onClick={() => setClassPendingDeletion(null)}
                 disabled={deletingClassId !== null}
-                className="rounded-xl p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50 dark:hover:bg-navy-800 dark:hover:text-white"
+                className="rounded-xl p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50 dark:hover:bg-stone-800 dark:hover:text-white"
                 aria-label="Fechar confirmação"
               >
                 <X size={18} aria-hidden="true" />
@@ -3684,7 +3684,7 @@ export default function TurmasExternasPage() {
                 type="button"
                 onClick={() => setClassPendingDeletion(null)}
                 disabled={deletingClassId !== null}
-                className="rounded-xl border border-border px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-navy-700 dark:text-muted-foreground dark:hover:bg-navy-800"
+                className="rounded-xl border border-border px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-brand-700 dark:text-muted-foreground dark:hover:bg-stone-800"
               >
                 Cancelar
               </button>

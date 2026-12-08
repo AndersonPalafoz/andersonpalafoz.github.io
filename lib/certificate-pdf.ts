@@ -147,10 +147,10 @@ export async function buildCertificatePdf(input: CertificatePdfInput) {
   const mono = await pdf.embedFont(StandardFonts.Courier);
   const monoBold = await pdf.embedFont(StandardFonts.CourierBold);
   const red = rgb(0.86, 0.08, 0.12);
-  const navy = rgb(0.1, 0.2, 0.4);
+  const ink = rgb(0.2, 0.2, 0.2);
   const graphite = rgb(0.14, 0.16, 0.19);
   const muted = rgb(0.36, 0.39, 0.43);
-  const lineColor = includeBranding ? red : navy;
+  const lineColor = includeBranding ? red : ink;
 
   if (!hasTemplateBackground) {
     page.drawRectangle({
@@ -198,7 +198,7 @@ export async function buildCertificatePdf(input: CertificatePdfInput) {
         y: 520,
         size: 15,
         font: bold,
-        color: navy,
+        color: ink,
       });
       page.drawText("CERTIFICADO DE PARTICIPAÇÃO E CONCLUSÃO", {
         x: 70,

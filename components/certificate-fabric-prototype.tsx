@@ -478,7 +478,7 @@ export function CertificateFabricPrototype() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button draggable onDragStart={(e) => handleNewElementDragStart(e, 'line')} onClick={() => handleAddElement('line')} size="sm" variant="outline" className="h-8 text-xs">Linha</Button>
-                    <Button draggable onDragStart={(e) => handleNewElementDragStart(e, 'shape')} onClick={() => handleAddElement('shape')} size="sm" variant="outline" className="h-8 border-navy-300 bg-navy-50 text-xs text-navy-800 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-200">Forma</Button>
+                    <Button draggable onDragStart={(e) => handleNewElementDragStart(e, 'shape')} onClick={() => handleAddElement('shape')} size="sm" variant="outline" className="h-8 border-brand-200 bg-brand-50 text-xs text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100">Forma</Button>
                     <label className="inline-flex h-8 cursor-pointer items-center rounded-md border border-border bg-background px-3 text-xs font-bold text-foreground hover:bg-muted">
                       Imagem / logo
                       <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
@@ -603,7 +603,7 @@ export function CertificateFabricPrototype() {
                   <div className="flex items-center gap-1">
                     {extraElements.map(el => (
                       el.type === 'shape' ? (
-                        <span key={el.id} className="absolute cursor-move rounded-lg border-2 shadow-sm hover:ring-2 hover:ring-navy-500" style={{ left: `${el.x}%`, top: `${el.y}%`, zIndex: 30, width: `${el.width || 140}px`, height: `${el.height || 80}px`, transform: `translate(-50%, -50%) rotate(${el.rotation || 0}deg)`, backgroundColor: el.fill || el.color || '#dbeafe', borderColor: el.stroke || el.color || '#2563eb', borderWidth: `${el.strokeWidth || 1}px`, borderRadius: el.shape === 'circle' || el.shape === 'pill' ? '9999px' : el.shape === 'diamond' ? '0' : '10px', opacity: el.opacity ?? 1 }} draggable onDragEnd={(e) => handleElementDragEnd(el.id, e)} aria-label={el.content} />
+                        <span key={el.id} className="absolute cursor-move rounded-lg border-2 shadow-sm hover:ring-2 hover:ring-brand-500" style={{ left: `${el.x}%`, top: `${el.y}%`, zIndex: 30, width: `${el.width || 140}px`, height: `${el.height || 80}px`, transform: `translate(-50%, -50%) rotate(${el.rotation || 0}deg)`, backgroundColor: el.fill || el.color || '#dbeafe', borderColor: el.stroke || el.color || '#2563eb', borderWidth: `${el.strokeWidth || 1}px`, borderRadius: el.shape === 'circle' || el.shape === 'pill' ? '9999px' : el.shape === 'diamond' ? '0' : '10px', opacity: el.opacity ?? 1 }} draggable onDragEnd={(e) => handleElementDragEnd(el.id, e)} aria-label={el.content} />
                       ) : el.type === 'image' && el.src ? (
                         <img
                           key={el.id}

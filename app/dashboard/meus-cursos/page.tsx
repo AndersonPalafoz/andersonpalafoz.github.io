@@ -72,7 +72,7 @@ export default function MeusCursosExternosPage() {
             <div className="flex items-center gap-3">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-navy-800 transition shadow-xs"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition shadow-xs"
                 title="Voltar ao Dashboard"
               >
                 <ArrowLeft size={18} />
@@ -130,7 +130,7 @@ export default function MeusCursosExternosPage() {
                   </div>
                   <div className="p-4 rounded-2xl border border-border bg-muted/60 dark:border-border dark:bg-card border border-border dark:border-border space-y-1">
                     <p className="text-[10px] font-bold uppercase text-muted-foreground flex items-center gap-1.5">
-                      <Award size={14} className="text-navy-600" /> Avaliações Realizadas
+                      <Award size={14} className="text-brand-600" /> Avaliações Realizadas
                     </p>
                     <p className="text-lg font-black text-foreground dark:text-foreground">{grades.length}</p>
                     <p className="text-[11px] text-muted-foreground">Notas registradas pelo professor</p>

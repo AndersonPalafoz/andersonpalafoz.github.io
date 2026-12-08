@@ -43,13 +43,13 @@ export function AdminCertificateWorkflow() {
           <p className="mt-2 text-2xl font-black text-foreground">Oficial</p>
           <p className="mt-1 text-xs text-muted-foreground">Fluxo de emissão e prévia</p>
         </div>
-        <div className="surface-card rounded-2xl border border-navy-200/70 bg-navy-50/60 p-4 dark:border-navy-900/50 dark:bg-navy-950/20">
-          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-navy-700 dark:text-navy-300">Modelos</p>
+        <div className="surface-card rounded-2xl border border-brand-100/70 bg-brand-50/60 p-4 dark:border-stone-800/50 dark:bg-stone-900/20">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">Modelos</p>
           <p className="mt-2 text-2xl font-black text-foreground">DOCX</p>
           <p className="mt-1 text-xs text-muted-foreground">Campos parametrizados e versões</p>
         </div>
-        <div className="surface-card rounded-2xl border border-navy-200/70 bg-navy-50/60 p-4 dark:border-navy-900/50 dark:bg-navy-950/20">
-          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-navy-700 dark:text-navy-300">Laboratório</p>
+        <div className="surface-card rounded-2xl border border-brand-100/70 bg-brand-50/60 p-4 dark:border-stone-800/50 dark:bg-stone-900/20">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">Laboratório</p>
           <p className="mt-2 text-2xl font-black text-foreground">3 engines</p>
           <p className="mt-1 text-xs text-muted-foreground">Uso experimental, separado da emissão</p>
         </div>

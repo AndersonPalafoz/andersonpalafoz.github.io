@@ -108,7 +108,7 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
                   Anexar Arquivo ou Imagem de Evidência (Opcional)
                 </label>
                 <div className="flex items-center gap-3">
-                  <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border dark:border-border bg-muted/60 dark:bg-muted/60 p-3 text-xs text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-navy-800 transition">
+                  <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border dark:border-border bg-muted/60 dark:bg-muted/60 p-3 text-xs text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition">
                     {uploading ? (
                       <Loader2 size={16} className="animate-spin text-primary" />
                     ) : attachmentUrl ? (
@@ -134,7 +134,7 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-xl border border-border dark:border-border px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-navy-800"
+                  className="rounded-xl border border-border dark:border-border px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
                 >
                   Cancelar
                 </button>

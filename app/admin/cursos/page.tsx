@@ -920,7 +920,7 @@ export default function AdminCursos() {
                       <p className="text-sm text-muted-foreground line-clamp-2">{course.description || "Sem descrição informada."}</p>
                       <p className="text-xs font-semibold text-muted-foreground">{getSyncModalityLabel(course.syncModality)}{course.externalRedirectUrl ? " • Ambiente externo vinculado" : ""}</p>
                       <div className="flex flex-wrap items-center gap-2 pt-1" aria-label={`Ofertas do curso ${course.title}`}>
-                        <span className="inline-flex items-center rounded-full border border-navy-200 bg-navy-50 px-2.5 py-1 text-[11px] font-black text-navy-700 dark:border-navy-900/50 dark:bg-navy-950/30 dark:text-navy-200">
+                        <span className="inline-flex items-center rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-black text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">
                           {offersLoading ? "Ofertas…" : `${offersByCourse[course.id]?.filter((offer) => !offer.deletedAt).length || 0} oferta(s) ativa(s)`}
                         </span>
                         {!offersLoading && (offersByCourse[course.id]?.filter((offer) => offer.status === "published" && !offer.deletedAt).length || 0) > 0 && <span className="text-[11px] font-bold text-success-600">Catálogo publicado</span>}

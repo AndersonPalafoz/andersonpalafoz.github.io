@@ -478,7 +478,7 @@ export default function AdminAulasPage() {
           ) : (
             <div className="divide-y divide-border dark:divide-border">
               {lessons.map((lesson, index) => (
-                <div key={lesson.id} className="flex flex-col justify-between gap-4 p-6 transition hover:bg-muted/60 dark:hover:bg-navy-800/60 sm:flex-row sm:items-center">
+                <div key={lesson.id} className="flex flex-col justify-between gap-4 p-6 transition hover:bg-muted/60 dark:hover:bg-stone-800/60 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-4">
                     <div className="cursor-grab text-muted-foreground dark:text-muted-foreground">
                       <GripVertical size={20} />

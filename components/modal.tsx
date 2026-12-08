@@ -34,7 +34,7 @@ export function Modal({
       />
 
       {/* Modal */}
-      <div className="relative bg-navy-900 border border-navy-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">
+      <div className="relative bg-stone-800 border border-stone-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-white">{title}</h2>
@@ -54,7 +54,7 @@ export function Modal({
           <Button
             variant="outline"
             onClick={onClose}
-            className="border-navy-600 text-muted-foreground hover:bg-muted"
+            className="border-brand-600 text-muted-foreground hover:bg-muted"
           >
             {cancelText}
           </Button>

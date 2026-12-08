@@ -396,7 +396,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                           onClick={() => { setOpenMenuId(null); setStatusDropdownId(course.id); }}
                           className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-foreground hover:bg-muted rounded-xl transition text-left"
                         >
-                          <Edit2 size={13} className="text-navy-600" /> Alterar status do curso
+                          <Edit2 size={13} className="text-brand-600" /> Alterar status do curso
                         </button>
                         <button
                           onClick={() => void handleSoftDelete(course.id, course.title)}

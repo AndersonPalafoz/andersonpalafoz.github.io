@@ -121,7 +121,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border dark:border-border bg-white p-6 shadow-[0_12px_35px_rgba(59,42,24,0.08)] sm:p-8 dark:border-border dark:bg-card/80 dark:shadow-black/20">
+            <div className="rounded-2xl border border-border dark:border-border bg-white p-6 shadow-[0_12px_35px_rgba(51,51,51,0.08)] sm:p-8 dark:border-border dark:bg-card/80 dark:shadow-black/20">
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
                 Atendimento
               </p>
@@ -230,7 +230,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
         </div>
       </section>
 
-      <section className="bg-navy-900 px-4 py-16 dark:bg-navy-950 sm:px-6 md:px-8 lg:px-16 lg:py-20">
+      <section className="bg-stone-800 px-4 py-16 dark:bg-stone-900 sm:px-6 md:px-8 lg:px-16 lg:py-20">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-3xl font-bold text-white sm:text-4xl">Pronto para começar?</h2>

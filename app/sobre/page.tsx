@@ -290,7 +290,7 @@ export default function SobrePage() {
       </section>
 
       {/* CTA Section */}
-      <section className="border-y border-border bg-navy-900 px-4 py-14 text-white dark:border-border dark:bg-navy-950 sm:px-6 lg:px-16 lg:py-18">
+      <section className="border-y border-border bg-stone-800 px-4 py-14 text-white dark:border-border dark:bg-stone-900 sm:px-6 lg:px-16 lg:py-18">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-red-300">Próximo passo</p>
@@ -299,7 +299,7 @@ export default function SobrePage() {
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-navy-700 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
+            <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand-700 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
           </div>
         </div>
       </section>

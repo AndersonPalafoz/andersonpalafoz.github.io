@@ -125,14 +125,14 @@ export function CMSEngagementAnalytics() {
 
       {/* Painel de Auditoria de Dados Brutos (JSON) */}
       {showRawAudit && (
-        <div className="bg-slate-950 text-success-400 p-6 rounded-3xl border border-slate-800 shadow-2xl space-y-3 font-mono text-xs">
+        <div className="bg-stone-900 text-success-400 p-6 rounded-3xl border border-slate-800 shadow-2xl space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <span className="font-bold flex items-center gap-2 text-white">
               <Code size={16} className="text-success-400" /> Auditoria de Consulta Bruta (API /api/admin/stats)
             </span>
             <span className="text-[10px] text-muted-foreground">Origem: Banco PostgreSQL (Neon/Drizzle)</span>
           </div>
-          <pre className="overflow-x-auto p-4 rounded-2xl bg-navy-900 max-h-80 select-all">
+          <pre className="overflow-x-auto p-4 rounded-2xl bg-stone-800 max-h-80 select-all">
             {rawJsonData ? JSON.stringify(rawJsonData, null, 2) : "// Carregando dados brutos do servidor..."}
           </pre>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -178,7 +178,7 @@ export function CMSEngagementAnalytics() {
         <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-2">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-bold uppercase tracking-wider">Progresso Médio</span>
-            <Award size={18} className="text-navy-600" />
+            <Award size={18} className="text-brand-600" />
           </div>
           <p className="text-3xl font-black text-foreground dark:text-foreground">{loading ? "..." : stats?.completionRate}</p>
           <p className="text-[11px] text-muted-foreground font-medium">Média geral nas turmas</p>

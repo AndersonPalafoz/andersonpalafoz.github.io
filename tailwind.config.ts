@@ -11,7 +11,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-poppins)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-poppins)", "system-ui", "sans-serif"],
       },
       colors: {
         background: "hsl(var(--background))",
@@ -33,30 +33,22 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         primary: "hsl(var(--primary))",
         "primary-foreground": "hsl(var(--primary-foreground))",
-        story: {
-          cream: "#FAF6EE",
-          paper: "#FFFDF7",
-          ink: "#2E2118",
-          red: "#C1272D",
-          reddark: "#9E1B23",
-          bright: "#D62828",
-          navy: "#1D3557",
-          navylight: "#2E5A88",
-        },
-        /* Azul-marinho da identidade (inglês), em tons — usado no lugar dos
-           azuis genéricos do Tailwind (blue/sky/indigo). */
-        navy: {
-          50: "#EEF2F7",
-          100: "#DCE6F0",
-          200: "#B9CBE0",
-          300: "#8FA9C6",
-          400: "#5B7FA6",
-          500: "#3E6491",
-          600: "#2E5A88",
-          700: "#1D3557",
-          800: "#16263F",
-          900: "#101C2E",
-          950: "#0B1524",
+        /* Vermelho da marca, em tons — a paleta antiga do site, melhorada:
+           #D62828 como vermelho principal, um vermelho mais profundo
+           (#A81E1E) para títulos/hover e tons claros suaves para fundos e
+           selos. O azul-marinho da identidade anterior foi removido. */
+        brand: {
+          50: "#FDECEC",
+          100: "#FBE3E3",
+          200: "#F6C9C9",
+          300: "#EF9E9E",
+          400: "#E45A5A",
+          500: "#D62828",
+          600: "#B91C1C",
+          700: "#A81E1E",
+          800: "#7F1D1D",
+          900: "#5F1515",
+          950: "#3D0E0E",
         },
         /* Verde de sucesso da identidade (sálvia contido), no lugar do
            emerald genérico. */

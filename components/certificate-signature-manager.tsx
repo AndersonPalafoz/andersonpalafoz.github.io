@@ -1703,7 +1703,7 @@ function PreviewModal({
           </div>
         </div>
 
-        <div className="relative flex-1 min-h-[450px] bg-navy-900/10 dark:bg-background/60 flex items-center justify-center p-4 overflow-hidden">
+        <div className="relative flex-1 min-h-[450px] bg-stone-800/10 dark:bg-background/60 flex items-center justify-center p-4 overflow-hidden">
           {loading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/80 backdrop-blur-xs">
               <Loader2 className="animate-spin text-primary" size={32} />

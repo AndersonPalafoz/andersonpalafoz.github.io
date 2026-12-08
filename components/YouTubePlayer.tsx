@@ -70,7 +70,7 @@ export function YouTubePlayer({
   return (
     <div className={className}>
       {showThumbnail && (
-        <div className="mb-4 rounded-lg overflow-hidden bg-navy-900">
+        <div className="mb-4 rounded-lg overflow-hidden bg-stone-800">
           <img
             src={thumbnailUrl || ""}
             alt={title}

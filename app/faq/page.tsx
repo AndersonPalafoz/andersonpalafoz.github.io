@@ -80,7 +80,7 @@ export default function FaqPage() {
         </div>
       </section>
 
-      <section className="border-t border-border bg-navy-900 px-4 py-14 text-white dark:border-border dark:bg-navy-950 sm:px-6 lg:px-16">
+      <section className="border-t border-border bg-stone-800 px-4 py-14 text-white dark:border-border dark:bg-stone-900 sm:px-6 lg:px-16">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.16em] text-red-300">Próximo passo</p>

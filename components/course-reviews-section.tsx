@@ -62,7 +62,7 @@ export function CourseReviewsSection({ courseId: _courseId }: CourseReviewsProps
   return (
     <div className="space-y-8 bg-white dark:bg-card border border-border dark:border-border p-8 rounded-3xl shadow-xs font-sans">
       {toastMessage && (
-        <aside aria-label="Notificação" className="fixed bottom-6 right-6 z-50 bg-navy-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 border border-slate-800">
+        <aside aria-label="Notificação" className="fixed bottom-6 right-6 z-50 bg-stone-800 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 border border-slate-800">
           <Check size={16} className="text-success-400 shrink-0" />
           <span>{toastMessage}</span>
         </aside>

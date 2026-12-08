@@ -8,7 +8,7 @@ const items = [
 ];
 
 export function ExternalClassesSectionNav() {
-  return <nav aria-label="Seções de turmas externas" className="grid gap-2 sm:grid-cols-3">{items.map(({ href, label, description, icon: Icon }) => <Link key={href} href={href} className="group rounded-2xl border border-border bg-white dark:border-border dark:bg-card px-4 py-3 transition hover:border-primary/25 hover:bg-muted/60 hover:shadow-sm dark:hover:bg-navy-800"><span className="flex items-center gap-2 text-sm font-black text-foreground dark:text-foreground"><Icon size={16} className="text-primary" aria-hidden="true" />{label}</span><span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">{description}</span></Link>)}</nav>;
+  return <nav aria-label="Seções de turmas externas" className="grid gap-2 sm:grid-cols-3">{items.map(({ href, label, description, icon: Icon }) => <Link key={href} href={href} className="group rounded-2xl border border-border bg-white dark:border-border dark:bg-card px-4 py-3 transition hover:border-primary/25 hover:bg-muted/60 hover:shadow-sm dark:hover:bg-stone-800"><span className="flex items-center gap-2 text-sm font-black text-foreground dark:text-foreground"><Icon size={16} className="text-primary" aria-hidden="true" />{label}</span><span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">{description}</span></Link>)}</nav>;
 }
 
 export function ExternalClassesPageHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {

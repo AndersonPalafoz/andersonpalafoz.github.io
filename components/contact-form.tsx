@@ -75,7 +75,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_12px_35px_rgba(59,42,24,0.08)] sm:p-8 lg:p-10 dark:border-border dark:bg-card/80 dark:shadow-black/20">
+    <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_12px_35px_rgba(51,51,51,0.08)] sm:p-8 lg:p-10 dark:border-border dark:bg-card/80 dark:shadow-black/20">
       <div className="mb-8">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
           Formulário de contato
@@ -106,7 +106,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               required
               minLength={2}
               disabled={isSubmitting}
-              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-navy-800"
+              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
             />
           </div>
 
@@ -122,7 +122,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               placeholder="seu@email.com"
               required
               disabled={isSubmitting}
-              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-navy-800"
+              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
             />
           </div>
         </div>
@@ -137,7 +137,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             defaultValue={courseContext?.initialSubject ?? ""}
             required
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-navy-800"
+            className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
           >
             <option value="" disabled>Selecione um assunto</option>
             {SUBJECT_OPTIONS.map((option) => (
@@ -159,7 +159,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             minLength={10}
             rows={6}
             disabled={isSubmitting}
-            className="w-full resize-y rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-navy-800"
+            className="w-full resize-y rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
           />
           <p className="mt-2 text-xs text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres.</p>
         </div>

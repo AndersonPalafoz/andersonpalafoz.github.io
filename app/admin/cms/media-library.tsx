@@ -267,7 +267,7 @@ export function MediaAssetLibrary() {
             </div>
           </div>
         ) : (
-          <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={() => fileInputRef.current?.click()} className={`border-2 border-dashed rounded-3xl p-8 text-center cursor-pointer transition-all duration-200 ${isDragging ? "border-primary bg-primary/5 dark:bg-red-950/20 scale-[1.01]" : "border-border dark:border-border bg-muted/50 dark:bg-muted/40 hover:border-red-500 dark:hover:border-red-500 hover:bg-muted/60 dark:hover:bg-navy-800"}`}>
+          <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={() => fileInputRef.current?.click()} className={`border-2 border-dashed rounded-3xl p-8 text-center cursor-pointer transition-all duration-200 ${isDragging ? "border-primary bg-primary/5 dark:bg-red-950/20 scale-[1.01]" : "border-border dark:border-border bg-muted/50 dark:bg-muted/40 hover:border-red-500 dark:hover:border-red-500 hover:bg-muted/60 dark:hover:bg-stone-800"}`}>
             <div className="max-w-xs mx-auto space-y-3">
               <div className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center transition-colors ${isDragging ? "bg-primary text-white shadow-lg shadow-red-600/30" : "bg-white dark:bg-muted text-muted-foreground dark:text-muted-foreground border border-border dark:border-border"}`}><FileUp size={24} /></div>
               <div>

@@ -72,7 +72,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
                   width={barWidth}
                   height={courseHeight}
                   rx="6"
-                  className="fill-navy-600 transition-all duration-300 hover:fill-navy-700"
+                  className="fill-brand-600 transition-all duration-300 hover:fill-brand-700"
                 />
                 <text x={groupWidth / 2 + barWidth + 6} y={chartHeight - courseHeight - 6} textAnchor="middle" className="text-[9px] fill-foreground font-bold">
                   {(item.coursesCreated || 0) > 0 ? item.coursesCreated : ""}
@@ -90,7 +90,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
             <span className="w-3.5 h-3.5 rounded-md bg-primary inline-block shadow-xs" /> Matrículas Realizadas
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded-md bg-navy-600 inline-block shadow-xs" /> Cursos Criados
+            <span className="w-3.5 h-3.5 rounded-md bg-brand-600 inline-block shadow-xs" /> Cursos Criados
           </div>
         </div>
       </div>
@@ -162,9 +162,9 @@ export default function AdminDashboardPage() {
     { href: "/admin/certificados", label: "Certificados", mobile: true, tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-300" },
     { href: "/professor/turmas-internas", label: "Turmas internas", mobile: true, tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300" },
     ...(superadmin ? [
-      { href: "/admin/cms", label: "CMS e marca", mobile: false, tone: "border-navy-200 bg-navy-50 text-navy-800 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-300" },
-      { href: "/admin/cupons", label: "Stripe e cupons", mobile: false, tone: "border-navy-200 bg-navy-50 text-navy-800 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-300" },
-      { href: "/admin/auditoria", label: "Auditoria", mobile: false, tone: "border-navy-200 bg-navy-50 text-navy-800 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-300" },
+      { href: "/admin/cms", label: "CMS e marca", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
+      { href: "/admin/cupons", label: "Stripe e cupons", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
+      { href: "/admin/auditoria", label: "Auditoria", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
     ] : []),
     { href: "/admin/cursos", label: "Gerenciar cursos", mobile: true, wideMobile: true, tone: "border-transparent bg-primary text-primary-foreground shadow-sm shadow-primary/20" },
   ];
@@ -173,8 +173,8 @@ export default function AdminDashboardPage() {
     return (
       <div className="site-shell px-4 py-8 sm:px-6 lg:px-8">
         <div className="page-container max-w-4xl space-y-6">
-          <section className="surface-card overflow-hidden rounded-3xl border border-navy-200 p-6 shadow-sm dark:border-navy-900/60 sm:p-8">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-navy-700 dark:text-navy-300">Visualização segura · professor</p>
+          <section className="surface-card overflow-hidden rounded-3xl border border-brand-100 p-6 shadow-sm dark:border-stone-800/60 sm:p-8">
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-brand-700 dark:text-brand-200">Visualização segura · professor</p>
             <h1 className="mt-2 text-3xl font-black text-foreground">A área docente em foco</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Nesta simulação, apenas os atalhos e a hierarquia visível de um professor são exibidos. Nenhuma permissão real foi alterada e ações administrativas continuam bloqueadas no servidor.</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -183,7 +183,7 @@ export default function AdminDashboardPage() {
                 ["/professor/turmas-externas", "Turmas e alunos"],
                 ["/professor/tarefas", "Tarefas e correções"],
                 ["/professor/progresso-aulas", "Progresso e speaking"],
-              ].map(([href, label]) => <Link key={href} href={href} className="rounded-2xl border border-navy-200 bg-navy-50 px-4 py-4 text-sm font-black text-navy-900 transition hover:bg-navy-100 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-100 dark:hover:bg-navy-950/50">{label}</Link>)}
+              ].map(([href, label]) => <Link key={href} href={href} className="rounded-2xl border border-brand-100 bg-brand-50 px-4 py-4 text-sm font-black text-stone-800 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
             </div>
           </section>
         </div>
@@ -258,8 +258,8 @@ export default function AdminDashboardPage() {
 
         {superadmin && <div className="surface-card p-6 sm:p-8 rounded-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Award className="text-navy-600" size={22} /> Monitor de Comércio e Faturamento</h2>
-            <span className="rounded-full bg-navy-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-navy-700 dark:bg-navy-950/40 dark:text-navy-200">Exclusivo</span>
+            <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Award className="text-brand-600" size={22} /> Monitor de Comércio e Faturamento</h2>
+            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/40 dark:text-brand-100">Exclusivo</span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground">Acompanhe o status do Stripe, faturamento consolidado, cupons ativos e transações recentes.</p>
           <AdminCommerceMonitor data={stats?.commerce || {

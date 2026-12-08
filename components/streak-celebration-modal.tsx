@@ -42,7 +42,7 @@ export function StreakCelebrationModal() {
           type="button"
           onClick={() => setShow(false)}
           aria-label="Fechar celebração da ofensiva"
-          className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-navy-800"
+          className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-stone-800"
         >
           <X size={18} aria-hidden="true" />
         </button>

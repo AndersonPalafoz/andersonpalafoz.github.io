@@ -154,7 +154,7 @@ export function MissionManager() {
           <h4 className="font-extrabold text-xs text-foreground dark:text-foreground uppercase tracking-wider">Missões Ativas na Plataforma</h4>
           <div className="divide-y divide-slate-100 dark:divide-border border border-border dark:border-border rounded-2xl overflow-hidden bg-white dark:bg-card">
             {missions.map((m) => (
-              <div key={m.id} className="p-4 flex items-center justify-between gap-4 hover:bg-muted/60 dark:hover:bg-navy-800/50 transition">
+              <div key={m.id} className="p-4 flex items-center justify-between gap-4 hover:bg-muted/60 dark:hover:bg-stone-800/50 transition">
                 <div className="flex items-center gap-3">
                   <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${m.active ? "bg-primary/5 dark:bg-red-950/60 text-primary" : "bg-muted dark:bg-muted text-muted-foreground"}`}>
                     <Gift size={18} />

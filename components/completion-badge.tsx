@@ -37,9 +37,9 @@ export function CompletionBadge({
   if (percentage > 0) {
     return (
       <div
-        className={`flex items-center gap-2 bg-navy-100 text-navy-700 rounded-full font-medium ${sizeClasses[size]}`}
+        className={`flex items-center gap-2 bg-brand-50 text-brand-700 rounded-full font-medium ${sizeClasses[size]}`}
       >
-        <span className="w-4 h-4 rounded-full bg-navy-700 text-white text-xs flex items-center justify-center">
+        <span className="w-4 h-4 rounded-full bg-brand-700 text-white text-xs flex items-center justify-center">
           {Math.round(percentage)}%
         </span>
         Em Progresso

@@ -33,7 +33,7 @@ export default async function BlogPage() {
         </div>
       </section>
 
-      <section className="bg-navy-900 px-4 py-20 dark:bg-navy-950 md:px-8 lg:px-16">
+      <section className="bg-stone-800 px-4 py-20 dark:bg-stone-900 md:px-8 lg:px-16">
         <div className="mx-auto max-w-4xl space-y-6 text-center">
           <h2 className="text-4xl font-bold text-white md:text-5xl">Quer conversar sobre os conteúdos?</h2>
           <p className="text-lg text-muted-foreground">Envie uma mensagem para tirar dúvidas, sugerir temas ou conhecer os projetos educacionais.</p>

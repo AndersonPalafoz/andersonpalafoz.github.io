@@ -339,7 +339,7 @@ export default function AdminCmsPage() {
 
   if (authStatus === "loading" || loading) {
     return (
-      <div className="min-h-screen bg-navy-900 flex items-center justify-center">
+      <div className="min-h-screen bg-stone-800 flex items-center justify-center">
         <Loader2 className="animate-spin text-red-500" size={36} />
       </div>
     );
@@ -361,7 +361,7 @@ export default function AdminCmsPage() {
               <Globe className="text-primary" size={30} /> CMS Global & Biblioteca de Conteúdo
             </h1>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">Gerenciamento universal de conteúdo com histórico de revisões, editor visual rico, status, tags e duplicação em tempo real.</p>
-            <p className="mt-2 inline-flex rounded-full border border-navy-200 bg-navy-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-navy-800 dark:border-navy-900/60 dark:bg-navy-950/30 dark:text-navy-200">Controle exclusivo de superadmin</p>
+            <p className="mt-2 inline-flex rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100">Controle exclusivo de superadmin</p>
           </div>
           <div className="flex items-center gap-2 bg-primary/5 border border-primary/25 px-4 py-2.5 rounded-2xl">
             <Layers className="text-primary" size={18} />
@@ -388,7 +388,7 @@ export default function AdminCmsPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center transition sm:flex-row sm:justify-start sm:px-4 sm:py-3 sm:text-left ${active ? "bg-primary text-white shadow-md shadow-primary/20" : "text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-navy-800"}`}
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center transition sm:flex-row sm:justify-start sm:px-4 sm:py-3 sm:text-left ${active ? "bg-primary text-white shadow-md shadow-primary/20" : "text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800"}`}
                 >
                   <span className={`flex h-8 w-8 items-center justify-center rounded-xl sm:h-9 sm:w-9 ${active ? "bg-white/15" : "bg-primary/5 dark:bg-primary/15 text-primary dark:text-red-400"}`}>
                     <Icon size={17} />
@@ -405,10 +405,10 @@ export default function AdminCmsPage() {
       </div>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-8 mt-4" aria-label="Fluxo recomendado para publicação">
-        <div className="grid gap-3 rounded-3xl border border-navy-200 bg-navy-50/70 p-4 dark:border-navy-900/60 dark:bg-navy-950/20 sm:grid-cols-3 sm:p-5">
-          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-navy-700 dark:text-navy-300">1 · Preparar</p><p className="mt-1 text-xs font-semibold text-navy-950 dark:text-navy-100">Defina página, seção, título e status do bloco.</p></div>
-          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-navy-700 dark:text-navy-300">2 · Conferir</p><p className="mt-1 text-xs font-semibold text-navy-950 dark:text-navy-100">Use a pré-visualização responsiva antes de publicar.</p></div>
-          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-navy-700 dark:text-navy-300">3 · Rastrear</p><p className="mt-1 text-xs font-semibold text-navy-950 dark:text-navy-100">Revise o histórico para desfazer mudanças com segurança.</p></div>
+        <div className="grid gap-3 rounded-3xl border border-brand-100 bg-brand-50/70 p-4 dark:border-stone-800/60 dark:bg-stone-900/20 sm:grid-cols-3 sm:p-5">
+          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">1 · Preparar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Defina página, seção, título e status do bloco.</p></div>
+          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">2 · Conferir</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Use a pré-visualização responsiva antes de publicar.</p></div>
+          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">3 · Rastrear</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Revise o histórico para desfazer mudanças com segurança.</p></div>
         </div>
       </section>
 
@@ -689,7 +689,7 @@ export default function AdminCmsPage() {
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <Button variant="outline" size="sm" onClick={() => handleOpenRevisions(b)} className="h-9 px-2.5 text-xs font-bold border-border dark:border-border gap-1 hover:bg-muted/60">
-                        <History size={13} className="text-navy-600" /> Histórico
+                        <History size={13} className="text-brand-600" /> Histórico
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => handleDuplicate(b.id)} className="h-9 px-2.5 text-xs font-bold border-border dark:border-border gap-1 hover:bg-muted/60">
                         <Copy size={13} className="text-success-600" /> Duplicar
@@ -719,11 +719,11 @@ export default function AdminCmsPage() {
 
       {/* Modal de Histórico de Revisões e Restauração */}
       {revisionsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/70 p-4 backdrop-blur-md animate-in fade-in">
           <div className="bg-white dark:bg-card rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-5 border border-border dark:border-border overflow-hidden flex flex-col max-h-[85vh]">
             <div className="flex items-center justify-between border-b border-border dark:border-border pb-4">
               <div className="flex items-center gap-2">
-                <History className="text-navy-600" size={20} />
+                <History className="text-brand-600" size={20} />
                 <h3 className="font-extrabold text-foreground dark:text-foreground text-base">Histórico de Versões e Revisões</h3>
               </div>
               <Button variant="ghost" size="sm" onClick={() => setRevisionsModalOpen(false)} className="h-8 w-8 p-0 rounded-full">
@@ -749,7 +749,7 @@ export default function AdminCmsPage() {
                     <Button
                       size="sm"
                       onClick={() => handleRestoreRevision(rev.id)}
-                      className="bg-navy-600 hover:bg-navy-700 text-white font-bold text-xs h-9 rounded-xl shrink-0 gap-1"
+                      className="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs h-9 rounded-xl shrink-0 gap-1"
                     >
                       Restaurar Versão
                     </Button>
@@ -759,7 +759,7 @@ export default function AdminCmsPage() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <Button onClick={() => setRevisionsModalOpen(false)} className="bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs px-6 py-2.5 rounded-xl">
+              <Button onClick={() => setRevisionsModalOpen(false)} className="bg-stone-800 hover:bg-stone-800 text-white font-bold text-xs px-6 py-2.5 rounded-xl">
                 Fechar Histórico
               </Button>
             </div>
@@ -769,7 +769,7 @@ export default function AdminCmsPage() {
 
       {/* Modal de Pré-visualização Responsiva em Tempo Real */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/70 p-4 backdrop-blur-md animate-in fade-in">
           <div className="bg-white dark:bg-card rounded-3xl shadow-2xl max-w-4xl w-full p-6 space-y-5 border border-border dark:border-border overflow-hidden flex flex-col max-h-[90vh]">
             <div className="flex items-center justify-between border-b border-border dark:border-border pb-4">
               <div className="flex items-center gap-2">

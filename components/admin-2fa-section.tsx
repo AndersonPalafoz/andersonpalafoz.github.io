@@ -112,7 +112,7 @@ export function AdminTwoFactorSection() {
               <button
                 type="button"
                 onClick={() => setShowQrModal(true)}
-                className="bg-navy-900 text-white dark:bg-muted hover:bg-navy-800 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
+                className="bg-stone-800 text-white dark:bg-muted hover:bg-stone-800 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
               >
                 <QrCode size={16} /> QR Code
               </button>
@@ -200,9 +200,9 @@ export function AdminTwoFactorSection() {
 
             <div className="bg-muted/60 dark:bg-muted/80 p-6 rounded-2xl border border-border dark:border-border flex flex-col items-center justify-center space-y-4">
               <div className="w-40 h-40 bg-white p-3 rounded-2xl shadow-inner border border-border flex items-center justify-center">
-                <div className="grid grid-cols-6 gap-1 w-full h-full bg-navy-900 p-2 rounded-lg">
+                <div className="grid grid-cols-6 gap-1 w-full h-full bg-stone-800 p-2 rounded-lg">
                   {Array.from({ length: 36 }).map((_, i) => (
-                    <div key={i} className={`rounded-xs ${i % 2 === 0 || i % 5 === 0 ? "bg-white" : "bg-navy-900"}`} />
+                    <div key={i} className={`rounded-xs ${i % 2 === 0 || i % 5 === 0 ? "bg-white" : "bg-stone-800"}`} />
                   ))}
                 </div>
               </div>

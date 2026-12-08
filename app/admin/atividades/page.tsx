@@ -42,7 +42,7 @@ const actionLabels: Record<ActivityAction, string> = {
 const actionStyles: Record<ActivityAction, string> = {
   approve: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300",
   reject: "bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300",
-  role_change: "bg-navy-50 text-navy-700 dark:bg-navy-950/40 dark:text-navy-300",
+  role_change: "bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200",
   soft_delete: "bg-muted text-foreground",
   restore: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300",
   create: "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300",
@@ -108,7 +108,7 @@ export default function AdminActivitiesPage() {
           <Button type="button" variant="outline" onClick={() => void fetchActivities()} className="gap-2"><RefreshCw size={16} />Atualizar histórico</Button>
         </div>
 
-        <div className="mb-6 rounded-2xl border border-navy-500/30 bg-navy-950/20 text-navy-200"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Este registro é somente para consulta. Cada entrada identifica a conta afetada, o administrador responsável e o horário da ação.</p></div></div>
+        <div className="mb-6 rounded-2xl border border-brand-500/30 bg-stone-900/20 text-brand-100"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Este registro é somente para consulta. Cada entrada identifica a conta afetada, o administrador responsável e o horário da ação.</p></div></div>
 
         <div className="mb-6 flex flex-wrap gap-2">
           <select value={filter} onChange={(event) => { setFilter(event.target.value as ActivityFilter); setOffset(0); }} className="field-control h-11 max-w-xs font-medium">
@@ -138,7 +138,7 @@ export default function AdminActivitiesPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div><p className="font-semibold text-foreground">{actionLabels[activity.action]}</p><p className="mt-1 text-sm text-muted-foreground">{activity.targetName || "Usuário sem nome"}{activity.targetEmail ? ` · ${activity.targetEmail}` : ""}</p></div><time className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground" dateTime={activity.createdAt}><Clock3 size={13} />{formatDate(activity.createdAt)}</time></div>
                     {activity.details && <p className="mt-3 rounded-xl border border-border/70 bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{activity.details}</p>}
-                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex rounded-full border border-navy-200 bg-navy-50 px-2.5 py-1 text-[11px] font-bold text-navy-700 hover:bg-navy-100 dark:border-navy-900/50 dark:bg-navy-950/30 dark:text-navy-200">Oferta #{activity.offerId}</Link>}
+                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-50 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">Oferta #{activity.offerId}</Link>}
                     <p className="mt-3 text-xs text-muted-foreground">Executado por {activity.adminEmail}</p>
                   </div>
                 </li>

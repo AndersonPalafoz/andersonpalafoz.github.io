@@ -28,7 +28,7 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
   const modalityBadgeColor = (mod: string) => {
     switch (mod) {
       case "presencial":
-        return "bg-navy-100 text-navy-800 dark:bg-navy-950/50 dark:text-navy-300 border-navy-300";
+        return "bg-brand-50 text-stone-800 dark:bg-stone-900/50 dark:text-brand-200 border-brand-200";
       case "hibrida":
         return "bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300 border-purple-300";
       default:

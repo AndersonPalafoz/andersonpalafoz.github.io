@@ -303,7 +303,7 @@ export default function DashboardLayout({
   ];
   const allNavItems = sections.flatMap((section) => section.items);
   const activeTitle = allNavItems.find(item => isActive(item.href, item.exact))?.label || "Minha Área";
-  const roleBadgeColor = visibleRole === "superadmin" ? "bg-navy-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-500 text-white" : "bg-success-600 text-white";
+  const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-500 text-white" : "bg-success-600 text-white";
   const mobileNavItems = visibleRole === "superadmin"
     ? [adminNavItems[0], superadminNavItems[0], superadminNavItems[1], superadminNavItems[2]]
     : visibleRole === "admin"
@@ -348,7 +348,7 @@ export default function DashboardLayout({
 
           <aside
             id="dashboard-mobile-navigation"
-            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-2xl md:shadow-[10px_0_35px_rgba(29,53,87,0.10)]`}
+            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-2xl md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
       >
         <div className="flex items-center gap-3 border-b border-border/70 bg-gradient-to-br from-card to-red-50/60 p-5 dark:from-card dark:to-red-950/20">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
@@ -375,7 +375,7 @@ export default function DashboardLayout({
               <div className="flex items-center justify-between px-3">
                 <p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">{section.label}</p>
                 <span className="flex items-center gap-2">
-                  {section.label === "Superadministração" && <span className="rounded-full bg-navy-100 px-2 py-0.5 text-[8px] font-black uppercase tracking-wide text-navy-700 dark:bg-navy-950/50 dark:text-navy-200">Exclusivo</span>}
+                  {section.label === "Superadministração" && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[8px] font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/50 dark:text-brand-100">Exclusivo</span>}
                   {section.label === "Docência" && <button type="button" onClick={() => setShowTour(true)} className="text-muted-foreground transition hover:text-foreground" title="Ver orientação da navegação"><HelpCircle size={14} /></button>}
                 </span>
               </div>
@@ -501,7 +501,7 @@ export default function DashboardLayout({
         </button>
       </nav>
 
-      {sidebarOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" className="fixed inset-0 z-30 cursor-default bg-slate-950/40 backdrop-blur-[2px] md:hidden" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" className="fixed inset-0 z-30 cursor-default bg-stone-900/40 backdrop-blur-[2px] md:hidden" onClick={() => setSidebarOpen(false)} />}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { Code, FileText, Layers, Palette, Sliders, Sparkles, CheckCircle2, Mouse
 function EditorLoading({ tone = "red" }: { tone?: "red" | "blue" | "purple" }) {
   const toneClasses = {
     red: "border-primary/25 bg-primary/5",
-    blue: "border-navy-500/20 bg-navy-500/5",
+    blue: "border-brand-500/20 bg-brand-500/5",
     purple: "border-purple-500/20 bg-purple-500/5",
   }[tone];
 
@@ -151,13 +151,13 @@ export function CertificateLaboratoryManager() {
                   const activeClasses = {
                     emerald: "data-[state=active]:border-success-500/40 data-[state=active]:bg-success-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-success-600/20",
                     red: "data-[state=active]:border-red-500/40 data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20",
-                    blue: "data-[state=active]:border-navy-500/40 data-[state=active]:bg-navy-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-navy-600/20",
+                    blue: "data-[state=active]:border-brand-500/40 data-[state=active]:bg-brand-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-brand-600/20",
                     purple: "data-[state=active]:border-purple-500/40 data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-purple-600/20",
                   }[option.color];
                   const iconClasses = {
                     emerald: "text-success-600 dark:text-success-300",
                     red: "text-primary dark:text-red-300",
-                    blue: "text-navy-600 dark:text-navy-300",
+                    blue: "text-brand-600 dark:text-brand-200",
                     purple: "text-purple-600 dark:text-purple-300",
                   }[option.color];
 
@@ -211,9 +211,9 @@ export function CertificateLaboratoryManager() {
             </TabsContent>
 
             <TabsContent value="konva" className="mt-0 space-y-4 focus-visible:outline-none">
-              <div className="flex flex-col gap-3 rounded-2xl border border-navy-500/25 bg-navy-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div className="flex items-start gap-2"><Layers className="mt-0.5 shrink-0 text-navy-600 dark:text-navy-300" size={15} /><span><strong className="text-navy-700 dark:text-navy-300">Konva.js:</strong> teste uma prancheta reativa com foco em transformação e precisão.</span></div>
-                <span className="w-fit rounded-lg bg-navy-500/10 px-2.5 py-1 font-bold text-navy-700 dark:text-navy-300">Camadas reativas</span>
+              <div className="flex flex-col gap-3 rounded-2xl border border-brand-500/25 bg-brand-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex items-start gap-2"><Layers className="mt-0.5 shrink-0 text-brand-600 dark:text-brand-200" size={15} /><span><strong className="text-brand-700 dark:text-brand-200">Konva.js:</strong> teste uma prancheta reativa com foco em transformação e precisão.</span></div>
+                <span className="w-fit rounded-lg bg-brand-500/10 px-2.5 py-1 font-bold text-brand-700 dark:text-brand-200">Camadas reativas</span>
               </div>
               <CertificateKonvaPrototype />
             </TabsContent>

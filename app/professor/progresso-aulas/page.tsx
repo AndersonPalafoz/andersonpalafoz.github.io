@@ -172,7 +172,7 @@ export default function ProfessorProgressSpeakingPage() {
           <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Users size={15} aria-hidden="true" className="text-primary" /> Alunos acompanhados</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{students.length}</p></div>
           <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><CheckCircle2 size={15} aria-hidden="true" className="text-success-600" /> Aulas concluídas</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{completedLessons}</p></div>
           <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><MessageSquare size={15} aria-hidden="true" className="text-warn-600" /> Feedbacks pendentes</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{pendingFeedbackCount}</p></div>
-          <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-navy-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
+          <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-brand-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
         </section>
 
         <section className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-5 sm:p-6" aria-labelledby="interventions-title" aria-live="polite">
@@ -281,7 +281,7 @@ export default function ProfessorProgressSpeakingPage() {
                             Aluno: {student?.name || student?.email || `ID ${sub.userId}`}
                           </span>
                           {needsFeedback && <span className="px-2 py-0.5 rounded-full bg-warn-200 text-warn-900 text-[10px] font-bold uppercase">Aguardando feedback</span>}
-                          {sub.status === "in_progress" && (sub.teacherFeedback || sub.teacherAudioFeedbackUrl) && <span className="px-2 py-0.5 rounded-full bg-navy-100 text-navy-800 text-[10px] font-bold uppercase">Nova tentativa solicitada</span>}
+                          {sub.status === "in_progress" && (sub.teacherFeedback || sub.teacherAudioFeedbackUrl) && <span className="px-2 py-0.5 rounded-full bg-brand-50 text-stone-800 text-[10px] font-bold uppercase">Nova tentativa solicitada</span>}
                         </div>
                         <p className="text-sm font-semibold text-foreground dark:text-foreground">
                           Status: <span className="uppercase text-primary">{sub.status}</span> {sub.score ? `• Nota: ${sub.score}/100` : ""}
@@ -343,8 +343,8 @@ export default function ProfessorProgressSpeakingPage() {
                             className="field-control w-full text-sm"
                           />
                         </div>
-                        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-navy-200 bg-navy-50/60 p-3 text-sm text-navy-950 dark:border-navy-900 dark:bg-navy-950/30 dark:text-navy-100">
-                          <input type="checkbox" checked={requestRevision} onChange={(event) => setRequestRevision(event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-navy-400 text-primary focus:ring-red-500" />
+                        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-sm text-stone-900 dark:border-stone-800 dark:bg-stone-900/30 dark:text-brand-50">
+                          <input type="checkbox" checked={requestRevision} onChange={(event) => setRequestRevision(event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-brand-400 text-primary focus:ring-red-500" />
                           <span><strong className="flex items-center gap-1.5"><RotateCcw size={15} /> Solicitar nova tentativa</strong><span className="mt-1 block text-xs leading-5">Mantenha a devolutiva objetiva e indique o que o estudante deve revisar antes de regravar. A tentativa anterior não será apagada.</span></span>
                         </label>
                         <div className="rounded-xl border border-dashed border-primary/25 bg-muted/60 dark:bg-background p-3">

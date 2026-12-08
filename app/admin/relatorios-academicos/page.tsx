@@ -227,7 +227,7 @@ export default function AcademicReportsPage() {
 
   return (
       <div className="site-shell pb-28" aria-busy={loading}>
-      {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-2xl border border-navy-500/20 bg-navy-500/10 px-4 py-3 text-xs font-bold text-navy-700 sm:mx-auto dark:text-navy-200"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
+      {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-3 text-xs font-bold text-brand-700 sm:mx-auto dark:text-brand-100"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
       {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-red-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-red-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
       {data && !data.academicDataStatus.gradesAvailable && <div role="status" aria-live="polite" className="mx-4 mt-4 max-w-7xl rounded-2xl border border-warn-500/30 bg-warn-500/10 px-4 py-3 text-sm font-semibold text-warn-800 sm:mx-auto dark:text-warn-100">Os alunos e as matrículas foram carregados. As notas externas estão temporariamente indisponíveis, por isso a média será exibida quando a consulta for restabelecida.</div>}
       {/* Toast Notification Banner */}
@@ -381,8 +381,8 @@ export default function AcademicReportsPage() {
             </div>
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Criados Internamente</p>
-              <p className="mt-2 text-3xl font-black text-navy-600">{data ? data.summary.localCreatedCount : "—"}</p>
-              <p className="text-xs text-navy-600 font-semibold mt-1">Registrados no site</p>
+              <p className="mt-2 text-3xl font-black text-brand-600">{data ? data.summary.localCreatedCount : "—"}</p>
+              <p className="text-xs text-brand-600 font-semibold mt-1">Registrados no site</p>
             </div>
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Média Real Consolidada</p>
@@ -427,7 +427,7 @@ export default function AcademicReportsPage() {
                 </div>
                 <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-navy-600 transition-all duration-500"
+                    className="h-full bg-brand-600 transition-all duration-500"
                     style={{
                       width: `${data?.summary.totalStudents ? ((data.summary.localCreatedCount / data.summary.totalStudents) * 100).toFixed(0) : 0}%`,
                     }}
@@ -515,7 +515,7 @@ export default function AcademicReportsPage() {
                   <article key={r.id} className="rounded-2xl border border-border/70 bg-background p-4 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><p className="truncate font-black text-foreground">{r.studentName}</p><p className="truncate text-[11px] text-muted-foreground">{r.studentEmail}</p></div>
-                      <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${r.dataSource === "Google Classroom" ? "border-primary/25 bg-primary/10 text-primary" : "border-navy-500/20 bg-navy-500/10 text-navy-600"}`}>{r.dataSource}</span>
+                      <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${r.dataSource === "Google Classroom" ? "border-primary/25 bg-primary/10 text-primary" : "border-brand-500/20 bg-brand-500/10 text-brand-600"}`}>{r.dataSource}</span>
                     </div>
                     <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Cursos</span><strong className="text-sm text-foreground">{r.enrolledCoursesCount}</strong></div>
@@ -558,7 +558,7 @@ export default function AcademicReportsPage() {
                           <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                             r.dataSource === "Google Classroom"
                               ? "bg-primary/10 text-primary border border-primary/25"
-                              : "bg-navy-500/10 text-navy-600 border border-navy-500/20"
+                              : "bg-brand-500/10 text-brand-600 border border-brand-500/20"
                           }`}>
                             <Database size={12} /> {r.dataSource}
                           </span>

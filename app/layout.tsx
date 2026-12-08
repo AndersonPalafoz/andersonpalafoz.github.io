@@ -6,7 +6,7 @@ import { InactivityMonitor } from "@/components/inactivity-monitor";
 import { SiteFrame } from "@/components/site-frame";
 import type { Metadata } from "next";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
-import { Fraunces, Inter, Poppins } from "next/font/google";
+import { Inter, Poppins } from "next/font/google";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
 import { VlibrasWidget } from "@/components/vlibras-widget";
@@ -24,16 +24,6 @@ const poppins = Poppins({
   variable: "--font-poppins",
   display: "swap",
   preload: true,
-});
-
-// Fraunces: serifada, quente e elegante — o tom de livro de histórias da nova
-// identidade, madura para adultos, jovens e adolescentes (não infantil).
-const display = Fraunces({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -101,7 +91,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${poppins.variable} ${inter.variable} ${display.variable} site-shell font-sans text-foreground antialiased`}>
+      <body className={`${poppins.variable} ${inter.variable} site-shell font-sans text-foreground antialiased`}>
         <SessionProviderWrapper>
           <ThemeProvider>
             <SiteFrame>{children}</SiteFrame>

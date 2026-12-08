@@ -301,11 +301,11 @@ export default function HistoricoAcademicoPage() {
       <div className={`p-4 rounded-2xl border flex items-center gap-3.5 shadow-xs ${
         performanceAlert.type === "success" ? "bg-success-50 dark:bg-success-950/40 border-success-200 dark:border-success-900 text-success-900 dark:text-success-200" :
         performanceAlert.type === "warning" ? "bg-warn-50 dark:bg-warn-950/40 border-warn-200 dark:border-warn-900 text-warn-900 dark:text-warn-200" :
-        "bg-navy-50 dark:bg-navy-950/40 border-navy-200 dark:border-navy-900 text-navy-900 dark:text-navy-200"
+        "bg-brand-50 dark:bg-stone-900/40 border-brand-100 dark:border-stone-800 text-stone-800 dark:text-brand-100"
       }`}>
         {performanceAlert.type === "success" ? <CheckCircle2 size={20} className="text-success-600 shrink-0" /> :
          performanceAlert.type === "warning" ? <AlertTriangle size={20} className="text-warn-600 shrink-0" /> :
-         <TrendingUp size={20} className="text-navy-600 shrink-0" />}
+         <TrendingUp size={20} className="text-brand-600 shrink-0" />}
         <div className="text-xs font-bold">
           <span className="uppercase tracking-wider block text-[10px] opacity-75 mb-0.5">Resumo do desempenho registrado</span>
           {performanceAlert.text}
@@ -315,7 +315,7 @@ export default function HistoricoAcademicoPage() {
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Média das Notas</span><Award size={20} className="text-primary" /></div><p className="mt-3 text-3xl font-black text-foreground dark:text-foreground">{gradeAverage}</p><p className="mt-1 text-xs text-muted-foreground">pontuação média no filtro</p></div>
         <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Frequência Geral</span><CalendarCheck size={20} className="text-success-600" /></div><p className="mt-3 text-3xl font-black text-success-700 dark:text-success-400">{presenceRate}</p><p className="mt-1 text-xs text-muted-foreground">presenças registradas</p></div>
-        <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Avaliações Filtradas</span><TrendingUp size={20} className="text-navy-600" /></div><p className="mt-3 text-3xl font-black text-foreground dark:text-foreground">{filteredGrades.length}</p><p className="mt-1 text-xs text-muted-foreground">atividades pontuadas</p></div>
+        <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Avaliações Filtradas</span><TrendingUp size={20} className="text-brand-600" /></div><p className="mt-3 text-3xl font-black text-foreground dark:text-foreground">{filteredGrades.length}</p><p className="mt-1 text-xs text-muted-foreground">atividades pontuadas</p></div>
       </section>
 
       {/* Visão Detalhada por Disciplina */}

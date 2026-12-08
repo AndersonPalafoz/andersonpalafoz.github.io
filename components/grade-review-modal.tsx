@@ -79,7 +79,7 @@ export function GradeReviewModal({ gradeId, assessmentTitle, currentScore }: Gra
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-xl border border-border dark:border-border px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-navy-800"
+                  className="rounded-xl border border-border dark:border-border px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
                 >
                   Cancelar
                 </button>

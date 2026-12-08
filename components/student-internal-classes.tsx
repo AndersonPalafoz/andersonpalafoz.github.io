@@ -64,7 +64,7 @@ function StudentInternalClassCard({ item }: { item: StudentClass }) {
         {celebrating && <p className="mt-2 text-xs font-bold text-success-700 dark:text-success-300" role="status">Progresso atualizado após uma nova conclusão.</p>}
         {!celebrating && <p className="mt-2 text-xs text-muted-foreground dark:text-muted-foreground">{item.progressHasEvidence ? `${item.completedLessons}/${item.totalLessons} aulas e ${item.completedActivities}/${item.totalActivities} atividades concluídas.` : "Ainda não há aulas ou atividades com evidência de progresso."}</p>}
       </div>
-      <Link href={`/dashboard/cursos/${item.id}`} className="mt-5 inline-flex rounded-xl border border-border px-3 py-2 text-sm font-bold text-primary transition hover:border-primary/25 hover:bg-muted/60 dark:border-border dark:hover:bg-navy-800">Acessar curso</Link>
+      <Link href={`/dashboard/cursos/${item.id}`} className="mt-5 inline-flex rounded-xl border border-border px-3 py-2 text-sm font-bold text-primary transition hover:border-primary/25 hover:bg-muted/60 dark:border-border dark:hover:bg-stone-800">Acessar curso</Link>
     </article>
   );
 }

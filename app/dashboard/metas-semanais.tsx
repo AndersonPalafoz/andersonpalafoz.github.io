@@ -120,7 +120,7 @@ export function WeeklyGoalsWidget() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4"><CheckCircle2 className="text-success-600" size={19} /><div><p className="text-lg font-black text-foreground">{summary.totals.lessons}</p><p className="text-xs font-semibold text-muted-foreground">Aulas concluídas</p></div></div>
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4"><Clock3 className="text-navy-600" size={19} /><div><p className="text-lg font-black text-foreground">{summary.totals.activities}</p><p className="text-xs font-semibold text-muted-foreground">Atividades concluídas</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4"><Clock3 className="text-brand-600" size={19} /><div><p className="text-lg font-black text-foreground">{summary.totals.activities}</p><p className="text-xs font-semibold text-muted-foreground">Atividades concluídas</p></div></div>
       </div>
     </section>
   );

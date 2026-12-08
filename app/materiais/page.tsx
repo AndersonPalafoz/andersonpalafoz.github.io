@@ -171,7 +171,7 @@ export default function MateriaisPage() {
                   <button
                     onClick={() => { setSelectedCategory("all"); setPage(1); }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                      selectedCategory === "all" ? "bg-navy-900 dark:bg-muted text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
+                      selectedCategory === "all" ? "bg-stone-800 dark:bg-muted text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     Todas
@@ -181,7 +181,7 @@ export default function MateriaisPage() {
                       key={cat}
                       onClick={() => { setSelectedCategory(cat); setPage(1); }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                        selectedCategory === cat ? "bg-navy-900 dark:bg-muted text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
+                        selectedCategory === cat ? "bg-stone-800 dark:bg-muted text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                       }`}
                     >
                       {cat}

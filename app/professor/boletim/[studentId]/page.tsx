@@ -182,7 +182,7 @@ export default function StudentReportPage() {
                     <div>
                       <span className={`text-xs font-bold px-3 py-1 rounded-full ${
                         enrol.status === "completed"
-                          ? "bg-navy-100 text-navy-700 dark:bg-navy-950/60 dark:text-navy-300"
+                          ? "bg-brand-50 text-brand-700 dark:bg-stone-900/60 dark:text-brand-200"
                           : enrol.status === "inactive"
                           ? "bg-muted text-foreground dark:bg-muted dark:text-muted-foreground"
                           : "bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300"

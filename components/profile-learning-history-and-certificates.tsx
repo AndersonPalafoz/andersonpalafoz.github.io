@@ -135,7 +135,7 @@ export function ProfileLearningHistoryAndCertificates() {
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
                       enrol.progress >= 100
                         ? "bg-success-50 text-success-700"
-                        : "bg-navy-50 text-navy-700"
+                        : "bg-brand-50 text-brand-700"
                     }`}
                   >
                     {enrol.progress >= 100 ? (

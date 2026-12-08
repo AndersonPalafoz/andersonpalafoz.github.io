@@ -278,7 +278,7 @@ export default function AdminEnrollmentsPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-bold text-foreground dark:text-foreground">{enrollment.student.name || "Aluno sem nome"}</h3>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300" : "bg-navy-100 dark:bg-navy-950/40 text-navy-700 dark:text-navy-300"}`}>{statusLabels[enrollment.status]}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300" : "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200"}`}>{statusLabels[enrollment.status]}</span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{enrollment.student.email || "Email não informado"}</p>
                       <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-foreground dark:text-muted-foreground"><GraduationCap size={15} className="text-primary" /> {enrollment.course.title} <span className="font-normal text-muted-foreground dark:text-muted-foreground">· {enrollment.course.level}</span></p>
