@@ -543,7 +543,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
   if (loading) {
     return (
       <div className="surface-card flex items-center justify-center gap-3 p-10 text-sm text-muted-foreground">
-        <Loader2 className="animate-spin text-red-600" size={20} /> Carregando
+        <Loader2 className="animate-spin text-primary" size={20} /> Carregando
         certificados emitidos...
       </div>
     );
@@ -553,13 +553,13 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
     return (
       <div
         role="alert"
-        className="surface-card space-y-4 border border-red-500/30 bg-red-500/5 p-6 text-sm text-red-700 dark:text-red-200"
+        className="surface-card space-y-4 border border-red-500/30 bg-primary/5 p-6 text-sm text-primary dark:text-red-200"
       >
         <p>{loadingError}</p>
         <button
           type="button"
           onClick={() => void loadCertificates()}
-          className="rounded-xl bg-red-600 px-4 py-2 font-bold text-white hover:bg-red-700"
+          className="rounded-xl bg-primary px-4 py-2 font-bold text-white hover:bg-primary/90"
         >
           Tentar novamente
         </button>
@@ -572,7 +572,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
       <section className="surface-card overflow-hidden border border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.96),rgba(254,242,242,0.72))] p-5 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-red-700 dark:text-red-300"><FileSignature size={15} /> Fluxo docente</p>
+            <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-primary dark:text-red-300"><FileSignature size={15} /> Fluxo docente</p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Certificados e assinaturas</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Emita, confira a prévia, acompanhe pendências e envie o PDF já assinado para os cursos sob sua gestão.</p>
           </div>
@@ -580,7 +580,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             <button
               type="button"
               onClick={() => setShowUnregisteredModal(true)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 sm:w-auto"
             >
               <FilePlus2 size={15} /> Novo certificado
             </button>
@@ -595,8 +595,8 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
         </div>
         <div className="mt-5 grid grid-cols-3 divide-x divide-border/70 rounded-2xl border border-border/70 bg-background/70 text-center">
           <div className="min-w-0 px-3 py-3"><strong className="block text-lg font-black text-foreground">{visibleCertificates.length}</strong><span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Na fila</span></div>
-          <div className="min-w-0 px-3 py-3"><strong className="block text-lg font-black text-amber-600">{visibleCertificates.filter(c => !c.hasSignedPdf).length}</strong><span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Pendentes</span></div>
-          <div className="min-w-0 px-3 py-3"><strong className="block text-lg font-black text-emerald-600">{visibleCertificates.filter(c => c.hasSignedPdf).length}</strong><span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Concluídos</span></div>
+          <div className="min-w-0 px-3 py-3"><strong className="block text-lg font-black text-warn-600">{visibleCertificates.filter(c => !c.hasSignedPdf).length}</strong><span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Pendentes</span></div>
+          <div className="min-w-0 px-3 py-3"><strong className="block text-lg font-black text-success-600">{visibleCertificates.filter(c => c.hasSignedPdf).length}</strong><span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Concluídos</span></div>
         </div>
         <div className="mt-4">
           <CertificateFlowSteps role={audience === "admin" ? "admin" : "professor"} activeStep="validate" />
@@ -607,15 +607,15 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
         <div
           role="status"
           aria-live="polite"
-          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${message.type === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200" : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-200"}`}
+          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${message.type === "success" ? "border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-200" : "border-red-500/30 bg-primary/10 text-primary dark:text-red-200"}`}
         >
           {message.text}
         </div>
       )}
 
-      <div className="surface-card border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-foreground">
+      <div className="surface-card border border-warn-500/30 bg-warn-500/5 p-5 text-sm text-foreground">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 shrink-0 text-amber-600" size={20} />
+          <ShieldCheck className="mt-0.5 shrink-0 text-warn-600" size={20} />
           <p>
             Envie somente o PDF final que já foi assinado. Para cursos livres,
             você pode registrar uma assinatura manual ou uma assinatura
@@ -627,7 +627,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
 
       {/* Filter and Batch Bar */}
       <div className="surface-card border border-border/70 p-4 sm:p-5">
-        <div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground"><SlidersHorizontal size={15} className="text-red-600" /> Filtrar certificados</div>
+        <div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground"><SlidersHorizontal size={15} className="text-primary" /> Filtrar certificados</div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="block text-xs font-bold text-muted-foreground uppercase mb-1">
@@ -641,7 +641,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               setSearchQuery(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
           />
         </div>
         <div>
@@ -654,7 +654,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
           >
             <option value="all">Todos os status</option>
             <option value="signed">Com PDF assinado</option>
@@ -674,7 +674,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               setStartDateFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
           />
         </div>
         <div>
@@ -688,7 +688,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               setEndDateFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+            className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
           />
         </div>
         </div>
@@ -704,7 +704,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               filteredCertificates.every(certificate => selectedIds.includes(certificate.id))
             }
             onChange={toggleSelectAll}
-            className="rounded border-border text-red-600 focus:ring-red-600 w-4 h-4 cursor-pointer"
+            className="rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"
           />
           <span className="text-sm font-bold text-foreground">
             {selectedIds.length} de {filteredCertificates.length} certificados selecionados
@@ -715,7 +715,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             type="button"
             onClick={() => requestDelete(selectedIds)}
             disabled={selectedIds.length === 0 || batchLoading || deleting}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-600/40 bg-red-500/10 px-4 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-500/20 dark:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 size={16} /> Excluir selecionados ({selectedIds.length})
           </button>
@@ -723,7 +723,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             type="button"
             onClick={handleBatchDownload}
             disabled={selectedIds.length === 0 || batchLoading || deleting}
-            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
           >
             {batchLoading ? (
               <Loader2 className="animate-spin" size={16} />
@@ -737,14 +737,14 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
 
       {/* Batch Progress Bar */}
       {batchLoading && (
-        <div className="surface-card space-y-2 border border-red-500/30 bg-red-500/5 p-4">
+        <div className="surface-card space-y-2 border border-red-500/30 bg-primary/5 p-4">
           <div className="flex justify-between text-xs font-bold text-foreground">
             <span>Gerando arquivo ZIP em lote...</span>
             <span>{batchProgress}%</span>
           </div>
           <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden">
             <div
-              className="h-full bg-red-600 transition-all duration-300"
+              className="h-full bg-primary transition-all duration-300"
               style={{ width: `${batchProgress}%` }}
             />
           </div>
@@ -763,7 +763,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               return (
                 <article
                   key={certificate.id}
-                  className={`surface-card space-y-5 border p-5 sm:p-6 transition ${isSelected ? "border-red-600/60 bg-red-500/[0.02]" : "border-border/70"}`}
+                  className={`surface-card space-y-5 border p-5 sm:p-6 transition ${isSelected ? "border-primary/60 bg-primary/[0.02]" : "border-border/70"}`}
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex items-start gap-3 min-w-0">
@@ -771,10 +771,10 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleSelectOne(certificate.id)}
-                        className="mt-1 rounded border-border text-red-600 focus:ring-red-600 w-4 h-4 cursor-pointer"
+                        className="mt-1 rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"
                       />
                       <div className="min-w-0">
-                        <p className="text-xs font-black uppercase tracking-[0.18em] text-red-600">
+                        <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
                           Certificado #{certificate.id}
                         </p>
                         <h2 className="mt-1 truncate text-lg font-black text-foreground">
@@ -782,7 +782,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         </h2>
                         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-xs">
                           <span
-                            className={`inline-flex items-center rounded-full border px-2.5 py-1 font-bold ${certificate.isManualEntry ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200" : "border-border bg-muted/50 text-foreground"}`}
+                            className={`inline-flex items-center rounded-full border px-2.5 py-1 font-bold ${certificate.isManualEntry ? "border-warn-500/40 bg-warn-500/10 text-warn-800 dark:text-warn-200" : "border-border bg-muted/50 text-foreground"}`}
                           >
                             {certificate.isManualEntry ? "Sem cadastro no site" : "Aluno cadastrado"}
                           </span>
@@ -800,13 +800,13 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${certificate.hasSignedPdf ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-200" : "bg-muted text-muted-foreground"}`}
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${certificate.hasSignedPdf ? "bg-success-500/10 text-success-700 dark:text-success-200" : "bg-muted text-muted-foreground"}`}
                       >
                         <FileSignature size={14} />{" "}
                         {signatureLabel(certificate.signatureType)}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${certificate.includeSiteBranding ? "border-red-600/30 bg-red-500/10 text-red-700 dark:text-red-200" : "border-slate-400/40 bg-slate-500/10 text-slate-700 dark:text-slate-200"}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${certificate.includeSiteBranding ? "border-primary/30 bg-primary/10 text-primary dark:text-red-200" : "border-slate-400/40 bg-muted/600 text-muted-foreground dark:text-border"}`}
                         title={
                           certificate.includeSiteBranding
                             ? "A logo e a identificação do site estão autorizadas neste certificado."
@@ -872,14 +872,14 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                       onClick={() => setPreviewCert(certificate)}
                       className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground hover:bg-muted sm:flex-1"
                     >
-                      <Eye size={16} className="text-red-600" /> Pré-visualizar
+                      <Eye size={16} className="text-primary" /> Pré-visualizar
                       certificado
                     </button>
                     <button
                       type="button"
                       onClick={() => openIssueModal(certificate)}
                       disabled={issuingId === certificate.id}
-                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-red-600/30 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-700 hover:bg-red-500/20 dark:text-red-200 disabled:opacity-50 sm:flex-1"
+                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 dark:text-red-200 disabled:opacity-50 sm:flex-1"
                     >
                       <Sparkles size={16} /> Emitir / atualizar
                     </button>
@@ -890,14 +890,14 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
                       >
-                        <Download size={16} className="text-red-600" /> Baixar PDF
+                        <Download size={16} className="text-primary" /> Baixar PDF
                       </a>
                     )}
                     <button
                       type="button"
                       onClick={() => requestDelete([certificate.id])}
                       disabled={deleting}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-600/40 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-500/20 dark:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Trash2 size={16} /> Excluir
                     </button>
@@ -909,7 +909,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     className="flex w-full items-center justify-between border-t border-border/60 pt-4 text-left text-xs font-bold text-foreground"
                     aria-expanded={uploadTargetId === certificate.id}
                   >
-                    <span className="inline-flex items-center gap-2"><Upload size={15} className="text-red-600" /> {certificate.hasSignedPdf ? "Substituir PDF assinado" : "Registrar PDF assinado"}</span>
+                    <span className="inline-flex items-center gap-2"><Upload size={15} className="text-primary" /> {certificate.hasSignedPdf ? "Substituir PDF assinado" : "Registrar PDF assinado"}</span>
                     <ChevronDown size={16} className={`transition-transform ${uploadTargetId === certificate.id ? "rotate-180" : ""}`} />
                   </button>
 
@@ -932,7 +932,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                             ? "manual"
                             : certificate.signatureType
                         }
-                        className="mt-1.5 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm font-normal text-foreground outline-none focus:border-red-600"
+                        className="mt-1.5 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm font-normal text-foreground outline-none focus:border-primary"
                       >
                         <option value="manual">Assinatura manual</option>
                         <option value="govbr">Assinatura via gov.br</option>
@@ -945,7 +945,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         type="file"
                         accept="application/pdf,.pdf"
                         required
-                        className="mt-1.5 block w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-red-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
+                        className="mt-1.5 block w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
                       />
                     </label>
                     <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer pt-1">
@@ -954,7 +954,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         name="sendEmail"
                         value="true"
                         defaultChecked
-                        className="rounded border-border text-red-600 focus:ring-red-600"
+                        className="rounded border-border text-primary focus:ring-primary"
                       />
                       Enviar certificado por e-mail ao aluno automaticamente
                       após upload
@@ -962,7 +962,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     <button
                       type="submit"
                       disabled={uploadingId === certificate.id}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {uploadingId === certificate.id ? (
                         <>
@@ -982,7 +982,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
 
                   {certificate.signedAt && (
                     <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <CheckCircle2 size={14} className="text-emerald-600" />{" "}
+                      <CheckCircle2 size={14} className="text-success-600" />{" "}
                       Última assinatura registrada em{" "}
                       {new Date(certificate.signedAt).toLocaleString("pt-BR")}.
                     </p>
@@ -1036,7 +1036,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
           <div className="surface-card w-full max-w-xl space-y-6 rounded-2xl border border-border bg-background p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-red-600">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
                   Confirmação de emissão
                 </p>
                 <h3
@@ -1072,7 +1072,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                   );
                   if (selected) setIssueBranding(selected.includeSiteBranding);
                 }}
-                className="mt-1.5 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-normal text-foreground outline-none focus:border-red-600"
+                className="mt-1.5 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-normal text-foreground outline-none focus:border-primary"
               >
                 <option value="">Modelo gerado pela plataforma</option>
                 {templateOptions
@@ -1095,7 +1095,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${issueBranding ? "border-red-600 bg-red-500/10" : "border-border bg-background"}`}
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${issueBranding ? "border-primary bg-primary/10" : "border-border bg-background"}`}
               >
                 <input
                   type="radio"
@@ -1114,7 +1114,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 </span>
               </label>
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${!issueBranding ? "border-red-600 bg-red-500/10" : "border-border bg-background"}`}
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${!issueBranding ? "border-primary bg-primary/10" : "border-border bg-background"}`}
               >
                 <input
                   type="radio"
@@ -1133,7 +1133,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 </span>
               </label>
             </div>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
+            <div className="rounded-xl border border-warn-500/30 bg-warn-500/10 p-4 text-sm text-warn-800 dark:text-warn-200">
               <strong>Curso:</strong> {issueCert.courseTitle}
               <br />
               <strong>Aluno:</strong> {issueCert.studentName}
@@ -1153,7 +1153,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 type="button"
                 onClick={() => void handleIssueCertificate()}
                 disabled={issuingId === issueCert.id}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-60"
               >
                 {issuingId === issueCert.id ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -1178,7 +1178,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
           <div className="surface-card w-full max-w-lg space-y-6 rounded-2xl border border-border bg-background p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-red-600">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
                   Emissão Avulsa
                 </p>
                 <h3
@@ -1201,7 +1201,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               <div>
                 <label className="block text-xs font-bold text-foreground">
                   Nome completo do destinatário{" "}
-                  <span className="text-red-600">*</span>
+                  <span className="text-primary">*</span>
                 </label>
                 <input
                   type="text"
@@ -1209,7 +1209,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                   value={unregisteredName}
                   onChange={e => setUnregisteredName(e.target.value)}
                   placeholder="Ex: Maria Clara Souza"
-                  className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
               <div>
@@ -1224,26 +1224,26 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                   value={unregisteredEmail}
                   onChange={e => setUnregisteredEmail(e.target.value)}
                   placeholder="exemplo@email.com"
-                  className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-foreground">
-                    Curso ou Turma <span className="text-red-600">*</span>
+                    Curso ou Turma <span className="text-primary">*</span>
                   </label>
                   <div className="flex items-center gap-2 text-xs">
                     <button
                       type="button"
                       onClick={() => setCourseInputMode("select")}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition ${courseInputMode === "select" ? "bg-red-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition ${courseInputMode === "select" ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
                     >
                       Escolher da Lista
                     </button>
                     <button
                       type="button"
                       onClick={() => setCourseInputMode("custom")}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition ${courseInputMode === "custom" ? "bg-red-600 text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition ${courseInputMode === "custom" ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
                     >
                       Digitar Manualmente
                     </button>
@@ -1255,7 +1255,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     value={unregisteredCourseId}
                     onChange={e => setUnregisteredCourseId(e.target.value)}
                     aria-label="Selecionar curso ou programa para emissão avulsa"
-                    className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+                    className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
                   >
                     <option value="">Selecione o curso ou programa</option>
                     {Array.from(
@@ -1279,7 +1279,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         value={customCourseTitle}
                         onChange={e => setCustomCourseTitle(e.target.value)}
                         placeholder="Ex: English Mastery & Conversation"
-                        className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                        className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -1292,7 +1292,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                           value={customCourseLevel}
                           onChange={e => setCustomCourseLevel(e.target.value)}
                           placeholder="Ex: B1 - Intermediário"
-                          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
                         />
                       </div>
                       <div>
@@ -1304,7 +1304,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                           value={customWorkloadHours}
                           onChange={e => setCustomWorkloadHours(e.target.value)}
                           placeholder="40"
-                          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
                         />
                       </div>
                     </div>
@@ -1317,7 +1317,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         value={customInstitution}
                         onChange={e => setCustomInstitution(e.target.value)}
                         placeholder="Ex: UFBA / IsF / PROFICI"
-                        className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                        className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
                       />
                     </div>
                   </div>
@@ -1334,7 +1334,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                   value={unregisteredTemplateId}
                   onChange={e => setUnregisteredTemplateId(e.target.value)}
                   aria-label="Selecionar modelo de certificado para emissão avulsa"
-                  className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-red-600"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
                 >
                   <option value="">Modelo gerado pela plataforma</option>
                   {templateOptions.map(template => (
@@ -1351,7 +1351,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label
-                    className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 transition ${unregisteredBranding ? "border-red-600 bg-red-500/10" : "border-border bg-background"}`}
+                    className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 transition ${unregisteredBranding ? "border-primary bg-primary/10" : "border-border bg-background"}`}
                   >
                     <input
                       type="radio"
@@ -1365,7 +1365,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     </span>
                   </label>
                   <label
-                    className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 transition ${!unregisteredBranding ? "border-red-600 bg-red-500/10" : "border-border bg-background"}`}
+                    className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 transition ${!unregisteredBranding ? "border-primary bg-primary/10" : "border-border bg-background"}`}
                   >
                     <input
                       type="radio"
@@ -1391,7 +1391,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 <button
                   type="submit"
                   disabled={unregisteredIssuing}
-                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-60"
                 >
                   {unregisteredIssuing && (
                     <Loader2 size={15} className="animate-spin" />
@@ -1413,11 +1413,11 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
         >
           <div className="surface-card w-full max-w-md space-y-5 rounded-2xl border border-red-500/30 bg-background p-6 shadow-2xl">
             <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-red-500/10 p-3 text-red-600">
+              <div className="rounded-xl bg-primary/10 p-3 text-primary">
                 <Trash2 size={22} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-red-600">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
                   Ação permanente
                 </p>
                 <h3 id="delete-certificate-title" className="mt-1 text-lg font-black text-foreground">
@@ -1428,7 +1428,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             <p className="text-sm leading-relaxed text-muted-foreground">
               {deleteTarget.description} A ação também funciona para certificados de pessoas sem cadastro e não pode ser desfeita.
             </p>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs font-semibold text-amber-800 dark:text-amber-200">
+            <div className="rounded-xl border border-warn-500/30 bg-warn-500/10 p-3 text-xs font-semibold text-warn-800 dark:text-warn-200">
               Serão excluídos <strong>{deleteTarget.ids.length}</strong> registro(s) selecionado(s), independentemente de estarem assinados ou apenas disponíveis para download.
             </div>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -1444,7 +1444,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 type="button"
                 onClick={() => void handleDeleteConfirmed()}
                 disabled={deleting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
               >
                 {deleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                 {deleting ? "Excluindo..." : "Sim, excluir definitivamente"}
@@ -1569,7 +1569,7 @@ function PreviewModal({
       <div className="surface-card flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between border-b border-border p-5 bg-muted/20">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-red-500/10 p-2.5 text-red-600">
+            <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
               <Sparkles size={22} />
             </div>
             <div>
@@ -1598,7 +1598,7 @@ function PreviewModal({
             <select
               value={selectedTemplateId}
               onChange={e => setSelectedTemplateId(e.target.value)}
-              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-red-600"
+              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-primary"
             >
               <option value="">Modelo padrão</option>
               {templates.map(t => (
@@ -1616,7 +1616,7 @@ function PreviewModal({
               type="text"
               value={customName}
               onChange={e => setCustomName(e.target.value)}
-              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-red-600"
+              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-primary"
             />
           </div>
           <div>
@@ -1627,7 +1627,7 @@ function PreviewModal({
               type="text"
               value={customCourse}
               onChange={e => setCustomCourse(e.target.value)}
-              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-red-600"
+              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-primary"
             />
           </div>
           <div>
@@ -1638,7 +1638,7 @@ function PreviewModal({
               type="text"
               value={customLevel}
               onChange={e => setCustomLevel(e.target.value)}
-              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-red-600"
+              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-primary"
             />
           </div>
           <div>
@@ -1650,7 +1650,7 @@ function PreviewModal({
               value={customCpf}
               onChange={e => setCustomCpf(e.target.value)}
               placeholder="Não informado"
-              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-red-600"
+              className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-primary"
             />
           </div>
           <div className="flex items-center gap-3 md:col-span-2">
@@ -1703,15 +1703,15 @@ function PreviewModal({
           </div>
         </div>
 
-        <div className="relative flex-1 min-h-[450px] bg-slate-900/10 dark:bg-slate-950/60 flex items-center justify-center p-4 overflow-hidden">
+        <div className="relative flex-1 min-h-[450px] bg-stone-800/10 dark:bg-background/60 flex items-center justify-center p-4 overflow-hidden">
           {loading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/80 backdrop-blur-xs">
-              <Loader2 className="animate-spin text-red-600" size={32} />
+              <Loader2 className="animate-spin text-primary" size={32} />
               <p className="text-xs font-bold text-foreground">Renderizando PDF efetivo do certificado...</p>
             </div>
           )}
           {error && (
-            <div className="p-6 rounded-xl border border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-200 text-xs font-bold text-center max-w-md">
+            <div className="p-6 rounded-xl border border-red-500/30 bg-primary/10 text-primary dark:text-red-200 text-xs font-bold text-center max-w-md">
               <p>{error}</p>
             </div>
           )}
@@ -1740,7 +1740,7 @@ function PreviewModal({
               <a
                 href={pdfUrl}
                 download={`certificado_${cert.studentName.replace(/\s+/g, "_")}.pdf`}
-                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-red-700 shadow-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary/90 shadow-sm"
               >
                 <Download size={15} /> Baixar PDF da Prévia
               </a>

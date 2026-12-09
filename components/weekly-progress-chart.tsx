@@ -68,11 +68,11 @@ export function WeeklyProgressChart() {
     <section className="surface-card space-y-6 p-6 sm:p-8" aria-labelledby="real-progress-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <span className="eyebrow inline-flex items-center gap-1.5 text-red-600"><Activity size={15} /> Progresso persistido</span>
+          <span className="eyebrow inline-flex items-center gap-1.5 text-primary"><Activity size={15} /> Progresso persistido</span>
           <h2 id="real-progress-title" className="mt-1 text-xl font-black text-foreground">Evolução semanal real</h2>
           <p className="text-xs leading-5 text-muted-foreground">O gráfico é calculado a partir das conclusões registradas no banco de dados.</p>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-black text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200"><BarChart3 size={16} /> {total} conclusão(ões)</div>
+        <div className="flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary/5 px-3.5 py-2 text-xs font-black text-primary dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"><BarChart3 size={16} /> {total} conclusão(ões)</div>
       </div>
 
       {total === 0 ? (
@@ -83,7 +83,7 @@ export function WeeklyProgressChart() {
             const count = day.lessons + day.activities;
             const height = count === 0 ? 8 : Math.max(15, (count / max) * 100);
             return (
-              <div key={day.key} className="flex h-full flex-col items-center justify-end gap-2"><span className="text-[10px] font-black text-foreground">{count}</span><div className="flex h-full w-full max-w-9 items-end overflow-hidden rounded-xl bg-background"><div className={`w-full rounded-xl ${count > 0 ? "bg-red-600" : "bg-muted"}`} style={{ height: `${height}%` }} /></div><span className="text-[11px] font-bold text-muted-foreground">{day.label}</span></div>
+              <div key={day.key} className="flex h-full flex-col items-center justify-end gap-2"><span className="text-[10px] font-black text-foreground">{count}</span><div className="flex h-full w-full max-w-9 items-end overflow-hidden rounded-xl bg-background"><div className={`w-full rounded-xl ${count > 0 ? "bg-primary" : "bg-muted"}`} style={{ height: `${height}%` }} /></div><span className="text-[11px] font-bold text-muted-foreground">{day.label}</span></div>
             );
           })}
         </div>

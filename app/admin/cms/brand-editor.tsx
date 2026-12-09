@@ -41,12 +41,12 @@ export function BrandEditor() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-6">
-      <div className="border-b border-gray-100 pb-4">
-        <h2 className="text-lg font-black text-gray-900 flex items-center gap-2">
-          <ImageIcon className="text-red-600" size={20} /> Seletor Visual de Logotipo
+    <div className="bg-white rounded-2xl border border-border p-6 shadow-sm space-y-6">
+      <div className="border-b border-border pb-4">
+        <h2 className="text-lg font-black text-foreground flex items-center gap-2">
+          <ImageIcon className="text-primary" size={20} /> Seletor Visual de Logotipo
         </h2>
-          <p className="text-xs text-gray-600 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
           Selecione uma das variações oficiais abaixo para definir a logo principal do site. A plataforma preserva proporções, cores e arquivos originais.
           </p>
       </div>
@@ -59,33 +59,33 @@ export function BrandEditor() {
               key={logo.url}
               type="button"
               onClick={() => { setSelectedLogo(logo.url); setCustomUrl(""); }}
-              className={`relative flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all text-left ${isSelected ? "border-red-600 bg-red-50/50 shadow-md ring-2 ring-red-100" : "border-gray-200 hover:border-gray-300 bg-gray-50/50"}`}
+              className={`relative flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all text-left ${isSelected ? "border-primary bg-primary/5 shadow-md ring-2 ring-red-100" : "border-border hover:border-border bg-muted/50"}`}
             >
               {isSelected && (
-                <span className="absolute top-2 right-2 h-5 w-5 rounded-full bg-red-600 text-white flex items-center justify-center">
+                <span className="absolute top-2 right-2 h-5 w-5 rounded-full bg-primary text-white flex items-center justify-center">
                   <Check size={12} />
                 </span>
               )}
-              <div className="h-16 w-full flex items-center justify-center bg-white rounded-lg p-2 border border-gray-100 mb-3 shadow-inner">
+              <div className="h-16 w-full flex items-center justify-center bg-white rounded-lg p-2 border border-border mb-3 shadow-inner">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={logo.previewUrl} alt={logo.name} className="max-h-12 max-w-full object-contain" />
               </div>
-              <span className="text-xs font-bold text-gray-800 text-center">{logo.name}</span>
+              <span className="text-xs font-bold text-foreground text-center">{logo.name}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="space-y-3 pt-4 border-t border-gray-100">
-        <label className="block text-xs font-bold text-gray-700 uppercase">Ou insira a URL de uma imagem personalizada</label>
+      <div className="space-y-3 pt-4 border-t border-border">
+        <label className="block text-xs font-bold text-foreground uppercase">Ou insira a URL de uma imagem personalizada</label>
         <div className="flex gap-3">
           <Input
             placeholder="https://exemplo.com/sua-logo.png"
             value={customUrl}
             onChange={(e) => setCustomUrl(e.target.value)}
-            className="bg-gray-50 border-gray-300 rounded-xl text-xs font-semibold"
+            className="bg-muted/60 border-border rounded-xl text-xs font-semibold"
           />
-          <Button onClick={handleSaveLogo} disabled={saving} className="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-6 rounded-xl shrink-0 gap-2">
+          <Button onClick={handleSaveLogo} disabled={saving} className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 rounded-xl shrink-0 gap-2">
             {saving ? <Loader2 className="animate-spin" size={15} /> : <Save size={15} />}
             Aplicar Logo
           </Button>

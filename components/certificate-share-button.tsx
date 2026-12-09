@@ -77,7 +77,7 @@ export function CertificateShareButton({
         rel="noopener noreferrer"
         aria-label="Compartilhar no WhatsApp"
         onClick={() => toast.success("Abrindo o WhatsApp...")}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-600/10 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-600 hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-success-600 bg-success-600/10 px-3 py-2 text-xs font-bold text-success-700 dark:text-success-300 transition hover:bg-success-600 hover:text-white"
       >
         <MessageCircle size={14} /> WhatsApp
       </a>
@@ -97,7 +97,7 @@ export function CertificateShareButton({
         type="button"
         onClick={handleCopyLink}
         aria-label="Copiar link do certificado"
-        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-primary hover:bg-primary/5 dark:hover:bg-primary/15"
       >
         <Copy size={14} /> Copiar Link
       </button>

@@ -33,7 +33,7 @@ export function CourseWaitlistButton({ courseId }: { courseId: number }) {
 
   if (subscribed) {
     return (
-      <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-6 py-3 rounded-xl font-bold text-sm">
+      <div className="inline-flex items-center gap-2 bg-success-50 text-success-700 border border-success-200 px-6 py-3 rounded-xl font-bold text-sm">
         <CheckCircle2 size={18} />
         <span>Aviso Ativado com Sucesso</span>
       </div>
@@ -48,7 +48,7 @@ export function CourseWaitlistButton({ courseId }: { courseId: number }) {
           placeholder="Seu melhor e-mail"
           value={emailInput}
           onChange={(e) => setEmailInput(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-border bg-white dark:bg-card text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 w-full sm:w-auto"
+          className="px-4 py-2.5 rounded-xl border border-border dark:border-border bg-white dark:bg-card text-foreground dark:text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary w-full sm:w-auto"
         />
         <button
           onClick={() => {
@@ -59,7 +59,7 @@ export function CourseWaitlistButton({ courseId }: { courseId: number }) {
             void handleWaitlist(emailInput);
           }}
           disabled={loading}
-          className="bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 shadow-md shadow-red-600/20 disabled:opacity-50 whitespace-nowrap"
+          className="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50 whitespace-nowrap"
         >
           {loading && <Loader2 size={16} className="animate-spin" />}
           <span>Confirmar Aviso</span>
@@ -78,7 +78,7 @@ export function CourseWaitlistButton({ courseId }: { courseId: number }) {
         void handleWaitlist();
       }}
       disabled={loading}
-      className="bg-amber-600 hover:bg-amber-700 text-white px-6 py-3.5 rounded-xl font-bold transition flex items-center gap-2 shadow-md shadow-amber-600/20 disabled:opacity-50"
+      className="bg-warn-600 hover:bg-warn-700 text-white px-6 py-3.5 rounded-xl font-bold transition flex items-center gap-2 shadow-md shadow-warn-600/20 disabled:opacity-50"
     >
       {loading && <Loader2 size={18} className="animate-spin" />}
       <Bell size={18} />

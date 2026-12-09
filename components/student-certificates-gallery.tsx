@@ -191,7 +191,7 @@ export function StudentCertificatesGallery() {
   if (loading) {
     return (
       <div className="surface-card flex items-center justify-center p-12 text-muted-foreground">
-        <Award className="animate-spin text-red-600 mr-2" size={20} />{" "}
+        <Award className="animate-spin text-primary mr-2" size={20} />{" "}
         Carregando certificados e histórico...
       </div>
     );
@@ -214,14 +214,14 @@ export function StudentCertificatesGallery() {
             type="button"
             onClick={handleDownloadAll}
             disabled={batchDownloading || certificates.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-300"
           >
             <Download size={15} /> {batchDownloading ? "Preparando ZIP..." : "Baixar todos em ZIP"}
           </button>
           <button
             type="button"
             onClick={handleExportHistoryPdf}
-            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-700 shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary/90 shadow-sm"
           >
             <FileText size={15} /> Exportar Histórico em PDF
           </button>
@@ -241,7 +241,7 @@ export function StudentCertificatesGallery() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Buscar por nome do curso ou código..."
-            className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
+            className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <div>
@@ -249,7 +249,7 @@ export function StudentCertificatesGallery() {
             value={levelFilter}
             onChange={e => setLevelFilter(e.target.value)}
             aria-label="Filtrar certificados por nível"
-            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
+            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="all">Todos os Níveis</option>
             <option value="Básico">Básico</option>
@@ -262,7 +262,7 @@ export function StudentCertificatesGallery() {
             value={modelFilter}
             onChange={e => setModelFilter(e.target.value)}
             aria-label="Filtrar certificados por tipo de modelo"
-            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
+            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="all">Todos os modelos</option>
             <option value="platform">Modelo da plataforma</option>
@@ -276,7 +276,7 @@ export function StudentCertificatesGallery() {
             value={sortOrder}
             onChange={e => setSortOrder(e.target.value as "newest" | "oldest")}
             aria-label="Ordenar certificados por data de emissão"
-            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
+            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="newest">Mais recentes primeiro</option>
             <option value="oldest">Mais antigos primeiro</option>
@@ -309,7 +309,7 @@ export function StudentCertificatesGallery() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-xs font-black uppercase text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-black uppercase text-primary dark:bg-red-950/50 dark:text-red-300">
                       <ShieldCheck size={14} /> Nível {cert.level}
                     </span>
                     <span className="text-xs text-muted-foreground">
@@ -334,7 +334,7 @@ export function StudentCertificatesGallery() {
                         href={downloadUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-700"
+                        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary/90"
                       >
                         <Download size={14} /> {cert.signedPdfUrl ? "Baixar PDF assinado" : "Baixar PDF oficial"}
                       </a>
@@ -348,7 +348,7 @@ export function StudentCertificatesGallery() {
                     {cert.certificateCode && (
                       <a
                         href={`/verificar/${encodeURIComponent(cert.certificateCode)}`}
-                        className="mb-3 inline-flex items-center gap-2 text-xs font-bold text-red-700 hover:text-red-800 dark:text-red-300"
+                        className="mb-3 inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-red-800 dark:text-red-300"
                       >
                         <ShieldCheck size={14} /> Validar autenticidade
                       </a>

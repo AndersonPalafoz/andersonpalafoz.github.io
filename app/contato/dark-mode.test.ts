@@ -9,11 +9,11 @@ describe("Contact page dark mode contrast", () => {
     const page = read("app/contato/page.tsx");
     const form = read("components/contact-form.tsx");
 
-    expect(page).toContain("dark:bg-slate-950");
-    expect(page).toContain("dark:text-slate-100");
-    expect(page).toContain("dark:bg-slate-900");
-    expect(form).toContain("dark:bg-slate-900/80");
-    expect(form).toContain("dark:text-slate-100");
-    expect(form).toContain("dark:placeholder:text-slate-500");
+    expect(page).toContain("dark:bg-background");
+    expect(page).toContain("dark:text-foreground");
+    expect(page).toContain("dark:bg-card");
+    expect(form).toContain("dark:bg-card/80");
+    expect(form).toContain("dark:text-foreground");
+    expect(form).toContain("dark:placeholder:text-muted-foreground");
   });
 });

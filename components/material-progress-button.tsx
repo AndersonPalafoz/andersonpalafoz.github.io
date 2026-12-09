@@ -44,8 +44,8 @@ export function MaterialProgressButton({ materialId }: { materialId: number }) {
   };
 
   if (loading || !authenticated) return null;
-  return <button type="button" onClick={() => void toggle()} disabled={saving} aria-pressed={completed} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold transition disabled:cursor-wait disabled:opacity-60 ${completed ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "border-gray-300 bg-white text-gray-700 hover:border-red-300 hover:text-red-600"}`}>
-    {saving ? <Loader2 size={17} className="animate-spin" /> : <CheckCircle2 size={17} className={completed ? "fill-emerald-600 text-white" : "text-gray-400"} />}
+  return <button type="button" onClick={() => void toggle()} disabled={saving} aria-pressed={completed} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold transition disabled:cursor-wait disabled:opacity-60 ${completed ? "border-success-200 bg-success-50 text-success-700 hover:bg-success-100" : "border-border bg-white text-foreground hover:border-primary/25 hover:text-primary"}`}>
+    {saving ? <Loader2 size={17} className="animate-spin" /> : <CheckCircle2 size={17} className={completed ? "fill-success-600 text-white" : "text-muted-foreground"} />}
     {completed ? "Material concluído" : "Marcar como concluído"}
   </button>;
 }

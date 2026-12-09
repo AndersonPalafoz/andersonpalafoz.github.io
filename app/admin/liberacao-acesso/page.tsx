@@ -189,7 +189,7 @@ export default function AdminManualAccessPage() {
   };
 
   if (authLoading || loading) {
-    return <div className="site-shell flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-red-600" size={34} /></div>;
+    return <div className="site-shell flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" size={34} /></div>;
   }
   if (!user || user.email?.toLowerCase() !== "palafozanderson@gmail.com") return null;
 
@@ -197,16 +197,16 @@ export default function AdminManualAccessPage() {
     <div className="site-shell min-h-screen bg-background pb-16 text-foreground">
       <header className="border-b border-border bg-card">
         <div className="page-container py-8">
-          <Link href="/admin" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-red-600"><ArrowLeft size={16} /> Painel administrativo</Link>
+          <Link href="/admin" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div><p className="text-xs font-black uppercase tracking-[0.2em] text-red-600">Super Admin · Concessão Especial</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Como super administrador (palafozanderson@gmail.com), libere acesso a qualquer curso ou material pago para contas cadastradas com busca rápida e trilha de auditoria.</p></div>
+            <div><p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Super Admin · Concessão Especial</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Como super administrador (palafozanderson@gmail.com), libere acesso a qualquer curso ou material pago para contas cadastradas com busca rápida e trilha de auditoria.</p></div>
           </div>
         </div>
       </header>
 
       <main className="page-container grid gap-6 py-8 lg:grid-cols-[420px_1fr]">
         <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-          <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-600"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-xs text-muted-foreground">Atribuição direta</p></div></div>
+          <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/5 text-primary"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-xs text-muted-foreground">Atribuição direta</p></div></div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="mb-1 block text-xs font-bold text-muted-foreground">Buscar Usuário por Nome ou E-mail</label>
@@ -221,8 +221,8 @@ export default function AdminManualAccessPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setItemType("course")} className={`rounded-xl py-2.5 text-xs font-black border transition ${itemType === "course" ? "bg-red-600 border-red-600 text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
-              <button type="button" onClick={() => setItemType("material")} className={`rounded-xl py-2.5 text-xs font-black border transition ${itemType === "material" ? "bg-red-600 border-red-600 text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
+              <button type="button" onClick={() => setItemType("course")} className={`rounded-xl py-2.5 text-xs font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
+              <button type="button" onClick={() => setItemType("material")} className={`rounded-xl py-2.5 text-xs font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
             </div>
 
             {itemType === "course" ? (
@@ -248,15 +248,15 @@ export default function AdminManualAccessPage() {
               <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex: Cortesia institucional, bolsa de estudos..." required />
             </div>
 
-            <div className="rounded-2xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-emerald-600" size={16} /> O acesso será concedido imediatamente na conta do usuário, registrando a operação em trilha segura.</div>
-            <Button type="submit" disabled={saving} className="w-full gap-2 bg-red-600 font-bold text-white hover:bg-red-700">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar Acesso Pago"}</Button>
+            <div className="rounded-2xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-success-600" size={16} /> O acesso será concedido imediatamente na conta do usuário, registrando a operação em trilha segura.</div>
+            <Button type="submit" disabled={saving} className="w-full gap-2 bg-primary font-bold text-white hover:bg-primary/90">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar Acesso Pago"}</Button>
           </form>
         </section>
 
         <section className="rounded-3xl border border-border bg-card p-6 shadow-sm space-y-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="font-black">Histórico de concessões manuais</h2><p className="text-xs text-muted-foreground">Filtre e ordene os registros persistidos</p></div>
-            <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-black text-red-700">{filteredGrants.length} de {grants.length}</span>
+            <span className="rounded-full bg-primary/5 px-3 py-1 text-xs font-black text-primary">{filteredGrants.length} de {grants.length}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -287,15 +287,15 @@ export default function AdminManualAccessPage() {
                   <article key={g.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <UserCheck size={15} className="text-red-600" />
+                        <UserCheck size={15} className="text-primary" />
                         <span className="text-sm font-black text-foreground">{g.userName || "Usuário"} ({g.userEmail})</span>
-                        <span className="rounded-md bg-red-100 dark:bg-red-950/60 px-2 py-0.5 text-[10px] font-black text-red-700 dark:text-red-300">{g.courseId ? "Curso" : "Material"}</span>
+                        <span className="rounded-md bg-primary/10 dark:bg-red-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-red-300">{g.courseId ? "Curso" : "Material"}</span>
                       </div>
                       <p className="text-xs text-muted-foreground flex items-center gap-1.5"><BookOpen size={13} /> {g.courseId ? `Curso ID #${g.courseId}` : `Material ID #${g.materialId}`}</p>
-                      <p className="text-xs font-medium text-slate-700 dark:text-slate-300 italic">&quot;{g.reason}&quot;</p>
+                      <p className="text-xs font-medium text-muted-foreground dark:text-muted-foreground italic">&quot;{g.reason}&quot;</p>
                       <p className="text-[10px] text-muted-foreground">Concedido em: {new Date(g.createdAt).toLocaleString("pt-BR")}</p>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => void handleRevoke(g)} disabled={revokingId === g.id} className="gap-1.5 border-red-200 text-red-700 hover:bg-red-50 text-xs font-bold shrink-0">
+                    <Button variant="outline" size="sm" onClick={() => void handleRevoke(g)} disabled={revokingId === g.id} className="gap-1.5 border-primary/25 text-primary hover:bg-primary/5 text-xs font-bold shrink-0">
                       {revokingId === g.id ? <Loader2 className="animate-spin" size={13} /> : null}
                       Revogar Acesso
                     </Button>
@@ -310,7 +310,7 @@ export default function AdminManualAccessPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600"><Sparkles size={24} /></div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success-50 text-success-600"><Sparkles size={24} /></div>
               <button onClick={() => setSuccessModalData(null)} className="rounded-full p-2 text-muted-foreground hover:bg-muted"><X size={18} /></button>
             </div>
             <div>
@@ -322,7 +322,7 @@ export default function AdminManualAccessPage() {
               <p><strong className="text-foreground">Conteúdo:</strong> {successModalData.itemTitle}</p>
               <p><strong className="text-foreground">Justificativa:</strong> {successModalData.reason}</p>
             </div>
-            <Button onClick={() => setSuccessModalData(null)} className="w-full bg-red-600 font-bold text-white hover:bg-red-700">Entendido</Button>
+            <Button onClick={() => setSuccessModalData(null)} className="w-full bg-primary font-bold text-white hover:bg-primary/90">Entendido</Button>
           </div>
         </div>
       )}

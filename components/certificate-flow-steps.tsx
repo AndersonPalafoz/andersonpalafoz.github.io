@@ -36,7 +36,7 @@ export function CertificateFlowSteps({
           const complete = index < activeIndex;
           const active = index === activeIndex;
           return (
-            <li key={step.id} className={`min-w-0 rounded-xl px-2 py-2.5 ${active ? "bg-red-600 text-white shadow-sm shadow-red-600/20" : complete ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200" : "bg-muted/60 text-muted-foreground"}`}>
+            <li key={step.id} className={`min-w-0 rounded-xl px-2 py-2.5 ${active ? "bg-primary text-white shadow-sm shadow-primary/20" : complete ? "bg-success-50 text-success-800 dark:bg-success-950/30 dark:text-success-200" : "bg-muted/60 text-muted-foreground"}`}>
               <span className="flex items-center gap-1.5">
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${active ? "bg-white/15" : "bg-background/80"}`}>
                   {complete ? <CheckCircle2 size={14} /> : <Icon size={14} />}

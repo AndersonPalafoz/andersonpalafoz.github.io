@@ -28,7 +28,7 @@ export function ClassLeaderboard() {
   if (loading) {
     return (
       <div className="surface-card p-8 flex items-center justify-center min-h-[250px]">
-        <Loader2 className="animate-spin text-red-600" size={32} />
+        <Loader2 className="animate-spin text-primary" size={32} />
       </div>
     );
   }
@@ -46,7 +46,7 @@ export function ClassLeaderboard() {
             Compare seu desempenho, ofensiva e quantidade de medalhas com os colegas da plataforma.
           </p>
         </div>
-        <div className="hidden sm:flex items-center gap-2 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 rounded-2xl px-4 py-2.5 text-xs font-bold text-red-700 dark:text-red-300">
+        <div className="hidden sm:flex items-center gap-2 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 rounded-2xl px-4 py-2.5 text-xs font-bold text-primary dark:text-red-300">
           <Users size={16} /> Alunos Ativos
         </div>
       </div>
@@ -74,11 +74,11 @@ export function ClassLeaderboard() {
                 <tr key={item.rank} className="hover:bg-muted/50 transition">
                   <td className="py-3.5 px-4 font-black">
                     {item.rank === 1 ? (
-                      <span className="inline-flex items-center justify-center h-7 w-7 rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 font-black shadow-xs">
+                      <span className="inline-flex items-center justify-center h-7 w-7 rounded-xl bg-warn-100 text-warn-700 dark:bg-warn-950/60 dark:text-warn-400 font-black shadow-xs">
                         1º
                       </span>
                     ) : item.rank === 2 ? (
-                      <span className="inline-flex items-center justify-center h-7 w-7 rounded-xl bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-black">
+                      <span className="inline-flex items-center justify-center h-7 w-7 rounded-xl bg-border text-muted-foreground dark:bg-muted dark:text-muted-foreground font-black">
                         2º
                       </span>
                     ) : item.rank === 3 ? (
@@ -93,12 +93,12 @@ export function ClassLeaderboard() {
                     {item.name || "Aluno(a)"}
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <span className="inline-flex items-center gap-1 font-black text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-full text-[11px]">
+                    <span className="inline-flex items-center gap-1 font-black text-warn-600 dark:text-warn-400 bg-warn-50 dark:bg-warn-950/40 px-2.5 py-1 rounded-full text-[11px]">
                       <Flame size={13} /> {item.streakDays} dias
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <span className="inline-flex items-center gap-1 font-bold text-red-600 dark:text-red-400">
+                    <span className="inline-flex items-center gap-1 font-bold text-primary dark:text-red-400">
                       <Award size={14} /> {item.medalsCount}
                     </span>
                   </td>

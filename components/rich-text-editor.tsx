@@ -30,15 +30,15 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
 
   return (
     <div className="space-y-2">
-      {label && <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">{label}</label>}
-      <div className="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+      {label && <label className="block text-xs font-bold text-foreground dark:text-muted-foreground">{label}</label>}
+      <div className="rounded-2xl border border-border dark:border-border bg-white dark:bg-card overflow-hidden shadow-xs">
         {/* Barra de Ferramentas */}
-        <div className="flex items-center justify-between border-b border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/60 px-3 py-2">
+        <div className="flex items-center justify-between border-b border-border dark:border-border bg-muted/60 dark:bg-muted/60 px-3 py-2">
           <div className="flex items-center gap-1 flex-wrap">
             <button
               type="button"
               onClick={() => insertTag("**", "**")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Negrito"
             >
               <Bold size={15} />
@@ -46,16 +46,16 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("*", "*")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Itálico"
             >
               <Italic size={15} />
             </button>
-            <span className="h-4 w-px bg-gray-300 dark:bg-slate-700 mx-1" />
+            <span className="h-4 w-px bg-muted dark:bg-muted mx-1" />
             <button
               type="button"
               onClick={() => insertTag("# ")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Título 1"
             >
               <Heading1 size={15} />
@@ -63,16 +63,16 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("## ")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Título 2"
             >
               <Heading2 size={15} />
             </button>
-            <span className="h-4 w-px bg-gray-300 dark:bg-slate-700 mx-1" />
+            <span className="h-4 w-px bg-muted dark:bg-muted mx-1" />
             <button
               type="button"
               onClick={() => insertTag("- ")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Lista com marcadores"
             >
               <List size={15} />
@@ -80,16 +80,16 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("1. ")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Lista numerada"
             >
               <ListOrdered size={15} />
             </button>
-            <span className="h-4 w-px bg-gray-300 dark:bg-slate-700 mx-1" />
+            <span className="h-4 w-px bg-muted dark:bg-muted mx-1" />
             <button
               type="button"
               onClick={() => insertTag("> ")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Citação"
             >
               <Quote size={15} />
@@ -97,24 +97,24 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("[", "](https://)")}
-              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Link"
             >
               <LinkIcon size={15} />
             </button>
           </div>
-          <div className="flex items-center gap-1 bg-gray-200 dark:bg-slate-700 p-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-muted dark:bg-muted p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setActiveTab("write")}
-              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${activeTab === "write" ? "bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-xs" : "text-gray-600 dark:text-gray-300"}`}
+              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${activeTab === "write" ? "bg-white dark:bg-card text-foreground dark:text-foreground shadow-xs" : "text-muted-foreground dark:text-muted-foreground"}`}
             >
               Editar
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("preview")}
-              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${activeTab === "preview" ? "bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-xs" : "text-gray-600 dark:text-gray-300"}`}
+              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${activeTab === "preview" ? "bg-white dark:bg-card text-foreground dark:text-foreground shadow-xs" : "text-muted-foreground dark:text-muted-foreground"}`}
             >
               Pré-visualizar
             </button>
@@ -128,11 +128,11 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder || "Digite o conteúdo formatado..."}
-            className="w-full bg-transparent p-4 text-xs font-medium text-gray-900 dark:text-white focus:outline-none resize-y"
+            className="w-full bg-transparent p-4 text-xs font-medium text-foreground dark:text-foreground focus:outline-none resize-y"
           />
         ) : (
-          <div className="p-4 min-h-[120px] text-xs prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
-            {value || <span className="text-gray-400 italic">Nenhum conteúdo para pré-visualizar.</span>}
+          <div className="p-4 min-h-[120px] text-xs prose dark:prose-invert max-w-none text-foreground dark:text-muted-foreground whitespace-pre-wrap">
+            {value || <span className="text-muted-foreground italic">Nenhum conteúdo para pré-visualizar.</span>}
           </div>
         )}
       </div>

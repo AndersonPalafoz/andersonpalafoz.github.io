@@ -30,7 +30,7 @@ describe("security inactivity and dashboard avatar contracts", () => {
     expect(source).toContain("AVATAR_CACHE_KEY_PREFIX");
     expect(source).toContain("session.user?.avatarUrl || session.user?.image");
     expect(source).toContain("avatarLoading");
-    expect(source).toContain("animate-pulse bg-slate-200");
+    expect(source).toContain("animate-pulse bg-border");
     expect(source).toContain('fetchPriority="high"');
     expect(source).toContain('loading="eager"');
     expect(source).toContain("onLoad={() => setAvatarLoading(false)}");

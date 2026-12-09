@@ -15,10 +15,10 @@ interface StatsProps {
 }
 
 const metricDefinitions = [
-  { key: "coursesCount", label: "Cursos publicados", icon: BookOpen, tone: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300", accent: "border-t-red-500" },
-  { key: "studentsCount", label: "Alunos cadastrados", icon: Users, tone: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300", accent: "border-t-blue-500" },
-  { key: "materialsCount", label: "Materiais didáticos", icon: CheckSquare, tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300", accent: "border-t-amber-500" },
-  { key: "enrollmentsCount", label: "Matrículas ativas", icon: Award, tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", accent: "border-t-emerald-500" },
+  { key: "coursesCount", label: "Cursos publicados", icon: BookOpen, tone: "bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300", accent: "border-t-red-500" },
+  { key: "studentsCount", label: "Alunos cadastrados", icon: Users, tone: "bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200", accent: "border-t-brand-500" },
+  { key: "materialsCount", label: "Materiais didáticos", icon: CheckSquare, tone: "bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300", accent: "border-t-warn-500" },
+  { key: "enrollmentsCount", label: "Matrículas ativas", icon: Award, tone: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300", accent: "border-t-success-500" },
 ] as const;
 
 export function StudentStyleDashboardStats({ coursesCount, studentsCount, materialsCount, enrollmentsCount, isLoading = false, contextLabel = "Visão geral", contextDescription = "Indicadores essenciais da sua operação acadêmica." }: StatsProps) {

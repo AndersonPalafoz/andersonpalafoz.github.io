@@ -70,35 +70,35 @@ export default function SobrePage() {
   return (
     <main className="w-full bg-background text-foreground transition-colors duration-300">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/60 px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28 border-b border-slate-200 dark:border-slate-800">
+      <section className="public-hero relative px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
             <div className="space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-red-600 dark:text-red-400 border border-red-500/20">
+              <span className="section-kicker">
                 <Sparkles size={14} aria-hidden="true" />
                 Trajetória Acadêmica e Profissional
               </span>
-              <h1 className="text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl text-slate-900 dark:text-white">
+              <h1 className="text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl text-foreground dark:text-foreground">
                 Sobre
-                <span className="block text-red-600 dark:text-red-500">Anderson Bacelar Palafoz</span>
+                <span className="block text-primary dark:text-red-500">Anderson Bacelar Palafoz</span>
               </h1>
-              <p className="text-lg leading-8 text-slate-600 dark:text-slate-300">
-                Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-slate-900 dark:text-white">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador de linguística, letramento étnico-racial e metodologias ativas para o ensino de idiomas.
+              <p className="text-lg leading-8 text-muted-foreground dark:text-muted-foreground">
+                Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador de linguística, letramento étnico-racial e metodologias ativas para o ensino de idiomas.
               </p>
-              <p className="max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 px-4 py-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
+              <p className="max-w-2xl rounded-2xl border border-border dark:border-border bg-muted dark:bg-card px-4 py-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
                 As aulas são organizadas do <strong>A1 ao B2</strong>; a biblioteca de materiais pode avançar até os níveis <strong>C1 e C2</strong>, conforme o objetivo de estudo.
               </p>
               <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/aulas"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 px-6 py-3 font-bold text-white transition-all shadow-lg shadow-red-600/20 active:scale-[0.98]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 px-6 py-3 font-bold text-white transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
                 >
                   Conhecer Aulas
                   <ArrowRight size={18} aria-hidden="true" />
                 </Link>
                 <Link
                   href="/materiais"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-3 font-bold text-slate-900 dark:text-white transition-all hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.98]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border dark:border-border bg-white dark:bg-muted px-6 py-3 font-bold text-foreground dark:text-foreground transition-all hover:bg-muted dark:hover:bg-muted active:scale-[0.98]"
                 >
                   Explorar Materiais
                 </Link>
@@ -106,20 +106,20 @@ export default function SobrePage() {
             </div>
 
             <div className="relative">
-              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-xl sm:p-10">
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:text-red-400">Resumo Profissional</p>
-                <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">Compromisso com a excelência acadêmica</h2>
-                <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300 text-sm">
+              <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-8 shadow-xl sm:p-10">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-red-400">Resumo Profissional</p>
+                <h2 className="mt-3 text-2xl font-black text-foreground dark:text-foreground">Compromisso com a excelência acadêmica</h2>
+                <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
                   Com sólida formação universitária e atuação em Salvador (Bahia), Anderson alia o rigor teórico da linguística à aplicação prática em sala de aula, ajudando alunos a destravarem o inglês com segurança e autonomia.
                 </p>
-                <div className="mt-8 grid grid-cols-2 gap-6 border-t border-slate-100 dark:border-slate-800 pt-6">
+                <div className="mt-8 grid grid-cols-2 gap-6 border-t border-border dark:border-border pt-6">
                   <div>
-                    <p className="text-3xl font-black text-red-600 dark:text-red-400">UFBA</p>
-                    <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Letras com Inglês</p>
+                    <p className="text-3xl font-black text-primary dark:text-red-400">UFBA</p>
+                    <p className="mt-1 text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Letras com Inglês</p>
                   </div>
                   <div>
-                    <p className="text-3xl font-black text-red-600 dark:text-red-400">ESA</p>
-                    <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Modelo Metodológico</p>
+                    <p className="text-3xl font-black text-primary dark:text-red-400">ESA</p>
+                    <p className="mt-1 text-xs font-semibold text-muted-foreground dark:text-muted-foreground">Modelo Metodológico</p>
                   </div>
                 </div>
               </div>
@@ -129,41 +129,41 @@ export default function SobrePage() {
       </section>
 
       {/* Academic Background Section */}
-      <section className="bg-white dark:bg-slate-950 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-slate-200 dark:border-slate-800">
+      <section className="bg-card px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center sm:mb-16">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:text-red-400">Base Universitária</p>
-            <h2 className="text-3xl font-black sm:text-4xl text-slate-900 dark:text-white">Formação Acadêmica e Pesquisa</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-400 text-sm">
+            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-red-400">Base Universitária</p>
+            <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Formação Acadêmica e Pesquisa</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-sm">
               Trajetória consolidada na Universidade Federal da Bahia, com foco em estudos linguísticos avançados.
             </p>
           </div>
 
           <div className="grid gap-8 md:grid-cols-2">
-            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-8 shadow-sm">
+            <div className="rounded-3xl border border-border dark:border-border bg-muted/60 dark:bg-card p-8 shadow-sm">
               <div className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-red-400">
                   <GraduationCap size={24} aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white">Licenciatura em Letras com Inglês</h3>
-                  <p className="mt-1 text-xs font-black text-red-600 dark:text-red-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
-                  <p className="mt-3 leading-7 text-slate-600 dark:text-slate-300 text-sm">
+                  <h3 className="text-xl font-black text-foreground dark:text-foreground">Licenciatura em Letras com Inglês</h3>
+                  <p className="mt-1 text-xs font-black text-primary dark:text-red-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
+                  <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
                     Formação com habilitação específica no ensino da língua inglesa, englobando fonética, fonologia, morfologia, sintaxe, pragmática e teorias contemporâneas de aquisição de linguagem.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-8 shadow-sm">
+            <div className="rounded-3xl border border-border dark:border-border bg-muted/60 dark:bg-card p-8 shadow-sm">
               <div className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-red-400">
                   <BookOpen size={24} aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white">Bacharelado em Inglês</h3>
-                  <p className="mt-1 text-xs font-black text-red-600 dark:text-red-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
-                  <p className="mt-3 leading-7 text-slate-600 dark:text-slate-300 text-sm">
+                  <h3 className="text-xl font-black text-foreground dark:text-foreground">Bacharelado em Inglês</h3>
+                  <p className="mt-1 text-xs font-black text-primary dark:text-red-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
+                  <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
                     Aprofundamento na literatura, na estrutura formal da língua e em pesquisas acadêmicas voltadas para a análise morfossintática e o uso de recursos textuais autênticos.
                   </p>
                 </div>
@@ -174,24 +174,24 @@ export default function SobrePage() {
       </section>
 
       {/* Timeline Section */}
-      <section className="bg-slate-50 dark:bg-slate-900/60 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-slate-200 dark:border-slate-800">
+      <section className="bg-muted/60 dark:bg-card/60 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-border dark:border-border">
         <div className="mx-auto max-w-5xl">
           <div className="mb-12 text-center sm:mb-16">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:text-red-400">Evolução</p>
-            <h2 className="text-3xl font-black sm:text-4xl text-slate-900 dark:text-white">Linha do Tempo Profissional</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-400 text-sm">
+            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-red-400">Evolução</p>
+            <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Linha do Tempo Profissional</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-sm">
               Passos marcantes na consolidação da carreira docente e acadêmica.
             </p>
           </div>
 
           <div className="space-y-6">
             {timelineEvents.map((item, index) => (
-              <div key={index} className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
-                <span className="inline-block rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 px-3 py-1 text-xs font-bold">
+              <div key={index} className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-6 shadow-sm sm:p-8">
+                <span className="inline-block rounded-xl bg-primary/10 text-primary dark:text-red-400 px-3 py-1 text-xs font-bold">
                   {item.period}
                 </span>
-                <h3 className="mt-3 text-xl font-black text-slate-900 dark:text-white">{item.titulo}</h3>
-                <p className="mt-2 leading-7 text-slate-600 dark:text-slate-300 text-sm">{item.descricao}</p>
+                <h3 className="mt-3 text-xl font-black text-foreground dark:text-foreground">{item.titulo}</h3>
+                <p className="mt-2 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">{item.descricao}</p>
               </div>
             ))}
           </div>
@@ -199,24 +199,24 @@ export default function SobrePage() {
       </section>
 
       {/* Research & Interests */}
-      <section className="bg-white dark:bg-slate-950 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-slate-200 dark:border-slate-800">
+      <section className="bg-card px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center sm:mb-16">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:text-red-400">Investigação e Prática</p>
-            <h2 className="text-3xl font-black sm:text-4xl text-slate-900 dark:text-white">Áreas de Pesquisa e Interesse</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-400 text-sm">
+            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-red-400">Investigação e Prática</p>
+            <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Áreas de Pesquisa e Interesse</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-sm">
               Temas que fundamentam a curadoria de materiais, artigos e metodologias aplicadas na plataforma.
             </p>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {researchInterests.map((item) => (
-              <div key={item.titulo} className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6 transition hover:border-red-500/40">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+              <div key={item.titulo} className="rounded-3xl border border-border dark:border-border bg-muted/60 dark:bg-card p-6 transition hover:border-red-500/40">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-red-400">
                   <Award size={22} aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 font-black text-slate-900 dark:text-white">{item.titulo}</h3>
-                <p className="mt-2 text-xs leading-6 text-slate-600 dark:text-slate-400">{item.descricao}</p>
+                <h3 className="mt-4 font-black text-foreground dark:text-foreground">{item.titulo}</h3>
+                <p className="mt-2 text-xs leading-6 text-muted-foreground dark:text-muted-foreground">{item.descricao}</p>
               </div>
             ))}
           </div>
@@ -224,63 +224,63 @@ export default function SobrePage() {
       </section>
 
       {/* Teaching Philosophy */}
-      <section className="bg-slate-50 dark:bg-slate-900/60 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24">
+      <section className="bg-muted/60 dark:bg-card/60 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:text-red-400">Metodologia ESA</p>
-              <h2 className="text-3xl font-black leading-tight sm:text-4xl text-slate-900 dark:text-white">
+              <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-red-400">Metodologia ESA</p>
+              <h2 className="text-3xl font-black leading-tight sm:text-4xl text-foreground dark:text-foreground">
                 Filosofia de Ensino Baseada em Objetivos Claros
               </h2>
-              <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300 text-sm">
-                O ensino de inglês não deve ser mecânico. A abordagem pedagógica prioriza o modelo <strong className="font-semibold text-slate-900 dark:text-white">Engage, Study, Activate (ESA)</strong>, separando momentos de aquecimento, estudo aprofundado de morfologia/sintaxe e ativação prática individualizada.
+              <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
+                O ensino de inglês não deve ser mecânico. A abordagem pedagógica prioriza o modelo <strong className="font-semibold text-foreground dark:text-foreground">Engage, Study, Activate (ESA)</strong>, separando momentos de aquecimento, estudo aprofundado de morfologia/sintaxe e ativação prática individualizada.
               </p>
-              <ul className="mt-6 space-y-3 text-slate-700 dark:text-slate-300 text-sm">
+              <ul className="mt-6 space-y-3 text-muted-foreground dark:text-muted-foreground text-sm">
                 <li className="flex items-center gap-3">
-                  <span className="h-2 w-2 rounded-full bg-red-600" />
+                  <span className="h-2 w-2 rounded-full bg-primary" />
                   <span>Aulas estruturadas com objetivos explícitos e mensuráveis.</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="h-2 w-2 rounded-full bg-red-600" />
+                  <span className="h-2 w-2 rounded-full bg-primary" />
                   <span>Materiais didáticos originais, worksheets e leituras contextualizadas.</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="h-2 w-2 rounded-full bg-red-600" />
+                  <span className="h-2 w-2 rounded-full bg-primary" />
                   <span>Integração de tecnologia e ferramentas de produtividade acadêmica.</span>
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-xl sm:p-10 space-y-6">
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white">Valores e Princípios</h3>
+            <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-8 shadow-xl sm:p-10 space-y-6">
+              <h3 className="text-2xl font-black text-foreground dark:text-foreground">Valores e Princípios</h3>
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-red-400">
                     <Lightbulb size={20} aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="font-bold text-slate-900 dark:text-white text-sm">Clareza e Transparência</h4>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Explicações diretas e objetivas, sem complexidade desnecessária.</p>
+                    <h4 className="font-bold text-foreground dark:text-foreground text-sm">Clareza e Transparência</h4>
+                    <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">Explicações diretas e objetivas, sem complexidade desnecessária.</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-red-400">
                     <Users size={20} aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="font-bold text-slate-900 dark:text-white text-sm">Respeito à Diversidade</h4>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Inclusão e representatividade étnico-racial em todas as frentes educativas.</p>
+                    <h4 className="font-bold text-foreground dark:text-foreground text-sm">Respeito à Diversidade</h4>
+                    <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">Inclusão e representatividade étnico-racial em todas as frentes educativas.</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-red-400">
                     <Heart size={20} aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="font-bold text-slate-900 dark:text-white text-sm">Dedicação ao Aluno</h4>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Acompanhamento contínuo do progresso para garantir autonomia.</p>
+                    <h4 className="font-bold text-foreground dark:text-foreground text-sm">Dedicação ao Aluno</h4>
+                    <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">Acompanhamento contínuo do progresso para garantir autonomia.</p>
                   </div>
                 </div>
               </div>
@@ -290,16 +290,16 @@ export default function SobrePage() {
       </section>
 
       {/* CTA Section */}
-      <section className="border-y border-slate-200 bg-slate-900 px-4 py-14 text-white dark:border-slate-800 sm:px-6 lg:px-16 lg:py-18">
+      <section className="border-y border-border bg-stone-800 px-4 py-14 text-white dark:border-border dark:bg-stone-900 sm:px-6 lg:px-16 lg:py-18">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-red-300">Próximo passo</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Quer aprender inglês com uma abordagem clara?</h2>
-            <p className="mt-3 leading-7 text-slate-300">Conheça as aulas e encontre o formato mais adequado para seus objetivos.</p>
+            <p className="mt-3 leading-7 text-muted-foreground">Conheça as aulas e encontre o formato mais adequado para seus objetivos.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 font-bold text-white transition hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-600 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
+            <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand-700 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
           </div>
         </div>
       </section>

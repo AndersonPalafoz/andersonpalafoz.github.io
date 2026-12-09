@@ -35,8 +35,8 @@ export function YouTubePlayer({
 
   if (!videoId || !embedUrl) {
     return (
-      <div className={`bg-red-50 border border-red-200 rounded-lg p-4 ${className}`}>
-        <div className="flex items-center gap-2 text-red-700">
+      <div className={`bg-primary/5 border border-primary/25 rounded-lg p-4 ${className}`}>
+        <div className="flex items-center gap-2 text-primary">
           <AlertCircle size={20} />
           <p className="text-sm">URL de vídeo inválida. Verifique o link do YouTube.</p>
         </div>
@@ -70,7 +70,7 @@ export function YouTubePlayer({
   return (
     <div className={className}>
       {showThumbnail && (
-        <div className="mb-4 rounded-lg overflow-hidden bg-gray-900">
+        <div className="mb-4 rounded-lg overflow-hidden bg-stone-800">
           <img
             src={thumbnailUrl || ""}
             alt={title}
@@ -94,8 +94,8 @@ export function YouTubePlayer({
       </div>
 
       {error && (
-        <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-700 text-sm">{error}</p>
+        <div className="mt-4 bg-primary/5 border border-primary/25 rounded-lg p-4">
+          <p className="text-primary text-sm">{error}</p>
         </div>
       )}
     </div>
@@ -168,7 +168,7 @@ export function YouTubePlayerGrid({
             height="auto"
             aspectRatio="16:9"
           />
-          <p className="mt-2 text-sm font-medium text-gray-900">{video.title}</p>
+          <p className="mt-2 text-sm font-medium text-foreground">{video.title}</p>
         </div>
       ))}
     </div>
