@@ -1,11 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { and, desc, eq } from "drizzle-orm";
-import { activities, userActivityProgress, users } from "@/drizzle/schema";
-import { canManageCourse, canManageCourseOffer, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { userActivityProgress } from "@/drizzle/schema";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { createSignedLearningAudioUrl } from "@/lib/learning-storage";
+import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
+import { speakingAccessScope } from "@/lib/speaking-access";
 
 export const dynamic = "force-dynamic";
 
@@ -22,30 +21,24 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Atividade inválida." }, { status: 400 });
     }
 
+    const userId = session.user.id;
+    if (!userId) return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
+    const isAdministrator = session.user.role === "admin" || session.user.role === "super_admin";
     const submissions = await db.query.userActivityProgress.findMany({
-      where: activityId ? eq(userActivityProgress.activityId, activityId) : undefined,
+      where: and(
+        speakingAccessScope(userId, isAdministrator),
+        activityId ? eq(userActivityProgress.activityId, activityId) : undefined,
+      ),
       with: { user: true, activity: true },
       orderBy: desc(userActivityProgress.submittedAt),
       limit: 500,
     });
-    const isAdministrator = session.user.role === "admin" || session.user.role === "super_admin";
-    const permissionCache = new Map<string, boolean>();
     const speakingSubmissions = [];
 
     for (const submission of submissions) {
       if (!submission.audioResponseUrl?.trim() || !submission.activity) continue;
-      if (!isAdministrator) {
-        const activity = submission.activity;
-        const key = `${activity.courseId}:${activity.offerId ?? "legacy"}`;
-        let permitted = permissionCache.get(key);
-        if (permitted === undefined) {
-          permitted = activity.offerId
-            ? await canManageCourseOffer(session, activity.offerId)
-            : await canManageCourse(session, activity.courseId);
-          permissionCache.set(key, permitted);
-        }
-        if (!permitted) continue;
-      }
+      const audioPath = getLearningAudioObjectPath(submission.audioResponseUrl);
+      if (!audioPath.startsWith(`student-attempt/${submission.userId}/`)) continue;
 
       speakingSubmissions.push({
         id: submission.id,
@@ -54,7 +47,7 @@ export async function GET(request: NextRequest) {
         studentEmail: submission.user?.email || "",
         activityId: submission.activityId,
         activityTitle: submission.activity.title || "Prática de Speaking",
-        audioUrl: await createSignedLearningAudioUrl(submission.audioResponseUrl),
+        audioUrl: await createSignedLearningAudioUrl(audioPath),
         transcript: "",
         feedback: submission.teacherFeedback || "",
         score: submission.score || 0,
@@ -70,55 +63,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Faça login para enviar sua gravação." }, { status: 401 });
-    }
-
-    const body = await request.json().catch(() => null);
-    if (!body || !body.activityId || !body.audioUrl) {
-      return NextResponse.json({ error: "Atividade e URL do áudio são obrigatórias." }, { status: 400 });
-    }
-
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!user) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 401 });
-
-    const activityId = Number(body.activityId);
-    const audioUrl = String(body.audioUrl);
-    const submissionText = body.transcript ? String(body.transcript) : "";
-
-    // Verificar se já existe progresso para esta atividade
-    const existing = await db.query.userActivityProgress.findFirst({
-      where: and(eq(userActivityProgress.userId, user.id), eq(userActivityProgress.activityId, activityId)),
-    });
-
-    if (existing) {
-      const [updated] = await db.update(userActivityProgress)
-        .set({
-          audioResponseUrl: audioUrl,
-          status: "in_progress",
-          submittedAt: new Date(),
-        })
-        .where(eq(userActivityProgress.id, existing.id))
-        .returning();
-      return NextResponse.json({ success: true, progress: updated });
-    } else {
-      const [inserted] = await db.insert(userActivityProgress).values({
-        userId: user.id,
-        activityId,
-        audioResponseUrl: audioUrl,
-        status: "in_progress",
-        score: 0,
-        submittedAt: new Date(),
-      }).returning();
-      return NextResponse.json({ success: true, progress: inserted });
-    }
-  } catch (error) {
-    console.error("Error saving speaking submission:", error);
-    return NextResponse.json({ error: "Erro ao salvar áudio da atividade." }, { status: 500 });
-  }
+export async function POST() {
+  return NextResponse.json({ error: "Envie gravações pela rota de tentativas de Speaking." }, { status: 410 });
 }
 
 export async function PATCH(request: Request) {
@@ -134,19 +80,9 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "ID de progresso inválido." }, { status: 400 });
     }
 
-    const progress = await db.query.userActivityProgress.findFirst({
-      where: eq(userActivityProgress.id, progressId),
-      with: { activity: true },
-    });
-    if (!progress?.activity) return NextResponse.json({ error: "Submissão não encontrada." }, { status: 404 });
-
+    const userId = session.user.id;
+    if (!userId) return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     const isAdministrator = session.user.role === "admin" || session.user.role === "super_admin";
-    if (!isAdministrator) {
-      const allowed = progress.activity.offerId
-        ? await canManageCourseOffer(session, progress.activity.offerId)
-        : await canManageCourse(session, progress.activity.courseId);
-      if (!allowed) return NextResponse.json({ error: "Submissão não encontrada." }, { status: 404 });
-    }
 
     const feedback = typeof body.feedback === "string" ? body.feedback.trim().slice(0, 5000) : "";
     const score = body.score !== undefined ? Number(body.score) : 100;
@@ -158,7 +94,7 @@ export async function PATCH(request: Request) {
       .set({ teacherFeedback: feedback, score, status: "completed" })
       .where(and(
         eq(userActivityProgress.id, progressId),
-        eq(userActivityProgress.activityId, progress.activityId),
+        speakingAccessScope(userId, isAdministrator),
       ))
       .returning();
 

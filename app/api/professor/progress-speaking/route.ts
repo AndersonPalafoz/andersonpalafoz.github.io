@@ -3,7 +3,17 @@ import { authOptions } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { speakingAttempts, users, lessonProgress, userActivityProgress, courseOfferStudents } from "@/drizzle/schema";
-import { uploadLearningAudio } from "@/lib/learning-storage";
+import { createSignedLearningAudioUrl, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { speakingAccessScope } from "@/lib/speaking-access";
+
+async function signProgressAudio(value: string | null, kind: "student-attempt" | "teacher-feedback", ownerId?: number) {
+  if (!value) return null;
+  const path = getLearningAudioObjectPath(value);
+  const prefix = ownerId ? `${kind}/${ownerId}/` : `${kind}/`;
+  if (!path.startsWith(prefix)) throw new Error("Referência de áudio incompatível.");
+  return createSignedLearningAudioUrl(path);
+}
 import { UploadValidationError } from "@/lib/upload-content";
 import { buildPedagogicalInterventions } from "@/lib/pedagogical-interventions";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
@@ -14,8 +24,8 @@ import type { AdminAuthSession } from "@/lib/admin-auth";
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || (session.user.role !== "professor" && session.user.role !== "admin")) {
+    const session = await requireTeacherOrAdmin();
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -38,7 +48,7 @@ export async function GET(request: NextRequest) {
     if (contextualStudentIds && contextualStudentIds.length === 0) {
       return NextResponse.json({ students: [], lessonProgress: [], activityProgress: [], speakingAttempts: [], interventions: [], context });
     }
-    if (session.user.role === "admin") {
+    if (session.user.role === "admin" || session.user.role === "super_admin") {
       assignedStudents = await db.query.users.findMany({
         where: contextualStudentIds ? inArray(users.id, contextualStudentIds) : eq(users.role, "user"),
       });
@@ -63,7 +73,7 @@ export async function GET(request: NextRequest) {
     }) : [];
 
     const allActivityProgress = studentIds.length > 0 ? await db.query.userActivityProgress.findMany({
-      where: inArray(userActivityProgress.userId, studentIds),
+      where: and(inArray(userActivityProgress.userId, studentIds), speakingAccessScope(session.user.id, session.user.role === "admin" || session.user.role === "super_admin")),
       with: {
         activity: true,
       },
@@ -73,18 +83,30 @@ export async function GET(request: NextRequest) {
       orderBy: (table, { desc }) => desc(table.attemptNumber),
     }) : [];
 
+    const authorizedPairs = new Set(allActivityProgress.map((progress) => `${progress.userId}:${progress.activityId}`));
+    const authorizedAttempts = allSpeakingAttempts.filter((attempt) => authorizedPairs.has(`${attempt.userId}:${attempt.activityId}`));
+    const signedProgress = await Promise.all(allActivityProgress.map(async (progress) => ({
+      ...progress,
+      audioResponseUrl: await signProgressAudio(progress.audioResponseUrl, "student-attempt", progress.userId),
+      teacherAudioFeedbackUrl: await signProgressAudio(progress.teacherAudioFeedbackUrl, "teacher-feedback"),
+    })));
+    const signedAttempts = await Promise.all(authorizedAttempts.map(async (attempt) => ({
+      ...attempt,
+      audioResponseUrl: await signProgressAudio(attempt.audioResponseUrl, "student-attempt", attempt.userId),
+      teacherAudioFeedbackUrl: await signProgressAudio(attempt.teacherAudioFeedbackUrl, "teacher-feedback"),
+    })));
     return NextResponse.json({
       students: assignedStudents,
       lessonProgress: allLessonProgress,
-      activityProgress: allActivityProgress,
-      speakingAttempts: allSpeakingAttempts,
+      activityProgress: signedProgress,
+      speakingAttempts: signedAttempts,
       interventions: buildPedagogicalInterventions({
         students: assignedStudents,
         activityProgress: allActivityProgress,
-        speakingAttempts: allSpeakingAttempts,
+        speakingAttempts: authorizedAttempts,
       }),
       context: context ? { kind: context.kind, offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Error fetching progress/speaking:", error);
     return NextResponse.json({ error: "Failed to fetch progress" }, { status: 500 });
@@ -173,7 +195,7 @@ export async function POST(request: NextRequest) {
       }).where(eq(speakingAttempts.id, targetAttempt.id));
     }
 
-    return NextResponse.json({ success: true, progress: updated[0], teacherAudioFeedbackUrl, revisionRequested: requestRevision, context: context ? { kind: context.kind, offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null });
+    return NextResponse.json({ success: true, revisionRequested: requestRevision, context: context ? { kind: context.kind, offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error updating feedback:", error);

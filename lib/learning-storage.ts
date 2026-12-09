@@ -40,15 +40,11 @@ async function ensureBucket(
   }
 ) {
   const supabase = getSupabaseAdmin();
-  const { data } = await supabase.storage.getBucket(bucket);
+  const { data, error: getBucketError } = await supabase.storage.getBucket(bucket);
+  if (getBucketError && getBucketError.status !== 404) throw getBucketError;
   if (data) {
     if (bucket === LEARNING_AUDIO_BUCKET && data.public) {
-      const { error } = await supabase.storage.updateBucket(bucket, {
-        public: false,
-        allowedMimeTypes: options.mimeTypes ? [...options.mimeTypes] : undefined,
-        fileSizeLimit: options.fileSizeLimit ? `${options.fileSizeLimit}B` : undefined,
-      });
-      if (error) throw error;
+      throw new Error("O armazenamento de áudios precisa ser privado antes de ser utilizado.");
     }
     return supabase;
   }
@@ -60,6 +56,12 @@ async function ensureBucket(
       : undefined,
   });
   if (error && !/already exists|duplicate/i.test(error.message)) throw error;
+  if (bucket === LEARNING_AUDIO_BUCKET) {
+    const { data: createdBucket, error: bucketError } = await supabase.storage.getBucket(bucket);
+    if (bucketError || !createdBucket || createdBucket.public) {
+      throw new Error("Não foi possível confirmar a privacidade do armazenamento de áudios.");
+    }
+  }
   return supabase;
 }
 
@@ -80,16 +82,23 @@ export function validateLearningAudio(input: {
   return { valid: true as const };
 }
 
-function getLearningAudioObjectPath(value: string) {
+export function getLearningAudioObjectPath(value: string) {
   const normalized = value.trim();
   if (!normalized) throw new Error("Caminho de áudio inválido.");
-  if (!/^https?:\/\//i.test(normalized)) return normalized;
-
-  const marker = `/storage/v1/object/public/${LEARNING_AUDIO_BUCKET}/`;
-  const pathname = new URL(normalized).pathname;
-  const markerIndex = pathname.indexOf(marker);
-  if (markerIndex < 0) throw new Error("URL de áudio inválida.");
-  return decodeURIComponent(pathname.slice(markerIndex + marker.length));
+  let objectPath = normalized;
+  if (/^https?:\/\//i.test(normalized)) {
+    const url = new URL(normalized);
+    const storageOrigin = new URL(process.env.SUPABASE_URL || "").origin;
+    const marker = `/storage/v1/object/public/${LEARNING_AUDIO_BUCKET}/`;
+    if (url.origin !== storageOrigin || !url.pathname.startsWith(marker)) throw new Error("URL de áudio inválida.");
+    objectPath = decodeURIComponent(url.pathname.slice(marker.length));
+  } else if (objectPath.startsWith(`${LEARNING_AUDIO_BUCKET}/`)) {
+    objectPath = objectPath.slice(LEARNING_AUDIO_BUCKET.length + 1);
+  }
+  if (!/^(student-attempt|teacher-feedback|teacher-listening)\/[1-9]\d*\/[a-zA-Z0-9-]+\.(webm|ogg|mp3|wav|mp4)$/.test(objectPath)) {
+    throw new Error("Caminho de áudio inválido.");
+  }
+  return objectPath;
 }
 
 export async function createSignedLearningAudioUrl(value: string, expiresIn = 300) {
@@ -120,10 +129,11 @@ export async function uploadLearningAudio(
   if (!validation.valid) throw new UploadValidationError(validation.error, file.size > LEARNING_AUDIO_MAX_BYTES ? 413 : 400);
   const bytes = await readValidatedUpload(file, file.type);
   const supabase = await ensureBucket(LEARNING_AUDIO_BUCKET, {
-    public: true,
+    public: false,
     mimeTypes: LEARNING_AUDIO_MIME_TYPES,
     fileSizeLimit: LEARNING_AUDIO_MAX_BYTES,
   });
+  if (!Number.isSafeInteger(ownerId) || ownerId <= 0) throw new Error("Identidade do responsável pelo áudio inválida.");
   const extension =
     file.type === "audio/mpeg" ? "mp3" : file.type.split("/")[1] || "bin";
   const objectPath = `${kind}/${ownerId}/${crypto.randomUUID()}.${extension}`;
@@ -135,10 +145,7 @@ export async function uploadLearningAudio(
       upsert: false,
     });
   if (error) throw error;
-  const { data } = supabase.storage
-    .from(LEARNING_AUDIO_BUCKET)
-    .getPublicUrl(objectPath);
-  return { objectPath, url: data.publicUrl };
+  return { objectPath, url: `${LEARNING_AUDIO_BUCKET}/${objectPath}` };
 }
 
 export async function uploadCertificatePdf(

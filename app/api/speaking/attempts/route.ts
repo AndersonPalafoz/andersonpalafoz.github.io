@@ -5,7 +5,15 @@ import { authOptions } from "@/lib/auth";
 import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
 import { createSpeakingAttempt, db, getSpeakingAttempts } from "@/lib/db";
 import { activities, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
-import { uploadLearningAudio } from "@/lib/learning-storage";
+import { createSignedLearningAudioUrl, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
+
+async function signedAttempt<T extends { userId: number; audioResponseUrl: string; teacherAudioFeedbackUrl: string | null }>(attempt: T) {
+  const audioPath = getLearningAudioObjectPath(attempt.audioResponseUrl);
+  if (!audioPath.startsWith(`student-attempt/${attempt.userId}/`)) throw new Error("Gravação incompatível com o proprietário.");
+  const feedbackPath = attempt.teacherAudioFeedbackUrl ? getLearningAudioObjectPath(attempt.teacherAudioFeedbackUrl) : null;
+  if (feedbackPath && !feedbackPath.startsWith("teacher-feedback/")) throw new Error("Áudio de feedback inválido.");
+  return { ...attempt, audioResponseUrl: await createSignedLearningAudioUrl(audioPath), teacherAudioFeedbackUrl: feedbackPath ? await createSignedLearningAudioUrl(feedbackPath) : null };
+}
 import { UploadValidationError } from "@/lib/upload-content";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";
 import { awardMedalIfEligible } from "@/lib/medal-awards";
@@ -20,7 +28,7 @@ export async function GET(request: NextRequest) {
     const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
     if (!user) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
     const attempts = await getSpeakingAttempts(user.id, activityId);
-    return NextResponse.json({ attempts });
+    return NextResponse.json({ attempts: await Promise.all(attempts.map(signedAttempt)) }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Error listing speaking attempts:", error);
     return NextResponse.json({ error: "Não foi possível carregar o histórico de Speaking." }, { status: 500 });
@@ -108,9 +116,9 @@ export async function POST(request: NextRequest) {
       success: true,
       pointsAwarded,
       awardedMedals: medalResult.awarded ? [medalResult.medal.medalCode] : [],
-      attempt,
+      attempt: await signedAttempt(attempt),
       comparison: previous ? { previousScore: previous.aiScore, improvement: analysis.score - (previous.aiScore || 0) } : null,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error creating speaking attempt:", error);
