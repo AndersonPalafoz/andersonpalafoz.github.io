@@ -83,7 +83,7 @@ export default function SobrePage() {
                 <span className="block text-primary dark:text-red-500">Anderson Bacelar Palafoz</span>
               </h1>
               <p className="text-lg leading-8 text-muted-foreground dark:text-muted-foreground">
-                Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador de linguística, letramento étnico-racial e metodologias ativas para o ensino de idiomas.
+                Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador de linguística, letramento étnico-racial e metodologias ativas para o ensino de idiomas. Sou pai de duas meninas, Luna e Thalita, e é com elas que testo todos os dias o que ensino: inglês se aprende brincando, com histórias e comunicação de verdade.
               </p>
               <p className="max-w-2xl rounded-2xl border border-border dark:border-border bg-muted dark:bg-card px-4 py-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
                 As aulas são organizadas do <strong>A1 ao B2</strong>; a biblioteca de materiais pode avançar até os níveis <strong>C1 e C2</strong>, conforme o objetivo de estudo.
@@ -281,6 +281,61 @@ export default function SobrePage() {
                   <div>
                     <h4 className="font-bold text-foreground dark:text-foreground text-sm">Dedicação ao Aluno</h4>
                     <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">Acompanhamento contínuo do progresso para garantir autonomia.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Professor e pai: aprender brincando */}
+      <section className="bg-white dark:bg-slate-950 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-slate-200 dark:border-slate-800">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:text-red-400">Professor e pai</p>
+              <h2 className="text-3xl font-black leading-tight sm:text-4xl text-slate-900 dark:text-white">
+                Ensinar brincando também é ensinar com rigor
+              </h2>
+              <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300 text-sm">
+                Ser pai de duas meninas pequenas mudou o meu jeito de ensinar. Luna, de 8 anos, e Thalita, de 3, me mostraram todos os dias que criança — e adulto também — aprende melhor quando está envolvido de verdade: com uma história, um jogo, um desafio.
+              </p>
+              <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300 text-sm">
+                Foi para elas que criei dois jogos educativos de plataforma: um sobre a Bienal do Livro da Bahia e outro sobre histórias da Bíblia. Os jogos nasceram em casa, mas carregam o mesmo método das minhas aulas: histórias que dão sentido ao vocabulário, jogos que transformam a prática em diversão e comunicação real, no ritmo de quem aprende.
+              </p>
+              <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300 text-sm">
+                Essa experiência com crianças e famílias também guia o meu trabalho com jovens e adultos: ninguém precisa decorar inglês — é preciso viver o inglês, com estrutura, conversa e propósito.
+              </p>
+            </div>
+            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-8 shadow-sm sm:p-10 space-y-6">
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white">O que os jogos me ensinaram sobre ensinar</h3>
+              <div className="space-y-4">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+                    <BookOpen size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="font-bold text-slate-900 dark:text-white text-sm">Histórias antes de regras</h4>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">O vocabulário entra pela narrativa — e fica, porque faz sentido.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+                    <Heart size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="font-bold text-slate-900 dark:text-white text-sm">Aprender sem medo de errar</h4>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">No jogo, errar é parte do caminho — na aula, também.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+                    <Users size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="font-bold text-slate-900 dark:text-white text-sm">Família junto no processo</h4>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Quando a família participa, o aprendizado continua fora da aula.</p>
                   </div>
                 </div>
               </div>
