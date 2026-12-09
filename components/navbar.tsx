@@ -209,7 +209,7 @@ export function Navbar() {
                   title="Alterar tema visual"
                 >
                   <Palette size={16} className="text-primary dark:text-red-300" />
-                  <span className="capitalize">{themeMode === "contrast" ? "Alto Contraste" : themeMode}</span>
+                  <span>{themeMode === "light" ? "Claro" : themeMode === "dark" ? "Escuro" : themeMode === "contrast" ? "Alto Contraste" : "Automático"}</span>
                 </button>
 
                 {themeDropdownOpen && (
@@ -233,7 +233,7 @@ export function Navbar() {
                       onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }}
                       className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${themeMode === "system" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-red-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"}`}
                     >
-                      <Laptop size={15} /> Automático (Sistema)
+                      <Laptop size={15} /> Automático
                     </button>
                     <button
                       type="button"
