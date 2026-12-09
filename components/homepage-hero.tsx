@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { CONTACT_WHATSAPP_HOMEPAGE_URL } from "@/lib/contact";
+import { CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
 
 const heroImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image.png-DHzkUiPGb3OUjAUkPWCLcSA2y2n0jv.webp";
 
@@ -25,13 +25,13 @@ export function HomepageHero({ title }: { title: string }) {
             </p>
             <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <a
-                href={CONTACT_WHATSAPP_HOMEPAGE_URL}
+                href={CONTACT_WHATSAPP_TRIAL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("homepage_cta_click", { action: "whatsapp", placement: "hero" })}
                 className="homepage-hero-primary-cta inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-bold text-[#B91C1C] shadow-[0_10px_25px_rgba(0,0,0,0.25)] transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#D62828]"
               >
-                Fale no WhatsApp
+                Agende uma aula experimental gratuita
                 <MessageCircle size={17} aria-hidden="true" />
               </a>
               <Link
