@@ -40,7 +40,7 @@ describe("homepage content contract", () => {
   it("passes published CMS hero copy to the client component and keeps a fallback", () => {
     expect(page).toContain('getCmsContent("home", "hero_title"');
     expect(page).toContain("heroTitle={heroTitle}");
-    expect(page).toContain('cmsHeroTitle.trim() || "Aprenda inglês com clareza, confiança e propósito."');
+    expect(page).toContain('cmsHeroTitle.trim() || "Aprenda inglês com estrutura, conversa e confiança."');
     expect(experience).toContain("<HomepageHero title={heroTitle} />");
     expect(hero).toContain("HomepageHero({ title }: { title: string })");
     expect(hero).toContain("{title}");
