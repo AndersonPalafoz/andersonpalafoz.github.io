@@ -19,7 +19,7 @@ describe("contact page contract", () => {
 
   it("exposes the official contact channels as accessible links", () => {
     expect(pageSource).toContain("CONTACT_EMAIL");
-    expect(pageSource).toContain("CONTACT_WHATSAPP_URL");
+    expect(pageSource).toContain("CONTACT_WHATSAPP_HOMEPAGE_URL");
     expect(pageSource).toContain("CONTACT_LOCATION_URL");
     expect(pageSource).toContain("target=\"_blank\"");
     expect(pageSource).toContain("rel=\"noopener noreferrer\"");

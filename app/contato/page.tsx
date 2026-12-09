@@ -15,7 +15,7 @@ import {
   CONTACT_LOCATION,
   CONTACT_LOCATION_URL,
   CONTACT_PHONE_DISPLAY,
-  CONTACT_WHATSAPP_URL,
+  CONTACT_WHATSAPP_HOMEPAGE_URL,
 } from "@/lib/contact";
 
 export const metadata = {
@@ -110,7 +110,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                   Enviar email
                 </a>
                 <a
-                  href={CONTACT_WHATSAPP_URL}
+                  href={CONTACT_WHATSAPP_HOMEPAGE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
@@ -172,7 +172,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               </a>
 
               <a
-                href={CONTACT_WHATSAPP_URL}
+                href={CONTACT_WHATSAPP_HOMEPAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-start gap-4 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -241,9 +241,10 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <a
               href="#mensagem"
+              aria-label="Ir ao formulário de contato"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-600 active:scale-[0.98]"
             >
-              Enviar mensagem
+              Ir ao formulário
               <ArrowRight size={18} aria-hidden="true" />
             </a>
             <Link
