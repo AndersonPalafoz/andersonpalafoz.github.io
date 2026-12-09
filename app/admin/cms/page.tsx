@@ -339,8 +339,8 @@ export default function AdminCmsPage() {
 
   if (authStatus === "loading" || loading) {
     return (
-      <div className="min-h-screen bg-stone-800 flex items-center justify-center">
-        <Loader2 className="animate-spin text-red-500" size={36} />
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="animate-spin text-brand-500" size={36} />
       </div>
     );
   }
@@ -365,7 +365,7 @@ export default function AdminCmsPage() {
           </div>
           <div className="flex items-center gap-2 bg-primary/5 border border-primary/25 px-4 py-2.5 rounded-2xl">
             <Layers className="text-primary" size={18} />
-            <span className="text-xs font-bold text-red-800">Banco de Dados & Supabase Storage</span>
+            <span className="text-xs font-bold text-brand-800">Banco de Dados & Supabase Storage</span>
           </div>
         </div>
       </div>
@@ -390,12 +390,12 @@ export default function AdminCmsPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center transition sm:flex-row sm:justify-start sm:px-4 sm:py-3 sm:text-left ${active ? "bg-primary text-white shadow-md shadow-primary/20" : "text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800"}`}
                 >
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-xl sm:h-9 sm:w-9 ${active ? "bg-white/15" : "bg-primary/5 dark:bg-primary/15 text-primary dark:text-red-400"}`}>
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-xl sm:h-9 sm:w-9 ${active ? "bg-white/15" : "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-400"}`}>
                     <Icon size={17} />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[10px] font-black sm:text-xs">{tab.label}</span>
-                    <span className={`mt-0.5 hidden truncate text-[10px] sm:block ${active ? "text-red-100" : "text-muted-foreground dark:text-muted-foreground"}`}>{tab.description}</span>
+                    <span className={`mt-0.5 hidden truncate text-[10px] sm:block ${active ? "text-brand-100" : "text-muted-foreground dark:text-muted-foreground"}`}>{tab.description}</span>
                   </span>
                 </button>
               );
@@ -584,7 +584,7 @@ export default function AdminCmsPage() {
             onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            className={`bg-white dark:bg-card rounded-3xl border-2 p-6 shadow-sm space-y-4 transition-all ${isDragging ? "border-red-500 dark:border-primary bg-primary/5 dark:bg-red-950/20 scale-[1.01]" : "border-border dark:border-border"}`}
+            className={`bg-white dark:bg-card rounded-3xl border-2 p-6 shadow-sm space-y-4 transition-all ${isDragging ? "border-brand-500 dark:border-primary bg-primary/5 dark:bg-brand-950/20 scale-[1.01]" : "border-border dark:border-border"}`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border dark:border-border pb-3">
               <div className="flex items-center gap-2">
@@ -602,10 +602,10 @@ export default function AdminCmsPage() {
               </div>
             )}
 
-            <div className="rounded-2xl border border-primary/15 dark:border-red-900/50 bg-primary/5 dark:bg-red-950/20 p-4 text-xs text-muted-foreground dark:text-muted-foreground">
+            <div className="rounded-2xl border border-primary/15 dark:border-brand-900/50 bg-primary/5 dark:bg-brand-950/20 p-4 text-xs text-muted-foreground dark:text-muted-foreground">
               <p className="font-bold text-foreground dark:text-border">A biblioteca completa usa dados paginados e filtros no servidor.</p>
               <p className="mt-1">Para pesquisar, visualizar ou copiar ativos já persistidos, abra a aba Biblioteca de mídia. O upload abaixo continua disponível para inserir rapidamente um arquivo real no bloco em edição.</p>
-              <Button type="button" variant="outline" onClick={() => setActiveTab("media")} className="mt-3 h-9 rounded-xl border-primary/25 dark:border-red-900/50 bg-white dark:bg-card text-xs font-bold text-primary dark:text-red-400 hover:bg-primary/5 dark:hover:bg-primary/15">Abrir biblioteca paginada</Button>
+              <Button type="button" variant="outline" onClick={() => setActiveTab("media")} className="mt-3 h-9 rounded-xl border-primary/25 dark:border-brand-900/50 bg-white dark:bg-card text-xs font-bold text-primary dark:text-brand-400 hover:bg-primary/5 dark:hover:bg-primary/15">Abrir biblioteca paginada</Button>
             </div>
           </div>
           
@@ -665,7 +665,7 @@ export default function AdminCmsPage() {
           </div>
 
           {filteredBlocks.length === 0 ? (
-            <div className="bg-white dark:bg-card rounded-3xl border border-dashed border-border dark:border-border p-12 text-center space-y-3">
+            <div className="empty-state p-12 space-y-3">
               <Layers className="mx-auto text-muted-foreground" size={40} />
               <p className="text-base font-bold text-foreground dark:text-border">Nenhum bloco encontrado</p>
               <p className="text-xs text-muted-foreground dark:text-muted-foreground max-w-sm mx-auto">Use o formulário ao lado para cadastrar textos, títulos e informações para qualquer área do site.</p>
@@ -697,7 +697,7 @@ export default function AdminCmsPage() {
                       <Button variant="outline" size="sm" onClick={() => handleEdit(b)} className="h-9 px-2.5 text-xs font-bold border-border dark:border-border gap-1 hover:bg-muted/60">
                         <Edit3 size={13} className="text-primary" /> Editar
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => handleDelete(b.id)} className="h-9 px-2.5 text-xs font-bold border-primary/25 dark:border-red-900/50 text-primary dark:text-red-400 hover:bg-primary/5 dark:hover:bg-primary/15 gap-1">
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(b.id)} className="h-9 px-2.5 text-xs font-bold border-primary/25 dark:border-brand-900/50 text-primary dark:text-brand-400 hover:bg-primary/5 dark:hover:bg-primary/15 gap-1">
                         <Trash2 size={13} /> Excluir
                       </Button>
                     </div>
@@ -759,7 +759,7 @@ export default function AdminCmsPage() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <Button onClick={() => setRevisionsModalOpen(false)} className="bg-stone-800 hover:bg-stone-800 text-white font-bold text-xs px-6 py-2.5 rounded-xl">
+              <Button onClick={() => setRevisionsModalOpen(false)} className="btn-dark px-6 py-2.5 text-xs">
                 Fechar Histórico
               </Button>
             </div>
@@ -780,19 +780,19 @@ export default function AdminCmsPage() {
               <div className="flex items-center gap-1 bg-muted dark:bg-muted p-1 rounded-xl">
                 <button
                   onClick={() => setPreviewDevice("mobile")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "mobile" ? "bg-white dark:bg-muted text-primary dark:text-red-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "mobile" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
                 >
                   <Smartphone size={14} /> Celular
                 </button>
                 <button
                   onClick={() => setPreviewDevice("tablet")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "tablet" ? "bg-white dark:bg-muted text-primary dark:text-red-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "tablet" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
                 >
                   <Tablet size={14} /> Tablet
                 </button>
                 <button
                   onClick={() => setPreviewDevice("desktop")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "desktop" ? "bg-white dark:bg-muted text-primary dark:text-red-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "desktop" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
                 >
                   <Monitor size={14} /> Desktop
                 </button>

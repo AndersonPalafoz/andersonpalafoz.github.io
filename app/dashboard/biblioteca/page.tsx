@@ -7,6 +7,8 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { CheckCircle2, FileText } from "lucide-react";
 import { DownloadMaterialButton } from "@/components/download-material-button";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 
 export default async function BibliotecaPage() {
   const materiais = await getMaterials();
@@ -17,21 +19,12 @@ export default async function BibliotecaPage() {
 
   return (
     <main className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
-      <header className="border-b border-border pb-6 dark:border-border">
-        <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">Recursos de estudo</span>
-        <h1 className="mt-3 mb-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground">
-          Biblioteca
-        </h1>
-        <p className="text-muted-foreground dark:text-muted-foreground">
-          Acesse todos os materiais de estudo disponíveis
-        </p>
-      </header>
+      <div className="border-b border-border pb-6 dark:border-border">
+        <PageHeader kicker="Recursos de estudo" title="Biblioteca" lede="Acesse todos os materiais de estudo disponíveis" />
+      </div>
 
       {materiais.length === 0 ? (
-        <div className="text-center py-12 rounded-2xl border border-border bg-white dark:border-border dark:bg-card">
-          <FileText className="mx-auto text-muted-foreground dark:text-muted-foreground mb-4" size={48} />
-          <p className="text-muted-foreground dark:text-muted-foreground">Nenhum material disponível no momento.</p>
-        </div>
+        <EmptyState icon={<FileText size={24} />} title="Nenhum material disponível no momento." />
       ) : (
         <div className="space-y-3">
           {materiais.map((material) => (

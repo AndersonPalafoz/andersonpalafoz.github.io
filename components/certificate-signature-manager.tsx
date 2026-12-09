@@ -553,7 +553,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
     return (
       <div
         role="alert"
-        className="surface-card space-y-4 border border-red-500/30 bg-primary/5 p-6 text-sm text-primary dark:text-red-200"
+        className="surface-card space-y-4 border border-brand-500/30 bg-primary/5 p-6 text-sm text-primary dark:text-brand-200"
       >
         <p>{loadingError}</p>
         <button
@@ -572,7 +572,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
       <section className="surface-card overflow-hidden border border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.96),rgba(254,242,242,0.72))] p-5 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-primary dark:text-red-300"><FileSignature size={15} /> Fluxo docente</p>
+            <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-primary dark:text-brand-300"><FileSignature size={15} /> Fluxo docente</p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-foreground sm:text-3xl">Certificados e assinaturas</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Emita, confira a prévia, acompanhe pendências e envie o PDF já assinado para os cursos sob sua gestão.</p>
           </div>
@@ -607,7 +607,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
         <div
           role="status"
           aria-live="polite"
-          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${message.type === "success" ? "border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-200" : "border-red-500/30 bg-primary/10 text-primary dark:text-red-200"}`}
+          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${message.type === "success" ? "border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-200" : "border-brand-500/30 bg-primary/10 text-primary dark:text-brand-200"}`}
         >
           {message.text}
         </div>
@@ -715,7 +715,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             type="button"
             onClick={() => requestDelete(selectedIds)}
             disabled={selectedIds.length === 0 || batchLoading || deleting}
-            className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-brand-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 size={16} /> Excluir selecionados ({selectedIds.length})
           </button>
@@ -737,7 +737,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
 
       {/* Batch Progress Bar */}
       {batchLoading && (
-        <div className="surface-card space-y-2 border border-red-500/30 bg-primary/5 p-4">
+        <div className="surface-card space-y-2 border border-brand-500/30 bg-primary/5 p-4">
           <div className="flex justify-between text-xs font-bold text-foreground">
             <span>Gerando arquivo ZIP em lote...</span>
             <span>{batchProgress}%</span>
@@ -806,7 +806,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         {signatureLabel(certificate.signatureType)}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${certificate.includeSiteBranding ? "border-primary/30 bg-primary/10 text-primary dark:text-red-200" : "border-slate-400/40 bg-muted/600 text-muted-foreground dark:text-border"}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${certificate.includeSiteBranding ? "border-primary/30 bg-primary/10 text-primary dark:text-brand-200" : "border-stone-400/40 bg-muted/600 text-muted-foreground dark:text-border"}`}
                         title={
                           certificate.includeSiteBranding
                             ? "A logo e a identificação do site estão autorizadas neste certificado."
@@ -879,7 +879,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                       type="button"
                       onClick={() => openIssueModal(certificate)}
                       disabled={issuingId === certificate.id}
-                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 dark:text-red-200 disabled:opacity-50 sm:flex-1"
+                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 dark:text-brand-200 disabled:opacity-50 sm:flex-1"
                     >
                       <Sparkles size={16} /> Emitir / atualizar
                     </button>
@@ -897,7 +897,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                       type="button"
                       onClick={() => requestDelete([certificate.id])}
                       disabled={deleting}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-brand-200 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Trash2 size={16} /> Excluir
                     </button>
@@ -1102,7 +1102,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                   name="issue-branding"
                   checked={issueBranding}
                   onChange={() => setIssueBranding(true)}
-                  className="mt-1 accent-red-600"
+                  className="mt-1 accent-brand-600"
                 />
                 <span>
                   <strong className="block text-sm text-foreground">
@@ -1121,7 +1121,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                   name="issue-branding"
                   checked={!issueBranding}
                   onChange={() => setIssueBranding(false)}
-                  className="mt-1 accent-red-600"
+                  className="mt-1 accent-brand-600"
                 />
                 <span>
                   <strong className="block text-sm text-foreground">
@@ -1358,7 +1358,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                       name="unregistered-branding"
                       checked={unregisteredBranding}
                       onChange={() => setUnregisteredBranding(true)}
-                      className="mt-0.5 accent-red-600"
+                      className="mt-0.5 accent-brand-600"
                     />
                     <span className="text-xs font-bold text-foreground">
                       Incluir logo do site
@@ -1372,7 +1372,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                       name="unregistered-branding"
                       checked={!unregisteredBranding}
                       onChange={() => setUnregisteredBranding(false)}
-                      className="mt-0.5 accent-red-600"
+                      className="mt-0.5 accent-brand-600"
                     />
                     <span className="text-xs font-bold text-foreground">
                       Não incluir logo
@@ -1411,7 +1411,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
           aria-modal="true"
           aria-labelledby="delete-certificate-title"
         >
-          <div className="surface-card w-full max-w-md space-y-5 rounded-2xl border border-red-500/30 bg-background p-6 shadow-2xl">
+          <div className="surface-card w-full max-w-md space-y-5 rounded-2xl border border-brand-500/30 bg-background p-6 shadow-2xl">
             <div className="flex items-start gap-3">
               <div className="rounded-xl bg-primary/10 p-3 text-primary">
                 <Trash2 size={22} />
@@ -1665,7 +1665,7 @@ function PreviewModal({
                 step="2"
                 value={customFontSize}
                 onChange={e => setCustomFontSize(e.target.value)}
-                className="w-full accent-red-600 cursor-pointer"
+                className="w-full accent-brand-600 cursor-pointer"
               />
             </div>
             <div>
@@ -1689,7 +1689,7 @@ function PreviewModal({
                 type="checkbox"
                 checked={includeBranding}
                 onChange={e => setIncludeBranding(e.target.checked)}
-                className="accent-red-600 h-4 w-4 rounded"
+                className="accent-brand-600 h-4 w-4 rounded"
               />
               Incluir Identidade / Logo da Plataforma
             </label>
@@ -1711,7 +1711,7 @@ function PreviewModal({
             </div>
           )}
           {error && (
-            <div className="p-6 rounded-xl border border-red-500/30 bg-primary/10 text-primary dark:text-red-200 text-xs font-bold text-center max-w-md">
+            <div className="p-6 rounded-xl border border-brand-500/30 bg-primary/10 text-primary dark:text-brand-200 text-xs font-bold text-center max-w-md">
               <p>{error}</p>
             </div>
           )}

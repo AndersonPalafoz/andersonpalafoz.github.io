@@ -82,9 +82,9 @@ export function MissionManager() {
             </h3>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground">Crie, edite e configure missões e desafios que concedem XP bônus na Área do Aluno.</p>
           </div>
-          <div className="flex items-center gap-2 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-red-900/50 px-3.5 py-2 rounded-2xl">
+          <div className="flex items-center gap-2 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-brand-900/50 px-3.5 py-2 rounded-2xl">
             <Sparkles size={16} className="text-primary" />
-            <span className="text-xs font-bold text-primary dark:text-red-300">Gamification Engine</span>
+            <span className="text-xs font-bold text-primary dark:text-brand-300">Gamification Engine</span>
           </div>
         </div>
 
@@ -152,11 +152,11 @@ export function MissionManager() {
 
         <div className="space-y-3">
           <h4 className="font-extrabold text-xs text-foreground dark:text-foreground uppercase tracking-wider">Missões Ativas na Plataforma</h4>
-          <div className="divide-y divide-slate-100 dark:divide-border border border-border dark:border-border rounded-2xl overflow-hidden bg-white dark:bg-card">
+          <div className="divide-y divide-border dark:divide-border border border-border dark:border-border rounded-2xl overflow-hidden bg-white dark:bg-card">
             {missions.map((m) => (
               <div key={m.id} className="p-4 flex items-center justify-between gap-4 hover:bg-muted/60 dark:hover:bg-stone-800/50 transition">
                 <div className="flex items-center gap-3">
-                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${m.active ? "bg-primary/5 dark:bg-red-950/60 text-primary" : "bg-muted dark:bg-muted text-muted-foreground"}`}>
+                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${m.active ? "bg-primary/5 dark:bg-brand-950/60 text-primary" : "bg-muted dark:bg-muted text-muted-foreground"}`}>
                     <Gift size={18} />
                   </div>
                   <div>

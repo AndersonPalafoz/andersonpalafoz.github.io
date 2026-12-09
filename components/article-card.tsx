@@ -13,7 +13,7 @@ interface ArticleCardProps {
 export function ArticleCard({ slug, title, excerpt, publishedAt, author }: ArticleCardProps) {
   return (
     <article className="surface-card interactive-card group relative flex h-full flex-col overflow-hidden rounded-3xl p-5 sm:p-6">
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-stone-800 via-primary to-warn-500 opacity-80" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary to-brand-700 opacity-80" aria-hidden="true" />
       <div className="flex items-center justify-between gap-3 text-xs font-semibold text-muted-foreground">
         <span className="inline-flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-muted text-primary dark:bg-muted"><FileText size={15} /></span> Artigo</span>
         <time className="rounded-full bg-muted/70 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide">{publishedAt}</time>

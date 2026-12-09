@@ -19,9 +19,9 @@ interface ActivityLog {
 const actionLabels: Record<string, { label: string; color: string }> = {
   soft_delete: { label: "Enviado para Lixeira", color: "bg-warn-100 text-warn-800 dark:bg-warn-950/60 dark:text-warn-300" },
   restore: { label: "Restaurado", color: "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" },
-  permanent_delete: { label: "Exclusão Permanente", color: "bg-primary/10 text-red-800 dark:bg-red-950/60 dark:text-red-300" },
+  permanent_delete: { label: "Exclusão Permanente", color: "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300" },
   batch_restore: { label: "Restauração em Lote", color: "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" },
-  batch_permanent_delete: { label: "Exclusão em Lote (Definitiva)", color: "bg-primary/10 text-red-800 dark:bg-red-950/60 dark:text-red-300" },
+  batch_permanent_delete: { label: "Exclusão em Lote (Definitiva)", color: "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300" },
   batch_soft_delete: { label: "Envio em Lote para Lixeira", color: "bg-warn-100 text-warn-800 dark:bg-warn-950/60 dark:text-warn-300" },
 };
 
@@ -121,7 +121,7 @@ export default function CourseActivityAuditPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-2xl border border-primary/25 bg-primary/5 p-4 text-xs font-bold text-red-800 dark:border-red-900/50 dark:bg-primary/15 dark:text-red-300">
+          <div role="alert" className="rounded-2xl border border-primary/25 bg-primary/5 p-4 text-xs font-bold text-brand-800 dark:border-brand-900/50 dark:bg-primary/15 dark:text-brand-300">
             {error}
           </div>
         )}
@@ -133,7 +133,7 @@ export default function CourseActivityAuditPage() {
               <p className="text-sm font-bold text-muted-foreground">Carregando registros de auditoria...</p>
             </div>
           ) : logs.length === 0 ? (
-            <div className="text-center py-16 space-y-3">
+            <div className="empty-state py-16 space-y-3">
               <ShieldCheck size={48} className="mx-auto text-muted-foreground/40" />
               <h3 className="text-lg font-bold text-foreground">Nenhum registro encontrado</h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
@@ -142,7 +142,7 @@ export default function CourseActivityAuditPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <table className="w-full text-left border-collapse">
+              <table className="data-table dashboard-history-table w-full text-left">
                 <thead>
                   <tr className="border-b border-border text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     <th className="pb-3 px-3">Data / Hora</th>
@@ -157,18 +157,18 @@ export default function CourseActivityAuditPage() {
                     const badge = actionLabels[log.action] || { label: log.action, color: "bg-muted text-foreground" };
                     return (
                       <tr key={log.id} className="hover:bg-muted/40 transition">
-                        <td className="py-3 px-3 font-medium text-muted-foreground whitespace-nowrap">{formatDate(log.createdAt)}</td>
-                        <td className="py-3 px-3">
+                        <td data-label="Data / hora" className="py-3 px-3 font-medium text-muted-foreground whitespace-nowrap">{formatDate(log.createdAt)}</td>
+                        <td data-label="Administrador" className="py-3 px-3">
                           <span className="font-bold text-foreground block">{log.userName || "Admin"}</span>
                           <span className="text-[11px] text-muted-foreground">{log.userEmail || "palafozanderson@gmail.com"}</span>
                         </td>
-                        <td className="py-3 px-3">
+                        <td data-label="Ação" className="py-3 px-3">
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold ${badge.color}`}>
                             {badge.label}
                           </span>
                         </td>
-                        <td className="py-3 px-3 font-mono font-bold text-foreground">{log.targetIds}</td>
-                        <td className="py-3 px-3 text-muted-foreground">{log.details || "—"}</td>
+                        <td data-label="IDs afetados" className="py-3 px-3 font-mono font-bold text-foreground">{log.targetIds}</td>
+                        <td data-label="Detalhes" className="py-3 px-3 text-muted-foreground">{log.details || "—"}</td>
                       </tr>
                     );
                   })}

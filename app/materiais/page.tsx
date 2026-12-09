@@ -7,6 +7,8 @@ import { Download, FileText, BookOpen, Zap, Headphones, PenTool, Search, Filter,
 import { toast } from "sonner";
 import { GrammarGuidesSection } from "./guias-gramatica";
 import { MaterialLoginLock } from "@/components/material-login-lock";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/empty-state";
 
 const CATEGORY_ICONS: Record<string, typeof FileText> = {
   Worksheets: FileText,
@@ -111,19 +113,17 @@ export default function MateriaisPage() {
         <div className="pointer-events-none absolute -right-32 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl dark:bg-muted/60" />
         <div className="max-w-7xl mx-auto w-full">
           <div className="space-y-8 max-w-3xl">
-            <div className="space-y-4">
-              <span className="section-kicker">
-                Biblioteca Acadêmica
-              </span>
-              <h1 className="text-4xl font-black leading-tight tracking-tight text-foreground dark:text-foreground sm:text-5xl md:text-6xl">
-                Materiais
-                <br />
-                <span className="text-primary">para estudar melhor</span>
-              </h1>
-              <p className="text-lg text-muted-foreground dark:text-muted-foreground leading-relaxed">
-                Explore worksheets, guias, recursos interativos e templates autorais para praticar inglês com autonomia — do nível A1 ao C2.
-              </p>
-            </div>
+            <PageHeader
+              kicker="Biblioteca Acadêmica"
+              title={
+                <>
+                  Materiais
+                  <br />
+                  <span className="text-primary">para estudar melhor</span>
+                </>
+              }
+              lede="Explore worksheets, guias, recursos interativos e templates autorais para praticar inglês com autonomia — do nível A1 ao C2."
+            />
 
             {/* Barra de Busca e Filtros */}
             <div className="surface-card p-6 space-y-4">
@@ -147,7 +147,7 @@ export default function MateriaisPage() {
                   </span>
                   <button
                     onClick={() => { setSelectedLevel("all"); setPage(1); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                       selectedLevel === "all" ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                     }`}
                   >
@@ -157,7 +157,7 @@ export default function MateriaisPage() {
                     <button
                       key={niv}
                       onClick={() => { setSelectedLevel(niv); setPage(1); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                         selectedLevel === niv ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                       }`}
                     >
@@ -170,8 +170,8 @@ export default function MateriaisPage() {
                   <span className="text-xs font-bold uppercase text-muted-foreground">Categoria:</span>
                   <button
                     onClick={() => { setSelectedCategory("all"); setPage(1); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                      selectedCategory === "all" ? "bg-stone-800 dark:bg-muted text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
+                    className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      selectedCategory === "all" ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     Todas
@@ -180,8 +180,8 @@ export default function MateriaisPage() {
                     <button
                       key={cat}
                       onClick={() => { setSelectedCategory(cat); setPage(1); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                        selectedCategory === cat ? "bg-stone-800 dark:bg-muted text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
+                      className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                        selectedCategory === cat ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                       }`}
                     >
                       {cat}
@@ -224,23 +224,37 @@ export default function MateriaisPage() {
               ))}
             </div>
           ) : error && filteredMaterials.length === 0 ? (
-            <div role="alert" className="text-center py-20 bg-white dark:bg-card rounded-2xl border border-primary/25 dark:border-primary/30">
-              <AlertCircle size={48} aria-hidden="true" className="mx-auto text-primary mb-3" />
-              <p className="text-foreground dark:text-foreground font-bold text-lg">Não foi possível carregar a biblioteca.</p>
-              <p className="mt-2 text-sm text-muted-foreground dark:text-muted-foreground">{error}</p>
-              <button type="button" onClick={() => setPage(1)} className="mt-4 text-xs font-bold uppercase text-primary hover:underline">Tentar novamente</button>
+            <div role="alert">
+              <EmptyState
+                icon={<AlertCircle size={24} aria-hidden="true" />}
+                title="Não foi possível carregar a biblioteca."
+                description={error}
+                action={
+                  <button type="button" onClick={() => setPage(1)} className="btn-primary inline-flex min-h-12 items-center justify-center">Tentar novamente</button>
+                }
+                className="px-6 py-16 text-center"
+              />
             </div>
           ) : filteredMaterials.length === 0 ? (
-            <div className="text-center py-20 bg-white dark:bg-card rounded-2xl border border-border dark:border-border">
-              <FileText size={48} aria-hidden="true" className="mx-auto text-muted-foreground dark:text-muted-foreground mb-3" />
-              <p className="text-muted-foreground dark:text-muted-foreground font-medium text-lg">Nenhum material encontrado para esta busca.</p>
-              <button
-                onClick={() => { setSearchInput(""); setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setPage(1); }}
-                className="mt-4 text-xs font-bold uppercase text-primary hover:underline"
-              >
-                Limpar filtros de pesquisa
-              </button>
-            </div>
+            <EmptyState
+              icon={<FileText size={24} aria-hidden="true" />}
+              title="Nenhum material encontrado para esta busca."
+              description="Tente outra palavra-chave ou ajuste os filtros de nível e categoria."
+              action={
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button
+                    onClick={() => { setSearchInput(""); setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setPage(1); }}
+                    className="btn-primary inline-flex min-h-12 items-center justify-center"
+                  >
+                    Limpar filtros de pesquisa
+                  </button>
+                  <Link href="/teste-de-nivel" className="btn-secondary inline-flex min-h-12 items-center justify-center">
+                    Fazer o teste de nível
+                  </Link>
+                </div>
+              }
+              className="px-6 py-16 text-center"
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredMaterials.map((material) => {
@@ -252,12 +266,12 @@ export default function MateriaisPage() {
                   >
                     <div>
                       <div className="flex items-start justify-between mb-4 gap-3">
-                        <div className="w-12 h-12 bg-primary/5 dark:bg-red-950 text-primary dark:text-red-400 rounded-xl flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                        <div className="w-12 h-12 bg-primary/5 dark:bg-brand-950 text-primary dark:text-brand-400 rounded-xl flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
                           <Icon size={24} aria-hidden="true" />
                         </div>
                         <div className="flex flex-wrap justify-end gap-2">
                           {completedMaterialIds.includes(Number(material.id)) && <span className="inline-flex items-center gap-1 rounded-full bg-success-50 dark:bg-success-950/60 px-3 py-1 text-xs font-bold text-success-700 dark:text-success-300"><CheckCircle2 size={13} aria-hidden="true" /> Concluído</span>}
-                          <span className="bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 px-3 py-1 rounded-full text-xs font-bold">
+                          <span className="bg-primary/10 dark:bg-brand-950 text-primary dark:text-brand-400 px-3 py-1 rounded-full text-xs font-bold">
                             {material.level}
                           </span>
                         </div>

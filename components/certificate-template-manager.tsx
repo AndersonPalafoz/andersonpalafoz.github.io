@@ -371,7 +371,7 @@ export function CertificateTemplateManager() {
         <div
           role="status"
           aria-live="polite"
-          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${feedback.type === "success" ? "border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-200" : "border-red-500/30 bg-primary/10 text-primary dark:text-red-200"}`}
+          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${feedback.type === "success" ? "border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-200" : "border-brand-500/30 bg-primary/10 text-primary dark:text-brand-200"}`}
         >
           {feedback.text}
         </div>
@@ -381,7 +381,7 @@ export function CertificateTemplateManager() {
         onSubmit={handleSubmit}
         className="surface-card overflow-hidden border border-border/70 bg-card p-4 shadow-[0_18px_55px_rgba(15,23,42,0.07)] sm:p-6 lg:p-7"
       >
-        <div className="mb-6 grid gap-2 rounded-2xl border border-primary/15 bg-primary/5 p-3 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-red-200/70 dark:border-red-900/50 dark:bg-red-950/20 dark:sm:divide-red-900/50">
+        <div className="mb-6 grid gap-2 rounded-2xl border border-primary/15 bg-primary/5 p-3 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-brand-200/70 dark:border-brand-900/50 dark:bg-brand-950/20 dark:sm:divide-brand-900/50">
           {[
             ["01", "Identidade", "Nome e contexto"],
             ["02", "Arquivo", "PDF, PNG ou DOCX"],
@@ -389,8 +389,8 @@ export function CertificateTemplateManager() {
             ["04", "Publicação", "Branding e cadastro"],
           ].map(([number, title, description]) => (
             <div key={number} className="flex items-center gap-2 px-2 py-2 sm:flex-col sm:items-start sm:px-3 sm:first:pl-1">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-black text-primary shadow-sm ring-1 ring-red-100 dark:bg-red-950/60 dark:text-red-200 dark:ring-red-900/60">{number}</span>
-              <span className="min-w-0"><strong className="block text-[11px] font-black text-red-900 dark:text-red-100">{title}</strong><span className="block text-[10px] leading-relaxed text-primary/75 dark:text-red-200/70">{description}</span></span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-black text-primary shadow-sm ring-1 ring-brand-100 dark:bg-brand-950/60 dark:text-brand-200 dark:ring-brand-900/60">{number}</span>
+              <span className="min-w-0"><strong className="block text-[11px] font-black text-brand-900 dark:text-brand-100">{title}</strong><span className="block text-[10px] leading-relaxed text-primary/75 dark:text-brand-200/70">{description}</span></span>
             </div>
           ))}
         </div>
@@ -476,7 +476,7 @@ export function CertificateTemplateManager() {
 
         <div className="space-y-4 rounded-2xl border border-border/70 bg-muted/20 p-4 lg:col-span-2">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-red-950/30 dark:text-red-300"><Sparkles size={17} /></div>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-brand-950/30 dark:text-brand-300"><Sparkles size={17} /></div>
             <div>
               <h3 className="text-sm font-black text-foreground">
                 Mapeamento dinâmico e pré-visualização em tempo real
@@ -576,7 +576,7 @@ export function CertificateTemplateManager() {
                       key={variant.id}
                       type="button"
                       onClick={() => applyPreset(variant.id)}
-                      className={`group rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive ? "border-primary bg-primary/5 shadow-sm dark:border-red-500 dark:bg-red-950/30" : "border-border bg-muted/20 hover:border-primary/25 hover:bg-muted/40"}`}
+                      className={`group rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive ? "border-primary bg-primary/5 shadow-sm dark:border-brand-500 dark:bg-brand-950/30" : "border-border bg-muted/20 hover:border-primary/25 hover:bg-muted/40"}`}
                       aria-pressed={isActive}
                     >
                       <span className="mb-3 flex h-14 items-center justify-center overflow-hidden rounded-xl border bg-card/80 p-2 dark:bg-background">
@@ -776,7 +776,7 @@ export function CertificateTemplateManager() {
                     return (
                       <div
                         key={element.id}
-                        className="absolute -translate-y-1/2 whitespace-pre-wrap break-words rounded-md border border-slate-400/60 bg-card/80 px-1.5 py-1 text-left shadow-sm"
+                        className="absolute -translate-y-1/2 whitespace-pre-wrap break-words rounded-md border border-stone-400/60 bg-card/80 px-1.5 py-1 text-left shadow-sm"
                         style={{ left, top, width, color: element.color || "#24313a", fontSize: Math.min(element.size || 14, 18), fontWeight: element.weight === "bold" || element.type === "badge" ? 800 : 500, zIndex: element.zIndex || 0 }}
                       >
                         {element.content}
@@ -897,7 +897,7 @@ export function CertificateTemplateManager() {
                               <input type="number" min={0} max={100} value={el.zIndex || 0} onChange={e => updateElement(el.id, { zIndex: Number(e.target.value) || 0 })} className="h-8 w-full rounded-lg border border-border bg-background px-2 text-[11px] text-foreground" />
                             </label>
                             <label className="space-y-1 text-[10px] font-bold text-muted-foreground">Opacidade
-                              <input type="range" min={0} max={1} step={0.05} value={el.opacity ?? 1} onChange={e => updateElement(el.id, { opacity: Number(e.target.value) })} className="mt-2 w-full accent-red-600" />
+                              <input type="range" min={0} max={1} step={0.05} value={el.opacity ?? 1} onChange={e => updateElement(el.id, { opacity: Number(e.target.value) })} className="mt-2 w-full accent-brand-600" />
                             </label>
                           </div>
                         </div>
@@ -961,7 +961,7 @@ export function CertificateTemplateManager() {
                 name="branding-choice"
                 checked={includeSiteBranding}
                 onChange={() => { setIncludeSiteBranding(true); setWorkspaceBranding(true); }}
-                className="mt-1 accent-red-600"
+                className="mt-1 accent-brand-600"
               />
               <span>
                 <strong className="block text-sm text-foreground">
@@ -980,7 +980,7 @@ export function CertificateTemplateManager() {
                 name="branding-choice"
                 checked={!includeSiteBranding}
                 onChange={() => { setIncludeSiteBranding(false); setWorkspaceBranding(false); }}
-                className="mt-1 accent-red-600"
+                className="mt-1 accent-brand-600"
               />
               <span>
                 <strong className="block text-sm text-foreground">
@@ -1048,7 +1048,7 @@ export function CertificateTemplateManager() {
           <input
             type="checkbox"
             name="isDefault"
-            className="h-4 w-4 accent-red-600"
+            className="h-4 w-4 accent-brand-600"
           />{" "}
           Definir como modelo padrão desta categoria
         </label>

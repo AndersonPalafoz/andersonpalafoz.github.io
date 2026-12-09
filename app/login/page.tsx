@@ -110,7 +110,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-11 rounded-full">
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-full">
                 {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Enviando...</> : "Enviar Link de Recuperação"}
               </Button>
 
@@ -151,7 +151,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-11 rounded-full">
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-full">
                 {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Autenticando...</> : "Entrar na Plataforma"}
               </Button>
 
@@ -168,7 +168,7 @@ export default function LoginPage() {
             <div className="space-y-4 animate-in fade-in">
               <Button
                 onClick={handleGoogleSignIn}
-                className="field-control flex items-center justify-center gap-3 border-border bg-card font-semibold text-foreground hover:bg-muted"
+                className="field-control flex min-h-12 items-center justify-center gap-3 border-border bg-card font-semibold text-foreground shadow-sm hover:border-primary/30 hover:bg-muted"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                   <path
@@ -200,7 +200,7 @@ export default function LoginPage() {
               <Button
                 variant="outline"
                 onClick={() => setAuthMode("email")}
-                className="w-full h-11 rounded-xl border-border font-semibold"
+                className="w-full h-12 rounded-xl border-border font-semibold"
               >
                 <Mail size={16} className="mr-2" /> Entrar com E-mail e Senha
               </Button>

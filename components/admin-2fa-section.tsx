@@ -96,7 +96,7 @@ export function AdminTwoFactorSection() {
       </div>
 
       {enabled2FA && (
-        <div className="bg-primary/5 dark:bg-red-950/30 border border-primary/25 dark:border-red-900/50 p-5 rounded-2xl space-y-4">
+        <div className="bg-primary/5 dark:bg-brand-950/30 border border-primary/25 dark:border-brand-900/50 p-5 rounded-2xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold shrink-0">
@@ -112,7 +112,7 @@ export function AdminTwoFactorSection() {
               <button
                 type="button"
                 onClick={() => setShowQrModal(true)}
-                className="bg-stone-800 text-white dark:bg-muted hover:bg-stone-800 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
+                className="bg-[#333333] text-white dark:bg-muted hover:bg-[#1F1F1F] px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm"
               >
                 <QrCode size={16} /> QR Code
               </button>
@@ -127,16 +127,16 @@ export function AdminTwoFactorSection() {
           </div>
 
           {isLockedOut ? (
-            <div className="bg-primary/10 dark:bg-red-950/80 border border-red-300 p-4 rounded-xl text-center space-y-2">
-              <div className="flex items-center justify-center gap-2 text-primary dark:text-red-300 font-black text-xs">
+            <div className="bg-primary/10 dark:bg-brand-950/80 border border-brand-300 p-4 rounded-xl text-center space-y-2">
+              <div className="flex items-center justify-center gap-2 text-primary dark:text-brand-300 font-black text-xs">
                 <AlertTriangle size={18} /> <span>CONTA BLOQUEADA TEMPORARIAMENTE POR EXCESSO DE TENTATIVAS</span>
               </div>
-              <p className="text-xs text-primary dark:text-red-400">
+              <p className="text-xs text-primary dark:text-brand-400">
                 Tente novamente em {Math.floor(lockoutSeconds / 60)}m {lockoutSeconds % 60}s ou utilize um código de backup de emergência.
               </p>
             </div>
           ) : (
-            <form onSubmit={handleVerify2FA} className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-primary/25 dark:border-red-900/40">
+            <form onSubmit={handleVerify2FA} className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-primary/25 dark:border-brand-900/40">
               <div className="relative flex-1">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
                 <input
@@ -164,7 +164,7 @@ export function AdminTwoFactorSection() {
           )}
 
           {/* Alerta de novo dispositivo */}
-          <div className="pt-3 border-t border-primary/25 dark:border-red-900/40 flex items-center justify-between">
+          <div className="pt-3 border-t border-primary/25 dark:border-brand-900/40 flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs text-foreground font-bold">
               <Mail size={16} className="text-primary" />
               <span>Notificar por e-mail (palafozanderson@gmail.com) em caso de login em novo dispositivo</span>
@@ -187,7 +187,7 @@ export function AdminTwoFactorSection() {
       {showQrModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-6 shadow-2xl relative animate-fade-in text-center">
-            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:bg-red-950/60 dark:text-red-400 mx-auto flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:bg-brand-950/60 dark:text-brand-400 mx-auto flex items-center justify-center">
               <Smartphone size={24} />
             </div>
 

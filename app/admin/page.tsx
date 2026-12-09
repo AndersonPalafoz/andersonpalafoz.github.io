@@ -59,7 +59,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
                   width={barWidth}
                   height={enrHeight}
                   rx="6"
-                  className="fill-red-600 transition-all duration-300 hover:fill-red-700"
+                  className="fill-brand-600 transition-all duration-300 hover:fill-brand-700"
                 />
                 <text x={groupWidth / 2 - barWidth / 6} y={chartHeight - enrHeight - 6} textAnchor="middle" className="text-[9px] fill-foreground font-bold">
                   {item.enrollments > 0 ? item.enrollments : ""}
@@ -145,7 +145,7 @@ export default function AdminDashboardPage() {
   if (error && !stats) {
     return (
       <div className="site-shell page-container py-12">
-        <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-red-900 rounded-2xl">
+        <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 rounded-2xl">
           <h1 className="text-lg font-black">Não foi possível carregar os dados administrativos</h1>
           <p className="mt-2 text-sm">{error}</p>
           <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90">Tentar novamente</button>
@@ -157,7 +157,7 @@ export default function AdminDashboardPage() {
   const effectiveRole = getEffectiveRole({ email: user?.email, role: user?.role });
   const superadmin = visibleRole === "superadmin";
   const quickActions = [
-    { href: "/admin/usuarios", label: "Pessoas e acessos", mobile: true, tone: "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-red-950/30 dark:text-red-300" },
+    { href: "/admin/usuarios", label: "Pessoas e acessos", mobile: true, tone: "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300" },
     { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
     { href: "/admin/certificados", label: "Certificados", mobile: true, tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-300" },
     { href: "/professor/turmas-internas", label: "Turmas internas", mobile: true, tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300" },
@@ -197,7 +197,7 @@ export default function AdminDashboardPage() {
         {/* Header Harmonizado com o Painel do Professor */}
         <section className="dashboard-hero admin-dashboard-hero grid min-w-0 gap-5 rounded-2xl p-4 sm:gap-6 sm:rounded-3xl sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(23rem,0.86fr)] xl:items-center">
           <div className="min-w-0 space-y-2">
-            <div className="inline-flex max-w-full items-center gap-2 whitespace-normal break-words rounded-xl bg-primary/5 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-primary dark:bg-primary/15 dark:text-red-400 sm:text-xs sm:tracking-[0.2em]">
+            <div className="section-kicker">
               <ShieldCheck size={16} />
               {superadmin ? "Superadministração Global" : "Governança Administrativa"}
             </div>

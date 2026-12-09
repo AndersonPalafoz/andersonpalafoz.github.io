@@ -73,7 +73,7 @@ function PaymentSuccessContent() {
   if (loading) {
     return (
       <div className="site-shell min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground flex flex-col items-center justify-center gap-4 p-6" role="status" aria-live="polite">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-red-950/60 dark:text-red-300">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-brand-950/60 dark:text-brand-300">
           <Loader2 className="animate-spin" size={32} aria-hidden="true" />
         </div>
         <p className="text-center text-sm font-semibold tracking-tight">Confirmando a transação no Stripe e verificando seu acesso...</p>
@@ -85,8 +85,8 @@ function PaymentSuccessContent() {
   if (error || !data) {
     return (
       <div className="site-shell min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl bg-white border border-border dark:bg-card dark:border-border p-8 text-center shadow-lg space-y-4">
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-red-950/60 dark:text-red-300">
+        <div className="surface-card max-w-md w-full p-8 text-center space-y-4">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-brand-950/60 dark:text-brand-300">
             <TriangleAlert size={24} aria-hidden="true" />
           </div>
           <h1 className="text-xl font-black">Falha na verificação</h1>
@@ -115,12 +115,12 @@ function PaymentSuccessContent() {
 
   return (
     <div className="site-shell min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground flex flex-col items-center justify-center p-4 py-12">
-      <div className="max-w-xl w-full rounded-3xl bg-white border border-border dark:bg-card dark:border-border p-8 text-center shadow-xl md:p-12 space-y-6">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-green-700 shadow-inner dark:bg-green-950/60 dark:text-green-300">
+      <div className="surface-card max-w-xl w-full p-8 text-center md:p-12 space-y-6">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-success-100 text-success-700 shadow-inner dark:bg-success-950/60 dark:text-success-300">
           <CheckCircle2 size={44} aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-700 dark:bg-green-950/60 dark:text-green-300">Pagamento aprovado via Stripe</span>
+          <span className="inline-flex rounded-full bg-success-100 px-3 py-1 text-xs font-bold uppercase text-success-700 dark:bg-success-950/60 dark:text-success-300">Pagamento aprovado via Stripe</span>
           <h1 className="text-3xl font-extrabold tracking-tight">Pagamento confirmado.</h1>
           <p className="text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
             {hasEnrollment ? "Seu acesso foi validado e a matrícula está vinculada à sua conta." : "O pagamento foi confirmado. A liberação da matrícula pode levar alguns instantes."}
@@ -142,7 +142,7 @@ function PaymentSuccessContent() {
           </div>
         )}
 
-        <div className="flex items-center justify-center gap-2 text-xs font-semibold text-green-700 dark:text-green-300">
+        <div className="flex items-center justify-center gap-2 text-xs font-semibold text-success-700 dark:text-success-300">
           <ShieldCheck size={14} aria-hidden="true" /> Sessão e titularidade verificadas
         </div>
         <div className="flex flex-col gap-3 pt-2 sm:flex-row">

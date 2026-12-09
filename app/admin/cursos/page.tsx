@@ -485,14 +485,14 @@ export default function AdminCursos() {
         </div>
 
         {errorDetails && (
-          <div role="alert" aria-live="assertive" className="rounded-2xl border border-red-300 bg-primary/5 p-5 text-red-950 shadow-sm dark:border-red-900 dark:bg-primary/15 dark:text-red-100">
+          <div role="alert" aria-live="assertive" className="rounded-2xl border border-brand-300 bg-primary/5 p-5 text-brand-950 shadow-sm dark:border-brand-900 dark:bg-primary/15 dark:text-brand-100">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="font-black">{errorDetails.title}</p>
                 <p className="mt-1 text-sm">{errorDetails.message}</p>
                 <p className="mt-2 text-xs font-semibold">{errorDetails.actionHint}</p>
               </div>
-              <button type="button" onClick={() => void fetchCourses()} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-bold hover:bg-primary/10 dark:border-red-800 dark:hover:bg-red-900/40">Tentar novamente</button>
+              <button type="button" onClick={() => void fetchCourses()} className="rounded-lg border border-brand-300 px-3 py-2 text-xs font-bold hover:bg-primary/10 dark:border-brand-800 dark:hover:bg-brand-900/40">Tentar novamente</button>
             </div>
           </div>
         )}
@@ -757,7 +757,7 @@ export default function AdminCursos() {
                   />
                   <p className="text-xs text-muted-foreground mt-1">Acima deste percentual, o aluno reprova por frequência.</p>
                 </div>
-                <div className="md:col-span-2 rounded-2xl border border-primary/25 bg-primary/5 p-4 dark:border-red-900/50 dark:bg-red-950/20">
+                <div className="md:col-span-2 rounded-2xl border border-primary/25 bg-primary/5 p-4 dark:border-brand-900/50 dark:bg-brand-950/20">
                   <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={formData.hasUnits} onChange={(e) => setFormData({ ...formData, hasUnits: e.target.checked, gradingScope: e.target.checked ? formData.gradingScope : "course" })} /> Dividir este curso em unidades</label>
                   {formData.hasUnits && <div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="text-xs font-bold">Quantidade de unidades<input type="number" min={1} max={100} value={formData.unitCount} onChange={(e) => setFormData({ ...formData, unitCount: Math.max(1, Number(e.target.value) || 1) })} className="mt-1 w-full rounded-xl border border-border bg-card p-2" /></label><label className="text-xs font-bold">Critério<select value={formData.gradingScope} onChange={(e) => setFormData({ ...formData, gradingScope: e.target.value as "course" | "unit" })} className="mt-1 w-full rounded-xl border border-border bg-card p-2"><option value="course">Média do curso todo</option><option value="unit">Média de cada unidade</option></select></label><label className="text-xs font-bold">Média mínima<select value={formData.passingAverage} onChange={(e) => setFormData({ ...formData, passingAverage: Number(e.target.value) })} className="mt-1 w-full rounded-xl border border-border bg-card p-2"><option value={5}>5,0</option><option value={6}>6,0</option><option value={7}>7,0</option></select></label><label className="text-xs font-bold sm:col-span-3">Médias por unidade (opcional)<input type="text" placeholder='Ex.: {"1":5,"2":6,"3":7}' value={formData.unitPassingAverages || ""} onChange={(e) => setFormData({ ...formData, unitPassingAverages: e.target.value || null })} className="mt-1 w-full rounded-xl border border-border bg-card p-2" /></label></div>}
                   <p className="mt-2 text-xs text-muted-foreground">A regra define o critério acadêmico do curso e não altera notas já lançadas.</p>
@@ -891,7 +891,7 @@ export default function AdminCursos() {
             ) : error ? (
               <div className="p-12 text-center text-primary font-medium">{error}</div>
             ) : filteredCourses.length === 0 ? (
-              <div className="p-12 text-center space-y-3">
+              <div className="empty-state p-12 space-y-3">
                 <BookOpen size={48} className="mx-auto text-muted-foreground/60" />
                 <p className="text-muted-foreground font-medium">{courses.length === 0 ? "Nenhum curso cadastrado ainda." : "Nenhum curso corresponde aos filtros atuais."}</p>
               </div>
@@ -901,7 +901,7 @@ export default function AdminCursos() {
                   <div key={course.id} className="p-6 hover:bg-muted/60 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-3">
-                        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300">
+                        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300">
                           Nível {course.level}
                         </span>
                         <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-black ${getCourseTypeDefinition(course.courseType).className}`}>
@@ -930,7 +930,7 @@ export default function AdminCursos() {
 
                     <div className="flex items-center gap-3">
                       <Link href={`/admin/cursos/${course.id}/modulos`}>
-                        <button className="px-4 py-2 bg-primary/5 hover:bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                        <button className="px-4 py-2 bg-primary/5 hover:bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
                           <Layers size={14} /> Gerenciar Módulos
                         </button>
                       </Link>
@@ -942,7 +942,7 @@ export default function AdminCursos() {
                       </button>
                       <button
                         onClick={() => setCourseToDelete(course)}
-                        className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary/15 dark:text-red-300 font-semibold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary/15 dark:text-brand-300 font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Trash2 size={14} /> Excluir
                       </button>
@@ -958,7 +958,7 @@ export default function AdminCursos() {
                 <p className="text-muted-foreground font-medium">Carregando lixeira...</p>
               </div>
             ) : trashCourses.length === 0 ? (
-              <div className="p-12 text-center space-y-3">
+              <div className="empty-state p-12 space-y-3">
                 <BookOpen size={48} className="mx-auto text-muted-foreground/60" />
                 <p className="text-muted-foreground font-medium">A lixeira de cursos está vazia.</p>
               </div>
@@ -1000,7 +1000,7 @@ export default function AdminCursos() {
                     >
                       {selectedTrashIds.length === trashCourses.length ? "Desmarcar Todos" : "Selecionar Todos"}
                     </button>
-                    <span className="px-3 py-1 rounded-full bg-primary/10 dark:bg-red-950/60 text-primary dark:text-red-300 text-xs font-black">
+                    <span className="px-3 py-1 rounded-full bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300 text-xs font-black">
                       {selectedTrashIds.length} item(ns) selecionado(s)
                     </span>
                   </div>
@@ -1022,7 +1022,7 @@ export default function AdminCursos() {
                     <button
                       disabled={trashCourses.length === 0 || batchLoading}
                       onClick={() => setShowEmptyTrashModal(true)}
-                      className="px-3.5 py-2 rounded-xl bg-primary hover:bg-red-800 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl bg-primary hover:bg-brand-800 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm flex items-center gap-1.5"
                     >
                       <Trash2 size={14} /> Esvaziar Lixeira
                     </button>
@@ -1035,7 +1035,7 @@ export default function AdminCursos() {
                     .map((course) => {
                     const isSelected = selectedTrashIds.includes(course.id);
                     return (
-                      <div key={course.id} className={`p-6 transition flex flex-col md:flex-row md:items-center justify-between gap-4 ${isSelected ? "bg-primary/5 dark:bg-red-950/20" : "hover:bg-muted/40"}`}>
+                      <div key={course.id} className={`p-6 transition flex flex-col md:flex-row md:items-center justify-between gap-4 ${isSelected ? "bg-primary/5 dark:bg-brand-950/20" : "hover:bg-muted/40"}`}>
                         <div className="flex items-start gap-3">
                           <input
                             type="checkbox"
@@ -1137,7 +1137,7 @@ export default function AdminCursos() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
           <div className="w-full max-w-md rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
-              <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-red-950/60 text-primary">
+              <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />
               </div>
               <div className="space-y-1">
@@ -1175,7 +1175,7 @@ export default function AdminCursos() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="trash-permanent-delete-title">
           <div className="w-full max-w-lg rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
-              <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-red-950/60 text-primary">
+              <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />
               </div>
               <div className="space-y-1">

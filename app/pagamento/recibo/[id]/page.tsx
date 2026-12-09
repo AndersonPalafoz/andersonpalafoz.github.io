@@ -84,7 +84,7 @@ export default function ReceiptDetailPage() {
   if (loading) {
     return (
       <div className="site-shell min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground flex flex-col items-center justify-center gap-4 p-6" role="status" aria-live="polite">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-red-950/60 dark:text-red-300">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-brand-950/60 dark:text-brand-300">
           <Loader2 className="animate-spin" size={32} aria-hidden="true" />
         </div>
         <p className="text-center text-sm font-semibold">Carregando recibo oficial da transação...</p>
@@ -95,8 +95,8 @@ export default function ReceiptDetailPage() {
   if (error || !data) {
     return (
       <div className="site-shell min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl bg-white border border-border dark:bg-card dark:border-border p-8 text-center shadow-lg space-y-4">
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-red-950/60 dark:text-red-300">
+        <div className="surface-card max-w-md w-full p-8 text-center space-y-4">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/5 text-primary dark:bg-brand-950/60 dark:text-brand-300">
             <AlertCircle size={24} aria-hidden="true" />
           </div>
           <h1 className="text-xl font-black">Recibo indisponível</h1>
@@ -123,7 +123,7 @@ export default function ReceiptDetailPage() {
 
   return (
     <div className="site-shell min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground flex flex-col items-center justify-center p-4 py-12">
-      <article className="max-w-2xl w-full rounded-3xl bg-white border border-border dark:bg-card dark:border-border p-8 shadow-xl md:p-12 space-y-8 print:shadow-none print:border-none print:p-0">
+      <article className="surface-card max-w-2xl w-full p-8 md:p-12 space-y-8 print:shadow-none print:border-none print:p-0">
         <header className="flex flex-col gap-4 border-b border-border dark:border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white shadow-md">AP</div>
@@ -133,7 +133,7 @@ export default function ReceiptDetailPage() {
             </div>
           </div>
           <div className="text-left sm:text-right">
-            <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase text-green-700 dark:bg-green-950/60 dark:text-green-300">Pago e verificado</span>
+            <span className="inline-flex rounded-full bg-success-100 px-3 py-1 text-xs font-bold uppercase text-success-700 dark:bg-success-950/60 dark:text-success-300">Pago e verificado</span>
             <p className="mt-1 break-all text-xs text-muted-foreground dark:text-muted-foreground font-mono">Compra #{data.purchase.id}</p>
           </div>
         </header>
@@ -147,7 +147,7 @@ export default function ReceiptDetailPage() {
             </div>
             <div>
               <p className="text-xs font-semibold uppercase text-muted-foreground dark:text-muted-foreground">Processamento</p>
-              <p className="flex items-center gap-1 font-bold text-green-600"><ShieldCheck size={14} aria-hidden="true" /> Stripe Secure Gateway</p>
+              <p className="flex items-center gap-1 font-bold text-success-600"><ShieldCheck size={14} aria-hidden="true" /> Stripe Secure Gateway</p>
             </div>
           </div>
         </section>
@@ -169,7 +169,7 @@ export default function ReceiptDetailPage() {
                     <p className="text-xs text-muted-foreground dark:text-muted-foreground">Compra registrada e vinculada à conta autenticada.</p>
                   </td>
                   <td className="p-4 text-center">
-                    <span className="rounded bg-primary/5 px-2 py-1 text-xs font-semibold text-primary dark:bg-red-950 dark:text-red-300">{data.course?.level || "Não informado"}</span>
+                    <span className="rounded bg-primary/5 px-2 py-1 text-xs font-semibold text-primary dark:bg-brand-950 dark:text-brand-300">{data.course?.level || "Não informado"}</span>
                   </td>
                   <td className="p-4 text-right font-extrabold">{amount}</td>
                 </tr>

@@ -59,18 +59,18 @@ export function LevelTestQuiz() {
     const resultIndex = CEFR_LADDER.indexOf(result.level);
     return (
       <div className="mx-auto max-w-3xl">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-10">
-          <CheckCircle2 size={44} className="mx-auto text-red-600" aria-hidden="true" />
-          <p className="mt-4 text-xs font-black uppercase tracking-[0.18em] text-red-600">
+        <div className="surface-card p-6 text-center sm:p-10">
+          <CheckCircle2 size={44} className="mx-auto text-primary" aria-hidden="true" />
+          <p className="section-kicker mt-4">
             Seu resultado
           </p>
-          <h2 className="mt-2 text-3xl font-black text-slate-900 dark:text-white sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-black text-foreground sm:text-4xl">
             {result.title}
           </h2>
-          <p className="mt-3 text-base font-bold text-slate-700 dark:text-slate-200">
+          <p className="mt-3 text-base font-bold text-foreground">
             Você acertou {score} de {total} perguntas.
           </p>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
             {result.description} {result.nextStep}
           </p>
 
@@ -83,14 +83,14 @@ export function LevelTestQuiz() {
                 <span
                   className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-black ${
                     index <= resultIndex
-                      ? "bg-red-600 text-white"
-                      : "bg-slate-100 text-slate-400 dark:bg-slate-800"
+                      ? "bg-primary text-white"
+                      : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {level}
                 </span>
                 {index === resultIndex && (
-                  <span className="text-[11px] font-black uppercase tracking-wide text-red-600">
+                  <span className="text-[11px] font-black uppercase tracking-wide text-primary">
                     Você está aqui
                   </span>
                 )}
@@ -104,21 +104,21 @@ export function LevelTestQuiz() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("level_test_whatsapp", { level: result.level })}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-black text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <MessageCircle size={17} aria-hidden="true" />
               Agendar aula experimental gratuita
             </a>
             <Link
               href="/cursos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 px-6 text-sm font-black text-slate-900 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Ver cursos do nível {result.level}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
 
-          <p className="mx-auto mt-6 max-w-xl text-xs leading-5 text-slate-500 dark:text-slate-400">
+          <p className="mx-auto mt-6 max-w-xl text-xs leading-5 text-muted-foreground">
             Este é o resultado de uma autoavaliação rápida de 10 perguntas — não é um
             exame oficial e não vale como certificado. Na aula experimental gratuita
             de 20 minutos, o Anderson confirma seu nível em conversa e indica o
@@ -127,7 +127,7 @@ export function LevelTestQuiz() {
           <button
             type="button"
             onClick={restart}
-            className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide text-red-600 hover:text-red-800"
+            className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide text-primary hover:text-primary/80"
           >
             <RotateCcw size={14} aria-hidden="true" /> Refazer o teste
           </button>
@@ -138,27 +138,27 @@ export function LevelTestQuiz() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-4 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+      <div className="mb-4 flex items-center justify-between text-xs font-bold text-muted-foreground">
         <span>
           Pergunta {current + 1} de {total} · Nível {question.level}
         </span>
         <span>{Math.round(((current + 1) / total) * 100)}% concluído</span>
       </div>
       <div
-        className="mb-8 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+        className="mb-8 h-2 overflow-hidden rounded-full bg-muted"
         role="progressbar"
         aria-valuenow={current + 1}
         aria-valuemin={1}
         aria-valuemax={total}
       >
         <div
-          className="h-full rounded-full bg-red-600 transition-all"
+          className="h-full rounded-full bg-primary transition-all"
           style={{ width: `${((current + 1) / total) * 100}%` }}
         />
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-        <h2 className="text-xl font-black leading-8 text-slate-900 dark:text-white sm:text-2xl">
+      <div className="surface-card p-6 sm:p-8">
+        <h2 className="text-xl font-black leading-8 text-foreground sm:text-2xl">
           {question.prompt}
         </h2>
         <div className="mt-6 space-y-3" role="radiogroup" aria-label={question.prompt}>
@@ -171,17 +171,17 @@ export function LevelTestQuiz() {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => choose(index)}
-                className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 ${
+                className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
-                    ? "border-red-600 bg-red-50 text-red-900 dark:bg-red-950/40 dark:text-red-100"
-                    : "border-slate-200 bg-white text-slate-800 hover:border-red-300 hover:bg-red-50/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    ? "border-primary bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-100"
+                    : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5"
                 }`}
               >
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-black ${
                     selected
-                      ? "border-red-600 bg-red-600 text-white"
-                      : "border-slate-300 text-slate-500 dark:border-slate-600"
+                      ? "border-primary bg-primary text-white"
+                      : "border-border text-muted-foreground"
                   }`}
                 >
                   {String.fromCharCode(65 + index)}
@@ -197,7 +197,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={() => setCurrent((c) => Math.max(0, c - 1))}
             disabled={current === 0}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 px-6 text-sm font-black text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Voltar
           </button>
@@ -205,7 +205,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={next}
             disabled={answers[current] === null}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-red-600 px-8 text-sm font-black text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {current + 1 === total ? "Ver meu resultado" : "Próxima pergunta"}
             <ArrowRight size={17} aria-hidden="true" />

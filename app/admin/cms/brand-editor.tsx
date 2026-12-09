@@ -59,7 +59,7 @@ export function BrandEditor() {
               key={logo.url}
               type="button"
               onClick={() => { setSelectedLogo(logo.url); setCustomUrl(""); }}
-              className={`relative flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all text-left ${isSelected ? "border-primary bg-primary/5 shadow-md ring-2 ring-red-100" : "border-border hover:border-border bg-muted/50"}`}
+              className={`relative flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all text-left ${isSelected ? "border-primary bg-primary/5 shadow-md ring-2 ring-brand-100" : "border-border hover:border-border bg-muted/50"}`}
             >
               {isSelected && (
                 <span className="absolute top-2 right-2 h-5 w-5 rounded-full bg-primary text-white flex items-center justify-center">

@@ -50,6 +50,21 @@ const config: Config = {
           900: "#5F1515",
           950: "#3D0E0E",
         },
+        /* Azul de informação (#2563EB), para uso SOMENTE onde o
+           significado é "info" — nunca como cor de destaque ou fundo. */
+        info: {
+          50: "#EFF6FF",
+          100: "#DBEAFE",
+          200: "#BFDBFE",
+          300: "#93C5FD",
+          400: "#60A5FA",
+          500: "#2563EB",
+          600: "#1D4ED8",
+          700: "#1E40AF",
+          800: "#1E3A8A",
+          900: "#172554",
+          950: "#0F1E4A",
+        },
         /* Verde de sucesso da identidade (sálvia contido), no lugar do
            emerald genérico. */
         success: {

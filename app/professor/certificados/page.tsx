@@ -20,9 +20,9 @@ export default async function ProfessorCertificatesPage() {
   return (
     <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
-        <header className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-6 shadow-sm dark:border-border dark:bg-card sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+        <header className="dashboard-hero flex flex-col gap-5 rounded-3xl p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300"><GraduationCap size={16} aria-hidden="true" /> Área acadêmica</div>
+            <div className="section-kicker"><GraduationCap size={16} aria-hidden="true" /> Área acadêmica</div>
             <h1 className="flex min-w-0 items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl"><FileSignature aria-hidden="true" className="shrink-0 text-primary" /> <span className="break-words">Certificados e assinaturas</span></h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground sm:text-base">Emita certificados, revise uma prévia do documento e envie a versão final assinada. A fila exibe somente cursos que você pode gerenciar.</p>
           </div>

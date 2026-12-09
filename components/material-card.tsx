@@ -12,10 +12,11 @@ interface MaterialCardProps {
 
 export function MaterialCard({ id, title, type, level, description }: MaterialCardProps) {
   return (
-    <article className="surface-card interactive-card flex h-full flex-col p-5 sm:p-6">
+    <article className="surface-card interactive-card group relative flex h-full flex-col overflow-hidden p-5 sm:p-6">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary to-brand-700 opacity-80" aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="inline-flex rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-primary dark:bg-primary/15 dark:text-red-300">{type}</span>
+          <span className="inline-flex rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-primary dark:bg-primary/15 dark:text-brand-300">{type}</span>
           <p className="mt-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Nível {level}</p>
         </div>
         <FileText size={19} className="text-primary" aria-hidden="true" />

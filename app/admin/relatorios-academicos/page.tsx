@@ -228,14 +228,14 @@ export default function AcademicReportsPage() {
   return (
       <div className="site-shell pb-28" aria-busy={loading}>
       {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-3 text-xs font-bold text-brand-700 sm:mx-auto dark:text-brand-100"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
-      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-red-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-red-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
+      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-brand-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-brand-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-brand-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
       {data && !data.academicDataStatus.gradesAvailable && <div role="status" aria-live="polite" className="mx-4 mt-4 max-w-7xl rounded-2xl border border-warn-500/30 bg-warn-500/10 px-4 py-3 text-sm font-semibold text-warn-800 sm:mx-auto dark:text-warn-100">Os alunos e as matrículas foram carregados. As notas externas estão temporariamente indisponíveis, por isso a média será exibida quando a consulta for restabelecida.</div>}
       {/* Toast Notification Banner */}
       {toastMessage && (
         <div className={`fixed top-4 right-4 z-50 max-w-md p-4 rounded-2xl shadow-xl border flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300 ${
           toastMessage.type === "success"
             ? "bg-success-500/10 border-success-500/30 text-success-800 dark:text-success-200"
-            : "bg-primary/10 border-red-500/30 text-red-800 dark:text-red-200"
+            : "bg-primary/10 border-brand-500/30 text-brand-800 dark:text-brand-200"
         }`}>
           {toastMessage.type === "success" ? (
             <CheckCircle2 className="text-success-600 shrink-0" size={20} />
@@ -304,50 +304,56 @@ export default function AcademicReportsPage() {
       )}
 
       {/* Header */}
-      <div className="bg-primary text-primary-foreground px-4 py-8 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-bold text-red-200 hover:text-white mb-2 transition">
-              <ArrowLeft size={14} /> Voltar ao Painel Admin
-            </Link>
-            <h1 className="max-w-2xl text-2xl font-black leading-tight text-white sm:text-3xl">Relatórios Acadêmicos Reais & Classroom</h1>
-            <p className="mt-2 max-w-2xl text-xs text-white/85 sm:text-sm">
-              Dados 100% reais persistidos no Neon PostgreSQL e sincronizados via Google Classroom API.
-            </p>
+      <div className="page-container pt-8 sm:pt-10">
+        <section className="dashboard-hero rounded-3xl p-6 sm:p-8">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="min-w-0">
+              <Link href="/admin" className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline transition">
+                <ArrowLeft size={14} /> Voltar ao Painel Admin
+              </Link>
+              <span className="section-kicker mt-1">Relatórios acadêmicos</span>
+              <h1 className="mt-2 max-w-2xl text-2xl font-black leading-tight text-foreground sm:text-3xl">Relatórios Acadêmicos Reais & Classroom</h1>
+              <p className="mt-2 max-w-2xl text-xs text-muted-foreground sm:text-sm">
+                Dados 100% reais persistidos no Neon PostgreSQL e sincronizados via Google Classroom API.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="btn-secondary min-h-11 px-4 py-2 text-xs"
+              >
+                <Download size={14} /> Exportar Excel (CSV)
+              </button>
+              <button
+                type="button"
+                onClick={handleExportPDF}
+                className="btn-secondary min-h-11 px-4 py-2 text-xs"
+              >
+                <Download size={14} /> Exportar PDF (Imprimir)
+              </button>
+              <button
+                type="button"
+                onClick={handleSyncClassroom}
+                disabled={syncing}
+                className="btn-primary min-h-11 px-4 py-2 text-xs disabled:opacity-50"
+              >
+                <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
+                {syncing ? "Sincronizando..." : "Sincronizar Classroom"}
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={handleExportCSV}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-bold text-white transition border border-white/20"
-            >
-              <Download size={14} /> Exportar Excel (CSV)
-            </button>
-            <button
-              onClick={handleExportPDF}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-bold text-white transition border border-white/20"
-            >
-              <Download size={14} /> Exportar PDF (Imprimir)
-            </button>
-            <button
-              onClick={handleSyncClassroom}
-              disabled={syncing}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 px-4 py-2 text-xs font-bold text-white transition shadow-md disabled:opacity-50"
-            >
-              <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
-              {syncing ? "Sincronizando..." : "Sincronizar Classroom"}
-            </button>
-          </div>
-        </div>
+        </section>
       </div>
 
       <div className="page-container py-8 sm:py-12 space-y-8">
         {/* Provability Banner / Classroom Audit Response */}
-        <div className="surface-card p-6 border-l-4 border-l-red-600 space-y-3">
+        <div className="surface-card p-6 border-l-4 border-l-brand-600 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-base font-black text-foreground flex items-center gap-2">
               <ShieldCheck className="text-primary" size={20} /> Auditoria de Integridade
             </h2>
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${errorMessage ? "border-primary/25 bg-primary/10 text-primary dark:text-red-300" : loading ? "border-warn-500/20 bg-warn-500/10 text-warn-700 dark:text-warn-300" : "border-success-500/20 bg-success-500/10 text-success-600"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${errorMessage ? "border-primary/25 bg-primary/10 text-primary dark:text-brand-300" : loading ? "border-warn-500/20 bg-warn-500/10 text-warn-700 dark:text-warn-300" : "border-success-500/20 bg-success-500/10 text-success-600"}`}>
               <CheckCircle2 size={14} /> {errorMessage ? "Consulta indisponível" : loading ? "Consultando dados..." : data?.classroomSyncStatus.sourceBadge || "Dados verificados"}
             </span>
           </div>
@@ -403,7 +409,7 @@ export default function AcademicReportsPage() {
               <div className="h-20 bg-muted rounded-xl" />
             </div>
           ) : errorMessage ? (
-            <div className="rounded-xl border border-dashed border-red-300 bg-primary/5 p-5 text-sm text-primary dark:border-red-900/50 dark:text-red-300">O gráfico ficará disponível assim que a consulta real for concluída com sucesso.</div>
+            <div className="rounded-xl border border-dashed border-brand-300 bg-primary/5 p-5 text-sm text-primary dark:border-brand-900/50 dark:text-brand-300">O gráfico ficará disponível assim que a consulta real for concluída com sucesso.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
               <div className="p-4 rounded-xl bg-muted/40 border border-border/60 space-y-2">
@@ -440,7 +446,7 @@ export default function AcademicReportsPage() {
 
         {/* Filters and Table Section with Skeleton Loader */}
         <div className="surface-card p-6 sm:p-8 space-y-6">
-          {data?.context && <div className="rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">Oferta: {data.context.offerName} · {data.context.academicTerm}</div>}
+          {data?.context && <div className="rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">Oferta: {data.context.offerName} · {data.context.academicTerm}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label htmlFor="academic-report-offer" className="block text-xs font-bold text-muted-foreground mb-1">Oferta / Coorte</label>
@@ -526,7 +532,7 @@ export default function AcademicReportsPage() {
                   </article>
                 ))}
               </div>
-              <table className="hidden w-full text-left text-xs md:table">
+              <table className="data-table hidden w-full text-left text-xs md:table">
                 <thead className="bg-muted text-muted-foreground uppercase tracking-wider font-bold">
                   <tr>
                     <th className="px-4 py-3 rounded-l-xl">Estudante</th>

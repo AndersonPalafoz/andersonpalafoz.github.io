@@ -67,7 +67,7 @@ export function StreakBadge() {
         title={`🔥 ${streakDays} dias de ofensiva contínua! Clique para ver o calendário recente.`}
         aria-expanded={popoverOpen}
       >
-        <Flame size={15} className="text-amber-600 animate-pulse fill-amber-500" />
+        <Flame size={15} className="text-warn-600 animate-pulse fill-warn-500" />
         <span>{streakDays}d</span>
       </button>
 
@@ -76,7 +76,7 @@ export function StreakBadge() {
           <div className="flex items-center justify-between border-b border-border/70 pb-3">
             <div className="flex items-center gap-2">
               <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300">
-                <Flame size={18} className="fill-amber-500" />
+                <Flame size={18} className="fill-warn-500" />
               </div>
               <div>
                 <p className="text-sm font-black text-foreground">{streakDays} dias de ofensiva</p>

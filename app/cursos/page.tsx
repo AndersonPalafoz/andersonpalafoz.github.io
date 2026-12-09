@@ -12,6 +12,8 @@ import { getCourses, db } from "@/lib/db";
 import { coursePurchases, enrollments, users, wishlistItems, courseOffers } from "@/drizzle/schema";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/empty-state";
 
 export const metadata = {
   title: "Cursos de Inglês | Anderson Palafoz",
@@ -78,17 +80,17 @@ export default async function CursosPage() {
         <div className="pointer-events-none absolute -right-32 top-16 h-80 w-80 rounded-full bg-primary/10 blur-3xl dark:bg-muted/60" />
         <div className="max-w-7xl mx-auto w-full">
           <div className="space-y-8 max-w-3xl">
-            <div className="space-y-4">
-              <span className="section-kicker">Trilha de aprendizagem</span>
-              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-                Cursos de
-                <br />
-                <span className="text-primary">Inglês Completos</span>
-              </h1>
-              <p className="text-lg text-muted-foreground dark:text-muted-foreground leading-relaxed">
-                Cursos estruturados do Básico ao Avançado, com metodologia ESA (Engage, Study, Activate) e foco em comunicação prática.
-              </p>
-            </div>
+            <PageHeader
+              kicker="Trilha de aprendizagem"
+              title={
+                <>
+                  Cursos de
+                  <br />
+                  <span className="text-primary">Inglês Completos</span>
+                </>
+              }
+              lede="Cursos estruturados do Básico ao Avançado, com metodologia ESA (Engage, Study, Activate) e foco em comunicação prática."
+            />
 
             {/* Stats — ocultas enquanto não há cursos publicados */}
             {cursos.length > 0 && (
@@ -125,7 +127,7 @@ export default async function CursosPage() {
               { icon: BookOpen, title: "Avançar com estrutura", text: "Seguir uma trilha do Básico ao Avançado.", href: "#catalogo-cursos" },
               { icon: MessageCircle, title: "Entender meu caminho", text: "Conversar sobre objetivos, nível e formato.", href: "/contato" },
             ].map(({ icon: Icon, title, text, href }) => (
-              <Link key={title} href={href} className="group rounded-2xl border border-border bg-white p-6 transition hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg dark:border-border dark:bg-card">
+              <Link key={title} href={href} className="surface-card interactive-card group p-6">
                 <Icon className="text-primary" size={24} aria-hidden="true" />
                 <h3 className="mt-5 font-black text-foreground dark:text-foreground">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{text}</p>
@@ -150,7 +152,7 @@ export default async function CursosPage() {
               { icon: PencilLine, title: "Practice", text: "Pratique com atividades guiadas e receba feedback construtivo." },
               { icon: Mic2, title: "Activate", text: "Use o inglês em tarefas de fala, escrita e situações reais." },
             ].map(({ icon: Icon, title, text }, index) => (
-              <li key={title} className="rounded-2xl border border-border bg-muted/60 p-6 dark:border-border dark:bg-card">
+              <li key={title} className="surface-card p-6">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-muted-foreground">0{index + 1}</span>
                   <Icon className="text-primary" size={22} aria-hidden="true" />
@@ -170,9 +172,12 @@ export default async function CursosPage() {
       {/* Cursos */}
       <section id="catalogo-cursos" className="scroll-mt-24 bg-white px-4 py-20 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-16 text-center text-4xl font-black text-foreground dark:text-foreground md:text-5xl">
-            Encontre seu curso
-          </h2>
+          <div className="mb-12 text-center">
+            <span className="section-kicker">Catálogo</span>
+            <h2 className="mt-4 text-center text-4xl font-black text-foreground dark:text-foreground md:text-5xl">
+              Encontre seu curso
+            </h2>
+          </div>
 
           <CourseFinder
             courses={cursos.map((curso) => ({
@@ -192,15 +197,23 @@ export default async function CursosPage() {
           <CourseTypeLegend />
 
           {cursos.length === 0 ? (
-            <div className="mx-auto max-w-xl text-center">
-              <p className="text-muted-foreground dark:text-muted-foreground">
-                Nenhum curso publicado no momento. Fale comigo no WhatsApp para conhecer as modalidades, os níveis e os próximos passos.
-              </p>
-              <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-8 py-4 text-lg font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                <MessageCircle size={20} aria-hidden="true" />
-                Falar no WhatsApp
-              </a>
-            </div>
+            <EmptyState
+              icon={<BookOpen size={24} aria-hidden="true" />}
+              title="Ainda não há cursos publicados"
+              description="Nenhum curso publicado no momento. Fale comigo no WhatsApp para conhecer as modalidades, os níveis e os próximos passos."
+              action={
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Link href="/teste-de-nivel" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">
+                    Fazer o teste de nível gratuito
+                  </Link>
+                  <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="btn-secondary inline-flex min-h-12 items-center justify-center gap-2">
+                    <MessageCircle size={18} aria-hidden="true" />
+                    Falar no WhatsApp
+                  </a>
+                </div>
+              }
+              className="mx-auto max-w-xl px-6 py-12 text-center"
+            />
           ) : (
             <CourseCatalog
               courses={cursos.map((curso) => ({
@@ -232,11 +245,11 @@ export default async function CursosPage() {
           <h2 className="text-4xl md:text-5xl font-bold text-white">
             Estruture seu próximo passo no inglês
           </h2>
-          <p className="text-lg text-red-100">
+          <p className="text-lg text-brand-100">
             Escolha um nível, acompanhe sua evolução e pratique com uma trilha organizada.
           </p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-600">
+            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
               <MessageCircle size={20} aria-hidden="true" />
               Conversar sobre meu nível
             </a>

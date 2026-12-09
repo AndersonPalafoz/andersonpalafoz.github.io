@@ -34,7 +34,7 @@ export function HomepageCredibilityStrip() {
               key={title}
               className={`flex items-start gap-3 py-2 sm:px-5 ${index > 0 ? "sm:border-l sm:border-border sm:dark:border-border" : "sm:pl-0"} ${index === credibilityPoints.length - 1 ? "sm:pr-0" : ""}`}
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300">
                 <Icon size={20} aria-hidden="true" />
               </span>
               <div>

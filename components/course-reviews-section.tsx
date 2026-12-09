@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Star, MessageSquare, Send, Check } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 interface Review {
   id: string;
@@ -16,22 +17,9 @@ interface CourseReviewsProps {
 }
 
 export function CourseReviewsSection({ courseId: _courseId }: CourseReviewsProps) {
-  const [reviews, setReviews] = useState<Review[]>([
-    {
-      id: "1",
-      author: "Carlos Alberto",
-      rating: 5,
-      comment: "Excelente curso! A didática do professor Anderson é impecável e os materiais complementares ajudam muito.",
-      createdAt: "Há 3 dias"
-    },
-    {
-      id: "2",
-      author: "Juliana Ribeiro",
-      rating: 5,
-      comment: "A organização das aulas e o foco na conversação prática fizeram toda a diferença para o meu aprendizado.",
-      createdAt: "Há 1 semana"
-    }
-  ]);
+  // Sem avaliações semeadas: a lista começa vazia e só mostra avaliações
+  // enviadas de verdade pelo formulário abaixo.
+  const [reviews, setReviews] = useState<Review[]>([]);
 
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
@@ -57,12 +45,12 @@ export function CourseReviewsSection({ courseId: _courseId }: CourseReviewsProps
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const avgRating = (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1);
+  const avgRating = reviews.length > 0 ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1) : "—";
 
   return (
-    <div className="space-y-8 bg-white dark:bg-card border border-border dark:border-border p-8 rounded-3xl shadow-xs font-sans">
+    <div className="surface-card space-y-8 p-8 font-sans">
       {toastMessage && (
-        <aside aria-label="Notificação" className="fixed bottom-6 right-6 z-50 bg-stone-800 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 border border-slate-800">
+        <aside aria-label="Notificação" className="fixed bottom-6 right-6 z-50 bg-[#333333] text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 border border-[#333333]">
           <Check size={16} className="text-success-400 shrink-0" />
           <span>{toastMessage}</span>
         </aside>
@@ -73,12 +61,12 @@ export function CourseReviewsSection({ courseId: _courseId }: CourseReviewsProps
           <h3 className="text-2xl font-black text-foreground dark:text-foreground flex items-center gap-2">
             <MessageSquare className="text-primary" size={24} /> Avaliações e Feedbacks dos Alunos
           </h3>
-          <p className="text-xs text-muted-foreground mt-1">Opiniões reais de estudantes que concluíram este curso.</p>
+          <p className="text-xs text-muted-foreground mt-1">Compartilhe sua experiência com este curso.</p>
         </div>
-        <div className="flex items-center gap-2 bg-primary/5 dark:bg-red-950/60 border border-primary/25 dark:border-red-900/50 px-4 py-2 rounded-2xl">
+        <div className="flex items-center gap-2 bg-primary/5 dark:bg-brand-950/60 border border-primary/25 dark:border-brand-900/50 px-4 py-2 rounded-2xl">
           <Star size={18} className="fill-amber-500 text-amber-500" />
           <span className="text-lg font-black text-foreground dark:text-foreground">{avgRating}</span>
-          <span className="text-xs font-bold text-muted-foreground">({reviews.length} avaliações)</span>
+          <span className="text-xs font-bold text-muted-foreground">{reviews.length === 0 ? "Seja o primeiro a avaliar" : `(${reviews.length} ${reviews.length === 1 ? "avaliação" : "avaliações"})`}</span>
         </div>
       </div>
 
@@ -137,11 +125,18 @@ export function CourseReviewsSection({ courseId: _courseId }: CourseReviewsProps
 
         <div className="lg:col-span-7 space-y-4">
           <h4 className="text-sm font-black text-foreground dark:text-foreground">Comentários Recentes</h4>
-          {reviews.map((rev) => (
+          {reviews.length === 0 ? (
+            <EmptyState
+              icon={<MessageSquare size={24} aria-hidden="true" />}
+              title="Ainda não há avaliações para este curso."
+              description="Seja o primeiro a compartilhar sua experiência no formulário ao lado."
+              className="p-8 text-center"
+            />
+          ) : reviews.map((rev) => (
             <div key={rev.id} className="p-5 rounded-2xl border border-border dark:border-border bg-white dark:bg-card space-y-2.5 shadow-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-full bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 font-black text-xs flex items-center justify-center">
+                  <div className="h-7 w-7 rounded-full bg-primary/10 dark:bg-brand-950 text-primary dark:text-brand-400 font-black text-xs flex items-center justify-center">
                     {rev.author.charAt(0)}
                   </div>
                   <span className="text-xs font-bold text-foreground dark:text-foreground">{rev.author}</span>

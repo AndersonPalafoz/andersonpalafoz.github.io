@@ -330,21 +330,21 @@ export default function LessonPageClient() {
             <iframe src={lesson.videoUrl.includes("youtube.com") || lesson.videoUrl.includes("youtu.be") ? lesson.videoUrl.replace("watch?v=", "embed/") : lesson.videoUrl} className="w-full h-full border-0" title={lesson.title} allowFullScreen />
           ) : (
             <div className="text-center space-y-2 px-6">
-              <Video size={48} className="mx-auto text-red-500 animate-pulse" />
+              <Video size={48} className="mx-auto text-primary animate-pulse" />
               <p className="text-sm font-bold text-white">Player Multimídia da Aula</p>
               <p className="text-xs text-muted-foreground">Esta aula foca em conteúdo dinâmico e materiais interativos.</p>
             </div>
           )}
         </div>
 
-        <section className="space-y-6 rounded-3xl border border-border bg-white p-8 shadow-sm dark:border-border dark:bg-card">
+        <section className="surface-card space-y-6 p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-primary">{lesson?.type || "Aula Prática"}</span>
               <h1 className="text-2xl font-extrabold text-foreground dark:text-foreground mt-1">{lesson?.title || "Aula"}</h1>
               <p className="text-sm text-muted-foreground mt-1">Plataforma Acadêmica Anderson Palafoz</p>
             </div>
-            <Button onClick={handleToggleComplete} disabled={loadingProgress} className={`gap-2 font-bold h-12 px-6 rounded-xl ${completed ? "bg-green-600 hover:bg-green-700 text-white" : "bg-primary hover:bg-primary/90 text-white"}`}>
+            <Button onClick={handleToggleComplete} disabled={loadingProgress} className={`gap-2 font-bold h-12 px-6 rounded-xl ${completed ? "bg-success-600 hover:bg-success-700 text-white" : "bg-primary hover:bg-primary/90 text-white"}`}>
               <CheckCircle2 size={18} />
               {completed ? "Aula Concluída" : "Marcar como Concluída"}
             </Button>
@@ -358,14 +358,14 @@ export default function LessonPageClient() {
           </div>
 
           {lesson?.pedagogy && (lesson.pedagogy.learningObjectives.length > 0 || lesson.pedagogy.evidenceOfLearning.length > 0) && (
-            <section className="rounded-2xl border border-primary/15 bg-primary/5 p-5 dark:border-primary/30 dark:bg-red-950/20" aria-labelledby="lesson-pedagogy-title">
+            <section className="rounded-2xl border border-primary/15 bg-primary/5 p-5 dark:border-primary/30 dark:bg-brand-950/20" aria-labelledby="lesson-pedagogy-title">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2"><Target size={19} className="text-primary" /><h2 id="lesson-pedagogy-title" className="font-bold text-foreground dark:text-foreground dark:text-foreground">Roteiro de aprendizagem</h2></div>
                 <p className="text-xs font-medium text-muted-foreground dark:text-muted-foreground">Use este roteiro para orientar sua prática.</p>
               </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                {lesson.pedagogy.learningObjectives.length > 0 && <div className="rounded-xl bg-card/80 p-4 dark:bg-background/60"><h3 className="flex items-center gap-2 text-sm font-bold text-primary dark:text-red-200"><Target size={16} /> Ao concluir esta aula, você poderá</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-foreground dark:text-muted-foreground">{lesson.pedagogy.learningObjectives.map((objective, index) => <li key={`${objective}-${index}`} className="flex gap-2"><span aria-hidden="true" className="text-primary">•</span><span>{objective}</span></li>)}</ul></div>}
-                {lesson.pedagogy.evidenceOfLearning.length > 0 && <div className="rounded-xl bg-card/80 p-4 dark:bg-background/60"><h3 className="flex items-center gap-2 text-sm font-bold text-primary dark:text-red-200"><ClipboardCheck size={16} /> Como demonstrar sua aprendizagem</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-foreground dark:text-muted-foreground">{lesson.pedagogy.evidenceOfLearning.map((evidence, index) => <li key={`${evidence}-${index}`} className="flex gap-2"><span aria-hidden="true" className="text-primary">•</span><span>{evidence}</span></li>)}</ul></div>}
+                {lesson.pedagogy.learningObjectives.length > 0 && <div className="rounded-xl bg-card/80 p-4 dark:bg-background/60"><h3 className="flex items-center gap-2 text-sm font-bold text-primary dark:text-brand-200"><Target size={16} /> Ao concluir esta aula, você poderá</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-foreground dark:text-muted-foreground">{lesson.pedagogy.learningObjectives.map((objective, index) => <li key={`${objective}-${index}`} className="flex gap-2"><span aria-hidden="true" className="text-primary">•</span><span>{objective}</span></li>)}</ul></div>}
+                {lesson.pedagogy.evidenceOfLearning.length > 0 && <div className="rounded-xl bg-card/80 p-4 dark:bg-background/60"><h3 className="flex items-center gap-2 text-sm font-bold text-primary dark:text-brand-200"><ClipboardCheck size={16} /> Como demonstrar sua aprendizagem</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-foreground dark:text-muted-foreground">{lesson.pedagogy.evidenceOfLearning.map((evidence, index) => <li key={`${evidence}-${index}`} className="flex gap-2"><span aria-hidden="true" className="text-primary">•</span><span>{evidence}</span></li>)}</ul></div>}
               </div>
             </section>
           )}
@@ -375,7 +375,7 @@ export default function LessonPageClient() {
             {noteDeletedByAdminAt ? (
               <div className="flex items-start gap-2 rounded-2xl border border-warn-200 bg-warn-50 p-4 text-sm text-warn-800"><ShieldAlert size={18} className="mt-0.5 shrink-0" /><p>Esta anotação foi excluída por um administrador{noteDeletedByAdminEmail ? ` (${noteDeletedByAdminEmail})` : ""} em {new Date(noteDeletedByAdminAt).toLocaleString("pt-BR")}. O conteúdo original não pode mais ser editado.</p></div>
             ) : (
-              <><textarea value={personalNote} onChange={(event) => setPersonalNote(event.target.value)} placeholder="Registre vocabulário, dúvidas e observações importantes..." className="min-h-28 w-full rounded-2xl border border-border bg-muted/60 p-4 text-sm text-foreground outline-none focus:border-red-500" /><div className="flex flex-wrap gap-2"><Button onClick={savePersonalNote} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-xl border-border font-bold">{savingNote && <Loader2 className="animate-spin" size={16} />} Salvar anotação</Button>{personalNote.trim() && <Button onClick={() => setConfirmDeleteNote(true)} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-xl border-primary/25 font-bold text-primary hover:bg-primary/5">{deletingNote ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />} Excluir anotação</Button>}</div></>
+              <><textarea value={personalNote} onChange={(event) => setPersonalNote(event.target.value)} placeholder="Registre vocabulário, dúvidas e observações importantes..." className="min-h-28 w-full rounded-2xl border border-border bg-muted/60 p-4 text-sm text-foreground outline-none focus:border-primary" /><div className="flex flex-wrap gap-2"><Button onClick={savePersonalNote} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-xl border-border font-bold">{savingNote && <Loader2 className="animate-spin" size={16} />} Salvar anotação</Button>{personalNote.trim() && <Button onClick={() => setConfirmDeleteNote(true)} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-xl border-primary/25 font-bold text-primary hover:bg-primary/5">{deletingNote ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />} Excluir anotação</Button>}</div></>
             )}
           </div>
 
@@ -432,7 +432,7 @@ export default function LessonPageClient() {
             <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas (Listening & Speaking)</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-6 rounded-2xl bg-gradient-to-br from-primary/5 to-warn-50 dark:from-primary/15 dark:to-warn-950/30 border border-primary/25 dark:border-primary/30 space-y-4">
-                <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-red-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Compreensão Auditiva</span><span className="text-xs text-muted-foreground dark:text-muted-foreground font-medium">Listening Exercise</span></div>
+                <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Compreensão Auditiva</span><span className="text-xs text-muted-foreground dark:text-muted-foreground font-medium">Listening Exercise</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground dark:text-foreground text-base">Ouça o áudio de referência</h4>
                 <p className="text-xs text-muted-foreground dark:text-muted-foreground dark:text-muted-foreground leading-relaxed">Pratique a escuta ativa acompanhando o diálogo principal da aula.</p>
                 {(lesson?.audioUrl || courseAudioUrl) ? (
@@ -468,7 +468,7 @@ export default function LessonPageClient() {
                       <p className="mt-2 text-xs font-semibold">Sua tentativa anterior e a devolutiva continuam preservadas no histórico.</p>
                     </div>
                   )}
-                  <Button disabled={!speakingActivity || savingSpeaking} onClick={isRecording ? stopRecording : startRecording} className={`w-full py-3 rounded-xl text-white font-bold text-xs ${isRecording ? "bg-stone-800 hover:bg-stone-900" : "bg-brand-600 hover:bg-brand-700"}`}>
+                  <Button disabled={!speakingActivity || savingSpeaking} onClick={isRecording ? stopRecording : startRecording} className={`w-full py-3 rounded-xl text-white font-bold text-xs ${isRecording ? "bg-[#333333] hover:bg-[#1F1F1F]" : "bg-brand-600 hover:bg-brand-700"}`}>
                     {savingSpeaking ? <><Loader2 size={14} className="mr-2 animate-spin" /> Salvando...</> : isRecording ? <><Square size={14} className="mr-2" /> Parar gravação</> : <><Mic size={14} className="mr-2" /> {speakingReview ? "Enviar nova tentativa orientada" : speakingHistory.length > 0 ? "Regravar e comparar evolução" : "Gravar tentativa"}</>}
                   </Button>
                   <label className="block rounded-xl border border-dashed border-brand-100 bg-card/70 p-3 text-xs text-muted-foreground dark:text-muted-foreground">Enviar arquivo de áudio
@@ -503,7 +503,7 @@ export default function LessonPageClient() {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">Seu certificado foi gerado automaticamente e já está disponível para download.</p>
             {certificateCelebration.certificateCode && <p className="mt-3 rounded-xl bg-muted/60 px-3 py-2 font-mono text-xs font-bold text-muted-foreground dark:text-muted-foreground">Código: {certificateCelebration.certificateCode}</p>}
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <a href={certificateCelebration.certificateUrl} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-red-600/25 transition hover:bg-primary/90"><Download size={18} /> Baixar certificado PDF</a>
+              <a href={certificateCelebration.certificateUrl} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/25 transition hover:bg-primary/90"><Download size={18} /> Baixar certificado PDF</a>
               <button onClick={() => { const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(certificateCelebration.certificateUrl)}`; window.open(shareUrl, "_blank", "noopener,noreferrer"); }} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#0A66C2] bg-[#0A66C2] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#084d91]"><Share2 size={18} /> Compartilhar no LinkedIn</button>
             </div>
             <button onClick={() => setCertificateCelebration(null)} className="mt-5 text-sm font-bold text-muted-foreground underline-offset-4 hover:text-foreground dark:text-foreground hover:underline">Continuar estudando</button>

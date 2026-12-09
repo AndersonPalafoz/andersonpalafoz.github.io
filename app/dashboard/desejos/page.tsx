@@ -81,9 +81,9 @@ export default function WishlistPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-8 bg-muted/60 pb-12 font-sans text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border pb-6 dark:border-border">
-        <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">Planejamento de estudos</span>
+        <span className="section-kicker">Planejamento de estudos</span>
         <h1 className="mt-3 flex items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">
-          <Heart className="fill-red-600 text-primary" size={32} /> Lista de Desejos
+          <Heart className="fill-brand-600 text-primary" size={32} /> Lista de Desejos
         </h1>
         <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Cursos salvos para matrícula futura, consulta e planejamento de estudos.        </p>
       </header>
@@ -120,7 +120,7 @@ export default function WishlistPage() {
           <Loader2 className="animate-spin text-primary" size={32} />
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-white dark:border-border dark:bg-card p-12 text-center text-muted-foreground dark:text-muted-foreground">
+        <div className="empty-state p-12 text-muted-foreground dark:text-muted-foreground">
           Sua Lista de Desejos ainda não possui cursos para estes filtros.
         </div>
       ) : (
@@ -128,7 +128,7 @@ export default function WishlistPage() {
           {filteredItems.map(({ id, course }) => course && (
             <article key={id} className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-white dark:border-border dark:bg-card shadow-sm transition hover:shadow-md">
               <div>
-                <div className="relative h-48 overflow-hidden bg-primary/5 dark:bg-red-950/20">
+                <div className="relative h-48 overflow-hidden bg-primary/5 dark:bg-brand-950/20">
                   {course.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={course.imageUrl} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />

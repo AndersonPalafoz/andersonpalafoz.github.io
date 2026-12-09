@@ -36,7 +36,7 @@ export function HomepageContentHighlights({
       className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12"
     >
       <div className="mb-8 max-w-2xl">
-        <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-primary">
+        <p className="section-kicker mb-3">
           Explore e pratique
         </p>
         <h2
@@ -65,7 +65,7 @@ export function HomepageContentHighlights({
               <Link
                 href="/materiais"
                 onClick={() => track("homepage_cta_click", { action: "materials", placement: "content-highlights" })}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-red-300 dark:hover:bg-primary/15"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:bg-primary/15"
               >
                 Ver todos <ArrowRight size={14} aria-hidden="true" />
               </Link>
@@ -76,9 +76,9 @@ export function HomepageContentHighlights({
                   <Link
                     href={`/materiais/${material.id}`}
                     onClick={() => track("homepage_cta_click", { action: "material", placement: "content-card" })}
-                    className="group flex min-h-28 items-start gap-4 rounded-2xl border border-border bg-white p-5 transition hover:border-primary/25 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border dark:bg-card dark:hover:border-red-900"
+                    className="surface-card interactive-card group flex min-h-28 items-start gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300">
                       <BookOpen size={20} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -87,7 +87,7 @@ export function HomepageContentHighlights({
                         <span aria-hidden="true">·</span>
                         <span>{material.level}</span>
                       </span>
-                      <span className="mt-2 block font-bold text-foreground group-hover:text-primary dark:text-foreground dark:group-hover:text-red-300">
+                      <span className="mt-2 block font-bold text-foreground group-hover:text-primary dark:text-foreground dark:group-hover:text-brand-300">
                         {material.title}
                       </span>
                       {material.description && (
@@ -117,7 +117,7 @@ export function HomepageContentHighlights({
               <Link
                 href="/blog"
                 onClick={() => track("homepage_cta_click", { action: "blog", placement: "content-highlights" })}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-red-300 dark:hover:bg-primary/15"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:bg-primary/15"
               >
                 Ver todos <ArrowRight size={14} aria-hidden="true" />
               </Link>
@@ -128,9 +128,9 @@ export function HomepageContentHighlights({
                   <Link
                     href={`/blog/${article.slug}`}
                     onClick={() => track("homepage_cta_click", { action: "article", placement: "content-card" })}
-                    className="group flex min-h-28 items-start gap-4 rounded-2xl border border-border bg-white p-5 transition hover:border-primary/25 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border dark:bg-card dark:hover:border-red-900"
+                    className="surface-card interactive-card group flex min-h-28 items-start gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300">
                       <FileText size={20} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ export function HomepageContentHighlights({
                         <span>{article.published}</span>
                         {article.readingTime > 0 && <><span aria-hidden="true">·</span><span>{article.readingTime} min de leitura</span></>}
                       </span>
-                      <span className="mt-2 block font-bold text-foreground group-hover:text-primary dark:text-foreground dark:group-hover:text-red-300">
+                      <span className="mt-2 block font-bold text-foreground group-hover:text-primary dark:text-foreground dark:group-hover:text-brand-300">
                         {article.title}
                       </span>
                       {article.excerpt && (

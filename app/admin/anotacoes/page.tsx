@@ -93,7 +93,7 @@ export default function AdminNotesPage() {
     <div className="site-shell px-4 py-8 sm:px-6 lg:px-8">
       <div className="page-container space-y-8 pb-16">
                   <div>
-            <Link href="/admin" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary dark:text-red-400">
+            <Link href="/admin" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary dark:text-brand-400">
             <ArrowLeft size={14} /> Voltar ao Painel Admin
           </Link>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Anotações dos Alunos</h1>
@@ -105,7 +105,7 @@ export default function AdminNotesPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="surface-card flex items-center gap-3 rounded-2xl p-4">
-              <span className="rounded-xl bg-primary/5 p-2.5 text-primary dark:bg-red-950/30 dark:text-red-400"><Users size={18} /></span>
+              <span className="rounded-xl bg-primary/5 p-2.5 text-primary dark:bg-brand-950/30 dark:text-brand-400"><Users size={18} /></span>
               <div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Alunos disponíveis</p><p className="text-xl font-black text-foreground">{students.length}</p></div>
             </div>
             <div className="surface-card flex items-center gap-3 rounded-2xl p-4">
@@ -123,11 +123,11 @@ export default function AdminNotesPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Nome ou e-mail do aluno..."
               disabled={loadingStudents}
-              className="w-full rounded-2xl border border-border bg-background px-10 py-3 text-sm outline-none focus:border-red-500"
+              className="w-full rounded-2xl border border-border bg-background px-10 py-3 text-sm outline-none focus:border-brand-500"
             />
           </div>
           {studentsError && (
-            <div className="rounded-2xl border border-primary/25 bg-primary/5 p-3 text-sm text-primary dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-300">Não foi possível consultar os alunos agora. Atualize a página e tente novamente.</div>
+            <div className="rounded-2xl border border-primary/25 bg-primary/5 p-3 text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível consultar os alunos agora. Atualize a página e tente novamente.</div>
           )}
           {!loadingStudents && !studentsError && query.trim() && filteredStudents.length === 0 && (
             <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">Nenhum aluno encontrado para “{query}”.</p>
@@ -157,9 +157,9 @@ export default function AdminNotesPage() {
             {loadingNotes ? (
               <div className="grid gap-3 sm:grid-cols-2"><div className="h-36 animate-pulse rounded-2xl bg-muted" /><div className="h-36 animate-pulse rounded-2xl bg-muted" /></div>
             ) : notesError ? (
-              <div className="rounded-2xl border border-primary/25 bg-primary/5 p-6 text-center text-sm text-primary dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-300">Não foi possível carregar as anotações. Selecione o aluno novamente ou atualize a página.</div>
+              <div className="rounded-2xl border border-primary/25 bg-primary/5 p-6 text-center text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível carregar as anotações. Selecione o aluno novamente ou atualize a página.</div>
             ) : notes.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center text-sm text-muted-foreground">
+              <div className="empty-state p-12">
                 <FileText className="mx-auto mb-3 text-muted-foreground" />
                 Este aluno ainda não possui anotações salvas.
               </div>
@@ -179,7 +179,7 @@ export default function AdminNotesPage() {
                           onClick={() => setPendingDelete(note)}
                           disabled={deletingId === note.id}
                           aria-label="Excluir anotação"
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-red-400 dark:hover:bg-primary/15"
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-400 dark:hover:bg-primary/15"
                         >
                           {deletingId === note.id ? <Loader className="animate-spin" size={14} /> : <Trash2 size={14} />}
                           Excluir

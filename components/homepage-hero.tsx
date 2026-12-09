@@ -29,7 +29,7 @@ export function HomepageHero({ title }: { title: string }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("homepage_cta_click", { action: "whatsapp", placement: "hero" })}
-                className="homepage-hero-primary-cta inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-bold text-[#B91C1C] shadow-[0_10px_25px_rgba(0,0,0,0.25)] transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#D62828]"
+                className="homepage-hero-primary-cta inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-bold text-[#B91C1C] shadow-[0_10px_25px_rgba(0,0,0,0.25)] transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#D62828]"
               >
                 Agende uma aula experimental gratuita
                 <MessageCircle size={17} aria-hidden="true" />
@@ -55,7 +55,7 @@ export function HomepageHero({ title }: { title: string }) {
             </p>
           </div>
 
-          <div className="relative order-1 aspect-[16/9] overflow-hidden bg-red-950 min-[900px]:order-2 min-[900px]:aspect-auto min-[900px]:min-h-[450px]">
+          <div className="relative order-1 aspect-[16/9] overflow-hidden bg-brand-950 min-[900px]:order-2 min-[900px]:aspect-auto min-[900px]:min-h-[450px]">
             <Image
               src={heroImage}
               alt="Fotografia pessoal de Anderson Palafoz, sorrindo e usando terno azul-marinho"
@@ -64,7 +64,7 @@ export function HomepageHero({ title }: { title: string }) {
               preload
               className="object-cover object-[75%_center]"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-red-950/45 via-transparent to-transparent" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-950/45 via-transparent to-transparent" />
             <div aria-hidden="true" className="absolute inset-0 ring-1 ring-inset ring-white/20" />
           </div>
         </div>

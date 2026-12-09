@@ -75,9 +75,9 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-6 shadow-[0_12px_35px_rgba(51,51,51,0.08)] sm:p-8 lg:p-10 dark:border-border dark:bg-card/80 dark:shadow-black/20">
+    <div className="surface-card p-6 sm:p-8 lg:p-10">
       <div className="mb-8">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+        <p className="section-kicker mb-2">
           Formulário de contato
         </p>
         <h2 className="text-3xl font-bold text-foreground dark:text-foreground">Envie uma mensagem</h2>
@@ -85,7 +85,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
           Preencha os campos abaixo. Sua mensagem será encaminhada com segurança para a central administrativa do site.
         </p>
               {courseContext && (
-                <p className="mt-4 rounded-xl bg-primary/5 p-4 text-sm leading-6 text-red-800 dark:bg-primary/15 dark:text-red-200" role="note">
+                <p className="mt-4 rounded-xl bg-primary/5 p-4 text-sm leading-6 text-brand-800 dark:bg-primary/15 dark:text-brand-200" role="note">
                   Esta mensagem está contextualizada para o curso <strong>{courseContext.courseName}</strong>. Você poderá revisar tudo antes de enviar.
                 </p>
               )}
@@ -106,7 +106,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               required
               minLength={2}
               disabled={isSubmitting}
-              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
+              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
             />
           </div>
 
@@ -122,7 +122,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               placeholder="seu@email.com"
               required
               disabled={isSubmitting}
-              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
+              className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
             />
           </div>
         </div>
@@ -137,7 +137,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             defaultValue={courseContext?.initialSubject ?? ""}
             required
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
+            className="h-12 w-full rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
           >
             <option value="" disabled>Selecione um assunto</option>
             {SUBJECT_OPTIONS.map((option) => (
@@ -159,7 +159,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             minLength={10}
             rows={6}
             disabled={isSubmitting}
-            className="w-full resize-y rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-stone-800"
+            className="w-full resize-y rounded-xl border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
           />
           <p className="mt-2 text-xs text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres.</p>
         </div>
@@ -194,19 +194,19 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
         </div>
 
         {isSubmitting && (
-          <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl bg-primary/5 p-4 text-sm text-red-800 dark:bg-primary/15 dark:text-red-200">
+          <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl bg-primary/5 p-4 text-sm text-brand-800 dark:bg-primary/15 dark:text-brand-200">
             <Loader2 size={18} className="mt-0.5 shrink-0 animate-spin" aria-hidden="true" />
             Enviando sua mensagem para a central administrativa...
           </p>
         )}
         {!isSubmitting && status === "success" && (
-          <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl bg-green-50 p-4 text-sm text-green-800 dark:bg-green-950/40 dark:text-green-200">
+          <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl bg-success-50 p-4 text-sm text-success-800 dark:bg-success-950/40 dark:text-success-200">
             <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             Mensagem enviada com sucesso. A equipe responderá pela central administrativa conforme a disponibilidade informada.
           </p>
         )}
         {!isSubmitting && status === "error" && (
-          <p role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-xl bg-primary/5 p-4 text-sm text-red-800 dark:bg-primary/15 dark:text-red-200">
+          <p role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-xl bg-primary/5 p-4 text-sm text-brand-800 dark:bg-primary/15 dark:text-brand-200">
             <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             Não foi possível preparar sua mensagem. Confira os campos obrigatórios e tente novamente.
           </p>

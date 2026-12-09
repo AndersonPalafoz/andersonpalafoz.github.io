@@ -52,7 +52,7 @@ export function SavedMaterialsSection() {
 
   return (
     <section className="mt-10 space-y-4" aria-labelledby="saved-materials-title">
-      <div className="flex items-center gap-3"><Heart className="fill-red-600 text-primary" size={24} /><div><h2 id="saved-materials-title" className="text-2xl font-extrabold text-foreground">Materiais salvos</h2><p className="text-sm text-muted-foreground">Conteúdos guardados para estudar depois.</p></div></div>
+      <div className="flex items-center gap-3"><Heart className="fill-brand-600 text-primary" size={24} /><div><h2 id="saved-materials-title" className="text-2xl font-extrabold text-foreground">Materiais salvos</h2><p className="text-sm text-muted-foreground">Conteúdos guardados para estudar depois.</p></div></div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {items.map(({ materialId, material }) => material && (
           <article key={materialId} className="flex flex-col justify-between rounded-2xl border border-border bg-white p-5 shadow-sm">

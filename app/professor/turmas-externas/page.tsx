@@ -423,15 +423,15 @@ export default function TurmasExternasPage() {
   const classFieldClassName = (field: ClassFormField) => {
     const hasError = Boolean(touchedClassFields[field] && classFormErrors[field]);
     const isValid = Boolean(touchedClassFields[field] && !classFormErrors[field]);
-    return `w-full rounded-xl border bg-muted/60 dark:bg-muted p-3 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none focus:ring-2 focus:ring-primary ${hasError ? "border-red-500 focus:ring-red-500" : isValid ? "border-green-500 focus:ring-green-500" : "border-border dark:border-border"}`;
+    return `w-full rounded-xl border bg-muted/60 dark:bg-muted p-3 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none focus:ring-2 focus:ring-primary ${hasError ? "border-brand-500 focus:ring-brand-500" : isValid ? "border-success-500 focus:ring-success-500" : "border-border dark:border-border"}`;
   };
 
   const renderClassFieldMessage = (field: ClassFormField) => {
     if (!touchedClassFields[field]) return null;
     if (classFormErrors[field]) {
-      return <p id={`class-${field}-error`} className="mt-1 text-[11px] font-semibold text-primary dark:text-red-400" role="alert">{classFormErrors[field]}</p>;
+      return <p id={`class-${field}-error`} className="mt-1 text-[11px] font-semibold text-primary dark:text-brand-400" role="alert">{classFormErrors[field]}</p>;
     }
-    return <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-green-600 dark:text-green-400"><CheckCircle2 size={12} aria-hidden="true" /> Campo válido</p>;
+    return <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-success-600 dark:text-success-400"><CheckCircle2 size={12} aria-hidden="true" /> Campo válido</p>;
   };
 
   const markClassFieldTouched = (field: ClassFormField) => {
@@ -1756,7 +1756,7 @@ export default function TurmasExternasPage() {
             <button
               type="button"
               onClick={focusQuickSearch}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-black text-foreground shadow-sm transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted dark:text-border dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-red-300 dark:focus:ring-offset-stone-800 md:hidden"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-black text-foreground shadow-sm transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted dark:text-border dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-brand-300 dark:focus:ring-offset-stone-800 md:hidden"
               aria-label="Abrir busca rápida de turmas e alunos"
             >
               <Search size={15} aria-hidden="true" /> Buscar
@@ -1768,7 +1768,7 @@ export default function TurmasExternasPage() {
             >
               <Plus size={15} aria-hidden="true" /> Nova turma
             </button>)}
-              <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] font-extrabold ${loadError ? "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-red-950/30 dark:text-red-300" : "border-success-200 bg-success-50 text-success-700 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"}`}>
+              <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] font-extrabold ${loadError ? "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300" : "border-success-200 bg-success-50 text-success-700 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"}`}>
               <span className={`h-2 w-2 rounded-full ${loadError ? "bg-primary" : "bg-success-500"}`} aria-hidden="true" /> {loadError ? "Falha na atualização" : lastUpdatedAt ? `Atualizado às ${lastUpdatedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "Atualizando dados"}
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-2 text-[11px] font-extrabold text-muted-foreground dark:border-border dark:bg-muted dark:text-muted-foreground">
@@ -1783,15 +1783,15 @@ export default function TurmasExternasPage() {
           <section
             role="alert"
             aria-live="assertive"
-            className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start gap-3 dark:border-primary/30 dark:bg-red-950/30"
+            className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start gap-3 dark:border-primary/30 dark:bg-brand-950/30"
           >
-            <div className="shrink-0 rounded-xl bg-primary/10 dark:bg-red-950/70 p-2 text-primary dark:text-red-300">
+            <div className="shrink-0 rounded-xl bg-primary/10 dark:bg-brand-950/70 p-2 text-primary dark:text-brand-300">
               <AlertCircle size={20} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <h2 className="text-sm font-black text-red-900 dark:text-red-200">{loadError.title}</h2>
-              <p className="text-xs leading-relaxed text-red-800 dark:text-red-300">{loadError.message}</p>
-              {loadError.status && <p className="text-[11px] font-semibold text-primary/80 dark:text-red-300/80">Código de resposta: {loadError.status}</p>}
+              <h2 className="text-sm font-black text-brand-900 dark:text-brand-200">{loadError.title}</h2>
+              <p className="text-xs leading-relaxed text-brand-800 dark:text-brand-300">{loadError.message}</p>
+              {loadError.status && <p className="text-[11px] font-semibold text-primary/80 dark:text-brand-300/80">Código de resposta: {loadError.status}</p>}
               <div className="flex flex-wrap gap-2 pt-2">
                 <button
                   type="button"
@@ -1803,7 +1803,7 @@ export default function TurmasExternasPage() {
                 {loadError.action === "Fazer login" && (
                   <Link
                     href="/login"
-                    className="inline-flex items-center rounded-lg border border-red-300 dark:border-red-800 px-3 py-2 text-xs font-bold text-red-800 dark:text-red-200 transition hover:bg-primary/10 dark:hover:bg-red-950/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
+                    className="inline-flex items-center rounded-lg border border-brand-300 dark:border-brand-800 px-3 py-2 text-xs font-bold text-brand-800 dark:text-brand-200 transition hover:bg-primary/10 dark:hover:bg-brand-950/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
                   >
                     Fazer login
                   </Link>
@@ -1819,10 +1819,10 @@ export default function TurmasExternasPage() {
             aria-live="polite"
             className={`rounded-2xl border p-3 flex items-start gap-3 ${
               operationFeedback.type === "success"
-                ? "border-green-200 bg-green-50 text-green-900 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-200"
+                ? "border-success-200 bg-success-50 text-success-900 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200"
                 : operationFeedback.type === "info"
                   ? "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100"
-                  : "border-primary/25 bg-primary/5 text-red-900 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"
+                  : "border-primary/25 bg-primary/5 text-brand-900 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200"
             }`}
           >
             {operationFeedback.type === "success" ? <CheckCircle2 size={17} className="mt-0.5 shrink-0" aria-hidden="true" /> : <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />}
@@ -1859,11 +1859,11 @@ export default function TurmasExternasPage() {
                     </div>
                     <div className="mt-4 grid gap-5 sm:grid-cols-2">
                       <div>
-                        <h4 className="mb-2 text-[10px] font-black uppercase tracking-wider text-primary dark:text-red-300">Médias (0–10)</h4>
+                        <h4 className="mb-2 text-[10px] font-black uppercase tracking-wider text-primary dark:text-brand-300">Médias (0–10)</h4>
                         <div className="space-y-2.5">
                           {["0–4,9", "5–5,9", "6–7,9", "8–10"].map((label, index) => {
                             const value = chart.gradeBuckets[index];
-                            return <div key={label} className="grid grid-cols-[3.25rem_minmax(0,1fr)_1.25rem] items-center gap-2 text-[10px] font-bold text-muted-foreground dark:text-muted-foreground"><span>{label}</span><div className="h-2 overflow-hidden rounded-full bg-primary/10 dark:bg-red-950/50"><span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${(value / gradeMax) * 100}%` }} /></div><strong className="text-right text-foreground dark:text-foreground">{value}</strong></div>;
+                            return <div key={label} className="grid grid-cols-[3.25rem_minmax(0,1fr)_1.25rem] items-center gap-2 text-[10px] font-bold text-muted-foreground dark:text-muted-foreground"><span>{label}</span><div className="h-2 overflow-hidden rounded-full bg-primary/10 dark:bg-brand-950/50"><span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${(value / gradeMax) * 100}%` }} /></div><strong className="text-right text-foreground dark:text-foreground">{value}</strong></div>;
                           })}
                         </div>
                       </div>
@@ -2242,13 +2242,13 @@ export default function TurmasExternasPage() {
                     </div>
                   )}
 
-                  <div className="rounded-2xl border border-primary/15 dark:border-red-900/40 bg-primary/5 dark:bg-red-950/20 p-4">
+                  <div className="rounded-2xl border border-primary/15 dark:border-brand-900/40 bg-primary/5 dark:bg-brand-950/20 p-4">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <label htmlFor="external-duration-type" className="block text-xs font-bold text-foreground dark:text-muted-foreground">Formato de duração</label>
                         <p className="mt-1 text-[11px] text-muted-foreground dark:text-muted-foreground">SIMAL e Megaworks costumam ser anuais; IsF/PROFICI podem ser controlados por carga horária.</p>
                       </div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-primary dark:text-red-300">Regra acadêmica</span>
+                      <span className="text-[10px] font-black uppercase tracking-wider text-primary dark:text-brand-300">Regra acadêmica</span>
                     </div>
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <select id="external-duration-type" value={durationType} onChange={(e) => {
@@ -2265,7 +2265,7 @@ export default function TurmasExternasPage() {
                       <input aria-label="Valor da duração" type="number" min={1} max={9999} value={durationValue} onChange={(e) => setDurationValue(Number(e.target.value) || 1)} className="w-full rounded-xl border border-primary/25 bg-white p-2.5 text-xs font-semibold text-foreground dark:border-primary/30 dark:bg-muted dark:text-foreground" />
                       {durationType === "calendar_period" ? <select aria-label="Período da duração" value={durationUnit} onChange={(e) => setDurationUnit(e.target.value)} className="w-full rounded-xl border border-primary/25 bg-white p-2.5 text-xs font-semibold text-foreground dark:border-primary/30 dark:bg-muted dark:text-foreground"><option value="monthly">Mensal</option><option value="bimonthly">Bimestral</option><option value="quarterly">Trimestral</option><option value="semester">Semestral</option><option value="annual">Anual</option></select> : <input aria-label="Unidade da duração" type="text" value={durationUnit} onChange={(e) => setDurationUnit(e.target.value)} placeholder="year, semester, hours..." className="w-full rounded-xl border border-primary/25 bg-white p-2.5 text-xs font-semibold text-foreground dark:border-primary/30 dark:bg-muted dark:text-foreground" />}
                     </div>
-                    <p className="mt-2 text-[11px] font-semibold text-red-800 dark:text-red-200">{durationType === "annual" ? "Duração: 1 ano letivo." : durationType === "semester" ? "Duração: semestre letivo." : durationType === "calendar_period" ? `Duração: ${durationValue} período(s) ${durationUnit}.` : durationType === "workload" ? `Duração definida por ${durationValue} hora(s).` : "Use o campo de unidade para descrever o formato."}</p>
+                    <p className="mt-2 text-[11px] font-semibold text-brand-800 dark:text-brand-200">{durationType === "annual" ? "Duração: 1 ano letivo." : durationType === "semester" ? "Duração: semestre letivo." : durationType === "calendar_period" ? `Duração: ${durationValue} período(s) ${durationUnit}.` : durationType === "workload" ? `Duração definida por ${durationValue} hora(s).` : "Use o campo de unidade para descrever o formato."}</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -2306,7 +2306,7 @@ export default function TurmasExternasPage() {
                       />
                       <p className="mt-1 text-[10px] text-muted-foreground dark:text-muted-foreground">O valor é salvo como limite máximo de faltas. Ex.: 75% de frequência permite até 25% de faltas.</p>
                     </div>
-                    <div className="sm:col-span-2 rounded-xl border border-primary/25 bg-primary/5 p-3 dark:border-red-900/50 dark:bg-red-950/20">
+                    <div className="sm:col-span-2 rounded-xl border border-primary/25 bg-primary/5 p-3 dark:border-brand-900/50 dark:bg-brand-950/20">
                       <label className="flex items-center gap-2 text-xs font-bold text-foreground dark:text-muted-foreground">
                         <input type="checkbox" checked={hasUnits} onChange={(e) => { setHasUnits(e.target.checked); if (!e.target.checked) setGradingScope("course"); }} />
                         Dividir o curso em unidades
@@ -2340,7 +2340,7 @@ export default function TurmasExternasPage() {
                           setPassingAverage(Number.isFinite(value) ? Math.max(0, Math.min(10, value)) : 5);
                         }} className="mt-1 w-full rounded-lg border border-primary/25 bg-white p-2 text-xs dark:border-border dark:bg-muted dark:text-foreground" />
                       </label>}
-                      <p className="mt-2 text-[10px] text-red-800 dark:text-red-200">A média mínima e a frequência mínima ficam registradas na turma e são usadas no painel, nos relatórios acadêmicos e na classificação de aprovação. Notas e chamadas já lançadas não são alteradas.</p>
+                      <p className="mt-2 text-[10px] text-brand-800 dark:text-brand-200">A média mínima e a frequência mínima ficam registradas na turma e são usadas no painel, nos relatórios acadêmicos e na classificação de aprovação. Notas e chamadas já lançadas não são alteradas.</p>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-foreground dark:text-muted-foreground mb-1">Início</label>
@@ -2573,11 +2573,11 @@ export default function TurmasExternasPage() {
                 </div>
               </div>
             ) : loadError ? (
-              <div role="alert" aria-live="assertive" className="rounded-[28px] border border-primary/25 bg-primary/5 p-6 text-center shadow-[0_10px_30px_rgba(220,38,38,0.06)] space-y-3 dark:border-primary/30 dark:bg-red-950/20 sm:p-10">
-                <AlertCircle size={28} className="mx-auto text-red-500" aria-hidden="true" />
-                <h3 className="text-sm font-bold text-red-900 dark:text-red-200">Não conseguimos carregar suas turmas</h3>
-                <p className="mx-auto max-w-sm text-xs leading-relaxed text-primary dark:text-red-300">{loadError.status && loadError.status >= 500 ? "O servidor está temporariamente indisponível. Seus dados não foram alterados; tente novamente em alguns instantes." : loadError.message}</p>
-                {loadError.status && <p className="text-[11px] font-semibold text-primary/80 dark:text-red-300/80">Código de resposta: {loadError.status}</p>}
+              <div role="alert" aria-live="assertive" className="rounded-[28px] border border-primary/25 bg-primary/5 p-6 text-center shadow-[0_10px_30px_rgba(220,38,38,0.06)] space-y-3 dark:border-primary/30 dark:bg-brand-950/20 sm:p-10">
+                <AlertCircle size={28} className="mx-auto text-brand-500" aria-hidden="true" />
+                <h3 className="text-sm font-bold text-brand-900 dark:text-brand-200">Não conseguimos carregar suas turmas</h3>
+                <p className="mx-auto max-w-sm text-xs leading-relaxed text-primary dark:text-brand-300">{loadError.status && loadError.status >= 500 ? "O servidor está temporariamente indisponível. Seus dados não foram alterados; tente novamente em alguns instantes." : loadError.message}</p>
+                {loadError.status && <p className="text-[11px] font-semibold text-primary/80 dark:text-brand-300/80">Código de resposta: {loadError.status}</p>}
                 <button
                   type="button"
                   onClick={() => void loadClasses()}
@@ -2640,7 +2640,7 @@ export default function TurmasExternasPage() {
                           >
                             <Building2 size={12} aria-hidden="true" /> Turma externa
                           </span>
-                          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-red-950/60 text-primary dark:text-red-300">
+                          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300">
                             {cls.institution}
                           </span>
                           <span className="text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-warn-100 dark:bg-warn-950/60 text-warn-700 dark:text-warn-300">
@@ -2650,10 +2650,10 @@ export default function TurmasExternasPage() {
                             {(cls as any).modality || "Remota"}
                           </span>
                           <span className="text-xs font-bold text-muted-foreground">Período: {cls.academicTerm}</span>
-                          <span className="text-xs font-bold text-primary dark:text-red-300">Duração: {formatDurationLabel(cls)}</span>
+                          <span className="text-xs font-bold text-primary dark:text-brand-300">Duração: {formatDurationLabel(cls)}</span>
                         </div>
                         <h3 className="text-xl sm:text-2xl font-black tracking-tight text-foreground dark:text-foreground">{cls.className}</h3>
-                        <p className="text-xs font-semibold text-primary dark:text-red-400">{cls.courseName}</p>
+                        <p className="text-xs font-semibold text-primary dark:text-brand-400">{cls.courseName}</p>
                         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground pt-1">
                           {(cls as any).classDays && <span>🗓 Dias: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classDays}</strong></span>}
                           {(cls as any).classTime && <span>⏰ Horário: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classTime}</strong></span>}
@@ -2688,7 +2688,7 @@ export default function TurmasExternasPage() {
                               <p
                                 role={assignmentState?.type === "error" ? "alert" : "status"}
                                 aria-live="polite"
-                                className={`mt-3 rounded-xl border px-3 py-2 text-[11px] font-bold ${savingAssignmentId === cls.id || assignmentState?.type === "info" ? "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100" : assignmentState?.type === "success" ? "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200" : "border-primary/25 bg-primary/5 text-red-800 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"}`}
+                                className={`mt-3 rounded-xl border px-3 py-2 text-[11px] font-bold ${savingAssignmentId === cls.id || assignmentState?.type === "info" ? "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100" : assignmentState?.type === "success" ? "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200" : "border-primary/25 bg-primary/5 text-brand-800 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200"}`}
                               >
                                 {savingAssignmentId === cls.id ? "Atualizando os acessos dos professores…" : assignmentState?.message}
                               </p>
@@ -2712,7 +2712,7 @@ export default function TurmasExternasPage() {
                           <button
                             type="button"
                             onClick={() => setActiveQuickActionsId(activeQuickActionsId === cls.id ? null : cls.id)}
-                            className="p-2.5 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted text-foreground dark:text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-red-300 transition flex items-center gap-1 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
+                            className="p-2.5 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted text-foreground dark:text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-brand-300 transition flex items-center gap-1 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
                             title="Ações Rápidas da Turma"
                             aria-label="Ações Rápidas"
                           >
@@ -2722,7 +2722,7 @@ export default function TurmasExternasPage() {
                           {activeQuickActionsId === cls.id && (
                             <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 space-y-1">
                               <label className="w-full cursor-pointer px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground">
-                                <FileSpreadsheet size={14} className="text-green-600" /> Importar Excel/CSV
+                                <FileSpreadsheet size={14} className="text-success-600" /> Importar Excel/CSV
                                 <input
                                   type="file"
                                   accept={EXTERNAL_STUDENT_IMPORT_ACCEPT}
@@ -2753,7 +2753,7 @@ export default function TurmasExternasPage() {
                                 }}
                                 className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
-                                <Sparkles size={14} className="text-purple-600" /> Duplicar estrutura
+                                <Sparkles size={14} className="text-primary" /> Duplicar estrutura
                               </button>
 
                               <button
@@ -2842,8 +2842,8 @@ export default function TurmasExternasPage() {
                           <p className="text-sm font-black text-foreground dark:text-foreground mt-0.5">{cls.stats.total}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-green-600">Ativos</p>
-                          <p className="text-sm font-black text-green-600 mt-0.5">{cls.stats.active}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-success-600">Ativos</p>
+                          <p className="text-sm font-black text-success-600 mt-0.5">{cls.stats.active}</p>
                         </div>
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600">Notas</p>
@@ -2863,7 +2863,7 @@ export default function TurmasExternasPage() {
                         onClick={() => setClassWorkspaceTab(cls.id, "students")}
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "students"
-                            ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
+                            ? "border-primary bg-primary/5 text-primary dark:border-brand-400 dark:bg-brand-950/30 dark:text-brand-300"
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
@@ -2875,7 +2875,7 @@ export default function TurmasExternasPage() {
                         onClick={() => setClassWorkspaceTab(cls.id, "attendance")}
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "attendance"
-                            ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
+                            ? "border-primary bg-primary/5 text-primary dark:border-brand-400 dark:bg-brand-950/30 dark:text-brand-300"
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
@@ -2886,7 +2886,7 @@ export default function TurmasExternasPage() {
                         onClick={() => setClassWorkspaceTab(cls.id, "grades")}
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "grades"
-                            ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
+                            ? "border-primary bg-primary/5 text-primary dark:border-brand-400 dark:bg-brand-950/30 dark:text-brand-300"
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
@@ -2897,7 +2897,7 @@ export default function TurmasExternasPage() {
                         onClick={() => setClassWorkspaceTab(cls.id, "materials")}
                         className={`pb-2.5 px-3 text-xs font-bold whitespace-nowrap border-b-2 transition flex items-center gap-1.5 ${
                           activeTab === "materials"
-                            ? "border-primary bg-primary/5 text-primary dark:border-red-400 dark:bg-red-950/30 dark:text-red-300"
+                            ? "border-primary bg-primary/5 text-primary dark:border-brand-400 dark:bg-brand-950/30 dark:text-brand-300"
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
@@ -2957,14 +2957,14 @@ export default function TurmasExternasPage() {
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span className="font-bold text-sm text-foreground dark:text-foreground">{st.name}</span>
                                     <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-                                      st.status === "active" ? "bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300" :
+                                      st.status === "active" ? "bg-success-100 text-success-700 dark:bg-success-950/60 dark:text-success-300" :
                                       st.status === "completed" ? "bg-brand-50 text-brand-700 dark:bg-stone-900/60 dark:text-brand-200" :
                                       "bg-muted text-muted-foreground dark:bg-muted dark:text-muted-foreground"
                                     }`}>
                                       {st.status === "active" ? "Ativo" : st.status === "completed" ? "Concluído" : "Inativo"}
                                     </span>
                                     {isHighAbsence && (
-                                      <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-primary/10 text-primary dark:bg-red-950/80 dark:text-red-300 flex items-center gap-1" title="Faltas acima do limite permitido!">
+                                      <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-primary/10 text-primary dark:bg-brand-950/80 dark:text-brand-300 flex items-center gap-1" title="Faltas acima do limite permitido!">
                                         🚨 Faltas ({absencePercent.toFixed(0)}%)
                                       </span>
                                     )}
@@ -2982,7 +2982,7 @@ export default function TurmasExternasPage() {
                                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                                       {st.category && <span className="text-[10px] px-2 py-0.5 rounded bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground font-semibold">{st.category}</span>}
                                       {st.university && <span className="text-[10px] px-2 py-0.5 rounded bg-brand-50 dark:bg-stone-900/60 text-brand-700 dark:text-brand-200 font-semibold">{st.university}</span>}
-                                      {st.component && <span className="text-[10px] px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold">Comp: {st.component}</span>}
+                                      {st.component && <span className="text-[10px] px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-semibold">Comp: {st.component}</span>}
                                     </div>
                                   )}
                                   {st.notes && <p className="mt-1 rounded-lg border border-warn-100 bg-warn-50/70 px-2 py-1 text-xs italic text-warn-900 dark:border-warn-900/50 dark:bg-warn-950/20 dark:text-warn-200"><strong>Anotação do professor:</strong> {st.notes}</p>}
@@ -2993,7 +2993,7 @@ export default function TurmasExternasPage() {
                                       type="button"
                                       disabled={sendingEmailId === st.id}
                                       onClick={() => void resendExternalStudentPassword(cls.id, st.id, st.name)}
-                                      className="px-2.5 py-1.5 rounded-lg border border-success-200 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 text-xs font-bold hover:bg-primary/10 transition text-primary dark:text-red-300 flex items-center gap-1"
+                                      className="px-2.5 py-1.5 rounded-lg border border-success-200 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 text-xs font-bold hover:bg-primary/10 transition text-primary dark:text-brand-300 flex items-center gap-1"
                                       title="Reenviar senha temporária para o aluno"
                                     >
                                       {sendingEmailId === st.id ? <Loader2 size={12} className="animate-spin" /> : <Mail size={12} />}
@@ -3057,7 +3057,7 @@ export default function TurmasExternasPage() {
                                       printWin.focus();
                                       notifySuccess(`Gerando boletim PDF para ${st.name}...`);
                                     }}
-                                    className="px-2.5 py-1.5 rounded-lg border border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 text-xs font-bold hover:bg-primary/10 transition text-primary dark:text-red-300 flex items-center gap-1"
+                                    className="px-2.5 py-1.5 rounded-lg border border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 text-xs font-bold hover:bg-primary/10 transition text-primary dark:text-brand-300 flex items-center gap-1"
                                     title="Gerar e exportar boletim individual em PDF"
                                   >
                                     <FileText size={12} /> Boletim PDF
@@ -3144,7 +3144,7 @@ export default function TurmasExternasPage() {
                                             ...attendanceStatuses,
                                             [cls.id]: { ...currentStatuses, [st.id]: "present" }
                                           })}
-                                          className="accent-green-600 cursor-pointer"
+                                          className="accent-success-600 cursor-pointer"
                                         />
                                       </td>
                                       <td data-label="Ausente" className="py-3 px-3 text-center">
@@ -3156,7 +3156,7 @@ export default function TurmasExternasPage() {
                                             ...attendanceStatuses,
                                             [cls.id]: { ...currentStatuses, [st.id]: "absent" }
                                           })}
-                                          className="accent-red-600 cursor-pointer"
+                                          className="accent-brand-600 cursor-pointer"
                                         />
                                       </td>
                                       <td data-label="Atrasado" className="py-3 px-3 text-center">
@@ -3201,7 +3201,7 @@ export default function TurmasExternasPage() {
                               {cls.attendance.map((att) => (
                                 <div key={att.id} className={`flex items-center justify-between gap-3 rounded-xl p-3 text-xs ${att.date === classDate ? "border border-brand-100 bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/20" : "bg-muted/60 dark:bg-muted/60"}`}>
                                   <div className="flex min-w-0 items-center gap-2">
-                                    <CheckCircle2 size={14} className={att.date === classDate ? "text-brand-600" : "text-green-600"} />
+                                    <CheckCircle2 size={14} className={att.date === classDate ? "text-brand-600" : "text-success-600"} />
                                     <div className="min-w-0"><span className="block truncate font-bold text-foreground dark:text-foreground">Aula em {att.date}</span><span className="text-[10px] text-muted-foreground">Registrado em {new Date(att.createdAt).toLocaleDateString("pt-BR")}</span></div>
                                   </div>
                                   <button type="button" onClick={() => handleEditAttendance(cls.id, att.date, cls.attendance || [])} className="shrink-0 rounded-lg border border-brand-100 bg-white px-2.5 py-1.5 text-[10px] font-black text-brand-700 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-card dark:text-brand-200 dark:hover:bg-stone-900/40">Editar chamada</button>
@@ -3238,7 +3238,7 @@ export default function TurmasExternasPage() {
                                     <span className={`shrink-0 text-sm font-black ${passed ? "text-success-700 dark:text-success-300" : hasGrade ? "text-warn-700 dark:text-warn-300" : "text-muted-foreground"}`}>{hasGrade ? `${averageGrade.toFixed(1)} / 10` : "—"}</span>
                                   </div>
                                   <p className="mt-1 text-[10px] text-muted-foreground dark:text-muted-foreground">{simalGrade.isSimal ? `SIMAL: prova ${simalGrade.proofScore?.toFixed(1) ?? "—"}/8 + apresentação ${simalGrade.presentationScore?.toFixed(1) ?? "—"}/2` : gradePassed === null ? "Aguardando avaliações" : hasGrade ? (passed ? "Média mínima atingida" : `Mínimo: ${(parseGradeNumber(cls.passingAverage) ?? REPORT_MIN_GRADE).toFixed(1)}`) : "Aguardando avaliações"}</p>
-                                  <p className={`mt-1 text-[10px] font-bold ${statusLabel.startsWith("Aprovado") ? "text-success-700 dark:text-success-300" : statusLabel.startsWith("Reprovado") ? "text-primary dark:text-red-300" : "text-warn-700 dark:text-warn-300"}`}>{statusLabel}</p>
+                                  <p className={`mt-1 text-[10px] font-bold ${statusLabel.startsWith("Aprovado") ? "text-success-700 dark:text-success-300" : statusLabel.startsWith("Reprovado") ? "text-primary dark:text-brand-300" : "text-warn-700 dark:text-warn-300"}`}>{statusLabel}</p>
                                   <div className="mt-2 rounded-lg border border-brand-50 bg-brand-50/70 p-2 dark:border-stone-800/50 dark:bg-stone-900/20">
                                     <div className="flex items-center justify-between gap-2">
                                       <label htmlFor={`manual-average-${manualAverageKey}`} className="text-[10px] font-black uppercase tracking-wide text-stone-800 dark:text-brand-100">Correção manual da média</label>
@@ -3266,7 +3266,7 @@ export default function TurmasExternasPage() {
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className={`rounded-full px-2 py-1 text-[10px] font-black ${gradesClosed ? "bg-border text-muted-foreground dark:bg-muted dark:text-border" : "bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300"}`}>{gradesClosed ? "Notas fechadas" : "Lançamento aberto"}</span>
-                              <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-black text-primary dark:bg-primary/15 dark:text-red-300">Versão A aplicada</span>
+                              <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-black text-primary dark:bg-primary/15 dark:text-brand-300">Versão A aplicada</span>
                               {canManage && <button type="button" onClick={() => void handleSetGradeStatus(cls.id, gradesClosed ? "open" : "closed")} disabled={submitting} className="rounded-lg border border-border px-2 py-1 text-[10px] font-black text-foreground transition hover:bg-white disabled:opacity-50 dark:border-border dark:text-border dark:hover:bg-stone-800">{gradesClosed ? "Reabrir notas" : "Fechar notas"}</button>}
                             </div>
                           </div>
@@ -3322,17 +3322,17 @@ export default function TurmasExternasPage() {
                           </div>
                         </div>
 
-                        <div className="space-y-3 rounded-2xl border border-primary/15 bg-primary/5 p-4 dark:border-primary/25 dark:bg-red-950/10">
+                        <div className="space-y-3 rounded-2xl border border-primary/15 bg-primary/5 p-4 dark:border-primary/25 dark:bg-brand-950/10">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                              <h5 className="text-xs font-black uppercase tracking-wider text-red-800 dark:text-red-300">Lançamento SIMAL por aluno</h5>
-                              <p className="mt-1 text-[11px] text-primary/80 dark:text-red-300/80">Preencha somente os alunos avaliados. As linhas vazias não serão gravadas.</p>
+                              <h5 className="text-xs font-black uppercase tracking-wider text-brand-800 dark:text-brand-300">Lançamento SIMAL por aluno</h5>
+                              <p className="mt-1 text-[11px] text-primary/80 dark:text-brand-300/80">Preencha somente os alunos avaliados. As linhas vazias não serão gravadas.</p>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                              <select value={simalBatchPreset[cls.id] || ""} onChange={(e) => { const value = e.target.value; const preset = SIMAL_ASSESSMENTS.find((item) => item.value === value); setSimalBatchPreset({ ...simalBatchPreset, [cls.id]: value }); setSimalBatchComponent({ ...simalBatchComponent, [cls.id]: preset?.type === "presentation" ? "presentation" : "total" }); }} className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] font-semibold text-foreground dark:border-red-900 dark:bg-card dark:text-foreground"><option value="">Escolher avaliação</option>{SIMAL_ASSESSMENTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
-                              <select value={simalBatchComponent[cls.id] || "total"} onChange={(e) => setSimalBatchComponent({ ...simalBatchComponent, [cls.id]: e.target.value })} className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] font-semibold text-foreground dark:border-red-900 dark:bg-card dark:text-foreground">{SIMAL_COMPONENTS.map((item) => <option key={item.value} value={item.value}>{item.label} / {item.maxScore}</option>)}</select>
-                              <input type="date" value={simalBatchDate[cls.id] || new Date().toISOString().slice(0, 10)} onChange={(e) => setSimalBatchDate({ ...simalBatchDate, [cls.id]: e.target.value })} className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] text-foreground dark:border-red-900 dark:bg-card dark:text-foreground" />
-                              {cls.hasUnits && <select id={`simal_unit_${cls.id}`} defaultValue="1" className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] font-semibold text-foreground dark:border-red-900 dark:bg-card dark:text-foreground"><option value="">Sem unidade</option>{Array.from({ length: Math.max(1, cls.unitCount || 1) }, (_, index) => <option key={index + 1} value={index + 1}>Unidade {index + 1}</option>)}</select>}
+                              <select value={simalBatchPreset[cls.id] || ""} onChange={(e) => { const value = e.target.value; const preset = SIMAL_ASSESSMENTS.find((item) => item.value === value); setSimalBatchPreset({ ...simalBatchPreset, [cls.id]: value }); setSimalBatchComponent({ ...simalBatchComponent, [cls.id]: preset?.type === "presentation" ? "presentation" : "total" }); }} className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] font-semibold text-foreground dark:border-brand-900 dark:bg-card dark:text-foreground"><option value="">Escolher avaliação</option>{SIMAL_ASSESSMENTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+                              <select value={simalBatchComponent[cls.id] || "total"} onChange={(e) => setSimalBatchComponent({ ...simalBatchComponent, [cls.id]: e.target.value })} className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] font-semibold text-foreground dark:border-brand-900 dark:bg-card dark:text-foreground">{SIMAL_COMPONENTS.map((item) => <option key={item.value} value={item.value}>{item.label} / {item.maxScore}</option>)}</select>
+                              <input type="date" value={simalBatchDate[cls.id] || new Date().toISOString().slice(0, 10)} onChange={(e) => setSimalBatchDate({ ...simalBatchDate, [cls.id]: e.target.value })} className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] text-foreground dark:border-brand-900 dark:bg-card dark:text-foreground" />
+                              {cls.hasUnits && <select id={`simal_unit_${cls.id}`} defaultValue="1" className="rounded-lg border border-primary/25 bg-white p-2 text-[11px] font-semibold text-foreground dark:border-brand-900 dark:bg-card dark:text-foreground"><option value="">Sem unidade</option>{Array.from({ length: Math.max(1, cls.unitCount || 1) }, (_, index) => <option key={index + 1} value={index + 1}>Unidade {index + 1}</option>)}</select>}
                             </div>
                           </div>
                           <div className="max-h-72 overflow-y-auto rounded-xl border border-primary/15 bg-white dark:border-primary/25 dark:bg-card">
@@ -3433,7 +3433,7 @@ export default function TurmasExternasPage() {
                                         {st ? st.name : "Aluno ID " + g.studentId} —                                         <span className="text-primary">{g.assessmentTitle}</span>
                                       </p>
                                       <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
-                                        {g.assessmentVersion && <span className="rounded-full bg-primary/5 px-1.5 py-0.5 font-bold text-primary dark:bg-primary/15 dark:text-red-300">Versão {g.assessmentVersion}</span>}
+                                        {g.assessmentVersion && <span className="rounded-full bg-primary/5 px-1.5 py-0.5 font-bold text-primary dark:bg-primary/15 dark:text-brand-300">Versão {g.assessmentVersion}</span>}
                                         {g.assessmentComponent && <span className="rounded-full bg-muted px-1.5 py-0.5 font-bold text-muted-foreground dark:bg-muted dark:text-muted-foreground">{g.assessmentComponent}</span>}
                                         {g.assessmentDate && <span>{g.assessmentDate}</span>}
                                       </p>
@@ -3582,7 +3582,7 @@ export default function TurmasExternasPage() {
                   return (
                     <label
                       key={day}
-                      className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition ${isChecked ? "border-primary bg-primary/5 dark:bg-red-950/20 text-primary dark:text-red-300 font-bold" : "border-border dark:border-border text-foreground dark:text-muted-foreground"}`}
+                      className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition ${isChecked ? "border-primary bg-primary/5 dark:bg-brand-950/20 text-primary dark:text-brand-300 font-bold" : "border-border dark:border-border text-foreground dark:text-muted-foreground"}`}
                     >
                       <input
                         type="checkbox"
@@ -3649,7 +3649,7 @@ export default function TurmasExternasPage() {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-red-950/60 dark:text-red-300">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-brand-950/60 dark:text-brand-300">
                   <Trash2 size={20} aria-hidden="true" />
                 </div>
                 <div>
@@ -3668,10 +3668,10 @@ export default function TurmasExternasPage() {
               </button>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-primary/25 bg-primary/5 p-4 dark:border-primary/30 dark:bg-red-950/30">
-              <p className="font-bold text-red-900 dark:text-red-100">{classPendingDeletion.className}</p>
-              <p className="mt-1 text-xs font-semibold text-red-800 dark:text-red-200">{classPendingDeletion.institution} · {classPendingDeletion.courseName} · {classPendingDeletion.academicTerm}</p>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-red-900 dark:text-red-100 sm:grid-cols-4">
+            <div className="mt-6 rounded-2xl border border-primary/25 bg-primary/5 p-4 dark:border-primary/30 dark:bg-brand-950/30">
+              <p className="font-bold text-brand-900 dark:text-brand-100">{classPendingDeletion.className}</p>
+              <p className="mt-1 text-xs font-semibold text-brand-800 dark:text-brand-200">{classPendingDeletion.institution} · {classPendingDeletion.courseName} · {classPendingDeletion.academicTerm}</p>
+              <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-brand-900 dark:text-brand-100 sm:grid-cols-4">
                 <span><strong>{classPendingDeletion.students.length}</strong> aluno(s)</span>
                 <span><strong>{classPendingDeletion.attendance?.length || 0}</strong> chamada(s)</span>
                 <span><strong>{classPendingDeletion.grades?.length || 0}</strong> nota(s)</span>

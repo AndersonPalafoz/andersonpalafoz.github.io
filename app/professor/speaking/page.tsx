@@ -104,7 +104,7 @@ export default function ProfessorSpeakingEvalPage() {
           </Link>
           <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
+              <span className="section-kicker">
                 <Mic size={15} aria-hidden="true" /> Avaliação de Pronúncia & Oralidade
               </span>
               <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Gravações de Speaking dos Alunos</h1>
@@ -116,7 +116,7 @@ export default function ProfessorSpeakingEvalPage() {
 
       <main className="page-container mt-8 space-y-6">
         {submissions.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-border bg-white p-12 text-center dark:border-border dark:bg-card text-muted-foreground dark:text-muted-foreground">
+          <div className="empty-state p-12">
             <Mic className="mx-auto text-muted-foreground dark:text-muted-foreground/40" size={48} />
             <h2 className="mt-4 text-lg font-bold text-foreground dark:text-foreground">Nenhuma gravação de speaking enviada</h2>
             <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Assim que os alunos gravarem áudios nas atividades de speaking, eles aparecerão aqui para avaliação.</p>
@@ -128,7 +128,7 @@ export default function ProfessorSpeakingEvalPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-b border-border/60 pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-red-300">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300">
                         <User size={13} aria-hidden="true" /> {sub.studentName}
                       </span>
                       <span className="text-xs text-muted-foreground dark:text-muted-foreground">({sub.studentEmail})</span>

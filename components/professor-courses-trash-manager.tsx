@@ -149,7 +149,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab("active")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${activeTab === "active" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-10 px-4 py-2 rounded-xl text-xs font-bold transition ${activeTab === "active" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Cursos Ativos ({courses.length})
           </button>
@@ -158,7 +158,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               setActiveTab("trash");
               void loadTrash();
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeTab === "trash" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-10 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeTab === "trash" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             <Trash2 size={13} /> Lixeira ({trash.length})
           </button>
@@ -168,7 +168,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
       {activeTab === "active" ? (
         <div className="space-y-3">
           {courses.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">Nenhum curso ativo encontrado.</p>
+            <div className="empty-state text-sm text-muted-foreground">Nenhum curso ativo encontrado.</div>
           ) : (
             courses.map((course) => (
               <div key={course.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-border bg-muted/30">
@@ -259,7 +259,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               {filteredTrash.map((course) => {
                 const isSelected = selectedIds.includes(course.id);
                 return (
-                  <div key={course.id} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border transition ${isSelected ? "border-red-500 bg-primary/5 dark:bg-red-950/20" : "border-dashed border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-red-950/10"}`}>
+                  <div key={course.id} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border transition ${isSelected ? "border-brand-500 bg-primary/5 dark:bg-brand-950/20" : "border-dashed border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-brand-950/10"}`}>
                     <div className="flex items-center gap-3">
                       <button onClick={() => toggleSelectOne(course.id)} className="text-muted-foreground hover:text-foreground">
                         {isSelected ? <CheckSquare size={18} className="text-primary" /> : <Square size={18} />}

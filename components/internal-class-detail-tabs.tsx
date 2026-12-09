@@ -54,7 +54,7 @@ export function InternalClassDetailTabs({
       <nav aria-label="Seções da turma interna" className="overflow-x-auto rounded-2xl border border-border bg-card p-2 shadow-sm">
         <div className="flex min-w-max gap-1" role="tablist">
           {tabs.map(({ id, label, icon: Icon }) => (
-            <Link key={id} href={linkFor(id)} role="tab" aria-selected={activeTab === id} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${activeTab === id ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+            <Link key={id} href={linkFor(id)} role="tab" aria-selected={activeTab === id} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${activeTab === id ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
               <Icon size={16} aria-hidden="true" />{label}
             </Link>
           ))}

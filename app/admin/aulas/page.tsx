@@ -212,7 +212,7 @@ export default function AdminAulasPage() {
         </nav>
 
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-card p-8 rounded-2xl shadow-sm border border-border dark:border-border">
+        <div className="dashboard-hero flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl p-8">
           <div>
             <h1 className="text-3xl font-bold text-foreground dark:text-foreground flex items-center gap-3">
               <BookOpen className="text-primary" size={32} />
@@ -412,7 +412,7 @@ export default function AdminAulasPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-6 rounded-2xl border border-primary/15 bg-primary/5 p-5 md:grid-cols-2 dark:border-red-900/50 dark:bg-red-950/15">
+              <div className="grid grid-cols-1 gap-6 rounded-2xl border border-primary/15 bg-primary/5 p-5 md:grid-cols-2 dark:border-brand-900/50 dark:bg-brand-950/15">
                 <div>
                   <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground dark:text-muted-foreground"><Target size={16} className="text-primary" /> Objetivos de aprendizagem</label>
                   <textarea
@@ -471,7 +471,7 @@ export default function AdminAulasPage() {
               <span>Carregando aulas...</span>
             </div>
           ) : lessons.length === 0 ? (
-            <div className="p-12 text-center space-y-2">
+            <div className="empty-state p-12 space-y-2">
               <BookOpen size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground" />
               <p className="text-muted-foreground dark:text-muted-foreground font-medium">Nenhuma aula cadastrada para este curso ainda.</p>
             </div>
@@ -512,7 +512,7 @@ export default function AdminAulasPage() {
                     <button
                       type="button"
                       onClick={() => openPedagogyEditor(lesson)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 text-xs font-bold text-primary transition hover:bg-primary/10 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 text-xs font-bold text-primary transition hover:bg-primary/10 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200"
                       aria-label={`Editar objetivos e evidências da aula ${lesson.title}`}
                     >
                       <Pencil size={14} /> Proposta pedagógica

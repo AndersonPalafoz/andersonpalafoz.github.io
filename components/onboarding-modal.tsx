@@ -24,7 +24,7 @@ export function OnboardingModal() {
       <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-6 relative">
         <div className="flex items-center justify-between border-b border-border dark:border-border pb-4">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary dark:bg-red-950/60 dark:text-red-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary dark:bg-brand-950/60 dark:text-brand-400 flex items-center justify-center">
               <Sparkles size={18} />
             </div>
             <div>

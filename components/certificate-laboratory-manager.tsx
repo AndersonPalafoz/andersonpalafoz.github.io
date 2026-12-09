@@ -11,7 +11,7 @@ function EditorLoading({ tone = "red" }: { tone?: "red" | "blue" | "purple" }) {
   const toneClasses = {
     red: "border-primary/25 bg-primary/5",
     blue: "border-brand-500/20 bg-brand-500/5",
-    purple: "border-purple-500/20 bg-purple-500/5",
+    purple: "border-brand-500/20 bg-brand-500/5",
   }[tone];
 
   return (
@@ -90,7 +90,7 @@ type WorkflowStepProps = {
 
 function WorkflowStep({ number, title, description, active = false }: WorkflowStepProps) {
   return (
-    <div className={`flex items-start gap-3 rounded-2xl border p-3.5 transition sm:p-4 ${active ? "border-primary/25 bg-primary/5 shadow-sm dark:border-primary/30 dark:bg-red-950/20" : "border-border/70 bg-background/70"}`}>
+    <div className={`flex items-start gap-3 rounded-2xl border p-3.5 transition sm:p-4 ${active ? "border-primary/25 bg-primary/5 shadow-sm dark:border-primary/30 dark:bg-brand-950/20" : "border-border/70 bg-background/70"}`}>
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black ${active ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-muted text-muted-foreground"}`}>
         {number}
       </span>
@@ -112,11 +112,11 @@ export function CertificateLaboratoryManager() {
         <CardHeader className="border-b border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_38%),linear-gradient(135deg,hsl(var(--muted)/0.72),hsl(var(--card))_55%)] px-5 py-6 sm:px-8 sm:py-8">
           <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
             <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-red-600 to-red-800 text-white shadow-xl shadow-red-600/25">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-xl shadow-brand-600/25">
                 <Palette size={22} />
               </div>
               <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-primary dark:border-primary/30 dark:bg-red-950/30 dark:text-red-300">
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300">
                   <Sparkles size={13} /> Central de composição
                 </div>
                 <CardTitle className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xl font-black tracking-tight text-foreground sm:text-2xl">
@@ -150,15 +150,15 @@ export function CertificateLaboratoryManager() {
                   const isActive = activeTab === key;
                   const activeClasses = {
                     emerald: "data-[state=active]:border-success-500/40 data-[state=active]:bg-success-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-success-600/20",
-                    red: "data-[state=active]:border-red-500/40 data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20",
+                    red: "data-[state=active]:border-brand-500/40 data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20",
                     blue: "data-[state=active]:border-brand-500/40 data-[state=active]:bg-brand-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-brand-600/20",
-                    purple: "data-[state=active]:border-purple-500/40 data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-purple-600/20",
+                    purple: "data-[state=active]:border-brand-500/40 data-[state=active]:bg-brand-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-brand-600/20",
                   }[option.color];
                   const iconClasses = {
                     emerald: "text-success-600 dark:text-success-300",
-                    red: "text-primary dark:text-red-300",
+                    red: "text-primary dark:text-brand-300",
                     blue: "text-brand-600 dark:text-brand-200",
-                    purple: "text-purple-600 dark:text-purple-300",
+                    purple: "text-brand-600 dark:text-brand-300",
                   }[option.color];
 
                   return (
@@ -203,9 +203,9 @@ export function CertificateLaboratoryManager() {
             </TabsContent>
 
             <TabsContent value="fabric" className="mt-0 space-y-4 focus-visible:outline-none">
-              <div className="flex flex-col gap-3 rounded-2xl border border-red-500/25 bg-primary/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div className="flex items-start gap-2"><MousePointer2 className="mt-0.5 shrink-0 text-primary dark:text-red-300" size={15} /><span><strong className="text-primary dark:text-red-300">Fabric.js:</strong> arraste elementos, organize camadas e experimente uma composição livre.</span></div>
-                <span className="w-fit rounded-lg bg-primary/10 px-2.5 py-1 font-bold text-primary dark:text-red-300">Canvas interativo</span>
+              <div className="flex flex-col gap-3 rounded-2xl border border-brand-500/25 bg-primary/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex items-start gap-2"><MousePointer2 className="mt-0.5 shrink-0 text-primary dark:text-brand-300" size={15} /><span><strong className="text-primary dark:text-brand-300">Fabric.js:</strong> arraste elementos, organize camadas e experimente uma composição livre.</span></div>
+                <span className="w-fit rounded-lg bg-primary/10 px-2.5 py-1 font-bold text-primary dark:text-brand-300">Canvas interativo</span>
               </div>
               <CertificateFabricPrototype />
             </TabsContent>
@@ -219,9 +219,9 @@ export function CertificateLaboratoryManager() {
             </TabsContent>
 
             <TabsContent value="grapes" className="mt-0 space-y-4 focus-visible:outline-none">
-              <div className="flex flex-col gap-3 rounded-2xl border border-purple-500/25 bg-purple-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div className="flex items-start gap-2"><Code className="mt-0.5 shrink-0 text-purple-600 dark:text-purple-300" size={15} /><span><strong className="text-purple-700 dark:text-purple-300">GrapesJS / HTML:</strong> explore uma estrutura de blocos para tipografia, grids e CSS.</span></div>
-                <span className="w-fit rounded-lg bg-purple-500/10 px-2.5 py-1 font-bold text-purple-700 dark:text-purple-300">Layout estruturado</span>
+              <div className="flex flex-col gap-3 rounded-2xl border border-brand-500/25 bg-brand-500/10 px-4 py-3.5 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex items-start gap-2"><Code className="mt-0.5 shrink-0 text-brand-600 dark:text-brand-300" size={15} /><span><strong className="text-brand-700 dark:text-brand-300">GrapesJS / HTML:</strong> explore uma estrutura de blocos para tipografia, grids e CSS.</span></div>
+                <span className="w-fit rounded-lg bg-brand-500/10 px-2.5 py-1 font-bold text-brand-700 dark:text-brand-300">Layout estruturado</span>
               </div>
               <CertificateGrapesPrototype />
             </TabsContent>

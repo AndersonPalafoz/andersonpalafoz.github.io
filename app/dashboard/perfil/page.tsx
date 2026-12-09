@@ -23,12 +23,12 @@ export default async function PerfilPage() {
   return (
     <main className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border pb-6 dark:border-border">
-        <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">Minha conta</span>
+        <span className="section-kicker">Minha conta</span>
         <h1 className="mt-3 mb-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Meu Perfil</h1>
         <p className="text-muted-foreground dark:text-muted-foreground">Gerencie suas informações pessoais e visualize suas conquistas</p>
       </header>
 
-      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-border bg-muted px-4 py-3 text-sm font-black text-primary transition hover:border-primary/25 hover:bg-border dark:border-border dark:bg-card dark:text-red-300 md:hidden">
+      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-border bg-muted px-4 py-3 text-sm font-black text-primary transition hover:border-primary/25 hover:bg-border dark:border-border dark:bg-card dark:text-brand-300 md:hidden">
         <span className="inline-flex min-w-0 items-center gap-2"><Award size={18} aria-hidden="true" className="shrink-0" /> <span>Ver minhas medalhas e emblemas</span></span>
         <span aria-hidden="true">→</span>
       </Link>

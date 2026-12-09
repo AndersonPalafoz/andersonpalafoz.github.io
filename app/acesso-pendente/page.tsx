@@ -4,7 +4,7 @@ import { Clock3 } from "lucide-react";
 export default function PendingAccessPage() {
   return (
     <main className="site-shell flex min-h-[70vh] items-center justify-center bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-20">
-      <section className="w-full max-w-xl rounded-3xl border border-border bg-white p-8 text-center shadow-sm dark:border-border dark:bg-card sm:p-12">
+      <section className="surface-card w-full max-w-xl p-8 text-center sm:p-12">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-border bg-muted text-warn-600 dark:border-border dark:bg-muted dark:text-warn-300" aria-hidden="true">
           <Clock3 size={24} />
         </span>
@@ -14,10 +14,10 @@ export default function PendingAccessPage() {
           O cadastro foi realizado, mas o acesso aos cursos e à área do aluno será liberado após a análise de um professor ou administrador.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href="/" className="rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+          <Link href="/" className="btn-primary inline-flex min-h-12 items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
             Voltar para o início
           </Link>
-          <Link href="/contato" className="rounded-xl border border-border bg-white dark:border-border dark:bg-card px-5 py-3 font-semibold text-foreground dark:text-foreground transition hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+          <Link href="/contato" className="btn-secondary inline-flex min-h-12 items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
             Falar com Anderson
           </Link>
         </div>

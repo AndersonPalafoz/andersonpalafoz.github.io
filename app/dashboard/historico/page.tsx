@@ -267,7 +267,7 @@ export default function HistoricoAcademicoPage() {
     <main className="space-y-8 bg-muted/60 pb-12 font-sans text-foreground dark:bg-background dark:text-foreground">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
+          <p className="section-kicker">
             <Cloud size={14} aria-hidden="true" /> Registros acadêmicos persistidos
           </p>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Histórico Acadêmico e Relatórios</h1>
@@ -375,7 +375,7 @@ export default function HistoricoAcademicoPage() {
                     <p className="text-xs font-black text-foreground dark:text-foreground">{g.activityTitle}</p>
                     <p className="text-[10px] text-muted-foreground">{g.courseTitle} • {g.submittedAt ? new Date(g.submittedAt).toLocaleDateString("pt-BR") : "Data não informada"}</p>
                   </div>
-                  <span className="bg-primary/5 dark:bg-red-950 text-primary dark:text-red-400 font-black text-xs px-3 py-1 rounded-full border border-primary/25 dark:border-red-900/40">
+                  <span className="bg-primary/5 dark:bg-brand-950 text-primary dark:text-brand-400 font-black text-xs px-3 py-1 rounded-full border border-primary/25 dark:border-brand-900/40">
                     {g.score !== null ? `${g.score} pts` : "Pendente"}
                   </span>
                 </div>

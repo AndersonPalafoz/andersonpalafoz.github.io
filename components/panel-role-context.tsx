@@ -8,7 +8,7 @@ type PanelRoleContextProps = {
 
 const styles = {
   superadmin: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50",
-  admin: "border-primary/25 bg-primary/5 text-red-900 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-100",
+  admin: "border-primary/25 bg-primary/5 text-brand-900 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-100",
   professor: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50",
   student: "border-border bg-muted/60 text-foreground dark:border-border dark:bg-card dark:text-foreground",
 } as const;

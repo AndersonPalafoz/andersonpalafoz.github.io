@@ -73,7 +73,7 @@ export function StudentInternalClasses({ classes }: { classes: StudentClass[] })
   return (
     <section className="space-y-5">
       {classes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-white p-10 text-center dark:border-border dark:bg-card">
+        <div className="empty-state p-10">
           <Layers3 className="mx-auto text-muted-foreground dark:text-muted-foreground" size={28} aria-hidden="true" />
           <h2 className="mt-3 font-bold text-foreground dark:text-foreground">Você ainda não está vinculado a uma turma</h2>
           <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Quando uma turma interna for liberada para você, ela aparecerá aqui com o curso, a agenda e o seu progresso.</p>

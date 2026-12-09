@@ -16,7 +16,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen pt-[4.5rem]">{children}</main>
+      <main className="min-h-screen pt-[4.75rem]">{children}</main>
       <Footer />
       <WhatsAppFloat />
     </>

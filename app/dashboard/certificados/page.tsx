@@ -26,7 +26,7 @@ export default async function DashboardCertificatesPage() {
           </Link>
           <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
+              <span className="section-kicker">
                 <Award size={15} aria-hidden="true" /> Conquistas Acadêmicas
               </span>
               <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Galeria de Certificados</h1>

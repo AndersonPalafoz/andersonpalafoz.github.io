@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, MessageSquare, PlusCircle, Search, Tag, ThumbsUp } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type ForumPost = {
   id: number;
@@ -113,7 +114,7 @@ export default function ForumPage() {
 
   return (
     <div className="page-container py-8 sm:py-10 space-y-8">
-      <div className="bg-stone-800 rounded-3xl p-8 text-white shadow-xl dark:bg-stone-900 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="rounded-3xl bg-gradient-to-br from-[#D62828] via-[#B91C1C] to-[#A81E1E] p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider"><MessageSquare size={15} /> Comunidade Acadêmica</div>
           <h1 className="text-3xl font-black tracking-tight">Fórum de Discussão e Prática</h1>
@@ -129,7 +130,7 @@ export default function ForumPage() {
         <label className="relative w-full md:w-96">
           <span className="sr-only">Buscar tópicos</span>
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-          <input type="search" placeholder="Buscar dúvidas, termos ou dicas..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="w-full bg-background border border-border rounded-2xl pl-10 pr-4 py-3 text-xs font-bold text-foreground focus:outline-primary" />
+          <input type="search" placeholder="Buscar dúvidas, termos ou dicas..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="w-full bg-background border border-border rounded-2xl pl-10 pr-4 py-3 text-sm font-bold text-foreground focus:outline-primary" />
         </label>
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto min-w-0 pb-2 md:pb-0">
           {categories.map((category) => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${selectedCategory === category ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>{category}</button>)}
@@ -139,7 +140,17 @@ export default function ForumPage() {
       {loading ? (
         <div className="surface-card p-12 text-center text-sm text-muted-foreground">Carregando tópicos persistidos…</div>
       ) : visiblePosts.length === 0 ? (
-        <div className="surface-card p-12 text-center space-y-2"><p className="text-sm font-bold text-foreground">Nenhum tópico publicado ainda.</p><p className="text-xs text-muted-foreground">Se você tem uma dúvida, publique uma nova discussão. Ela será analisada pela moderação.</p></div>
+        <EmptyState
+          icon={<MessageSquare size={24} aria-hidden="true" />}
+          title="Nenhum tópico publicado ainda."
+          description="Se você tem uma dúvida, publique uma nova discussão. Ela será analisada pela moderação."
+          action={
+            <button type="button" onClick={() => setIsModalOpen(true)} className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">
+              <PlusCircle size={17} aria-hidden="true" /> Criar a primeira discussão
+            </button>
+          }
+          className="p-12 text-center"
+        />
       ) : (
         <div className="grid gap-4">
           {visiblePosts.map((post) => (
@@ -157,7 +168,7 @@ export default function ForumPage() {
         </div>
       )}
 
-      {isModalOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsModalOpen(false); }}><div role="dialog" aria-modal="true" aria-labelledby="forum-dialog-title" className="bg-background border border-border rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-6"><div className="flex items-center justify-between border-b border-border pb-4"><h3 id="forum-dialog-title" className="text-lg font-black text-foreground">Nova Discussão ou Dúvida</h3><button type="button" onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">Fechar</button></div><form onSubmit={handleCreatePost} className="space-y-4"><label htmlFor="forum-title" className="sr-only">Título da discussão</label><input id="forum-title" type="text" required minLength={3} maxLength={200} placeholder="Título da dúvida ou dica" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground" /><label htmlFor="forum-category" className="sr-only">Categoria da discussão</label><select id="forum-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground">{categories.filter((category) => category !== "Todos").map((category) => <option key={category} value={category}>{category}</option>)}</select><label htmlFor="forum-content" className="sr-only">Conteúdo da discussão</label><textarea id="forum-content" rows={5} required minLength={3} maxLength={10000} placeholder="Escreva sua dúvida ou compartilhe sua dica..." value={newContent} onChange={(event) => setNewContent(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground resize-none" /><p className="text-xs text-muted-foreground">O envio exige uma sessão autenticada e será encaminhado para moderação.</p><div className="flex justify-end gap-3 pt-3 border-t border-border"><button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-muted-foreground hover:bg-muted">Cancelar</button><button type="submit" disabled={submitting} className="bg-primary disabled:opacity-60 text-white px-6 py-2 rounded-xl text-xs font-bold">{submitting ? "Enviando…" : "Enviar para moderação"}</button></div></form></div></div>}
+      {isModalOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsModalOpen(false); }}><div role="dialog" aria-modal="true" aria-labelledby="forum-dialog-title" className="bg-background border border-border rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-6"><div className="flex items-center justify-between border-b border-border pb-4"><h3 id="forum-dialog-title" className="text-lg font-black text-foreground">Nova Discussão ou Dúvida</h3><button type="button" onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">Fechar</button></div><form onSubmit={handleCreatePost} className="space-y-4"><label htmlFor="forum-title" className="sr-only">Título da discussão</label><input id="forum-title" type="text" required minLength={3} maxLength={200} placeholder="Título da dúvida ou dica" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground" /><label htmlFor="forum-category" className="sr-only">Categoria da discussão</label><select id="forum-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground">{categories.filter((category) => category !== "Todos").map((category) => <option key={category} value={category}>{category}</option>)}</select><label htmlFor="forum-content" className="sr-only">Conteúdo da discussão</label><textarea id="forum-content" rows={5} required minLength={3} maxLength={10000} placeholder="Escreva sua dúvida ou compartilhe sua dica..." value={newContent} onChange={(event) => setNewContent(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground resize-none" /><p className="text-xs text-muted-foreground">O envio exige uma sessão autenticada e será encaminhado para moderação.</p><div className="flex justify-end gap-3 pt-3 border-t border-border"><button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-muted-foreground hover:bg-muted">Cancelar</button><button type="submit" disabled={submitting} className="bg-primary disabled:opacity-60 text-white px-6 py-2 rounded-xl text-xs font-bold">{submitting ? "Enviando…" : "Enviar para moderação"}</button></div></form></div></div>}
     </div>
   );
 }

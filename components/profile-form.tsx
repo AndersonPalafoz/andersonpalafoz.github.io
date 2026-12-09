@@ -195,7 +195,7 @@ export function ProfileForm({
             <h4 id="avatar-title" className="text-base font-semibold text-foreground dark:text-foreground">Foto de perfil</h4>
             <p className="mt-1 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Use uma imagem clara para identificar sua conta. JPG, PNG ou WebP de até 2 MB.</p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <label htmlFor="avatar-file" className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border dark:border-border bg-white dark:bg-muted px-4 py-2.5 text-sm font-semibold text-foreground dark:text-border transition hover:border-primary/25 hover:text-primary dark:hover:border-red-700 dark:hover:text-red-400 focus-within:ring-2 focus-within:ring-primary/30">
+              <label htmlFor="avatar-file" className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border dark:border-border bg-white dark:bg-muted px-4 py-2.5 text-sm font-semibold text-foreground dark:text-border transition hover:border-primary/25 hover:text-primary dark:hover:border-brand-700 dark:hover:text-brand-400 focus-within:ring-2 focus-within:ring-primary/30">
                 <Camera size={16} aria-hidden="true" />
                 Escolher foto
               </label>
@@ -263,7 +263,7 @@ export function ProfileForm({
           <textarea id="profile-bio" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} placeholder="Conte um pouco sobre você" className="w-full rounded-xl border border-border dark:border-border px-3 py-2.5 dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
         </div>
 
-        {feedback && <p className={feedback.type === "success" ? "text-sm font-medium text-green-700" : "text-sm font-medium text-primary"} role={feedback.type === "success" ? "status" : "alert"}>{feedback.text}</p>}
+        {feedback && <p className={feedback.type === "success" ? "text-sm font-medium text-success-700" : "text-sm font-medium text-primary"} role={feedback.type === "success" ? "status" : "alert"}>{feedback.text}</p>}
 
         <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-50">
           {saving && <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />}

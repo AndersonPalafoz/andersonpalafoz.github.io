@@ -242,7 +242,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-black text-foreground flex items-center gap-2">
-            Cursos <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 dark:bg-red-950/60 text-primary dark:text-red-400">({filteredCourses.length})</span>
+            Cursos <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-400">({filteredCourses.length})</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">Gerenciamento, pesquisa e exportação do catálogo acadêmico.</p>
         </div>
@@ -305,7 +305,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
 
       <div className="space-y-3">
         {filteredCourses.length === 0 ? (
-          <p className="text-muted-foreground text-sm py-8 text-center">Nenhum curso encontrado para a busca ou filtro selecionado.</p>
+          <div className="empty-state"><p className="text-sm text-muted-foreground">Nenhum curso encontrado para a busca ou filtro selecionado.</p></div>
         ) : (
           paginatedCourses.map((course) => {
             const isMenuOpen = openMenuId === course.id;
@@ -317,7 +317,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
               currentStatus === "Ativo & Pronto"
                 ? "bg-success-100 dark:bg-success-950/60 text-success-700 dark:text-success-300 border border-success-200 dark:border-success-800 hover:bg-success-200"
                 : currentStatus === "Lotado"
-                ? "bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-200"
+                ? "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200 border border-brand-100 dark:border-stone-800 hover:bg-brand-100"
                 : "bg-warn-100 dark:bg-warn-950/60 text-warn-700 dark:text-warn-300 border border-warn-200 dark:border-warn-800 hover:bg-warn-200";
 
             return (
@@ -351,7 +351,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                             <button
                               key={st}
                               onClick={() => void handleStatusChange(course.id, st)}
-                              className={`flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold rounded-xl transition text-left ${currentStatus === st ? "bg-primary/5 dark:bg-red-950/50 text-primary" : "text-foreground hover:bg-muted"}`}
+                              className={`flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold rounded-xl transition text-left ${currentStatus === st ? "bg-primary/5 dark:bg-brand-950/50 text-primary" : "text-foreground hover:bg-muted"}`}
                             >
                               {st}
                               {currentStatus === st && <Check size={12} className="text-primary" />}

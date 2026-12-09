@@ -146,7 +146,7 @@ export default function ProfessorProgressSpeakingPage() {
   return (
     <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
-        <header className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-white p-5 shadow-sm dark:border-border dark:bg-card sm:p-7 md:flex-row md:items-center">
+        <header className="dashboard-hero flex flex-col justify-between gap-4 rounded-3xl p-5 sm:p-7 md:flex-row md:items-center">
           <div>
             <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
@@ -159,7 +159,7 @@ export default function ProfessorProgressSpeakingPage() {
               Acompanhe o andamento das aulas e avalie as gravações de áudio enviadas pelos alunos com feedback personalizado.
             </p>
             {data?.context?.offerId ? (
-              <p className="mt-3 inline-flex rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+              <p className="mt-3 inline-flex rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">
                 Contexto da oferta #{data.context.offerId}{data.context.classId ? ` · legado #${data.context.classId}` : ""}
               </p>
             ) : classId ? (
@@ -181,15 +181,15 @@ export default function ProfessorProgressSpeakingPage() {
               <h2 id="interventions-title" className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground"><ListChecks className="text-primary" size={23} /> Fila de intervenções pedagógicas</h2>
               <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground">A fila destaca somente ações apoiadas por evidências registradas: devolutivas pendentes e novas tentativas já orientadas. Ela não usa ranking nem estima o desempenho do estudante.</p>
             </div>
-            <span className="self-start rounded-full bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:bg-primary/15 dark:text-red-200">{interventions.length} {interventions.length === 1 ? "ação" : "ações"}</span>
+            <span className="self-start rounded-full bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:bg-primary/15 dark:text-brand-200">{interventions.length} {interventions.length === 1 ? "ação" : "ações"}</span>
           </div>
           {interventions.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground dark:text-muted-foreground">Nenhuma intervenção pedagógica pendente no escopo atual. Novas gravações e pedidos de revisão aparecerão aqui quando houver uma ação docente clara.</div>
           ) : (
             <div className="grid gap-3 lg:grid-cols-2">
               {interventions.map((item: any) => (
-                <a key={item.id} href={`#activity-progress-${item.activityProgressId}`} className="rounded-2xl border border-border/70 bg-muted/50 p-4 text-left transition hover:border-primary/25 hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-red-500 dark:hover:bg-red-950/20">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${item.priority === "ação agora" ? "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300 dark:bg-red-950 dark:text-red-200" : "bg-warn-100 text-warn-800 dark:bg-warn-950 dark:text-warn-200"}`}>{item.priority}</span><span className="text-[11px] font-bold text-muted-foreground dark:text-muted-foreground">{item.actionLabel}</span></div>
+                <a key={item.id} href={`#activity-progress-${item.activityProgressId}`} className="rounded-2xl border border-border/70 bg-muted/50 p-4 text-left transition hover:border-primary/25 hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:hover:bg-brand-950/20">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${item.priority === "ação agora" ? "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 dark:bg-brand-950 dark:text-brand-200" : "bg-warn-100 text-warn-800 dark:bg-warn-950 dark:text-warn-200"}`}>{item.priority}</span><span className="text-[11px] font-bold text-muted-foreground dark:text-muted-foreground">{item.actionLabel}</span></div>
                   <p className="mt-3 text-sm font-bold text-foreground dark:text-foreground">{item.studentName} · {item.activityTitle}</p>
                   <p className="mt-1 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">{item.reason}</p>
                 </a>
@@ -208,7 +208,7 @@ export default function ProfessorProgressSpeakingPage() {
           {students.length === 0 ? (
             <p className="py-4 text-sm text-muted-foreground dark:text-muted-foreground">Nenhum aluno vinculado no momento.</p>
           ) : filteredStudents.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground dark:text-muted-foreground">Nenhum aluno corresponde ao filtro atual.</p>
+            <p className="empty-state">Nenhum aluno corresponde ao filtro atual.</p>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredStudents.map((student) => {
@@ -218,7 +218,7 @@ export default function ProfessorProgressSpeakingPage() {
                 return (
                   <div key={student.id} className="rounded-2xl border border-border/70 bg-muted/50 p-5 space-y-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300 flex items-center justify-center font-bold">
+                      <div className="w-10 h-10 rounded-full border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 flex items-center justify-center font-bold">
                         {student.name ? student.name.charAt(0).toUpperCase() : "A"}
                       </div>
                       <div>
@@ -274,7 +274,7 @@ export default function ProfessorProgressSpeakingPage() {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300">
                             {sub.activity?.title || "Atividade de Speaking"}
                           </span>
                           <span className="text-xs font-medium text-muted-foreground dark:text-muted-foreground">
@@ -344,7 +344,7 @@ export default function ProfessorProgressSpeakingPage() {
                           />
                         </div>
                         <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-sm text-stone-900 dark:border-stone-800 dark:bg-stone-900/30 dark:text-brand-50">
-                          <input type="checkbox" checked={requestRevision} onChange={(event) => setRequestRevision(event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-brand-400 text-primary focus:ring-red-500" />
+                          <input type="checkbox" checked={requestRevision} onChange={(event) => setRequestRevision(event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-brand-400 text-primary focus:ring-brand-500" />
                           <span><strong className="flex items-center gap-1.5"><RotateCcw size={15} /> Solicitar nova tentativa</strong><span className="mt-1 block text-xs leading-5">Mantenha a devolutiva objetiva e indique o que o estudante deve revisar antes de regravar. A tentativa anterior não será apagada.</span></span>
                         </label>
                         <div className="rounded-xl border border-dashed border-primary/25 bg-muted/60 dark:bg-background p-3">

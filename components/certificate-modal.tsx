@@ -51,7 +51,7 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
         disabled={loading || percentage < 100}
         className={`w-full sm:w-auto font-bold text-sm gap-2 ${
           percentage >= 100
-            ? "bg-green-600 hover:bg-green-700 text-white shadow-md animate-pulse"
+            ? "bg-success-600 hover:bg-success-700 text-white shadow-md animate-pulse"
             : "bg-muted text-muted-foreground cursor-not-allowed"
         }`}
       >

@@ -103,12 +103,12 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
       </div>
 
       {csvStatus === "success" && (
-        <p className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-800 dark:border-green-900/50 dark:bg-green-950/30 dark:text-green-300" role="status" aria-live="polite">
+        <p className="mb-4 rounded-lg border border-success-200 bg-success-50 px-3 py-2 text-sm font-medium text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-300" role="status" aria-live="polite">
           Relatório CSV baixado com sucesso.
         </p>
       )}
       {csvStatus === "error" && (
-        <p className="mb-4 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-sm font-medium text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300" role="alert">
+        <p className="mb-4 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-sm font-medium text-brand-800 dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-300" role="alert">
           Não foi possível exportar o histórico em CSV. Tente novamente.
         </p>
       )}

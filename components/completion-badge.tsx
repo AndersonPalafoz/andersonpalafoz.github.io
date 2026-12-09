@@ -26,7 +26,7 @@ export function CompletionBadge({
   if (completed) {
     return (
       <div
-        className={`flex items-center gap-2 bg-green-100 text-green-700 rounded-full font-medium ${sizeClasses[size]}`}
+        className={`flex items-center gap-2 bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300 rounded-full font-medium ${sizeClasses[size]}`}
       >
         <CheckCircle2 size={iconSizes[size]} />
         Curso Concluído

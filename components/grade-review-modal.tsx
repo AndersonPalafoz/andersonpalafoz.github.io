@@ -45,7 +45,7 @@ export function GradeReviewModal({ gradeId, assessmentTitle, currentScore }: Gra
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary dark:text-red-300 transition hover:bg-primary/10"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10"
       >
         <HelpCircle size={14} /> Solicitar Revisão
       </button>
@@ -70,7 +70,7 @@ export function GradeReviewModal({ gradeId, assessmentTitle, currentScore }: Gra
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Explique detalhadamente o motivo pelo qual você solicita a revisão da sua avaliação..."
-                  className="w-full rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted p-3 text-xs text-foreground dark:text-foreground focus:outline-none focus:border-red-500 resize-y"
+                  className="w-full rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted p-3 text-xs text-foreground dark:text-foreground focus:outline-none focus:border-brand-500 resize-y"
                   required
                 />
               </div>

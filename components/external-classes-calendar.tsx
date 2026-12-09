@@ -30,7 +30,7 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
       case "presencial":
         return "bg-brand-50 text-stone-800 dark:bg-stone-900/50 dark:text-brand-200 border-brand-200";
       case "hibrida":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300 border-purple-300";
+        return "bg-brand-100 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300 border-brand-300";
       default:
         return "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-300 border-success-300";
     }
