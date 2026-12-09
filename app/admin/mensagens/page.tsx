@@ -126,20 +126,20 @@ export default function AdminMessagesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-2xl shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Link href="/admin" className="text-sm font-semibold text-red-600 hover:underline flex items-center gap-1">
+              <Link href="/admin" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
-              <MessageSquare className="text-red-600" size={32} />
+              <MessageSquare className="text-primary" size={32} />
               Central de Mensagens de Contato
             </h1>
             <p className="text-muted-foreground mt-1">
-              Visualize, organize e responda diretamente às mensagens enviadas pelos visitantes através da página <Link href="/contato" className="text-red-600 underline font-medium">/contato</Link>.
+              Visualize, organize e responda diretamente às mensagens enviadas pelos visitantes através da página <Link href="/contato" className="text-primary underline font-medium">/contato</Link>.
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-xl bg-red-100 dark:bg-red-950/50 px-4 py-2 text-sm font-bold text-red-700 dark:text-red-300">
+            <span className="inline-flex items-center gap-2 rounded-xl bg-primary/10 dark:bg-red-950/50 px-4 py-2 text-sm font-bold text-primary dark:text-red-300">
               <Mail size={16} /> {unreadCount} {unreadCount === 1 ? "não lida" : "não lidas"}
             </span>
           </div>
@@ -148,32 +148,32 @@ export default function AdminMessagesPage() {
         {/* Filters and Search */}
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:max-w-md">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Buscar por nome, email, assunto ou termo..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-card-foreground outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 text-sm"
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-card-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm"
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <Filter size={16} className="text-gray-500" />
+            <Filter size={16} className="text-muted-foreground" />
             <button
               onClick={() => setFilterStatus("all")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "all" ? "bg-red-600 text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Todas ({messages.length})
             </button>
             <button
               onClick={() => setFilterStatus("unread")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "unread" ? "bg-red-600 text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Não lidas ({unreadCount})
             </button>
             <button
               onClick={() => setFilterStatus("read")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "read" ? "bg-red-600 text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Lidas ({messages.length - unreadCount})
             </button>
@@ -190,7 +190,7 @@ export default function AdminMessagesPage() {
             </div>
             {loading ? (
               <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">
-                <Loader2 className="animate-spin text-red-600" size={24} />
+                <Loader2 className="animate-spin text-primary" size={24} />
                 <span>Carregando mensagens...</span>
               </div>
             ) : filteredMessages.length === 0 ? (
@@ -206,7 +206,7 @@ export default function AdminMessagesPage() {
                       setSelectedMessage(msg);
                       if (!msg.isRead) handleToggleRead(msg.id, false);
                     }}
-                    className={`p-4 cursor-pointer transition hover:bg-muted/50 ${selectedMessage?.id === msg.id ? "bg-red-50/70 dark:bg-red-950/30 border-l-4 border-red-600" : ""} ${!msg.isRead ? "font-semibold bg-accent/20" : ""}`}
+                    className={`p-4 cursor-pointer transition hover:bg-muted/50 ${selectedMessage?.id === msg.id ? "bg-primary/5 dark:bg-red-950/30 border-l-4 border-primary" : ""} ${!msg.isRead ? "font-semibold bg-accent/20" : ""}`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm text-foreground truncate max-w-[180px]">{msg.name}</span>
@@ -217,7 +217,7 @@ export default function AdminMessagesPage() {
                     <h4 className="text-sm font-bold text-foreground truncate mb-1">{msg.subject}</h4>
                     <p className="text-xs text-muted-foreground line-clamp-1">{msg.message}</p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${msg.isRead ? "bg-green-100 text-green-800 dark:bg-green-950/60 dark:text-green-300" : "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"}`}>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${msg.isRead ? "bg-green-100 text-green-800 dark:bg-green-950/60 dark:text-green-300" : "bg-primary/10 text-red-800 dark:bg-red-950/60 dark:text-red-300"}`}>
                         {msg.isRead ? "Lida" : "Nova"}
                       </span>
                       <span className="text-xs text-muted-foreground truncate">{msg.email}</span>
@@ -234,11 +234,11 @@ export default function AdminMessagesPage() {
               <div className="space-y-6">
                 <div className="flex items-start justify-between border-b border-border pb-6">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-red-600">Detalhes da Mensagem</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-primary">Detalhes da Mensagem</span>
                     <h2 className="text-2xl font-bold text-foreground mt-1">{selectedMessage.subject}</h2>
                     <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1.5 font-medium text-foreground"><User size={16} className="text-red-600" /> {selectedMessage.name}</span>
-                      <span className="flex items-center gap-1.5"><Mail size={16} className="text-red-600" /> <a href={`mailto:${selectedMessage.email}`} className="hover:underline text-red-600">{selectedMessage.email}</a></span>
+                      <span className="flex items-center gap-1.5 font-medium text-foreground"><User size={16} className="text-primary" /> {selectedMessage.name}</span>
+                      <span className="flex items-center gap-1.5"><Mail size={16} className="text-primary" /> <a href={`mailto:${selectedMessage.email}`} className="hover:underline text-primary">{selectedMessage.email}</a></span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -271,7 +271,7 @@ export default function AdminMessagesPage() {
                 {/* Reply Form */}
                 <form onSubmit={handleSendReply} className="space-y-4 pt-4 border-t border-border">
                     <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                    <Reply size={18} className="text-red-600" /> Registrar resposta interna
+                    <Reply size={18} className="text-primary" /> Registrar resposta interna
                   </h3>
                   <div>
                     <label htmlFor="reply-text" className="block text-xs font-semibold text-muted-foreground mb-1">
@@ -284,7 +284,7 @@ export default function AdminMessagesPage() {
                       onChange={(e) => setReplyText(e.target.value)}
                       placeholder="Escreva sua resposta profissional..."
                       required
-                      className="w-full rounded-xl border border-border bg-background p-4 text-sm text-foreground outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 resize-y"
+                      className="w-full rounded-xl border border-border bg-background p-4 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 resize-y"
                     />
                   </div>
                   <div className="flex justify-end gap-3">
@@ -298,7 +298,7 @@ export default function AdminMessagesPage() {
                     <button
                       type="submit"
                       disabled={replying || !replyText.trim()}
-                      className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-md shadow-red-600/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-md shadow-primary/20 disabled:opacity-50"
                     >
                       {replying ? <><Loader2 size={16} className="animate-spin" /> Registrando resposta...</> : <><Reply size={16} /> Registrar resposta</>}
                     </button>

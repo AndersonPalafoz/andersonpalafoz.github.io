@@ -60,7 +60,7 @@ export function CreateInternalClassDialog({ onCreated }: { onCreated: () => void
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-red-600 px-3.5 py-2.5 text-sm font-bold text-white transition hover:bg-red-700">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-bold text-white transition hover:bg-primary/90">
         <Plus size={16} aria-hidden="true" /> Nova turma
       </button>
       {open && (
@@ -74,7 +74,7 @@ export function CreateInternalClassDialog({ onCreated }: { onCreated: () => void
               <label className="grid gap-1.5 text-sm font-semibold text-foreground">Publicação<select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-xl border border-border bg-background px-3 py-2.5 font-normal"><option value="draft">Salvar como rascunho</option><option value="published">Publicar agora</option></select></label>
               {error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
             </div>
-            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground">Cancelar</button><button type="submit" disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{loading && <Loader2 size={16} className="animate-spin" />}Criar turma</button></div>
+            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground">Cancelar</button><button type="submit" disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{loading && <Loader2 size={16} className="animate-spin" />}Criar turma</button></div>
           </form>
         </div>
       )}

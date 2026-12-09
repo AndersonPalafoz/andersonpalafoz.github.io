@@ -149,7 +149,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab("active")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${activeTab === "active" ? "bg-red-600 text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${activeTab === "active" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Cursos Ativos ({courses.length})
           </button>
@@ -158,7 +158,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               setActiveTab("trash");
               void loadTrash();
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeTab === "trash" ? "bg-red-600 text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeTab === "trash" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             <Trash2 size={13} /> Lixeira ({trash.length})
           </button>
@@ -182,7 +182,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                     size="sm"
                     onClick={() => void handleSoftDelete(course.id, course.title)}
                     disabled={actionLoading === course.id}
-                    className="h-9 gap-1.5 text-xs font-bold border-border text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl"
+                    className="h-9 gap-1.5 text-xs font-bold border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-xl"
                   >
                     {actionLoading === course.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Enviar para Lixeira
                   </Button>
@@ -223,7 +223,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                   <Button
                     size="sm"
                     onClick={() => setConfirmModal({ isOpen: true, type: "batch", permanent: false })}
-                    className="h-9 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl gap-1"
+                    className="h-9 bg-primary hover:bg-primary/90 text-white text-xs font-bold rounded-xl gap-1"
                   >
                     <RotateCcw size={13} /> Restaurar ({selectedIds.length})
                   </Button>
@@ -231,7 +231,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                     size="sm"
                     variant="outline"
                     onClick={() => setConfirmModal({ isOpen: true, type: "batch", permanent: true })}
-                    className="h-9 border-red-600 bg-red-600 text-white hover:bg-red-700 hover:text-white text-xs font-bold rounded-xl gap-1"
+                    className="h-9 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white text-xs font-bold rounded-xl gap-1"
                   >
                     <Trash2 size={13} /> Excluir ({selectedIds.length})
                   </Button>
@@ -241,7 +241,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
           </div>
 
           {loadingTrash ? (
-            <div className="flex justify-center py-10"><Loader2 className="animate-spin text-red-600" size={24} /></div>
+            <div className="flex justify-center py-10"><Loader2 className="animate-spin text-primary" size={24} /></div>
           ) : filteredTrash.length === 0 ? (
             <div className="text-center py-10 space-y-2">
               <AlertCircle size={32} className="mx-auto text-muted-foreground opacity-50" />
@@ -251,7 +251,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
             <div className="space-y-3">
               <div className="flex items-center gap-2 px-3 py-1 text-xs text-muted-foreground font-semibold">
                 <button onClick={toggleSelectAll} className="flex items-center gap-1.5 hover:text-foreground">
-                  {selectedIds.length === filteredTrash.length ? <CheckSquare size={16} className="text-red-600" /> : <Square size={16} />}
+                  {selectedIds.length === filteredTrash.length ? <CheckSquare size={16} className="text-primary" /> : <Square size={16} />}
                   Selecionar Todos ({filteredTrash.length})
                 </button>
               </div>
@@ -259,10 +259,10 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               {filteredTrash.map((course) => {
                 const isSelected = selectedIds.includes(course.id);
                 return (
-                  <div key={course.id} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border transition ${isSelected ? "border-red-500 bg-red-50/50 dark:bg-red-950/20" : "border-dashed border-red-200 dark:border-red-900/60 bg-red-50/20 dark:bg-red-950/10"}`}>
+                  <div key={course.id} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border transition ${isSelected ? "border-red-500 bg-primary/5 dark:bg-red-950/20" : "border-dashed border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-red-950/10"}`}>
                     <div className="flex items-center gap-3">
                       <button onClick={() => toggleSelectOne(course.id)} className="text-muted-foreground hover:text-foreground">
-                        {isSelected ? <CheckSquare size={18} className="text-red-600" /> : <Square size={18} />}
+                        {isSelected ? <CheckSquare size={18} className="text-primary" /> : <Square size={18} />}
                       </button>
                       <div>
                         <h3 className="font-bold text-foreground text-sm line-through opacity-80">{course.title}</h3>
@@ -284,7 +284,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                         variant="outline"
                         onClick={() => setConfirmModal({ isOpen: true, type: "single", permanent: true, id: course.id, title: course.title })}
                         disabled={actionLoading === course.id}
-                        className="h-9 border-red-600 bg-red-600 text-white hover:bg-red-700 hover:text-white gap-1 text-xs font-bold rounded-xl"
+                        className="h-9 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white gap-1 text-xs font-bold rounded-xl"
                       >
                         <Trash2 size={13} /> Excluir Permanentemente
                       </Button>
@@ -301,7 +301,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
       {confirmModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
-            <div className="flex items-center gap-3 text-red-600">
+            <div className="flex items-center gap-3 text-primary">
               <AlertCircle size={28} />
               <h3 className="text-lg font-black text-foreground">Confirmação de Exclusão Permanente</h3>
             </div>
@@ -321,7 +321,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               <Button
                 variant="outline"
                 onClick={() => void executeConfirmedAction()}
-                className="rounded-xl text-xs font-bold gap-1 border-red-600 bg-red-600 text-white hover:bg-red-700 hover:text-white"
+                className="rounded-xl text-xs font-bold gap-1 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white"
               >
                 <Trash2 size={14} /> Sim, Excluir Permanentemente
               </Button>

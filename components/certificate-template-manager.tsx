@@ -350,7 +350,7 @@ export function CertificateTemplateManager() {
     <section className="space-y-6">
       <div className="surface-card overflow-hidden border border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.10),transparent_34%),linear-gradient(135deg,hsl(var(--card)),hsl(var(--muted)/0.42))] p-6 sm:p-7">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-lg shadow-red-600/20">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20">
             <ShieldCheck size={20} />
           </div>
           <div>
@@ -371,7 +371,7 @@ export function CertificateTemplateManager() {
         <div
           role="status"
           aria-live="polite"
-          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${feedback.type === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200" : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-200"}`}
+          className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${feedback.type === "success" ? "border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-200" : "border-red-500/30 bg-primary/10 text-primary dark:text-red-200"}`}
         >
           {feedback.text}
         </div>
@@ -381,7 +381,7 @@ export function CertificateTemplateManager() {
         onSubmit={handleSubmit}
         className="surface-card overflow-hidden border border-border/70 bg-card p-4 shadow-[0_18px_55px_rgba(15,23,42,0.07)] sm:p-6 lg:p-7"
       >
-        <div className="mb-6 grid gap-2 rounded-2xl border border-red-100 bg-red-50/70 p-3 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-red-200/70 dark:border-red-900/50 dark:bg-red-950/20 dark:sm:divide-red-900/50">
+        <div className="mb-6 grid gap-2 rounded-2xl border border-primary/15 bg-primary/5 p-3 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-red-200/70 dark:border-red-900/50 dark:bg-red-950/20 dark:sm:divide-red-900/50">
           {[
             ["01", "Identidade", "Nome e contexto"],
             ["02", "Arquivo", "PDF, PNG ou DOCX"],
@@ -389,8 +389,8 @@ export function CertificateTemplateManager() {
             ["04", "Publicação", "Branding e cadastro"],
           ].map(([number, title, description]) => (
             <div key={number} className="flex items-center gap-2 px-2 py-2 sm:flex-col sm:items-start sm:px-3 sm:first:pl-1">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-black text-red-700 shadow-sm ring-1 ring-red-100 dark:bg-red-950/60 dark:text-red-200 dark:ring-red-900/60">{number}</span>
-              <span className="min-w-0"><strong className="block text-[11px] font-black text-red-900 dark:text-red-100">{title}</strong><span className="block text-[10px] leading-relaxed text-red-700/75 dark:text-red-200/70">{description}</span></span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[10px] font-black text-primary shadow-sm ring-1 ring-red-100 dark:bg-red-950/60 dark:text-red-200 dark:ring-red-900/60">{number}</span>
+              <span className="min-w-0"><strong className="block text-[11px] font-black text-red-900 dark:text-red-100">{title}</strong><span className="block text-[10px] leading-relaxed text-primary/75 dark:text-red-200/70">{description}</span></span>
             </div>
           ))}
         </div>
@@ -408,7 +408,7 @@ export function CertificateTemplateManager() {
             minLength={2}
             maxLength={180}
             placeholder="Ex.: Modelo IsF 2026"
-            className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/20"
+            className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div className="space-y-2">
@@ -427,7 +427,7 @@ export function CertificateTemplateManager() {
                 event.target.value as "internal" | "external"
               )
             }
-            className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/20"
+            className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             <option value="internal">Curso interno da plataforma</option>
             <option value="external">Curso/turma externa</option>
@@ -448,7 +448,7 @@ export function CertificateTemplateManager() {
             name="institution"
             maxLength={120}
             placeholder="UFBA / IsF, PROFICI, SIMAL..."
-            className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/20"
+            className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div className="space-y-2">
@@ -459,14 +459,14 @@ export function CertificateTemplateManager() {
             Arquivo do modelo
           </label>
           <div className="flex items-center gap-3 rounded-xl border border-dashed border-border bg-muted/30 p-3">
-            <FileUp className="shrink-0 text-red-600" size={20} />
+            <FileUp className="shrink-0 text-primary" size={20} />
             <input
               id="certificate-template-file"
               name="file"
               type="file"
               accept="application/pdf,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx"
               required
-              className="min-w-0 flex-1 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-red-600 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-red-700"
+              className="min-w-0 flex-1 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-primary"
             />
           </div>
           <p className="text-xs text-muted-foreground">
@@ -476,7 +476,7 @@ export function CertificateTemplateManager() {
 
         <div className="space-y-4 rounded-2xl border border-border/70 bg-muted/20 p-4 lg:col-span-2">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-300"><Sparkles size={17} /></div>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-red-950/30 dark:text-red-300"><Sparkles size={17} /></div>
             <div>
               <h3 className="text-sm font-black text-foreground">
                 Mapeamento dinâmico e pré-visualização em tempo real
@@ -496,7 +496,7 @@ export function CertificateTemplateManager() {
                   setPreviewName(e.target.value);
                   setSampleData({ studentName: e.target.value });
                 }}
-                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
               />
             </label>
             <label className="block text-xs font-bold text-foreground">
@@ -508,7 +508,7 @@ export function CertificateTemplateManager() {
                   setPreviewCourse(e.target.value);
                   setSampleData({ courseTitle: e.target.value });
                 }}
-                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
               />
             </label>
             <label className="block text-xs font-bold text-foreground">
@@ -520,7 +520,7 @@ export function CertificateTemplateManager() {
                   setPreviewCode(e.target.value);
                   setSampleData({ certificateCode: e.target.value });
                 }}
-                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
               />
             </label>
             <label className="block text-xs font-bold text-foreground">
@@ -532,15 +532,15 @@ export function CertificateTemplateManager() {
                   setPreviewDate(e.target.value);
                   setSampleData({ issuedAt: e.target.value });
                 }}
-                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-red-600"
+                className="mt-1 h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
               />
             </label>
           </div>
-          <div className="rounded-2xl border border-dashed border-red-600/40 bg-background p-4 shadow-sm sm:p-6">
+          <div className="rounded-2xl border border-dashed border-primary/40 bg-background p-4 shadow-sm sm:p-6">
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-wider text-red-600">
+                  <p className="text-[11px] font-black uppercase tracking-wider text-primary">
                     Identidade visual do certificado
                   </p>
                   <h4 className="mt-1 text-base font-black text-foreground sm:text-lg">
@@ -562,7 +562,7 @@ export function CertificateTemplateManager() {
                     role="tab"
                     aria-selected={libraryFilter === family}
                     onClick={() => setLibraryFilter(family)}
-                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-black uppercase tracking-wide transition ${libraryFilter === family ? "border-red-600 bg-red-600 text-white" : "border-border bg-muted/30 text-muted-foreground hover:border-red-300 hover:text-red-700"}`}
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-black uppercase tracking-wide transition ${libraryFilter === family ? "border-primary bg-primary text-white" : "border-border bg-muted/30 text-muted-foreground hover:border-primary/25 hover:text-primary"}`}
                   >
                     {family}
                   </button>
@@ -576,10 +576,10 @@ export function CertificateTemplateManager() {
                       key={variant.id}
                       type="button"
                       onClick={() => applyPreset(variant.id)}
-                      className={`group rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${isActive ? "border-red-600 bg-red-50 shadow-sm dark:border-red-500 dark:bg-red-950/30" : "border-border bg-muted/20 hover:border-red-300 hover:bg-muted/40"}`}
+                      className={`group rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive ? "border-primary bg-primary/5 shadow-sm dark:border-red-500 dark:bg-red-950/30" : "border-border bg-muted/20 hover:border-primary/25 hover:bg-muted/40"}`}
                       aria-pressed={isActive}
                     >
-                      <span className="mb-3 flex h-14 items-center justify-center overflow-hidden rounded-xl border bg-white/80 p-2 dark:bg-background">
+                      <span className="mb-3 flex h-14 items-center justify-center overflow-hidden rounded-xl border bg-card/80 p-2 dark:bg-background">
                         <span className="relative block h-full w-full overflow-hidden rounded-lg border" style={{ borderColor: variant.border, backgroundColor: variant.paper }}>
                           <span className="absolute left-1.5 top-1.5 h-1 w-8 rounded-full" style={{ backgroundColor: variant.accent }} />
                           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-lg font-black opacity-[0.12]" style={{ color: variant.accent }}>{variant.watermarkLabel}</span>
@@ -588,7 +588,7 @@ export function CertificateTemplateManager() {
                       </span>
                       <span className="mb-2 flex items-center justify-between gap-2">
                         <span className="h-1.5 w-10 rounded-full" style={{ backgroundColor: variant.accent }} />
-                        <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${isActive ? "bg-red-600 text-white" : "bg-background text-muted-foreground"}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${isActive ? "bg-primary text-white" : "bg-background text-muted-foreground"}`}>
                           {isActive ? "Ativa" : variant.family}
                         </span>
                       </span>
@@ -617,10 +617,10 @@ export function CertificateTemplateManager() {
                     onDragStart={event =>
                       handleFieldDragStart(event, field.key)
                     }
-                    className="cursor-grab rounded-lg border border-border bg-background px-2.5 py-2 text-[11px] font-bold text-foreground shadow-sm transition hover:border-red-600 hover:text-red-600 active:cursor-grabbing"
+                    className="cursor-grab rounded-lg border border-border bg-background px-2.5 py-2 text-[11px] font-bold text-foreground shadow-sm transition hover:border-primary hover:text-primary active:cursor-grabbing"
                     title={`Arrastar ${field.label} para o certificado`}
                   >
-                    <span className="block font-mono text-[10px] text-red-600">
+                    <span className="block font-mono text-[10px] text-primary">
                       {`{{${field.key}}}`}
                     </span>
                     <span className="mt-0.5 block truncate">{field.label}</span>
@@ -629,7 +629,7 @@ export function CertificateTemplateManager() {
               </div>
               <div
                 ref={canvasShellRef}
-                className="min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-[radial-gradient(circle_at_center,rgba(214,40,40,0.08),transparent_58%),linear-gradient(135deg,hsl(var(--muted)/0.65),hsl(var(--background)))] p-3 shadow-inner dark:bg-slate-950"
+                className="min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-[radial-gradient(circle_at_center,rgba(214,40,40,0.08),transparent_58%),linear-gradient(135deg,hsl(var(--muted)/0.65),hsl(var(--background)))] p-3 shadow-inner dark:bg-background"
               >
                 <div
                   className="relative mx-auto overflow-hidden rounded-2xl border-2 shadow-[0_20px_50px_rgba(15,23,42,0.16)] ring-1 ring-black/5"
@@ -674,7 +674,7 @@ export function CertificateTemplateManager() {
                   <div className="pointer-events-none absolute bottom-[70px] left-[68px] right-[68px] top-[88px] rounded-xl border" style={{ borderColor: currentVariant.border, backgroundColor: currentVariant.panel, opacity: 0.58 }} />
                   <div className="pointer-events-none absolute left-10 top-7 z-[1] text-[9px] font-black uppercase tracking-[0.16em]" style={{ color: currentVariant.accent }}>{currentVariant.headerLabel}</div>
                   {includeSiteBranding && (
-                    <div className="absolute left-1/2 top-5 -translate-x-1/2 rounded-lg bg-white/95 px-3 py-2 shadow-sm ring-1 ring-red-600/10">
+                    <div className="absolute left-1/2 top-5 -translate-x-1/2 rounded-lg bg-white/95 px-3 py-2 shadow-sm ring-1 ring-primary/10">
                       {/* A marca é exibida como ativo oficial, sem reconstrução textual. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -731,7 +731,7 @@ export function CertificateTemplateManager() {
                             },
                           });
                         }}
-                        className="absolute max-w-[240px] cursor-grab rounded-md border px-2 py-1 text-left shadow-sm outline-none transition hover:z-10 hover:scale-[1.02] focus:z-10 focus:ring-2 focus:ring-red-600 active:cursor-grabbing"
+                        className="absolute max-w-[240px] cursor-grab rounded-md border px-2 py-1 text-left shadow-sm outline-none transition hover:z-10 hover:scale-[1.02] focus:z-10 focus:ring-2 focus:ring-primary active:cursor-grabbing"
                         style={{
                           left: mapping.x,
                           top,
@@ -743,7 +743,7 @@ export function CertificateTemplateManager() {
                         aria-label={`Variável ${field.label}. Posição X ${mapping.x}, Y ${mapping.y}. Tamanho ${mapping.size || 12}px.`}
                         title="Arraste para reposicionar; use as setas para ajustes finos"
                       >
-                        <span className="block font-mono text-[9px] font-black text-red-600">
+                        <span className="block font-mono text-[9px] font-black text-primary">
                           {`{{${field.key}}} (${mapping.size || 12}px)`}
                         </span>
                         <span className="block truncate text-xs font-bold text-foreground">
@@ -776,7 +776,7 @@ export function CertificateTemplateManager() {
                     return (
                       <div
                         key={element.id}
-                        className="absolute -translate-y-1/2 whitespace-pre-wrap break-words rounded-md border border-slate-400/60 bg-white/80 px-1.5 py-1 text-left shadow-sm"
+                        className="absolute -translate-y-1/2 whitespace-pre-wrap break-words rounded-md border border-slate-400/60 bg-card/80 px-1.5 py-1 text-left shadow-sm"
                         style={{ left, top, width, color: element.color || "#24313a", fontSize: Math.min(element.size || 14, 18), fontWeight: element.weight === "bold" || element.type === "badge" ? 800 : 500, zIndex: element.zIndex || 0 }}
                       >
                         {element.content}
@@ -798,19 +798,19 @@ export function CertificateTemplateManager() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="mr-1 hidden text-[10px] font-bold uppercase tracking-wide text-muted-foreground sm:inline">Inserir:</span>
                     {CERTIFICATE_ELEMENT_PRESETS.slice(0, 3).map(preset => (
-                      <button key={preset.id} type="button" onClick={() => addElementPreset(preset.id)} className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-[10px] font-bold text-foreground transition hover:border-red-300 hover:bg-red-50 hover:text-red-700" title={preset.description}>{preset.label}</button>
+                      <button key={preset.id} type="button" onClick={() => addElementPreset(preset.id)} className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-[10px] font-bold text-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary" title={preset.description}>{preset.label}</button>
                     ))}
                     <button
                       type="button"
                       onClick={() => addDesignElement("text")}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-red-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90"
                     >
                       <Type size={14} /> Texto
                     </button>
                     <button
                       type="button"
                       onClick={() => addDesignElement("shape")}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-warn-300 bg-warn-50 px-3 py-1.5 text-xs font-bold text-warn-900 transition hover:bg-warn-100 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-200"
                     >
                       <Square size={14} /> Forma
                     </button>
@@ -841,20 +841,20 @@ export function CertificateTemplateManager() {
 
                 {customElements.length > 0 && (
                   <div className="space-y-2">
-                    <p className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground"><Layers3 size={14} className="text-red-600" /> Elementos e propriedades avançadas</p>
+                    <p className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground"><Layers3 size={14} className="text-primary" /> Elementos e propriedades avançadas</p>
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {customElements.map((el, index) => (
                         <div key={el.id} className="space-y-2 rounded-xl border border-border bg-background p-3 text-xs shadow-sm">
                           <div className="flex items-center justify-between gap-2">
                             <span className="flex min-w-0 items-center gap-1.5 font-black text-foreground">
-                              {el.type === "shape" ? <Circle size={13} className="shrink-0 text-amber-600" /> : <Type size={13} className="shrink-0 text-red-600" />}
+                              {el.type === "shape" ? <Circle size={13} className="shrink-0 text-warn-600" /> : <Type size={13} className="shrink-0 text-primary" />}
                               <span className="truncate">{el.type === "text" || el.type === "badge" ? `${el.type === "badge" ? "Badge" : "Texto"}: ${el.content}` : el.type === "shape" ? `Forma ${index + 1}` : "Imagem / linha"}</span>
                             </span>
                             <div className="flex items-center gap-1">
                               <button type="button" onClick={() => updateElement(el.id, { visible: el.visible === false })} className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground" title={el.visible === false ? "Mostrar elemento" : "Ocultar elemento"} aria-label={el.visible === false ? "Mostrar elemento" : "Ocultar elemento"}>
                                 {el.visible === false ? <EyeOff size={14} /> : <Eye size={14} />}
                               </button>
-                              <button type="button" onClick={() => commitElements(customElements.filter(item => item.id !== el.id))} className="rounded-md p-1 font-black text-red-600 transition hover:bg-red-50 hover:text-red-700" title="Remover elemento" aria-label="Remover elemento">✕</button>
+                              <button type="button" onClick={() => commitElements(customElements.filter(item => item.id !== el.id))} className="rounded-md p-1 font-black text-primary transition hover:bg-primary/5 hover:text-primary" title="Remover elemento" aria-label="Remover elemento">✕</button>
                             </div>
                           </div>
 
@@ -954,7 +954,7 @@ export function CertificateTemplateManager() {
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${includeSiteBranding ? "border-red-600 bg-red-500/10" : "border-border bg-background"}`}
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${includeSiteBranding ? "border-primary bg-primary/10" : "border-border bg-background"}`}
             >
               <input
                 type="radio"
@@ -973,7 +973,7 @@ export function CertificateTemplateManager() {
               </span>
             </label>
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${!includeSiteBranding ? "border-red-600 bg-red-500/10" : "border-border bg-background"}`}
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${!includeSiteBranding ? "border-primary bg-primary/10" : "border-border bg-background"}`}
             >
               <input
                 type="radio"
@@ -1031,7 +1031,7 @@ export function CertificateTemplateManager() {
               }
             }}
             aria-describedby="certificate-template-field-mappings-help"
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 font-mono text-xs text-foreground outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/20"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 font-mono text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           <p
             id="certificate-template-field-mappings-help"
@@ -1055,7 +1055,7 @@ export function CertificateTemplateManager() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 text-sm font-black text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60 lg:col-span-2"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-black text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 lg:col-span-2"
         >
           {saving ? (
             <Loader2 className="animate-spin" size={18} />
@@ -1113,7 +1113,7 @@ export function CertificateTemplateManager() {
                     </p>
                   </div>
                   {template.isDefault && (
-                    <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-200">
+                    <span className="rounded-full bg-warn-500/10 px-2 py-1 text-[11px] font-bold text-warn-700 dark:text-warn-200">
                       Padrão
                     </span>
                   )}

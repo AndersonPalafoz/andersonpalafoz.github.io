@@ -74,43 +74,43 @@ export function MissionManager() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border dark:border-border pb-4">
           <div>
-            <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Target className="text-red-600" size={20} /> Gerenciador de Missões Diárias dos Alunos
+            <h3 className="text-lg font-black text-foreground dark:text-foreground flex items-center gap-2">
+              <Target className="text-primary" size={20} /> Gerenciador de Missões Diárias dos Alunos
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Crie, edite e configure missões e desafios que concedem XP bônus na Área do Aluno.</p>
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground">Crie, edite e configure missões e desafios que concedem XP bônus na Área do Aluno.</p>
           </div>
-          <div className="flex items-center gap-2 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 px-3.5 py-2 rounded-2xl">
-            <Sparkles size={16} className="text-red-600" />
-            <span className="text-xs font-bold text-red-700 dark:text-red-300">Gamification Engine</span>
+          <div className="flex items-center gap-2 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-red-900/50 px-3.5 py-2 rounded-2xl">
+            <Sparkles size={16} className="text-primary" />
+            <span className="text-xs font-bold text-primary dark:text-red-300">Gamification Engine</span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
-          <h4 className="font-extrabold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
+        <form onSubmit={handleSubmit} className="bg-muted/60 dark:bg-muted/60 p-5 rounded-2xl border border-border dark:border-border space-y-4">
+          <h4 className="font-extrabold text-xs text-foreground dark:text-foreground uppercase tracking-wider">
             {editingId ? "Editar Missão Diária" : "Cadastrar Nova Missão"}
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-slate-500 mb-1">Título da Missão</label>
+              <label className="block text-[11px] font-bold text-muted-foreground mb-1">Título da Missão</label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ex: Assistir à aula 1 do Módulo B2"
-                className="bg-white dark:bg-slate-900 text-xs font-semibold h-10"
+                className="bg-white dark:bg-card text-xs font-semibold h-10"
                 required
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 mb-1">Recompensa (XP)</label>
+              <label className="block text-[11px] font-bold text-muted-foreground mb-1">Recompensa (XP)</label>
               <Input
                 type="number"
                 value={reward}
                 onChange={(e) => setReward(Number(e.target.value))}
-                className="bg-white dark:bg-slate-900 text-xs font-semibold h-10"
+                className="bg-white dark:bg-card text-xs font-semibold h-10"
                 required
               />
             </div>
@@ -118,11 +118,11 @@ export function MissionManager() {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
             <div className="flex items-center gap-3">
-              <label className="text-[11px] font-bold text-slate-500">Tipo de Missão:</label>
+              <label className="text-[11px] font-bold text-muted-foreground">Tipo de Missão:</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as "standard" | "speaking")}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200"
+                className="bg-white dark:bg-card border border-border dark:border-border rounded-xl px-3 py-1.5 text-xs font-bold text-foreground dark:text-border"
               >
                 <option value="standard">Padrão (Quiz / Estudo)</option>
                 <option value="speaking">Speaking (Áudio / IA)</option>
@@ -142,7 +142,7 @@ export function MissionManager() {
               )}
               <Button
                 type="submit"
-                className="bg-red-600 hover:bg-red-700 text-white font-black text-xs h-10 px-6 rounded-xl shadow-sm gap-1.5"
+                className="bg-primary hover:bg-primary/90 text-white font-black text-xs h-10 px-6 rounded-xl shadow-sm gap-1.5"
               >
                 {editingId ? "Atualizar Missão" : <><Plus size={15} /> Adicionar Missão</>}
               </Button>
@@ -151,18 +151,18 @@ export function MissionManager() {
         </form>
 
         <div className="space-y-3">
-          <h4 className="font-extrabold text-xs text-slate-900 dark:text-white uppercase tracking-wider">Missões Ativas na Plataforma</h4>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-900">
+          <h4 className="font-extrabold text-xs text-foreground dark:text-foreground uppercase tracking-wider">Missões Ativas na Plataforma</h4>
+          <div className="divide-y divide-slate-100 dark:divide-border border border-border dark:border-border rounded-2xl overflow-hidden bg-white dark:bg-card">
             {missions.map((m) => (
-              <div key={m.id} className="p-4 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+              <div key={m.id} className="p-4 flex items-center justify-between gap-4 hover:bg-muted/60 dark:hover:bg-stone-800/50 transition">
                 <div className="flex items-center gap-3">
-                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${m.active ? "bg-red-50 dark:bg-red-950/60 text-red-600" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${m.active ? "bg-primary/5 dark:bg-red-950/60 text-primary" : "bg-muted dark:bg-muted text-muted-foreground"}`}>
                     <Gift size={18} />
                   </div>
                   <div>
-                    <h5 className="font-extrabold text-xs text-slate-900 dark:text-white">{m.title}</h5>
-                    <p className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
-                      <span className="font-bold text-amber-600">+{m.reward} XP</span> • Tipo: {m.type === "speaking" ? "Speaking com IA" : "Padrão"}
+                    <h5 className="font-extrabold text-xs text-foreground dark:text-foreground">{m.title}</h5>
+                    <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-2">
+                      <span className="font-bold text-warn-600">+{m.reward} XP</span> • Tipo: {m.type === "speaking" ? "Speaking com IA" : "Padrão"}
                     </p>
                   </div>
                 </div>
@@ -170,14 +170,14 @@ export function MissionManager() {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => toggleActive(m.id)}
-                    className={`px-3 py-1 rounded-full text-[10px] font-black uppercase transition ${m.active ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"}`}
+                    className={`px-3 py-1 rounded-full text-[10px] font-black uppercase transition ${m.active ? "bg-success-100 text-success-800 dark:bg-success-950 dark:text-success-300" : "bg-border text-muted-foreground dark:bg-muted dark:text-muted-foreground"}`}
                   >
                     {m.active ? "Ativa" : "Pausada"}
                   </button>
-                  <Button variant="outline" size="sm" onClick={() => handleEdit(m)} className="h-8 w-8 p-0 border-slate-200 dark:border-slate-700">
-                    <Edit3 size={13} className="text-red-600" />
+                  <Button variant="outline" size="sm" onClick={() => handleEdit(m)} className="h-8 w-8 p-0 border-border dark:border-border">
+                    <Edit3 size={13} className="text-primary" />
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => handleDelete(m.id)} className="h-8 w-8 p-0 border-red-200 text-red-600 hover:bg-red-50">
+                  <Button variant="outline" size="sm" onClick={() => handleDelete(m.id)} className="h-8 w-8 p-0 border-primary/25 text-primary hover:bg-primary/5">
                     <Trash2 size={13} />
                   </Button>
                 </div>

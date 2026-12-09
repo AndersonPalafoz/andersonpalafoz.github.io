@@ -11,34 +11,34 @@ export const metadata = {
 
 export default function PoliticaPrivacidadePage() {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-16 text-slate-900 dark:bg-slate-950 dark:text-white sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl space-y-10">
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-700 transition mb-6"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary transition mb-6"
           >
             <ArrowLeft size={16} /> Voltar para a página inicial
           </Link>
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
             <ShieldCheck size={16} /> Transparência e Segurança
           </div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl">Política de Privacidade</h1>
-          <p className="mt-4 text-base text-gray-600 dark:text-slate-400">
+          <h1 className="text-4xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-5xl">Política de Privacidade</h1>
+          <p className="mt-4 text-base text-muted-foreground dark:text-muted-foreground">
             Última atualização: 16 de novembro de 2026
           </p>
         </div>
 
-        <div className="prose prose-lg max-w-none space-y-6 text-slate-700 dark:prose-invert dark:text-slate-300">
+        <div className="prose prose-lg max-w-none space-y-6 text-muted-foreground dark:prose-invert dark:text-muted-foreground">
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">1. Introdução</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">1. Introdução</h2>
             <p>
               A plataforma <strong>Anderson Palafoz</strong> preza pela privacidade e proteção dos dados pessoais de seus alunos, visitantes e professores. Esta Política de Privacidade descreve como coletamos, utilizamos, armazenamos e protegemos suas informações ao utilizar nosso site e serviços educacionais.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">2. Informações Coletadas</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">2. Informações Coletadas</h2>
             <p>
               Coletamos apenas as informações estritamente necessárias para a prestação dos serviços educacionais e gerenciamento acadêmico:
             </p>
@@ -51,7 +51,7 @@ export default function PoliticaPrivacidadePage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">3. Uso das Informações</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">3. Uso das Informações</h2>
             <p>
               Os dados coletados são utilizados exclusivamente para:
             </p>
@@ -65,22 +65,22 @@ export default function PoliticaPrivacidadePage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">4. Compartilhamento e Proteção de Dados</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">4. Compartilhamento e Proteção de Dados</h2>
             <p>
               Seus dados pessoais nunca são comercializados ou cedidos a terceiros para fins publicitários. O armazenamento é realizado em servidores seguros protegidos por criptografia e protocolos de acesso restrito.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">5. Contato</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">5. Contato</h2>
             <p>
-              Caso tenha dúvidas sobre esta Política de Privacidade ou sobre o tratamento dos seus dados, entre em contato através da nossa <Link href="/contato" className="text-red-600 font-semibold hover:underline">página de contato</Link>.
+              Caso tenha dúvidas sobre esta Política de Privacidade ou sobre o tratamento dos seus dados, entre em contato através da nossa <Link href="/contato" className="text-primary font-semibold hover:underline">página de contato</Link>.
             </p>
           </section>
         </div>
 
-        <div className="border-t border-slate-200 pt-8 dark:border-slate-800">
-          <Link href="/contato" className="text-sm font-bold text-red-600 transition hover:text-red-700 hover:underline">Dúvidas sobre seus dados? Fale conosco.</Link>
+        <div className="border-t border-border pt-8 dark:border-border">
+          <Link href="/contato" className="text-sm font-bold text-primary transition hover:text-primary hover:underline">Dúvidas sobre seus dados? Fale conosco.</Link>
         </div>
       </div>
     </main>

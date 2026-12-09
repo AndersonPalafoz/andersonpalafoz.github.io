@@ -165,7 +165,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
     <section className="surface-card space-y-5 p-6 sm:p-8" aria-labelledby="teacher-materials-zip-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-primary/5 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:bg-primary/15 dark:text-red-300">
             <FileArchive size={15} aria-hidden="true" /> Exportação organizada
           </div>
           <h2 id="teacher-materials-zip-title" className="text-xl font-black text-foreground sm:text-2xl">Compactar materiais em ZIP</h2>
@@ -199,7 +199,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
                 checked={allVisibleSelected}
                 onChange={toggleAll}
                 aria-label={normalizedSearchQuery ? "Selecionar todos os materiais encontrados" : "Selecionar todos os materiais com arquivo"}
-                className="h-5 w-5 accent-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+                className="h-5 w-5 accent-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               />
                 <span className="inline-flex items-center gap-2"><SquareCheck size={17} aria-hidden="true" /> {normalizedSearchQuery ? "Selecionar resultados" : "Selecionar todos"}</span>
               </label>
@@ -216,10 +216,10 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Pesquisar material pelo nome…"
                   autoComplete="off"
-                  className="min-h-11 w-full rounded-xl border border-border bg-background py-2.5 pl-10 pr-10 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-red-500 focus:ring-2 focus:ring-red-600/25"
+                  className="min-h-11 w-full rounded-xl border border-border bg-background py-2.5 pl-10 pr-10 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-red-500 focus:ring-2 focus:ring-primary/25"
                 />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Limpar pesquisa de materiais" className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
+                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Limpar pesquisa de materiais" className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <X size={16} aria-hidden="true" />
                   </button>
                 )}
@@ -230,7 +230,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
                   id="teacher-materials-zip-level"
                   value={difficultyFilter}
                   onChange={(event) => setDifficultyFilter(event.target.value as DifficultyFilter)}
-                  className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-semibold text-foreground outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-600/25"
+                  className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-semibold text-foreground outline-none transition focus:border-red-500 focus:ring-2 focus:ring-primary/25"
                 >
                   <option value="all">Todos os níveis</option>
                   <option value="basic">Básico</option>
@@ -253,20 +253,20 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
               return (
                 <label
                   key={material.id}
-                  className={`flex min-h-20 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-[border-color,background-color,box-shadow] duration-200 focus-within:ring-2 focus-within:ring-red-600 focus-within:ring-offset-2 ${checked ? "border-red-500 bg-red-50 shadow-sm dark:border-red-800 dark:bg-red-950/30" : "border-border bg-card hover:border-red-300 hover:bg-muted/50"}`}
+                  className={`flex min-h-20 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-[border-color,background-color,box-shadow] duration-200 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 ${checked ? "border-red-500 bg-primary/5 shadow-sm dark:border-red-800 dark:bg-red-950/30" : "border-border bg-card hover:border-primary/25 hover:bg-muted/50"}`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleMaterial(material.id)}
                     aria-label={`Selecionar material ${material.title}`}
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold text-foreground">{material.title}</span>
                     <span className="mt-1 block text-xs text-muted-foreground">{material.category} · {material.level}</span>
                   </span>
-                  <SquareMousePointer size={16} className={checked ? "text-red-600" : "text-muted-foreground/60"} aria-hidden="true" />
+                  <SquareMousePointer size={16} className={checked ? "text-primary" : "text-muted-foreground/60"} aria-hidden="true" />
                 </label>
               );
             })}
@@ -275,7 +275,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
 
           <div className="flex flex-col gap-4 border-t border-border pt-5">
             <div
-              className={`rounded-2xl border p-4 ${currentSizeEstimate.exceedsLimit ? "border-red-500 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200" : "border-border bg-muted/30 text-foreground"}`}
+              className={`rounded-2xl border p-4 ${currentSizeEstimate.exceedsLimit ? "border-red-500 bg-primary/5 text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200" : "border-border bg-muted/30 text-foreground"}`}
               role="status"
               aria-live="polite"
               aria-atomic="true"
@@ -287,7 +287,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
                 </span>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10" aria-hidden="true">
-                <div className={`h-full rounded-full transition-[width] duration-200 ${currentSizeEstimate.exceedsLimit ? "bg-red-600" : "bg-green-600"}`} style={{ width: `${Math.min((currentSizeEstimate.totalBytes / ZIP_LIMIT_BYTES) * 100, 100)}%` }} />
+                <div className={`h-full rounded-full transition-[width] duration-200 ${currentSizeEstimate.exceedsLimit ? "bg-primary" : "bg-green-600"}`} style={{ width: `${Math.min((currentSizeEstimate.totalBytes / ZIP_LIMIT_BYTES) * 100, 100)}%` }} />
               </div>
               <p className="mt-2 text-xs leading-5 opacity-80">
                 {currentSizeEstimate.exceedsLimit
@@ -299,7 +299,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs leading-5 text-muted-foreground">Limite de segurança: até 50 materiais e 40 MB por ZIP.</p>
-              <Button type="button" onClick={generateZip} disabled={loading || estimating || selectedCount === 0 || currentSizeEstimate.exceedsLimit} className="min-h-11 gap-2 bg-red-600 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">
+              <Button type="button" onClick={generateZip} disabled={loading || estimating || selectedCount === 0 || currentSizeEstimate.exceedsLimit} className="min-h-11 gap-2 bg-primary text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60">
                 {loading ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
                 {loading ? "Gerando ZIP…" : "Gerar ZIP selecionado"}
               </Button>

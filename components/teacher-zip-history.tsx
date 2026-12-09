@@ -108,7 +108,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
         </p>
       )}
       {csvStatus === "error" && (
-        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300" role="alert">
+        <p className="mb-4 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-sm font-medium text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300" role="alert">
           Não foi possível exportar o histórico em CSV. Tente novamente.
         </p>
       )}

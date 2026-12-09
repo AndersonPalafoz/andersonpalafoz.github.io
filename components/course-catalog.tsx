@@ -98,7 +98,7 @@ export function CourseCatalog({
               type="button"
               onClick={() => setSelectedLevel(level)}
               aria-pressed={selectedLevel === level}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 ${selectedLevel === level ? "bg-red-600 text-white" : "bg-card text-muted-foreground hover:bg-red-50 hover:text-red-700"}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedLevel === level ? "bg-primary text-white" : "bg-card text-muted-foreground hover:bg-primary/5 hover:text-primary"}`}
             >
               {level === "all" ? "Todos" : level}
             </button>
@@ -109,7 +109,7 @@ export function CourseCatalog({
               type="button"
               aria-pressed={selectedCourseType === "all"}
               onClick={() => setSelectedCourseType("all")}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 ${selectedCourseType === "all" ? "bg-red-600 text-white" : "bg-card text-muted-foreground hover:bg-red-50 hover:text-red-700"}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedCourseType === "all" ? "bg-primary text-white" : "bg-card text-muted-foreground hover:bg-primary/5 hover:text-primary"}`}
             >
               Todos
             </button>
@@ -119,7 +119,7 @@ export function CourseCatalog({
                 type="button"
                 aria-pressed={selectedCourseType === String(option.id)}
                 onClick={() => setSelectedCourseType(String(option.id))}
-                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 ${selectedCourseType === String(option.id) ? option.className : "border-border bg-card text-muted-foreground hover:border-red-200 hover:text-red-700"}`}
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedCourseType === String(option.id) ? option.className : "border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-primary"}`}
               >
                 {option.shortLabel}
               </button>
@@ -132,7 +132,7 @@ export function CourseCatalog({
                 value={selectedCategory}
                 onChange={(event) => setSelectedCategory(event.target.value)}
                 aria-label="Filtrar cursos por categoria"
-                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
               >
                 <option value="all">Todas</option>
                 {categories.map((category) => <option key={category} value={category}>{category}</option>)}
@@ -147,7 +147,7 @@ export function CourseCatalog({
                 type="button"
                 aria-pressed={selectedPrice === option.id}
                 onClick={() => setSelectedPrice(option.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 ${selectedPrice === option.id ? "bg-red-600 text-white" : "bg-card text-muted-foreground hover:bg-red-50 hover:text-red-700"}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedPrice === option.id ? "bg-primary text-white" : "bg-card text-muted-foreground hover:bg-primary/5 hover:text-primary"}`}
               >
                 {option.label}
               </button>
@@ -168,7 +168,7 @@ export function CourseCatalog({
               value={sortOrder}
               onChange={(event) => setSortOrder(event.target.value)}
               aria-label="Ordenar cursos"
-              className="rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold text-foreground outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+              className="rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             >
               <option value="recommended">Recomendados</option>
               <option value="title">Ordem alfabética</option>
@@ -178,7 +178,7 @@ export function CourseCatalog({
           </label>
         </div>
         {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedCourseType !== "all" || selectedPrice !== "all" || sortOrder !== "recommended") && (
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-red-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 sm:self-auto">Limpar filtros</button>
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto">Limpar filtros</button>
         )}
       </div>
 
@@ -187,7 +187,7 @@ export function CourseCatalog({
           <Search className="mx-auto mb-3 text-muted-foreground" size={40} />
           <p className="font-bold text-foreground">Nenhum curso corresponde aos filtros atuais.</p>
           <p className="mt-1 text-sm text-muted-foreground">Tente outro termo ou remova algum filtro.</p>
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2">Ver todos os cursos</button>
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Ver todos os cursos</button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -198,8 +198,8 @@ export function CourseCatalog({
             const wasPurchased = purchased.has(course.id);
             return (
               <article key={course.id} className="surface-card interactive-card group flex flex-col overflow-hidden">
-                <div className="bg-red-600 text-white">
-                  {course.imageUrl ? <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} className="h-40 w-full object-cover" /> : <div className="h-3 bg-red-700" />}
+                <div className="bg-primary text-white">
+                  {course.imageUrl ? <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} className="h-40 w-full object-cover" /> : <div className="h-3 bg-primary" />}
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -226,12 +226,12 @@ export function CourseCatalog({
                 <div className="flex flex-1 flex-col space-y-6 p-6 sm:p-8">
                   <p className="flex-1 text-muted-foreground">{course.description || "Curso estruturado de inglês com metodologia ESA."}</p>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground">
-                    <span className="inline-flex items-center gap-2"><Layers size={18} className="text-red-600" />{course.modules ?? 0} módulos</span>
+                    <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary" />{course.modules ?? 0} módulos</span>
                     <span className="rounded-full border border-border px-2.5 py-1">{courseType.shortLabel}</span>
                     {courseType.supportsSync && <span className="rounded-full border border-border px-2.5 py-1">{syncLabel}</span>}
                   </div>
                   {course.publishedOffers && course.publishedOffers.length > 0 && (
-                    <div className="rounded-2xl border border-red-100 bg-red-50/70 p-3 text-xs text-red-950 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-100">
+                    <div className="rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs text-red-950 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-100">
                       <div className="flex items-center gap-2 font-black">
                         <GraduationCap size={15} aria-hidden="true" />
                         {course.publishedOffers.length} {course.publishedOffers.length === 1 ? "oferta publicada" : "ofertas publicadas"}
@@ -247,8 +247,8 @@ export function CourseCatalog({
                     </div>
                   )}
                   <div className="space-y-3 border-t border-border/70 pt-6">
-                    <div className="flex items-center justify-between gap-3"><span className={`text-sm font-black ${course.isFree ? "text-emerald-700" : "text-amber-700"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-black text-emerald-700">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
-                    <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-bold text-white transition hover:bg-red-700">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
+                    <div className="flex items-center justify-between gap-3"><span className={`text-sm font-black ${course.isFree ? "text-success-700" : "text-warn-700"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-full bg-success-100 px-2.5 py-1 text-[11px] font-black text-success-700">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
+                    <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
                     {course.externalRedirectUrl && (course.courseType === 1 || course.courseType === 4) && <p className="text-center text-[11px] font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
                   </div>
                 </div>

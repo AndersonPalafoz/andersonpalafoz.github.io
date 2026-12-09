@@ -27,14 +27,14 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
 
   if (!material) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-slate-900 dark:bg-slate-950 dark:text-white">
-        <p className="text-slate-600 dark:text-slate-300">Material não encontrado.</p>
+      <main className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-foreground dark:bg-background dark:text-foreground">
+        <p className="text-muted-foreground dark:text-muted-foreground">Material não encontrado.</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
+    <main className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <div className="mx-auto max-w-3xl px-4 py-12">
         <Breadcrumbs
           items={[
@@ -46,32 +46,32 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-red-600 dark:border-slate-700 dark:bg-slate-900 dark:text-red-300">
+              <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
                 {material.category}
               </span>
-              <span className="inline-flex rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+              <span className="inline-flex rounded-full border border-border bg-white px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground">
                 {material.level}
               </span>
             </div>
             <SaveMaterialButton materialId={material.id} initialSaved={savedMaterialIds.includes(material.id)} />
           </div>
 
-          <h1 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">{material.title}</h1>
+          <h1 className="text-4xl font-black tracking-tight text-foreground dark:text-foreground">{material.title}</h1>
 
           {material.description && (
-            <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">{material.description}</p>
+            <p className="text-lg leading-relaxed text-muted-foreground dark:text-muted-foreground">{material.description}</p>
           )}
 
-          <div className="flex items-center gap-2 text-slate-600 text-sm dark:text-slate-300">
-            <Download size={16} aria-hidden="true" className="text-red-600" />
+          <div className="flex items-center gap-2 text-muted-foreground text-sm dark:text-muted-foreground">
+            <Download size={16} aria-hidden="true" className="text-primary" />
             <span>{material.downloads} downloads</span>
           </div>
 
           <div className="space-y-5 pt-4">
             {previewUrl && (driveFileId || /\.pdf(?:$|[?#])/i.test(previewUrl)) && (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Visualizador do PDF">
-                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
-                  <FileText size={18} aria-hidden="true" className="text-red-600" />
+              <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm dark:border-border dark:bg-card" aria-label="Visualizador do PDF">
+                <div className="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-3 text-sm font-bold text-foreground dark:border-border dark:bg-background dark:text-muted-foreground">
+                  <FileText size={18} aria-hidden="true" className="text-primary" />
                   Leitura prévia do PDF
                 </div>
                 <iframe
@@ -83,8 +83,8 @@ src={previewUrl}
               </section>
             )}
             {material.fileUrl && /\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(material.fileUrl) && (
-              <section className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm" aria-label="Visualizador da imagem">
-                <div className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-800"><ImageIcon size={18} aria-hidden="true" className="text-red-600" />Pré-visualização da imagem</div>
+              <section className="overflow-hidden rounded-2xl border border-border bg-muted/60 p-4 shadow-sm" aria-label="Visualizador da imagem">
+                <div className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground"><ImageIcon size={18} aria-hidden="true" className="text-primary" />Pré-visualização da imagem</div>
                 <img src={material.fileUrl} alt={`Pré-visualização de ${material.title}`} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-xl object-contain" />
               </section>
             )}
@@ -94,15 +94,15 @@ src={previewUrl}
               {material.fileUrl ? (
                 <DownloadMaterialButton materialId={material.id} fileUrl={material.fileUrl} />
               ) : (
-                <p className="text-gray-500">Arquivo ainda não disponível para este material.</p>
+                <p className="text-muted-foreground">Arquivo ainda não disponível para este material.</p>
               )}
             </div>
 
             <MaterialCommentsSection materialId={material.id} />
 
-            <section className="mt-12 border-t border-slate-200 pt-10 dark:border-slate-800">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Materiais Relacionados</h2>
-              <Suspense fallback={<p className="text-sm text-gray-500">Carregando relacionados...</p>}>
+            <section className="mt-12 border-t border-border pt-10 dark:border-border">
+              <h2 className="text-2xl font-bold text-foreground dark:text-foreground mb-6">Materiais Relacionados</h2>
+              <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando relacionados...</p>}>
                 <RelatedMaterialsList materialId={material.id} category={material.category} level={material.level} />
               </Suspense>
             </section>
@@ -123,7 +123,7 @@ async function RelatedMaterialsList({ materialId, category, level }: { materialI
 
   if (related.length === 0) {
     return (
-      <p className="text-sm text-gray-500 dark:text-gray-400">Nenhum material complementar encontrado nesta categoria ou nível no momento.</p>
+      <p className="text-sm text-muted-foreground dark:text-muted-foreground">Nenhum material complementar encontrado nesta categoria ou nível no momento.</p>
     );
   }
 
@@ -132,22 +132,22 @@ async function RelatedMaterialsList({ materialId, category, level }: { materialI
       {related.map((item) => (
         <article
           key={item.id}
-          className="group rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm transition hover:border-red-600 hover:shadow-md"
+          className="group rounded-xl border border-border dark:border-border bg-white dark:bg-card p-4 shadow-sm transition hover:border-primary hover:shadow-md"
         >
           <div className="flex items-center justify-between mb-2 gap-2">
-            <span className="bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 px-2.5 py-0.5 rounded-full text-xs font-bold">
+            <span className="bg-primary/5 dark:bg-red-950/60 text-primary dark:text-red-400 px-2.5 py-0.5 rounded-full text-xs font-bold">
               {item.level}
             </span>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-400 uppercase tracking-wider">{item.category}</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider">{item.category}</span>
               <SaveMaterialButton materialId={item.id} initialSaved={savedMaterialIds.includes(item.id)} />
             </div>
           </div>
-          <Link href={`/materiais/${item.id}`} className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2">
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white group-hover:text-red-600 transition-colors line-clamp-2">
+          <Link href={`/materiais/${item.id}`} className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <h3 className="text-sm font-bold text-foreground dark:text-foreground group-hover:text-primary transition-colors line-clamp-2">
               {item.title}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1 font-semibold">
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-2 flex items-center gap-1 font-semibold">
               Ver detalhes &rarr;
             </p>
           </Link>
@@ -167,7 +167,7 @@ export default async function MaterialPage({
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-slate-600 dark:bg-slate-950 dark:text-slate-300">
+        <main className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-muted-foreground dark:bg-background dark:text-muted-foreground">
           <p>Carregando material...</p>
         </main>
       }

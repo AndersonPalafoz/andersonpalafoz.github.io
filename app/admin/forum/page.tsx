@@ -115,17 +115,17 @@ export default function AdminForumModerationPage() {
     <div className="page-container py-8 sm:py-10 space-y-8">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:underline mb-3">
+          <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline mb-3">
             <ArrowLeft size={14} /> Voltar ao Painel Administrativo
           </Link>
-          <h1 className="text-3xl font-black text-foreground flex items-center gap-3"><Shield className="text-red-600" size={28} /> Moderação do Fórum</h1>
+          <h1 className="text-3xl font-black text-foreground flex items-center gap-3"><Shield className="text-primary" size={28} /> Moderação do Fórum</h1>
           <p className="text-sm text-muted-foreground mt-2">Tópicos e respostas são exibidos somente quando existem no banco de dados.</p>
         </div>
         <div className="surface-card px-4 py-3 text-xs font-bold text-foreground">{pendingCount} pendente(s) nesta consulta</div>
       </div>
 
-      {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">{notice}</div>}
-      {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-red-800">{error}</div>}
+      {notice && <div role="status" className="rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-xs font-bold text-success-800">{notice}</div>}
+      {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-red-800">{error}</div>}
 
       <div className="surface-card p-4 flex flex-col sm:flex-row gap-3">
         <label className="relative flex-1">
@@ -151,7 +151,7 @@ export default function AdminForumModerationPage() {
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <span className="rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-700">{post.category}</span>
+                    <span className="rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-bold text-primary">{post.category}</span>
                     <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{statusLabels[post.status]}</span>
                   </div>
                   {editingId === post.id ? (
@@ -175,15 +175,15 @@ export default function AdminForumModerationPage() {
               <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                 {editingId === post.id ? (
                   <>
-                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
+                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
                     <button type="button" onClick={() => setEditingId(null)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground"><XCircle size={14} /> Cancelar</button>
                   </>
                 ) : (
                   <>
-                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
-                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
+                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex items-center gap-1.5 rounded-lg bg-success-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
+                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
                     <button type="button" onClick={() => startEdit(post)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"><Edit3 size={14} /> Editar</button>
-                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => rejectPost(post.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
+                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => rejectPost(post.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
                   </>
                 )}
                 {savingId === post.id && <Loader2 size={16} className="animate-spin text-muted-foreground self-center" />}

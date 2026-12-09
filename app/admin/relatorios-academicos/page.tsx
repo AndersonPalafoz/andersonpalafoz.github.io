@@ -220,27 +220,27 @@ export default function AcademicReportsPage() {
   if (isLoading) {
     return (
       <div className="site-shell flex items-center justify-center px-4">
-        <Loader2 className="animate-spin text-red-600" size={32} />
+        <Loader2 className="animate-spin text-primary" size={32} />
       </div>
     );
   }
 
   return (
       <div className="site-shell pb-28" aria-busy={loading}>
-      {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-2xl border border-blue-500/20 bg-blue-500/10 px-4 py-3 text-xs font-bold text-blue-700 sm:mx-auto dark:text-blue-200"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
-      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-700 sm:mx-auto sm:flex-row sm:items-center dark:text-red-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 px-3 py-2 text-xs font-bold hover:bg-red-500/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
-      {data && !data.academicDataStatus.gradesAvailable && <div role="status" aria-live="polite" className="mx-4 mt-4 max-w-7xl rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-800 sm:mx-auto dark:text-amber-100">Os alunos e as matrículas foram carregados. As notas externas estão temporariamente indisponíveis, por isso a média será exibida quando a consulta for restabelecida.</div>}
+      {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-3 text-xs font-bold text-brand-700 sm:mx-auto dark:text-brand-100"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
+      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-red-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-red-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
+      {data && !data.academicDataStatus.gradesAvailable && <div role="status" aria-live="polite" className="mx-4 mt-4 max-w-7xl rounded-2xl border border-warn-500/30 bg-warn-500/10 px-4 py-3 text-sm font-semibold text-warn-800 sm:mx-auto dark:text-warn-100">Os alunos e as matrículas foram carregados. As notas externas estão temporariamente indisponíveis, por isso a média será exibida quando a consulta for restabelecida.</div>}
       {/* Toast Notification Banner */}
       {toastMessage && (
         <div className={`fixed top-4 right-4 z-50 max-w-md p-4 rounded-2xl shadow-xl border flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300 ${
           toastMessage.type === "success"
-            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
-            : "bg-red-500/10 border-red-500/30 text-red-800 dark:text-red-200"
+            ? "bg-success-500/10 border-success-500/30 text-success-800 dark:text-success-200"
+            : "bg-primary/10 border-red-500/30 text-red-800 dark:text-red-200"
         }`}>
           {toastMessage.type === "success" ? (
-            <CheckCircle2 className="text-emerald-600 shrink-0" size={20} />
+            <CheckCircle2 className="text-success-600 shrink-0" size={20} />
           ) : (
-            <ShieldCheck className="text-red-600 shrink-0" size={20} />
+            <ShieldCheck className="text-primary shrink-0" size={20} />
           )}
           <div className="flex-1 text-xs font-bold leading-snug">{toastMessage.text}</div>
           <button onClick={() => setToastMessage(null)} className="text-muted-foreground hover:text-foreground">
@@ -260,12 +260,12 @@ export default function AcademicReportsPage() {
               <X size={18} />
             </button>
             <h3 className="text-lg font-black text-foreground flex items-center gap-2">
-              <Eye className="text-red-600" size={20} /> Detalhes Individuais do Aluno
+              <Eye className="text-primary" size={20} /> Detalhes Individuais do Aluno
             </h3>
 
             {loadingStudent ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="animate-spin text-red-600" size={28} />
+                <Loader2 className="animate-spin text-primary" size={28} />
               </div>
             ) : studentDetail ? (
               <div className="space-y-4 text-xs">
@@ -274,7 +274,7 @@ export default function AcademicReportsPage() {
                   <p className="text-muted-foreground">{studentDetail.email || "Sem email cadastrado"}</p>
                   <div className="flex items-center gap-2 pt-1">
                     <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">{studentDetail.role}</span>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 font-bold">{studentDetail.provenance}</span>
+                    <span className="px-2 py-0.5 rounded bg-success-500/10 text-success-600 font-bold">{studentDetail.provenance}</span>
                   </div>
                 </div>
 
@@ -285,7 +285,7 @@ export default function AcademicReportsPage() {
                   </div>
                   <div className="p-3 rounded-xl bg-muted/40 border border-border/60">
                     <p className="text-muted-foreground font-bold">Aulas Concluídas</p>
-                    <p className="text-xl font-black text-emerald-600 mt-1">{studentDetail.completedLessonsCount}</p>
+                    <p className="text-xl font-black text-success-600 mt-1">{studentDetail.completedLessonsCount}</p>
                   </div>
                 </div>
 
@@ -331,7 +331,7 @@ export default function AcademicReportsPage() {
             <button
               onClick={handleSyncClassroom}
               disabled={syncing}
-              className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-bold text-white transition shadow-md disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 px-4 py-2 text-xs font-bold text-white transition shadow-md disabled:opacity-50"
             >
               <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
               {syncing ? "Sincronizando..." : "Sincronizar Classroom"}
@@ -345,9 +345,9 @@ export default function AcademicReportsPage() {
         <div className="surface-card p-6 border-l-4 border-l-red-600 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-base font-black text-foreground flex items-center gap-2">
-              <ShieldCheck className="text-red-600" size={20} /> Auditoria de Integridade
+              <ShieldCheck className="text-primary" size={20} /> Auditoria de Integridade
             </h2>
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${errorMessage ? "border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-300" : loading ? "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${errorMessage ? "border-primary/25 bg-primary/10 text-primary dark:text-red-300" : loading ? "border-warn-500/20 bg-warn-500/10 text-warn-700 dark:text-warn-300" : "border-success-500/20 bg-success-500/10 text-success-600"}`}>
               <CheckCircle2 size={14} /> {errorMessage ? "Consulta indisponível" : loading ? "Consultando dados..." : data?.classroomSyncStatus.sourceBadge || "Dados verificados"}
             </span>
           </div>
@@ -376,18 +376,18 @@ export default function AcademicReportsPage() {
             </div>
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Importados do Classroom</p>
-              <p className="mt-2 text-3xl font-black text-red-600">{data ? data.summary.classroomImportedCount : "—"}</p>
-              <p className="text-xs text-red-600 font-semibold mt-1">Sincronizados via API</p>
+              <p className="mt-2 text-3xl font-black text-primary">{data ? data.summary.classroomImportedCount : "—"}</p>
+              <p className="text-xs text-primary font-semibold mt-1">Sincronizados via API</p>
             </div>
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Criados Internamente</p>
-              <p className="mt-2 text-3xl font-black text-blue-600">{data ? data.summary.localCreatedCount : "—"}</p>
-              <p className="text-xs text-blue-600 font-semibold mt-1">Registrados no site</p>
+              <p className="mt-2 text-3xl font-black text-brand-600">{data ? data.summary.localCreatedCount : "—"}</p>
+              <p className="text-xs text-brand-600 font-semibold mt-1">Registrados no site</p>
             </div>
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Média Real Consolidada</p>
-              <p className="mt-2 text-3xl font-black text-emerald-600">{data?.academicDataStatus.gradesAvailable ? data.summary.averagePlatformGrade : "—"}</p>
-              <p className="text-xs text-emerald-600 font-semibold mt-1">{data?.academicDataStatus.gradesAvailable ? "Baseada em notas do sistema" : "Notas temporariamente indisponíveis"}</p>
+              <p className="mt-2 text-3xl font-black text-success-600">{data?.academicDataStatus.gradesAvailable ? data.summary.averagePlatformGrade : "—"}</p>
+              <p className="text-xs text-success-600 font-semibold mt-1">{data?.academicDataStatus.gradesAvailable ? "Baseada em notas do sistema" : "Notas temporariamente indisponíveis"}</p>
             </div>
           </div>
         )}
@@ -395,7 +395,7 @@ export default function AcademicReportsPage() {
         {/* Visual Summary Charts Section with Skeleton Loader */}
         <div className="surface-card p-6 sm:p-8 space-y-4">
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-            <BarChart3 className="text-red-600" size={18} /> Resumo Gráfico de Alunos e Origens
+            <BarChart3 className="text-primary" size={18} /> Resumo Gráfico de Alunos e Origens
           </h3>
           {loading && !data ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 animate-pulse">
@@ -403,7 +403,7 @@ export default function AcademicReportsPage() {
               <div className="h-20 bg-muted rounded-xl" />
             </div>
           ) : errorMessage ? (
-            <div className="rounded-xl border border-dashed border-red-300 bg-red-500/5 p-5 text-sm text-red-700 dark:border-red-900/50 dark:text-red-300">O gráfico ficará disponível assim que a consulta real for concluída com sucesso.</div>
+            <div className="rounded-xl border border-dashed border-red-300 bg-primary/5 p-5 text-sm text-primary dark:border-red-900/50 dark:text-red-300">O gráfico ficará disponível assim que a consulta real for concluída com sucesso.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
               <div className="p-4 rounded-xl bg-muted/40 border border-border/60 space-y-2">
@@ -413,7 +413,7 @@ export default function AcademicReportsPage() {
                 </div>
                 <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-red-600 transition-all duration-500"
+                    className="h-full bg-primary transition-all duration-500"
                     style={{
                       width: `${data?.summary.totalStudents ? ((data.summary.classroomImportedCount / data.summary.totalStudents) * 100).toFixed(0) : 0}%`,
                     }}
@@ -427,7 +427,7 @@ export default function AcademicReportsPage() {
                 </div>
                 <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 transition-all duration-500"
+                    className="h-full bg-brand-600 transition-all duration-500"
                     style={{
                       width: `${data?.summary.totalStudents ? ((data.summary.localCreatedCount / data.summary.totalStudents) * 100).toFixed(0) : 0}%`,
                     }}
@@ -440,11 +440,11 @@ export default function AcademicReportsPage() {
 
         {/* Filters and Table Section with Skeleton Loader */}
         <div className="surface-card p-6 sm:p-8 space-y-6">
-          {data?.context && <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">Oferta: {data.context.offerName} · {data.context.academicTerm}</div>}
+          {data?.context && <div className="rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">Oferta: {data.context.offerName} · {data.context.academicTerm}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label htmlFor="academic-report-offer" className="block text-xs font-bold text-muted-foreground mb-1">Oferta / Coorte</label>
-              <select id="academic-report-offer" value={offerFilter} onChange={(e) => { setOfferFilter(e.target.value); setPage(1); }} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-red-600">
+              <select id="academic-report-offer" value={offerFilter} onChange={(e) => { setOfferFilter(e.target.value); setPage(1); }} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary">
                 <option value="all">Todas as ofertas</option>
                 {offers.filter((offer) => !offer.deletedAt).map((offer) => <option key={offer.id} value={offer.id}>{offer.offerName} · {offer.academicTerm}</option>)}
               </select>
@@ -454,7 +454,7 @@ export default function AcademicReportsPage() {
               <select
                 value={sourceFilter}
                 onChange={(e) => { setSourceFilter(e.target.value as any); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-red-600"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               >
                 <option value="all">Todas as Origens</option>
                 <option value="classroom">Google Classroom</option>
@@ -466,7 +466,7 @@ export default function AcademicReportsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => { setStatusFilter(e.target.value as any); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-red-600"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               >
                 <option value="all">Todos os Status</option>
                 <option value="active">Ativos (Recentes)</option>
@@ -479,7 +479,7 @@ export default function AcademicReportsPage() {
                 type="date"
                 value={startDate}
                 onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-red-600"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               />
             </div>
             <div>
@@ -488,7 +488,7 @@ export default function AcademicReportsPage() {
                 type="date"
                 value={endDate}
                 onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-red-600"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>
@@ -515,11 +515,11 @@ export default function AcademicReportsPage() {
                   <article key={r.id} className="rounded-2xl border border-border/70 bg-background p-4 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><p className="truncate font-black text-foreground">{r.studentName}</p><p className="truncate text-[11px] text-muted-foreground">{r.studentEmail}</p></div>
-                      <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${r.dataSource === "Google Classroom" ? "border-red-500/20 bg-red-500/10 text-red-600" : "border-blue-500/20 bg-blue-500/10 text-blue-600"}`}>{r.dataSource}</span>
+                      <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${r.dataSource === "Google Classroom" ? "border-primary/25 bg-primary/10 text-primary" : "border-brand-500/20 bg-brand-500/10 text-brand-600"}`}>{r.dataSource}</span>
                     </div>
                     <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Cursos</span><strong className="text-sm text-foreground">{r.enrolledCoursesCount}</strong></div>
-                      <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Média</span><strong className="text-sm text-emerald-600">{r.averageGrade}</strong></div>
+                      <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Média</span><strong className="text-sm text-success-600">{r.averageGrade}</strong></div>
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Frequência</span><strong className="text-sm text-foreground">{r.attendanceRate}</strong></div>
                     </div>
                     <button type="button" onClick={() => handleOpenStudentModal(r.id)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"><Eye size={14} /> Ver detalhes</button>
@@ -552,13 +552,13 @@ export default function AcademicReportsPage() {
                           <p className="text-[11px] text-muted-foreground">{r.studentEmail}</p>
                         </td>
                         <td className="px-4 py-4 font-bold text-foreground">{r.enrolledCoursesCount} curso(s)</td>
-                        <td className="px-4 py-4 font-black text-emerald-600">{r.averageGrade}</td>
+                        <td className="px-4 py-4 font-black text-success-600">{r.averageGrade}</td>
                         <td className="px-4 py-4 font-bold text-foreground">{r.attendanceRate}</td>
                         <td className="px-4 py-4">
                           <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                             r.dataSource === "Google Classroom"
-                              ? "bg-red-500/10 text-red-600 border border-red-500/20"
-                              : "bg-blue-500/10 text-blue-600 border border-blue-500/20"
+                              ? "bg-primary/10 text-primary border border-primary/25"
+                              : "bg-brand-500/10 text-brand-600 border border-brand-500/20"
                           }`}>
                             <Database size={12} /> {r.dataSource}
                           </span>

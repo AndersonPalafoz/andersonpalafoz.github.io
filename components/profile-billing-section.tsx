@@ -132,7 +132,7 @@ export function ProfileBillingSection() {
     <div className="p-6 rounded-xl border border-border bg-card space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-2">
-          <Receipt className="text-red-600" size={20} />
+          <Receipt className="text-primary" size={20} />
           <h3 className="font-bold text-foreground text-base">Histórico de Faturamento e Recibos Stripe</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -176,7 +176,7 @@ export function ProfileBillingSection() {
               <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-border/70 bg-muted/30">
                 <div>
                   <h4 className="font-bold text-foreground text-sm">{p.course.title}</h4>
-                  <p className="text-xs text-muted-foreground mt-0.5">Comprado em {new Date(p.purchasedAt).toLocaleDateString("pt-BR")} • Status: <span className={`font-semibold uppercase ${p.payment ? "text-emerald-600" : "text-amber-600"}`}>{p.payment?.paymentStatus || "Pagamento não verificado"}</span></p>{p.paymentError && <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">{p.paymentError}</p>}
+                  <p className="text-xs text-muted-foreground mt-0.5">Comprado em {new Date(p.purchasedAt).toLocaleDateString("pt-BR")} • Status: <span className={`font-semibold uppercase ${p.payment ? "text-success-600" : "text-warn-600"}`}>{p.payment?.paymentStatus || "Pagamento não verificado"}</span></p>{p.paymentError && <p className="mt-1 text-[11px] text-warn-700 dark:text-warn-300">{p.paymentError}</p>}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap justify-end">
                   <span className="text-sm font-black text-foreground mr-2">{amount}</span>
@@ -189,7 +189,7 @@ export function ProfileBillingSection() {
                     <Download size={13} /> Baixar Recibo PDF
                   </Button>
                   {p.payment?.receiptUrl && (
-                    <a href={p.payment.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition">
+                    <a href={p.payment.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold hover:bg-primary/90 transition">
                       Stripe <ExternalLink size={13} />
                     </a>
                   )}

@@ -17,12 +17,12 @@ interface ActivityLog {
 }
 
 const actionLabels: Record<string, { label: string; color: string }> = {
-  soft_delete: { label: "Enviado para Lixeira", color: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300" },
-  restore: { label: "Restaurado", color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" },
-  permanent_delete: { label: "Exclusão Permanente", color: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300" },
-  batch_restore: { label: "Restauração em Lote", color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" },
-  batch_permanent_delete: { label: "Exclusão em Lote (Definitiva)", color: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300" },
-  batch_soft_delete: { label: "Envio em Lote para Lixeira", color: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300" },
+  soft_delete: { label: "Enviado para Lixeira", color: "bg-warn-100 text-warn-800 dark:bg-warn-950/60 dark:text-warn-300" },
+  restore: { label: "Restaurado", color: "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" },
+  permanent_delete: { label: "Exclusão Permanente", color: "bg-primary/10 text-red-800 dark:bg-red-950/60 dark:text-red-300" },
+  batch_restore: { label: "Restauração em Lote", color: "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" },
+  batch_permanent_delete: { label: "Exclusão em Lote (Definitiva)", color: "bg-primary/10 text-red-800 dark:bg-red-950/60 dark:text-red-300" },
+  batch_soft_delete: { label: "Envio em Lote para Lixeira", color: "bg-warn-100 text-warn-800 dark:bg-warn-950/60 dark:text-warn-300" },
 };
 
 function formatDate(value: string) {
@@ -77,11 +77,11 @@ export default function CourseActivityAuditPage() {
       <div className="page-container space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 surface-card p-6 sm:p-8 rounded-3xl">
           <div className="space-y-2">
-            <Link href="/admin/cursos" className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:underline">
+            <Link href="/admin/cursos" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
               <ArrowLeft size={14} /> Voltar ao Gerenciamento de Cursos
             </Link>
             <h1 className="text-2xl sm:text-3xl font-black text-foreground flex items-center gap-3">
-              <ShieldCheck className="text-red-600" size={28} /> Registro de Atividades da Lixeira
+              <ShieldCheck className="text-primary" size={28} /> Registro de Atividades da Lixeira
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
               Rastreamento detalhado de quais administradores excluíram, restauraram ou operaram cursos em lote no sistema. Total de {total} registro(s).
@@ -114,14 +114,14 @@ export default function CourseActivityAuditPage() {
               link.click();
               URL.revokeObjectURL(link.href);
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-3 text-xs font-bold transition disabled:opacity-50 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-white px-4 py-3 text-xs font-bold transition disabled:opacity-50 shadow-sm"
           >
             <Download size={15} /> Exportar CSV da Página
           </button>
         </div>
 
         {error && (
-          <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-bold text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+          <div role="alert" className="rounded-2xl border border-primary/25 bg-primary/5 p-4 text-xs font-bold text-red-800 dark:border-red-900/50 dark:bg-primary/15 dark:text-red-300">
             {error}
           </div>
         )}
@@ -129,7 +129,7 @@ export default function CourseActivityAuditPage() {
         <div className="surface-card overflow-x-auto rounded-3xl border border-border/70 p-6">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Loader2 className="animate-spin text-red-600" size={32} />
+              <Loader2 className="animate-spin text-primary" size={32} />
               <p className="text-sm font-bold text-muted-foreground">Carregando registros de auditoria...</p>
             </div>
           ) : logs.length === 0 ? (

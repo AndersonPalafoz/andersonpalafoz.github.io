@@ -18,9 +18,9 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
 
       {items.map((item, index) => (
         <div key={index} className="flex items-center space-x-2">
-          <span className="text-gray-500">/</span>
+          <span className="text-muted-foreground">/</span>
           {index === items.length - 1 ? (
-            <span className="text-gray-400">{item.label}</span>
+            <span className="text-muted-foreground">{item.label}</span>
           ) : (
             <Link href={item.href} className="text-red-500 hover:underline">
               {item.label}

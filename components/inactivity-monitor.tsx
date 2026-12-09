@@ -97,18 +97,18 @@ export function InactivityMonitor() {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-white dark:bg-slate-900 border-2 border-amber-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 mx-auto flex items-center justify-center animate-pulse">
+      <div className="bg-white dark:bg-card border-2 border-warn-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-warn-100 text-warn-600 dark:bg-warn-950/60 dark:text-warn-400 mx-auto flex items-center justify-center animate-pulse">
           <ShieldAlert size={32} />
         </div>
         <div className="space-y-2">
-          <h3 className="text-xl font-black text-slate-900 dark:text-white">Inatividade Detectada</h3>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <h3 className="text-xl font-black text-foreground dark:text-foreground">Inatividade Detectada</h3>
+          <p className="text-xs text-muted-foreground dark:text-muted-foreground leading-relaxed">
             Para proteger sua conta, você será desconectado automaticamente por inatividade em:
           </p>
         </div>
 
-        <div className="text-4xl font-black text-red-600 flex items-center justify-center gap-2">
+        <div className="text-4xl font-black text-primary flex items-center justify-center gap-2">
           <Clock size={32} />
           <span>{secondsRemaining}s</span>
         </div>
@@ -116,7 +116,7 @@ export function InactivityMonitor() {
         <button
           type="button"
           onClick={resetTimers}
-          className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl text-xs transition shadow-md"
+          className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-2xl text-xs transition shadow-md"
         >
           Continuar Conectado
         </button>
