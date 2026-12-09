@@ -84,7 +84,7 @@ export default function SobrePage() {
                 }
                 lede={
                   <>
-                    Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador de linguística, letramento étnico-racial e metodologias ativas para o ensino de idiomas. Sou pai de duas meninas, Luna e Thalita, e é com elas que testo todos os dias o que ensino: inglês se aprende brincando, com histórias e comunicação de verdade.
+                    Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador de linguística, letramento étnico-racial e metodologias ativas para o ensino de idiomas. Sou pai de duas meninas pequenas, e é com elas que testo todos os dias o que ensino: inglês se aprende brincando, com histórias e comunicação de verdade.
                   </>
                 }
                 actions={
@@ -304,17 +304,17 @@ export default function SobrePage() {
                 Ensinar brincando também é ensinar com rigor
               </h2>
               <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                Ser pai de duas meninas pequenas mudou o meu jeito de ensinar. Luna, de 8 anos, e Thalita, de 3, me mostraram todos os dias que criança — e adulto também — aprende melhor quando está envolvido de verdade: com uma história, um jogo, um desafio.
+                Ser pai de duas meninas pequenas mudou o meu jeito de ensinar. Elas me mostram todos os dias que criança — e adulto também — aprende melhor quando está envolvido de verdade: com uma história, um jogo, um desafio.
               </p>
               <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                Foi para elas que criei dois jogos educativos de plataforma: um sobre a Bienal do Livro da Bahia e outro sobre histórias da Bíblia. Os jogos nasceram em casa, mas carregam o mesmo método das minhas aulas: histórias que dão sentido ao vocabulário, jogos que transformam a prática em diversão e comunicação real, no ritmo de quem aprende.
+                As brincadeiras nasceram em casa, mas carregam o mesmo método das minhas aulas: histórias que dão sentido ao vocabulário, jogos que transformam a prática em diversão e comunicação real, no ritmo de quem aprende.
               </p>
               <p className="mt-4 text-sm leading-7 text-muted-foreground">
                 Essa experiência com crianças e famílias também guia o meu trabalho com jovens e adultos: ninguém precisa decorar inglês — é preciso viver o inglês, com estrutura, conversa e propósito.
               </p>
             </div>
             <div className="surface-card p-8 sm:p-10 space-y-6">
-              <h3 className="text-2xl font-black text-foreground">O que os jogos me ensinaram sobre ensinar</h3>
+              <h3 className="text-2xl font-black text-foreground">O que brincar me ensinou sobre ensinar</h3>
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-brand-300">
