@@ -16,12 +16,12 @@ export function ProfileInactivitySettings() {
   };
 
   return (
-    <div className="p-6 rounded-xl border border-gray-200 bg-white space-y-4">
+    <div className="p-6 rounded-xl border border-border bg-white space-y-4">
       <div className="flex items-center gap-2">
-        <Clock className="text-red-600" size={20} />
-        <h3 className="font-bold text-gray-900 text-sm">Segurança & Inatividade</h3>
+        <Clock className="text-primary" size={20} />
+        <h3 className="font-bold text-foreground text-sm">Segurança & Inatividade</h3>
       </div>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-muted-foreground">
         Defina o tempo limite de ociosidade necessário para que sua sessão seja encerrada automaticamente.
       </p>
 
@@ -31,14 +31,14 @@ export function ProfileInactivitySettings() {
             key={opt}
             type="button"
             onClick={() => handleChangeMinutes(opt)}
-            className={`px-4 py-2 rounded-xl text-xs font-black transition ${minutes === opt ? "bg-red-600 text-white shadow-sm" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition ${minutes === opt ? "bg-primary text-white shadow-sm" : "bg-muted text-foreground hover:bg-muted"}`}
           >
             {opt} min
           </button>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 pt-2 text-[11px] text-emerald-600 font-bold">
+      <div className="flex items-center gap-2 pt-2 text-[11px] text-success-600 font-bold">
         <ShieldCheck size={14} /> <span>Sua preferência foi salva com segurança neste navegador.</span>
       </div>
     </div>

@@ -80,8 +80,8 @@ export function CMSEngagementAnalytics() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
         <div>
-          <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Métricas 100% Reais (Banco de Dados)</h3>
-          <p className="text-xs text-slate-500">Nenhum dado fictício ou placeholder. Exibindo apenas registros reais da plataforma.</p>
+          <h3 className="text-base font-extrabold text-foreground dark:text-foreground">Métricas 100% Reais (Banco de Dados)</h3>
+          <p className="text-xs text-muted-foreground">Nenhum dado fictício ou placeholder. Exibindo apenas registros reais da plataforma.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -116,7 +116,7 @@ export function CMSEngagementAnalytics() {
               link.remove();
               toast.success("Relatório CSV de dados reais exportado com sucesso!");
             }}
-            className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-sm gap-1.5"
+            className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-sm gap-1.5"
           >
             <Download size={14} /> Exportar CSV
           </Button>
@@ -125,92 +125,92 @@ export function CMSEngagementAnalytics() {
 
       {/* Painel de Auditoria de Dados Brutos (JSON) */}
       {showRawAudit && (
-        <div className="bg-slate-950 text-emerald-400 p-6 rounded-3xl border border-slate-800 shadow-2xl space-y-3 font-mono text-xs">
+        <div className="bg-stone-900 text-success-400 p-6 rounded-3xl border border-slate-800 shadow-2xl space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <span className="font-bold flex items-center gap-2 text-white">
-              <Code size={16} className="text-emerald-400" /> Auditoria de Consulta Bruta (API /api/admin/stats)
+              <Code size={16} className="text-success-400" /> Auditoria de Consulta Bruta (API /api/admin/stats)
             </span>
-            <span className="text-[10px] text-slate-400">Origem: Banco PostgreSQL (Neon/Drizzle)</span>
+            <span className="text-[10px] text-muted-foreground">Origem: Banco PostgreSQL (Neon/Drizzle)</span>
           </div>
-          <pre className="overflow-x-auto p-4 rounded-2xl bg-slate-900 max-h-80 select-all">
+          <pre className="overflow-x-auto p-4 rounded-2xl bg-stone-800 max-h-80 select-all">
             {rawJsonData ? JSON.stringify(rawJsonData, null, 2) : "// Carregando dados brutos do servidor..."}
           </pre>
-          <p className="text-[11px] text-slate-400 leading-relaxed">
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
             Este painel exibe estritamente o payload JSON retornado pelas queries SQL executadas no banco de dados, garantindo transparência absoluta e auditoria de que nenhum dado foi inventado.
           </p>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-warn-50 dark:bg-warn-950/40 border border-warn-200 dark:border-warn-800 text-warn-800 dark:text-warn-200 text-xs flex items-center gap-2">
           <AlertCircle size={16} /> {error} Exibindo registros disponíveis.
         </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-2">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-bold uppercase tracking-wider">Usuários Reais</span>
-            <Users size={18} className="text-red-600" />
+            <Users size={18} className="text-primary" />
           </div>
-          <p className="text-3xl font-black text-slate-900 dark:text-white">{loading ? "..." : stats?.totalStudents}</p>
-          <p className="text-[11px] text-slate-400 font-medium">Contas ativas no sistema</p>
+          <p className="text-3xl font-black text-foreground dark:text-foreground">{loading ? "..." : stats?.totalStudents}</p>
+          <p className="text-[11px] text-muted-foreground font-medium">Contas ativas no sistema</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-2">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-bold uppercase tracking-wider">XP Médio Real</span>
             <Trophy size={18} className="text-amber-500" />
           </div>
-          <p className="text-3xl font-black text-slate-900 dark:text-white">{loading ? "..." : stats?.avgXp}</p>
-          <p className="text-[11px] text-slate-400 font-medium">Derivado do progresso real</p>
+          <p className="text-3xl font-black text-foreground dark:text-foreground">{loading ? "..." : stats?.avgXp}</p>
+          <p className="text-[11px] text-muted-foreground font-medium">Derivado do progresso real</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-2">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-bold uppercase tracking-wider">Taxa de Conclusão Real</span>
             <Activity size={18} className="text-orange-500" />
           </div>
-          <p className="text-3xl font-black text-slate-900 dark:text-white">{loading ? "..." : stats?.activeStreaks}</p>
-          <p className="text-[11px] text-slate-400 font-medium">Baseado em matrículas</p>
+          <p className="text-3xl font-black text-foreground dark:text-foreground">{loading ? "..." : stats?.activeStreaks}</p>
+          <p className="text-[11px] text-muted-foreground font-medium">Baseado em matrículas</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-2">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-bold uppercase tracking-wider">Progresso Médio</span>
-            <Award size={18} className="text-blue-600" />
+            <Award size={18} className="text-brand-600" />
           </div>
-          <p className="text-3xl font-black text-slate-900 dark:text-white">{loading ? "..." : stats?.completionRate}</p>
-          <p className="text-[11px] text-slate-400 font-medium">Média geral nas turmas</p>
+          <p className="text-3xl font-black text-foreground dark:text-foreground">{loading ? "..." : stats?.completionRate}</p>
+          <p className="text-[11px] text-muted-foreground font-medium">Média geral nas turmas</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-          <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <BarChart3 className="text-red-600" size={18} /> Série Temporal de Atividade Real (Banco de Dados)
+        <div className="lg:col-span-2 bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-4">
+          <h3 className="text-base font-extrabold text-foreground dark:text-foreground flex items-center gap-2">
+            <BarChart3 className="text-primary" size={18} /> Série Temporal de Atividade Real (Banco de Dados)
           </h3>
 
           {loading ? (
-            <div className="py-8 text-center text-xs text-slate-400">Carregando dados reais...</div>
+            <div className="py-8 text-center text-xs text-muted-foreground">Carregando dados reais...</div>
           ) : stats?.recentActivity.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400">Nenhum registro temporal encontrado no banco.</div>
+            <div className="py-8 text-center text-xs text-muted-foreground">Nenhum registro temporal encontrado no banco.</div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-slate-100 dark:divide-border">
               {stats?.recentActivity.map((item, idx) => (
                 <div key={idx} className="py-3 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-600 flex items-center justify-center shrink-0">
+                    <div className="h-9 w-9 rounded-xl bg-primary/5 dark:bg-red-950/60 text-primary flex items-center justify-center shrink-0">
                       <CheckCircle2 size={16} />
                     </div>
                     <div>
-                      <h4 className="font-extrabold text-xs text-slate-900 dark:text-white">{item.student}</h4>
-                      <p className="text-[11px] text-slate-500">{item.action}</p>
+                      <h4 className="font-extrabold text-xs text-foreground dark:text-foreground">{item.student}</h4>
+                      <p className="text-[11px] text-muted-foreground">{item.action}</p>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="font-black text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-full">{item.xp}</span>
-                    <span className="block text-[10px] text-slate-400 mt-1">{item.time}</span>
+                    <span className="font-black text-xs text-warn-600 bg-warn-50 dark:bg-warn-950/40 px-2.5 py-1 rounded-full">{item.xp}</span>
+                    <span className="block text-[10px] text-muted-foreground mt-1">{item.time}</span>
                   </div>
                 </div>
               ))}
@@ -218,17 +218,17 @@ export function CMSEngagementAnalytics() {
           )}
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-          <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Award className="text-red-600" size={18} /> Indicador Principal Real
+        <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-4">
+          <h3 className="text-base font-extrabold text-foreground dark:text-foreground flex items-center gap-2">
+            <Award className="text-primary" size={18} /> Indicador Principal Real
           </h3>
 
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-            <span className="text-[10px] font-black uppercase bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300 px-2.5 py-1 rounded-full">
+          <div className="p-4 rounded-2xl bg-muted/60 dark:bg-muted/60 border border-border dark:border-border space-y-3">
+            <span className="text-[10px] font-black uppercase bg-primary/10 text-primary dark:bg-red-950 dark:text-red-300 px-2.5 py-1 rounded-full">
               Banco de Dados Oficial
             </span>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">{loading ? "Carregando..." : stats?.popularMission}</p>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-sm font-bold text-foreground dark:text-foreground">{loading ? "Carregando..." : stats?.popularMission}</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">
               Métrica calculada estritamente com base nos registros do sistema. Sem valores fictícios.
             </p>
           </div>

@@ -11,6 +11,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-poppins)", "system-ui", "sans-serif"],
+        display: ["var(--font-poppins)", "system-ui", "sans-serif"],
       },
       colors: {
         background: "hsl(var(--background))",
@@ -32,6 +33,53 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         primary: "hsl(var(--primary))",
         "primary-foreground": "hsl(var(--primary-foreground))",
+        /* Vermelho da marca, em tons — a paleta antiga do site, melhorada:
+           #D62828 como vermelho principal, um vermelho mais profundo
+           (#A81E1E) para títulos/hover e tons claros suaves para fundos e
+           selos. O azul-marinho da identidade anterior foi removido. */
+        brand: {
+          50: "#FDECEC",
+          100: "#FBE3E3",
+          200: "#F6C9C9",
+          300: "#EF9E9E",
+          400: "#E45A5A",
+          500: "#D62828",
+          600: "#B91C1C",
+          700: "#A81E1E",
+          800: "#7F1D1D",
+          900: "#5F1515",
+          950: "#3D0E0E",
+        },
+        /* Verde de sucesso da identidade (sálvia contido), no lugar do
+           emerald genérico. */
+        success: {
+          50: "#EFF6F1",
+          100: "#DDECE1",
+          200: "#BFD9C7",
+          300: "#9CC3A8",
+          400: "#6FA382",
+          500: "#4A7A5B",
+          600: "#3E6850",
+          700: "#33543F",
+          800: "#2A4434",
+          900: "#223729",
+          950: "#121F16",
+        },
+        /* Âmbar de aviso da identidade (dourado quente), no lugar do amber
+           genérico em alertas. O dourado continua só nas estrelas/chamas. */
+        warn: {
+          50: "#FDF6E7",
+          100: "#FAEBCB",
+          200: "#F5D795",
+          300: "#EDBE5C",
+          400: "#E3A82F",
+          500: "#D97706",
+          600: "#B45309",
+          700: "#92400E",
+          800: "#78350F",
+          900: "#451A03",
+          950: "#2A1203",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

@@ -78,20 +78,20 @@ export function GrammarGuidesSection() {
   const downloadUnavailableMessage = "O arquivo PDF deste guia ainda não está disponível.";
 
   return (
-    <section className="py-16 px-4 md:px-8 lg:px-16 bg-white border-t border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+    <section className="py-16 px-4 md:px-8 lg:px-16 bg-white border-t border-border dark:border-border dark:bg-card">
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <span className="bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+            <span className="bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
               Guias Autorais em PDF
             </span>
-            <h2 className="text-3xl font-black text-slate-900 dark:text-white mt-2">Guias de Gramática para Download</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Materiais compilados pelo professor para estudo aprofundado e consulta rápida.</p>
+            <h2 className="text-3xl font-black text-foreground dark:text-foreground mt-2">Guias de Gramática para Download</h2>
+            <p className="text-sm text-muted-foreground dark:text-muted-foreground mt-1">Materiais compilados pelo professor para estudo aprofundado e consulta rápida.</p>
           </div>
 
           {/* Filtros por Nível de Proficiência (A1-C2) */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-2">
-            <span className="text-xs font-bold uppercase text-slate-500 flex items-center gap-1 mr-1">
+            <span className="text-xs font-bold uppercase text-muted-foreground flex items-center gap-1 mr-1">
               <Filter size={13} /> Nível:
             </span>
             {levels.map((lvl) => (
@@ -101,8 +101,8 @@ export function GrammarGuidesSection() {
                 onClick={() => setActiveLevelFilter(lvl)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black transition ${
                   activeLevelFilter === lvl
-                    ? "bg-red-600 text-white shadow-sm"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground hover:bg-border dark:hover:bg-muted"
                 }`}
               >
                 {lvl === "all" ? "Todos" : lvl}
@@ -112,12 +112,12 @@ export function GrammarGuidesSection() {
         </div>
 
         {filteredGuides.length === 0 ? (
-          <div className="text-center py-16 bg-slate-50 dark:bg-slate-800/40 rounded-3xl border border-slate-200 dark:border-slate-700">
-            <p className="text-sm font-bold text-slate-600 dark:text-slate-400">Nenhum guia encontrado para o nível selecionado ({activeLevelFilter}).</p>
+          <div className="text-center py-16 bg-muted/60 dark:bg-muted/40 rounded-3xl border border-border dark:border-border">
+            <p className="text-sm font-bold text-muted-foreground dark:text-muted-foreground">Nenhum guia encontrado para o nível selecionado ({activeLevelFilter}).</p>
             <button
               type="button"
               onClick={() => setActiveLevelFilter("all")}
-              className="mt-3 text-xs font-black uppercase text-red-600 hover:underline"
+              className="mt-3 text-xs font-black uppercase text-primary hover:underline"
             >
               Ver todos os guias
             </button>
@@ -126,25 +126,25 @@ export function GrammarGuidesSection() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {filteredGuides.map((guide) => {
               return (
-                <div key={guide.id} className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-6 rounded-3xl shadow-xs flex flex-col justify-between space-y-6">
+                <div key={guide.id} className="bg-muted/60 dark:bg-muted/60 border border-border dark:border-border p-6 rounded-3xl shadow-xs flex flex-col justify-between space-y-6">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="h-10 w-10 rounded-2xl bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 flex items-center justify-center font-black">
+                      <span className="h-10 w-10 rounded-2xl bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 flex items-center justify-center font-black">
                         <FileText size={20} />
                       </span>
-                      <span className="bg-red-600 text-white px-2.5 py-1 rounded-full text-[10px] font-black uppercase">
+                      <span className="bg-primary text-white px-2.5 py-1 rounded-full text-[10px] font-black uppercase">
                         Nível {guide.level}
                       </span>
                     </div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">{guide.title}</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{guide.description}</p>
+                    <h3 className="text-base font-black text-foreground dark:text-foreground">{guide.title}</h3>
+                    <p className="text-xs text-muted-foreground dark:text-muted-foreground leading-relaxed">{guide.description}</p>
                   </div>
 
                   <div className="flex flex-col gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedGuide(guide)}
-                      className="w-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition"
+                      className="w-full bg-border dark:bg-muted hover:bg-border dark:hover:bg-muted text-foreground dark:text-muted-foreground py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition"
                     >
                       <Eye size={16} /> Pré-visualizar Sumário
                     </button>
@@ -153,7 +153,7 @@ export function GrammarGuidesSection() {
                       type="button"
                       disabled
                       title={downloadUnavailableMessage}
-                      className="w-full cursor-not-allowed rounded-xl bg-slate-200 px-4 py-2.5 text-xs font-black text-slate-500 dark:bg-slate-700 dark:text-slate-400"
+                      className="w-full cursor-not-allowed rounded-xl bg-border px-4 py-2.5 text-xs font-black text-muted-foreground dark:bg-muted dark:text-muted-foreground"
                     >
                       <span className="inline-flex items-center justify-center gap-2">
                         <Download size={16} /> PDF indisponível
@@ -169,29 +169,29 @@ export function GrammarGuidesSection() {
         {/* Modal de Pré-visualização do Sumário */}
         {selectedGuide && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-6 shadow-2xl relative animate-fade-in">
+            <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-6 shadow-2xl relative animate-fade-in">
               <button
                 type="button"
                 onClick={() => setSelectedGuide(null)}
-                className="absolute top-6 right-6 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute top-6 right-6 text-muted-foreground hover:text-muted-foreground dark:hover:text-border"
               >
                 <X size={20} />
               </button>
 
               <div className="space-y-2">
-                <span className="bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
+                <span className="bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
                   Sumário • {selectedGuide.level}
                 </span>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white">{selectedGuide.title}</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">{selectedGuide.description}</p>
+                <h3 className="text-xl font-black text-foreground dark:text-foreground">{selectedGuide.title}</h3>
+                <p className="text-xs text-muted-foreground dark:text-muted-foreground">{selectedGuide.description}</p>
               </div>
 
-              <div className="space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
-                  <p className="text-xs font-black uppercase tracking-wider text-slate-500">Tópicos do guia:</p>
+              <div className="space-y-3 bg-muted/60 dark:bg-muted/60 p-4 rounded-2xl border border-border dark:border-border">
+                  <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">Tópicos do guia:</p>
                 <ul className="space-y-2">
                   {selectedGuide.summary.map((item, idx) => (
-                    <li key={idx} className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                    <li key={idx} className="text-xs font-bold text-muted-foreground dark:text-muted-foreground flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                       {item}
                     </li>
                   ))}
@@ -202,7 +202,7 @@ export function GrammarGuidesSection() {
                 <button
                   type="button"
                   onClick={() => setSelectedGuide(null)}
-                  className="flex-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 py-3 rounded-xl font-bold text-xs transition"
+                  className="flex-1 bg-border dark:bg-muted hover:bg-border dark:hover:bg-muted text-foreground dark:text-muted-foreground py-3 rounded-xl font-bold text-xs transition"
                 >
                   Fechar
                 </button>
@@ -210,7 +210,7 @@ export function GrammarGuidesSection() {
                   type="button"
                   disabled
                   title={downloadUnavailableMessage}
-                  className="flex-1 cursor-not-allowed rounded-xl bg-slate-200 py-3 text-xs font-bold text-slate-500 dark:bg-slate-700 dark:text-slate-400"
+                  className="flex-1 cursor-not-allowed rounded-xl bg-border py-3 text-xs font-bold text-muted-foreground dark:bg-muted dark:text-muted-foreground"
                 >
                   <span className="inline-flex items-center justify-center gap-2">
                     <Download size={16} /> PDF indisponível

@@ -227,17 +227,17 @@ export function MediaAssetLibrary() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border dark:border-border pb-4">
           <div>
-            <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Folder className="text-red-600" size={20} /> Biblioteca de Mídia Persistida (Supabase Storage)
+            <h3 className="text-lg font-black text-foreground dark:text-foreground flex items-center gap-2">
+              <Folder className="text-primary" size={20} /> Biblioteca de Mídia Persistida (Supabase Storage)
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Gerencie ativos reais de áudio, medalhas e imagens da plataforma.</p>
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground">Gerencie ativos reais de áudio, medalhas e imagens da plataforma.</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <input type="file" ref={fileInputRef} onChange={handleFileSelect} multiple accept="image/*,audio/*,.pdf" className="hidden" />
-            <Button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm gap-2 transition-all active:scale-95">
+            <Button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm gap-2 transition-all active:scale-95">
               {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
               {uploading ? "Enviando para o Storage..." : "Selecionar ou Arrastar Arquivos"}
             </Button>
@@ -245,54 +245,54 @@ export function MediaAssetLibrary() {
         </div>
 
         {uploading ? (
-          <div className="rounded-3xl border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 p-6 text-center space-y-4 shadow-inner">
+          <div className="rounded-3xl border border-primary/25 dark:border-red-900/50 bg-primary/5 dark:bg-red-950/20 p-6 text-center space-y-4 shadow-inner">
             <div className="flex items-center justify-center gap-3">
-              <Loader2 className="text-red-600 animate-spin" size={24} />
+              <Loader2 className="text-primary animate-spin" size={24} />
               <div className="text-left">
-                <p className="text-sm font-bold text-slate-900 dark:text-white">Enviando arquivos...</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-md">{uploadFileName || "Preparando arquivo..."}</p>
+                <p className="text-sm font-bold text-foreground dark:text-foreground">Enviando arquivos...</p>
+                <p className="text-xs text-muted-foreground dark:text-muted-foreground truncate max-w-md">{uploadFileName || "Preparando arquivo..."}</p>
               </div>
             </div>
-            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3 overflow-hidden">
-              <div className="bg-red-600 h-full rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }} role="progressbar" aria-valuenow={uploadProgress} aria-valuemin={0} aria-valuemax={100} />
+            <div className="w-full bg-border dark:bg-muted rounded-full h-3 overflow-hidden">
+              <div className="bg-primary h-full rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }} role="progressbar" aria-valuenow={uploadProgress} aria-valuemin={0} aria-valuemax={100} />
             </div>
-            <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300 items-center">
+            <div className="flex justify-between text-xs font-bold text-muted-foreground dark:text-muted-foreground items-center">
               <span>Progresso do envio</span>
               <div className="flex items-center gap-3">
                 <span>{uploadProgress}%</span>
-                <Button type="button" variant="outline" size="sm" onClick={cancelUpload} className="h-7 text-xs font-bold border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 px-3 rounded-lg">
+                <Button type="button" variant="outline" size="sm" onClick={cancelUpload} className="h-7 text-xs font-bold border-red-300 dark:border-red-800 text-primary dark:text-red-400 hover:bg-primary/10 dark:hover:bg-red-900/40 px-3 rounded-lg">
                   Cancelar
                 </Button>
               </div>
             </div>
           </div>
         ) : (
-          <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={() => fileInputRef.current?.click()} className={`border-2 border-dashed rounded-3xl p-8 text-center cursor-pointer transition-all duration-200 ${isDragging ? "border-red-600 bg-red-50/50 dark:bg-red-950/20 scale-[1.01]" : "border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 hover:border-red-500 dark:hover:border-red-500 hover:bg-slate-50 dark:hover:bg-slate-800"}`}>
+          <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={() => fileInputRef.current?.click()} className={`border-2 border-dashed rounded-3xl p-8 text-center cursor-pointer transition-all duration-200 ${isDragging ? "border-primary bg-primary/5 dark:bg-red-950/20 scale-[1.01]" : "border-border dark:border-border bg-muted/50 dark:bg-muted/40 hover:border-red-500 dark:hover:border-red-500 hover:bg-muted/60 dark:hover:bg-stone-800"}`}>
             <div className="max-w-xs mx-auto space-y-3">
-              <div className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center transition-colors ${isDragging ? "bg-red-600 text-white shadow-lg shadow-red-600/30" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"}`}><FileUp size={24} /></div>
+              <div className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center transition-colors ${isDragging ? "bg-primary text-white shadow-lg shadow-red-600/30" : "bg-white dark:bg-muted text-muted-foreground dark:text-muted-foreground border border-border dark:border-border"}`}><FileUp size={24} /></div>
               <div>
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{isDragging ? "Solte os arquivos aqui..." : "Arraste e solte arquivos aqui para upload real"}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Imagens (.png, .jpg, .webp), áudios (.mp3, .wav) e PDF até 10 MB</p>
+                <p className="text-sm font-bold text-foreground dark:text-border">{isDragging ? "Solte os arquivos aqui..." : "Arraste e solte arquivos aqui para upload real"}</p>
+                <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">Imagens (.png, .jpg, .webp), áudios (.mp3, .wav) e PDF até 10 MB</p>
               </div>
-              <span className="inline-block text-[11px] font-bold text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-950/50 px-3 py-1 rounded-full">Ou clique para procurar no computador</span>
+              <span className="inline-block text-[11px] font-bold text-primary dark:text-red-400 bg-primary/10 dark:bg-red-950/50 px-3 py-1 rounded-full">Ou clique para procurar no computador</span>
             </div>
           </div>
         )}
 
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
-            <Input aria-label="Pesquisar arquivos de mídia" placeholder="Pesquisar arquivo por nome ou tag..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="pl-10 bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700 rounded-xl text-xs font-semibold h-10" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden="true" />
+            <Input aria-label="Pesquisar arquivos de mídia" placeholder="Pesquisar arquivo por nome ou tag..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="pl-10 bg-muted/60 border-border dark:bg-muted dark:border-border rounded-xl text-xs font-semibold h-10" />
           </div>
           <div className="flex gap-2 w-full sm:w-auto flex-wrap">
-            <select aria-label="Filtrar por tipo" value={filterType} onChange={(event) => setFilterType(event.target.value)} className="bg-slate-50 border border-slate-200 dark:bg-slate-800 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 h-10">
+            <select aria-label="Filtrar por tipo" value={filterType} onChange={(event) => setFilterType(event.target.value)} className="bg-muted/60 border border-border dark:bg-muted dark:border-border rounded-xl px-3 py-2 text-xs font-bold text-foreground dark:text-border h-10">
               <option value="all">Todos os Tipos</option>
               <option value="medal">Medalhas & Badges</option>
               <option value="audio">Áudios (Speaking)</option>
               <option value="image">Imagens Gerais</option>
               <option value="document">Documentos</option>
             </select>
-            <select aria-label="Filtrar por tag" value={filterTag} onChange={(event) => setFilterTag(event.target.value)} className="bg-slate-50 border border-slate-200 dark:bg-slate-800 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 h-10">
+            <select aria-label="Filtrar por tag" value={filterTag} onChange={(event) => setFilterTag(event.target.value)} className="bg-muted/60 border border-border dark:bg-muted dark:border-border rounded-xl px-3 py-2 text-xs font-bold text-foreground dark:text-border h-10">
               <option value="all">Todas as Tags</option>
               <option value="Gramática">Gramática</option>
               <option value="Speaking">Speaking</option>
@@ -303,41 +303,41 @@ export function MediaAssetLibrary() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground dark:text-muted-foreground">
           <span>{pagination.total} arquivo(s) encontrado(s)</span>
           <span>Página {pagination.page} de {pagination.totalPages}</span>
         </div>
 
         {loading ? (
-          <div className="py-16 text-center text-slate-400 text-xs font-semibold flex items-center justify-center gap-2" role="status" aria-live="polite"><Loader2 size={18} className="animate-spin text-red-600" /> Carregando ativos da biblioteca...</div>
+          <div className="py-16 text-center text-muted-foreground text-xs font-semibold flex items-center justify-center gap-2" role="status" aria-live="polite"><Loader2 size={18} className="animate-spin text-primary" /> Carregando ativos da biblioteca...</div>
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {assets.map((asset) => (
-                <div key={asset.id} className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:shadow-md transition-all">
+                <div key={asset.id} className="bg-muted/60 dark:bg-muted/60 border border-border dark:border-border rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:shadow-md transition-all">
                   <div className="flex items-start justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-red-600 shadow-sm">
+                    <div className="w-10 h-10 rounded-xl bg-white dark:bg-muted border border-border dark:border-border flex items-center justify-center text-primary shadow-sm">
                       {asset.type === "audio" ? <Music size={18} /> : asset.type === "document" ? <FileText size={18} /> : <Image size={18} />}
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">{asset.tag}</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-border dark:bg-muted text-muted-foreground dark:text-muted-foreground">{asset.tag}</span>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate" title={asset.name}>{asset.name}</p>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400"><span>{asset.size}</span><span>{new Date(asset.uploadedAt).toLocaleDateString("pt-BR")}</span></div>
+                    <p className="text-xs font-bold text-foreground dark:text-foreground truncate" title={asset.name}>{asset.name}</p>
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground"><span>{asset.size}</span><span>{new Date(asset.uploadedAt).toLocaleDateString("pt-BR")}</span></div>
                   </div>
-                  <div className="flex items-center gap-1.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                    <Button variant="outline" size="sm" onClick={() => void handleCopyUrl(asset.url, asset.id)} className="flex-1 h-8 text-xs font-bold rounded-xl gap-1 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">{copiedId === asset.id ? <Check size={13} className="text-green-600" /> : <Copy size={13} />} Copiar URL</Button>
-                    <Button variant="outline" size="sm" onClick={() => void handleDelete(asset.id)} className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl border-slate-200 dark:border-slate-700" title="Excluir arquivo" aria-label={`Excluir ${asset.name}`}><Trash2 size={13} /></Button>
+                  <div className="flex items-center gap-1.5 pt-2 border-t border-border/60 dark:border-border/60">
+                    <Button variant="outline" size="sm" onClick={() => void handleCopyUrl(asset.url, asset.id)} className="flex-1 h-8 text-xs font-bold rounded-xl gap-1 bg-white dark:bg-muted hover:bg-muted dark:hover:bg-muted">{copiedId === asset.id ? <Check size={13} className="text-green-600" /> : <Copy size={13} />} Copiar URL</Button>
+                    <Button variant="outline" size="sm" onClick={() => void handleDelete(asset.id)} className="h-8 w-8 p-0 text-primary hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-xl border-border dark:border-border" title="Excluir arquivo" aria-label={`Excluir ${asset.name}`}><Trash2 size={13} /></Button>
                   </div>
                 </div>
               ))}
-              {assets.length === 0 && <div className="col-span-full py-12 text-center text-slate-400 text-xs font-semibold">Nenhum arquivo encontrado na biblioteca persistida.</div>}
+              {assets.length === 0 && <div className="col-span-full py-12 text-center text-muted-foreground text-xs font-semibold">Nenhum arquivo encontrado na biblioteca persistida.</div>}
             </div>
 
             {pagination.totalPages > 1 && (
               <nav className="flex items-center justify-center gap-3 pt-2" aria-label="Paginação da biblioteca de mídia">
                 <Button variant="outline" size="sm" disabled={!pagination.hasPreviousPage || loading} onClick={() => void fetchAssets(pagination.page - 1)} className="rounded-xl gap-1"><ChevronLeft size={14} /> Anterior</Button>
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{pagination.page} / {pagination.totalPages}</span>
+                <span className="text-xs font-bold text-muted-foreground dark:text-muted-foreground">{pagination.page} / {pagination.totalPages}</span>
                 <Button variant="outline" size="sm" disabled={!pagination.hasNextPage || loading} onClick={() => void fetchAssets(pagination.page + 1)} className="rounded-xl gap-1">Próxima <ChevronRight size={14} /></Button>
               </nav>
             )}

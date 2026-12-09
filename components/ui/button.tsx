@@ -10,10 +10,10 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "default", size = "md", asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
-    const baseStyles = "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/60 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50";
+    const baseStyles = "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50";
     const variants = {
-      default: "bg-primary text-primary-foreground shadow-sm shadow-red-600/10 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md hover:shadow-red-600/20",
-      outline: "border border-border bg-card text-card-foreground shadow-sm hover:-translate-y-0.5 hover:border-red-200 hover:bg-accent hover:text-accent-foreground",
+      default: "bg-primary text-primary-foreground shadow-sm shadow-primary/10 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/20",
+      outline: "border border-border bg-card text-card-foreground shadow-sm hover:-translate-y-0.5 hover:border-primary/25 hover:bg-accent hover:text-accent-foreground",
       ghost: "text-foreground hover:bg-muted hover:text-primary",
     };
     const sizes = {

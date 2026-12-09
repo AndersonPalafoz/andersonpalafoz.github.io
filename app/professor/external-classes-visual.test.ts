@@ -9,7 +9,7 @@ describe("contrato visual da página de cursos externos", () => {
     expect(source).toContain("ExternalClassesSectionNav");
     expect(source).toContain("ExternalClassesSectionNav");
     expect(source).toContain("external-classes-page");
-    expect(source).toContain("focus:ring-2 focus:ring-red-600");
+    expect(source).toContain("focus:ring-2 focus:ring-primary");
   });
 
   it("mantém o foco da entrada na consulta das turmas", () => {
@@ -21,7 +21,7 @@ describe("contrato visual da página de cursos externos", () => {
   it("preserva estados de carregamento e erro na entrada", () => {
     expect(source).toContain("Atualizando dados");
     expect(source).toContain("Fazer login");
-    expect(source).toContain("focus:ring-2 focus:ring-red-600");
+    expect(source).toContain("focus:ring-2 focus:ring-primary");
   });
 
   it("mantém a navegação dedicada fora da entrada principal", () => {
@@ -31,7 +31,7 @@ describe("contrato visual da página de cursos externos", () => {
   it("mantém foco visível e identificação acessível das ações rápidas", () => {
     expect(source).toContain("aria-label=\"Resumo de sincronização\"");
     expect(source).toContain("aria-label=\"Ações Rápidas\"");
-    expect(source).toContain("focus:ring-2 focus:ring-red-600");
-    expect(source).toContain("placeholder:text-gray-500 dark:placeholder:text-slate-400");
+    expect(source).toContain("focus:ring-2 focus:ring-primary");
+    expect(source).toContain("placeholder:text-muted-foreground dark:placeholder:text-muted-foreground");
   });
 });

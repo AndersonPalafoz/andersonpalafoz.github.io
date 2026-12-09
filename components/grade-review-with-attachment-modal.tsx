@@ -73,24 +73,24 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3 py-1.5 text-xs font-bold text-red-700 dark:text-red-300 transition hover:bg-red-100"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary dark:text-red-300 transition hover:bg-primary/10"
       >
         <HelpCircle size={14} /> Solicitar Revisão (c/ Evidência)
       </button>
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl space-y-6">
+          <div className="w-full max-w-md rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-6 shadow-xl space-y-6">
             <div>
-              <h3 className="text-lg font-black text-gray-900 dark:text-white">Solicitar Revisão com Evidência</h3>
-              <p className="text-xs text-gray-500 mt-1">
-                Avaliação: <span className="font-bold text-gray-800 dark:text-gray-200">{assessmentTitle}</span> (Nota atual: {currentScore})
+              <h3 className="text-lg font-black text-foreground dark:text-foreground">Solicitar Revisão com Evidência</h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                Avaliação: <span className="font-bold text-foreground dark:text-muted-foreground">{assessmentTitle}</span> (Nota atual: {currentScore})
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                <label className="block text-xs font-bold text-foreground dark:text-muted-foreground mb-1.5">
                   Justificativa / Motivo da Revisão
                 </label>
                 <textarea
@@ -98,27 +98,27 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Explique o motivo da revisão..."
-                  className="w-full rounded-2xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-800 p-3 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-red-500 resize-y"
+                  className="w-full rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted p-3 text-xs text-foreground dark:text-foreground focus:outline-none focus:border-red-500 resize-y"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                <label className="block text-xs font-bold text-foreground dark:text-muted-foreground mb-1.5">
                   Anexar Arquivo ou Imagem de Evidência (Opcional)
                 </label>
                 <div className="flex items-center gap-3">
-                  <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 rounded-2xl border border-dashed border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50 p-3 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition">
+                  <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border dark:border-border bg-muted/60 dark:bg-muted/60 p-3 text-xs text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition">
                     {uploading ? (
-                      <Loader2 size={16} className="animate-spin text-red-600" />
+                      <Loader2 size={16} className="animate-spin text-primary" />
                     ) : attachmentUrl ? (
                       <>
-                        <Paperclip size={16} className="text-emerald-600" />
-                        <span className="font-bold text-emerald-600 truncate max-w-[200px]">Evidência anexada</span>
+                        <Paperclip size={16} className="text-success-600" />
+                        <span className="font-bold text-success-600 truncate max-w-[200px]">Evidência anexada</span>
                       </>
                     ) : (
                       <>
-                        <UploadCloud size={16} className="text-red-600" />
+                        <UploadCloud size={16} className="text-primary" />
                         <span>Selecionar arquivo ou imagem</span>
                       </>
                     )}
@@ -126,7 +126,7 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
                   </label>
                 </div>
                 {attachmentUrl && (
-                  <p className="text-[10px] text-emerald-600 mt-1 truncate">Link do arquivo: {attachmentUrl}</p>
+                  <p className="text-[10px] text-success-600 mt-1 truncate">Link do arquivo: {attachmentUrl}</p>
                 )}
               </div>
 
@@ -134,14 +134,14 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-xl border border-gray-200 dark:border-slate-800 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"
+                  className="rounded-xl border border-border dark:border-border px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || uploading || !reason.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2 text-xs font-black text-white shadow-md shadow-red-600/20 transition hover:bg-red-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-black text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:opacity-60"
                 >
                   {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                   Enviar Solicitação

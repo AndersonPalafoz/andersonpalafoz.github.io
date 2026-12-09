@@ -28,11 +28,11 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
   const modalityBadgeColor = (mod: string) => {
     switch (mod) {
       case "presencial":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-300 border-blue-300";
+        return "bg-brand-50 text-stone-800 dark:bg-stone-900/50 dark:text-brand-200 border-brand-200";
       case "hibrida":
         return "bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300 border-purple-300";
       default:
-        return "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-300";
+        return "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-300 border-success-300";
     }
   };
 
@@ -47,7 +47,7 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
           <select
             value={selectedModality}
             onChange={(e) => setSelectedModality(e.target.value)}
-            className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
+            className="rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="all">Todas as Modalidades</option>
             <option value="remota">Apenas Remotas</option>
@@ -66,7 +66,7 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="surface-card border border-border/70 p-5 shadow-sm space-y-4 flex flex-col justify-between transition hover:border-red-300 hover:shadow-md"
+              className="surface-card border border-border/70 p-5 shadow-sm space-y-4 flex flex-col justify-between transition hover:border-primary/25 hover:shadow-md"
             >
 
               <div className="space-y-3">
@@ -75,7 +75,7 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
                     {item.modality === "remota" ? <Video size={13} /> : <MapPin size={13} />}
                     {item.modality}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success-500/10 px-3 py-1 text-xs font-bold text-success-700 dark:text-success-300">
                     <CheckCircle2 size={13} /> {item.status || "Ativa"}
                   </span>
                 </div>
@@ -84,7 +84,7 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
                     {item.title}
                     <Info size={15} className="text-muted-foreground/60" />
                   </h3>
-                  <p className="text-xs font-bold text-red-600 mt-0.5">{item.organizationName}</p>
+                  <p className="text-xs font-bold text-primary mt-0.5">{item.organizationName}</p>
                 </div>
               </div>
 
@@ -109,7 +109,7 @@ export function ExternalClassesCalendar({ classes }: ExternalClassesCalendarProp
 
               <div className="pt-2 flex items-center justify-between text-xs text-muted-foreground font-semibold">
                 <span>ID da Turma: #{item.id}</span>
-                <a href={`/professor/turmas-externas`} className="text-red-600 hover:underline font-bold">Gerenciar Turma</a>
+                <a href={`/professor/turmas-externas`} className="text-primary hover:underline font-bold">Gerenciar Turma</a>
               </div>
             </div>
           ))}

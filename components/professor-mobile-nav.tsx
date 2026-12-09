@@ -24,7 +24,7 @@ export function ProfessorMobileNav() {
         const Icon = item.icon;
         const active = isActive(item.href, item.exact);
         return (
-          <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition active:scale-95 ${active ? "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+          <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition active:scale-95 ${active ? "bg-primary/5 text-primary dark:bg-red-950/50 dark:text-red-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
             <Icon size={16} aria-hidden="true" />
             <span className="max-w-full truncate">{item.label}</span>
           </Link>

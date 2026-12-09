@@ -151,19 +151,19 @@ export function EnrollButton({
   };
 
   if (checking) {
-    return <div className="h-12 w-40 animate-pulse rounded-xl bg-gray-100" aria-label="Verificando matrícula" />;
+    return <div className="h-12 w-40 animate-pulse rounded-xl bg-muted" aria-label="Verificando matrícula" />;
   }
 
   if (isEnrolled) {
     return (
       <div className="flex flex-col items-center gap-3 sm:flex-row">
-        <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700">
+        <div className="inline-flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-6 py-3 text-sm font-bold text-success-700">
           <CheckCircle2 size={18} />
           <span>{selectedOffer ? "Matrícula Ativa nesta Oferta" : "Matrícula Ativa neste Curso"}</span>
         </div>
         <Link
           href={resumeLessonId ? `/cursos/${courseId}/aulas/${resumeLessonId}${effectiveSelectedOfferId ? `?offerId=${effectiveSelectedOfferId}` : ""}` : `/cursos/${courseId}${effectiveSelectedOfferId ? `?offerId=${effectiveSelectedOfferId}` : ""}`}
-          className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-red-600/20 transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           aria-label={resumeLessonId ? "Continuar na próxima aula pendente" : "Abrir o curso"}
         >
           <PlayCircle size={18} /> Continuar Assistindo
@@ -176,7 +176,7 @@ export function EnrollButton({
     <div className="space-y-3">
       {hasOfferContext && (
         <div className="space-y-2">
-          <label htmlFor={`course-offer-${courseId}`} className="text-xs font-black uppercase tracking-wide text-gray-600">
+          <label htmlFor={`course-offer-${courseId}`} className="text-xs font-black uppercase tracking-wide text-muted-foreground">
             Escolha a oferta ou turma
           </label>
           <div className="relative">
@@ -185,7 +185,7 @@ export function EnrollButton({
               value={effectiveSelectedOfferId ?? ""}
               onChange={(event) => setSelectedOfferId(event.target.value ? Number(event.target.value) : null)}
               disabled={loading}
-              className="min-h-12 w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 pr-11 text-sm font-semibold text-gray-900 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+              className="min-h-12 w-full appearance-none rounded-xl border border-border bg-white px-4 pr-11 text-sm font-semibold text-foreground outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
               aria-describedby={message ? `course-offer-message-${courseId}` : undefined}
             >
               <option value="">Selecione uma oferta</option>
@@ -195,10 +195,10 @@ export function EnrollButton({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500" size={18} aria-hidden="true" />
+            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
           </div>
           {selectedOffer && (
-            <p className="text-xs leading-5 text-gray-600">
+            <p className="text-xs leading-5 text-muted-foreground">
               {[selectedOffer.institution, selectedOffer.modality, selectedOffer.classDays, selectedOffer.classTime].filter(Boolean).join(" · ")}
             </p>
           )}
@@ -208,13 +208,13 @@ export function EnrollButton({
         type="button"
         onClick={handleEnroll}
         disabled={loading || status === "loading" || (requireOfferSelection && hasOfferContext && !effectiveSelectedOfferId)}
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-red-600 px-8 py-3.5 font-bold text-white shadow-md shadow-red-600/20 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
         {!loading && !isFree && <CreditCard size={18} aria-hidden="true" />}
         {isFree ? <span>Inscrever-se no Curso Gratuitamente</span> : <span>Comprar agora {Number(price) > 0 ? `• R$ ${Number(price).toFixed(2).replace(".", ",")}` : ""}</span>}
       </button>
-      {message && <p id={`course-offer-message-${courseId}`} className="text-sm font-medium text-red-700" role="alert">{message}</p>}
+      {message && <p id={`course-offer-message-${courseId}`} className="text-sm font-medium text-primary" role="alert">{message}</p>}
     </div>
   );
 }

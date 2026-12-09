@@ -12,10 +12,10 @@ interface CourseCardProps {
 export function CourseCard({ id, level, title, description }: CourseCardProps) {
   return (
     <article className="surface-card interactive-card group relative flex h-full flex-col overflow-hidden rounded-3xl p-5 sm:p-6">
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-600 via-red-500 to-amber-400 opacity-80" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary to-brand-700 opacity-80" aria-hidden="true" />
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-red-700 dark:bg-red-950/40 dark:text-red-300">{level}</span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-red-50 text-primary transition-transform group-hover:rotate-6 dark:bg-red-950/40">
+        <span className="inline-flex rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-primary dark:bg-primary/15 dark:text-red-300">{level}</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/5 text-primary transition-transform group-hover:rotate-6 dark:bg-primary/15">
           <BookOpen size={18} aria-hidden="true" />
         </span>
       </div>
