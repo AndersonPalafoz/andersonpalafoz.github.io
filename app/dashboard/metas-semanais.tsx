@@ -86,7 +86,7 @@ export function WeeklyGoalsWidget() {
         <div>
           <span className="eyebrow inline-flex items-center gap-1.5"><Activity size={14} /> Dados reais da semana</span>
           <h2 id="weekly-summary-title" className="mt-1 text-xl font-black text-foreground">Seu ritmo de estudo</h2>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Acompanhe apenas aulas e atividades concluídas e persistidas na plataforma.</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">Acompanhe apenas aulas e atividades concluídas e registradas aqui.</p>
         </div>
         <div className="rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-center dark:border-primary/30 dark:bg-brand-950/30">
           <p className="text-2xl font-black text-primary dark:text-brand-200">{totalItems}</p>

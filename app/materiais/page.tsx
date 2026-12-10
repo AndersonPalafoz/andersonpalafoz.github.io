@@ -271,9 +271,11 @@ export default function MateriaisPage() {
                       <h3 className="mt-2 text-xl font-bold text-foreground transition-colors group-hover:text-primary dark:text-foreground">
                         {material.title}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">
-                        {material.description || "Recurso didático autoral desenvolvido para prática em sala e estudo autônomo."}
-                      </p>
+                      {material.description && (
+                        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">
+                          {material.description}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex shrink-0 flex-col gap-2 sm:w-48">

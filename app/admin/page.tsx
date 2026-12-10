@@ -72,7 +72,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
                   width={barWidth}
                   height={courseHeight}
                   rx="6"
-                  className="fill-brand-600 transition-all duration-300 hover:fill-brand-700"
+                  className="fill-muted-foreground transition-all duration-300 hover:fill-foreground"
                 />
                 <text x={groupWidth / 2 + barWidth + 6} y={chartHeight - courseHeight - 6} textAnchor="middle" className="text-[9px] fill-foreground font-bold">
                   {(item.coursesCreated || 0) > 0 ? item.coursesCreated : ""}
@@ -90,7 +90,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
             <span className="w-3.5 h-3.5 rounded-md bg-primary inline-block shadow-xs" /> Matrículas Realizadas
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3.5 h-3.5 rounded-md bg-brand-600 inline-block shadow-xs" /> Cursos Criados
+            <span className="w-3.5 h-3.5 rounded-md bg-muted-foreground inline-block shadow-xs" /> Cursos Criados
           </div>
         </div>
       </div>
@@ -239,7 +239,7 @@ export default function AdminDashboardPage() {
               Evolução de Matrículas e Cursos Criados
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Acompanhamento mensal da conversão de alunos e produção acadêmica no ecossistema.
+              Eu acompanho aqui, mês a mês, a conversão de alunos e a produção acadêmica.
             </p>
             <MonthlyActivityChart data={stats?.monthlyActivity || []} />
           </div>

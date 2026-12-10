@@ -2,7 +2,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { StudentCertificatesGallery } from "@/components/student-certificates-gallery";
-import { CertificateShareButton } from "@/components/certificate-share-button";
 import Link from "next/link";
 import { ArrowLeft, Award, Bell } from "lucide-react";
 
@@ -41,9 +40,6 @@ export default async function DashboardCertificatesPage() {
       </header>
 
       <main className="page-container mt-8 space-y-6">
-        <div className="hidden">
-          <CertificateShareButton certificateUrl="/sample.pdf" courseTitle="Exemplo" />
-        </div>
         <StudentCertificatesGallery />
       </main>
     </div>

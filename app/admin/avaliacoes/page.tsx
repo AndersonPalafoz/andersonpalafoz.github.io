@@ -116,7 +116,7 @@ export default function AdminAvaliacoesPage() {
 
   return (
     <div className="min-h-screen bg-background pb-12">
-      <header className="border-b border-border bg-card text-card-foreground"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Link href="/admin" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} /> Painel administrativo</Link><h1 className="text-3xl font-black tracking-tight text-foreground">Provas e atividades</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Crie questões com formatação visual, imagens redimensionadas, associação a cursos e prazo de entrega.</p></div></header>
+      <header className="border-b border-border bg-card text-card-foreground"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Link href="/admin" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} /> Painel administrativo</Link><h1 className="text-3xl font-black tracking-tight text-foreground">Provas e atividades</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Eu crio as questões com formatação visual, imagens, vínculo com o curso e prazo de entrega.</p></div></header>
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] sm:px-6">
         <form onSubmit={handleSave} className="rounded-2xl border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6">
           <div className="mb-5"><p className="text-xs font-bold uppercase tracking-widest text-primary">Nova avaliação</p><h2 className="mt-1 text-xl font-black text-foreground">Editor de questão</h2></div>
@@ -137,8 +137,8 @@ export default function AdminAvaliacoesPage() {
       </main>
 
       {pendingImageUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-4"><h3 className="text-lg font-black text-foreground">Pré-visualizar e ajustar imagem</h3><button onClick={() => setPendingImageUrl(null)} className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><X size={20} /></button></div>
             <div className="my-6 space-y-4">
               <div className="overflow-hidden rounded-xl border border-border bg-background p-3 text-center"><img src={pendingImageUrl} alt="Pré-visualização" style={{ width: imageWidth, maxWidth: "100%", height: "auto", margin: "0 auto", borderRadius: "8px" }} /></div>

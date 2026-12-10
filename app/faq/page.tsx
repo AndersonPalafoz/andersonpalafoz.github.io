@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 
 export const metadata = {
   title: "Perguntas Frequentes | Anderson Palafoz",
-  description: "Respostas para as principais dúvidas sobre aulas, cursos, materiais e acesso à plataforma Anderson Palafoz.",
+  description: "Respostas para as principais dúvidas sobre aulas, cursos, materiais e acesso ao site.",
   alternates: {
     canonical: "/faq",
   },
@@ -36,7 +36,7 @@ const faqItems = [
     answer: "Na área do aluno, você acompanha seu avanço nas aulas, nas atividades e nos cursos. Eu acompanho sua frequência e sua participação por lá também.",
   },
   {
-    question: "Como falar com um professor?",
+    question: "Como falo com você?",
     answer: "Se você já é aluno, pode me chamar nas mensagens diretas. Para dúvidas gerais, use a página de Contato.",
   },
   {

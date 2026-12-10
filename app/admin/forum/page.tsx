@@ -119,7 +119,7 @@ export default function AdminForumModerationPage() {
             <ArrowLeft size={14} /> Voltar ao Painel Administrativo
           </Link>
           <h1 className="text-3xl font-black text-foreground flex items-center gap-3"><Shield className="text-primary" size={28} /> Moderação do Fórum</h1>
-          <p className="text-sm text-muted-foreground mt-2">Tópicos e respostas são exibidos somente quando existem no banco de dados.</p>
+          <p className="text-sm text-muted-foreground mt-2">Eu vejo aqui os tópicos e as respostas que já existem.</p>
         </div>
         <div className="surface-card px-4 py-3 text-xs font-bold text-foreground">{pendingCount} pendente(s) nesta consulta</div>
       </div>

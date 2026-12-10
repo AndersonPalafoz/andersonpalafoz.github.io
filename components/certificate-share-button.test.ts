@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const componentSource = readFileSync(new URL("./certificate-share-button.tsx", import.meta.url), "utf8");
 const profileSource = readFileSync(new URL("./profile-learning-history-and-certificates.tsx", import.meta.url), "utf8");
 const certificatesPageSource = readFileSync(new URL("../app/dashboard/certificados/page.tsx", import.meta.url), "utf8");
+const gallerySource = readFileSync(new URL("./student-certificates-gallery.tsx", import.meta.url), "utf8");
 const certificatesRouteSource = readFileSync(new URL("../app/api/user/certificates/route.ts", import.meta.url), "utf8");
 
  describe("compartilhamento de certificados no LinkedIn", () => {
@@ -17,7 +18,8 @@ const certificatesRouteSource = readFileSync(new URL("../app/api/user/certificat
     expect(componentSource).toContain("toast.success");
     expect(componentSource).toContain("aria-label");
     expect(profileSource).toContain("<CertificateShareButton");
-    expect(certificatesPageSource).toContain("<CertificateShareButton");
+    expect(certificatesPageSource).toContain("<StudentCertificatesGallery");
+    expect(gallerySource).toContain("<CertificateShareButton");
   });
 
   it("lista apenas certificados do próprio usuário e não expõe o caminho privado do PDF", () => {

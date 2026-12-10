@@ -76,9 +76,15 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
                 concluiu com êxito o programa de ensino de inglês e capacitação acadêmica correspondente ao curso:
               </p>
               <h4 className="text-xl font-bold text-primary">{titleForDisplay}</h4>
-              <p className="text-xs text-muted-foreground font-semibold pt-1">
-                Carga Horária: {certData.workloadHours || 40} horas  •  Nível: {certData.level || "A1"}
-              </p>
+              {/* PUB2-02: sem fallback inventado no documento oficial — o campo
+                  só aparece quando o banco tem o valor. */}
+              {(certData.workloadHours || certData.level) && (
+                <p className="text-xs text-muted-foreground font-semibold pt-1">
+                  {certData.workloadHours ? `Carga Horária: ${certData.workloadHours} horas` : null}
+                  {certData.workloadHours && certData.level ? "  •  " : null}
+                  {certData.level ? `Nível: ${certData.level}` : null}
+                </p>
+              )}
               <p className="text-xs text-muted-foreground pt-1">Ministrado pelo Prof. {certData.instructor}</p>
             </div>
 

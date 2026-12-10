@@ -219,7 +219,7 @@ export default function AdminAulasPage() {
               Aulas e materiais de apoio
             </h1>
             <p className="text-muted-foreground dark:text-muted-foreground mt-1">
-              Organize aulas por módulos, adicione vídeos, texto explicativo e faça upload de materiais complementares.
+              Eu organizo as aulas por módulos, com vídeos, texto explicativo e materiais complementares.
             </p>
           </div>
           <button

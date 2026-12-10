@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Acesso negado | Anderson Palafoz",
+  description: "Esta área não está liberada para a sua conta. Fale comigo para solicitar acesso.",
+};
 
 export default function DeniedAccessPage() {
   return (

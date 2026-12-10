@@ -75,7 +75,7 @@ export default function NotesPage() {
   function exportNotes() {
     const content = filtered
       .map(
-        (note) => `Aula: ${note.lesson?.title || `#${note.lessonId}`}\nAtualizada em: ${new Date(note.updatedAt).toLocaleString("pt-BR")}\n\n${note.deletedByAdminAt ? "(Excluída por um administrador)" : note.note}\n\n---\n`,
+        (note) => `Aula: ${note.lesson?.title || "Aula sem título"}\nAtualizada em: ${new Date(note.updatedAt).toLocaleString("pt-BR")}\n\n${note.deletedByAdminAt ? "(Excluída por um administrador)" : note.note}\n\n---\n`,
       )
       .join("\n");
     const blob = new Blob([content || "Nenhuma anotação encontrada."], { type: "text/plain;charset=utf-8" });
@@ -121,7 +121,7 @@ export default function NotesPage() {
               <article key={note.id} className="rounded-2xl border border-border bg-white p-5 shadow-sm dark:border-border dark:bg-card">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-bold text-foreground dark:text-foreground">{note.lesson?.title || `Aula #${note.lessonId}`}</h2>
+                    <h2 className="font-bold text-foreground dark:text-foreground">{note.lesson?.title || "Aula sem título"}</h2>
                     <p className="text-xs text-muted-foreground dark:text-muted-foreground">Atualizada em {new Date(note.updatedAt).toLocaleString("pt-BR")}</p>
                   </div>
                   {!note.deletedByAdminAt && <button onClick={() => setPendingDelete(note)} disabled={deletingId === note.id} aria-label="Excluir anotação" className="rounded-lg p-2 text-muted-foreground hover:bg-primary/5 hover:text-primary disabled:opacity-50 dark:text-muted-foreground"><Trash2 size={16} aria-hidden="true" /></button>}

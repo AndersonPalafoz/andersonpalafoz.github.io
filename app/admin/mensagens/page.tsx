@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock, Mail, MessageSquare, Reply, Search, Trash2, User, Loader2, Filter } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, Mail, MessageSquare, Reply, Search, Trash2, User, Loader2, Filter, X } from "lucide-react";
 import { toast } from "sonner";
 
 interface ContactMessageItem {
@@ -94,7 +94,7 @@ export default function AdminMessagesPage() {
 
       const data = await res.json();
       if (res.ok) {
-          toast.success("Resposta registrada na central administrativa.");
+          toast.success("Resposta registrada.");
         setMessages(messages.map(m => m.id === selectedMessage.id ? { ...m, isRead: true, readAt: new Date().toISOString() } : m));
         setReplyText("");
         setSelectedMessage(null);
@@ -135,7 +135,7 @@ export default function AdminMessagesPage() {
               Mensagens de contato
             </h1>
             <p className="text-muted-foreground mt-1">
-              Visualize, organize e responda diretamente às mensagens enviadas pelos visitantes através da página <Link href="/contato" className="text-primary underline font-medium">/contato</Link>.
+              Eu vejo, organizo e respondo aqui as mensagens que chegam pela página <Link href="/contato" className="text-primary underline font-medium">/contato</Link>.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -252,7 +252,7 @@ export default function AdminMessagesPage() {
                       onClick={() => setSelectedMessage(null)}
                       className="text-muted-foreground hover:text-foreground text-sm font-bold px-2 py-1"
                     >
-                      ✕
+                      <X size={16} />
                     </button>
                   </div>
                 </div>

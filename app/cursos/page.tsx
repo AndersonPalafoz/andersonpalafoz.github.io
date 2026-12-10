@@ -13,7 +13,6 @@ import { coursePurchases, enrollments, users, wishlistItems, courseOffers } from
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState } from "@/components/empty-state";
 
 export const metadata = {
   title: "Cursos de Inglês | Anderson Palafoz",
@@ -195,25 +194,9 @@ export default async function CursosPage() {
 
           <CourseTypeLegend />
 
-          {cursos.length === 0 ? (
-            <EmptyState
-              icon={<BookOpen size={24} aria-hidden="true" />}
-              title="Ainda não há cursos publicados"
-              description="Nenhum curso publicado no momento. Fale comigo no WhatsApp para conhecer as modalidades, os níveis e os próximos passos."
-              action={
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <Link href="/teste-de-nivel" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">
-                    Fazer o teste de nível gratuito
-                  </Link>
-                  <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="btn-secondary inline-flex min-h-12 items-center justify-center gap-2">
-                    <MessageCircle size={18} aria-hidden="true" />
-                    Falar no WhatsApp
-                  </a>
-                </div>
-              }
-              className="mx-auto max-w-xl px-6 py-12 text-center"
-            />
-          ) : (
+          {/* Catálogo vazio: o CourseFinder já mostra o único estado vazio
+              (PUB2-01) — não renderizar um segundo EmptyState aqui. */}
+          {cursos.length > 0 && (
             <CourseCatalog
               courses={cursos.map((curso) => ({
                 id: curso.id,

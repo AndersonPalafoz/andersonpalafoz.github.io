@@ -151,7 +151,7 @@ export default function WishlistPage() {
                 </div>
                 <div className="space-y-3 p-6">
                   <h2 className="text-lg font-black leading-snug text-foreground">{course.title}</h2>
-                  <p className="line-clamp-2 text-sm text-muted-foreground dark:text-muted-foreground">{course.description || "Curso de inglês da plataforma Anderson Palafoz."}</p>
+                  <p className="line-clamp-2 text-sm text-muted-foreground dark:text-muted-foreground">{course.description || "Curso de inglês que eu preparo para você."}</p>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-border p-6 pt-4">

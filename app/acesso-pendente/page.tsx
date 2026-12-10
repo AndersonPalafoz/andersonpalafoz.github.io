@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Acesso pendente | Anderson Palafoz",
+  description: "Sua conta está aguardando aprovação. Eu analiso seu pedido antes de liberar o acesso.",
+};
 
 export default function PendingAccessPage() {
   return (

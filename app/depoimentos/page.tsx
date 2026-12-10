@@ -24,7 +24,7 @@ export default function DepoimentosPage() {
           </Link>
           <PageHeader
             title="O que os alunos dizem."
-            lede="Aqui eu publico relatos de alunos — e você também pode compartilhar a sua experiência de estudar inglês comigo."
+            lede="Os relatos de alunos aparecem aqui — e você também pode compartilhar a sua experiência de estudar inglês comigo."
             actions={
               <a
                 href={googleProfileUrl}

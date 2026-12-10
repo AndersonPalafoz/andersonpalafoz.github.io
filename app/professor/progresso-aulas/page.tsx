@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, AlertTriangle, CheckCircle2, Mic, Clock, Filter, Volume2, MessageSquare, Search, Users, Activity, RotateCcw, ListChecks } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { submissionStatusLabel } from "@/lib/status-labels";
 
 export default function ProfessorProgressSpeakingPage() {
   const searchParams = useSearchParams();
@@ -160,10 +161,10 @@ export default function ProfessorProgressSpeakingPage() {
             </p>
             {data?.context?.offerId ? (
               <p className="mt-3 inline-flex rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">
-                Contexto da oferta #{data.context.offerId}{data.context.classId ? ` · legado #${data.context.classId}` : ""}
+                Contexto da oferta #{data.context.offerId}{data.context.classId ? ` · turma #${data.context.classId}` : ""}
               </p>
             ) : classId ? (
-              <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-muted-foreground dark:text-muted-foreground">Contexto legado da turma #{classId}</p>
+              <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-muted-foreground dark:text-muted-foreground">Contexto da turma #{classId}</p>
             ) : null}
           </div>
         </header>
@@ -278,13 +279,13 @@ export default function ProfessorProgressSpeakingPage() {
                             {sub.activity?.title || "Atividade de Speaking"}
                           </span>
                           <span className="text-xs font-medium text-muted-foreground dark:text-muted-foreground">
-                            Aluno: {student?.name || student?.email || `ID ${sub.userId}`}
+                            Aluno: {student?.name || student?.email || "Aluno sem identificação"}
                           </span>
                           {needsFeedback && <span className="px-2 py-0.5 rounded-full bg-warn-200 text-warn-900 text-[10px] font-bold uppercase">Aguardando feedback</span>}
                           {sub.status === "in_progress" && (sub.teacherFeedback || sub.teacherAudioFeedbackUrl) && <span className="px-2 py-0.5 rounded-full bg-brand-50 text-stone-800 text-[10px] font-bold uppercase">Nova tentativa solicitada</span>}
                         </div>
                         <p className="text-sm font-semibold text-foreground dark:text-foreground">
-                          Status: <span className="uppercase text-primary">{sub.status}</span> {sub.score ? `• Nota: ${sub.score}/100` : ""}
+                          Status: <span className="text-primary">{submissionStatusLabel(sub.status)}</span> {sub.score ? `• Nota: ${sub.score}/100` : ""}
                         </p>
                       </div>
                       {sub.audioResponseUrl && (

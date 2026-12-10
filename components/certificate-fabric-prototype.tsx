@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { CERTIFICATE_PRESETS } from "@/lib/certificate-presets";
 import { generateCertificatePdf, type CertificatePdfElement } from "@/lib/certificate-pdf-generator";
-import { Download, RefreshCw, ShieldCheck } from "lucide-react";
+import { Download, Folder, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { useCertificateWorkspace } from "@/components/certificate-workspace-context";
 import { type CertificateCompositionElement } from "@/lib/certificate-composition";
 
@@ -426,8 +426,8 @@ export function CertificateFabricPrototype() {
                   </div>
                   <div className="flex flex-wrap gap-1 pt-1">
                     {savedTemplates.map(t => (
-                      <button key={t.id} onClick={() => handleLoadTemplate(t)} className="text-[10px] bg-white border border-primary/25 text-brand-800 px-2 py-1 rounded hover:bg-primary/5 transition-colors">
-                        📁 {t.name}
+                      <button key={t.id} onClick={() => handleLoadTemplate(t)} className="inline-flex items-center gap-1 text-[10px] bg-white border border-primary/25 text-brand-800 px-2 py-1 rounded hover:bg-primary/5 transition-colors">
+                        <Folder size={10} /> {t.name}
                       </button>
                     ))}
                   </div>
@@ -534,7 +534,7 @@ export function CertificateFabricPrototype() {
                             <option value="right">Dir.</option>
                           </select>
                         )}
-                        <button onClick={() => handleRemoveElement(el.id)} className="shrink-0 px-1 font-bold text-primary hover:text-brand-800" aria-label={`Remover ${el.content}`}>✕</button>
+                        <button onClick={() => handleRemoveElement(el.id)} className="shrink-0 px-1 font-bold text-primary hover:text-brand-800" aria-label={`Remover ${el.content}`}><X size={14} /></button>
                         {el.type === 'image' && (
                           <input
                             value={el.src || ''}

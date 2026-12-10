@@ -110,7 +110,7 @@ export default function ProfessorAlunosPage() {
               <p className="section-kicker">Seus alunos</p>
               <h1 className="mt-2 text-3xl font-bold text-foreground dark:text-foreground">{title}</h1>
               <p className="mt-2 max-w-2xl text-muted-foreground dark:text-muted-foreground">{description}</p>
-              {context && <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300">Oferta #{context.offerId ?? "legada"} · {students.length} registro(s) acadêmico(s)</p>}
+              {context && <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300">{context.offerId ? `Oferta #${context.offerId}` : "Turma externa"} · {students.length} {students.length === 1 ? "registro acadêmico" : "registros acadêmicos"}</p>}
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => void loadStudents()} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/25 px-3 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60" aria-label="Atualizar alunos"><RefreshCw size={15} aria-hidden="true" className={loading ? "animate-spin" : ""} /> Atualizar</button>
@@ -133,7 +133,7 @@ export default function ProfessorAlunosPage() {
                     <h2 className="font-bold text-foreground dark:text-foreground">{student.socialName || student.name || "Aluno sem nome"}</h2>
                     <p className="text-sm text-muted-foreground dark:text-muted-foreground">{student.email || "Sem conta vinculada"}</p>
                     <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                      <span className="rounded-full bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">Matrícula acadêmica: {student.courseOfferStudentId ?? "legada"}</span>
+                      <span className="rounded-full bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">{student.courseOfferStudentId ? `Matrícula acadêmica: ${student.courseOfferStudentId}` : "Sem matrícula registrada"}</span>
                       <span className={`rounded-full px-2 py-1 font-semibold ${student.userId ? "border border-border bg-muted text-success-700 dark:border-border dark:bg-card dark:text-success-300" : "border border-border bg-muted text-warn-700 dark:border-border dark:bg-card dark:text-warn-300"}`}>{student.userId ? "Conta vinculada" : "Sem conta no site"}</span>
                       {student.studentIdNumber && <span className="rounded-full bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">Registro: {student.studentIdNumber}</span>}
                     </div>

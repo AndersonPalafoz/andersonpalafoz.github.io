@@ -251,8 +251,8 @@ export default function AcademicReportsPage() {
 
       {/* Student Detail Modal */}
       {selectedStudentId !== null && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="surface-card w-full max-w-lg p-6 sm:p-8 space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4">
+          <div className="surface-card w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => { setSelectedStudentId(null); setStudentDetail(null); }}
               className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-xl bg-muted/50 transition"
@@ -314,7 +314,7 @@ export default function AcademicReportsPage() {
               <span className="section-kicker mt-1">Relatórios acadêmicos</span>
               <h1 className="mt-2 max-w-2xl text-2xl font-black leading-tight text-foreground sm:text-3xl">Relatórios acadêmicos</h1>
               <p className="mt-2 max-w-2xl text-xs text-muted-foreground sm:text-sm">
-                Dados 100% reais persistidos no Neon PostgreSQL e sincronizados via Google Classroom API.
+                Eu vejo aqui os dados reais dos alunos, das turmas e do progresso.
               </p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">

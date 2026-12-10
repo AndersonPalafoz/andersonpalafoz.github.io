@@ -21,6 +21,8 @@ import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Área do Aluno | Anderson Palafoz" };
+
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
   const userId = parseInt(session?.user?.id ?? "");

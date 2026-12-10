@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getMaterialById, getRelatedMaterials, getSavedMaterialIds } from "@/lib/db";
@@ -12,6 +13,26 @@ import { SaveMaterialButton } from "@/components/save-material-button";
 import { extractGoogleDriveFileId } from "@/lib/google-drive";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { EmptyState } from "@/components/empty-state";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const material = await getMaterialById(Number(id));
+    if (material?.title) {
+      return {
+        title: `${material.title} | Anderson Palafoz`,
+        description: material.description || `Material de inglês com Anderson Palafoz.`,
+      };
+    }
+  } catch (error) {
+    console.error("MaterialPage generateMetadata: failed to load material", error);
+  }
+  return { title: "Material de inglês | Anderson Palafoz" };
+}
 
 async function MaterialDetail({ materialId }: { materialId: number }) {
   const session = await getServerSession(authOptions);

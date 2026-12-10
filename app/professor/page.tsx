@@ -10,6 +10,7 @@ import { ProfessorCoursesTrashManager } from "@/components/professor-courses-tra
 import { ProfessorCoursesList } from "@/components/professor-courses-list";
 import { StudentStyleDashboardStats } from "@/components/student-style-dashboard-stats";
 import { authOptions } from "@/lib/auth";
+import { roleLabel } from "@/lib/status-labels";
 import { canAccessProfessorPortal, type StoredRole } from "@/lib/role-capabilities";
 
 export const metadata = {
@@ -158,7 +159,7 @@ export default async function TeacherDashboardPage() {
           <div className="space-y-3 md:hidden">
             {data.recentStudents.length === 0 ? <div className="empty-state">Nenhum aluno ativo no momento.</div> : data.recentStudents.map((student) => (
               <article key={student.id} className="rounded-2xl border border-border dark:border-border bg-background p-4 shadow-sm">
-                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="truncate text-xs text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="rounded-full bg-primary/5 px-2 py-1 text-[10px] font-black uppercase text-primary">{student.role}</span></div>
+                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="truncate text-xs text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="rounded-full bg-primary/5 px-2 py-1 text-[10px] font-black text-primary">{roleLabel(student.role)}</span></div>
                 <p className="mt-3 text-[11px] text-muted-foreground dark:text-muted-foreground">Último acesso: {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</p>
               </article>
             ))}
@@ -183,7 +184,7 @@ export default async function TeacherDashboardPage() {
                     <tr key={student.id}>
                       <td className="py-4 font-medium text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</td>
                       <td className="py-4">{student.email}</td>
-                      <td className="py-4 uppercase text-xs font-bold text-primary">{student.role}</td>
+                      <td className="py-4 text-xs font-bold text-primary">{roleLabel(student.role)}</td>
                       <td className="py-4">
                         {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", {
                           day: "2-digit",

@@ -36,6 +36,7 @@ interface LessonData {
   videoUrl: string | null;
   audioUrl: string | null;
   type: string;
+  order?: number;
   pedagogy?: {
     learningObjectives: string[];
     evidenceOfLearning: string[];
@@ -87,7 +88,7 @@ export default function LessonPageClient() {
         if (!res.ok) throw new Error("Não foi possível carregar os dados da aula.");
         const json = await res.json();
         setLesson(json.lesson);
-        setCourseTitle(json.course?.title || "Curso Oficial");
+        setCourseTitle(json.course?.title || "");
         setCourseAudioUrl(json.course?.audioUrl || null);
         setMaterials(json.materials || []);
         setCompleted(json.completed);
@@ -317,10 +318,10 @@ export default function LessonPageClient() {
     <main className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border bg-white shadow-sm dark:border-border dark:bg-card">
         <div className="container max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-          <Link href={`/cursos/${courseId}${courseContextQuery}`} className="flex min-w-0 items-center gap-2 text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:text-foreground font-semibold transition" title={`Voltar ao curso ${courseTitle}`}>
-            <ChevronLeft size={20} className="shrink-0" /> <span className="truncate">Voltar ao Curso ({courseTitle})</span>
+          <Link href={`/cursos/${courseId}${courseContextQuery}`} className="flex min-w-0 items-center gap-2 text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:text-foreground font-semibold transition" title={courseTitle ? `Voltar ao curso ${courseTitle}` : "Voltar ao curso"}>
+            <ChevronLeft size={20} className="shrink-0" /> <span className="truncate">Voltar ao Curso{courseTitle ? ` (${courseTitle})` : ""}</span>
           </Link>
-          <span className="shrink-0 text-xs font-mono font-bold text-muted-foreground">Aula #{lessonId}          </span>
+          <span className="shrink-0 text-xs font-mono font-bold text-muted-foreground">{lesson?.order ? `Aula #${lesson.order}` : "Aula"}</span>
         </div>
       </header>
 
@@ -331,8 +332,8 @@ export default function LessonPageClient() {
           ) : (
             <div className="text-center space-y-2 px-6">
               <Video size={48} className="mx-auto text-primary animate-pulse" />
-              <p className="text-sm font-bold text-white">Player Multimídia da Aula</p>
-              <p className="text-xs text-muted-foreground">Esta aula foca em conteúdo dinâmico e materiais interativos.</p>
+              <p className="text-sm font-bold text-white">Esta aula não tem vídeo</p>
+              <p className="text-xs text-muted-foreground">Os materiais e as atividades estão abaixo.</p>
             </div>
           )}
         </div>
@@ -340,7 +341,7 @@ export default function LessonPageClient() {
         <section className="surface-card space-y-6 p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">{lesson?.type || "Aula Prática"}</span>
+              {lesson?.type && <span className="text-xs font-bold uppercase tracking-wider text-primary">{lesson.type}</span>}
               <h1 className="text-2xl font-extrabold text-foreground dark:text-foreground mt-1">{lesson?.title || "Aula"}</h1>
               <p className="text-sm text-muted-foreground mt-1">Minhas aulas</p>
             </div>
@@ -350,12 +351,14 @@ export default function LessonPageClient() {
             </Button>
           </div>
 
-          <div className="space-y-4">
-            <h3 className="font-bold text-lg text-foreground dark:text-foreground">Descrição & Orientações da Aula</h3>
-            <p className="text-muted-foreground dark:text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
-              {lesson?.description || "Acompanhe os materiais de apoio e participe das atividades práticas para fixar o conteúdo desta unidade."}
-            </p>
-          </div>
+          {lesson?.description && (
+            <div className="space-y-4">
+              <h3 className="font-bold text-lg text-foreground dark:text-foreground">Descrição & Orientações da Aula</h3>
+              <p className="text-muted-foreground dark:text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
+                {lesson.description}
+              </p>
+            </div>
+          )}
 
           {lesson?.pedagogy && (lesson.pedagogy.learningObjectives.length > 0 || lesson.pedagogy.evidenceOfLearning.length > 0) && (
             <section className="rounded-2xl border border-primary/15 bg-primary/5 p-5 dark:border-primary/30 dark:bg-brand-950/20" aria-labelledby="lesson-pedagogy-title">
@@ -495,7 +498,7 @@ export default function LessonPageClient() {
       />
       {certificateCelebration && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="certificate-celebration-title">
-          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-primary/25 bg-white p-8 text-center shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-hidden overflow-y-auto rounded-3xl border border-primary/25 bg-white p-8 text-center shadow-2xl animate-in fade-in zoom-in-95">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-primary" />
             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-warn-100 text-warn-600 animate-bounce"><PartyPopper size={42} /></div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Conquista desbloqueada</p>

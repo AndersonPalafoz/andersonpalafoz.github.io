@@ -44,7 +44,7 @@ const timelineEvents = [
     period: "Plataforma própria",
     titulo: "Plataforma digital com cursos e materiais",
     descricao:
-      "Escrevo meus próprios materiais e organizo cursos, worksheets e guias nesta plataforma, sempre no modelo ESA.",
+      "Escrevo meus próprios materiais e organizo cursos e worksheets neste site, sempre no modelo ESA.",
   },
 ];
 
@@ -216,7 +216,7 @@ export default function SobrePage() {
             <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-400">Investigação e Prática</p>
             <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Áreas de Pesquisa e Interesse</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-sm">
-              Temas que fundamentam a curadoria de materiais, artigos e metodologias aplicadas na plataforma.
+              Temas que fundamentam a curadoria de materiais, artigos e metodologias aplicadas por aqui.
             </p>
           </div>
 

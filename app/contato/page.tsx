@@ -94,7 +94,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <PageHeader
               kicker="Vamos conversar"
               title="Fala comigo"
-              lede="Tem uma dúvida sobre cursos, uma sugestão ou uma proposta de parceria? Me conta o que você precisa: dúvida sobre curso, sugestão ou parceria."
+              lede="Tem uma dúvida sobre cursos, uma sugestão ou uma proposta de parceria? Me conta o que você precisa."
               actions={
                 <>
                   <a

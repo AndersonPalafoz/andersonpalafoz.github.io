@@ -51,7 +51,7 @@ function AcademicTooltip({ active, payload, metric }: AcademicTooltipProps) {
       ) : (
         <>
           <p className="mt-2 text-lg font-black text-success-700">{point.attendanceRate === null ? "Sem chamada" : `${point.attendanceRate}%`}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{point.attendancePresent} presença(s) em {point.attendanceTotal} registro(s).</p>
+          <p className="mt-1 text-xs text-muted-foreground">{point.attendancePresent} {point.attendancePresent === 1 ? "presença" : "presenças"} em {point.attendanceTotal} {point.attendanceTotal === 1 ? "registro" : "registros"}.</p>
           {point.classAttendanceRate !== null && <p className="mt-1 text-xs font-semibold text-muted-foreground">Média da turma: {point.classAttendanceRate}%</p>}
         </>
       )}
@@ -331,7 +331,7 @@ export default function HistoricoAcademicoPage() {
           {gradesByCourse.map((item, idx) => (
             <div key={idx} className="p-4 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted/60 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-foreground dark:text-foreground truncate max-w-[180px]">{item.courseTitle}</span>
+                <span title={item.courseTitle} className="text-xs font-black text-foreground dark:text-foreground truncate max-w-[180px]">{item.courseTitle}</span>
                 <span className="bg-primary text-white font-black text-xs px-2.5 py-0.5 rounded-full">{item.avg} pts</span>
               </div>
               <p className="text-[11px] text-muted-foreground">{item.count} atividade(s) avaliada(s)</p>

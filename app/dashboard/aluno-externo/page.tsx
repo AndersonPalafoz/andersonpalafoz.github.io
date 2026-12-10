@@ -11,6 +11,8 @@ import { BookOpen, CheckCircle2, LockKeyhole } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Suas turmas e notas | Anderson Palafoz" };
+
 export default async function ExternalStudentArea() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) redirect("/login?callbackUrl=/dashboard/aluno-externo");

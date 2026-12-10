@@ -27,7 +27,7 @@ export default function ProfessorSpeakingEvalPage() {
   const [loading, setLoading] = useState(true);
   const [gradingId, setGradingId] = useState<number | null>(null);
   const [feedbackDrafts, setFeedbackDrafts] = useState<Record<number, string>>({});
-  const [scoreDrafts, setScoreDrafts] = useState<Record<number, number>>({});
+  const [scoreDrafts, setScoreDrafts] = useState<Record<number, string>>({});
 
   const loadSubmissions = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -60,9 +60,15 @@ export default function ProfessorSpeakingEvalPage() {
 
   const handleGrade = async (progressId: number) => {
     const feedback = (feedbackDrafts[progressId] || "").trim();
-    const score = scoreDrafts[progressId] ?? 100;
+    const submission = submissions.find((item) => item.id === progressId);
+    const rawScore = (scoreDrafts[progressId] ?? (submission?.score != null ? String(submission.score) : "")).trim();
+    const score = rawScore === "" ? null : Number(rawScore);
     if (!feedback) {
       toast.error("Escreva um feedback pedagógico antes de avaliar.");
+      return;
+    }
+    if (score === null || Number.isNaN(score) || score < 0 || score > 100) {
+      toast.error("Informe a nota de 0 a 100 antes de salvar.");
       return;
     }
 
@@ -171,8 +177,9 @@ export default function ProfessorSpeakingEvalPage() {
                           type="number"
                           min="0"
                           max="100"
-                          value={scoreDrafts[sub.id] ?? sub.score ?? 100}
-                          onChange={(e) => setScoreDrafts({ ...scoreDrafts, [sub.id]: Number(e.target.value) })}
+                          value={scoreDrafts[sub.id] ?? (sub.score != null ? String(sub.score) : "")}
+                          placeholder="0–100"
+                          onChange={(e) => setScoreDrafts({ ...scoreDrafts, [sub.id]: e.target.value })}
                           className="h-10 w-full rounded-xl border border-border bg-muted/60 dark:border-border dark:bg-background px-3 text-sm font-bold text-foreground dark:text-foreground outline-none focus:border-primary"
                         />
                       </div>

@@ -223,7 +223,7 @@ export function CourseCatalog({
                   </div>
                   <h4 className="mt-3 text-2xl font-black text-foreground group-hover:text-primary">{course.title}</h4>
                   {course.category && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{course.category}</p>}
-                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{course.description || "Curso estruturado de inglês com metodologia ESA."}</p>
+                  {course.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{course.description}</p>}
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground">
                     <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary" />{course.modules ?? 0} módulos</span>
                     <span className="rounded-full border border-border px-2.5 py-1">{courseType.shortLabel}</span>

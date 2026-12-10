@@ -6,6 +6,8 @@ import { getUserActivityProgress } from "@/lib/db";
 import { CheckSquare } from "lucide-react";
 import { StudentActivitiesBoard } from "@/components/student-activities-board";
 
+export const metadata = { title: "Atividades | Anderson Palafoz" };
+
 export default async function AtividadesPage() {
   const session = await getServerSession(authOptions);
   const userId = parseInt(session?.user?.id ?? "");

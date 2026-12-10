@@ -10,6 +10,7 @@ declare module "next-auth" {
       deletedAt?: string | null;
       image?: string | null;
       avatarUrl?: string | null;
+      provider?: string;
     } & DefaultSession["user"];
   }
 

@@ -12,7 +12,7 @@ describe("gestão administrativa de pessoas", () => {
     expect(source).toContain("Administradores não podem excluir outras contas administrativas.");
   });
 
-  it("reserva promoção e exclusão definitiva para a governança global", () => {
+  it("reserva promoção e exclusão definitiva para o superadmin", () => {
     expect(source).toContain("Somente o superadministrador pode promover uma conta a administrador.");
     expect(source).toContain("A exclusão definitiva é exclusiva do superadministrador.");
     expect(createSource).toContain("Somente o superadministrador pode criar novas contas administrativas.");

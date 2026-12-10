@@ -752,8 +752,8 @@ export function CertificateStandardManager() {
 
       {/* Modal de Confirmação de Segurança para Exclusão em Massa */}
       {showBulkDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div role="dialog" aria-modal="true" aria-labelledby="bulk-delete-title" className="w-full max-w-md space-y-4 rounded-2xl border border-primary/25 bg-card p-4 text-card-foreground shadow-2xl animate-in fade-in zoom-in-95 duration-200 dark:border-primary/30 sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+          <div role="dialog" aria-modal="true" aria-labelledby="bulk-delete-title" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-4 rounded-2xl border border-primary/25 bg-card p-4 text-card-foreground shadow-2xl animate-in fade-in zoom-in-95 duration-200 dark:border-primary/30 sm:p-6">
             <div className="flex items-center gap-3 text-primary">
               <div className="p-3 bg-primary/10 rounded-full">
                 <AlertTriangle size={24} />
