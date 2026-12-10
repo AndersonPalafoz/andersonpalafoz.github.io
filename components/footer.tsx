@@ -8,6 +8,7 @@ const navigation = [
   ["Início", "/"],
   ["Sobre", "/sobre"],
   ["Cursos", "/cursos"],
+  ["Planos e preços", "/planos"],
   ["Materiais", "/materiais"],
   ["Blog", "/blog"],
 ] as const;

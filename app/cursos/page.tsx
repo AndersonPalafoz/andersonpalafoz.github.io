@@ -245,6 +245,9 @@ export default async function CursosPage() {
                 Ver cursos
               </Link>
             )}
+            <Link href="/planos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              Ver planos e preços
+            </Link>
           </div>
         </div>
       </section>

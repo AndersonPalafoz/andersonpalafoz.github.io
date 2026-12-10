@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+
+const planosPage = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+
+describe("planos e preços", () => {
+  it("publica os três planos com os preços decididos", () => {
+    expect(planosPage).toContain('title: "Planos e preços | Anderson Palafoz"');
+    expect(planosPage).toContain("Individual online");
+    expect(planosPage).toContain("R$ 75");
+    expect(planosPage).toContain("R$ 280");
+    expect(planosPage).toContain("R$ 540");
+    expect(planosPage).toContain("Individual presencial");
+    expect(planosPage).toContain("R$ 100");
+    expect(planosPage).toContain("R$ 370");
+    expect(planosPage).toContain("R$ 740");
+    expect(planosPage).toContain("Turma online");
+    expect(planosPage).toContain("R$ 450");
+  });
+
+  it("deixa as regras claras para o aluno", () => {
+    expect(planosPage).toContain("no mínimo 4 alunos");
+    expect(planosPage).toContain("No máximo 8 alunos por turma");
+    expect(planosPage).toContain("sempre na residência do aluno");
+    expect(planosPage).toContain("Material digital incluído");
+    expect(planosPage).toContain("R$ 5 por aula");
+    expect(planosPage).toContain("Acesso à plataforma incluído");
+    expect(planosPage).toContain("não atendo terças e sábados");
+    expect(planosPage).toContain("sempre online e mais curta");
+  });
+
+  it("não lista métodos de pagamento específicos — o aluno escolhe", () => {
+    expect(planosPage).toContain("Você escolhe como pagar");
+    expect(planosPage).not.toMatch(/boleto/i);
+    expect(planosPage).not.toMatch(/cartão de crédito/i);
+  });
+
+  it("liga a página ao teste de nível e ao WhatsApp", () => {
+    expect(planosPage).toContain('href: "/teste-de-nivel"');
+    expect(planosPage).toContain("CONTACT_WHATSAPP_HOMEPAGE_URL");
+    expect(planosPage).toContain("CONTACT_WHATSAPP_TRIAL_URL");
+  });
+});
