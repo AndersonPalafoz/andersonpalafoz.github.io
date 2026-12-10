@@ -18,7 +18,7 @@ export const CERTIFICATE_PRESETS: Record<string, CertificateComposition> = {
   standard: {
     id: "standard",
     name: "Padrão Anderson Palafoz",
-    organization: "Anderson Palafoz Platform",
+    organization: "Anderson Palafoz",
     borderColor: "#991b1b",
     primaryColor: "#dc2626",
     title: "CERTIFICADO DE CONCLUSÃO",

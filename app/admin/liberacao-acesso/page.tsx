@@ -199,7 +199,7 @@ export default function AdminManualAccessPage() {
         <div className="page-container py-8">
           <Link href="/admin" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div><p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Super Admin · Concessão Especial</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Como super administrador (palafozanderson@gmail.com), libere acesso a qualquer curso ou material pago para contas cadastradas com busca rápida e trilha de auditoria.</p></div>
+            <div><p className="section-kicker">Liberação manual</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Como super administrador (palafozanderson@gmail.com), libere acesso a qualquer curso ou material pago para contas cadastradas com busca rápida e trilha de auditoria.</p></div>
           </div>
         </div>
       </header>
@@ -280,7 +280,7 @@ export default function AdminManualAccessPage() {
           </div>
 
           {filteredGrants.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">Nenhum registro encontrado com os filtros atuais.</div>
+            <div className="empty-state p-12">Nenhum registro encontrado com os filtros atuais.</div>
           ) : (
             <div className="space-y-3 pt-2">
               {filteredGrants.map((g) => (
@@ -289,7 +289,7 @@ export default function AdminManualAccessPage() {
                       <div className="flex items-center gap-2">
                         <UserCheck size={15} className="text-primary" />
                         <span className="text-sm font-black text-foreground">{g.userName || "Usuário"} ({g.userEmail})</span>
-                        <span className="rounded-md bg-primary/10 dark:bg-red-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-red-300">{g.courseId ? "Curso" : "Material"}</span>
+                        <span className="rounded-md bg-primary/10 dark:bg-brand-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-brand-300">{g.courseId ? "Curso" : "Material"}</span>
                       </div>
                       <p className="text-xs text-muted-foreground flex items-center gap-1.5"><BookOpen size={13} /> {g.courseId ? `Curso ID #${g.courseId}` : `Material ID #${g.materialId}`}</p>
                       <p className="text-xs font-medium text-muted-foreground dark:text-muted-foreground italic">&quot;{g.reason}&quot;</p>

@@ -40,7 +40,7 @@ describe("homepage content contract", () => {
   it("passes published CMS hero copy to the client component and keeps a fallback", () => {
     expect(page).toContain('getCmsContent("home", "hero_title"');
     expect(page).toContain("heroTitle={heroTitle}");
-    expect(page).toContain('cmsHeroTitle.trim() || "Aprenda inglês com estrutura, conversa e confiança."');
+    expect(page).toContain('cmsHeroTitle.trim() || "Inglês com estrutura, conversa e acompanhamento de perto."');
     expect(experience).toContain("<HomepageHero title={heroTitle} />");
     expect(hero).toContain("HomepageHero({ title }: { title: string })");
     expect(hero).toContain("{title}");
@@ -59,8 +59,8 @@ describe("homepage content contract", () => {
   });
 
   it("shows only verified academic and learning-scope claims", () => {
-    expect(credibility).toContain("Professor de inglês licenciado");
-    expect(credibility).toContain("Trajetória na UFBA");
-    expect(credibility).toContain("Aulas do A1 ao B2; materiais de apoio até C1 e C2.");
+    expect(credibility).toContain("Licenciado em Letras — UFBA");
+    expect(credibility).toContain("Professor na rede pública em Salvador");
+    expect(credibility).toContain("Aulas do A1 ao B2; materiais até C1 e C2");
   });
 });

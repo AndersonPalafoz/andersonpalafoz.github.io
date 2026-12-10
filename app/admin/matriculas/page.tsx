@@ -223,14 +223,14 @@ export default function AdminEnrollmentsPage() {
           <form onSubmit={handleEnroll} className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
             <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">
               Aluno
-              <select value={studentId} onChange={(event) => setStudentId(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-red-500 focus:ring-2 focus:ring-primary/15">
+              <select value={studentId} onChange={(event) => setStudentId(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
                 <option value="">Selecione um aluno</option>
                 {data?.students.map((student) => <option key={student.id} value={student.id}>{student.name || student.email || `Usuário #${student.id}`} — {student.approvalStatus === "approved" ? "Aprovado" : "Acesso pendente"}</option>)}
               </select>
             </label>
             <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">
               Curso
-              <select value={courseId} onChange={(event) => setCourseId(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-red-500 focus:ring-2 focus:ring-primary/15">
+              <select value={courseId} onChange={(event) => setCourseId(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
                 <option value="">Selecione um curso</option>
                 {data?.courses.map((course) => <option key={course.id} value={course.id}>{course.title} — {course.level}</option>)}
               </select>
@@ -251,9 +251,9 @@ export default function AdminEnrollmentsPage() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <label className="relative block">
                 <Search size={16} className="absolute left-3 top-3 text-muted-foreground dark:text-muted-foreground" />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar aluno ou curso" className="h-10 w-full rounded-xl border border-border dark:border-border pl-9 pr-3 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-primary/15 sm:w-64" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar aluno ou curso" className="h-10 w-full rounded-xl border border-border dark:border-border pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-primary/15 sm:w-64" />
               </label>
-              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | Enrollment["status"])} className="h-10 rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-red-500">
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | Enrollment["status"])} className="h-10 rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-brand-500">
                 <option value="active">Ativas</option>
                 <option value="all">Todas</option>
                 <option value="completed">Concluídas</option>
@@ -264,7 +264,7 @@ export default function AdminEnrollmentsPage() {
           </div>
 
           {filteredEnrollments.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border dark:border-border bg-background px-5 py-12 text-center">
+            <div className="empty-state py-12">
               <UserRound className="mx-auto text-muted-foreground dark:text-muted-foreground" size={28} />
               <p className="mt-3 text-sm font-semibold text-foreground dark:text-muted-foreground">Nenhuma matrícula encontrada</p>
               <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">Ajuste os filtros ou crie uma nova matrícula acima.</p>
@@ -278,7 +278,7 @@ export default function AdminEnrollmentsPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-bold text-foreground dark:text-foreground">{enrollment.student.name || "Aluno sem nome"}</h3>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300" : "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200"}`}>{statusLabels[enrollment.status]}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-success-100 dark:bg-success-950/40 text-success-700 dark:text-success-300" : "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200"}`}>{statusLabels[enrollment.status]}</span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{enrollment.student.email || "Email não informado"}</p>
                       <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-foreground dark:text-muted-foreground"><GraduationCap size={15} className="text-primary" /> {enrollment.course.title} <span className="font-normal text-muted-foreground dark:text-muted-foreground">· {enrollment.course.level}</span></p>

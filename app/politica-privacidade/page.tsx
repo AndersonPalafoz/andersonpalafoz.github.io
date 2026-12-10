@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata = {
   title: "Política de Privacidade | Anderson Palafoz",
@@ -20,16 +21,14 @@ export default function PoliticaPrivacidadePage() {
           >
             <ArrowLeft size={16} /> Voltar para a página inicial
           </Link>
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
-            <ShieldCheck size={16} /> Transparência e Segurança
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-5xl">Política de Privacidade</h1>
-          <p className="mt-4 text-base text-muted-foreground dark:text-muted-foreground">
-            Última atualização: 16 de novembro de 2026
-          </p>
+          <PageHeader
+            kicker="Transparência e Segurança"
+            title="Política de Privacidade"
+            lede="Última atualização: 16 de novembro de 2026"
+          />
         </div>
 
-        <div className="prose prose-lg max-w-none space-y-6 text-muted-foreground dark:prose-invert dark:text-muted-foreground">
+        <div className="surface-card p-6 sm:p-10"><div className="prose prose-lg max-w-none space-y-6 text-muted-foreground dark:prose-invert dark:text-muted-foreground">
           <section className="space-y-3">
             <h2 className="text-2xl font-bold text-foreground dark:text-foreground">1. Introdução</h2>
             <p>
@@ -77,6 +76,7 @@ export default function PoliticaPrivacidadePage() {
               Caso tenha dúvidas sobre esta Política de Privacidade ou sobre o tratamento dos seus dados, entre em contato através da nossa <Link href="/contato" className="text-primary font-semibold hover:underline">página de contato</Link>.
             </p>
           </section>
+        </div>
         </div>
 
         <div className="border-t border-border pt-8 dark:border-border">

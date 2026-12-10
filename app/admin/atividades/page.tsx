@@ -41,11 +41,11 @@ const actionLabels: Record<ActivityAction, string> = {
 
 const actionStyles: Record<ActivityAction, string> = {
   approve: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300",
-  reject: "bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300",
+  reject: "bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300",
   role_change: "bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200",
   soft_delete: "bg-muted text-foreground",
   restore: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300",
-  create: "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300",
+  create: "bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200",
 };
 
 function ActionIcon({ action }: { action: ActivityAction }) {

@@ -19,6 +19,6 @@ describe("boletim externo em smartphones", () => {
     expect(reportPage).toContain('min-w-0 flex-1');
     expect(reportPage).toContain('shrink-0 whitespace-nowrap font-black text-primary');
     expect(reportPage).toContain('flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between');
-    expect(reportPage).toContain('grid grid-cols-3 gap-2 text-center text-[10px]');
+    expect(reportPage).toContain('grid grid-cols-1 gap-2 text-center text-[10px] sm:grid-cols-3');
   });
 });

@@ -3,8 +3,9 @@
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Calendar, Clock, Star, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
+import { BookOpen, Calendar, Clock, Star, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { EmptyState } from "@/components/empty-state";
 
 interface CommentReply {
   id: number;
@@ -116,12 +117,18 @@ export default function BlogArticlePage({
 
   if (!article || !article.published) {
     return (
-      <div className="min-h-screen bg-white dark:bg-card flex flex-col items-center justify-center p-4">
-        <h1 className="text-2xl font-bold text-foreground dark:text-foreground mb-2">Artigo não encontrado</h1>
-        <p className="text-muted-foreground dark:text-muted-foreground mb-6">O artigo solicitado pode ter sido removido ou não está publicado.</p>
-        <Link href="/blog" className="text-primary font-semibold hover:underline">
-          ← Voltar para o Blog
-        </Link>
+      <div className="flex min-h-screen items-center justify-center bg-muted/60 p-4 dark:bg-background">
+        <EmptyState
+          icon={<BookOpen size={24} aria-hidden="true" />}
+          title="Artigo não encontrado"
+          description="O artigo solicitado pode ter sido removido ou não está publicado."
+          action={
+            <Link href="/blog" className="btn-primary inline-flex min-h-12 items-center justify-center">
+              ← Voltar para o Blog
+            </Link>
+          }
+          className="w-full max-w-xl px-6 py-12 text-center"
+        />
       </div>
     );
   }
@@ -134,7 +141,7 @@ export default function BlogArticlePage({
 
   const averageRating = comments.length > 0
     ? (comments.reduce((acc, c) => acc + c.rating, 0) / comments.length).toFixed(1)
-    : "5.0";
+    : null;
 
   return (
     <main className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
@@ -148,7 +155,7 @@ export default function BlogArticlePage({
 
         <article className="mt-8">
           {article.category && (
-            <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
+            <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
               {article.category}
             </span>
           )}
@@ -168,10 +175,14 @@ export default function BlogArticlePage({
                 <span>{article.readingTime} min de leitura</span>
               </div>
             )}
-            <div className="flex items-center gap-1.5 text-warn-500 font-semibold bg-warn-50 px-3 py-1 rounded-full text-xs">
-              <Star size={14} className="fill-amber-500 text-amber-500" />
-              <span>{averageRating} ({comments.length} avaliações)</span>
-            </div>
+            {comments.length > 0 ? (
+              <div className="flex items-center gap-1.5 text-warn-500 font-semibold bg-warn-50 px-3 py-1 rounded-full text-xs">
+                <Star size={14} className="fill-amber-500 text-amber-500" />
+                <span>{averageRating} ({comments.length} {comments.length === 1 ? "avaliação" : "avaliações"})</span>
+              </div>
+            ) : (
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Sem avaliações ainda</span>
+            )}
           </div>
 
           <div className="prose prose-stone max-w-none whitespace-pre-wrap text-lg leading-relaxed text-muted-foreground dark:prose-invert dark:text-muted-foreground mb-12">
@@ -192,7 +203,7 @@ export default function BlogArticlePage({
           <div className="bg-muted/60 dark:bg-card/60 border border-border dark:border-border p-6 md:p-8 rounded-2xl mb-12 shadow-sm">
             <h4 className="text-lg font-bold text-foreground dark:text-foreground mb-2">Deixe sua avaliação e comentário</h4>
             <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-6">
-              Sua opinião é fundamental para a melhoria contínua dos conteúdos acadêmicos.
+              Me conta o que você achou do artigo — eu leio todos os comentários.
             </p>
 
             <form onSubmit={handleCommentSubmit} className="space-y-4">
@@ -308,11 +319,11 @@ export default function BlogArticlePage({
                   </div>
                   <p className="text-foreground dark:text-muted-foreground text-sm leading-relaxed">{c.comment}</p>
                   {(c.replies || []).length > 0 && (
-                    <div className="mt-5 space-y-3 border-l-4 border-red-500 pl-4">
+                    <div className="mt-5 space-y-3 border-l-4 border-primary pl-4">
                       {(c.replies || []).map((reply) => (
-                        <div key={reply.id} className="rounded-xl bg-primary/5 p-4 dark:bg-red-950/20">
+                        <div key={reply.id} className="rounded-xl bg-primary/5 p-4 dark:bg-brand-950/20">
                           <div className="flex flex-wrap items-center gap-2">
-                            <strong className="text-sm text-primary dark:text-red-300">{reply.authorName}</strong>
+                            <strong className="text-sm text-primary dark:text-brand-300">{reply.authorName}</strong>
                             <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white"><CheckCircle2 size={11} /> Resposta do Professor</span>
                             <time className="text-xs text-muted-foreground dark:text-muted-foreground">{new Date(reply.createdAt).toLocaleDateString("pt-BR")}</time>
                           </div>

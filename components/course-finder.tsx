@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle, Search } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { buildWhatsAppUrl } from "@/lib/contact";
+import { EmptyState } from "@/components/empty-state";
 
 // Buscador de cursos no padrão do CNA: um mini-questionário de 3 campos
 // (objetivo, nível, formato) que termina recomendando um curso — ou, se não
@@ -81,44 +82,42 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
 
   if (courses.length === 0) {
     return (
-      <div className="mb-10 rounded-3xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-        <h2 className="text-xl font-black text-slate-900 dark:text-white">
-          Ainda não há cursos publicados
-        </h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-          Enquanto o catálogo é preparado, você já pode começar: faça o teste de
-          nível gratuito e agende uma aula experimental de 20 minutos para
-          descobrir o melhor caminho para você.
-        </p>
-        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link
-            href="/teste-de-nivel"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-black text-white transition hover:bg-red-700"
-          >
-            <Search size={17} aria-hidden="true" /> Fazer o teste de nível gratuito
-          </Link>
-          <a
-            href={buildWhatsAppUrl(trialMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-black text-slate-900 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-          >
-            <MessageCircle size={17} aria-hidden="true" /> Agendar aula experimental
-          </a>
-        </div>
-      </div>
+      <EmptyState
+        icon={<Search size={24} aria-hidden="true" />}
+        title="Ainda não há cursos publicados"
+        description="Enquanto o catálogo é preparado, você já pode começar: faça o teste de nível gratuito e agende uma aula experimental de 20 minutos para descobrir o melhor caminho para você."
+        action={
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/teste-de-nivel"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-black text-white transition hover:bg-primary/90"
+            >
+              <Search size={17} aria-hidden="true" /> Fazer o teste de nível gratuito
+            </Link>
+            <a
+              href={buildWhatsAppUrl(trialMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted"
+            >
+              <MessageCircle size={17} aria-hidden="true" /> Agendar aula experimental
+            </a>
+          </div>
+        }
+        className="mb-10 p-6 text-center sm:p-8"
+      />
     );
   }
 
   return (
-    <div className="mb-10 rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-      <h2 className="text-xl font-black text-slate-900 dark:text-white">
-        Encontre o curso ideal para você
+    <div className="surface-card mb-10 p-6 sm:p-8">
+      <h2 className="text-xl font-black text-foreground">
+        Qual curso combina com você?
       </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
         Responda 3 perguntas rápidas e veja os cursos que combinam com o seu
         momento. Não sabe seu nível?{" "}
-        <Link href="/teste-de-nivel" className="font-black text-red-600 hover:text-red-800">
+        <Link href="/teste-de-nivel" className="font-black text-primary hover:text-primary/80">
           Faça o teste gratuito
         </Link>
         .
@@ -126,7 +125,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
 
       <div className="mt-6 space-y-5">
         <fieldset>
-          <legend className="mb-2 text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <legend className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
             1 · Qual é o seu objetivo?
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -136,10 +135,10 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                 type="button"
                 aria-pressed={goal === g.id}
                 onClick={() => setGoal(g.id)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 ${
+                className={`rounded-full px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   goal === g.id
-                    ? "bg-red-600 text-white"
-                    : "border border-slate-300 bg-white text-slate-700 hover:border-red-300 hover:text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    ? "bg-primary text-white"
+                    : "border border-border bg-card text-foreground hover:border-primary/25 hover:text-primary"
                 }`}
               >
                 {g.label}
@@ -150,14 +149,14 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <fieldset>
-            <legend className="mb-2 text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <legend className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
               2 · Qual é o seu nível?
             </legend>
             <select
               value={level}
               onChange={(event) => setLevel(event.target.value)}
               aria-label="Seu nível de inglês"
-              className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="field-control h-12 w-full font-bold"
             >
               <option value="unknown">Não sei — mostrar todos</option>
               <option value="all">Todos os níveis</option>
@@ -170,7 +169,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-2 text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <legend className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
               3 · Como prefere estudar?
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -180,10 +179,10 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                   type="button"
                   aria-pressed={format === f.id}
                   onClick={() => setFormat(f.id)}
-                  className={`rounded-full px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 ${
+                  className={`rounded-full px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                     format === f.id
-                      ? "bg-red-600 text-white"
-                      : "border border-slate-300 bg-white text-slate-700 hover:border-red-300 hover:text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      ? "bg-primary text-white"
+                      : "border border-border bg-card text-foreground hover:border-primary/25 hover:text-primary"
                   }`}
                 >
                   {f.label}
@@ -199,17 +198,17 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
             track("course_finder_search", { goal: goal ?? "none", level, format });
             setSearched(true);
           }}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-red-600 px-8 text-sm font-black text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <Search size={17} aria-hidden="true" /> Buscar meu curso
         </button>
       </div>
 
       {searched && (
-        <div className="mt-8 border-t border-slate-200 pt-6 dark:border-slate-800">
+        <div className="mt-8 border-t border-border pt-6">
           {results.length > 0 ? (
             <>
-              <p className="text-sm font-black text-slate-900 dark:text-white">
+              <p className="text-sm font-black text-foreground">
                 {results.length === 1
                   ? "1 curso combina com você:"
                   : `${results.length} cursos combinam com você:`}
@@ -218,11 +217,11 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                 {results.slice(0, 3).map((course) => (
                   <li
                     key={course.id}
-                    className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between"
+                    className="surface-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <p className="font-black text-slate-900 dark:text-white">{course.title}</p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="font-black text-foreground">{course.title}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {course.level ? `Nível ${course.level}` : "Todos os níveis"}
                         {course.category ? ` · ${course.category}` : ""}
                       </p>
@@ -230,7 +229,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                     <div className="flex shrink-0 gap-2">
                       <Link
                         href={`/cursos/${course.id}`}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-red-600 px-4 text-xs font-black text-white transition hover:bg-red-700"
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
                       >
                         Ver curso <ArrowRight size={14} aria-hidden="true" />
                       </Link>
@@ -241,7 +240,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Perguntar sobre o curso ${course.title} no WhatsApp`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 px-3 text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200"
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-card px-3 text-foreground transition hover:bg-muted"
                       >
                         <MessageCircle size={16} aria-hidden="true" />
                       </a>
@@ -250,40 +249,37 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                 ))}
               </ul>
               {results.length > 3 && (
-                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-3 text-xs text-muted-foreground">
                   Mostrando 3 de {results.length} — role a página para ver o catálogo
                   completo abaixo.
                 </p>
               )}
             </>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-              <p className="font-black text-slate-900 dark:text-white">
-                Nenhum curso publicado combina com essas respostas — mas você já pode
-                começar.
-              </p>
-              <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Faça o teste de nível gratuito e agende uma aula experimental de 20
-                minutos: o Anderson confirma seu nível em conversa e indica o melhor
-                caminho para você.
-              </p>
-              <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
-                <Link
-                  href="/teste-de-nivel"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 text-xs font-black text-white transition hover:bg-red-700"
-                >
-                  Fazer o teste de nível gratuito
-                </Link>
-                <a
-                  href={buildWhatsAppUrl(trialMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 text-xs font-black text-slate-900 transition hover:bg-slate-50 dark:border-slate-600 dark:text-white"
-                >
-                  <MessageCircle size={15} aria-hidden="true" /> Agendar aula experimental
-                </a>
-              </div>
-            </div>
+            <EmptyState
+              icon={<Search size={24} aria-hidden="true" />}
+              title="Nenhum curso publicado combina com essas respostas — mas você já pode começar."
+              description="Faça o teste de nível gratuito e agende uma aula experimental de 20 minutos: eu confirmo seu nível em conversa e indico o melhor caminho para você."
+              action={
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    href="/teste-de-nivel"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-black text-white transition hover:bg-primary/90"
+                  >
+                    Fazer o teste de nível gratuito
+                  </Link>
+                  <a
+                    href={buildWhatsAppUrl(trialMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-xs font-black text-foreground transition hover:bg-muted"
+                  >
+                    <MessageCircle size={15} aria-hidden="true" /> Agendar aula experimental
+                  </a>
+                </div>
+              }
+              className="p-5 text-center"
+            />
           )}
         </div>
       )}

@@ -268,16 +268,16 @@ export function CertificateStandardManager() {
   return (
     <div className="relative space-y-6">
       {(isGenerating || isBulkExporting) && (
-        <div className="pointer-events-none sticky top-3 z-30 overflow-hidden rounded-2xl border border-primary/25 bg-card/95 px-4 py-3 shadow-lg shadow-red-900/10 backdrop-blur animate-in fade-in slide-in-from-top-2 duration-200 dark:border-primary/30" role="status" aria-live="polite">
+        <div className="pointer-events-none sticky top-3 z-30 overflow-hidden rounded-2xl border border-primary/25 bg-card/95 px-4 py-3 shadow-lg shadow-brand-900/10 backdrop-blur animate-in fade-in slide-in-from-top-2 duration-200 dark:border-primary/30" role="status" aria-live="polite">
           <div className="flex items-center gap-3">
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-red-950/50 dark:text-red-300">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-brand-950/50 dark:text-brand-300">
               <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-              <span className="absolute inset-0 rounded-xl bg-red-400/10 animate-pulse" aria-hidden="true" />
+              <span className="absolute inset-0 rounded-xl bg-brand-400/10 animate-pulse" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-black text-foreground">{isGenerating ? "Gerando certificado oficial" : "Preparando exportação dos certificados"}</p>
               <p className="text-[11px] text-muted-foreground">O arquivo está sendo preparado. Não feche esta página.</p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary/10 dark:bg-red-950/60">
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary/10 dark:bg-brand-950/60">
                 <div className="h-full w-2/5 rounded-full bg-primary transition-transform duration-700 ease-out animate-[loading-progress_1.4s_ease-in-out_infinite]" />
               </div>
             </div>
@@ -285,10 +285,10 @@ export function CertificateStandardManager() {
         </div>
       )}
       <Card className="overflow-hidden rounded-[2rem] border-border/70 bg-card shadow-[0_18px_60px_rgba(15,23,42,0.08)]">
-        <CardHeader className="border-b border-primary/25 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_36%),linear-gradient(135deg,rgba(254,242,242,0.92),rgba(255,255,255,0.98))] pb-5 pt-6 sm:px-7 dark:border-red-900/50 dark:bg-red-950/20">
+        <CardHeader className="border-b border-primary/25 bg-brand-50 pb-5 pt-6 sm:px-7 dark:border-brand-900/50 dark:bg-brand-950/20">
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2 text-xl font-black tracking-tight text-red-950 dark:text-red-100">
+              <CardTitle className="flex items-center gap-2 text-xl font-black tracking-tight text-brand-950 dark:text-brand-100">
                 <ShieldCheck className="w-5 h-5 text-primary" />
                 Gerador Oficial Padrão (100% Funcional e Integrado)
               </CardTitle>
@@ -312,8 +312,8 @@ export function CertificateStandardManager() {
               ))}
             </div>
             <div className="space-y-4 lg:col-span-2">
-              <div className="space-y-4 rounded-2xl border border-primary/15 bg-primary/5 p-4 shadow-sm dark:border-red-900/50 dark:bg-red-950/10">
-                <Label htmlFor="std-template-select" className="font-bold text-red-900 flex items-center gap-2">
+              <div className="space-y-4 rounded-2xl border border-primary/15 bg-primary/5 p-4 shadow-sm dark:border-brand-900/50 dark:bg-brand-950/10">
+                <Label htmlFor="std-template-select" className="font-bold text-brand-900 flex items-center gap-2">
                   <Award size={16} /> 1. Escolher Modelo de Certificado (Início do Fluxo)
                 </Label>
                 <Select
@@ -345,9 +345,9 @@ export function CertificateStandardManager() {
                   </SelectContent>
                 </Select>
 
-                <div className="grid gap-3 rounded-xl border border-primary/15 bg-card/70 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] dark:border-red-900/40 dark:bg-red-950/10">
+                <div className="grid gap-3 rounded-xl border border-primary/15 bg-card/70 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] dark:border-brand-900/40 dark:bg-brand-950/10">
                   <div>
-                    <Label htmlFor="std-visual-variant" className="text-xs font-black uppercase tracking-wide text-red-900 dark:text-red-200">
+                    <Label htmlFor="std-visual-variant" className="text-xs font-black uppercase tracking-wide text-brand-900 dark:text-brand-200">
                       Variação visual
                     </Label>
                     <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
@@ -388,7 +388,7 @@ export function CertificateStandardManager() {
                     <span className="text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground flex items-center gap-1.5">
                       <Eye size={14} className="text-primary" /> Pré-visualização do Modelo Selecionado
                     </span>
-                    <span className="text-[10px] bg-primary/10 text-red-800 font-bold px-2 py-0.5 rounded">
+                    <span className="text-[10px] bg-primary/10 text-brand-800 font-bold px-2 py-0.5 rounded">
                       {selectedTemplateId === "default" ? "Padrão Oficial" : (activeTemplate?.institution || "Personalizado")}
                     </span>
                   </div>
@@ -529,9 +529,9 @@ export function CertificateStandardManager() {
       </Card>
 
       <Card className="mt-6 overflow-hidden rounded-[2rem] border-border/70 bg-card shadow-[0_18px_60px_rgba(15,23,42,0.07)]">
-        <CardHeader className="flex flex-col items-start gap-3 border-b border-primary/25 bg-primary/5 pb-4 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-red-900/50 dark:bg-red-950/20">
+        <CardHeader className="flex flex-col items-start gap-3 border-b border-primary/25 bg-primary/5 pb-4 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-brand-900/50 dark:bg-brand-950/20">
           <div>
-            <CardTitle className="flex items-center gap-2 text-lg font-black text-red-950 dark:text-red-100">
+            <CardTitle className="flex items-center gap-2 text-lg font-black text-brand-950 dark:text-brand-100">
               <Award className="w-5 h-5 text-primary" /> Certificados Emitidos (Banco de Dados)
             </CardTitle>
             <CardDescription>
@@ -567,7 +567,7 @@ export function CertificateStandardManager() {
                 value={statusFilter}
                 onChange={event => setStatusFilter(event.target.value as typeof statusFilter)}
                 aria-label="Filtrar por status"
-                className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-red-500/30"
+                className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand-500/30"
               >
                 <option value="all">Todos os status</option>
                 <option value="signed">Emitidos / S3</option>
@@ -578,7 +578,7 @@ export function CertificateStandardManager() {
               value={sortOrder}
               onChange={event => setSortOrder(event.target.value as typeof sortOrder)}
               aria-label="Ordenar certificados"
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-red-500/30"
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand-500/30"
             >
               <option value="newest">Mais recentes</option>
               <option value="oldest">Mais antigos</option>
@@ -601,9 +601,9 @@ export function CertificateStandardManager() {
             </div>
           )}
           {isBulkExporting && (
-            <div className="mb-4 rounded-2xl border border-primary/25 bg-primary/5 p-3 dark:border-primary/30 dark:bg-red-950/20" role="status" aria-live="polite">
-              <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold text-red-800 dark:text-red-100"><span>Preparando arquivo ZIP…</span><span>{bulkDownloadProgress}%</span></div>
-              <div className="h-2 overflow-hidden rounded-full bg-primary/10 dark:bg-red-950/70"><div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${bulkDownloadProgress}%` }} role="progressbar" aria-label="Preparando download em lote" aria-valuemin={0} aria-valuemax={100} aria-valuenow={bulkDownloadProgress} /></div>
+            <div className="mb-4 rounded-2xl border border-primary/25 bg-primary/5 p-3 dark:border-primary/30 dark:bg-brand-950/20" role="status" aria-live="polite">
+              <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold text-brand-800 dark:text-brand-100"><span>Preparando arquivo ZIP…</span><span>{bulkDownloadProgress}%</span></div>
+              <div className="h-2 overflow-hidden rounded-full bg-primary/10 dark:bg-brand-950/70"><div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${bulkDownloadProgress}%` }} role="progressbar" aria-label="Preparando download em lote" aria-valuemin={0} aria-valuemax={100} aria-valuenow={bulkDownloadProgress} /></div>
             </div>
           )}
           <div className="hidden overflow-x-auto md:block">
@@ -635,7 +635,7 @@ export function CertificateStandardManager() {
                 ) : listError ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center">
-                      <p className="text-sm font-semibold text-primary dark:text-red-300">{listError}</p>
+                      <p className="text-sm font-semibold text-primary dark:text-brand-300">{listError}</p>
                       <Button type="button" variant="outline" onClick={() => void fetchCertificates()} className="mt-3 gap-2 text-xs"><RotateCcw size={14} /> Tentar novamente</Button>
                     </td>
                   </tr>
@@ -694,8 +694,8 @@ export function CertificateStandardManager() {
             {isLoadingList ? (
               Array.from({ length: 3 }).map((_, index) => <div key={index} className="h-36 animate-pulse rounded-2xl border border-border/70 bg-muted/40" />)
             ) : listError ? (
-              <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 text-center dark:border-primary/30 dark:bg-red-950/20">
-                <p className="text-sm font-semibold text-primary dark:text-red-300">{listError}</p>
+              <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 text-center dark:border-primary/30 dark:bg-brand-950/20">
+                <p className="text-sm font-semibold text-primary dark:text-brand-300">{listError}</p>
                 <Button type="button" variant="outline" onClick={() => void fetchCertificates()} className="mt-3 gap-2 text-xs"><RotateCcw size={14} /> Tentar novamente</Button>
               </div>
             ) : visibleCertificates.length === 0 ? (
@@ -703,7 +703,7 @@ export function CertificateStandardManager() {
             ) : visibleCertificates.map(cert => {
               const isSelected = selectedIds.includes(cert.id);
               return (
-                <article key={cert.id} className={`rounded-2xl border p-4 shadow-sm ${isSelected ? "border-red-300 bg-primary/5 dark:border-red-800 dark:bg-red-950/20" : "border-border/70 bg-card"}`}>
+                <article key={cert.id} className={`rounded-2xl border p-4 shadow-sm ${isSelected ? "border-brand-300 bg-primary/5 dark:border-brand-800 dark:bg-brand-950/20" : "border-border/70 bg-card"}`}>
                   <div className="flex items-start justify-between gap-3">
                     <button type="button" onClick={() => toggleSelectOne(cert.id)} className="mt-0.5 shrink-0" aria-label={`${isSelected ? "Desmarcar" : "Selecionar"} certificado de ${cert.studentName}`}>
                       {isSelected ? <CheckSquare size={18} className="text-primary" /> : <Square size={18} className="text-muted-foreground" />}
@@ -731,11 +731,11 @@ export function CertificateStandardManager() {
             <section className="sticky bottom-3 z-20 mt-4 rounded-2xl border border-primary/25 bg-card/95 p-3 shadow-lg shadow-stone-800/10 backdrop-blur dark:border-primary/30 md:hidden" aria-label="Ações em lote para certificados selecionados">
               <div className="mb-3 flex items-center justify-between gap-3 text-xs">
                 <span className="font-black text-foreground" aria-live="polite">{selectedIds.length} selecionado(s)</span>
-                <button type="button" onClick={() => setSelectedIds([])} disabled={isBulkExporting || isBulkDeleting} className="min-h-10 px-2 text-xs font-bold text-primary underline-offset-2 hover:underline disabled:opacity-50 dark:text-red-300">Limpar seleção</button>
+                <button type="button" onClick={() => setSelectedIds([])} disabled={isBulkExporting || isBulkDeleting} className="min-h-10 px-2 text-xs font-bold text-primary underline-offset-2 hover:underline disabled:opacity-50 dark:text-brand-300">Limpar seleção</button>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <Button type="button" onClick={handleBulkExport} disabled={isBulkExporting || isBulkDeleting} className="min-h-11 gap-1.5 px-2 text-xs font-bold">{isBulkExporting ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />} {isBulkExporting ? "Preparando" : "Baixar ZIP"}</Button>
-                <Button type="button" variant="outline" onClick={() => setShowBulkDeleteModal(true)} disabled={isBulkExporting || isBulkDeleting} className="min-h-11 gap-1.5 border-red-300 bg-primary/5 px-2 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-50 dark:border-primary/30 dark:bg-red-950/20 dark:text-red-200">{isBulkDeleting ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} {isBulkDeleting ? "Excluindo" : "Excluir"}</Button>
+                <Button type="button" variant="outline" onClick={() => setShowBulkDeleteModal(true)} disabled={isBulkExporting || isBulkDeleting} className="min-h-11 gap-1.5 border-brand-300 bg-primary/5 px-2 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-50 dark:border-primary/30 dark:bg-brand-950/20 dark:text-brand-200">{isBulkDeleting ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} {isBulkDeleting ? "Excluindo" : "Excluir"}</Button>
               </div>
             </section>
           )}

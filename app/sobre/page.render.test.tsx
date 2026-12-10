@@ -26,7 +26,7 @@ describe("SobrePage server rendering", () => {
     expect(markup).toContain("Bacharelado em Inglês");
     expect(markup).toContain("Linha do Tempo Profissional");
     expect(markup).toContain("Áreas de Pesquisa e Interesse");
-    expect(markup).toContain("Filosofia de Ensino Baseada em Objetivos Claros");
+    expect(markup).toContain("Como eu ensino");
     expect(markup).toContain("Valores e Princípios");
   });
 

@@ -49,7 +49,7 @@ export function ExternalClassDaysModal({ isOpen, onClose, currentDays, currentMo
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 shadow-2xl space-y-5 font-sans animate-in fade-in zoom-in-95">
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="rounded-xl bg-primary/10 dark:bg-red-950/60 p-2 text-primary">
+            <div className="rounded-xl bg-primary/10 dark:bg-brand-950/60 p-2 text-primary">
               <Calendar size={20} />
             </div>
             <div>

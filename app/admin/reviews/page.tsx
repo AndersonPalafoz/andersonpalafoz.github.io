@@ -125,8 +125,8 @@ export default function AdminReviewsPage() {
           <Link href="/admin" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary">
             <ChevronLeft size={16} /> Painel administrativo
           </Link>
-          <p className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-primary">Relacionamento e Moderação</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground">Central de Comentários e Avaliações</h1>
+          <p className="mt-4 section-kicker">Relacionamento e Moderação</p>
+          <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground">Comentários e avaliações</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
             Filtre por curso ou artigo, analise feedback dos alunos e responda com o selo oficial de professor.
           </p>
@@ -136,7 +136,7 @@ export default function AdminReviewsPage() {
               type="button"
               onClick={() => { setMode("courses"); setCourseId(""); setReviews([]); }}
               className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
-                mode === "courses" ? "border-primary text-primary dark:text-red-400" : "border-transparent text-muted-foreground hover:text-foreground"
+                mode === "courses" ? "border-primary text-primary dark:text-brand-400" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <BookOpen size={16} /> Avaliações de Cursos
@@ -145,7 +145,7 @@ export default function AdminReviewsPage() {
               type="button"
               onClick={() => { setMode("articles"); setArticleId(""); setReviews([]); }}
               className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
-                mode === "articles" ? "border-primary text-primary dark:text-red-400" : "border-transparent text-muted-foreground hover:text-foreground"
+                mode === "articles" ? "border-primary text-primary dark:text-brand-400" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <FileText size={16} /> Comentários do Blog
@@ -192,7 +192,7 @@ export default function AdminReviewsPage() {
         </section>
 
         {error && (
-          <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm font-semibold text-red-800 dark:bg-primary/15 dark:text-red-300">
+          <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm font-semibold text-brand-800 dark:bg-primary/15 dark:text-brand-300">
             {error}
             <button type="button" onClick={() => void loadData(courseId, articleId)} className="ml-3 underline">Tentar novamente</button>
           </div>
@@ -219,13 +219,13 @@ export default function AdminReviewsPage() {
             ))}
           </div>
         ) : (mode === "courses" && !courseId) || (mode === "articles" && !articleId) ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center text-muted-foreground">
+          <div className="empty-state p-12">
             <MessageCircle className="mx-auto text-muted-foreground/40" size={40} />
             <h2 className="mt-4 font-bold text-foreground">Selecione um item no filtro acima</h2>
             <p className="mt-1 text-sm text-muted-foreground">As interações reais e comentários cadastrados serão exibidos imediatamente.</p>
           </div>
         ) : reviews.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center text-muted-foreground">
+          <div className="empty-state p-12">
             <MessageCircle className="mx-auto text-muted-foreground/40" size={40} />
             <h2 className="mt-4 font-bold text-foreground">Nenhuma interação encontrada</h2>
             <p className="mt-1 text-sm text-muted-foreground">Não há comentários ou avaliações registrados para este item.</p>
@@ -242,28 +242,28 @@ export default function AdminReviewsPage() {
                   {mode === "courses" && review.rating && (
                     <div className="flex items-center gap-1" aria-label={`${review.rating} de 5 estrelas`}>
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <Star key={star} size={17} className={star <= review.rating ? "fill-amber-500 text-amber-500" : "text-border"} />
+                        <Star key={star} size={17} className={star <= review.rating ? "fill-warn-500 text-warn-500" : "text-border"} />
                       ))}
                     </div>
                   )}
                 </div>
 
                 {mode === "articles" && <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wide ${review.moderationStatus === "deleted" ? "bg-primary/10 text-red-800 dark:bg-red-950/50 dark:text-red-300" : review.moderationStatus === "hidden" ? "bg-warn-100 text-warn-800 dark:bg-warn-950/50 dark:text-warn-300" : "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-300"}`}>{review.moderationStatus === "deleted" ? "Excluído" : review.moderationStatus === "hidden" ? "Oculto" : "Visível"}</span>
+                  <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wide ${review.moderationStatus === "deleted" ? "bg-primary/10 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300" : review.moderationStatus === "hidden" ? "bg-warn-100 text-warn-800 dark:bg-warn-950/50 dark:text-warn-300" : "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-300"}`}>{review.moderationStatus === "deleted" ? "Excluído" : review.moderationStatus === "hidden" ? "Oculto" : "Visível"}</span>
                   <button type="button" onClick={() => void moderateComment(review.id, review.moderationStatus === "hidden" ? "restore" : "hide")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-60">{review.moderationStatus === "hidden" ? <Eye size={14} /> : <EyeOff size={14} />}{review.moderationStatus === "hidden" ? "Restaurar" : "Ocultar"}</button>
                   {review.moderationStatus === "deleted" ? <button type="button" onClick={() => void moderateComment(review.id, "restore")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-success-200 px-2.5 py-1.5 text-xs font-bold text-success-700 hover:bg-success-50 disabled:opacity-60"><RotateCcw size={14} /> Restaurar</button> : <button type="button" onClick={() => void moderateComment(review.id, "delete")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-primary/25 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Excluir</button>}
                 </div>}
                 {review.comment && (
-                  <p className={`mt-4 rounded-xl p-4 text-sm leading-6 border ${review.moderationStatus === "deleted" ? "border-primary/25 bg-primary/5 text-red-900 line-through dark:bg-red-950/20 dark:text-red-300" : review.moderationStatus === "hidden" ? "border-warn-200 bg-warn-50/60 text-warn-900 dark:bg-warn-950/20 dark:text-warn-300" : "border-border/60 bg-background text-foreground"}`}>
+                  <p className={`mt-4 rounded-xl p-4 text-sm leading-6 border ${review.moderationStatus === "deleted" ? "border-primary/25 bg-primary/5 text-brand-900 line-through dark:bg-brand-950/20 dark:text-brand-300" : review.moderationStatus === "hidden" ? "border-warn-200 bg-warn-50/60 text-warn-900 dark:bg-warn-950/20 dark:text-warn-300" : "border-border/60 bg-background text-foreground"}`}>
                     {review.comment}
                   </p>
                 )}
 
                 <div className="mt-4 space-y-3">
                   {review.replies.map((reply) => (
-                    <div key={reply.id} className="rounded-xl border-l-4 border-red-500 bg-primary/5 dark:bg-red-950/20 px-4 py-3">
+                    <div key={reply.id} className="rounded-xl border-l-4 border-brand-500 bg-primary/5 dark:bg-brand-950/20 px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black uppercase tracking-wide text-primary dark:text-red-300">{reply.authorName}</span>
+                        <span className="text-xs font-black uppercase tracking-wide text-primary dark:text-brand-300">{reply.authorName}</span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-black uppercase text-white shadow-sm">
                           <CheckCircle2 size={11} /> Resposta do Professor
                         </span>

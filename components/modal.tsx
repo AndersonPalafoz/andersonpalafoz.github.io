@@ -26,21 +26,22 @@ export function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={title}>
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#262626]/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal */}
-      <div className="relative bg-stone-800 border border-stone-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">
+      <div className="relative mx-4 w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-white">{title}</h2>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold text-card-foreground">{title}</h2>
           <button
             onClick={onClose}
-            className="text-muted-foreground hover:text-white transition"
+            aria-label="Fechar"
+            className="rounded-lg p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
           >
             <X size={24} />
           </button>
@@ -50,11 +51,10 @@ export function Modal({
         <div className="mb-6 text-muted-foreground">{children}</div>
 
         {/* Footer */}
-        <div className="flex gap-3 justify-end">
+        <div className="flex justify-end gap-3">
           <Button
             variant="outline"
             onClick={onClose}
-            className="border-brand-600 text-muted-foreground hover:bg-muted"
           >
             {cancelText}
           </Button>

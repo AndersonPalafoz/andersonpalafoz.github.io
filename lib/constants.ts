@@ -38,9 +38,9 @@ export const BRAND_COLORS = {
 };
 
 export const SUPPORT_COLORS = {
-  success: "#16A34A",
-  warning: "#F59E0B",
-  error: "#DC2626",
+  success: "#4A7A5B",
+  warning: "#D97706",
+  error: "#D62828",
   info: "#2563EB",
 };
 

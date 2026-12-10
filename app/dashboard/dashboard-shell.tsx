@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { getEffectiveRole, roleLabel } from "@/lib/role-capabilities";
 import { RolePreviewToolbar, useRolePreview } from "@/components/role-preview";
+import { NotificationBell } from "@/components/notification-bell";
 
 type NavigationItem = {
   href: string;
@@ -350,9 +351,16 @@ export default function DashboardLayout({
             id="dashboard-mobile-navigation"
             className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-2xl md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
       >
-        <div className="flex items-center gap-3 border-b border-border/70 bg-gradient-to-br from-card to-red-50/60 p-5 dark:from-card dark:to-red-950/20">
+        <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="AndersonEdu — voltar à página inicial">
+          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-black text-white shadow-lg shadow-primary/25">A</span>
+          <span className="min-w-0">
+            <span className="block truncate text-base font-black leading-tight tracking-tight text-foreground">AndersonEdu</span>
+            <span className="block truncate text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Inglês · Anderson Palafoz</span>
+          </span>
+        </Link>
+        <div className="flex items-center gap-3 border-b border-border/70 bg-card p-5">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
-          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-red-100 disabled:cursor-wait disabled:opacity-70">
+          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
             {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={48} height={48} loading="eager" fetchPriority="high" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
             {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[10px]">...</span>}
           </button>
@@ -385,7 +393,7 @@ export default function DashboardLayout({
                 const showWishlistBadge = item.href === "/dashboard/desejos" && wishlistCount > 0;
                 return (
                   <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)}>
-                    <div className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${active ? "bg-primary/5 text-primary shadow-sm shadow-primary/5 dark:bg-primary/15 dark:text-red-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                    <div className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${active ? "bg-primary/5 text-primary shadow-sm shadow-primary/5 dark:bg-primary/15 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                       <Icon size={19} className={item.href === "/dashboard/desejos" && wishlistPulse ? "animate-pulse" : undefined} />
                       <span className="flex-1">{item.label}</span>
                       {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-[11px] font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
@@ -405,7 +413,7 @@ export default function DashboardLayout({
               const active = isActive(item.href, item.exact);
               return (
                 <Link key={`public-${item.href}`} href={item.href} onClick={() => setSidebarOpen(false)}>
-                  <div className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${active ? "bg-primary/5 text-primary shadow-sm shadow-primary/5 dark:bg-primary/15 dark:text-red-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                  <div className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${active ? "bg-primary/5 text-primary shadow-sm shadow-primary/5 dark:bg-primary/15 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                     <Icon size={19} />
                     <span className="flex-1">{item.label}</span>
                   </div>
@@ -419,14 +427,14 @@ export default function DashboardLayout({
           <Link
             href="/"
             onClick={() => setSidebarOpen(false)}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-primary/15 dark:hover:text-red-300"
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
           >
             <Home size={19} aria-hidden="true" />
             Ver site
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-red-300"
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300"
           >
             <LogOut size={19} />
             Sair
@@ -441,8 +449,9 @@ export default function DashboardLayout({
             <p className="truncate text-lg font-black text-foreground">{activeTitle}</p>
           </div>
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${roleBadgeColor}`}>{roleLabel(visibleRole)}</span>
-            <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-red-300">
+            <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
               <Home size={15} /> Ver site
             </Link>
           </div>
@@ -455,12 +464,12 @@ export default function DashboardLayout({
               aria-label="Voltar para a página inicial do site"
               title="Página inicial do site"
               onClick={() => setSidebarOpen(false)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-primary/15 dark:hover:text-red-300"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
             >
               <Home size={21} aria-hidden="true" />
               <span className="sr-only">Página inicial</span>
             </Link>
-            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-red-300" aria-label={sidebarOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={sidebarOpen} aria-controls="dashboard-mobile-navigation">
+            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300" aria-label={sidebarOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={sidebarOpen} aria-controls="dashboard-mobile-navigation">
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
@@ -481,7 +490,7 @@ export default function DashboardLayout({
               href={item.href}
               onClick={() => setSidebarOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition ${active ? "bg-primary/5 text-primary dark:bg-red-950/50 dark:text-red-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition ${active ? "bg-primary/5 text-primary dark:bg-brand-950/50 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               <Icon size={17} />
               <span className="max-w-full truncate">{item.mobileLabel || item.label}</span>
@@ -494,7 +503,7 @@ export default function DashboardLayout({
           aria-label="Abrir todas as funções disponíveis"
           aria-expanded={sidebarOpen}
           aria-controls="dashboard-mobile-navigation"
-          className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition ${hasMobileOverflowActive || sidebarOpen ? "bg-primary/5 text-primary dark:bg-red-950/50 dark:text-red-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+          className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition ${hasMobileOverflowActive || sidebarOpen ? "bg-primary/5 text-primary dark:bg-brand-950/50 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
         >
           <Menu size={17} />
           <span className="max-w-full truncate">Mais</span>

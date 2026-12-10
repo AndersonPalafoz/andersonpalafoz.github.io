@@ -22,7 +22,7 @@ export async function sendEmailNotification({ to, subject, htmlContent, textCont
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          from: `Anderson Palafoz Platform <${process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"}>`,
+          from: `Anderson Palafoz <${process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"}>`,
           to: [to],
           subject,
           html: htmlContent,
@@ -65,7 +65,7 @@ export async function notifyStudentAndTeacher({
       sendEmailNotification({
         to: studentEmail,
         subject: `[Aluno] ${subject}`,
-        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${studentName || "Aluno(a)"}!</h2>${messageHtml}<hr/><p style="font-size:12px;color:#666">Anderson Palafoz Platform - Ensino de Inglês</p></div>`,
+        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${studentName || "Aluno(a)"}!</h2>${messageHtml}<hr/><p style="font-size:12px;color:#666">Anderson Palafoz — Ensino de Inglês</p></div>`,
       })
     );
   }
@@ -74,7 +74,7 @@ export async function notifyStudentAndTeacher({
       sendEmailNotification({
         to: teacherEmail,
         subject: `[Professor] ${subject}`,
-        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${teacherName || "Professor(a)"}!</h2>${messageHtml}<hr/><p style="font-size:12px;color:#666">Anderson Palafoz Platform - Painel Docente</p></div>`,
+        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${teacherName || "Professor(a)"}!</h2>${messageHtml}<hr/><p style="font-size:12px;color:#666">Anderson Palafoz — Painel do Professor</p></div>`,
       })
     );
   }

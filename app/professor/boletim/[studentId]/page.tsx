@@ -127,7 +127,7 @@ export default function StudentReportPage() {
         <section className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-red-950/60 text-primary dark:text-red-300">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300">
                 Boletim Acadêmico Consolidado
               </span>
               <h1 className="mt-1 break-words text-2xl font-black text-foreground dark:text-foreground">{report.studentInfo.name}</h1>
@@ -177,7 +177,7 @@ export default function StudentReportPage() {
                         </span>
                       </div>
                       <h3 className="text-base font-black text-foreground dark:text-foreground">{enrol.courseName}</h3>
-                      <p className="text-xs font-semibold text-primary dark:text-red-400">Turma: {enrol.className}</p>
+                      <p className="text-xs font-semibold text-primary dark:text-brand-400">Turma: {enrol.className}</p>
                     </div>
                     <div>
                       <span className={`text-xs font-bold px-3 py-1 rounded-full ${
@@ -185,7 +185,7 @@ export default function StudentReportPage() {
                           ? "bg-brand-50 text-brand-700 dark:bg-stone-900/60 dark:text-brand-200"
                           : enrol.status === "inactive"
                           ? "bg-muted text-foreground dark:bg-muted dark:text-muted-foreground"
-                          : "bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-300"
+                          : "bg-success-100 text-success-700 dark:bg-success-950/60 dark:text-success-300"
                       }`}>
                         {enrol.status === "completed" ? "Concluído" : enrol.status === "inactive" ? "Inativo" : "Ativo (Cursando)"}
                       </span>
@@ -201,14 +201,14 @@ export default function StudentReportPage() {
                       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Frequência registrada</strong><span className="text-[10px] font-semibold text-muted-foreground">Limite máx. faltas: {enrol.maxAbsencePercent}%</span></div>
                       {enrol.attendance.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma presença registrada nesta turma.</p> : (
                         <>
-                          <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
+                          <div className="grid grid-cols-1 gap-2 text-center text-[10px] sm:grid-cols-3">
                             <div className="rounded-xl bg-success-50 p-2 text-success-700 dark:bg-success-950/30 dark:text-success-300"><strong className="block text-base">{enrol.attendanceSummary.present}</strong>Presenças</div>
-                            <div className="rounded-xl bg-primary/5 p-2 text-primary dark:bg-red-950/30 dark:text-red-300"><strong className="block text-base">{enrol.attendanceSummary.absent}</strong>Faltas ({enrol.attendanceSummary.absencePercent ?? 0}%)</div>
+                            <div className="rounded-xl bg-primary/5 p-2 text-primary dark:bg-brand-950/30 dark:text-brand-300"><strong className="block text-base">{enrol.attendanceSummary.absent}</strong>Faltas ({enrol.attendanceSummary.absencePercent ?? 0}%)</div>
                             <div className="rounded-xl bg-warn-50 p-2 text-warn-700 dark:bg-warn-950/30 dark:text-warn-300"><strong className="block text-base">{enrol.attendanceSummary.late}</strong>Atrasos</div>
                           </div>
                           {enrol.attendanceSummary.isAboveAbsenceLimit ? (
-                            <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-primary/10 dark:bg-red-950/70 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-200 text-xs font-bold">
-                              <ShieldAlert size={16} className="shrink-0 text-primary dark:text-red-400" />
+                            <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-primary/10 dark:bg-brand-950/70 border border-brand-300 dark:border-brand-800 text-brand-800 dark:text-brand-200 text-xs font-bold">
+                              <ShieldAlert size={16} className="shrink-0 text-primary dark:text-brand-400" />
                               <span>Alerta: Aluno ultrapassou o limite máximo de faltas ({enrol.attendanceSummary.absencePercent}% &gt; {enrol.maxAbsencePercent}%)! Risco de reprovação por frequência.</span>
                             </div>
                           ) : (

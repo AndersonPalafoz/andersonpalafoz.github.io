@@ -264,7 +264,7 @@ export default function AdminMateriaisReal() {
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
               <FileText className="text-brand-600" size={32} />
-              Gerenciamento Completo de Materiais
+              Materiais
             </h1>
             <p className="text-muted-foreground mt-1">
               Crie, edite, organize e gerencie a lixeira dos materiais educacionais da plataforma.
@@ -455,7 +455,7 @@ export default function AdminMateriaisReal() {
                         <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-muted text-foreground">
                           {mat.level}
                         </span>
-                        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${mat.isPublic !== false ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300"}`}>
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${mat.isPublic !== false ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300"}`}>
                           {mat.isPublic !== false ? "Público" : "Privado (Alunos)"}
                         </span>
                       </div>

@@ -78,7 +78,7 @@ export default function MeusCursosExternosPage() {
                 <ArrowLeft size={18} />
               </Link>
               <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-foreground dark:text-foreground">
-                <BookOpen className="text-primary" size={26} /> Meus Cursos, Notas e Frequências Externas
+                <BookOpen className="text-primary" size={26} /> Meus cursos, notas e frequência
               </h1>
             </div>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground pl-13">
@@ -92,7 +92,7 @@ export default function MeusCursosExternosPage() {
             <Loader2 size={24} className="animate-spin text-primary" /> Carregando seus registros acadêmicos...
           </div>
         ) : enrollments.length === 0 ? (
-          <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-12 text-center space-y-3 shadow-sm">
+          <div className="empty-state p-12 space-y-3 shadow-sm">
             <Building2 size={32} className="mx-auto text-muted-foreground" />
             <h3 className="text-sm font-bold text-foreground dark:text-muted-foreground">Nenhum curso externo vinculado</h3>
             <p className="text-xs text-muted-foreground">Seu e-mail não está associado a nenhuma turma institucional ou externa no momento.</p>
@@ -104,13 +104,13 @@ export default function MeusCursosExternosPage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border dark:border-border pb-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300">
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300">
                         {classItem.institution}
                       </span>
                       <span className="text-xs font-bold text-muted-foreground">Período: {classItem.academicTerm}</span>
                     </div>
                     <h2 className="text-xl font-black text-foreground dark:text-foreground">{classItem.className}</h2>
-                    <p className="text-xs font-semibold text-primary dark:text-red-400">{classItem.courseName}</p>
+                    <p className="text-xs font-semibold text-primary dark:text-brand-400">{classItem.courseName}</p>
                   </div>
                   <div className="bg-muted/60 dark:bg-muted/60 px-4 py-3 rounded-2xl text-right">
                     <p className="text-[10px] font-bold uppercase text-muted-foreground">Aluno Matriculado</p>
@@ -158,7 +158,7 @@ export default function MeusCursosExternosPage() {
                             {g.feedback && <p className="text-muted-foreground italic mt-0.5">Feedback: &quot;{g.feedback}&quot;</p>}
                           </div>
                           <div className="text-right whitespace-nowrap">
-                            <span className="px-3 py-1.5 rounded-xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300 font-black text-sm">
+                            <span className="px-3 py-1.5 rounded-xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 font-black text-sm">
                               {g.score} / {g.maxScore}
                             </span>
                           </div>
@@ -181,9 +181,9 @@ export default function MeusCursosExternosPage() {
                           href={m.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-4 rounded-2xl border border-border dark:border-border hover:border-primary dark:hover:border-red-500 bg-muted/60 dark:bg-muted/60 transition flex items-start gap-3 group"
+                          className="p-4 rounded-2xl border border-border dark:border-border hover:border-primary dark:hover:border-brand-500 bg-muted/60 dark:bg-muted/60 transition flex items-start gap-3 group"
                         >
-                          <div className="p-2 rounded-xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300 mt-0.5">
+                          <div className="p-2 rounded-xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 mt-0.5">
                             <FileText size={16} />
                           </div>
                           <div className="space-y-1">

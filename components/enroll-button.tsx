@@ -185,7 +185,7 @@ export function EnrollButton({
               value={effectiveSelectedOfferId ?? ""}
               onChange={(event) => setSelectedOfferId(event.target.value ? Number(event.target.value) : null)}
               disabled={loading}
-              className="min-h-12 w-full appearance-none rounded-xl border border-border bg-white px-4 pr-11 text-sm font-semibold text-foreground outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+              className="min-h-12 w-full appearance-none rounded-xl border border-border bg-white px-4 pr-11 text-sm font-semibold text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               aria-describedby={message ? `course-offer-message-${courseId}` : undefined}
             >
               <option value="">Selecione uma oferta</option>

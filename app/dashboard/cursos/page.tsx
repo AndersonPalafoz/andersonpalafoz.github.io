@@ -28,14 +28,14 @@ export default async function CursosPage() {
   return (
     <main className="space-y-8">
       <header className="border-b border-border pb-6 dark:border-border">
-        <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">Sua jornada</span>
+        <span className="section-kicker">Seus cursos</span>
         <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Meus cursos</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground dark:text-muted-foreground sm:text-base">Acompanhe seu progresso nos cursos de inglês e retome seus estudos com clareza.</p>
       </header>
 
       {enrollments.length === 0 ? (
         <div className="empty-state">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300"><BookOpen size={24} /></div>
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300"><BookOpen size={24} /></div>
           <h2 className="mt-4 text-lg font-black text-foreground dark:text-foreground">Você ainda não começou uma trilha</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Explore o catálogo e encontre um curso alinhado ao seu nível e aos seus objetivos.</p>
           <Button asChild className="mt-6"><Link href="/cursos">Explorar cursos <ArrowRight size={17} /></Link></Button>
@@ -52,7 +52,7 @@ export default async function CursosPage() {
               <article key={enrollment.id} className="surface-card interactive-card flex h-full flex-col border border-border p-5 dark:border-border sm:p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-red-300"><BookOpen size={20} /></div>
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300"><BookOpen size={20} /></div>
                     <div className="min-w-0"><h2 className="truncate text-base font-black text-foreground dark:text-foreground">{enrollment.course?.title}</h2><p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">{enrollment.course?.level}</p></div>
                   </div>
                   {completed && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[11px] font-black text-success-700 dark:bg-success-950/40 dark:text-success-300"><CheckCircle2 size={13} /> Concluído</span>}

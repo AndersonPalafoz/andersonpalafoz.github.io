@@ -132,14 +132,14 @@ export default function AdminMessagesPage() {
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
               <MessageSquare className="text-primary" size={32} />
-              Central de Mensagens de Contato
+              Mensagens de contato
             </h1>
             <p className="text-muted-foreground mt-1">
               Visualize, organize e responda diretamente às mensagens enviadas pelos visitantes através da página <Link href="/contato" className="text-primary underline font-medium">/contato</Link>.
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-xl bg-primary/10 dark:bg-red-950/50 px-4 py-2 text-sm font-bold text-primary dark:text-red-300">
+            <span className="inline-flex items-center gap-2 rounded-xl bg-primary/10 dark:bg-brand-950/50 px-4 py-2 text-sm font-bold text-primary dark:text-brand-300">
               <Mail size={16} /> {unreadCount} {unreadCount === 1 ? "não lida" : "não lidas"}
             </span>
           </div>
@@ -194,7 +194,7 @@ export default function AdminMessagesPage() {
                 <span>Carregando mensagens...</span>
               </div>
             ) : filteredMessages.length === 0 ? (
-              <div className="p-12 text-center text-muted-foreground">
+              <div className="empty-state p-12">
                 <p>Nenhuma mensagem encontrada.</p>
               </div>
             ) : (
@@ -206,7 +206,7 @@ export default function AdminMessagesPage() {
                       setSelectedMessage(msg);
                       if (!msg.isRead) handleToggleRead(msg.id, false);
                     }}
-                    className={`p-4 cursor-pointer transition hover:bg-muted/50 ${selectedMessage?.id === msg.id ? "bg-primary/5 dark:bg-red-950/30 border-l-4 border-primary" : ""} ${!msg.isRead ? "font-semibold bg-accent/20" : ""}`}
+                    className={`p-4 cursor-pointer transition hover:bg-muted/50 ${selectedMessage?.id === msg.id ? "bg-primary/5 dark:bg-brand-950/30 border-l-4 border-primary" : ""} ${!msg.isRead ? "font-semibold bg-accent/20" : ""}`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm text-foreground truncate max-w-[180px]">{msg.name}</span>
@@ -217,7 +217,7 @@ export default function AdminMessagesPage() {
                     <h4 className="text-sm font-bold text-foreground truncate mb-1">{msg.subject}</h4>
                     <p className="text-xs text-muted-foreground line-clamp-1">{msg.message}</p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${msg.isRead ? "bg-green-100 text-green-800 dark:bg-green-950/60 dark:text-green-300" : "bg-primary/10 text-red-800 dark:bg-red-950/60 dark:text-red-300"}`}>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${msg.isRead ? "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" : "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300"}`}>
                         {msg.isRead ? "Lida" : "Nova"}
                       </span>
                       <span className="text-xs text-muted-foreground truncate">{msg.email}</span>
@@ -262,9 +262,9 @@ export default function AdminMessagesPage() {
                   <p className="text-foreground whitespace-pre-wrap leading-relaxed text-sm">{selectedMessage.message}</p>
                 </div>
                 {selectedMessage.adminReply && (
-                  <div className="rounded-2xl border border-green-200 bg-green-50 p-6 dark:border-green-900/60 dark:bg-green-950/20">
-                    <span className="text-xs font-semibold text-green-800 dark:text-green-300 block">Resposta interna registrada{selectedMessage.repliedAt ? ` em ${new Date(selectedMessage.repliedAt).toLocaleString("pt-BR")}` : ""}:</span>
-                    <p className="mt-2 text-sm leading-relaxed text-green-950 whitespace-pre-wrap dark:text-green-100">{selectedMessage.adminReply}</p>
+                  <div className="rounded-2xl border border-success-200 bg-success-50 p-6 dark:border-success-900/60 dark:bg-success-950/20">
+                    <span className="text-xs font-semibold text-success-800 dark:text-success-300 block">Resposta interna registrada{selectedMessage.repliedAt ? ` em ${new Date(selectedMessage.repliedAt).toLocaleString("pt-BR")}` : ""}:</span>
+                    <p className="mt-2 text-sm leading-relaxed text-success-950 whitespace-pre-wrap dark:text-success-100">{selectedMessage.adminReply}</p>
                   </div>
                 )}
 

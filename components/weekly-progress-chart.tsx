@@ -72,11 +72,11 @@ export function WeeklyProgressChart() {
           <h2 id="real-progress-title" className="mt-1 text-xl font-black text-foreground">Evolução semanal real</h2>
           <p className="text-xs leading-5 text-muted-foreground">O gráfico é calculado a partir das conclusões registradas no banco de dados.</p>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary/5 px-3.5 py-2 text-xs font-black text-primary dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200"><BarChart3 size={16} /> {total} conclusão(ões)</div>
+        <div className="flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary/5 px-3.5 py-2 text-xs font-black text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200"><BarChart3 size={16} /> {total} conclusão(ões)</div>
       </div>
 
       {total === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-8 text-center"><BookOpen className="mx-auto text-muted-foreground" size={24} /><p className="mt-3 text-sm font-bold text-foreground">Sem dados de progresso nesta semana.</p><p className="mt-1 text-xs text-muted-foreground">As barras aparecerão depois que uma aula ou atividade for concluída.</p></div>
+        <div className="empty-state"><BookOpen className="mx-auto text-muted-foreground" size={24} /><p className="mt-3 text-sm font-bold text-foreground">Sem dados de progresso nesta semana.</p><p className="mt-1 text-xs text-muted-foreground">As barras aparecerão depois que uma aula ou atividade for concluída.</p></div>
       ) : (
         <div className="grid h-48 grid-cols-7 items-end gap-2 rounded-2xl border border-border bg-muted/30 p-4 sm:gap-3 sm:p-6">
           {summary.days.map((day) => {

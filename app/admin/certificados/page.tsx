@@ -24,10 +24,10 @@ export default async function AdminCertificatesPage() {
     <div className="site-shell min-h-screen px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <CertificateWorkspaceProvider>
       <div className="container space-y-10 py-0">
-        <header className="surface-card flex flex-col gap-5 overflow-hidden border border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_34%),linear-gradient(135deg,hsl(var(--card)),hsl(var(--muted)/0.42))] p-5 shadow-[0_18px_60px_rgba(15,23,42,0.07)] sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+        <header className="dashboard-hero flex flex-col gap-5 rounded-3xl p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-xl bg-primary/5 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-primary dark:bg-primary/15 dark:text-red-300">
-              <ShieldCheck size={16} /> Governança de Certificados
+            <div className="section-kicker">
+              <ShieldCheck size={16} /> Certificados
             </div>
             <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
               <FileSignature className="text-primary" /> Certificados

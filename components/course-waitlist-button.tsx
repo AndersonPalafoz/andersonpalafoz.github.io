@@ -78,7 +78,7 @@ export function CourseWaitlistButton({ courseId }: { courseId: number }) {
         void handleWaitlist();
       }}
       disabled={loading}
-      className="bg-warn-600 hover:bg-warn-700 text-white px-6 py-3.5 rounded-xl font-bold transition flex items-center gap-2 shadow-md shadow-warn-600/20 disabled:opacity-50"
+      className="bg-primary hover:bg-primary/90 text-white px-6 py-3.5 rounded-xl font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
     >
       {loading && <Loader2 size={18} className="animate-spin" />}
       <Bell size={18} />

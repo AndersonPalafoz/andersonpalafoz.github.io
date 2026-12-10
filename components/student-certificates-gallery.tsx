@@ -13,6 +13,7 @@ import { CertificateShareButton } from "@/components/certificate-share-button";
 import { CertificateVerificationQr } from "@/components/certificate-verification-qr";
 import { CertificateFlowSteps } from "@/components/certificate-flow-steps";
 import { resolveCertificateFlowStep } from "@/lib/certificate-flow";
+import { EmptyState } from "@/components/empty-state";
 import { toast } from "sonner";
 
 type CertificateItem = {
@@ -161,11 +162,11 @@ export function StudentCertificatesGallery() {
               .map(
                 c => `
               <tr>
-                <td><b>${c.courseTitle}</b></td>
-                <td>${c.level}</td>
-                <td>${c.certificateCode || "VERIFICADO"}</td>
-                <td>${new Date(c.issuedAt).toLocaleDateString("pt-BR")}</td>
-                <td>${c.signatureType === "govbr" ? "Assinado via gov.br" : "Assinado manualmente"}</td>
+                <td data-label="Curso"><b>${c.courseTitle}</b></td>
+                <td data-label="Nível">${c.level}</td>
+                <td data-label="Código de Autenticidade">${c.certificateCode || "VERIFICADO"}</td>
+                <td data-label="Data de Conclusão">${new Date(c.issuedAt).toLocaleDateString("pt-BR")}</td>
+                <td data-label="Tipo de Assinatura">${c.signatureType === "govbr" ? "Assinado via gov.br" : "Assinado manualmente"}</td>
               </tr>
             `
               )
@@ -214,7 +215,7 @@ export function StudentCertificatesGallery() {
             type="button"
             onClick={handleDownloadAll}
             disabled={batchDownloading || certificates.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-300"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300"
           >
             <Download size={15} /> {batchDownloading ? "Preparando ZIP..." : "Baixar todos em ZIP"}
           </button>
@@ -285,16 +286,12 @@ export function StudentCertificatesGallery() {
       </div>
 
       {filteredCertificates.length === 0 ? (
-        <div className="surface-card p-12 text-center">
-          <Award className="mx-auto text-muted-foreground/40 mb-3" size={48} />
-          <h3 className="text-lg font-bold text-foreground">
-            Nenhum certificado encontrado
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tente ajustar sua busca ou filtros para localizar o certificado
-            desejado.
-          </p>
-        </div>
+        <EmptyState
+          icon={<Award size={24} aria-hidden="true" />}
+          title="Nenhum certificado encontrado"
+          description="Tente ajustar sua busca ou filtros para localizar o certificado desejado."
+          className="p-12"
+        />
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {filteredCertificates.map(cert => {
@@ -309,7 +306,7 @@ export function StudentCertificatesGallery() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-black uppercase text-primary dark:bg-red-950/50 dark:text-red-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-black uppercase text-primary dark:bg-brand-950/50 dark:text-brand-300">
                       <ShieldCheck size={14} /> Nível {cert.level}
                     </span>
                     <span className="text-xs text-muted-foreground">
@@ -348,7 +345,7 @@ export function StudentCertificatesGallery() {
                     {cert.certificateCode && (
                       <a
                         href={`/verificar/${encodeURIComponent(cert.certificateCode)}`}
-                        className="mb-3 inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-red-800 dark:text-red-300"
+                        className="mb-3 inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-brand-800 dark:text-brand-300"
                       >
                         <ShieldCheck size={14} /> Validar autenticidade
                       </a>

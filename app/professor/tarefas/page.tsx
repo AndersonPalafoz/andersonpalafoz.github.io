@@ -55,7 +55,7 @@ interface CourseOffer {
 }
 
 const AVAILABLE_TAGS = [
-  { name: "Urgente", color: "border-border bg-muted text-primary hover:bg-border dark:border-border dark:bg-card dark:text-red-300" },
+  { name: "Urgente", color: "border-border bg-muted text-primary hover:bg-border dark:border-border dark:bg-card dark:text-brand-300" },
   { name: "Gramática", color: "bg-brand-50 text-brand-700 border-brand-200 hover:bg-brand-100" },
   { name: "Conversação", color: "border-border bg-muted text-success-700 hover:bg-border dark:border-border dark:bg-card dark:text-success-300" },
   { name: "Vocabulário", color: "border-border bg-muted text-brand-700 hover:bg-border dark:border-border dark:bg-card dark:text-brand-200" },
@@ -443,14 +443,14 @@ export default function TeacherTasksPage() {
   return (
     <main className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-stone-900 text-foreground" : "bg-muted/60 text-foreground"}`}>
       <div className="max-w-7xl mx-auto py-12 px-4 md:px-8 lg:px-12 space-y-8">
-        <header className={`rounded-3xl border p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${darkMode ? "bg-stone-800 border-border" : "bg-white border-border"}`}>
+        <header className={`dashboard-hero rounded-3xl p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${darkMode ? "bg-stone-800 border-border" : ""}`}>
           <div>
             <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
             </Link>
             <h1 className="text-3xl font-bold flex items-center gap-3">
               <CheckSquare className="text-primary" size={32} aria-hidden="true" />
-              Gerenciamento de Tarefas, Checklists e Anexos
+              Tarefas, checklists e anexos
             </h1>
             <p className={`mt-1 ${darkMode ? "text-muted-foreground" : "text-muted-foreground"}`}>
               Organize prazos, checklists e materiais de apoio em um único fluxo de acompanhamento.
@@ -465,7 +465,7 @@ export default function TeacherTasksPage() {
             <button
               onClick={exportToCSV}
               disabled={exportingFormat !== null}
-              className="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-success-600 hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <Download size={14} aria-hidden="true" /> Exportar CSV
             </button>
@@ -607,7 +607,7 @@ export default function TeacherTasksPage() {
                 {formSubtasks.map((st) => (
                   <span key={st.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-muted dark:bg-muted text-xs font-semibold">
                     {st.title}
-                    <button type="button" onClick={() => handleRemoveFormSubtask(st.id)} className="text-red-500 hover:text-primary font-bold">×</button>
+                    <button type="button" onClick={() => handleRemoveFormSubtask(st.id)} className="text-brand-500 hover:text-primary font-bold">×</button>
                   </span>
                 ))}
               </div>
@@ -643,7 +643,7 @@ export default function TeacherTasksPage() {
                 {formAttachments.map((att) => (
                   <span key={att.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-muted dark:bg-muted text-xs font-semibold">
                     <Paperclip size={12} /> {att.name}
-                    <button type="button" onClick={() => handleRemoveFormAttachment(att.id)} className="text-red-500 hover:text-primary font-bold">×</button>
+                    <button type="button" onClick={() => handleRemoveFormAttachment(att.id)} className="text-brand-500 hover:text-primary font-bold">×</button>
                   </span>
                 ))}
               </div>
@@ -716,11 +716,11 @@ export default function TeacherTasksPage() {
           {loading ? (
             <div className="grid gap-4" aria-busy="true" aria-label="Carregando tarefas"><div className="h-44 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><div className="h-44 animate-pulse rounded-2xl bg-muted dark:bg-muted" /></div>
           ) : loadError ? (
-            <div className={`rounded-2xl border p-8 text-center ${darkMode ? "border-red-900 bg-red-950/20" : "border-primary/25 bg-primary/5"}`}>
+            <div className={`rounded-2xl border p-8 text-center ${darkMode ? "border-brand-900 bg-brand-950/20" : "border-primary/25 bg-primary/5"}`}>
               <AlertTriangle className="mx-auto mb-3 text-primary" size={28} /><p className="font-bold">Não foi possível carregar as tarefas</p><p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">{loadError}</p><Button onClick={() => void fetchData()} className="mt-4 bg-primary text-white hover:bg-primary/90">Tentar novamente</Button>
             </div>
           ) : filteredActivities.length === 0 ? (
-            <div className={`p-12 text-center rounded-2xl border ${darkMode ? "bg-muted border-border text-muted-foreground" : "bg-white border-border text-muted-foreground"}`}>
+            <div className={`empty-state p-12 ${darkMode ? "bg-muted border-border text-muted-foreground" : "bg-white border-border text-muted-foreground"}`}>
               Nenhuma tarefa encontrada.
             </div>
           ) : (
@@ -746,7 +746,7 @@ export default function TeacherTasksPage() {
                   onDragEnd={handleDragEnd}
                   className={`p-6 rounded-2xl border shadow-sm transition space-y-4 cursor-grab active:cursor-grabbing ${
                     isExpired
-                      ? darkMode ? "bg-red-950/20 border-red-900" : "bg-primary/5 border-primary/25"
+                      ? darkMode ? "bg-brand-950/20 border-brand-900" : "bg-primary/5 border-primary/25"
                       : darkMode ? "bg-muted border-border" : "bg-white border-border"
                   }`}
                 >
@@ -772,7 +772,7 @@ export default function TeacherTasksPage() {
                           ) : isDueToday ? (
                             <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-warn-100 text-warn-800 flex items-center gap-1"><AlertTriangle size={12} /> Vence hoje</span>
                           ) : (
-                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-green-100 text-green-700 flex items-center gap-1">No prazo</span>
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-success-100 text-success-700 flex items-center gap-1">No prazo</span>
                           )}
                         </div>
 
@@ -803,7 +803,7 @@ export default function TeacherTasksPage() {
                               <option value="pending">Pendente</option>
                               <option value="completed">Concluída</option>
                             </select>
-                            <Button size="sm" onClick={() => saveEdit(act.id)} className="bg-green-600 hover:bg-green-700 text-white h-8">
+                            <Button size="sm" onClick={() => saveEdit(act.id)} className="bg-success-600 hover:bg-success-700 text-white h-8">
                               <Save size={14} />
                             </Button>
                           </div>
@@ -833,7 +833,7 @@ export default function TeacherTasksPage() {
                         href={buildWhatsAppMessageLink("5571999999999", buildDeadlineReminderText(act.title, act.dueDate ? new Date(act.dueDate) : new Date(), act.course?.title || "Geral"))}
                         target="_blank"
                         rel="noreferrer"
-                        className="p-2 rounded-xl bg-green-50 text-green-700 hover:bg-green-100 transition border border-green-200"
+                        className="p-2 rounded-xl bg-success-50 text-success-700 hover:bg-success-100 transition border border-success-200"
                         title="Enviar lembrete via WhatsApp"
                       >
                         <Calendar size={16} />
@@ -889,11 +889,11 @@ export default function TeacherTasksPage() {
                               onClick={() => toggleSubtask(act.id, st.id)}
                               className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-semibold text-left transition ${
                                 st.completed
-                                  ? "bg-green-50 border-green-200 text-green-800 line-through"
+                                  ? "bg-success-50 border-success-200 text-success-800 line-through"
                                   : darkMode ? "bg-stone-800 border-border text-border" : "bg-muted/60 border-border text-foreground"
                               }`}
                             >
-                              {st.completed ? <CheckCircle2 size={14} className="text-green-600 shrink-0" /> : <Circle size={14} className="text-muted-foreground shrink-0" />}
+                              {st.completed ? <CheckCircle2 size={14} className="text-success-600 shrink-0" /> : <Circle size={14} className="text-muted-foreground shrink-0" />}
                               <span className="truncate">{st.title}</span>
                             </button>
                           ))}

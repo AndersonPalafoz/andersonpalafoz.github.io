@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://andersonpalafoz.vercel.app"),
   title: "Anderson Palafoz | Ensino de Inglês",
   description:
-    "Plataforma educacional completa para ensino de inglês com Anderson Palafoz. Cursos, materiais, blog e muito mais.",
+    "Aulas de inglês do A1 ao B2 com Anderson Palafoz, professor em Salvador. Cursos, materiais autorais e blog.",
   keywords: [
     "inglês",
     "ensino",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: "https://andersonpalafoz.com",
-    siteName: "Anderson Palafoz Platform",
+    siteName: "Anderson Palafoz",
     images: [{ url: BRAND_ASSETS.horizontal, width: 1809, height: 555, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
   icons: {

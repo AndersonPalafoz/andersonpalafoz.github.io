@@ -38,7 +38,7 @@ interface GrantedMedalRecord {
 const CATEGORY_META: Record<string, { label: string; description: string; tone: string }> = {
   manual: { label: "Manual", description: "Reconhecimento concedido por observação pedagógica.", tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/50 dark:bg-warn-950/30 dark:text-warn-200" },
   academic: { label: "Acadêmica", description: "Evidência ligada ao desenvolvimento de uma competência.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
-  achievement: { label: "Conquista", description: "Marco relevante alcançado na jornada do aluno.", tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200" },
+  achievement: { label: "Conquista", description: "Marco relevante alcançado no percurso do aluno.", tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200" },
   streak: { label: "Constância", description: "Regularidade e compromisso contínuo com os estudos.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
 };
 
@@ -63,7 +63,7 @@ const MEDAL_TEMPLATES: Record<string, { code: string; title: string; icon: strin
     code: "primeiro-passo-custom",
     title: "Primeiro Passo",
     icon: "🚀",
-    description: "Celebra o primeiro marco concluído na jornada de aprendizagem.",
+    description: "Celebra o primeiro marco concluído no percurso de aprendizagem.",
     requirement: "Concluir a primeira atividade ou aula com progresso persistido.",
   },
   streak: {
@@ -278,24 +278,24 @@ export default function AdminMedalsPage() {
       <div className="page-container space-y-6 py-4 sm:space-y-8 sm:py-8">
         <section className="dashboard-hero grid min-w-0 gap-5 rounded-2xl p-4 sm:gap-6 sm:rounded-3xl sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.7fr)] xl:items-center">
           <div className="relative z-[1] min-w-0 space-y-3">
-            <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-black text-primary transition hover:text-red-800 dark:text-red-300 dark:hover:text-red-200">
+            <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-black text-primary transition hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
               <ArrowLeft size={14} /> Voltar ao Painel Admin
             </Link>
-            <div className="section-kicker w-fit"><Award size={15} /> Governança de conquistas</div>
-            <h1 className="max-w-3xl break-words text-[clamp(1.85rem,7vw,2.7rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere]">Gestão de Medalhas &amp; Conquistas</h1>
+            <div className="section-kicker w-fit"><Award size={15} /> Medalhas</div>
+            <h1 className="max-w-3xl break-words text-[clamp(1.85rem,7vw,2.7rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere]">Medalhas e conquistas</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Organize reconhecimentos acadêmicos, acompanhe concessões e premie evidências de aprendizagem com clareza.</p>
           </div>
-          <div className="relative z-[1] rounded-2xl border border-primary/15 bg-white/75 p-4 shadow-sm backdrop-blur dark:border-red-900/40 dark:bg-background/25">
+          <div className="relative z-[1] rounded-2xl border border-primary/15 bg-white/75 p-4 shadow-sm backdrop-blur dark:border-brand-900/40 dark:bg-background/25">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300"><ShieldCheck size={20} /></div>
-              <div><p className="text-[10px] font-black uppercase tracking-[0.16em] text-primary dark:text-red-300">Acesso administrativo</p><p className="mt-1 text-sm font-bold text-foreground">Concessões registradas com justificativa</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Cada ação gera histórico e notificação para o aluno.</p></div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300"><ShieldCheck size={20} /></div>
+              <div><p className="text-[10px] font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Acesso administrativo</p><p className="mt-1 text-sm font-bold text-foreground">Concessões registradas com justificativa</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Cada ação gera histórico e notificação para o aluno.</p></div>
             </div>
           </div>
         </section>
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Medalhas no catálogo", value: catalog.length, icon: Award, tone: "text-primary bg-primary/5 dark:bg-red-950/30 dark:text-red-300" },
+            { label: "Medalhas no catálogo", value: catalog.length, icon: Award, tone: "text-primary bg-primary/5 dark:bg-brand-950/30 dark:text-brand-300" },
             { label: "Concessões recentes", value: grantedList.length, icon: CheckCircle2, tone: "text-success-700 bg-success-50 dark:bg-success-950/30 dark:text-success-300" },
             { label: "Alunos elegíveis", value: allUsers.length, icon: UsersRound, tone: "text-brand-700 bg-brand-50 dark:bg-stone-900/30 dark:text-brand-200" },
             { label: "Categorias ativas", value: catalogCategories.length, icon: ListChecks, tone: "text-brand-700 bg-brand-50 dark:bg-stone-900/30 dark:text-brand-200" },
@@ -312,29 +312,29 @@ export default function AdminMedalsPage() {
         <section className="surface-card rounded-3xl p-5 sm:p-7">
           <div className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-red-300"><PlusCircle size={21} /></div>
-              <div><div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-black">Conceder medalha</h2><span className="rounded-full border border-primary/25 bg-primary/5 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-primary dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">Ação manual</span></div><p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">Escolha um aluno, selecione uma conquista e registre a evidência pedagógica que justifica o reconhecimento.</p></div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300"><PlusCircle size={21} /></div>
+              <div><div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-black">Conceder medalha</h2><span className="rounded-full border border-primary/25 bg-primary/5 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-300">Ação manual</span></div><p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">Escolha um aluno, selecione uma conquista e registre a evidência pedagógica que justifica o reconhecimento.</p></div>
             </div>
             <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground"><FileText size={15} className="text-primary" /> O histórico e a notificação são gerados automaticamente.</div>
           </div>
 
           <form onSubmit={handleGrantMedal} className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
             <label htmlFor="manual-medal-student" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Aluno destinatário
-              <select id="manual-medal-student" value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} required className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-red-400 focus:ring-2 focus:ring-primary/20">
+              <select id="manual-medal-student" value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} required className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-primary/20">
                 <option value="">Selecione um aluno...</option>
                 {allUsers.map((item) => <option key={item.id} value={item.id}>{item.name || "Sem Nome"} · {item.email || `Aluno #${item.id}`}</option>)}
               </select>
             </label>
 
             <label htmlFor="manual-medal-catalog" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Medalha do catálogo
-              <select id="manual-medal-catalog" value={selectedMedalCode} onChange={(e) => setSelectedMedalCode(e.target.value)} required className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-red-400 focus:ring-2 focus:ring-primary/20">
+              <select id="manual-medal-catalog" value={selectedMedalCode} onChange={(e) => setSelectedMedalCode(e.target.value)} required className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-primary/20">
                 <option value="">Selecione uma medalha...</option>
                 {catalog.map((item) => <option key={item.code} value={item.code}>{item.icon} {item.title} · {CATEGORY_META[item.category]?.label || item.category}</option>)}
               </select>
             </label>
 
             <label htmlFor="manual-medal-notes" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Justificativa pedagógica
-              <textarea id="manual-medal-notes" value={notes} onChange={(e) => setNotes(e.target.value)} required minLength={8} maxLength={500} rows={3} placeholder="Ex.: participação qualificada na aula de conversação B1." className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-medium leading-6 text-foreground shadow-sm outline-none transition focus:border-red-400 focus:ring-2 focus:ring-primary/20" />
+              <textarea id="manual-medal-notes" value={notes} onChange={(e) => setNotes(e.target.value)} required minLength={8} maxLength={500} rows={3} placeholder="Ex.: participação qualificada na aula de conversação B1." className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-medium leading-6 text-foreground shadow-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-primary/20" />
               <span className="mt-1 block text-right text-[11px] font-semibold text-muted-foreground">{notes.length}/500 caracteres · mínimo 8</span>
             </label>
 
@@ -362,11 +362,11 @@ export default function AdminMedalsPage() {
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label htmlFor="new-medal-code" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Código
-                <div className="relative mt-2"><input id="new-medal-code" required value={newMedal.code} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, code: normalizeMedalCode(e.target.value) }))} placeholder="ex: leitor-atento" aria-invalid={createFieldError(!codeIsValid)} className={`min-h-12 w-full rounded-xl border bg-background px-3.5 py-3 pr-11 text-sm font-semibold normal-case text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(!codeIsValid) ? "border-red-400" : "border-border focus:border-brand-400"}`} />{newMedal.code && <button type="button" onClick={copyMedalCode} aria-label="Copiar código da medalha" className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-brand-700"><Copy size={15} /></button>}</div>
+                <div className="relative mt-2"><input id="new-medal-code" required value={newMedal.code} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, code: normalizeMedalCode(e.target.value) }))} placeholder="ex: leitor-atento" aria-invalid={createFieldError(!codeIsValid)} className={`min-h-12 w-full rounded-xl border bg-background px-3.5 py-3 pr-11 text-sm font-semibold normal-case text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(!codeIsValid) ? "border-brand-400" : "border-border focus:border-brand-400"}`} />{newMedal.code && <button type="button" onClick={copyMedalCode} aria-label="Copiar código da medalha" className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-brand-700"><Copy size={15} /></button>}</div>
                 <span className={`mt-1 block text-[11px] font-semibold ${createFieldError(!codeIsValid) ? "text-primary" : "text-muted-foreground"}`}>{codeIsValid ? "Use letras minúsculas e hífens." : "Código inválido ou com mais de 64 caracteres."}</span>
               </label>
               <label htmlFor="new-medal-title" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Título
-                <input id="new-medal-title" required value={newMedal.title} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, title: e.target.value }))} placeholder="Leitor Atento" aria-invalid={createFieldError(newMedal.title.trim().length < 3)} className={`mt-2 min-h-12 w-full rounded-xl border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(newMedal.title.trim().length < 3) ? "border-red-400" : "border-border focus:border-brand-400"}`} />
+                <input id="new-medal-title" required value={newMedal.title} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, title: e.target.value }))} placeholder="Leitor Atento" aria-invalid={createFieldError(newMedal.title.trim().length < 3)} className={`mt-2 min-h-12 w-full rounded-xl border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(newMedal.title.trim().length < 3) ? "border-brand-400" : "border-border focus:border-brand-400"}`} />
               </label>
               <div className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Ícone
                 <div className="mt-2 flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-border bg-background p-2 shadow-sm"><input aria-label="Ícone da medalha" required maxLength={32} value={newMedal.icon} onChange={(e) => setNewMedal((current) => ({ ...current, icon: e.target.value }))} className="h-8 w-12 rounded-lg bg-muted/50 text-center text-xl text-foreground outline-none focus:ring-2 focus:ring-brand-600/20" />{ICON_OPTIONS.map((icon) => <button key={icon} type="button" onClick={() => setNewMedal((current) => ({ ...current, icon }))} aria-label={`Usar ícone ${icon}`} className={`flex h-8 w-8 items-center justify-center rounded-lg text-lg transition hover:bg-brand-50 dark:hover:bg-stone-900/40 ${newMedal.icon === icon ? "bg-brand-50 ring-2 ring-brand-500/30 dark:bg-stone-900/50" : "bg-transparent"}`}>{icon}</button>)}</div>
@@ -378,11 +378,11 @@ export default function AdminMedalsPage() {
             </div>
 
             <label htmlFor="new-medal-description" className="mt-5 block text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Descrição
-              <textarea id="new-medal-description" required value={newMedal.description} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, description: e.target.value }))} maxLength={500} rows={3} placeholder="Explique o que esta medalha reconhece." aria-invalid={createFieldError(newMedal.description.trim().length < 12)} className={`mt-2 w-full resize-y rounded-xl border bg-background px-3.5 py-3 text-sm font-medium leading-6 text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(newMedal.description.trim().length < 12) ? "border-red-400" : "border-border focus:border-brand-400"}`} />
+              <textarea id="new-medal-description" required value={newMedal.description} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, description: e.target.value }))} maxLength={500} rows={3} placeholder="Explique o que esta medalha reconhece." aria-invalid={createFieldError(newMedal.description.trim().length < 12)} className={`mt-2 w-full resize-y rounded-xl border bg-background px-3.5 py-3 text-sm font-medium leading-6 text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(newMedal.description.trim().length < 12) ? "border-brand-400" : "border-border focus:border-brand-400"}`} />
               <span className="mt-1 block text-right text-[11px] font-semibold text-muted-foreground">{newMedal.description.length}/500 · mínimo 12 caracteres</span>
             </label>
             <label htmlFor="new-medal-requirement" className="mt-4 block text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Requisito de concessão
-              <textarea id="new-medal-requirement" required value={newMedal.requirement} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, requirement: e.target.value }))} maxLength={500} rows={3} placeholder="Descreva quando a medalha deve ser concedida." aria-invalid={createFieldError(newMedal.requirement.trim().length < 12)} className={`mt-2 w-full resize-y rounded-xl border bg-background px-3.5 py-3 text-sm font-medium leading-6 text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(newMedal.requirement.trim().length < 12) ? "border-red-400" : "border-border focus:border-brand-400"}`} />
+              <textarea id="new-medal-requirement" required value={newMedal.requirement} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, requirement: e.target.value }))} maxLength={500} rows={3} placeholder="Descreva quando a medalha deve ser concedida." aria-invalid={createFieldError(newMedal.requirement.trim().length < 12)} className={`mt-2 w-full resize-y rounded-xl border bg-background px-3.5 py-3 text-sm font-medium leading-6 text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(newMedal.requirement.trim().length < 12) ? "border-brand-400" : "border-border focus:border-brand-400"}`} />
               <span className="mt-1 block text-right text-[11px] font-semibold text-muted-foreground">{newMedal.requirement.length}/500 · mínimo 12 caracteres</span>
             </label>
 
@@ -458,7 +458,7 @@ export default function AdminMedalsPage() {
           <h2 className="text-xl font-black">Histórico de Concessões Recentes</h2>
           <div className="surface-card overflow-hidden rounded-3xl">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
+              <table className="data-table dashboard-history-table w-full text-left text-sm">
                 <thead>
                   <tr className="bg-muted/50 border-b border-border text-xs font-bold uppercase text-muted-foreground">
                     <th className="p-4">Aluno</th>
@@ -481,26 +481,26 @@ export default function AdminMedalsPage() {
                       const medalInfo = catalog.find((m) => m.code === item.medalCode);
                       return (
                         <tr key={item.id} className="hover:bg-muted/30 transition">
-                          <td className="p-4 font-bold text-foreground">
+                          <td data-label="Aluno" className="p-4 font-bold text-foreground">
                             {item.userName || "Usuário"} <span className="text-xs text-muted-foreground font-normal block">{item.userEmail}</span>
                           </td>
-                          <td className="p-4 font-bold flex items-center gap-2">
+                          <td data-label="Medalha" className="p-4 font-bold flex items-center gap-2">
                             <span>{medalInfo?.icon || "🏅"}</span>
                             <span>{medalInfo?.title || item.medalCode}</span>
                           </td>
-                          <td className="p-4">
+                          <td data-label="Tipo" className="p-4">
                             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase ${item.grantType === "manual" ? "bg-warn-500/20 text-warn-600 border border-warn-500/30" : "bg-brand-500/20 text-brand-600 border border-brand-500/30"}`}>
                               {item.grantType}
                             </span>
                           </td>
-                          <td className="p-4 text-xs text-muted-foreground">{item.notes || "—"}</td>
-                          <td className="p-4 text-xs text-muted-foreground">{new Date(item.createdAt).toLocaleDateString("pt-BR")}</td>
-                          <td className="p-4 text-right">
+                          <td data-label="Justificativa" className="p-4 text-xs text-muted-foreground">{item.notes || "—"}</td>
+                          <td data-label="Data" className="p-4 text-xs text-muted-foreground">{new Date(item.createdAt).toLocaleDateString("pt-BR")}</td>
+                          <td data-label="Ação" className="p-4 text-right">
                             <button
                               onClick={() => void handleRevoke(item)}
                               disabled={revokingId === item.id}
                               aria-label={`Revogar medalha de ${item.userName || item.userEmail}`}
-                              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-red-400 dark:hover:bg-primary/15"
+                              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-400 dark:hover:bg-primary/15"
                             >
                               {revokingId === item.id ? <Loader className="animate-spin" size={14} /> : <Trash2 size={14} />}
                               Revogar

@@ -245,7 +245,7 @@ export function MediaAssetLibrary() {
         </div>
 
         {uploading ? (
-          <div className="rounded-3xl border border-primary/25 dark:border-red-900/50 bg-primary/5 dark:bg-red-950/20 p-6 text-center space-y-4 shadow-inner">
+          <div className="rounded-3xl border border-primary/25 dark:border-brand-900/50 bg-primary/5 dark:bg-brand-950/20 p-6 text-center space-y-4 shadow-inner">
             <div className="flex items-center justify-center gap-3">
               <Loader2 className="text-primary animate-spin" size={24} />
               <div className="text-left">
@@ -260,21 +260,21 @@ export function MediaAssetLibrary() {
               <span>Progresso do envio</span>
               <div className="flex items-center gap-3">
                 <span>{uploadProgress}%</span>
-                <Button type="button" variant="outline" size="sm" onClick={cancelUpload} className="h-7 text-xs font-bold border-red-300 dark:border-red-800 text-primary dark:text-red-400 hover:bg-primary/10 dark:hover:bg-red-900/40 px-3 rounded-lg">
+                <Button type="button" variant="outline" size="sm" onClick={cancelUpload} className="h-7 text-xs font-bold border-brand-300 dark:border-brand-800 text-primary dark:text-brand-400 hover:bg-primary/10 dark:hover:bg-brand-900/40 px-3 rounded-lg">
                   Cancelar
                 </Button>
               </div>
             </div>
           </div>
         ) : (
-          <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={() => fileInputRef.current?.click()} className={`border-2 border-dashed rounded-3xl p-8 text-center cursor-pointer transition-all duration-200 ${isDragging ? "border-primary bg-primary/5 dark:bg-red-950/20 scale-[1.01]" : "border-border dark:border-border bg-muted/50 dark:bg-muted/40 hover:border-red-500 dark:hover:border-red-500 hover:bg-muted/60 dark:hover:bg-stone-800"}`}>
+          <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={() => fileInputRef.current?.click()} className={`border-2 border-dashed rounded-3xl p-8 text-center cursor-pointer transition-all duration-200 ${isDragging ? "border-primary bg-primary/5 dark:bg-brand-950/20 scale-[1.01]" : "border-border dark:border-border bg-muted/50 dark:bg-muted/40 hover:border-brand-500 dark:hover:border-brand-500 hover:bg-muted/60 dark:hover:bg-stone-800"}`}>
             <div className="max-w-xs mx-auto space-y-3">
-              <div className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center transition-colors ${isDragging ? "bg-primary text-white shadow-lg shadow-red-600/30" : "bg-white dark:bg-muted text-muted-foreground dark:text-muted-foreground border border-border dark:border-border"}`}><FileUp size={24} /></div>
+              <div className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center transition-colors ${isDragging ? "bg-primary text-white shadow-lg shadow-brand-600/30" : "bg-white dark:bg-muted text-muted-foreground dark:text-muted-foreground border border-border dark:border-border"}`}><FileUp size={24} /></div>
               <div>
                 <p className="text-sm font-bold text-foreground dark:text-border">{isDragging ? "Solte os arquivos aqui..." : "Arraste e solte arquivos aqui para upload real"}</p>
                 <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">Imagens (.png, .jpg, .webp), áudios (.mp3, .wav) e PDF até 10 MB</p>
               </div>
-              <span className="inline-block text-[11px] font-bold text-primary dark:text-red-400 bg-primary/10 dark:bg-red-950/50 px-3 py-1 rounded-full">Ou clique para procurar no computador</span>
+              <span className="inline-block text-[11px] font-bold text-primary dark:text-brand-400 bg-primary/10 dark:bg-brand-950/50 px-3 py-1 rounded-full">Ou clique para procurar no computador</span>
             </div>
           </div>
         )}
@@ -326,7 +326,7 @@ export function MediaAssetLibrary() {
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground"><span>{asset.size}</span><span>{new Date(asset.uploadedAt).toLocaleDateString("pt-BR")}</span></div>
                   </div>
                   <div className="flex items-center gap-1.5 pt-2 border-t border-border/60 dark:border-border/60">
-                    <Button variant="outline" size="sm" onClick={() => void handleCopyUrl(asset.url, asset.id)} className="flex-1 h-8 text-xs font-bold rounded-xl gap-1 bg-white dark:bg-muted hover:bg-muted dark:hover:bg-muted">{copiedId === asset.id ? <Check size={13} className="text-green-600" /> : <Copy size={13} />} Copiar URL</Button>
+                    <Button variant="outline" size="sm" onClick={() => void handleCopyUrl(asset.url, asset.id)} className="flex-1 h-8 text-xs font-bold rounded-xl gap-1 bg-white dark:bg-muted hover:bg-muted dark:hover:bg-muted">{copiedId === asset.id ? <Check size={13} className="text-success-600" /> : <Copy size={13} />} Copiar URL</Button>
                     <Button variant="outline" size="sm" onClick={() => void handleDelete(asset.id)} className="h-8 w-8 p-0 text-primary hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-xl border-border dark:border-border" title="Excluir arquivo" aria-label={`Excluir ${asset.name}`}><Trash2 size={13} /></Button>
                   </div>
                 </div>

@@ -51,7 +51,7 @@ export function WhatsAppFloat() {
       aria-label="Falar com Anderson no WhatsApp"
       title="Falar com Anderson no WhatsApp"
       onClick={() => track("whatsapp_click", { method: "whatsapp", page: pathname })}
-      className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition hover:-translate-y-0.5 hover:bg-[#1eb856] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25d366] focus-visible:ring-offset-2"
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#D62828] text-white shadow-[0_8px_24px_rgba(214,40,40,0.45)] transition hover:-translate-y-0.5 hover:bg-[#A81E1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D62828] focus-visible:ring-offset-2"
     >
       <MessageCircle size={28} aria-hidden="true" />
     </a>

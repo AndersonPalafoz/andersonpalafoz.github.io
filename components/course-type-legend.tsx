@@ -12,7 +12,7 @@ export function CourseTypeLegend() {
           <span className="mt-1 block text-lg font-black text-foreground">Como funcionam os tipos de curso?</span>
           <span className="mt-1 block text-sm text-muted-foreground">Entenda o acesso, o contato com o professor e a forma de participação antes de escolher.</span>
         </span>
-        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary transition-transform duration-200 group-open:rotate-180 dark:bg-primary/15 dark:text-red-200">⌄</span>
+        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary transition-transform duration-200 group-open:rotate-180 dark:bg-primary/15 dark:text-brand-200">⌄</span>
       </summary>
       <div className="grid gap-3 border-t border-border bg-muted/20 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-5">
         {COURSE_TYPE_OPTIONS.map((courseType, index) => {

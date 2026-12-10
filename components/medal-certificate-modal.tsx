@@ -46,7 +46,7 @@ export function MedalCertificateModal({ medalName, medalDescription, userName, a
         </button>
 
         <div className="text-center space-y-3 pt-2">
-          <div className="mx-auto h-20 w-20 rounded-3xl bg-primary/10 dark:bg-red-950/60 text-primary flex items-center justify-center shadow-inner">
+          <div className="mx-auto h-20 w-20 rounded-3xl bg-primary/10 dark:bg-brand-950/60 text-primary flex items-center justify-center shadow-inner">
             <Award size={40} />
           </div>
           <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/5 dark:bg-primary/15 text-primary border border-primary/25 dark:border-primary/30">
@@ -57,14 +57,14 @@ export function MedalCertificateModal({ medalName, medalDescription, userName, a
         </div>
 
         {/* Prévia do Certificado */}
-        <div className="rounded-2xl border-2 border-dashed border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-red-950/10 p-6 text-center space-y-2">
+        <div className="rounded-2xl border-2 border-dashed border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-brand-950/10 p-6 text-center space-y-2">
           <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold">Certificamos que</p>
           <h4 className="text-xl font-black text-foreground dark:text-foreground">{userName}</h4>
           <p className="text-xs text-muted-foreground dark:text-muted-foreground">
             completou com excelência os requisitos acadêmicos e conquistou o emblema oficial em <strong className="text-primary">{awardedDate}</strong>.
           </p>
           <div className="pt-3 flex items-center justify-center gap-6 text-[10px] text-muted-foreground font-semibold">
-            <span>Anderson Palafoz Platform</span>
+            <span>Anderson Palafoz</span>
             <span>•</span>
             <span>Validação Verificada</span>
           </div>

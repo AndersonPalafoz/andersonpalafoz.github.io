@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { MessageSquare, Send, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { EmptyState } from "@/components/empty-state";
 
 interface CommentUser {
   id: number;
@@ -79,7 +80,7 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
   return (
     <section className="mt-12 border-t border-border dark:border-border pt-8 space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 dark:bg-red-950/60 text-primary dark:text-red-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-400">
           <MessageSquare size={20} />
         </div>
         <div>
@@ -95,7 +96,7 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder="Digite sua dúvida ou comentário sobre este material..."
-            className="w-full rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-4 text-xs font-medium text-foreground dark:text-foreground focus:outline-none focus:border-red-500 resize-y shadow-xs"
+            className="w-full rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-4 text-sm font-medium text-foreground dark:text-foreground focus:outline-none focus:border-primary resize-y shadow-xs"
           />
           <div className="flex justify-end">
             <button
@@ -109,9 +110,12 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
           </div>
         </form>
       ) : (
-        <div className="rounded-2xl border border-dashed border-border dark:border-border bg-muted/60 dark:bg-card/60 p-6 text-center text-xs text-muted-foreground dark:text-muted-foreground">
-          Faça login na plataforma para enviar dúvidas e interagir nos materiais didáticos.
-        </div>
+        <EmptyState
+          icon={<MessageSquare size={24} aria-hidden="true" />}
+          title="Login necessário"
+          description="Faça login na plataforma para enviar dúvidas e interagir nos materiais didáticos."
+          className="p-6 text-center"
+        />
       )}
 
       {loading ? (
@@ -119,7 +123,12 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
           <Loader2 className="animate-spin" size={24} />
         </div>
       ) : comments.length === 0 ? (
-        <p className="text-xs text-muted-foreground dark:text-muted-foreground italic">Nenhuma dúvida registrada ainda. Seja o primeiro a perguntar!</p>
+        <EmptyState
+          icon={<MessageSquare size={24} aria-hidden="true" />}
+          title="Nenhuma dúvida registrada ainda."
+          description="Seja o primeiro a perguntar!"
+          className="p-6 text-center"
+        />
       ) : (
         <div className="space-y-4">
           {comments.map((comment) => (
@@ -137,7 +146,7 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-foreground dark:text-foreground">{comment.user.name || "Aluno(a)"}</span>
                       {comment.user.role === "admin" || comment.user.role === "professor" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/5 dark:bg-red-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-red-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/5 dark:bg-brand-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-brand-400">
                           <ShieldCheck size={11} /> Professor
                         </span>
                       ) : null}

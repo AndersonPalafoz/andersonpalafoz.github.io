@@ -330,10 +330,10 @@ export function CertificateFabricPrototype() {
   return (
     <div className="space-y-6">
       <Card className="overflow-hidden rounded-[2rem] border-border/70 bg-card shadow-[0_18px_60px_rgba(15,23,42,0.08)]">
-        <CardHeader className="border-b border-primary/25 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_36%),linear-gradient(135deg,rgba(254,242,242,0.92),rgba(255,255,255,0.98))] pb-5 pt-6 sm:px-7 dark:border-red-900/50 dark:bg-red-950/20">
+        <CardHeader className="border-b border-primary/25 bg-brand-50 pb-5 pt-6 sm:px-7 dark:border-brand-900/50 dark:bg-brand-950/20">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2 text-xl font-black tracking-tight text-red-950 dark:text-red-100">
+              <CardTitle className="flex items-center gap-2 text-xl font-black tracking-tight text-brand-950 dark:text-brand-100">
                 <ShieldCheck className="w-5 h-5 text-primary" />
                 Fabric.js Engine — Réplica Avançada dos Modelos DOCX
               </CardTitle>
@@ -341,7 +341,7 @@ export function CertificateFabricPrototype() {
                 Edite todos os campos textuais, título, signatários, data, CPF e estrutura dos modelos IsF e PROFICI.
               </CardDescription>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-card/80 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-primary shadow-sm dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-card/80 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-primary shadow-sm dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200">
               Fabric Pro Engine
             </span>
           </div>
@@ -426,7 +426,7 @@ export function CertificateFabricPrototype() {
                   </div>
                   <div className="flex flex-wrap gap-1 pt-1">
                     {savedTemplates.map(t => (
-                      <button key={t.id} onClick={() => handleLoadTemplate(t)} className="text-[10px] bg-white border border-primary/25 text-red-800 px-2 py-1 rounded hover:bg-primary/5 transition-colors">
+                      <button key={t.id} onClick={() => handleLoadTemplate(t)} className="text-[10px] bg-white border border-primary/25 text-brand-800 px-2 py-1 rounded hover:bg-primary/5 transition-colors">
                         📁 {t.name}
                       </button>
                     ))}
@@ -534,7 +534,7 @@ export function CertificateFabricPrototype() {
                             <option value="right">Dir.</option>
                           </select>
                         )}
-                        <button onClick={() => handleRemoveElement(el.id)} className="shrink-0 px-1 font-bold text-primary hover:text-red-800" aria-label={`Remover ${el.content}`}>✕</button>
+                        <button onClick={() => handleRemoveElement(el.id)} className="shrink-0 px-1 font-bold text-primary hover:text-brand-800" aria-label={`Remover ${el.content}`}>✕</button>
                         {el.type === 'image' && (
                           <input
                             value={el.src || ''}
@@ -558,12 +558,12 @@ export function CertificateFabricPrototype() {
               </div>
             </div>
 
-            <div className="flex min-h-[520px] flex-col items-center justify-center rounded-2xl border border-border/70 bg-[radial-gradient(circle_at_center,rgba(214,40,40,0.08),transparent_56%),linear-gradient(135deg,hsl(var(--muted)/0.62),hsl(var(--background)))] p-4 sm:p-6">
+            <div className="flex min-h-[520px] flex-col items-center justify-center rounded-2xl border border-border/70 bg-muted/60 p-4 sm:p-6">
               <div className="text-xs text-muted-foreground mb-2 flex items-center justify-between w-full max-w-[620px] px-1 font-mono">
                 <span className="font-black uppercase tracking-[0.14em] text-foreground">Prancheta A4 interativa</span>
-                <span className="rounded-full border border-primary/25 bg-primary/5 px-2.5 py-1 font-bold text-primary dark:border-primary/30 dark:bg-red-950/30 dark:text-red-200">Arraste para editar</span>
+                <span className="rounded-full border border-primary/25 bg-primary/5 px-2.5 py-1 font-bold text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200">Arraste para editar</span>
               </div>
-                <div ref={artboardRef} onDragOver={(e) => e.preventDefault()} onDrop={handleNewElementDrop} className="relative aspect-[1.414/1] w-full max-w-[680px] select-none overflow-hidden rounded-[1.5rem] border-2 border-red-300/80 bg-white p-8 text-center shadow-[0_24px_70px_rgba(15,23,42,0.16)] ring-1 ring-black/5">
+                <div ref={artboardRef} onDragOver={(e) => e.preventDefault()} onDrop={handleNewElementDrop} className="relative aspect-[1.414/1] w-full max-w-[680px] select-none overflow-hidden rounded-[1.5rem] border-2 border-brand-300/80 bg-white p-8 text-center shadow-[0_24px_70px_rgba(15,23,42,0.16)] ring-1 ring-black/5">
                 {showGrid && (
                   <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-[size:24px_24px] opacity-80 z-10" />
                 )}
@@ -572,7 +572,7 @@ export function CertificateFabricPrototype() {
                 <div className="absolute inset-0 pointer-events-none z-20">
                   {logoUrl && (
                     <div 
-                      className="absolute pointer-events-auto cursor-move hover:ring-2 hover:ring-red-500 rounded p-1 transition-shadow bg-card/90 shadow-sm"
+                      className="absolute pointer-events-auto cursor-move hover:ring-2 hover:ring-brand-500 rounded p-1 transition-shadow bg-card/90 shadow-sm"
                       style={{ 
                         left: `${logoPosX}%`, 
                         top: `${logoPosY}%`, 
@@ -609,7 +609,7 @@ export function CertificateFabricPrototype() {
                           key={el.id}
                           src={el.src}
                           alt={el.content || 'Imagem inserida'}
-                          className="absolute cursor-move rounded object-contain shadow hover:ring-2 hover:ring-red-500"
+                          className="absolute cursor-move rounded object-contain shadow hover:ring-2 hover:ring-brand-500"
                           style={{ left: `${el.x}%`, top: `${el.y}%`, zIndex: 30, width: `${el.width || 140}px`, height: `${el.height || 90}px`, transform: 'translate(-50%, -50%)' }}
                           draggable
                           onDragEnd={(e) => handleElementDragEnd(el.id, e)}
@@ -617,7 +617,7 @@ export function CertificateFabricPrototype() {
                       ) : el.type === 'line' ? (
                         <span
                           key={el.id}
-                          className="absolute h-0.5 cursor-move bg-muted/600 hover:ring-2 hover:ring-red-500"
+                          className="absolute h-0.5 cursor-move bg-muted/600 hover:ring-2 hover:ring-brand-500"
                           style={{ left: `${el.x}%`, top: `${el.y}%`, zIndex: 30, width: '140px', transform: 'translate(-50%, -50%)', backgroundColor: el.color }}
                           draggable
                           onDragEnd={(e) => handleElementDragEnd(el.id, e)}
@@ -642,7 +642,7 @@ export function CertificateFabricPrototype() {
                     type="text" 
                     value={customTitle} 
                     onChange={(e) => setCustomTitle(e.target.value)}
-                    className="w-full text-center font-black text-xl text-foreground bg-transparent border-b border-dashed border-red-300 focus:outline-none focus:border-primary py-1"
+                    className="w-full text-center font-black text-xl text-foreground bg-transparent border-b border-dashed border-brand-300 focus:outline-none focus:border-primary py-1"
                     title="Clique para editar o título em tempo real"
                   />
                   <p className="text-xs text-muted-foreground leading-relaxed px-6 font-medium">
@@ -655,7 +655,7 @@ export function CertificateFabricPrototype() {
                     type="text" 
                     value={customDate} 
                     onChange={(e) => setCustomDate(e.target.value)}
-                    className="w-full text-center text-xs font-semibold text-foreground bg-transparent border-b border-dashed border-red-300 focus:outline-none focus:border-primary py-0.5"
+                    className="w-full text-center text-xs font-semibold text-foreground bg-transparent border-b border-dashed border-brand-300 focus:outline-none focus:border-primary py-0.5"
                   />
                   <div className="w-56 mx-auto border-b-2 border-muted-foreground/60 pb-1">
                     <input 

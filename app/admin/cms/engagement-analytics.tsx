@@ -125,8 +125,8 @@ export function CMSEngagementAnalytics() {
 
       {/* Painel de Auditoria de Dados Brutos (JSON) */}
       {showRawAudit && (
-        <div className="bg-stone-900 text-success-400 p-6 rounded-3xl border border-slate-800 shadow-2xl space-y-3 font-mono text-xs">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="bg-stone-900 text-success-400 p-6 rounded-3xl border border-stone-800 shadow-2xl space-y-3 font-mono text-xs">
+          <div className="flex items-center justify-between border-b border-stone-800 pb-3">
             <span className="font-bold flex items-center gap-2 text-white">
               <Code size={16} className="text-success-400" /> Auditoria de Consulta Bruta (API /api/admin/stats)
             </span>
@@ -160,7 +160,7 @@ export function CMSEngagementAnalytics() {
         <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-2">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-bold uppercase tracking-wider">XP Médio Real</span>
-            <Trophy size={18} className="text-amber-500" />
+            <Trophy size={18} className="text-warn-500" />
           </div>
           <p className="text-3xl font-black text-foreground dark:text-foreground">{loading ? "..." : stats?.avgXp}</p>
           <p className="text-[11px] text-muted-foreground font-medium">Derivado do progresso real</p>
@@ -169,7 +169,7 @@ export function CMSEngagementAnalytics() {
         <div className="bg-white dark:bg-card border border-border dark:border-border rounded-3xl p-6 shadow-xl space-y-2">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-bold uppercase tracking-wider">Taxa de Conclusão Real</span>
-            <Activity size={18} className="text-orange-500" />
+            <Activity size={18} className="text-warn-500" />
           </div>
           <p className="text-3xl font-black text-foreground dark:text-foreground">{loading ? "..." : stats?.activeStreaks}</p>
           <p className="text-[11px] text-muted-foreground font-medium">Baseado em matrículas</p>
@@ -196,11 +196,11 @@ export function CMSEngagementAnalytics() {
           ) : stats?.recentActivity.length === 0 ? (
             <div className="py-8 text-center text-xs text-muted-foreground">Nenhum registro temporal encontrado no banco.</div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-border">
+            <div className="divide-y divide-border dark:divide-border">
               {stats?.recentActivity.map((item, idx) => (
                 <div key={idx} className="py-3 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-primary/5 dark:bg-red-950/60 text-primary flex items-center justify-center shrink-0">
+                    <div className="h-9 w-9 rounded-xl bg-primary/5 dark:bg-brand-950/60 text-primary flex items-center justify-center shrink-0">
                       <CheckCircle2 size={16} />
                     </div>
                     <div>
@@ -224,7 +224,7 @@ export function CMSEngagementAnalytics() {
           </h3>
 
           <div className="p-4 rounded-2xl bg-muted/60 dark:bg-muted/60 border border-border dark:border-border space-y-3">
-            <span className="text-[10px] font-black uppercase bg-primary/10 text-primary dark:bg-red-950 dark:text-red-300 px-2.5 py-1 rounded-full">
+            <span className="text-[10px] font-black uppercase bg-primary/10 text-primary dark:bg-brand-950 dark:text-brand-300 px-2.5 py-1 rounded-full">
               Banco de Dados Oficial
             </span>
             <p className="text-sm font-bold text-foreground dark:text-foreground">{loading ? "Carregando..." : stats?.popularMission}</p>

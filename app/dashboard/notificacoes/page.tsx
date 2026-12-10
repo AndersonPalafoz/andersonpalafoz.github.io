@@ -73,7 +73,7 @@ export default function NotificationsPage() {
     <main className="space-y-8 bg-muted/60 pb-12 text-foreground dark:bg-background dark:text-foreground">
       <header className="flex flex-col gap-4 border-b border-border pb-6 dark:border-border sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex w-fit rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">Central de comunicação</p>
+          <p className="section-kicker">Recados</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Notificações</h1>
           <p className="mt-2 text-sm text-muted-foreground dark:text-muted-foreground">Acompanhe avisos de notas, materiais e atualizações importantes sobre seus estudos.</p>
         </div>
@@ -93,7 +93,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => void clearAll()}
               disabled={busyId === "clear"}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-red-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
             >
               <Trash2 size={15} aria-hidden="true" /> Limpar todas
             </button>
@@ -106,7 +106,7 @@ export default function NotificationsPage() {
           <Loader2 className="animate-spin" size={28} aria-label="Carregando notificações" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border dark:border-border bg-white dark:bg-card p-12 text-center shadow-sm">
+        <div className="empty-state p-12">
           <Bell className="mx-auto text-muted-foreground dark:text-muted-foreground" size={42} aria-hidden="true" />
           <h2 className="mt-4 font-bold text-foreground dark:text-foreground text-base">Tudo em dia</h2>
           <p className="mt-1 text-xs text-muted-foreground">Você não possui notificações pendentes no momento.</p>
@@ -140,12 +140,12 @@ export default function NotificationsPage() {
                     </div>
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       {data.courseId && (
-                        <Link href={`/cursos/${data.courseId}`} className="text-xs font-bold text-primary dark:text-red-400 hover:underline">
+                        <Link href={`/cursos/${data.courseId}`} className="text-xs font-bold text-primary dark:text-brand-400 hover:underline">
                           Ver curso
                         </Link>
                       )}
                       {data.classId && (
-                        <Link href="/dashboard/meus-cursos" className="text-xs font-bold text-primary dark:text-red-400 hover:underline">
+                        <Link href="/dashboard/meus-cursos" className="text-xs font-bold text-primary dark:text-brand-400 hover:underline">
                           Ver turma externa
                         </Link>
                       )}
@@ -154,7 +154,7 @@ export default function NotificationsPage() {
                           type="button"
                           onClick={() => void markRead(item.id)}
                           disabled={busyId === item.id}
-                          className="text-xs font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary dark:hover:text-red-400 disabled:opacity-60"
+                          className="text-xs font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary dark:hover:text-brand-400 disabled:opacity-60"
                         >
                           Marcar como lida
                         </button>

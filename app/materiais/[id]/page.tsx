@@ -11,6 +11,7 @@ import { Download, FileText, Image as ImageIcon } from "lucide-react";
 import { SaveMaterialButton } from "@/components/save-material-button";
 import { extractGoogleDriveFileId } from "@/lib/google-drive";
 import { MaterialLoginLock } from "@/components/material-login-lock";
+import { EmptyState } from "@/components/empty-state";
 
 async function MaterialDetail({ materialId }: { materialId: number }) {
   const session = await getServerSession(authOptions);
@@ -27,8 +28,18 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
 
   if (!material) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-foreground dark:bg-background dark:text-foreground">
-        <p className="text-muted-foreground dark:text-muted-foreground">Material não encontrado.</p>
+      <main className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-16 dark:bg-background">
+        <EmptyState
+          icon={<FileText size={24} aria-hidden="true" />}
+          title="Material não encontrado"
+          description="Este material pode ter sido removido ou o endereço está incorreto."
+          action={
+            <Link href="/materiais" className="btn-primary inline-flex min-h-12 items-center justify-center">
+              Voltar para os materiais
+            </Link>
+          }
+          className="w-full max-w-xl px-6 py-12 text-center"
+        />
       </main>
     );
   }
@@ -46,7 +57,7 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">
+              <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
                 {material.category}
               </span>
               <span className="inline-flex rounded-full border border-border bg-white px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground">
@@ -69,7 +80,7 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
 
           <div className="space-y-5 pt-4">
             {previewUrl && (driveFileId || /\.pdf(?:$|[?#])/i.test(previewUrl)) && (
-              <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm dark:border-border dark:bg-card" aria-label="Visualizador do PDF">
+              <section className="surface-card overflow-hidden" aria-label="Visualizador do PDF">
                 <div className="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-3 text-sm font-bold text-foreground dark:border-border dark:bg-background dark:text-muted-foreground">
                   <FileText size={18} aria-hidden="true" className="text-primary" />
                   Leitura prévia do PDF
@@ -94,7 +105,7 @@ src={previewUrl}
               {material.fileUrl ? (
                 <DownloadMaterialButton materialId={material.id} fileUrl={material.fileUrl} />
               ) : (
-                <p className="text-muted-foreground">Arquivo ainda não disponível para este material.</p>
+                <p className="inline-flex items-center gap-2 rounded-xl border border-warn-200 bg-warn-50 px-4 py-3 text-sm font-semibold text-warn-800 dark:border-warn-800 dark:bg-warn-950/30 dark:text-warn-100"><FileText size={16} aria-hidden="true" /> Arquivo ainda não disponível para este material.</p>
               )}
             </div>
 
@@ -132,10 +143,10 @@ async function RelatedMaterialsList({ materialId, category, level }: { materialI
       {related.map((item) => (
         <article
           key={item.id}
-          className="group rounded-xl border border-border dark:border-border bg-white dark:bg-card p-4 shadow-sm transition hover:border-primary hover:shadow-md"
+          className="surface-card interactive-card group p-4"
         >
           <div className="flex items-center justify-between mb-2 gap-2">
-            <span className="bg-primary/5 dark:bg-red-950/60 text-primary dark:text-red-400 px-2.5 py-0.5 rounded-full text-xs font-bold">
+            <span className="bg-primary/5 dark:bg-brand-950/60 text-primary dark:text-brand-400 px-2.5 py-0.5 rounded-full text-xs font-bold">
               {item.level}
             </span>
             <div className="flex items-center gap-2">

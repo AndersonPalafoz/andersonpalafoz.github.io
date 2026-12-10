@@ -123,19 +123,19 @@ export function CertificateGrapesPrototype() {
 
   return (
     <div className="space-y-6">
-      <Card className="border-purple-200 shadow-md">
-        <CardHeader className="bg-purple-50/50 pb-4">
+      <Card className="border-brand-200 shadow-md">
+        <CardHeader className="bg-brand-50/50 pb-4">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-xl font-bold text-purple-900 flex items-center gap-2">
-                <Code className="w-5 h-5 text-purple-600" />
+              <CardTitle className="text-xl font-bold text-brand-900 flex items-center gap-2">
+                <Code className="w-5 h-5 text-brand-600" />
                 GrapesJS / HTML Engine — Blocos Avançados e Réplica DOCX
               </CardTitle>
               <CardDescription>
                 Editor visual baseado em blocos com total liberdade de customização textual e institucional.
               </CardDescription>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-700">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-500/10 px-3 py-1 text-xs font-bold text-brand-700">
               Grapes Pro Engine
             </span>
           </div>
@@ -212,18 +212,18 @@ export function CertificateGrapesPrototype() {
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-xl border border-purple-200/70 bg-purple-50/50 p-3 dark:border-purple-900/50 dark:bg-purple-950/20">
-                <Label className="text-xs font-black text-purple-900 dark:text-purple-100">Blocos HTML/CSS prontos</Label>
+              <div className="space-y-2 rounded-xl border border-brand-200/70 bg-brand-50/50 p-3 dark:border-brand-900/50 dark:bg-brand-950/20">
+                <Label className="text-xs font-black text-brand-900 dark:text-brand-100">Blocos HTML/CSS prontos</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {CERTIFICATE_ELEMENT_PRESETS.slice(1).map(item => (
                     <Button key={item.id} type="button" variant="outline" size="sm" onClick={() => handleAddBlock(item.id)} className="h-8 justify-start truncate text-[10px]">{item.label}</Button>
                   ))}
                 </div>
-                <p className="text-[10px] leading-relaxed text-purple-800/70 dark:text-purple-200/70">Cada bloco usa variáveis como <code>{"{{certificateCode}}"}</code> e é reutilizado no PDF oficial.</p>
+                <p className="text-[10px] leading-relaxed text-brand-800/70 dark:text-brand-200/70">Cada bloco usa variáveis como <code>{"{{certificateCode}}"}</code> e é reutilizado no PDF oficial.</p>
               </div>
 
               <div className="pt-4">
-                <Button onClick={handleExportPDF} disabled={isExporting} className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl">
+                <Button onClick={handleExportPDF} disabled={isExporting} className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl">
                   {isExporting ? <RefreshCw className="animate-spin mr-2" size={16} /> : <Download className="mr-2" size={16} />}
                   Exportar PDF (Grapes Engine)
                 </Button>

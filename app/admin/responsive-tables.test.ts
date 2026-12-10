@@ -13,7 +13,7 @@ describe("tabelas administrativas em smartphones", () => {
     expect(page).toContain('Nenhum aluno encontrado para os filtros atuais.');
     expect(page).toContain('Nenhum professor encontrado para os filtros atuais.');
     expect(page).toContain('Nenhum curso encontrado para os filtros atuais.');
-    expect(page).toContain('grid grid-cols-3 gap-2 text-center text-xs');
+    expect(page).toContain('grid grid-cols-1 gap-2 text-center text-xs sm:grid-cols-3');
   });
 
   it("preserva cartões de certificados e oferece ações em lote seguras no mobile", () => {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Clock3, Loader2, RefreshCw, Search, UserCheck, UserX } from "lucide-react";
 import { toast } from "sonner";
+import { EmptyState } from "@/components/empty-state";
 
 type AcademicStudent = {
   courseOfferStudentId: number | null;
@@ -106,10 +107,10 @@ export default function ProfessorAlunosPage() {
           <Link href="/professor" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="inline-flex w-fit rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-red-300">Gestão acadêmica contextual</p>
+              <p className="section-kicker">Seus alunos</p>
               <h1 className="mt-2 text-3xl font-bold text-foreground dark:text-foreground">{title}</h1>
               <p className="mt-2 max-w-2xl text-muted-foreground dark:text-muted-foreground">{description}</p>
-              {context && <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-red-300">Oferta #{context.offerId ?? "legada"} · {students.length} registro(s) acadêmico(s)</p>}
+              {context && <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300">Oferta #{context.offerId ?? "legada"} · {students.length} registro(s) acadêmico(s)</p>}
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => void loadStudents()} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/25 px-3 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60" aria-label="Atualizar alunos"><RefreshCw size={15} aria-hidden="true" className={loading ? "animate-spin" : ""} /> Atualizar</button>
@@ -124,7 +125,7 @@ export default function ProfessorAlunosPage() {
           {loading ? <div className="space-y-3 p-6" aria-busy="true"><div className="h-20 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><div className="h-20 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><p className="text-center text-sm text-muted-foreground dark:text-muted-foreground">Carregando alunos…</p></div> : (
             <div className="divide-y divide-border dark:divide-border">
               {students.length > 0 && <div className="p-4 sm:px-6"><label className="relative block"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-muted/60 pl-9 pr-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-border dark:bg-background dark:text-foreground" placeholder="Buscar por nome, e-mail ou matrícula" aria-label="Buscar alunos" /></label></div>}
-              {filteredStudents.length === 0 && <div className="p-12 text-center"><UserCheck size={44} aria-hidden="true" className="mx-auto text-success-600" /><h2 className="mt-4 text-xl font-bold text-foreground dark:text-foreground">{contextual ? "Nenhum aluno nesta oferta" : "Nenhuma solicitação pendente"}</h2><p className="mt-2 text-muted-foreground dark:text-muted-foreground">{contextual ? "Alunos externos podem ser matriculados sem possuir conta no site." : "Novas solicitações aparecerão aqui para revisão."}</p></div>}
+              {filteredStudents.length === 0 && <EmptyState icon={<UserCheck size={24} aria-hidden="true" />} title={contextual ? "Nenhum aluno nesta oferta" : "Nenhuma solicitação pendente"} description={contextual ? "Alunos externos podem ser matriculados sem possuir conta no site." : "Novas solicitações aparecerão aqui para revisão."} className="p-12" />}
               {filteredStudents.map((student) => {
                 const pendingRequest = !contextual && student.approvalStatus === "pending" && student.userId;
                 return <article key={student.courseOfferStudentId ?? `request-${student.userId}`} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
@@ -137,7 +138,7 @@ export default function ProfessorAlunosPage() {
                       {student.studentIdNumber && <span className="rounded-full bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">Registro: {student.studentIdNumber}</span>}
                     </div>
                   </div>
-                  {pendingRequest && <div className="flex flex-col gap-2 sm:flex-row"><button disabled={actionId === student.userId} onClick={() => void review(student.userId!, "reject")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/25 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"><UserX size={16} aria-hidden="true" /> Recusar</button><button disabled={actionId === student.userId} onClick={() => void review(student.userId!, "approve")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60">{actionId === student.userId ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} aria-hidden="true" />} Aprovar aluno</button></div>}
+                  {pendingRequest && <div className="flex flex-col gap-2 sm:flex-row"><button disabled={actionId === student.userId} onClick={() => void review(student.userId!, "reject")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/25 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"><UserX size={16} aria-hidden="true" /> Recusar</button><button disabled={actionId === student.userId} onClick={() => void review(student.userId!, "approve")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-60">{actionId === student.userId ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} aria-hidden="true" />} Aprovar aluno</button></div>}
                 </article>;
               })}
             </div>

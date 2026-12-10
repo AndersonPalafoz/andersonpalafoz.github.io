@@ -40,7 +40,7 @@ export function SaveMaterialButton({ materialId, initialSaved = false }: { mater
       title={saved ? "Remover dos salvos" : "Salvar para depois"}
       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-white text-primary shadow-sm transition hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60 dark:border-border dark:bg-card dark:hover:bg-primary/15"
     >
-      {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Heart size={16} className={saved ? "fill-red-600" : ""} aria-hidden="true" />}
+      {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Heart size={16} className={saved ? "fill-brand-600" : ""} aria-hidden="true" />}
     </button>
   );
 }

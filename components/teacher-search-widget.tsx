@@ -182,7 +182,7 @@ export function TeacherSearchWidget({ courses, students }: TeacherSearchWidgetPr
           {hasActiveFilters ? (
             <button
               onClick={clearFilters}
-              className="w-full py-2 px-4 rounded-xl border border-primary/25 bg-primary/5 text-primary hover:bg-primary/10 dark:border-primary/30 dark:bg-red-950/30 dark:text-red-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
+              className="w-full py-2 px-4 rounded-xl border border-primary/25 bg-primary/5 text-primary hover:bg-primary/10 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
             >
               <X size={14} /> Limpar Filtros
             </button>

@@ -47,7 +47,7 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
           <title>Relatório de Progresso dos Alunos - Anderson Palafoz</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 32px; color: #333; }
-            h1 { color: #DC2626; border-bottom: 2px solid #DC2626; padding-bottom: 10px; }
+            h1 { color: #D62828; border-bottom: 2px solid #D62828; padding-bottom: 10px; }
             table { width: 100%; border-collapse: collapse; margin-top: 24px; }
             th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
             th { background: #f3f4f6; color: #111; }
@@ -56,7 +56,7 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
         </head>
         <body>
           <h1>Relatório Oficial de Progresso dos Alunos</h1>
-          <p>Anderson Palafoz Platform · Emitido em ${new Date().toLocaleString("pt-BR")}</p>
+          <p>Anderson Palafoz · Emitido em ${new Date().toLocaleString("pt-BR")}</p>
           <table>
             <thead>
               <tr><th>Aluno</th><th>E-mail</th><th>Status</th><th>Cursos Matriculados</th></tr>

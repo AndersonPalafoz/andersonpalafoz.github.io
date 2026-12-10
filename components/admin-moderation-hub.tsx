@@ -37,7 +37,7 @@ export function AdminModerationHub() {
   return (
     <section className="surface-card overflow-hidden rounded-3xl border border-border/70 shadow-sm">
       <div className="flex items-start gap-3 border-b border-border/70 bg-muted/20 p-5 sm:p-6">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-stone-800 text-white shadow-lg dark:bg-white dark:text-foreground"><ShieldCheck size={20} /></div>
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20"><ShieldCheck size={20} /></div>
         <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Moderação e comunicação</p><h2 className="mt-1 text-xl font-black text-foreground">Caixa de entrada editorial</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Concentre respostas, revisão e acompanhamento das conversas do site.</p></div>
         {loading && <Loader2 size={16} className="ml-auto mt-1 animate-spin text-primary" />}
       </div>

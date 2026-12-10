@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, FileText, Eye, X, Filter } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 interface GrammarGuide {
   id: string;
@@ -82,7 +83,7 @@ export function GrammarGuidesSection() {
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <span className="bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+            <span className="section-kicker">
               Guias Autorais em PDF
             </span>
             <h2 className="text-3xl font-black text-foreground dark:text-foreground mt-2">Guias de Gramática para Download</h2>
@@ -99,7 +100,7 @@ export function GrammarGuidesSection() {
                 key={lvl}
                 type="button"
                 onClick={() => setActiveLevelFilter(lvl)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition ${
+                className={`min-h-9 px-3 py-1.5 rounded-xl text-xs font-black transition ${
                   activeLevelFilter === lvl
                     ? "bg-primary text-white shadow-sm"
                     : "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground hover:bg-border dark:hover:bg-muted"
@@ -112,24 +113,28 @@ export function GrammarGuidesSection() {
         </div>
 
         {filteredGuides.length === 0 ? (
-          <div className="text-center py-16 bg-muted/60 dark:bg-muted/40 rounded-3xl border border-border dark:border-border">
-            <p className="text-sm font-bold text-muted-foreground dark:text-muted-foreground">Nenhum guia encontrado para o nível selecionado ({activeLevelFilter}).</p>
-            <button
-              type="button"
-              onClick={() => setActiveLevelFilter("all")}
-              className="mt-3 text-xs font-black uppercase text-primary hover:underline"
-            >
-              Ver todos os guias
-            </button>
-          </div>
+          <EmptyState
+            icon={<FileText size={24} aria-hidden="true" />}
+            title={`Nenhum guia encontrado para o nível selecionado (${activeLevelFilter}).`}
+            action={
+              <button
+                type="button"
+                onClick={() => setActiveLevelFilter("all")}
+                className="btn-primary inline-flex min-h-11 items-center justify-center"
+              >
+                Ver todos os guias
+              </button>
+            }
+            className="px-6 py-16 text-center"
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {filteredGuides.map((guide) => {
               return (
-                <div key={guide.id} className="bg-muted/60 dark:bg-muted/60 border border-border dark:border-border p-6 rounded-3xl shadow-xs flex flex-col justify-between space-y-6">
+                <div key={guide.id} className="surface-card interactive-card flex flex-col justify-between space-y-6 p-6">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="h-10 w-10 rounded-2xl bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 flex items-center justify-center font-black">
+                      <span className="h-10 w-10 rounded-2xl bg-primary/10 dark:bg-brand-950 text-primary dark:text-brand-400 flex items-center justify-center font-black">
                         <FileText size={20} />
                       </span>
                       <span className="bg-primary text-white px-2.5 py-1 rounded-full text-[10px] font-black uppercase">
@@ -179,7 +184,7 @@ export function GrammarGuidesSection() {
               </button>
 
               <div className="space-y-2">
-                <span className="bg-primary/10 dark:bg-red-950 text-primary dark:text-red-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
+                <span className="bg-primary/10 dark:bg-brand-950 text-primary dark:text-brand-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
                   Sumário • {selectedGuide.level}
                 </span>
                 <h3 className="text-xl font-black text-foreground dark:text-foreground">{selectedGuide.title}</h3>

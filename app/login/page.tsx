@@ -84,10 +84,10 @@ export default function LoginPage() {
           AP
         </div>
         <h2 className="text-center text-3xl font-black tracking-tight text-foreground">
-          {authMode === "forgot" ? "Recuperar Acesso" : "Acesse sua Conta"}
+          {authMode === "forgot" ? "Recuperar Acesso" : "Entre na sua área"}
         </h2>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          Plataforma de Ensino de Inglês e Hub Acadêmico de Anderson Palafoz
+          Aulas de inglês com Anderson Palafoz — entre para ver seus cursos e materiais.
         </p>
       </div>
 
@@ -110,7 +110,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-11 rounded-full">
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-full">
                 {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Enviando...</> : "Enviar Link de Recuperação"}
               </Button>
 
@@ -151,8 +151,8 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-11 rounded-full">
-                {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Autenticando...</> : "Entrar na Plataforma"}
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-full">
+                {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Autenticando...</> : "Entrar"}
               </Button>
 
               <div className="pt-2 flex justify-between items-center text-xs">
@@ -168,7 +168,7 @@ export default function LoginPage() {
             <div className="space-y-4 animate-in fade-in">
               <Button
                 onClick={handleGoogleSignIn}
-                className="field-control flex items-center justify-center gap-3 border-border bg-card font-semibold text-foreground hover:bg-muted"
+                className="field-control flex min-h-12 items-center justify-center gap-3 border-border bg-card font-semibold text-foreground shadow-sm hover:border-primary/30 hover:bg-muted"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                   <path
@@ -188,7 +188,7 @@ export default function LoginPage() {
                     d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                   />
                 </svg>
-                Entrar com Google OAuth
+                Entrar com o Google
               </Button>
 
               <div className="relative flex py-2 items-center">
@@ -200,7 +200,7 @@ export default function LoginPage() {
               <Button
                 variant="outline"
                 onClick={() => setAuthMode("email")}
-                className="w-full h-11 rounded-xl border-border font-semibold"
+                className="w-full h-12 rounded-xl border-border font-semibold"
               >
                 <Mail size={16} className="mr-2" /> Entrar com E-mail e Senha
               </Button>
@@ -208,7 +208,7 @@ export default function LoginPage() {
           )}
 
           <div className="border-t border-border/70 pt-5 text-center text-xs leading-5 text-muted-foreground">
-            <p>Seu acesso é protegido. Use um e-mail cadastrado ou entre com Google para continuar.</p>
+            <p>Use um e-mail cadastrado ou entre com o Google para continuar.</p>
             <Link href="/cadastro" className="mt-2 inline-block font-bold text-primary hover:underline">Ainda não tem conta? Cadastre-se</Link>
           </div>
         </div>

@@ -51,10 +51,10 @@ export function ExpandedMedalsGallery({ medals, totalXp }: ExpandedMedalsGallery
         </div>
         <div className="flex items-center gap-4 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 rounded-2xl p-4">
           <div className="text-center">
-            <span className="block text-2xl font-black text-primary dark:text-red-400">{unlockedCount} / {medals.length}</span>
+            <span className="block text-2xl font-black text-primary dark:text-brand-400">{unlockedCount} / {medals.length}</span>
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Desbloqueadas</span>
           </div>
-          <div className="h-8 w-px bg-red-200 dark:bg-red-900/60" />
+          <div className="h-8 w-px bg-brand-200 dark:bg-brand-900/60" />
           <div className="text-center">
             <span className="block text-2xl font-black text-foreground dark:text-foreground">{totalXp}</span>
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">XP Total</span>
@@ -92,7 +92,7 @@ export function ExpandedMedalsGallery({ medals, totalXp }: ExpandedMedalsGallery
           >
             <div className="flex items-start justify-between gap-3">
               <div className={`h-14 w-14 rounded-2xl flex items-center justify-center text-2xl shadow-inner ${
-                medal.unlocked ? "bg-primary/10 dark:bg-red-950/60 text-primary" : "bg-muted dark:bg-muted text-muted-foreground"
+                medal.unlocked ? "bg-primary/10 dark:bg-brand-950/60 text-primary" : "bg-muted dark:bg-muted text-muted-foreground"
               }`}>
                 {medal.unlocked ? <Award size={28} /> : <Lock size={22} />}
               </div>

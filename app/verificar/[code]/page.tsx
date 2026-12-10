@@ -5,6 +5,7 @@ import { Award, CheckCircle2, Download, ShieldCheck, ArrowLeft } from "lucide-re
 import Link from "next/link";
 import type { Metadata } from "next";
 import { generateCertificateQrDataUrl } from "@/lib/certificate-qr";
+import { EmptyState } from "@/components/empty-state";
 
 interface Props {
   params: Promise<{ code: string }>;
@@ -73,16 +74,17 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
   if (cert.length === 0) {
     return (
       <main className="site-shell flex min-h-screen items-center justify-center bg-muted/60 p-6 text-foreground dark:bg-background dark:text-foreground">
-        <section className="w-full max-w-md space-y-4 rounded-3xl border border-border bg-white p-8 text-center shadow-sm dark:border-border dark:bg-card">
-          <div className="h-14 w-14 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
-            <ShieldCheck size={28} />
-          </div>
-          <h1 className="text-xl font-black">Certificado Não Encontrado</h1>
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground">O código de autenticidade informado ({code}) não corresponde a nenhum certificado válido emitido na plataforma.</p>
-          <Link href="/" className="inline-block rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary/90">
-            Voltar ao Início
-          </Link>
-        </section>
+        <EmptyState
+          icon={<ShieldCheck size={24} />}
+          title="Certificado Não Encontrado"
+          description={<>O código de autenticidade informado ({code}) não corresponde a nenhum certificado válido emitido na plataforma.</>}
+          action={
+            <Link href="/" className="btn-primary inline-flex min-h-11 items-center justify-center text-xs">
+              Voltar ao Início
+            </Link>
+          }
+          className="w-full max-w-md p-8 text-center"
+        />
       </main>
     );
   }
@@ -98,7 +100,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
       <header className="border-b border-border bg-white dark:border-border dark:bg-card">
         <div className="page-container py-6 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary">
-            <ArrowLeft size={16} /> Anderson Palafoz Platform
+            <ArrowLeft size={16} /> Anderson Palafoz
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-success-500/10 px-3 py-1 text-xs font-bold text-success-700 dark:text-success-300">
             <CheckCircle2 size={14} /> Documento Oficial Autêntico
@@ -107,7 +109,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
       </header>
 
       <main className="page-container mt-10 max-w-2xl">
-        <section className="space-y-6 rounded-3xl border border-border bg-white p-8 shadow-lg dark:border-border dark:bg-card sm:p-10">
+        <section className="surface-card space-y-6 p-8 sm:p-10">
           <div className="text-center space-y-2 border-b border-border dark:border-border pb-6">
             <div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
               <Award size={32} />

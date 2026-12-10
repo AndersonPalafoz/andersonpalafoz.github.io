@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpDown, Filter, Layers, Search, BookOpen } from "lucid
 import { WishlistToggle } from "@/components/course-engagement";
 import { COURSE_TYPE_OPTIONS, getCourseTypeDefinition, getSyncModalityLabel, normalizeCourseType } from "@/lib/course-types";
 import { CalendarDays, GraduationCap } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 type CatalogCourse = {
   id: number;
@@ -98,7 +99,7 @@ export function CourseCatalog({
               type="button"
               onClick={() => setSelectedLevel(level)}
               aria-pressed={selectedLevel === level}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedLevel === level ? "bg-primary text-white" : "bg-card text-muted-foreground hover:bg-primary/5 hover:text-primary"}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedLevel === level ? "bg-primary text-white" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary"}`}
             >
               {level === "all" ? "Todos" : level}
             </button>
@@ -109,7 +110,7 @@ export function CourseCatalog({
               type="button"
               aria-pressed={selectedCourseType === "all"}
               onClick={() => setSelectedCourseType("all")}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedCourseType === "all" ? "bg-primary text-white" : "bg-card text-muted-foreground hover:bg-primary/5 hover:text-primary"}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedCourseType === "all" ? "bg-primary text-white" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary"}`}
             >
               Todos
             </button>
@@ -147,7 +148,7 @@ export function CourseCatalog({
                 type="button"
                 aria-pressed={selectedPrice === option.id}
                 onClick={() => setSelectedPrice(option.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedPrice === option.id ? "bg-primary text-white" : "bg-card text-muted-foreground hover:bg-primary/5 hover:text-primary"}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedPrice === option.id ? "bg-primary text-white" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary"}`}
               >
                 {option.label}
               </button>
@@ -183,12 +184,15 @@ export function CourseCatalog({
       </div>
 
       {filteredCourses.length === 0 ? (
-        <div className="empty-state px-6 py-16 text-center">
-          <Search className="mx-auto mb-3 text-muted-foreground" size={40} />
-          <p className="font-bold text-foreground">Nenhum curso corresponde aos filtros atuais.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Tente outro termo ou remova algum filtro.</p>
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Ver todos os cursos</button>
-        </div>
+        <EmptyState
+          icon={<Search size={24} aria-hidden="true" />}
+          title="Nenhum curso corresponde aos filtros atuais."
+          description="Tente outro termo ou remova algum filtro."
+          action={
+            <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="btn-primary inline-flex min-h-12 items-center justify-center text-sm">Ver todos os cursos</button>
+          }
+          className="px-6 py-16 text-center"
+        />
       ) : (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {filteredCourses.map((course) => {
@@ -220,7 +224,7 @@ export function CourseCatalog({
                       </div>
                     </div>
                     <h4 className="mt-2 text-2xl font-black">{course.title}</h4>
-                    {course.category && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-red-100">{course.category}</p>}
+                    {course.category && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-brand-100">{course.category}</p>}
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col space-y-6 p-6 sm:p-8">
@@ -231,7 +235,7 @@ export function CourseCatalog({
                     {courseType.supportsSync && <span className="rounded-full border border-border px-2.5 py-1">{syncLabel}</span>}
                   </div>
                   {course.publishedOffers && course.publishedOffers.length > 0 && (
-                    <div className="rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs text-red-950 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-100">
+                    <div className="rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
                       <div className="flex items-center gap-2 font-black">
                         <GraduationCap size={15} aria-hidden="true" />
                         {course.publishedOffers.length} {course.publishedOffers.length === 1 ? "oferta publicada" : "ofertas publicadas"}

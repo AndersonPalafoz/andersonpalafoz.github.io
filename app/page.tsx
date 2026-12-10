@@ -14,11 +14,11 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [cookieStore, cmsHeroTitle, publicArticles, publicMaterials] = await Promise.all([
     cookies(),
-    getCmsContent("home", "hero_title", "Aprenda inglês com estrutura, conversa e confiança."),
+    getCmsContent("home", "hero_title", "Inglês com estrutura, conversa e acompanhamento de perto."),
     getPublicArticles(3),
     getPublicMaterials(3),
   ]);
-  const heroTitle = cmsHeroTitle.trim() || "Aprenda inglês com estrutura, conversa e confiança.";
+  const heroTitle = cmsHeroTitle.trim() || "Inglês com estrutura, conversa e acompanhamento de perto.";
   const showCookieNotice = !cookieStore.get("site-cookie-consent")?.value;
   const articles = publicArticles.articles.map((article) => ({
     title: article.title,

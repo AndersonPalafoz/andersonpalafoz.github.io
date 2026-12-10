@@ -125,7 +125,7 @@ export default function AdminForumModerationPage() {
       </div>
 
       {notice && <div role="status" className="rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-xs font-bold text-success-800">{notice}</div>}
-      {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-red-800">{error}</div>}
+      {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-brand-800">{error}</div>}
 
       <div className="surface-card p-4 flex flex-col sm:flex-row gap-3">
         <label className="relative flex-1">
@@ -143,7 +143,7 @@ export default function AdminForumModerationPage() {
       {loading ? (
         <div className="surface-card p-10 flex items-center justify-center gap-3 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={18} /> Carregando registros reais…</div>
       ) : posts.length === 0 ? (
-        <div className="surface-card p-12 text-center text-sm text-muted-foreground">Nenhum tópico persistido corresponde aos filtros atuais.</div>
+        <div className="empty-state p-12 text-sm text-muted-foreground">Nenhum tópico persistido corresponde aos filtros atuais.</div>
       ) : (
         <div className="space-y-4">
           {posts.map((post) => (
