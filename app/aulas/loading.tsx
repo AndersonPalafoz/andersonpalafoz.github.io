@@ -8,16 +8,16 @@ export default function AulasLoading() {
           <div className="mx-auto h-5 w-3/5 animate-pulse rounded-full bg-muted" />
         </div>
         <div className="surface-card h-28 animate-pulse" />
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="surface-card overflow-hidden p-0">
-              <div className="h-40 animate-pulse bg-muted" />
-              <div className="space-y-4 p-6">
-                <div className="h-5 w-20 animate-pulse rounded-full bg-muted" />
-                <div className="h-8 w-4/5 animate-pulse rounded-xl bg-muted" />
+        <div className="space-y-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="surface-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+              <div className="h-28 w-full shrink-0 animate-pulse rounded-2xl bg-muted sm:h-24 sm:w-40" />
+              <div className="min-w-0 flex-1 space-y-3">
+                <div className="h-4 w-24 animate-pulse rounded-full bg-muted" />
+                <div className="h-6 w-4/5 animate-pulse rounded-xl bg-muted" />
                 <div className="h-4 w-full animate-pulse rounded-full bg-muted" />
-                <div className="h-11 w-full animate-pulse rounded-xl bg-muted" />
               </div>
+              <div className="h-11 w-full shrink-0 animate-pulse rounded-xl bg-muted sm:w-32" />
             </div>
           ))}
         </div>

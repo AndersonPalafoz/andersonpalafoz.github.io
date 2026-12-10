@@ -8,7 +8,7 @@ import { getEffectiveRole, isSuperadmin } from "@/lib/role-capabilities";
 import { canAccessAdminPortal } from "@/lib/role-capabilities";
 
 export const metadata: Metadata = {
-  title: "Admin Panel | Anderson Palafoz",
+  title: "Painel de administração | Anderson Palafoz",
   description: "Painel administrativo para gerenciar cursos, materiais e usuários",
 };
 

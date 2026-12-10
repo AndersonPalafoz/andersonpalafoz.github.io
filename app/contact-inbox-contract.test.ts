@@ -7,7 +7,7 @@ describe("contact inbox workflow", () => {
   it("submits the public form to the contact API", () => {
     const source = read("../components/contact-form.tsx");
     expect(source).toContain('fetch("/api/contact"');
-    expect(source).toContain("Enviando sua mensagem para a central administrativa");
+    expect(source).toContain("Enviando sua mensagem — ela chega direto para mim");
     expect(source).not.toContain("window.location.href = url");
     expect(source).not.toContain("buildContactMailto");
   });

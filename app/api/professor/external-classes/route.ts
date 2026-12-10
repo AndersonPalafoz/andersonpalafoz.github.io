@@ -836,7 +836,7 @@ export async function POST(request: NextRequest) {
         <div style="font-family: Arial, sans-serif; color: #111; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px;">
           <h2 style="color: #dc2626; margin-top: 0;">Bem-vindo(a) ao Curso, ${student.name}!</h2>
           <p>Você foi cadastrado(a) com sucesso na turma <strong>${existingClass.className}</strong> (${existingClass.courseName}), vinculada à instituição <strong>${existingClass.institution}</strong> para o período <strong>${existingClass.academicTerm}</strong>.</p>
-          <p>O professor <strong>Anderson Palafoz</strong> gerencia este espaço com materiais didáticos, chamadas e notas integradas em nossa plataforma acadêmica.</p>
+          <p>Eu organizo este espaço com materiais, chamadas e notas — tudo aqui no site.</p>
           <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; margin: 20px 0;">
             <p style="margin: 0; font-size: 14px;"><strong>Seus Dados de Cadastro:</strong></p>
             <p style="margin: 5px 0 0 0; font-size: 13px; color: #4b5563;">E-mail: ${student.email}<br/>Matrícula/ID: ${student.studentIdNumber || 'Não informada'}</p>

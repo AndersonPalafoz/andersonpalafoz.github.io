@@ -44,7 +44,7 @@ const timelineEvents = [
     period: "Plataforma própria",
     titulo: "Plataforma digital com cursos e materiais",
     descricao:
-      "Escrevo meus próprios materiais e organizo cursos, worksheets e guias nesta plataforma, sempre no modelo ESA.",
+      "Escrevo meus próprios materiais e organizo cursos e worksheets neste site, sempre no modelo ESA.",
   },
 ];
 
@@ -149,34 +149,30 @@ export default function SobrePage() {
             </p>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="surface-card p-8">
-              <div className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
-                  <GraduationCap size={24} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-xl font-black text-foreground dark:text-foreground">Licenciatura em Letras com Inglês</h3>
-                  <p className="mt-1 text-xs font-black text-primary dark:text-brand-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
-                  <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
-                    Formação com habilitação específica no ensino da língua inglesa, englobando fonética, fonologia, morfologia, sintaxe, pragmática e teorias contemporâneas de aquisição de linguagem.
-                  </p>
-                </div>
+          <div className="mx-auto max-w-3xl divide-y divide-border border-y border-border">
+            <div className="flex items-start gap-5 py-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
+                <GraduationCap size={24} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-xl font-black text-foreground dark:text-foreground">Licenciatura em Letras com Inglês</h3>
+                <p className="mt-1 text-xs font-black text-primary dark:text-brand-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
+                <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
+                  Formação com habilitação específica no ensino da língua inglesa, englobando fonética, fonologia, morfologia, sintaxe, pragmática e teorias contemporâneas de aquisição de linguagem.
+                </p>
               </div>
             </div>
 
-            <div className="surface-card p-8">
-              <div className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
-                  <BookOpen size={24} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-xl font-black text-foreground dark:text-foreground">Bacharelado em Inglês</h3>
-                  <p className="mt-1 text-xs font-black text-primary dark:text-brand-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
-                  <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
-                    Aprofundamento na literatura, na estrutura formal da língua e em pesquisas acadêmicas voltadas para a análise morfossintática e o uso de recursos textuais autênticos.
-                  </p>
-                </div>
+            <div className="flex items-start gap-5 py-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
+                <BookOpen size={24} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-xl font-black text-foreground dark:text-foreground">Bacharelado em Inglês</h3>
+                <p className="mt-1 text-xs font-black text-primary dark:text-brand-400 uppercase">Universidade Federal da Bahia (UFBA)</p>
+                <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
+                  Aprofundamento na literatura, na estrutura formal da língua e em pesquisas acadêmicas voltadas para a análise morfossintática e o uso de recursos textuais autênticos.
+                </p>
               </div>
             </div>
           </div>
@@ -194,17 +190,22 @@ export default function SobrePage() {
             </p>
           </div>
 
-          <div className="space-y-6">
+          <ol className="mx-auto max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {timelineEvents.map((item, index) => (
-              <div key={index} className="surface-card p-6 sm:p-8">
-                <span className="inline-block rounded-xl bg-primary/10 text-primary dark:text-brand-400 px-3 py-1 text-xs font-bold">
-                  {item.period}
+              <li key={index} className="flex items-start gap-5 py-6">
+                <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-black text-primary dark:text-brand-400" aria-hidden="true">
+                  {index + 1}
                 </span>
-                <h3 className="mt-3 text-xl font-black text-foreground dark:text-foreground">{item.titulo}</h3>
-                <p className="mt-2 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">{item.descricao}</p>
-              </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-primary dark:text-brand-400">
+                    {item.period}
+                  </p>
+                  <h3 className="mt-1 text-xl font-black text-foreground dark:text-foreground">{item.titulo}</h3>
+                  <p className="mt-2 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">{item.descricao}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -215,18 +216,20 @@ export default function SobrePage() {
             <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-400">Investigação e Prática</p>
             <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Áreas de Pesquisa e Interesse</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-sm">
-              Temas que fundamentam a curadoria de materiais, artigos e metodologias aplicadas na plataforma.
+              Temas que fundamentam a curadoria de materiais, artigos e metodologias aplicadas por aqui.
             </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto max-w-3xl divide-y divide-border border-y border-border">
             {researchInterests.map((item) => (
-              <div key={item.titulo} className="surface-card interactive-card p-6">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
+              <div key={item.titulo} className="flex items-start gap-5 py-6">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
                   <item.icon size={22} aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 font-black text-foreground dark:text-foreground">{item.titulo}</h3>
-                <p className="mt-2 text-xs leading-6 text-muted-foreground dark:text-muted-foreground">{item.descricao}</p>
+                <div>
+                  <h3 className="font-black text-foreground dark:text-foreground">{item.titulo}</h3>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{item.descricao}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -363,7 +366,7 @@ export default function SobrePage() {
             <p className="mt-3 leading-7 text-white/85">Conheça as aulas ou me chama no WhatsApp — a gente descobre seu nível juntos.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/70 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
           </div>
         </div>

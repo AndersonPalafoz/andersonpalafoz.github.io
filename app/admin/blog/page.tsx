@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Trash2, Edit2, Plus, ArrowLeft, Loader2, FileText, Clock, Tag } from "lucide-react";
+import { Trash2, Edit2, Plus, ArrowLeft, Loader2, FileText, Clock, Tag, Search } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import BlogMarkdownPreview from "@/components/blog-markdown-preview";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface BlogPost {
   id: number;
@@ -31,6 +32,25 @@ export default function BlogPage() {
     readingTime: 5,
   });
   const [saving, setSaving] = useState(false);
+  const [postToDelete, setPostToDelete] = useState<BlogPost | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("todas");
+
+  const categories = Array.from(
+    new Set(posts.map((post) => post.category).filter((category): category is string => Boolean(category))),
+  );
+  const filteredPosts = posts.filter(
+    (post) =>
+      (categoryFilter === "todas" || post.category === categoryFilter) &&
+      post.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+  );
+
+  const openNewPostForm = () => {
+    setShowForm(true);
+    setEditingId(null);
+    setFormData({ title: "", slug: "", content: "", category: "Linguística & Ensino", readingTime: 5 });
+  };
 
   const fetchPosts = async () => {
     try {
@@ -124,13 +144,16 @@ export default function BlogPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDeletePost = async (id: number) => {
-    if (!confirm("Tem certeza que deseja deletar esta postagem?")) {
-      return;
-    }
+  const handleDeletePost = (post: BlogPost) => {
+    setPostToDelete(post);
+  };
+
+  const confirmDeletePost = async () => {
+    if (!postToDelete) return;
 
     try {
-      const response = await fetch(`/api/admin/blog/${id}`, {
+      setDeleting(true);
+      const response = await fetch(`/api/admin/blog/${postToDelete.id}`, {
         method: "DELETE",
       });
 
@@ -138,10 +161,13 @@ export default function BlogPage() {
         throw new Error("Falha ao deletar postagem");
       }
 
-      setPosts(posts.filter((p) => p.id !== id));
+      setPosts(posts.filter((p) => p.id !== postToDelete.id));
       toast.success("Postagem deletada com sucesso.");
+      setPostToDelete(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao deletar postagem.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -152,25 +178,27 @@ export default function BlogPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-2xl shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Link href="/admin" className="text-sm font-semibold text-success-600 hover:underline flex items-center gap-1">
+              <Link href="/admin" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
-              <FileText className="text-success-600" size={32} />
+              <FileText className="text-primary" size={32} />
               Blog
             </h1>
             <p className="text-muted-foreground mt-1">
-              Publique artigos acadêmicos, ensaios sobre linguística e dicas de inglês formatados em Markdown.
+              Eu publico aqui meus artigos, ensaios sobre linguística e dicas de inglês, formatados em Markdown.
             </p>
           </div>
           <button
             onClick={() => {
-              setShowForm(!showForm);
-              setEditingId(null);
-              setFormData({ title: "", slug: "", content: "", category: "Linguística & Ensino", readingTime: 5 });
+              if (showForm) {
+                setShowForm(false);
+              } else {
+                openNewPostForm();
+              }
             }}
-            className="flex items-center justify-center gap-2 bg-success-600 hover:bg-success-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md shadow-success-600/20"
+            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md shadow-primary/20"
           >
             <Plus size={20} />
             {showForm ? "Fechar Formulário" : "Novo Artigo Completo"}
@@ -181,7 +209,7 @@ export default function BlogPage() {
         {showForm && (
           <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-lg p-8 transition-all animate-fadeIn">
             <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
-              <FileText size={20} className="text-success-600" />
+              <FileText size={20} className="text-primary" />
               {editingId ? "Editar Artigo" : "Criar Novo Artigo"}
             </h2>
 
@@ -196,7 +224,7 @@ export default function BlogPage() {
                     value={formData.title}
                     onChange={(e) => handleTitleChange(e.target.value)}
                     placeholder="Ex: Morfologia e Aquisição do Inglês para Brasileiros"
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-success-600 focus:border-transparent outline-none transition"
+                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                   />
                 </div>
 
@@ -208,7 +236,7 @@ export default function BlogPage() {
                     value={formData.slug}
                     onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                     placeholder="morfologia-e-aquisicao-ingles"
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-success-600 focus:border-transparent outline-none transition font-mono text-sm bg-background"
+                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition font-mono text-sm bg-background"
                   />
                 </div>
 
@@ -221,7 +249,7 @@ export default function BlogPage() {
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                       placeholder="Ex: Linguística Aplicada"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-success-600 focus:border-transparent outline-none transition"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                     />
                   </div>
                 </div>
@@ -236,7 +264,7 @@ export default function BlogPage() {
                       max={60}
                       value={formData.readingTime}
                       onChange={(e) => setFormData({ ...formData, readingTime: parseInt(e.target.value) || 5 })}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-success-600 focus:border-transparent outline-none transition"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                     />
                   </div>
                 </div>
@@ -250,7 +278,7 @@ export default function BlogPage() {
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="Escreva seu artigo utilizando formatação Markdown (títulos ##, listas, negrito, etc.)..."
-                  className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-success-600 focus:border-transparent outline-none transition font-mono text-sm"
+                  className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition font-mono text-sm"
                 />
               </div>
 
@@ -265,7 +293,7 @@ export default function BlogPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-xl bg-success-600 hover:bg-success-700 text-white font-bold transition flex items-center gap-2 shadow-md shadow-success-600/20 disabled:opacity-50"
+                  className="px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   {editingId ? "Salvar Alterações" : "Publicar Artigo"}
@@ -277,16 +305,42 @@ export default function BlogPage() {
           </div>
         )}
 
+        {/* Busca e filtro */}
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar por título..."
+              aria-label="Buscar artigo por título"
+              className="w-full rounded-xl border border-border bg-card py-3 pl-10 pr-4 text-sm text-foreground outline-none transition focus:ring-2 focus:ring-primary"
+            />
+          </div>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Filtrar por categoria"
+            className="h-12 max-w-full rounded-xl border border-border bg-card px-3 text-sm font-bold text-foreground"
+          >
+            <option value="todas">Todas as categorias</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </div>
+
         {/* Listagem de Artigos */}
         <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-sm overflow-hidden">
           <div className="p-6 border-b border-border flex items-center justify-between">
             <h2 className="text-xl font-bold text-foreground">Artigos Publicados</h2>
-            <span className="text-sm text-muted-foreground dark:text-muted-foreground font-medium">{posts.length} artigos no blog</span>
+            <span className="text-sm text-muted-foreground dark:text-muted-foreground font-medium">{filteredPosts.length === posts.length ? `${posts.length} artigos no blog` : `${filteredPosts.length} de ${posts.length} artigos`}</span>
           </div>
 
           {loading ? (
             <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
-              <Loader2 className="animate-spin text-success-600" size={32} />
+              <Loader2 className="animate-spin text-primary" size={32} />
               <p className="text-muted-foreground font-medium">Carregando artigos...</p>
             </div>
           ) : error ? (
@@ -295,14 +349,33 @@ export default function BlogPage() {
             <div className="empty-state p-12 space-y-3">
               <FileText size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground" />
               <p className="text-muted-foreground font-medium">Nenhum artigo publicado ainda.</p>
+              <button
+                type="button"
+                onClick={openNewPostForm}
+                className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-bold transition shadow-md shadow-primary/20"
+              >
+                <Plus size={18} /> Criar o primeiro artigo
+              </button>
+            </div>
+          ) : filteredPosts.length === 0 ? (
+            <div className="empty-state p-12 space-y-3">
+              <Search size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground" />
+              <p className="text-muted-foreground font-medium">Nenhum artigo corresponde aos filtros.</p>
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(""); setCategoryFilter("todas"); }}
+                className="px-6 py-3 rounded-xl border border-border text-foreground font-semibold hover:bg-background transition"
+              >
+                Limpar filtros
+              </button>
             </div>
           ) : (
             <div className="divide-y divide-border/70">
-              {posts.map((post) => (
+              {filteredPosts.map((post) => (
                 <div key={post.id} className="p-6 hover:bg-background transition flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-success-100 text-success-700">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-primary/10 text-primary">
                         {post.category || "Geral"}
                       </span>
                       <span className="text-xs text-muted-foreground dark:text-muted-foreground font-semibold flex items-center gap-1">
@@ -313,7 +386,7 @@ export default function BlogPage() {
                     <p className="text-sm text-muted-foreground dark:text-muted-foreground font-mono">/{post.slug}</p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <Link
                       href={`/blog/${post.slug}`}
                       target="_blank"
@@ -323,12 +396,12 @@ export default function BlogPage() {
                     </Link>
                     <button
                       onClick={() => handleEditPost(post)}
-                      className="px-4 py-2 rounded-xl bg-success-50 hover:bg-success-100 text-success-700 font-semibold text-xs transition flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
                     >
                       <Edit2 size={14} /> Editar
                     </button>
                     <button
-                      onClick={() => handleDeletePost(post.id)}
+                      onClick={() => handleDeletePost(post)}
                       className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
                     >
                       <Trash2 size={14} /> Excluir
@@ -340,6 +413,16 @@ export default function BlogPage() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={postToDelete !== null}
+        title="Excluir artigo?"
+        description="Esta ação remove o artigo do blog."
+        confirmLabel="Excluir"
+        busy={deleting}
+        onConfirm={() => void confirmDeletePost()}
+        onCancel={() => setPostToDelete(null)}
+      />
     </div>
   );
 }

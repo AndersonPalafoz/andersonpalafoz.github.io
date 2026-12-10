@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck, Loader2, MessageSquare, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 type NotificationItem = {
   id: number;
@@ -23,6 +24,7 @@ export default function NotificationsPage() {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | "all" | "clear" | null>(null);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +55,6 @@ export default function NotificationsPage() {
   };
 
   const clearAll = async () => {
-    if (!confirm("Tem certeza de que deseja limpar todas as notificações?")) return;
     setBusyId("clear");
     try {
       const response = await fetch("/api/notifications", { method: "DELETE" });
@@ -91,7 +92,7 @@ export default function NotificationsPage() {
           {items.length > 0 && (
             <button
               type="button"
-              onClick={() => void clearAll()}
+              onClick={() => setConfirmClearOpen(true)}
               disabled={busyId === "clear"}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
             >
@@ -167,6 +168,7 @@ export default function NotificationsPage() {
           })}
         </div>
       )}
+      <ConfirmDialog open={confirmClearOpen} title="Limpar todas as notificações?" description="Esta ação remove todas as notificações da lista." confirmLabel="Limpar todas" busy={busyId === "clear"} onConfirm={() => { setConfirmClearOpen(false); void clearAll(); }} onCancel={() => setConfirmClearOpen(false)} />
     </main>
   );
 }

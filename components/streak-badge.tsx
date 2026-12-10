@@ -64,7 +64,7 @@ export function StreakBadge() {
         type="button"
         onClick={() => setPopoverOpen(!popoverOpen)}
         className="hidden sm:flex items-center gap-1.5 bg-warn-50 dark:bg-warn-950/40 border border-warn-200 dark:border-warn-900/50 px-3.5 py-1.5 rounded-full text-xs font-black text-warn-700 dark:text-warn-400 shadow-xs transition hover:scale-105 hover:bg-warn-100 dark:hover:bg-warn-900/40"
-        title={`🔥 ${streakDays} dias de ofensiva contínua! Clique para ver o calendário recente.`}
+        title={`${streakDays} dias de ofensiva contínua! Clique para ver o calendário recente.`}
         aria-expanded={popoverOpen}
       >
         <Flame size={15} className="text-warn-600 animate-pulse fill-warn-500" />

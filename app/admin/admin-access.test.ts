@@ -7,7 +7,7 @@ const proxy = readFileSync(resolve(root, "proxy.ts"), "utf8");
 const cmsApi = readFileSync(resolve(root, "app/api/admin/cms/route.ts"), "utf8");
 const couponsApi = readFileSync(resolve(root, "app/api/admin/coupons/route.ts"), "utf8");
 
-describe("governança das subpáginas administrativas", () => {
+describe("administração das subpáginas administrativas", () => {
   it("usa a capacidade central para proteger os painéis administrativo e docente", () => {
     expect(proxy).toContain("canAccessAdminPortal");
     expect(proxy).toContain("canAccessProfessorPortal");

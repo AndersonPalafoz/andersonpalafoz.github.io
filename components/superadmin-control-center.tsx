@@ -11,13 +11,13 @@ const superadminTools = [
 
 export function SuperadminControlCenter() {
   return (
-    <section className="overflow-hidden rounded-3xl border border-brand-100/80 bg-brand-50 shadow-[0_16px_45px_rgba(91,33,182,0.08)] dark:border-stone-800/60 dark:bg-stone-900/20" aria-labelledby="superadmin-control-center-title">
+    <section className="overflow-hidden rounded-3xl border border-brand-100/80 bg-brand-50 shadow-[0_16px_45px_rgba(214,40,40,0.06)] dark:border-stone-800/60 dark:bg-stone-900/20" aria-labelledby="superadmin-control-center-title">
       <div className="flex flex-col gap-4 border-b border-brand-100/70 p-5 dark:border-stone-800/40 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/20"><ShieldCheck size={21} /></span>
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-700 dark:text-brand-200">Camada exclusiva</p>
-            <h2 id="superadmin-control-center-title" className="mt-1 text-xl font-black text-foreground">Centro de governança global</h2>
+            <h2 id="superadmin-control-center-title" className="mt-1 text-xl font-black text-foreground">Meu centro de controle</h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">Ferramentas de marca, finanças e rastreabilidade. Essas ações não são disponibilizadas a administradores ou professores.</p>
           </div>
         </div>

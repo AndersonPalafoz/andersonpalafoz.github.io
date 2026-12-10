@@ -82,7 +82,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
         </p>
         <h2 className="text-3xl font-bold text-foreground dark:text-foreground">Envie uma mensagem</h2>
               <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">
-          Preencha os campos abaixo. Sua mensagem será encaminhada com segurança para a central administrativa do site.
+          Preencha os campos abaixo. Sua mensagem chega direto para mim.
         </p>
               {courseContext && (
                 <p className="mt-4 rounded-xl bg-primary/5 p-4 text-sm leading-6 text-brand-800 dark:bg-primary/15 dark:text-brand-200" role="note">
@@ -196,13 +196,13 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
         {isSubmitting && (
           <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl bg-primary/5 p-4 text-sm text-brand-800 dark:bg-primary/15 dark:text-brand-200">
             <Loader2 size={18} className="mt-0.5 shrink-0 animate-spin" aria-hidden="true" />
-            Enviando sua mensagem para a central administrativa...
+            Enviando sua mensagem — ela chega direto para mim...
           </p>
         )}
         {!isSubmitting && status === "success" && (
           <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-xl bg-success-50 p-4 text-sm text-success-800 dark:bg-success-950/40 dark:text-success-200">
             <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Mensagem enviada com sucesso. A equipe responderá pela central administrativa conforme a disponibilidade informada.
+            Mensagem enviada com sucesso. Eu respondo em até 24 horas úteis.
           </p>
         )}
         {!isSubmitting && status === "error" && (

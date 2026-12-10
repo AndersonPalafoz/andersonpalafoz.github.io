@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Meus cursos | Anderson Palafoz" };
+
 export default async function CursosPage() {
   const session = await getServerSession(authOptions);
   const userId = parseInt(session?.user?.id ?? "");

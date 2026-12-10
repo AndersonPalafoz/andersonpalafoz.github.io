@@ -51,8 +51,8 @@ export async function GET(request: NextRequest) {
         : null,
       signatureType: result.certificate?.signatureType || "none",
       signedAt: result.certificate?.signedAt || null,
-      workloadHours: result.course.workloadHours || 40,
-      level: result.course.level || "A1",
+      workloadHours: result.course.workloadHours ?? null,
+      level: result.course.level ?? null,
     });
   } catch (error) {
     console.error("Error generating certificate:", error);

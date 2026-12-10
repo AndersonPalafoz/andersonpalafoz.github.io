@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<any> {
     .limit(1);
 
   const title = cert.length > 0 ? `Certificado de Conclusão — ${cert[0].studentName} (${cert[0].courseTitle})` : "Verificação de Certificado | Anderson Palafoz";
-  const description = "Certificado oficial emitido pela plataforma acadêmica de Anderson Palafoz. Documento autenticado.";
+  const description = "Certificado oficial emitido por Anderson Palafoz. Documento autenticado.";
 
   return {
     title,

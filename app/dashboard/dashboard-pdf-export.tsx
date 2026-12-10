@@ -62,7 +62,7 @@ export function DashboardPdfExport({
 
   const handleShareLinkedIn = () => {
     const text = encodeURIComponent(
-      `Estou evoluindo meus estudos de inglês na Plataforma Anderson Palafoz! Já conclui ${certificatesCount} certificado(s) e mantenho ${enrollmentsCount} curso(s) ativo(s) com acompanhamento acadêmico. 🚀 #EnglishLearning #AndersonPalafoz`
+      `Estou evoluindo meus estudos de inglês na Plataforma Anderson Palafoz! Já conclui ${certificatesCount} certificado(s) e mantenho ${enrollmentsCount} curso(s) ativo(s) com acompanhamento acadêmico. #EnglishLearning #AndersonPalafoz`
     );
     const url = encodeURIComponent(window.location.origin);
     const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}&summary=${text}`;

@@ -98,8 +98,7 @@ export default function AdminNotesPage() {
           </Link>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Anotações dos Alunos</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-              Busque um aluno para consultar as anotações de aula. A remoção administrativa é registrada como soft delete:
-              o aluno vê o aviso, enquanto o conteúdo original permanece restrito à auditoria.
+              Eu busco aqui as anotações dos alunos e vejo o que foi removido: o aluno vê o aviso, e o conteúdo original fica só na auditoria.
             </p>
           </div>
 

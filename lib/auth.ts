@@ -127,6 +127,9 @@ export const authOptions: NextAuthOptions = {
           session.user.approvalStatus = token.approvalStatus as "pending" | "approved" | "rejected";
         }
         session.user.mustChangePassword = Boolean(token.mustChangePassword);
+        if (token.provider) {
+          session.user.provider = token.provider as string;
+        }
         if (token.avatarUrl) {
           session.user.avatarUrl = token.avatarUrl as string;
           session.user.image = token.avatarUrl as string;

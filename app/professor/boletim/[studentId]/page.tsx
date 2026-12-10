@@ -147,7 +147,7 @@ export default function StudentReportPage() {
             </div>
             <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
               <Building2 size={14} className="text-primary" />
-              <span>Oferta: <strong className="text-foreground dark:text-foreground">{report.context?.offerId ? `#${report.context.offerId}` : "Legada"}</strong> · Matrícula acadêmica: <strong className="text-foreground dark:text-foreground">{report.studentInfo.courseOfferStudentId ?? "legada"}</strong></span>
+              <span>Oferta: <strong className="text-foreground dark:text-foreground">{report.context?.offerId ? `#${report.context.offerId}` : "Sem oferta registrada"}</strong> · Matrícula acadêmica: <strong className="text-foreground dark:text-foreground">{report.studentInfo.courseOfferStudentId ?? "Sem matrícula registrada"}</strong></span>
             </div>
           </div>
         </section>
@@ -194,7 +194,7 @@ export default function StudentReportPage() {
 
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <div className="rounded-2xl border border-border bg-muted/60 p-4 dark:border-border dark:bg-muted/60">
-                      <div className="mb-3 flex items-center justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Notas lançadas</strong><span className="text-[10px] text-muted-foreground">{enrol.grades.length} registro(s)</span></div>
+                      <div className="mb-3 flex items-center justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Notas lançadas</strong><span className="text-[10px] text-muted-foreground">{enrol.grades.length} {enrol.grades.length === 1 ? "registro" : "registros"}</span></div>
                       {enrol.grades.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma nota lançada nesta turma.</p> : <div className="space-y-2">{enrol.grades.map((grade) => <div key={grade.id} className="flex items-start justify-between gap-3 border-b border-border/70 pb-2 text-xs last:border-0 last:pb-0 dark:border-border"><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{grade.assessmentTitle}</p>{grade.feedback && <p className="mt-0.5 break-words text-muted-foreground">{grade.feedback}</p>}</div><span className="shrink-0 whitespace-nowrap font-black text-primary">{grade.score} / {grade.maxScore}</span></div>)}</div>}
                     </div>
                     <div className="rounded-2xl border border-border bg-muted/60 p-4 dark:border-border dark:bg-muted/60 space-y-3">

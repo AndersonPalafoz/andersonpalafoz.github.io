@@ -48,7 +48,7 @@ describe("ContactForm interaction", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
 
     expect(screen.getByRole("button", { name: /Preparando mensagem/ })).toHaveProperty("disabled", true);
-    expect(screen.getByRole("status").textContent).toContain("central administrativa");
+    expect(screen.getByRole("status").textContent).toContain("chega direto para mim");
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
       "/api/contact",

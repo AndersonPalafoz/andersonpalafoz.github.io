@@ -283,7 +283,7 @@ export default function AdminMedalsPage() {
             </Link>
             <div className="section-kicker w-fit"><Award size={15} /> Medalhas</div>
             <h1 className="max-w-3xl break-words text-[clamp(1.85rem,7vw,2.7rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere]">Medalhas e conquistas</h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Organize reconhecimentos acadêmicos, acompanhe concessões e premie evidências de aprendizagem com clareza.</p>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Eu organizo os reconhecimentos acadêmicos, acompanho as concessões e premio as evidências de aprendizagem.</p>
           </div>
           <div className="relative z-[1] rounded-2xl border border-primary/15 bg-white/75 p-4 shadow-sm backdrop-blur dark:border-brand-900/40 dark:bg-background/25">
             <div className="flex items-start gap-3">

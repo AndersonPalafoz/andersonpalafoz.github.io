@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { BookOpen, Calendar, Clock, Star, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
+import { BlogMarkdownContent } from "@/components/blog-markdown-content";
 
 interface CommentReply {
   id: number;
@@ -185,9 +186,7 @@ export default function BlogArticlePage({
             )}
           </div>
 
-          <div className="prose prose-stone max-w-none whitespace-pre-wrap text-lg leading-relaxed text-muted-foreground dark:prose-invert dark:text-muted-foreground mb-12">
-            {article.content}
-          </div>
+          <BlogMarkdownContent markdown={article.content} className="prose prose-stone mb-12 max-w-none text-lg leading-relaxed text-muted-foreground dark:prose-invert dark:text-muted-foreground prose-headings:text-foreground prose-a:text-primary prose-blockquote:border-primary/40" />
         </article>
 
         {/* Seção de Comentários e Avaliações */}

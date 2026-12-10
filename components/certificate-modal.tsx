@@ -60,8 +60,8 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
       </Button>
 
       {showModal && certData && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-8 shadow-2xl relative space-y-6 border-8 border-primary/10 print:border-none">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center overflow-y-auto p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-8 shadow-2xl relative space-y-6 border-8 border-primary/10 print:border-none">
             <div className="text-center space-y-3">
               <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-2">
                 <Award size={36} />
@@ -76,9 +76,15 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
                 concluiu com êxito o programa de ensino de inglês e capacitação acadêmica correspondente ao curso:
               </p>
               <h4 className="text-xl font-bold text-primary">{titleForDisplay}</h4>
-              <p className="text-xs text-muted-foreground font-semibold pt-1">
-                Carga Horária: {certData.workloadHours || 40} horas  •  Nível: {certData.level || "A1"}
-              </p>
+              {/* PUB2-02: sem fallback inventado no documento oficial — o campo
+                  só aparece quando o banco tem o valor. */}
+              {(certData.workloadHours || certData.level) && (
+                <p className="text-xs text-muted-foreground font-semibold pt-1">
+                  {certData.workloadHours ? `Carga Horária: ${certData.workloadHours} horas` : null}
+                  {certData.workloadHours && certData.level ? "  •  " : null}
+                  {certData.level ? `Nível: ${certData.level}` : null}
+                </p>
+              )}
               <p className="text-xs text-muted-foreground pt-1">Ministrado pelo Prof. {certData.instructor}</p>
             </div>
 

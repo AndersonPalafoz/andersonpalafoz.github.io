@@ -167,7 +167,7 @@ export default function AdminEnrollmentsPage() {
               <ChevronLeft size={16} /> Voltar ao painel
             </Link>
             <h1 className="text-2xl font-black text-foreground dark:text-foreground">Matrículas</h1>
-            <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Vincule alunos aos cursos e preserve o histórico em caso de desistência.</p>
+            <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Eu vinculo os alunos aos cursos e guardo o histórico mesmo quando alguém desiste.</p>
           </div>
           <div className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-primary/5 text-primary sm:flex"><GraduationCap size={26} /></div>
         </div>
@@ -176,8 +176,8 @@ export default function AdminEnrollmentsPage() {
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
         {/* Modal de Confirmação de Desvinculação com Progresso Atual */}
         {confirmingEnrollment && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn">
-            <div className="w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-xl space-y-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 animate-fadeIn">
+            <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-xl space-y-4">
               <div className="flex items-center gap-3 text-primary">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/5"><AlertTriangle size={24} /></div>
                 <div>

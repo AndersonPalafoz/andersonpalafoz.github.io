@@ -35,7 +35,7 @@ interface RevisionItem {
 }
 
 const PAGE_OPTIONS = [
-  { value: "brand", label: "🎨 Marca, Logo e Identidade Visual" },
+  { value: "brand", label: "Marca, Logo e Identidade Visual" },
   { value: "global", label: "Global (Todo o site / Navbar / Rodapé)" },
   { value: "home", label: "Página Inicial (Home)" },
   { value: "sobre", label: "Sobre o Professor" },
@@ -360,7 +360,7 @@ export default function AdminCmsPage() {
             <h1 className="text-3xl font-black text-foreground dark:text-foreground tracking-tight flex items-center gap-3">
               <Globe className="text-primary" size={30} /> Conteúdo do site
             </h1>
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">Gerenciamento universal de conteúdo com histórico de revisões, editor visual rico, status, tags e duplicação em tempo real.</p>
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">Eu gerencio o conteúdo do site aqui: revisões, editor visual, status, tags e duplicação.</p>
             <p className="mt-2 inline-flex rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100">Controle exclusivo de superadmin</p>
           </div>
           <div className="flex items-center gap-2 bg-primary/5 border border-primary/25 px-4 py-2.5 rounded-2xl">

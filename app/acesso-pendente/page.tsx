@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Acesso pendente | Anderson Palafoz",
+  description: "Sua conta está aguardando aprovação. Eu analiso seu pedido antes de liberar o acesso.",
+};
 
 export default function PendingAccessPage() {
   return (
@@ -18,7 +24,7 @@ export default function PendingAccessPage() {
             Voltar para o início
           </Link>
           <Link href="/contato" className="btn-secondary inline-flex min-h-12 items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-            Falar com Anderson
+            Fala comigo
           </Link>
         </div>
       </section>

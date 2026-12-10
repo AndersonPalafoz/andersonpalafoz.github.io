@@ -19,7 +19,7 @@ export function MaterialLoginLock({ materialId }: { materialId?: number }) {
       <LogIn size={14} aria-hidden="true" />
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-56 -translate-x-1/2 rounded-lg bg-stone-900 px-3 py-2 text-center text-[11px] font-semibold leading-4 text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-56 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-stone-900 px-3 py-2 text-center text-[11px] font-semibold leading-4 text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         Este material é protegido. Entre na sua conta para liberar o download.
       </span>

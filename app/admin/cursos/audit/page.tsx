@@ -84,7 +84,7 @@ export default function CourseActivityAuditPage() {
               <ShieldCheck className="text-primary" size={28} /> Registro de Atividades da Lixeira
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Rastreamento detalhado de quais administradores excluíram, restauraram ou operaram cursos em lote no sistema. Total de {total} registro(s).
+              Eu vejo aqui quem excluiu, restaurou ou operou cursos em lote. Total de {total} registros.
             </p>
           </div>
           <button
@@ -99,7 +99,7 @@ export default function CourseActivityAuditPage() {
                   [
                     formatDate(log.createdAt),
                     log.userName || "Administrador",
-                    log.userEmail || "palafozanderson@gmail.com",
+                    log.userEmail || "Usuário não identificado",
                     actionLabels[log.action]?.label || log.action,
                     log.targetIds,
                     log.details || "Sem detalhes",
@@ -160,7 +160,7 @@ export default function CourseActivityAuditPage() {
                         <td data-label="Data / hora" className="py-3 px-3 font-medium text-muted-foreground whitespace-nowrap">{formatDate(log.createdAt)}</td>
                         <td data-label="Administrador" className="py-3 px-3">
                           <span className="font-bold text-foreground block">{log.userName || "Admin"}</span>
-                          <span className="text-[11px] text-muted-foreground">{log.userEmail || "palafozanderson@gmail.com"}</span>
+                          <span className="text-[11px] text-muted-foreground">{log.userEmail || "Usuário não identificado"}</span>
                         </td>
                         <td data-label="Ação" className="py-3 px-3">
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold ${badge.color}`}>

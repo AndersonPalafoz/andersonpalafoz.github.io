@@ -1028,12 +1028,12 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
 
       {issueCert && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="certificate-branding-title"
         >
-          <div className="surface-card w-full max-w-xl space-y-6 rounded-2xl border border-border bg-background p-6 shadow-2xl">
+          <div className="surface-card w-full max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-6 rounded-2xl border border-border bg-background p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
@@ -1170,12 +1170,12 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
       {/* Modal para emitir a pessoa sem cadastro */}
       {showUnregisteredModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="unregistered-cert-title"
         >
-          <div className="surface-card w-full max-w-lg space-y-6 rounded-2xl border border-border bg-background p-6 shadow-2xl">
+          <div className="surface-card w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-6 rounded-2xl border border-border bg-background p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
@@ -1406,12 +1406,12 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
 
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-certificate-title"
         >
-          <div className="surface-card w-full max-w-md space-y-5 rounded-2xl border border-brand-500/30 bg-background p-6 shadow-2xl">
+          <div className="surface-card w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-5 rounded-2xl border border-brand-500/30 bg-background p-6 shadow-2xl">
             <div className="flex items-start gap-3">
               <div className="rounded-xl bg-primary/10 p-3 text-primary">
                 <Trash2 size={22} />

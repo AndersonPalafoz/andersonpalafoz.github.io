@@ -12,7 +12,7 @@ const teachingOperations = [
 
 const globalOperations = [
   { label: "Escopo global", detail: "Visualiza e opera registros de todos os professores, turmas e cursos.", href: "/admin/relatorios-academicos", icon: Globe2 },
-  { label: "Governança", detail: "Gerencia permissões, usuários, conteúdo, integrações e configurações.", href: "/admin/usuarios", icon: ShieldCheck },
+  { label: "Permissões e acessos", detail: "Quem pode ver, editar e aprovar o quê.", href: "/admin/usuarios", icon: ShieldCheck },
   { label: "Conteúdo acadêmico", detail: "Edita cursos, módulos, materiais, avaliações e modelos reutilizáveis.", href: "/admin/cursos", icon: BookOpenCheck },
   { label: "Certificação oficial", detail: "Revisa pendências, modelos, assinaturas e validações públicas.", href: "/admin/certificados", icon: FileSignature },
 ];
@@ -61,7 +61,7 @@ export function AdminCapabilityMap({ isSuperadmin = false }: { isSuperadmin?: bo
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="section-kicker">Matriz operacional</p>
-            <h2 id="admin-capability-map-title" className="mt-1 text-xl font-black text-foreground">{isSuperadmin ? "Hierarquia de operações da plataforma" : "Operações docentes sob governança global"}</h2>
+            <h2 id="admin-capability-map-title" className="mt-1 text-xl font-black text-foreground">{isSuperadmin ? "Hierarquia de operações da plataforma" : "O que cada papel pode fazer"}</h2>
             <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">{isSuperadmin ? "Superadministração reúne as capacidades de administrador e professor, com ferramentas adicionais de marca, finanças e auditoria." : "O administrador pode executar as operações do professor, mas trabalha com visão transversal, controle de todos os registros e ações administrativas adicionais."}</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-2 text-[10px] font-black uppercase tracking-wide text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-300"><ShieldCheck size={14} /> Escopo global</span>

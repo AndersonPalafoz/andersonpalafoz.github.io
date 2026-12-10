@@ -875,7 +875,7 @@ export function CertificateTemplateManager() {
                             <input type="text" value={el.content} onChange={e => updateElement(el.id, { content: e.target.value })} className="h-8 w-full rounded-lg border border-border px-2 text-[11px] text-foreground" placeholder="Use {{studentName}}" />
                           </label>}
 
-                          {el.type === "shape" && <div className="grid grid-cols-3 gap-2">
+                          {el.type === "shape" && <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                             <label className="space-y-1 text-[10px] font-bold text-muted-foreground">Forma
                               <select value={el.shape || "rectangle"} onChange={e => updateElement(el.id, { shape: e.target.value as CertificateCompositionElement["shape"] })} className="h-8 w-full rounded-lg border border-border bg-background px-1 text-[10px] text-foreground"><option value="rectangle">Retângulo</option><option value="circle">Círculo</option><option value="pill">Pílula</option><option value="diamond">Losango</option></select>
                             </label>
@@ -889,7 +889,7 @@ export function CertificateTemplateManager() {
 
                           {el.type !== "image" && el.type !== "shape" && <label className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground">Cor <input type="color" value={el.color || "#24313a"} onChange={e => updateElement(el.id, { color: e.target.value })} className="h-7 w-10 cursor-pointer rounded border border-border bg-background p-0.5" /></label>}
 
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                             <label className="space-y-1 text-[10px] font-bold text-muted-foreground"><span className="flex items-center gap-1"><RotateCw size={10} /> Rotação</span>
                               <input type="number" min={-180} max={180} value={el.rotation || 0} onChange={e => updateElement(el.id, { rotation: Number(e.target.value) || 0 })} className="h-8 w-full rounded-lg border border-border bg-background px-2 text-[11px] text-foreground" />
                             </label>

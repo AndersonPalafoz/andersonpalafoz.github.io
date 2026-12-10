@@ -53,7 +53,7 @@ const studentNavItems: NavigationItem[] = [
   { href: "/dashboard/atividades", label: "Atividades", icon: CheckSquare },
   { href: "/dashboard/biblioteca", label: "Biblioteca", icon: Library },
   { href: "/dashboard/calendario", label: "Calendário", icon: Calendar },
-  { href: "/dashboard/desejos", label: "Lista de Desejos", icon: Heart },
+  { href: "/dashboard/desejos", label: "Meus cursos salvos", icon: Heart },
   { href: "/dashboard/notificacoes", label: "Notificações", icon: Bell },
   { href: "/dashboard/perfil#medals-title", label: "Medalhas", icon: Award },
   { href: "/dashboard/certificados", label: "Certificados", icon: Award },
@@ -321,18 +321,18 @@ export default function DashboardLayout({
       {/* Tour Guiado Modal */}
       {showTour && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground max-w-md w-full rounded-3xl p-6 border border-border shadow-2xl relative space-y-4">
+          <div className="bg-card text-card-foreground max-w-md w-full rounded-3xl p-6 border border-border shadow-2xl relative space-y-4 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-2xl bg-primary text-white flex items-center justify-center font-bold">
                 <Sparkles size={20} />
               </div>
               <div>
-                <h3 className="font-bold text-lg">Bem-vindo(a) à Nova Minha Área!</h3>
-                <p className="text-xs text-muted-foreground">Orientações de acesso docente</p>
+                <h3 className="font-bold text-lg">Te mostro rapidinho onde fica tudo</h3>
+                <p className="text-xs text-muted-foreground">Um tour rapidinho pela sua área</p>
               </div>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              A navegação agora usa uma única barra lateral. As seções de aprendizado, docência, administração e superadmin aparecem somente quando o seu papel possui acesso autorizado.
+              Eu organizei tudo numa barra lateral só: o que é de aluno, de professor e de gestão aparece conforme o seu acesso.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -459,6 +459,7 @@ export default function DashboardLayout({
         <header className="dashboard-topbar flex items-center justify-between border-b border-border/70 p-4 text-card-foreground shadow-sm md:hidden">
           <div className="min-w-0"><p className="truncate font-bold text-foreground">{activeTitle}</p><p className="text-[10px] font-black uppercase tracking-[0.12em] text-muted-foreground">{roleLabel(visibleRole)}</p></div>
           <div className="flex shrink-0 items-center gap-2">
+            <NotificationBell />
             <Link
               href="/"
               aria-label="Voltar para a página inicial do site"

@@ -128,7 +128,7 @@ export default function AdminReviewsPage() {
           <p className="mt-4 section-kicker">Relacionamento e Moderação</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground">Comentários e avaliações</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Filtre por curso ou artigo, analise feedback dos alunos e responda com o selo oficial de professor.
+            Eu filtro por curso ou artigo, leio o feedback dos alunos e respondo com o selo oficial de professor.
           </p>
 
           <div className="mt-6 flex gap-3 border-b border-border pb-px">

@@ -194,48 +194,43 @@ export function CourseCatalog({
           className="px-6 py-16 text-center"
         />
       ) : (
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-4">
           {filteredCourses.map((course) => {
             const hasAccess = enrolled.has(course.id);
             const courseType = getCourseTypeDefinition(course.courseType);
             const syncLabel = getSyncModalityLabel(course.syncModality);
             const wasPurchased = purchased.has(course.id);
             return (
-              <article key={course.id} className="surface-card interactive-card group flex flex-col overflow-hidden">
-                <div className="bg-primary text-white">
-                  {course.imageUrl ? <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} className="h-40 w-full object-cover" /> : <div className="h-3 bg-primary" />}
-                  <div className="p-6">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap gap-2">
-                          <span
-                            aria-label={`Tipo de curso: ${courseType.label}`}
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide shadow-sm ${courseType.className}`}
-                          >
-                            <BookOpen size={12} aria-hidden="true" /> {courseType.tag}
-                          </span>
-                          <span aria-label="Origem: Curso interno" className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-white">Curso interno</span>
-                        </div>
-                        <div className="mt-2 text-4xl font-black">{course.level}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-black">{course.isFree ? "Gratuito" : "Pago"}</span>
-                        <WishlistToggle courseId={course.id} initialSaved={wishlist.has(course.id)} />
-                      </div>
-                    </div>
-                    <h4 className="mt-2 text-2xl font-black">{course.title}</h4>
-                    {course.category && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-brand-100">{course.category}</p>}
+              <article key={course.id} className="surface-card interactive-card group flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-6">
+                {course.imageUrl ? (
+                  <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} className="h-24 w-full shrink-0 rounded-2xl object-cover sm:h-28 sm:w-44" />
+                ) : (
+                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-2xl bg-primary text-3xl font-black text-white sm:h-28 sm:w-44" aria-hidden="true">
+                    {course.level}
                   </div>
-                </div>
-                <div className="flex flex-1 flex-col space-y-6 p-6 sm:p-8">
-                  <p className="flex-1 text-muted-foreground">{course.description || "Curso estruturado de inglês com metodologia ESA."}</p>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground">
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      aria-label={`Tipo de curso: ${courseType.label}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide shadow-sm ${courseType.className}`}
+                    >
+                      <BookOpen size={12} aria-hidden="true" /> {courseType.tag}
+                    </span>
+                    <span aria-label="Origem: Curso interno" className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-primary">Curso interno</span>
+                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-black">{course.isFree ? "Gratuito" : "Pago"}</span>
+                    <span className="ml-auto"><WishlistToggle courseId={course.id} initialSaved={wishlist.has(course.id)} /></span>
+                  </div>
+                  <h4 className="mt-3 text-2xl font-black text-foreground group-hover:text-primary">{course.title}</h4>
+                  {course.category && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{course.category}</p>}
+                  {course.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{course.description}</p>}
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground">
                     <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary" />{course.modules ?? 0} módulos</span>
                     <span className="rounded-full border border-border px-2.5 py-1">{courseType.shortLabel}</span>
                     {courseType.supportsSync && <span className="rounded-full border border-border px-2.5 py-1">{syncLabel}</span>}
                   </div>
                   {course.publishedOffers && course.publishedOffers.length > 0 && (
-                    <div className="rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
+                    <div className="mt-3 rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
                       <div className="flex items-center gap-2 font-black">
                         <GraduationCap size={15} aria-hidden="true" />
                         {course.publishedOffers.length} {course.publishedOffers.length === 1 ? "oferta publicada" : "ofertas publicadas"}
@@ -250,11 +245,11 @@ export function CourseCatalog({
                       </div>
                     </div>
                   )}
-                  <div className="space-y-3 border-t border-border/70 pt-6">
-                    <div className="flex items-center justify-between gap-3"><span className={`text-sm font-black ${course.isFree ? "text-success-700" : "text-warn-700"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-full bg-success-100 px-2.5 py-1 text-[11px] font-black text-success-700">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
-                    <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
-                    {course.externalRedirectUrl && (course.courseType === 1 || course.courseType === 4) && <p className="text-center text-[11px] font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
-                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col gap-3 sm:w-52 sm:items-stretch">
+                  <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-sm font-black ${course.isFree ? "text-success-700" : "text-warn-700"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-full bg-success-100 px-2.5 py-1 text-[11px] font-black text-success-700">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
+                  <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
+                  {course.externalRedirectUrl && (course.courseType === 1 || course.courseType === 4) && <p className="text-center text-[11px] font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
                 </div>
               </article>
             );

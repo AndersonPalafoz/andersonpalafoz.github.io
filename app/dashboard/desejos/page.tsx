@@ -70,7 +70,7 @@ export default function WishlistPage() {
       if (!response.ok) throw new Error(data.error || "Não foi possível remover o curso.");
       
       setItems((current) => current.filter((item) => item.course?.id !== courseId));
-      toast.success(`Curso "${courseTitle}" removido da sua Lista de Desejos.`);
+      toast.success(`Curso "${courseTitle}" removido dos seus cursos salvos.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao remover curso da lista.");
     } finally {
@@ -83,9 +83,9 @@ export default function WishlistPage() {
       <header className="border-b border-border pb-6 dark:border-border">
         <span className="section-kicker">Planejamento de estudos</span>
         <h1 className="mt-3 flex items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">
-          <Heart className="fill-brand-600 text-primary" size={32} /> Lista de Desejos
+          <Heart className="fill-brand-600 text-primary" size={32} /> Meus cursos salvos
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Cursos salvos para matrícula futura, consulta e planejamento de estudos.        </p>
+        <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Os cursos que eu quero fazer depois ficam guardados aqui.</p>
       </header>
 
       <section aria-label="Filtros da lista de desejos" className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card md:flex-row">
@@ -121,7 +121,7 @@ export default function WishlistPage() {
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="empty-state p-12 text-muted-foreground dark:text-muted-foreground">
-          Sua Lista de Desejos ainda não possui cursos para estes filtros.
+          Você ainda não tem cursos salvos para estes filtros.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -151,7 +151,7 @@ export default function WishlistPage() {
                 </div>
                 <div className="space-y-3 p-6">
                   <h2 className="text-lg font-black leading-snug text-foreground">{course.title}</h2>
-                  <p className="line-clamp-2 text-sm text-muted-foreground dark:text-muted-foreground">{course.description || "Curso de inglês da plataforma Anderson Palafoz."}</p>
+                  <p className="line-clamp-2 text-sm text-muted-foreground dark:text-muted-foreground">{course.description || "Curso de inglês que eu preparo para você."}</p>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-border p-6 pt-4">

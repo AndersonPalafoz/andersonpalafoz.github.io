@@ -37,10 +37,10 @@ describe("StudentStyleDashboardStats", () => {
         materialsCount={0}
         enrollmentsCount={0}
         isLoading
-        contextLabel="Governança da plataforma"
+        contextLabel="Administração da plataforma"
       />,
     );
 
-    expect(screen.getByRole("region", { name: "Governança da plataforma em carregamento" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "Administração da plataforma em carregamento" })).toBeDefined();
   });
 });

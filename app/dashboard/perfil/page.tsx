@@ -16,6 +16,8 @@ const ROLE_LABEL: Record<string, string> = {
   user: "Aluno",
 };
 
+export const metadata = { title: "Meu Perfil | Anderson Palafoz" };
+
 export default async function PerfilPage() {
   const session = await getServerSession(authOptions);
   const dbUser = session?.user?.email ? await getUserByEmail(session.user.email) : null;
@@ -70,7 +72,7 @@ export default async function PerfilPage() {
             </div>
             <div className="flex items-center gap-3">
               <ShieldCheck size={16} aria-hidden="true" className="text-primary flex-shrink-0" />
-              <p className="text-sm text-foreground dark:text-muted-foreground">Conectado via Google</p>
+              <p className="text-sm text-foreground dark:text-muted-foreground">{session?.user?.provider === "google" ? "Conectado via Google" : "Conectado por e-mail"}</p>
             </div>
           </div>
 

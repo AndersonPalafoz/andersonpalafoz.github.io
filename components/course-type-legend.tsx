@@ -14,23 +14,24 @@ export function CourseTypeLegend() {
         </span>
         <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary transition-transform duration-200 group-open:rotate-180 dark:bg-primary/15 dark:text-brand-200">⌄</span>
       </summary>
-      <div className="grid gap-3 border-t border-border bg-muted/20 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-5">
+      <ul className="divide-y divide-border border-t border-border bg-muted/20 p-5 sm:p-6">
         {COURSE_TYPE_OPTIONS.map((courseType, index) => {
           const Icon = TYPE_ICONS[index];
           return (
-            <article key={courseType.id} className={`rounded-2xl border p-4 ${courseType.className}`}>
-              <div className="flex items-start justify-between gap-3">
-                <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${courseType.accentClassName}`} aria-hidden="true">
-                  <Icon size={17} />
+            <li key={courseType.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+              <span className={`mt-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${courseType.accentClassName}`} aria-hidden="true">
+                <Icon size={17} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-black text-foreground">
+                  {courseType.shortLabel} <span className="ml-1 text-[10px] font-black uppercase tracking-wide text-muted-foreground">Tipo {courseType.id}</span>
                 </span>
-                <span className="text-[10px] font-black uppercase tracking-wide">Tipo {courseType.id}</span>
-              </div>
-              <h3 className="mt-4 text-sm font-black">{courseType.shortLabel}</h3>
-              <p className="mt-2 text-xs leading-5 opacity-90">{courseType.description}</p>
-            </article>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{courseType.description}</span>
+              </span>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </details>
   );
 }

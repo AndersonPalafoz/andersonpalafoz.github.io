@@ -207,13 +207,16 @@ export function EnrollButton({
       <button
         type="button"
         onClick={handleEnroll}
-        disabled={loading || status === "loading" || (requireOfferSelection && hasOfferContext && !effectiveSelectedOfferId)}
+        disabled={loading || status === "loading"}
         className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
         {!loading && !isFree && <CreditCard size={18} aria-hidden="true" />}
         {isFree ? <span>Inscrever-se no Curso Gratuitamente</span> : <span>Comprar agora {Number(price) > 0 ? `• R$ ${Number(price).toFixed(2).replace(".", ",")}` : ""}</span>}
       </button>
+      {requireOfferSelection && hasOfferContext && !effectiveSelectedOfferId && !message && (
+        <p className="text-sm text-muted-foreground">Escolha uma oferta acima para continuar.</p>
+      )}
       {message && <p id={`course-offer-message-${courseId}`} className="text-sm font-medium text-primary" role="alert">{message}</p>}
     </div>
   );

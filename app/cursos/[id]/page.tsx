@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
@@ -18,6 +19,26 @@ import { listPublishedCourseOffers } from "@/lib/course-offer-service";
 import { ExternalCourseCta } from "@/components/external-course-cta";
 import { EmptyState } from "@/components/empty-state";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const course = await getCourseById(Number(id));
+    if (course?.title) {
+      return {
+        title: `${course.title} | Anderson Palafoz`,
+        description: course.description || `Curso de inglês com Anderson Palafoz.`,
+      };
+    }
+  } catch (error) {
+    console.error("CoursePage generateMetadata: failed to load course", error);
+  }
+  return { title: "Curso de inglês | Anderson Palafoz" };
+}
+
 async function CourseModulesList({ courseId, userId, offerId }: { courseId: number; userId?: number; offerId?: number | null }) {
   let modules: any[] = [];
   try {
@@ -27,7 +48,15 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
   }
 
   if (!modules || modules.length === 0) {
-    return <p className="text-muted-foreground dark:text-muted-foreground text-sm">Nenhum módulo cadastrado para este curso ainda.</p>;
+    return (
+      <div className="rounded-2xl border border-warn-200 bg-warn-50 p-6 shadow-sm dark:border-warn-800 dark:bg-warn-950/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div role="status" className="text-sm leading-6 text-warn-950 dark:text-warn-100">
+          <p className="font-bold text-base mb-1">Conteúdo em preparação</p>
+          <p>Este curso ainda não tem módulos publicados. O progresso e o certificado permanecerão bloqueados até que o conteúdo seja disponibilizado.</p>
+        </div>
+        <CourseWaitlistButton courseId={courseId} />
+      </div>
+    );
   }
 
   // Buscar progresso de aulas do usuário se logado
@@ -79,13 +108,13 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
       {modulesWithLessons.map(({ mod, lessons, completedInMod }) => {
         return (
           <div key={mod.id} className="surface-card p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="min-w-0">
                 <span className="text-xs font-bold uppercase tracking-wider text-primary">Módulo {mod.order}</span>
                 <h3 className="text-xl font-bold text-foreground mt-1">{mod.title}</h3>
                 {mod.description && <p className="text-foreground dark:text-muted-foreground text-sm mt-1">{mod.description}</p>}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <span className="text-xs font-semibold bg-muted px-3 py-1 rounded-full text-foreground dark:text-muted-foreground">
                   {completedInMod}/{lessons.length} concluídas
                 </span>
@@ -115,7 +144,7 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className={`font-semibold transition ${isDone ? "text-success-700" : "text-foreground group-hover:text-primary"}`}>
+                            <p className={`font-semibold transition line-clamp-2 ${isDone ? "text-success-700" : "text-foreground group-hover:text-primary"}`}>
                               Aula #{lesson.order}: {lesson.title}
                             </p>
                             {isDone && (
@@ -123,17 +152,18 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
                                 <CheckCircle size={12} aria-hidden="true" /> Concluída
                               </span>
                             )}
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">Listening & Speaking</span>
                           </div>
                           {lesson.description && (
                             <p className="text-xs text-muted-foreground dark:text-muted-foreground line-clamp-1">{lesson.description}</p>
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground dark:text-muted-foreground flex-shrink-0">
-                        <Clock size={14} aria-hidden="true" />
-                        <span>{lesson.duration || 15} min</span>
-                      </div>
+                      {lesson.duration ? (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground dark:text-muted-foreground flex-shrink-0">
+                          <Clock size={14} aria-hidden="true" />
+                          <span>{lesson.duration} min</span>
+                        </div>
+                      ) : null}
                     </Link>
                   );
                 })}
@@ -259,12 +289,12 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
         />
 
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex shrink-0 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
               {formatLevel(course.level)}
             </span>
             {user && (
-                <span className="text-sm font-bold text-foreground bg-muted px-4 py-1.5 rounded-full">
+                <span className="min-w-0 text-sm font-bold text-foreground bg-muted px-4 py-1.5 rounded-full">
                 Progresso: {progressPercentage}% concluído {totalLessonsCount > 0 ? `(${completedLessonsCount}/${totalLessonsCount} aulas)` : "(aulas ainda não publicadas)"}
               </span>
             )}

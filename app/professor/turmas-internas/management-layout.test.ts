@@ -19,7 +19,7 @@ describe("internal class management layout", () => {
   });
 
   it("exposes the operational tabs and preserves the internal domain boundary", () => {
-    const detail = read("components/internal-class-detail-tabs.tsx");
+    const detail = read("components/internal-class-detail.tsx");
     const page = read("app/professor/turmas-internas/[id]/page.tsx");
     expect(detail).toContain("Visão geral");
     expect(detail).toContain("Presença");

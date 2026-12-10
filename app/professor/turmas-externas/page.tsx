@@ -6,8 +6,9 @@ import { useSession } from "next-auth/react";
 import Papa from "papaparse";
 import Link from "next/link";
 import { AcademicReportFilter, REPORT_MIN_GRADE, REPORT_MIN_ATTENDANCE, academicReportFilterLabel, filterAcademicReportRows, getMaxAbsenceFromMinimumAttendance, getMinimumAttendanceFromMaxAbsence, hasFailedByGrade, hasFailedByAttendance, summarizeAcademicReportRows } from "@/lib/external-academic-report";
-import { ArrowLeft, BookOpen, Building2, Plus, Trash2, Users, Loader2, AlertCircle, Search, Edit3, X, FileSpreadsheet, BarChart3, CheckCircle2, Award, FileText, Calendar, Mail, MoreVertical, Clock3, ClipboardCheck, AlertTriangle, Sparkles, RefreshCw } from "lucide-react";
+import { ArrowLeft, BookOpen, Building2, Plus, Trash2, Users, Loader2, AlertCircle, Search, Edit3, X, FileSpreadsheet, BarChart3, CheckCircle2, Award, FileText, Calendar, CalendarDays, Mail, MoreVertical, Clock3, ClipboardCheck, AlertTriangle, Sparkles, RefreshCw, Timer } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { calculateSimalComposite } from "@/lib/simal-grading";
 import { calculateCourseGrade, normalizeGradeInput, parseGradeNumber } from "@/lib/course-grading";
 import { canAccessAdminPortal } from "@/lib/role-capabilities";
@@ -275,6 +276,7 @@ export default function TurmasExternasPage() {
   const [sendingEmailId, setSendingEmailId] = useState<number | null>(null);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<Date | null>(null);
   const [isClassFormOpen, setIsClassFormOpen] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState<null | { title: string; description: string; confirmLabel: string; run: () => void }>(null);
 
   const describeApiError = (status: number, fallback: string) => {
     if (status === 401) return { title: "Sessão necessária", message: "Sua sessão não está ativa. Entre novamente para acessar as turmas externas.", action: "Fazer login" };
@@ -901,7 +903,6 @@ export default function TurmasExternasPage() {
   };
 
   const handleDuplicateClass = async (classItem: ExternalClassItem) => {
-    if (!window.confirm(`Duplicar a turma “${classItem.className}” sem copiar alunos, notas ou chamadas?`)) return;
     try {
       setSubmitting(true);
       const res = await fetch("/api/professor/external-classes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "duplicateClass", classId: classItem.id }) });
@@ -1040,7 +1041,6 @@ export default function TurmasExternasPage() {
   };
 
   const handleDeleteStudent = async (studentId: number) => {
-    if (!window.confirm("Deseja realmente remover este aluno da turma?")) return;
     try {
       const res = await fetch("/api/professor/external-classes", {
         method: "POST",
@@ -1282,7 +1282,6 @@ export default function TurmasExternasPage() {
   };
 
   const handleDeleteGrade = async (gradeId: number) => {
-    if (!window.confirm("Deseja realmente excluir esta nota?")) return;
     try {
       const res = await fetch("/api/professor/external-classes", {
         method: "POST",
@@ -1336,7 +1335,6 @@ export default function TurmasExternasPage() {
   };
 
   const handleDeleteMaterial = async (materialId: number) => {
-    if (!window.confirm("Deseja realmente remover este material da turma?")) return;
     try {
       const res = await fetch("/api/professor/external-classes", {
         method: "POST",
@@ -1623,6 +1621,28 @@ export default function TurmasExternasPage() {
   };
 
   // Importação segura de CSV/TSV/XLSX para os layouts IsF e PROFICI.
+  const runCsvImport = async (classId: number, fileName: string, csvData: Array<Record<string, unknown> & { attendanceRecords: ImportedAttendanceRecord[] }>, classMetadata: Record<string, string | number>, attendanceColumnsDetected: number, skippedRows: number) => {
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/professor/external-classes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "importCsvStudents", ...getAcademicContextPayload(classId), csvData, classMetadata }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erro ao importar alunos.");
+      const format = /\.xlsx$/i.test(fileName) ? "Excel" : "CSV/TSV";
+      const attendanceMessage = attendanceColumnsDetected > 0 ? ` ${attendanceColumnsDetected} coluna(s) de presença identificada(s).` : "";
+      const skippedMessage = skippedRows > 0 ? ` ${skippedRows} linha(s) sem nome foram ignoradas.` : "";
+      notifySuccess(`${format}: ${data.importedCount} aluno(s) importado(s) e ${data.updatedCount || 0} atualizado(s).${attendanceMessage}${skippedMessage}`);
+      void loadClasses();
+    } catch (err) {
+      notifyError(err instanceof Error ? err.message : "Erro ao processar arquivo de alunos.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleCsvImport = async (classId: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1696,30 +1716,18 @@ export default function TurmasExternasPage() {
         throw new Error("Nenhum aluno válido encontrado. A coluna Nome completo é obrigatória.");
       }
 
-      const confirmed = window.confirm([
-        `Prévia da importação: ${csvData.length} registro(s) válido(s).`,
-        skippedRows > 0 ? `${skippedRows} linha(s) sem nome serão ignoradas.` : "Nenhuma linha sem nome foi encontrada.",
-        attendanceColumnsDetected > 0 ? `${attendanceColumnsDetected} coluna(s) de presença serão processadas.` : "Nenhuma coluna de presença foi detectada.",
-        "A API verificará duplicidades e informará quantos registros foram criados ou atualizados. Deseja confirmar?",
-      ].join("\\n"));
-      if (!confirmed) {
-        notifySuccess("Importação cancelada antes de alterar os dados da turma.");
-        return;
-      }
-
-      const res = await fetch("/api/professor/external-classes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "importCsvStudents", ...getAcademicContextPayload(classId), csvData, classMetadata }),
+      setPendingConfirm({
+        title: "Confirmar importação de alunos?",
+        description: [
+          `Prévia da importação: ${csvData.length} ${csvData.length === 1 ? "registro válido" : "registros válidos"}.`,
+          skippedRows > 0 ? `${skippedRows} linha(s) sem nome serão ignoradas.` : "Nenhuma linha sem nome foi encontrada.",
+          attendanceColumnsDetected > 0 ? `${attendanceColumnsDetected} coluna(s) de presença serão processadas.` : "Nenhuma coluna de presença foi detectada.",
+          "A API verificará duplicidades e informará quantos registros foram criados ou atualizados.",
+        ].join(" "),
+        confirmLabel: "Importar alunos",
+        run: () => void runCsvImport(classId, file.name, csvData, classMetadata, attendanceColumnsDetected, skippedRows),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erro ao importar alunos.");
-
-      const format = /\.xlsx$/i.test(file.name) ? "Excel" : "CSV/TSV";
-      const attendanceMessage = attendanceColumnsDetected > 0 ? ` ${attendanceColumnsDetected} coluna(s) de presença identificada(s).` : "";
-      const skippedMessage = skippedRows > 0 ? ` ${skippedRows} linha(s) sem nome foram ignoradas.` : "";
-      notifySuccess(`${format}: ${data.importedCount} aluno(s) importado(s) e ${data.updatedCount || 0} atualizado(s).${attendanceMessage}${skippedMessage}`);
-      void loadClasses();
+      return;
     } catch (err) {
       notifyError(err instanceof Error ? err.message : "Erro ao processar arquivo de alunos.");
     } finally {
@@ -1748,7 +1756,7 @@ export default function TurmasExternasPage() {
                 <Building2 className="text-primary" size={26} /> Turmas externas
               </h1>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground pl-13 max-w-3xl">
+            <p className="text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground pl-12 max-w-3xl">
               Organize alunos, aulas, frequência, avaliações e materiais em um só lugar.
             </p>
           </div>
@@ -1761,13 +1769,12 @@ export default function TurmasExternasPage() {
             >
               <Search size={15} aria-hidden="true" /> Buscar
             </button>
-            {canManage && (<button
-              type="button"
-              onClick={() => { setIsClassFormOpen(true); window.scrollTo({ top: 420, behavior: "smooth" }); }}
+            {canManage && (<Link
+              href="/professor/turmas-externas/criar"
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
             >
               <Plus size={15} aria-hidden="true" /> Nova turma
-            </button>)}
+            </Link>)}
               <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] font-extrabold ${loadError ? "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300" : "border-success-200 bg-success-50 text-success-700 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"}`}>
               <span className={`h-2 w-2 rounded-full ${loadError ? "bg-primary" : "bg-success-500"}`} aria-hidden="true" /> {loadError ? "Falha na atualização" : lastUpdatedAt ? `Atualizado às ${lastUpdatedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "Atualizando dados"}
             </span>
@@ -1791,7 +1798,6 @@ export default function TurmasExternasPage() {
             <div className="min-w-0 flex-1 space-y-1">
               <h2 className="text-sm font-black text-brand-900 dark:text-brand-200">{loadError.title}</h2>
               <p className="text-xs leading-relaxed text-brand-800 dark:text-brand-300">{loadError.message}</p>
-              {loadError.status && <p className="text-[11px] font-semibold text-primary/80 dark:text-brand-300/80">Código de resposta: {loadError.status}</p>}
               <div className="flex flex-wrap gap-2 pt-2">
                 <button
                   type="button"
@@ -2000,9 +2006,9 @@ export default function TurmasExternasPage() {
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
               >
                 <option value="all">Todas as Frequências</option>
-                <option value="above_limit">Acima do Limite de Faltas 🚨</option>
-                <option value="near_limit">Próximos do Limite (80%-100%) ⚠️</option>
-                <option value="regular">Frequência Regular ✅</option>
+                <option value="above_limit">Acima do Limite de Faltas</option>
+                <option value="near_limit">Próximos do Limite (80%-100%)</option>
+                <option value="regular">Frequência Regular</option>
               </select>
             </div>
 
@@ -2577,7 +2583,6 @@ export default function TurmasExternasPage() {
                 <AlertCircle size={28} className="mx-auto text-brand-500" aria-hidden="true" />
                 <h3 className="text-sm font-bold text-brand-900 dark:text-brand-200">Não conseguimos carregar suas turmas</h3>
                 <p className="mx-auto max-w-sm text-xs leading-relaxed text-primary dark:text-brand-300">{loadError.status && loadError.status >= 500 ? "O servidor está temporariamente indisponível. Seus dados não foram alterados; tente novamente em alguns instantes." : loadError.message}</p>
-                {loadError.status && <p className="text-[11px] font-semibold text-primary/80 dark:text-brand-300/80">Código de resposta: {loadError.status}</p>}
                 <button
                   type="button"
                   onClick={() => void loadClasses()}
@@ -2655,9 +2660,9 @@ export default function TurmasExternasPage() {
                         <h3 className="text-xl sm:text-2xl font-black tracking-tight text-foreground dark:text-foreground">{cls.className}</h3>
                         <p className="text-xs font-semibold text-primary dark:text-brand-400">{cls.courseName}</p>
                         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground pt-1">
-                          {(cls as any).classDays && <span>🗓 Dias: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classDays}</strong></span>}
-                          {(cls as any).classTime && <span>⏰ Horário: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classTime}</strong></span>}
-                          {(cls as any).workloadHours && <span>⏱ Carga Horária: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).workloadHours}h</strong></span>}
+                          {(cls as any).classDays && <span className="inline-flex items-center gap-1"><CalendarDays size={13} aria-hidden="true" /> Dias: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classDays}</strong></span>}
+                          {(cls as any).classTime && <span className="inline-flex items-center gap-1"><Clock3 size={13} aria-hidden="true" /> Horário: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classTime}</strong></span>}
+                          {(cls as any).workloadHours && <span className="inline-flex items-center gap-1"><Timer size={13} aria-hidden="true" /> Carga Horária: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).workloadHours}h</strong></span>}
                         </div>
                         {cls.description && <p className="text-xs text-muted-foreground pt-1">{cls.description}</p>}
                         {canManage && (
@@ -2749,23 +2754,22 @@ export default function TurmasExternasPage() {
                                 type="button"
                                 onClick={() => {
                                   setActiveQuickActionsId(null);
-                                  void handleDuplicateClass(cls);
+                                  setPendingConfirm({ title: `Duplicar a turma “${cls.className}”?`, description: "Uma cópia será criada sem os alunos, as notas ou as chamadas.", confirmLabel: "Duplicar turma", run: () => void handleDuplicateClass(cls) });
                                 }}
                                 className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
                                 <Sparkles size={14} className="text-primary" /> Duplicar estrutura
                               </button>
 
-                              <button
-                                type="button"
+                              <Link
+                                href={`/professor/turmas-externas/${cls.id}/editar`}
                                 onClick={() => {
                                   setActiveQuickActionsId(null);
-                                  startEditClass(cls);
                                 }}
                                 className="w-full px-3 py-2 rounded-xl text-xs font-bold hover:bg-muted dark:hover:bg-stone-800 flex items-center gap-2 text-foreground dark:text-muted-foreground text-left"
                               >
                                 <Edit3 size={14} className="text-brand-600" /> Editar Turma
-                              </button>
+                              </Link>
 
                               <button
                                 type="button"
@@ -2824,14 +2828,6 @@ export default function TurmasExternasPage() {
                             </div>
                           )}
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteClass(cls.id)}
-                          className="hidden"
-                          aria-hidden="true"
-                        >
-                        </button>
                                             </div>)}
                     </div>
                     {/* Resumo estatístico da turma */}
@@ -2869,7 +2865,6 @@ export default function TurmasExternasPage() {
                       >
                         <Users size={14} /> Alunos ({cls.students.length})
                       </button>
-                      {canManage && <button type="button" onClick={() => provisionExternalAccess(cls.id)} disabled={provisioningAccess === cls.id || cls.students.length === 0} className="external-access-resend col-span-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-[11px] font-black text-success-800 transition hover:bg-success-100 disabled:cursor-wait disabled:opacity-50 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200 sm:col-span-1 sm:w-auto">{provisioningAccess === cls.id ? "Enviando..." : "Reenviar senha temporária"}</button>}
                       <button
                         type="button"
                         onClick={() => setClassWorkspaceTab(cls.id, "attendance")}
@@ -2890,7 +2885,7 @@ export default function TurmasExternasPage() {
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
-                        <Award size={14} /> Notas & Avaliações ({cls.grades?.length || 0})
+                        <Award size={14} /> Notas ({cls.grades?.length || 0})
                       </button>
                       <button
                         type="button"
@@ -2901,27 +2896,30 @@ export default function TurmasExternasPage() {
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
-                        <FileText size={14} /> Materiais Didáticos ({cls.materials?.length || 0})
+                        <FileText size={14} /> Materiais ({cls.materials?.length || 0})
                       </button>
                     </div>
 
                     {/* CONTEÚDO DA ABA: ALUNOS */}
                     {activeTab === "students" && (
                       <div className="space-y-4">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <h4 className="text-xs font-black uppercase tracking-wider text-muted-foreground dark:text-muted-foreground">
                             Matriculados ({cls.filteredStudents.length})
                           </h4>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedClassId(cls.id);
-                              window.scrollTo({ top: 400, behavior: "smooth" });
-                            }}
-                            className="text-xs font-bold text-primary hover:text-primary flex items-center gap-1"
-                          >
-                            <Plus size={14} /> Adicionar Aluno
-                          </button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {canManage && <button type="button" onClick={() => provisionExternalAccess(cls.id)} disabled={provisioningAccess === cls.id || cls.students.length === 0} title={cls.students.length === 0 ? "Adicione alunos para reenviar senhas" : "Reenviar senha temporária para os alunos desta turma"} className="external-access-resend inline-flex items-center justify-center gap-1.5 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-[11px] font-black text-success-800 transition hover:bg-success-100 disabled:cursor-wait disabled:opacity-50 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200">{provisioningAccess === cls.id ? "Enviando..." : "Reenviar senha temporária"}</button>}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedClassId(cls.id);
+                                window.scrollTo({ top: 400, behavior: "smooth" });
+                              }}
+                              className="text-xs font-bold text-primary hover:text-primary flex items-center gap-1"
+                            >
+                              <Plus size={14} /> Adicionar Aluno
+                            </button>
+                          </div>
                         </div>
                         {cls.filteredStudents.length === 0 ? (
                           <p className="text-xs text-muted-foreground py-4 text-center">Nenhum aluno cadastrado nesta turma ou correspondente ao filtro.</p>
@@ -2965,12 +2963,12 @@ export default function TurmasExternasPage() {
                                     </span>
                                     {isHighAbsence && (
                                       <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-primary/10 text-primary dark:bg-brand-950/80 dark:text-brand-300 flex items-center gap-1" title="Faltas acima do limite permitido!">
-                                        🚨 Faltas ({absencePercent.toFixed(0)}%)
+                                        <AlertTriangle size={11} aria-hidden="true" /> Faltas ({absencePercent.toFixed(0)}%)
                                       </span>
                                     )}
                                     {isLowGrade && (
                                       <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-warn-100 text-warn-800 dark:bg-warn-950/80 dark:text-warn-300 flex items-center gap-1" title="Média de notas abaixo de 6.0">
-                                        ⚠️ Nota Baixa ({avgGrade.toFixed(1)})
+                                        <AlertTriangle size={11} aria-hidden="true" /> Nota Baixa ({avgGrade.toFixed(1)})
                                       </span>
                                     )}
                                   </div>
@@ -3072,7 +3070,7 @@ export default function TurmasExternasPage() {
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => handleDeleteStudent(st.id)}
+                                    onClick={() => setPendingConfirm({ title: "Remover este aluno da turma?", description: "O aluno deixará de aparecer na lista da turma.", confirmLabel: "Remover aluno", run: () => void handleDeleteStudent(st.id) })}
                                     className="p-1.5 rounded-lg border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 dark:hover:bg-primary/15 transition"
                                     title="Excluir Aluno"
                                   >
@@ -3450,7 +3448,7 @@ export default function TurmasExternasPage() {
                                       </button>
                                       <button
                                         type="button"
-                                        onClick={() => handleDeleteGrade(g.id)}
+                                        onClick={() => setPendingConfirm({ title: "Excluir esta nota?", description: "A nota será removida do histórico da turma.", confirmLabel: "Excluir nota", run: () => void handleDeleteGrade(g.id) })}
                                         className="p-1.5 rounded-lg border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 transition"
                                         title="Excluir Nota"
                                       >
@@ -3535,7 +3533,7 @@ export default function TurmasExternasPage() {
                                   </div>
                                   <button
                                     type="button"
-                                    onClick={() => handleDeleteMaterial(m.id)}
+                                    onClick={() => setPendingConfirm({ title: "Remover este material da turma?", description: "O material deixará de aparecer na lista da turma.", confirmLabel: "Remover material", run: () => void handleDeleteMaterial(m.id) })}
                                     className="p-1.5 rounded-lg border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 transition"
                                     title="Remover Material"
                                   >
@@ -3559,7 +3557,7 @@ export default function TurmasExternasPage() {
       {/* Modal para configurar dias da semana e horário */}
       {isDaysModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm" role="presentation">
-          <div className="w-full max-w-md rounded-3xl border border-border bg-white p-6 text-foreground shadow-2xl dark:border-border dark:bg-card dark:text-foreground space-y-5">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-border bg-white p-6 text-foreground shadow-2xl dark:border-border dark:bg-card dark:text-foreground space-y-5">
             <div className="flex items-center justify-between border-b border-border dark:border-border pb-4">
               <div className="flex items-center gap-2">
                 <Calendar className="text-primary" size={20} />
@@ -3641,7 +3639,7 @@ export default function TurmasExternasPage() {
           }}
         >
           <section
-            className="w-full max-w-lg rounded-3xl border border-border bg-white p-6 text-foreground shadow-2xl dark:border-border dark:bg-card dark:text-foreground sm:p-8"
+            className="w-full max-w-lg rounded-3xl border border-border bg-white p-6 text-foreground shadow-2xl dark:border-border dark:bg-card dark:text-foreground sm:p-8 max-h-[90dvh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-external-class-title"
@@ -3701,6 +3699,7 @@ export default function TurmasExternasPage() {
           </section>
         </div>
       )}
+      <ConfirmDialog open={pendingConfirm !== null} title={pendingConfirm?.title ?? ""} description={pendingConfirm?.description ?? ""} confirmLabel={pendingConfirm?.confirmLabel ?? "Confirmar"} onConfirm={() => { const run = pendingConfirm?.run; setPendingConfirm(null); run?.(); }} onCancel={() => setPendingConfirm(null)} />
     </div>
   );
 }

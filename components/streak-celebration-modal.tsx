@@ -37,7 +37,7 @@ export function StreakCelebrationModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby="streak-celebration-title">
-      <div className="relative w-full max-w-md space-y-6 rounded-3xl border border-brand-500/30 bg-white p-8 text-center shadow-2xl dark:bg-card animate-in zoom-in-95">
+      <div className="relative w-full max-w-md space-y-6 rounded-3xl border border-brand-500/30 bg-white p-8 text-center shadow-2xl dark:bg-card animate-in zoom-in-95 max-h-[90dvh] overflow-y-auto">
         <button
           type="button"
           onClick={() => setShow(false)}

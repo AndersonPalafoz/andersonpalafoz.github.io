@@ -10,6 +10,8 @@ import { DownloadMaterialButton } from "@/components/download-material-button";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 
+export const metadata = { title: "Biblioteca | Anderson Palafoz" };
+
 export default async function BibliotecaPage() {
   const materiais = await getMaterials();
   const session = await getServerSession(authOptions);
