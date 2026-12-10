@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { db, getLessonById, getModuleById, getCourseById } from "@/lib/db";
 import { getLessonBody, getLessonPedagogy } from "@/lib/lesson-pedagogy";
-import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, materials, lessonProgress, userActivityProgress, users } from "@/drizzle/schema";
-import { and, eq } from "drizzle-orm";
+import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, manualAccessGrants, materials, lessonProgress, userActivityProgress, users } from "@/drizzle/schema";
+import { and, eq, inArray } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
 
 async function signedLessonAudio(value: string | null | undefined) {
@@ -30,11 +30,10 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const lessonId = Number((await params).id);
     if (!Number.isInteger(lessonId) || lessonId <= 0) return NextResponse.json({ error: "ID de aula inválido." }, { status: 400 });
 
-    // O conteúdo da aula pode ser pré-visualizado sem login. Progresso e dados pessoais
-    // continuam condicionados à conta autenticada logo abaixo.
-    const user = session?.user?.email
+    const account = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
+    const user = account && !account.deletedAt && account.approvalStatus === "approved" ? account : null;
 
     const lesson = await getLessonById(lessonId);
     if (!lesson) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });
@@ -42,24 +41,28 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const lessonModule = await getModuleById(lesson.moduleId);
     const course = lessonModule ? await getCourseById(lessonModule.courseId) : null;
 
+    if (!course || course.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
     const isExternalCourse = course?.courseType === 4;
-    const isPrivilegedUser = session?.user?.role === "admin" || session?.user?.role === "professor" || session?.user?.email === "palafozanderson@gmail.com";
-    let hasExternalCourseAccess = !isExternalCourse || isPrivilegedUser;
+    const requiresAccess = isExternalCourse || !course.isFree;
+    let hasCourseAccess = !requiresAccess || user?.role === "admin";
 
-    if (isExternalCourse && !hasExternalCourseAccess && user) {
-      const [enrollment, purchase] = await Promise.all([
+    if (requiresAccess && !hasCourseAccess && user) {
+      const [enrollment, purchase, grant] = await Promise.all([
         db.query.enrollments.findFirst({
-          where: and(eq(schemaEnrollments.userId, user.id), eq(schemaEnrollments.courseId, course.id)),
+          where: and(eq(schemaEnrollments.userId, user.id), eq(schemaEnrollments.courseId, course.id), inArray(schemaEnrollments.status, ["active", "completed"])),
         }),
         db.query.coursePurchases.findFirst({
           where: and(eq(schemaCoursePurchases.userId, user.id), eq(schemaCoursePurchases.courseId, course.id)),
         }),
+        db.query.manualAccessGrants.findFirst({
+          where: and(eq(manualAccessGrants.userId, user.id), eq(manualAccessGrants.courseId, course.id)),
+        }),
       ]);
-      hasExternalCourseAccess = Boolean(enrollment || purchase);
+      hasCourseAccess = Boolean(enrollment || purchase || grant);
     }
 
-    if (isExternalCourse && !hasExternalCourseAccess) {
-      return NextResponse.json({ error: "Este curso externo exige autorização." }, { status: 403 });
+    if (!hasCourseAccess) {
+      return NextResponse.json({ error: "Este curso exige autorização." }, { status: 403 });
     }
 
     const lessonMaterials = await db.query.materials.findMany({

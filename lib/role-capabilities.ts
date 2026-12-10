@@ -5,7 +5,7 @@ export type EffectiveRole = "student" | "professor" | "admin" | "superadmin";
 
 export function getEffectiveRole(input: { email?: string | null; role?: StoredRole }): EffectiveRole {
   const email = input.email?.trim().toLowerCase();
-  if (email === SUPERADMIN_EMAIL || input.role === "super_admin") return "superadmin";
+  if (input.role === "super_admin" || (email === SUPERADMIN_EMAIL && input.role === "admin")) return "superadmin";
   if (input.role === "admin") return "admin";
   if (input.role === "professor") return "professor";
   return "student";

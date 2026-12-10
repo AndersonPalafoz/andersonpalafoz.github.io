@@ -9,8 +9,6 @@ import { getAuthSecret } from "./auth-secret";
 import { allowLimitedRequest, getRequestIp } from "./contact-rate-limit";
 import { hasClassroomReadonlyScope, persistClassroomConnection } from "./google-classroom-oauth";
 
-const ADMIN_EMAIL = "palafozanderson@gmail.com";
-
 export const authOptions: NextAuthOptions = {
   providers: [
     ...(process.env.GOOGLE_CLIENT_ID ? [GoogleProvider({
@@ -59,37 +57,23 @@ export const authOptions: NextAuthOptions = {
           where: eq(users.email, user.email),
         });
 
-        if (existingUser?.deletedAt && user.email.trim().toLowerCase() !== ADMIN_EMAIL) {
-          return false;
-        }
+        if (existingUser?.deletedAt) return false;
 
         if (!existingUser) {
-          const isAdminUser = user.email === ADMIN_EMAIL;
-          const userRole = isAdminUser ? "admin" : "user";
-          const initialApprovalStatus = isAdminUser ? "approved" : "pending";
-
+          if (account?.provider !== "google") return false;
           // Nova conta criada sem nenhuma matrícula ou progresso automático (vazia por padrão)
           await db
             .insert(users)
             .values({
-              openId: account?.providerAccountId || "",
+              openId: account.providerAccountId || "",
               name: user.name || "User",
               email: user.email,
               loginMethod: "google",
-              role: userRole,
-              approvalStatus: initialApprovalStatus,
+              role: "user",
+              approvalStatus: "pending",
               avatarUrl: user.image || null,
             })
             .returning();
-        } else {
-          if (existingUser.email === ADMIN_EMAIL) {
-            if (existingUser.role !== "admin" || existingUser.approvalStatus !== "approved" || existingUser.deletedAt !== null) {
-              await db
-                .update(users)
-                .set({ role: "admin", approvalStatus: "approved", deletedAt: null })
-                .where(eq(users.email, ADMIN_EMAIL));
-            }
-          }
         }
 
         if (account?.provider === "google" && account.scope && hasClassroomReadonlyScope(account.scope)) {
@@ -171,6 +155,11 @@ export const authOptions: NextAuthOptions = {
             token.id = dbUser.id.toString();
             token.avatarUrl = dbUser.avatarUrl;
             token.picture = dbUser.avatarUrl || token.picture || null;
+          } else {
+            token.id = undefined;
+            token.role = undefined;
+            token.approvalStatus = undefined;
+            token.deletedAt = new Date().toISOString();
           }
         } catch (error) {
           console.error("Error resolving user role in jwt callback:", error);
@@ -180,10 +169,6 @@ export const authOptions: NextAuthOptions = {
           token.deletedAt = new Date().toISOString();
         }
 
-        if (token.email === ADMIN_EMAIL && token.id) {
-          token.role = "admin";
-          token.approvalStatus = "approved";
-        }
       }
 
       return token;

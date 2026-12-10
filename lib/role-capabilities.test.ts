@@ -8,6 +8,12 @@ describe("role capabilities", () => {
     expect(isSuperadmin(input)).toBe(true);
   });
 
+  it("não eleva uma conta apenas pelo endereço de e-mail", () => {
+    const input = { email: "palafozanderson@gmail.com", role: "user" as const };
+    expect(isSuperadmin(input)).toBe(false);
+    expect(canAccessAdminPortal(input)).toBe(false);
+  });
+
   it("limita o painel administrativo a admin e superadmin", () => {
     expect(canAccessAdminPortal({ role: "admin" })).toBe(true);
     expect(canAccessAdminPortal({ role: "professor" })).toBe(false);

@@ -1,5 +1,5 @@
-import { and, eq, exists, isNull, ne, or, sql } from "drizzle-orm";
-import { activities, courseOffers, courseOfferTeacherAssignments, courses, userActivityProgress, users } from "@/drizzle/schema";
+import { and, eq, exists, isNull, or } from "drizzle-orm";
+import { activities, courseOffers, courseOfferStudents, courseOfferTeacherAssignments, userActivityProgress, users } from "@/drizzle/schema";
 import { db } from "@/lib/db";
 
 export function speakingAccessScope(userId: number, isAdministrator: boolean) {
@@ -13,21 +13,19 @@ export function speakingAccessScope(userId: number, isAdministrator: boolean) {
 
   const assignedOffer = exists(db.select({ id: courseOffers.id }).from(courseOffers).where(and(
     eq(courseOffers.id, activities.offerId),
+    isNull(courseOffers.deletedAt),
+    exists(db.select({ id: courseOfferStudents.id }).from(courseOfferStudents).where(and(
+      eq(courseOfferStudents.offerId, courseOffers.id),
+      eq(courseOfferStudents.userId, userActivityProgress.userId),
+    ))),
     or(eq(courseOffers.ownerTeacherId, userId), exists(db.select({ id: courseOfferTeacherAssignments.id }).from(courseOfferTeacherAssignments).where(and(
       eq(courseOfferTeacherAssignments.offerId, courseOffers.id),
       eq(courseOfferTeacherAssignments.teacherId, userId),
     )))),
   )));
-  const legacyCourse = exists(db.select({ id: courses.id }).from(courses)
-    .innerJoin(users, eq(users.id, userId))
-    .where(and(
-      eq(courses.id, activities.courseId),
-      ne(sql`trim(${courses.instructor})`, ""),
-      or(eq(sql`lower(${courses.instructor})`, sql`lower(${users.name})`), eq(sql`lower(${courses.instructor})`, sql`lower(${users.email})`)),
-    )));
   const assignedActivity = exists(db.select({ id: activities.id }).from(activities).where(and(
     eq(activities.id, userActivityProgress.activityId),
-    or(assignedOffer, and(isNull(activities.offerId), legacyCourse)),
+    assignedOffer,
   )));
   return and(activeActor, assignedActivity);
 }

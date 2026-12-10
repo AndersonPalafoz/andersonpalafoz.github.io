@@ -20,7 +20,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }
 
     const currentUser = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!currentUser) {
+    if (!currentUser || currentUser.deletedAt || currentUser.approvalStatus !== "approved") {
       return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
     }
 
@@ -36,7 +36,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }
 
     const isOwner = certificate.userId === currentUser.id;
-    const isGlobalAdmin = currentUser.email?.toLowerCase() === "palafozanderson@gmail.com" || currentUser.role === "admin";
+    const isGlobalAdmin = currentUser.role === "admin";
     const canManage = !isOwner && currentUser.role === "professor"
       ? await canManageCourse({ user: { id: currentUser.id, email: currentUser.email, name: currentUser.name, role: currentUser.role } } as AdminAuthSession, certificate.courseId)
       : false;

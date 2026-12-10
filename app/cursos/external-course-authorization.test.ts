@@ -17,7 +17,7 @@ describe("External course authorization", () => {
     const source = readFileSync(join(process.cwd(), "app/api/lessons/[id]/detail/route.ts"), "utf8");
 
     expect(source).toContain("const isExternalCourse = course?.courseType === 4");
-    expect(source).toContain('return NextResponse.json({ error: "Este curso externo exige autorização." }, { status: 403 })');
+    expect(source).toContain('return NextResponse.json({ error: "Este curso exige autorização." }, { status: 403 })');
     expect(source).toContain("schemaCoursePurchases");
     expect(source).toContain("schemaEnrollments");
   });

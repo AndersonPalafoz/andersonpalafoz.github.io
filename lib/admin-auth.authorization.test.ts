@@ -11,7 +11,7 @@ vi.mock("@/lib/db", () => ({
   db: { query: { users: { findFirst: mocks.findFirst } } },
 }));
 
-import { requireAdmin, requireSuperAdmin } from "./admin-auth";
+import { canManageCourse, requireAdmin, requireSuperAdmin } from "./admin-auth";
 
 const session = { user: { email: "admin@example.com", role: "admin" } };
 
@@ -59,6 +59,20 @@ describe("guardas de autorização administrativa", () => {
     });
 
     await expect(requireAdmin()).resolves.toBeNull();
+  });
+
+  it("não autoriza professor por nome editável ou curso sem responsável", async () => {
+    mocks.findFirst.mockResolvedValue({ id: 9, email: "teacher@example.com", role: "professor", approvalStatus: "approved", deletedAt: null });
+    await expect(canManageCourse({ user: { id: 9, email: "teacher@example.com", role: "professor" } }, 1)).resolves.toBe(false);
+  });
+
+  it("permite gestão de curso a administrador aprovado", async () => {
+    await expect(canManageCourse({ user: { id: 4, email: "admin@example.com", role: "admin" } }, 1)).resolves.toBe(true);
+  });
+
+  it("nega gestão de curso a administrador desativado", async () => {
+    mocks.findFirst.mockResolvedValue({ id: 4, email: "admin@example.com", role: "admin", approvalStatus: "approved", deletedAt: new Date() });
+    await expect(canManageCourse({ user: { id: 4, email: "admin@example.com", role: "admin" } }, 1)).resolves.toBe(false);
   });
 
   it("também exige conta ativa e aprovada no guarda de superadministrador", async () => {

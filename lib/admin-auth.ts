@@ -51,28 +51,16 @@ export async function requireTeacherOrAdmin(): Promise<AdminAuthSession | null> 
 export async function canManageCourse(session: AdminAuthSession, courseId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
-
   const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!dbUser || dbUser.role !== "professor") return false;
-
-  const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-  if (!course) return false;
-
-  // Se o curso tiver instructorId ou form de autoria, checamos. Caso contrário, se o professor for o criador ou responsável, permitimos.
-  // Regra solicitada: professor só pode excluir/lixeira/recuperar itens que ele mesmo criou. 
-  // Se course.instructor (ou instructorId) bater com o nome/email do professor, ou se ele for o criador.
-  const instructorName = course.instructor?.toLowerCase();
-  const matchesName = Boolean(dbUser.name && instructorName === dbUser.name.toLowerCase());
-  const matchesEmail = Boolean(dbUser.email && instructorName === dbUser.email.toLowerCase());
-  if (instructorName && !matchesName && !matchesEmail) return false;
-  return true;
+  if (!dbUser || dbUser.deletedAt || dbUser.approvalStatus !== "approved") return false;
+  // O curso não possui vínculo de propriedade por ID; uma atribuição de turma não concede gestão global do curso.
+  return dbUser.role === "admin" && Boolean(courseId);
 }
 
 export async function canManageExternalClass(session: AdminAuthSession, classId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
+  if (session.user.role === "admin" || session.user.role === "super_admin") return true;
 
   const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!dbUser || dbUser.role !== "professor") return false;
@@ -94,7 +82,7 @@ export async function canManageExternalClass(session: AdminAuthSession, classId:
 export async function canManageCourseOffer(session: AdminAuthSession, offerId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
+  if (session.user.role === "admin" || session.user.role === "super_admin") return true;
 
   const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!dbUser || dbUser.role !== "professor") return false;
@@ -114,7 +102,7 @@ export async function canManageCourseOffer(session: AdminAuthSession, offerId: n
 export async function canReadCourseOffer(session: AdminAuthSession, offerId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
+  if (session.user.role === "admin" || session.user.role === "super_admin") return true;
 
   const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!dbUser) return false;
@@ -129,7 +117,7 @@ export async function canReadCourseOffer(session: AdminAuthSession, offerId: num
 export async function canManageMaterial(session: AdminAuthSession, materialId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
+  if (session.user.role === "admin" || session.user.role === "super_admin") return true;
 
   const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!dbUser || dbUser.role !== "professor") return false;
@@ -137,8 +125,5 @@ export async function canManageMaterial(session: AdminAuthSession, materialId: n
   const material = await db.query.materials.findFirst({ where: eq(materials.id, materialId) });
   if (!material) return false;
 
-  if (material.instructorId && material.instructorId !== dbUser.id) {
-    return false;
-  }
-  return true;
+  return material.instructorId === dbUser.id;
 }

@@ -50,6 +50,26 @@ describe("NextAuth role persistence", () => {
     expect(mocks.findFirst).toHaveBeenCalledTimes(1);
   });
 
+  it("não promove o endereço administrativo sem papel aprovado no banco", async () => {
+    mocks.findFirst.mockResolvedValue({ id: 55, role: "user", approvalStatus: "pending", deletedAt: null, avatarUrl: null });
+    const token = await jwtCallback?.({ token: { email: "palafozanderson@gmail.com" }, user: undefined, account: undefined } as any);
+    expect(token).toMatchObject({ id: "55", role: "user", approvalStatus: "pending" });
+  });
+
+  it("não reativa conta administrativa excluída", async () => {
+    mocks.findFirst.mockResolvedValue({ id: 55, email: "palafozanderson@gmail.com", role: "admin", deletedAt: new Date() });
+    const allowed = await signInCallback?.({ user: { id: "55", email: "palafozanderson@gmail.com" }, account: { provider: "google", providerAccountId: "55" } } as any);
+    expect(allowed).toBe(false);
+  });
+
+  it("remove privilégios se a conta deixar de existir", async () => {
+    mocks.findFirst.mockResolvedValue(null);
+    const token = await jwtCallback?.({ token: { email: "admin@example.com", id: "55", role: "admin", approvalStatus: "approved" }, user: undefined, account: undefined } as any);
+    expect(token?.id).toBeUndefined();
+    expect(token?.role).toBeUndefined();
+    expect(token?.deletedAt).toBeTruthy();
+  });
+
   it("propagates a pending approval status for a regular account", async () => {
     mocks.findFirst.mockResolvedValue({ id: 77, role: "user", approvalStatus: "pending", deletedAt: null, avatarUrl: null });
 

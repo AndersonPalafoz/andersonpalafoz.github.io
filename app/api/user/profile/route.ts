@@ -5,6 +5,10 @@ import { getUserByEmail, updateUserProfile } from "@/lib/db";
 import { uploadAvatar } from "@/lib/avatar";
 import { UploadValidationError } from "@/lib/upload-content";
 
+function publicProfile(user: NonNullable<Awaited<ReturnType<typeof getUserByEmail>>>) {
+  return { id: user.id, name: user.name, socialName: user.socialName, cpf: user.cpf, email: user.email, phone: user.phone, location: user.location, bio: user.bio, avatarUrl: user.avatarUrl };
+}
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -52,7 +56,7 @@ export async function PUT(request: Request) {
         avatarUrl: uploaded.url,
       });
 
-      return NextResponse.json({ success: true, user: updated[0] });
+      return NextResponse.json({ success: true, user: updated[0] ? publicProfile(updated[0]) : null });
     }
 
     const body = await request.json();
@@ -71,7 +75,7 @@ export async function PUT(request: Request) {
       ...(typeof bio === "string" && { bio: bio.trim() || undefined }),
     });
 
-    return NextResponse.json({ success: true, user: updated[0] });
+    return NextResponse.json({ success: true, user: updated[0] ? publicProfile(updated[0]) : null });
   } catch (error) {
     if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error updating profile:", error);
