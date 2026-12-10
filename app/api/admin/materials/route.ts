@@ -6,6 +6,7 @@ import {
   getMaterials,
   getTrashMaterials,
   createMaterial,
+  parseMaterialPrice,
   updateMaterial,
   softDeleteMaterial,
   restoreMaterial,
@@ -56,6 +57,14 @@ export async function POST(request: NextRequest) {
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const data = await request.json();
+    // Preço avulso é decisão comercial: só administradores globais definem
+    // (mesmo padrão do instructorId). Professores não alteram o preço.
+    if (!isGlobalAdmin(admin)) delete data.price;
+    if ("price" in data) {
+      const parsed = parseMaterialPrice(data.price);
+      if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+      data.price = parsed.price;
+    }
     const material = await createMaterial({
       ...data,
       instructorId: isGlobalAdmin(admin) ? data.instructorId : admin.user.id,
@@ -84,6 +93,13 @@ export async function PUT(request: NextRequest) {
 
     const data = { ...rawData };
     if (!isGlobalAdmin(admin)) delete data.instructorId;
+    // Preço avulso é decisão comercial: só administradores globais definem.
+    if (!isGlobalAdmin(admin)) delete data.price;
+    if ("price" in data) {
+      const parsed = parseMaterialPrice(data.price);
+      if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+      data.price = parsed.price;
+    }
     const material = await updateMaterial(materialId, data);
     return NextResponse.json(material);
   } catch (error) {

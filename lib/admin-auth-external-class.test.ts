@@ -7,7 +7,10 @@ describe("external class authorization contract", () => {
     const source = readFileSync(resolve(process.cwd(), "lib/admin-auth.ts"), "utf8");
     expect(source).toContain("where: eq(externalClasses.id, classId)");
     expect(source).toContain("extClass.teacherId === dbUser.id");
-    expect(source).toContain("session.user.role === \"admin\"");
+    // O papel de admin é reconhecido pelo papel no banco (helper isDbAdmin),
+    // nunca pela comparação com o papel da sessão ou por e-mail.
+    expect(source).toContain("dbUser.role === \"admin\"");
+    expect(source).toContain("isDbAdmin");
   });
 
   it("keeps administrative and teaching scopes separate", () => {

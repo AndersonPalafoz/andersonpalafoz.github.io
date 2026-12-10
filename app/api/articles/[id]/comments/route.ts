@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
-import { getArticleComments, createArticleComment } from "@/lib/db";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
+import {
+  createArticleComment,
+  getArticleComments,
+  getUserByEmail,
+} from "@/lib/db";
+import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 
 export async function GET(
   _request: Request,
@@ -13,7 +20,9 @@ export async function GET(
     }
 
     const comments = await getArticleComments(articleId);
-    return NextResponse.json({ comments });
+    // O e-mail do comentarista nunca é exposto na leitura pública.
+    const publicComments = comments.map(({ userEmail, ...comment }) => comment);
+    return NextResponse.json({ comments: publicComments });
   } catch (error) {
     console.error("Erro ao buscar comentários:", error);
     return NextResponse.json({ error: "Erro interno ao buscar comentários" }, { status: 500 });
@@ -31,19 +40,57 @@ export async function POST(
       return NextResponse.json({ error: "ID inválido" }, { status: 400 });
     }
 
-    const body = await request.json();
-    const { userName, userEmail, rating, comment } = body;
+    // Só usuário autenticado comenta: nome/e-mail arbitrários no corpo
+    // permitiam personificação e spam anônimo. O autor é sempre o da sessão.
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: "Faça login para comentar." },
+        { status: 401 }
+      );
+    }
+    const user = await getUserByEmail(session.user.email);
+    if (!user) {
+      return NextResponse.json(
+        { error: "Usuário não encontrado." },
+        { status: 404 }
+      );
+    }
 
-    if (!userName || !comment) {
-      return NextResponse.json({ error: "Nome e comentário são obrigatórios" }, { status: 400 });
+    const ip = getRequestIp(request.headers);
+    if (!(await allowLimitedRequest("article-comment-ip", ip, 20))) {
+      return NextResponse.json(
+        { error: "Muitos comentários em pouco tempo. Tente novamente mais tarde." },
+        { status: 429 }
+      );
+    }
+    if (!(await allowLimitedRequest("article-comment-user", String(user.id), 10))) {
+      return NextResponse.json(
+        { error: "Muitos comentários em pouco tempo. Tente novamente mais tarde." },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json();
+    const { rating, comment } = body;
+
+    if (!comment || typeof comment !== "string" || !comment.trim()) {
+      return NextResponse.json({ error: "O comentário é obrigatório" }, { status: 400 });
+    }
+    if (comment.trim().length > 5000) {
+      return NextResponse.json({ error: "O comentário deve ter no máximo 5000 caracteres" }, { status: 400 });
+    }
+    const parsedRating = rating === undefined || rating === null ? 5 : parseInt(rating, 10);
+    if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
+      return NextResponse.json({ error: "A avaliação deve ser de 1 a 5 estrelas" }, { status: 400 });
     }
 
     const newComment = await createArticleComment({
       articleId,
-      userName,
-      userEmail,
-      rating: parseInt(rating, 10) || 5,
-      comment,
+      userName: user.name || "Aluno(a)",
+      userEmail: user.email ?? undefined,
+      rating: parsedRating,
+      comment: comment.trim(),
     });
 
     return NextResponse.json({ success: true, comment: newComment[0] });

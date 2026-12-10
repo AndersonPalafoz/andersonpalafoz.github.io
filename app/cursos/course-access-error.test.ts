@@ -3,13 +3,18 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("Course and lesson access flow", () => {
-  it("keeps lesson content public while gating personal progress by user", () => {
+  it("gates paid lesson content by enrollment while keeping personal progress user-scoped", () => {
     const routePath = path.join(process.cwd(), "app/api/lessons/[id]/detail/route.ts");
     const source = fs.readFileSync(routePath, "utf8");
 
     expect(source).toContain("const user = session?.user?.email");
-    expect(source).toContain("const progressRecord = user");
-    expect(source).toContain("const activityProgress = user");
+    // Conteúdo integral de curso pago exige acesso válido no servidor;
+    // curso gratuito/público continua público (hasCourseContentAccess).
+    expect(source).toContain("hasCourseContentAccess");
+    expect(source).toContain("Este curso é pago.");
+    // Progresso pessoal continua vinculado ao usuário ativo/aprovado.
+    expect(source).toContain("const progressRecord = activeUser");
+    expect(source).toContain("const activityProgress = activeUser");
     expect(source).not.toContain('if (!session?.user?.email) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });');
   });
 

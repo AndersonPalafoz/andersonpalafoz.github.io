@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { materials, users, coursePurchases, enrollments } from "@/drizzle/schema";
+import { materials, users, coursePurchases, enrollments, manualAccessGrants } from "@/drizzle/schema";
 import { eq, and } from "drizzle-orm";
 
 export async function POST(
@@ -82,6 +82,26 @@ export async function POST(
 
         return NextResponse.json({ success: true, fileUrl: material.fileUrl });
       }
+    }
+
+    // Concessão registrada em manualAccessGrants: compra avulsa do material
+    // via Stripe (fulfillMaterialPurchase) ou liberação manual do admin.
+    // Sem esta checagem o comprador de material sem courseId recebia 403
+    // mesmo após o pagamento. A tabela não tem expiração nem status: a
+    // existência do registro (único por usuário+material) é a concessão.
+    const grant = await db.query.manualAccessGrants.findFirst({
+      where: and(
+        eq(manualAccessGrants.userId, user.id),
+        eq(manualAccessGrants.materialId, materialId)
+      ),
+    });
+
+    if (grant) {
+      await db.update(materials)
+        .set({ downloads: (material.downloads || 0) + 1 })
+        .where(eq(materials.id, materialId));
+
+      return NextResponse.json({ success: true, fileUrl: material.fileUrl });
     }
 
     return NextResponse.json(

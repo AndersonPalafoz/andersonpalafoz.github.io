@@ -9,7 +9,6 @@ import { EmptyState } from "@/components/empty-state";
 interface CommentUser {
   id: number;
   name: string | null;
-  email: string | null;
   role: string;
   avatarUrl: string | null;
 }

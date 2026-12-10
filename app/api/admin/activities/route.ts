@@ -3,6 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { activities, courses } from "@/drizzle/schema";
 import { requireTeacherOrAdmin, canManageCourse } from "@/lib/admin-auth";
+import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
 
 export async function GET() {
   const session = await requireTeacherOrAdmin();
@@ -47,7 +48,9 @@ export async function POST(request: NextRequest) {
     const created = await db.insert(activities).values({
       courseId: Number(body.courseId),
       title: body.title.trim(),
-      description: body.description,
+      // Sanitiza o HTML do enunciado antes de salvar (Item 12). A
+      // renderização sanitiza de novo (defesa em profundidade).
+      description: sanitizeAssessmentHtml(body.description),
       type: body.type,
       dueDate: body.dueDate ? new Date(body.dueDate) : null,
     }).returning();

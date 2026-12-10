@@ -20,7 +20,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         user: {
           id: users.id,
           name: users.name,
-          email: users.email,
           role: users.role,
           avatarUrl: users.avatarUrl,
         },

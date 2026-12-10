@@ -83,7 +83,17 @@ export async function POST(
         certificate = result.certificate;
       }
     }
-    return NextResponse.json({ success: true, certificate, pointsAwarded, awardedMedals });
+    // O registro bruto carrega o caminho de objeto do bucket privado em
+    // certificateUrl — nunca expor esse valor ao cliente. Devolver só o
+    // necessário: id, código e a rota de download autorizada.
+    const safeCertificate = certificate
+      ? {
+          id: certificate.id,
+          certificateCode: certificate.certificateCode,
+          downloadUrl: `/api/certificates/${certificate.id}/download`,
+        }
+      : null;
+    return NextResponse.json({ success: true, certificate: safeCertificate, pointsAwarded, awardedMedals });
   } catch (error) {
     console.error("Error updating lesson progress:", error);
     return NextResponse.json({ error: "Não foi possível atualizar o progresso da aula." }, { status: 500 });

@@ -2,6 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { certificates, courses, users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
+import {
+  createSignedCertificatePdfUrl,
+  createSignedCertificateUrl,
+} from "@/lib/learning-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +38,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     const item = cert[0];
+    // Verificação pública: o código é a credencial. O PDF oficial está em
+    // bucket privado, então a rota devolve URL assinada de curta duração
+    // (5 min) em vez do caminho/URL persistido. Sem PDF, null.
+    let downloadUrl: string | null = null;
+    const storedPdfUrl = item.signedPdfUrl || item.certificateUrl;
+    if (storedPdfUrl) {
+      try {
+        downloadUrl = item.signedPdfUrl
+          ? await createSignedCertificateUrl(item.signedPdfUrl)
+          : await createSignedCertificatePdfUrl(item.certificateUrl!);
+      } catch (error) {
+        console.error("Error generating signed certificate URL:", error);
+      }
+    }
     return NextResponse.json({
       valid: true,
       certificate: {
@@ -44,7 +62,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         issuedAt: item.issuedAt,
         certificateCode: item.certificateCode,
         signatureType: item.signatureType,
-        downloadUrl: item.signedPdfUrl || item.certificateUrl,
+        downloadUrl,
       },
     });
   } catch (error) {

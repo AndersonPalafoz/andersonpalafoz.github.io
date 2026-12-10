@@ -116,6 +116,7 @@ describe("uso único do token de recuperação", () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    mocks.allowLimitedRequest.mockResolvedValue(true);
     conditions = [];
     tokenAvailable = true;
     eligible = true;
@@ -172,6 +173,12 @@ describe("uso único do token de recuperação", () => {
 
   it("rejeita token malformado antes da transação", async () => {
     expect((await PUT(resetRequest("invalid"))).status).toBe(400);
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("limita tentativas de redefinição quando o limitador nega", async () => {
+    mocks.allowLimitedRequest.mockResolvedValue(false);
+    expect((await PUT(resetRequest())).status).toBe(429);
     expect(mocks.transaction).not.toHaveBeenCalled();
   });
 

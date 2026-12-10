@@ -17,4 +17,10 @@ describe("Stripe webhook contract", () => {
     expect(source).toContain("STRIPE_METADATA_INVALID");
     expect(source).toContain("STRIPE_WEBHOOK_SIGNATURE_INVALID");
   });
+
+  it("validates a material payment against that material's stored price id", () => {
+    expect(source).toContain("material.stripePriceId");
+    expect(source).toContain("chargedPriceId !== material.stripePriceId");
+    expect(source).not.toContain("MATERIAL_CHECKOUT_PRICE_CENTS");
+  });
 });

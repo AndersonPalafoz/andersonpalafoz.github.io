@@ -2,7 +2,8 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users, courses, externalClasses, externalClassTeacherAssignments, materials, courseOffers, courseOfferTeacherAssignments, courseOfferStudents } from "@/drizzle/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { isSuperAdminRole } from "./role-capabilities";
 
 const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
@@ -23,7 +24,7 @@ async function getAuthorizedSession(allowedRoles: string[]): Promise<AdminAuthSe
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!user || user.deletedAt || user.approvalStatus !== "approved") return null;
 
-  const isSuperAdmin = email === SUPER_ADMIN_EMAIL && user.role === "admin";
+  const isSuperAdmin = isSuperAdminRole(user.role);
   if (!isSuperAdmin && !allowedRoles.includes(user.role)) return null;
 
   return {
@@ -37,8 +38,19 @@ export async function requireAdmin(): Promise<AdminAuthSession | null> {
 }
 
 export async function requireSuperAdmin(): Promise<AdminAuthSession | null> {
-  const session = await getAuthorizedSession(["admin"]);
-  return session?.user.email?.trim().toLowerCase() === SUPER_ADMIN_EMAIL ? session : null;
+  const session = await getAuthorizedSession(["admin", "super_admin"]);
+  if (!session) return null;
+  // Papel de superadmin vem do banco quando existir. PROVISÓRIO (ver
+  // relatório da Frente B): o enum `role` do banco hoje só aceita
+  // "user" | "professor" | "admin" — não existe "super_admin" persistível
+  // (drizzle/schema.ts, migration 0003). Até existir uma migração que
+  // adicione o valor ao enum e atribua o papel à conta do Anderson, a
+  // conta dele continua reconhecida pelo e-mail. NÃO remover esta
+  // comparação sem antes concluir essa migração, ou o Anderson perde o
+  // acesso a auditoria, CMS, cupons, logs e matrículas.
+  const isSuperAdminByRole = session.user.role === "super_admin";
+  const isSuperAdminByLegacyEmail = session.user.email?.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+  return isSuperAdminByRole || isSuperAdminByLegacyEmail ? session : null;
 }
 
 export async function requireTeacherOrAdmin(): Promise<AdminAuthSession | null> {
@@ -46,39 +58,79 @@ export async function requireTeacherOrAdmin(): Promise<AdminAuthSession | null> 
 }
 
 /**
+ * Usuário do banco com conta ativa e aprovada. Contas excluídas
+ * (deletedAt) ou não aprovadas (approvalStatus !== "approved") nunca
+ * recebem autorização, qualquer que seja o papel.
+ */
+async function getActiveApprovedDbUser(email: string) {
+  const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
+  if (!dbUser || dbUser.deletedAt || dbUser.approvalStatus !== "approved") return null;
+  return dbUser;
+}
+
+function isDbAdmin(dbUser: { role: string }) {
+  return dbUser.role === "admin" || dbUser.role === "super_admin";
+}
+
+/**
  * Verifica se o professor autenticado gerencia o curso ou se é administrador/super-admin.
+ *
+ * FAIL CLOSED: `courses` NÃO tem vínculo explícito com o professor — só
+ * o nome em `courses.instructor` (varchar, editável no perfil do
+ * usuário, e preenchido com `session.user.name` na criação do curso).
+ * Comparar por nome permitiria que qualquer professor assumisse um
+ * curso mudando o próprio nome, e curso sem instrutor liberava todo
+ * professor. Por isso o professor só gerencia o curso quando há vínculo
+ * explícito: ele é dono (`ownerTeacherId`) ou professor atribuído
+ * (`courseOfferTeacherAssignments`) de uma oferta (`courseOffers`) desse
+ * curso. Sem oferta vinculada, o acesso é NEGADO.
+ *
+ * GAP DE MODELAGEM (sem migração nesta frente): cursos legados e cursos
+ * recém-criados por professores ficam sem gestor até que (a) exista um
+ * vínculo explícito curso↔professor no schema (ex.: `instructorId` em
+ * `courses` ou tabela de atribuições) e (b) a criação de curso passe a
+ * gravá-lo. Ver o relatório da Frente B.
  */
 export async function canManageCourse(session: AdminAuthSession, courseId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
 
-  const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!dbUser || dbUser.role !== "professor") return false;
+  const dbUser = await getActiveApprovedDbUser(email);
+  if (!dbUser) return false;
+  if (isDbAdmin(dbUser)) return true;
+  if (dbUser.role !== "professor") return false;
 
   const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-  if (!course) return false;
+  if (!course || course.deletedAt) return false;
 
-  // Se o curso tiver instructorId ou form de autoria, checamos. Caso contrário, se o professor for o criador ou responsável, permitimos.
-  // Regra solicitada: professor só pode excluir/lixeira/recuperar itens que ele mesmo criou. 
-  // Se course.instructor (ou instructorId) bater com o nome/email do professor, ou se ele for o criador.
-  const instructorName = course.instructor?.toLowerCase();
-  const matchesName = Boolean(dbUser.name && instructorName === dbUser.name.toLowerCase());
-  const matchesEmail = Boolean(dbUser.email && instructorName === dbUser.email.toLowerCase());
-  if (instructorName && !matchesName && !matchesEmail) return false;
-  return true;
+  // Vínculo explícito via ofertas do curso (não via nome do instrutor).
+  const offers = await db.query.courseOffers.findMany({
+    where: and(eq(courseOffers.courseId, courseId), isNull(courseOffers.deletedAt)),
+    columns: { id: true, ownerTeacherId: true },
+  });
+  if (offers.length === 0) return false;
+  if (offers.some((offer) => offer.ownerTeacherId === dbUser.id)) return true;
+
+  const assignment = await db.query.courseOfferTeacherAssignments.findFirst({
+    where: and(
+      inArray(courseOfferTeacherAssignments.offerId, offers.map((offer) => offer.id)),
+      eq(courseOfferTeacherAssignments.teacherId, dbUser.id)
+    ),
+  });
+  return Boolean(assignment);
 }
 
 export async function canManageExternalClass(session: AdminAuthSession, classId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
 
-  const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!dbUser || dbUser.role !== "professor") return false;
+  const dbUser = await getActiveApprovedDbUser(email);
+  if (!dbUser) return false;
+  if (isDbAdmin(dbUser)) return true;
+  if (dbUser.role !== "professor") return false;
 
   const extClass = await db.query.externalClasses.findFirst({ where: eq(externalClasses.id, classId) });
-  if (!extClass) return false;
+  if (!extClass || extClass.deletedAt) return false;
 
   if (extClass.teacherId === dbUser.id) return true;
   const assignment = await db.query.externalClassTeacherAssignments.findFirst({
@@ -94,12 +146,13 @@ export async function canManageExternalClass(session: AdminAuthSession, classId:
 export async function canManageCourseOffer(session: AdminAuthSession, offerId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
 
-  const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!dbUser || dbUser.role !== "professor") return false;
+  const dbUser = await getActiveApprovedDbUser(email);
+  if (!dbUser) return false;
+  if (isDbAdmin(dbUser)) return true;
+  if (dbUser.role !== "professor") return false;
   const offer = await db.query.courseOffers.findFirst({ where: eq(courseOffers.id, offerId) });
-  if (!offer) return false;
+  if (!offer || offer.deletedAt) return false;
   if (offer.ownerTeacherId === dbUser.id) return true;
 
   const assignment = await db.query.courseOfferTeacherAssignments.findFirst({
@@ -114,31 +167,36 @@ export async function canManageCourseOffer(session: AdminAuthSession, offerId: n
 export async function canReadCourseOffer(session: AdminAuthSession, offerId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
 
-  const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
+  const dbUser = await getActiveApprovedDbUser(email);
   if (!dbUser) return false;
+  if (isDbAdmin(dbUser)) return true;
   if (dbUser.role === "professor" && await canManageCourseOffer(session, offerId)) return true;
+
+  const offer = await db.query.courseOffers.findFirst({ where: eq(courseOffers.id, offerId) });
+  if (!offer || offer.deletedAt) return false;
 
   const enrollment = await db.query.courseOfferStudents.findFirst({
     where: and(eq(courseOfferStudents.offerId, offerId), eq(courseOfferStudents.userId, dbUser.id)),
   });
-  return Boolean(enrollment);
+  // Matrícula cancelada não dá acesso de leitura.
+  return Boolean(enrollment && enrollment.status !== "cancelled");
 }
 
 export async function canManageMaterial(session: AdminAuthSession, materialId: number): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
-  if (email === SUPER_ADMIN_EMAIL || session.user.role === "admin" || session.user.role === "super_admin") return true;
 
-  const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!dbUser || dbUser.role !== "professor") return false;
+  const dbUser = await getActiveApprovedDbUser(email);
+  if (!dbUser) return false;
+  if (isDbAdmin(dbUser)) return true;
+  if (dbUser.role !== "professor") return false;
 
   const material = await db.query.materials.findFirst({ where: eq(materials.id, materialId) });
-  if (!material) return false;
+  if (!material || material.deletedAt) return false;
 
-  if (material.instructorId && material.instructorId !== dbUser.id) {
-    return false;
-  }
-  return true;
+  // FAIL CLOSED: sem instructorId explícito, ninguém além de admin gerencia.
+  // Antes, instructorId nulo liberava qualquer professor.
+  if (!material.instructorId) return false;
+  return material.instructorId === dbUser.id;
 }

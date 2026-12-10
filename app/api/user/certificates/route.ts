@@ -29,7 +29,11 @@ export async function GET() {
         issuedAt: certificate.issuedAt,
         level: certificate.level,
         certificateCode: certificate.certificateCode,
-        certificateUrl: certificate.certificateUrl,
+        // O valor persistido é caminho de objeto no bucket privado; o
+        // cliente baixa pela rota autorizada, nunca pela URL direta.
+        certificateUrl: certificate.certificateUrl
+          ? `/api/certificates/${certificate.id}/download`
+          : null,
         downloadUrl:
           certificate.signedPdfUrl || certificate.certificateUrl
             ? `/api/certificates/${certificate.id}/download`

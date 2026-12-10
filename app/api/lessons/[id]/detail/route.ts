@@ -6,6 +6,8 @@ import { getLessonBody, getLessonPedagogy } from "@/lib/lesson-pedagogy";
 import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, materials, lessonProgress, userActivityProgress, users } from "@/drizzle/schema";
 import { and, eq } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
+import { hasCourseContentAccess } from "@/lib/course-access";
+import { isSuperAdminRole } from "@/lib/role-capabilities";
 
 async function signedLessonAudio(value: string | null | undefined) {
   if (!value) return value;
@@ -30,11 +32,12 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const lessonId = Number((await params).id);
     if (!Number.isInteger(lessonId) || lessonId <= 0) return NextResponse.json({ error: "ID de aula inválido." }, { status: 400 });
 
-    // O conteúdo da aula pode ser pré-visualizado sem login. Progresso e dados pessoais
-    // continuam condicionados à conta autenticada logo abaixo.
+    // Conta desativada ou não aprovada não conta como autenticada para
+    // acesso a conteúdo.
     const user = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
+    const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" ? user : null;
 
     const lesson = await getLessonById(lessonId);
     if (!lesson) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });
@@ -43,16 +46,18 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const course = lessonModule ? await getCourseById(lessonModule.courseId) : null;
 
     const isExternalCourse = course?.courseType === 4;
-    const isPrivilegedUser = session?.user?.role === "admin" || session?.user?.role === "professor" || session?.user?.email === "palafozanderson@gmail.com";
+    // Papel privilegiado vem do papel no banco (resolvido no JWT), nunca
+    // da comparação de e-mail.
+    const isPrivilegedUser = activeUser?.role === "admin" || isSuperAdminRole(activeUser?.role) || activeUser?.role === "professor";
     let hasExternalCourseAccess = !isExternalCourse || isPrivilegedUser;
 
-    if (isExternalCourse && !hasExternalCourseAccess && user) {
+    if (isExternalCourse && !hasExternalCourseAccess && activeUser) {
       const [enrollment, purchase] = await Promise.all([
         db.query.enrollments.findFirst({
-          where: and(eq(schemaEnrollments.userId, user.id), eq(schemaEnrollments.courseId, course.id)),
+          where: and(eq(schemaEnrollments.userId, activeUser.id), eq(schemaEnrollments.courseId, course.id)),
         }),
         db.query.coursePurchases.findFirst({
-          where: and(eq(schemaCoursePurchases.userId, user.id), eq(schemaCoursePurchases.courseId, course.id)),
+          where: and(eq(schemaCoursePurchases.userId, activeUser.id), eq(schemaCoursePurchases.courseId, course.id)),
         }),
       ]);
       hasExternalCourseAccess = Boolean(enrollment || purchase);
@@ -60,6 +65,17 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
     if (isExternalCourse && !hasExternalCourseAccess) {
       return NextResponse.json({ error: "Este curso externo exige autorização." }, { status: 403 });
+    }
+
+    // Conteúdo integral de curso pago (não externo) exige autenticação +
+    // matrícula/autorização válida, verificadas no servidor. Curso
+    // gratuito/público continua público. A prévia (títulos, duração,
+    // ordem) segue pública na rota de aulas do módulo.
+    if (!isExternalCourse && course && !(await hasCourseContentAccess(
+      activeUser ? { id: activeUser.id, role: activeUser.role } : null,
+      course
+    ))) {
+      return NextResponse.json({ error: "Este curso é pago. Faça login e conclua a matrícula para acessar o conteúdo integral da aula." }, { status: 403 });
     }
 
     const lessonMaterials = await db.query.materials.findMany({
@@ -70,15 +86,15 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       where: eq(activities.courseId, lessonModule?.courseId || 0),
     });
 
-    const progressRecord = user
+    const progressRecord = activeUser
       ? await db.query.lessonProgress.findFirst({
-          where: and(eq(lessonProgress.userId, user.id), eq(lessonProgress.lessonId, lessonId)),
+          where: and(eq(lessonProgress.userId, activeUser.id), eq(lessonProgress.lessonId, lessonId)),
         })
       : null;
 
-    const activityProgress = user
+    const activityProgress = activeUser
       ? await db.query.userActivityProgress.findMany({
-          where: eq(userActivityProgress.userId, user.id),
+          where: eq(userActivityProgress.userId, activeUser.id),
         })
       : [];
 

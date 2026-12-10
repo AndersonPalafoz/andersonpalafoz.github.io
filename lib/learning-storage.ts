@@ -46,6 +46,9 @@ async function ensureBucket(
     if (bucket === LEARNING_AUDIO_BUCKET && data.public) {
       throw new Error("O armazenamento de áudios precisa ser privado antes de ser utilizado.");
     }
+    if (bucket === CERTIFICATE_BUCKET && data.public) {
+      throw new Error("O armazenamento de certificados precisa ser privado antes de ser utilizado.");
+    }
     return supabase;
   }
   const { error } = await supabase.storage.createBucket(bucket, {
@@ -56,10 +59,14 @@ async function ensureBucket(
       : undefined,
   });
   if (error && !/already exists|duplicate/i.test(error.message)) throw error;
-  if (bucket === LEARNING_AUDIO_BUCKET) {
+  if (bucket === LEARNING_AUDIO_BUCKET || bucket === CERTIFICATE_BUCKET) {
     const { data: createdBucket, error: bucketError } = await supabase.storage.getBucket(bucket);
     if (bucketError || !createdBucket || createdBucket.public) {
-      throw new Error("Não foi possível confirmar a privacidade do armazenamento de áudios.");
+      throw new Error(
+        bucket === LEARNING_AUDIO_BUCKET
+          ? "Não foi possível confirmar a privacidade do armazenamento de áudios."
+          : "Não foi possível confirmar a privacidade do armazenamento de certificados."
+      );
     }
   }
   return supabase;
@@ -148,13 +155,21 @@ export async function uploadLearningAudio(
   return { objectPath, url: `${LEARNING_AUDIO_BUCKET}/${objectPath}` };
 }
 
+/**
+ * Emite o PDF oficial do certificado em bucket PRIVADO. O valor retornado em
+ * `url` é o caminho do objeto (ex.: `users/7/courses/3/<uuid>.pdf`) e deve ser
+ * persistido em certificates.certificateUrl — nunca uma URL pública. O acesso
+ * legítimo é feito pela rota de download, que gera URL assinada com expiração
+ * (createSignedCertificatePdfUrl), no mesmo padrão do PDF assinado, cujo
+ * caminho é persistido em certificates.signedPdfUrl.
+ */
 export async function uploadCertificatePdf(
   userId: number | null,
   courseId: number,
   bytes: Uint8Array
 ) {
   const supabase = await ensureBucket(CERTIFICATE_BUCKET, {
-    public: true,
+    public: false,
     mimeTypes: ["application/pdf"],
     fileSizeLimit: 5 * 1024 * 1024,
   });
@@ -168,10 +183,57 @@ export async function uploadCertificatePdf(
       upsert: false,
     });
   if (error) throw error;
-  const { data } = supabase.storage
+  return { objectPath, url: objectPath };
+}
+
+/**
+ * Resolve o caminho do objeto do PDF oficial a partir de qualquer formato
+ * persistido: URL pública legada (`/storage/v1/object/public/certificates/...`),
+ * caminho com prefixo do bucket (`certificates/...`) ou caminho do objeto
+ * (`users/...` / `external/...`). Rejeita URLs externas e qualquer outro valor.
+ */
+export function getCertificateObjectPath(value: string) {
+  const normalized = value.trim();
+  if (!normalized) throw new Error("Caminho de certificado inválido.");
+  if (/^https?:\/\//i.test(normalized)) {
+    try {
+      const url = new URL(normalized);
+      const storageOrigin = new URL(process.env.SUPABASE_URL || "").origin;
+      const marker = `/storage/v1/object/public/${CERTIFICATE_BUCKET}/`;
+      if (url.origin !== storageOrigin || !url.pathname.startsWith(marker)) {
+        throw new Error("URL de certificado inválida.");
+      }
+      return decodeURIComponent(url.pathname.slice(marker.length));
+    } catch (error) {
+      if (error instanceof Error && error.message === "URL de certificado inválida.") throw error;
+      throw new Error("URL de certificado inválida.");
+    }
+  }
+  const withoutBucket = normalized.startsWith(`${CERTIFICATE_BUCKET}/`)
+    ? normalized.slice(CERTIFICATE_BUCKET.length + 1)
+    : normalized;
+  if (
+    !/^(users\/\d+|external\/[a-zA-Z0-9-]+)\/courses\/\d+\/[a-zA-Z0-9-]+\.pdf$/.test(withoutBucket)
+  ) {
+    throw new Error("Caminho de certificado inválido.");
+  }
+  return withoutBucket;
+}
+
+export async function createSignedCertificatePdfUrl(value: string, expiresIn = 300) {
+  const objectPath = getCertificateObjectPath(value);
+  const supabase = await ensureBucket(CERTIFICATE_BUCKET, {
+    public: false,
+    mimeTypes: ["application/pdf"],
+    fileSizeLimit: 5 * 1024 * 1024,
+  });
+  const { data, error } = await supabase.storage
     .from(CERTIFICATE_BUCKET)
-    .getPublicUrl(objectPath);
-  return { objectPath, url: data.publicUrl };
+    .createSignedUrl(objectPath, expiresIn);
+  if (error || !data?.signedUrl) {
+    throw error ?? new Error("Não foi possível gerar o link seguro do certificado.");
+  }
+  return data.signedUrl;
 }
 
 type CertificateStorageTarget = {

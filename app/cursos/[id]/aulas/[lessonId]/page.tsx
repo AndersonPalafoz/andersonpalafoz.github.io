@@ -60,7 +60,7 @@ export default function LessonPageClient() {
   const [completed, setCompleted] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(false);
   const [activePreviewUrl, setActivePreviewUrl] = useState<string | null>(null);
-  const [certificateCelebration, setCertificateCelebration] = useState<{ certificateUrl: string; certificateCode?: string | null } | null>(null);
+  const [certificateCelebration, setCertificateCelebration] = useState<{ id: number; downloadUrl: string; certificateCode?: string | null } | null>(null);
   const [personalNote, setPersonalNote] = useState("");
   const [noteDeletedByAdminAt, setNoteDeletedByAdminAt] = useState<string | null>(null);
   const [noteDeletedByAdminEmail, setNoteDeletedByAdminEmail] = useState<string | null>(null);
@@ -176,7 +176,7 @@ export default function LessonPageClient() {
       if (res.ok) {
         setCompleted(!completed);
         toast.success(!completed ? "Aula marcada como concluída com sucesso!" : "Aula marcada como pendente.");
-        if (payload.certificate?.certificateUrl) {
+        if (payload.certificate?.downloadUrl) {
           toast.success("Parabéns! 100% concluído: Seu certificado PDF foi emitido automaticamente.");
           setCertificateCelebration(payload.certificate);
         }
@@ -506,8 +506,8 @@ export default function LessonPageClient() {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">Seu certificado foi gerado automaticamente e já está disponível para download.</p>
             {certificateCelebration.certificateCode && <p className="mt-3 rounded-xl bg-muted/60 px-3 py-2 font-mono text-xs font-bold text-muted-foreground dark:text-muted-foreground">Código: {certificateCelebration.certificateCode}</p>}
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <a href={certificateCelebration.certificateUrl} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/25 transition hover:bg-primary/90"><Download size={18} /> Baixar certificado PDF</a>
-              <button onClick={() => { const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(certificateCelebration.certificateUrl)}`; window.open(shareUrl, "_blank", "noopener,noreferrer"); }} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0A66C2] bg-[#0A66C2] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#084d91]"><Share2 size={18} /> Compartilhar no LinkedIn</button>
+              <a href={certificateCelebration.downloadUrl} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/25 transition hover:bg-primary/90"><Download size={18} /> Baixar certificado PDF</a>
+              <button onClick={() => { const publicUrl = certificateCelebration.certificateCode ? `${window.location.origin}/verificar/${encodeURIComponent(certificateCelebration.certificateCode)}` : `${window.location.origin}${certificateCelebration.downloadUrl}`; const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(publicUrl)}`; window.open(shareUrl, "_blank", "noopener,noreferrer"); }} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0A66C2] bg-[#0A66C2] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#084d91]"><Share2 size={18} /> Compartilhar no LinkedIn</button>
             </div>
             <button onClick={() => setCertificateCelebration(null)} className="mt-5 text-sm font-bold text-muted-foreground underline-offset-4 hover:text-foreground dark:text-foreground hover:underline">Continuar estudando</button>
           </div>

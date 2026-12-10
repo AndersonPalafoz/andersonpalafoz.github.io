@@ -2,7 +2,11 @@ import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import * as schema from './drizzle/schema.ts';
 
-const connectionString = process.env.DATABASE_URL || "postgresql://neondb_owner:npg_gY5t2JqBvK1e@ep-dry-breeze-a56j1z80-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require";
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error("DATABASE_URL não está definida. Defina a variável de ambiente antes de executar o seed de teste.");
+  process.exit(1);
+}
 const sql = neon(connectionString);
 const db = drizzle(sql, { schema });
 

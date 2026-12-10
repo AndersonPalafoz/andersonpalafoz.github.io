@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
+import { parseMaterialPrice } from "@/lib/db";
 import { materials } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 
@@ -31,6 +32,18 @@ export async function PUT(
       );
     }
 
+    // Preço avulso é decisão comercial: só administradores globais definem.
+    const isGlobalAdmin =
+      session.user.email?.toLowerCase() === "palafozanderson@gmail.com" ||
+      session.user.role === "admin" ||
+      session.user.role === "super_admin";
+    let price: string | null | undefined;
+    if ("price" in body && isGlobalAdmin) {
+      const parsed = parseMaterialPrice(body.price);
+      if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+      price = parsed.price;
+    }
+
     // Verificar se material existe
     const existingMaterial = await db.query.materials.findFirst({
       where: eq(materials.id, materialId),
@@ -51,6 +64,7 @@ export async function PUT(
         level: level || null,
         description: description || null,
         fileUrl: fileUrl || null,
+        ...(price !== undefined ? { price } : {}),
       })
       .where(eq(materials.id, materialId))
       .returning();

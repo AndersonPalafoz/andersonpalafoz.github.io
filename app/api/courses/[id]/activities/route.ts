@@ -1,14 +1,33 @@
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
-import { getActivities } from "@/lib/db";
+import { eq } from "drizzle-orm";
+import { users } from "@/drizzle/schema";
+import { db, getActivities, getCourseById } from "@/lib/db";
+import { hasCourseContentAccess } from "@/lib/course-access";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
     const courseId = Number((await params).id);
     if (!Number.isInteger(courseId) || courseId <= 0) return NextResponse.json({ error: "Curso inválido." }, { status: 400 });
+    const course = await getCourseById(courseId);
+    if (!course) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
+
+    // Atividades (inclui enunciados de quiz): conteúdo integral do curso.
+    // Curso gratuito continua público; curso pago exige autenticação +
+    // matrícula/autorização válida, como nas rotas de aulas.
+    const session = await getServerSession(authOptions);
+    const user = session?.user?.email
+      ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
+      : null;
+    const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" ? user : null;
+    const hasAccess = await hasCourseContentAccess(
+      activeUser ? { id: activeUser.id, role: activeUser.role } : null,
+      course
+    );
+    if (!hasAccess) {
+      return NextResponse.json({ error: "Este curso é pago. Faça login e conclua a matrícula para ver as atividades." }, { status: 403 });
+    }
     return NextResponse.json({ activities: await getActivities(courseId) });
   } catch (error) {
     console.error("Error loading course activities:", error);

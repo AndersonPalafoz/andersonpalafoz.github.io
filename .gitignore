@@ -13,6 +13,17 @@ build/
 .env.development.local
 .env.test.local
 .env.production.local
+# Any other environment file (Next.js also loads .env.production,
+# .env.development, .env.test, .env.staging, ...). Never commit a real
+# environment file; keep only .env.example with placeholder values.
+.env.*
+!.env.example
+
+# Secrets / credentials (never commit)
+*.pem
+*.key
+*.p12
+*.pfx
 
 # IDE and editor files
 .vscode/

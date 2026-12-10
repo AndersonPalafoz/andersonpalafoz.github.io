@@ -7,7 +7,8 @@ describe("download unitário de certificados", () => {
   it("libera o mesmo endpoint para PDF oficial ou PDF assinado após a autorização", () => {
     expect(source).toContain("const downloadableUrl = certificate.signedPdfUrl || certificate.certificateUrl");
     expect(source).toContain("certificate.signedPdfUrl\n      ? await createSignedCertificateUrl");
-    expect(source).toContain("certificate.certificateUrl!");
+    expect(source).toContain("await createSignedCertificatePdfUrl(certificate.certificateUrl!)");
+    expect(source).not.toContain(": certificate.certificateUrl!");
   });
 
   it("preserva a checagem de propriedade, gestão docente e administração global", () => {

@@ -1,6 +1,6 @@
 {
-  "id": "19f6ac5f-57cc-4028-97dc-450c472182f2",
-  "prevId": "9d04b545-a209-4471-90eb-16930193c1cb",
+  "id": "3b804a08-bc78-468a-a16e-c1533ae599c0",
+  "prevId": "d82f77b7-a278-4211-ac52-351becf7759b",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -446,6 +446,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -803,6 +809,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "offerId": {
+          "name": "offerId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "teacherId": {
           "name": "teacherId",
           "type": "integer",
@@ -873,6 +885,19 @@
           "tableTo": "courses",
           "columnsFrom": [
             "courseId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "class_sessions_offerId_course_offers_id_fk": {
+          "name": "class_sessions_offerId_course_offers_id_fk",
+          "tableFrom": "class_sessions",
+          "tableTo": "course_offers",
+          "columnsFrom": [
+            "offerId"
           ],
           "columnsTo": [
             "id"
@@ -980,6 +1005,54 @@
         }
       },
       "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.contact_rate_limits": {
+      "name": "contact_rate_limits",
+      "schema": "",
+      "columns": {
+        "key_hash": {
+          "name": "key_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "window_started_at": {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_count": {
+          "name": "request_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "contact_rate_limits_window_started_at_idx": {
+          "name": "contact_rate_limits_window_started_at_idx",
+          "columns": [
+            {
+              "expression": "window_started_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
@@ -3722,6 +3795,13 @@
           "notNull": true,
           "default": "''"
         },
+        "authorizedRole": {
+          "name": "authorizedRole",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'teacher'"
+        },
         "status": {
           "name": "status",
           "type": "varchar(32)",
@@ -3732,6 +3812,30 @@
         "lastError": {
           "name": "lastError",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lastSyncStatus": {
+          "name": "lastSyncStatus",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lastSyncAt": {
+          "name": "lastSyncAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "consentedAt": {
+          "name": "consentedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revokedAt": {
+          "name": "revokedAt",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         },
@@ -3953,6 +4057,441 @@
           "tableTo": "courses",
           "columnsFrom": [
             "localCourseId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.google_classroom_coursework": {
+      "name": "google_classroom_coursework",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "classroomCourseId": {
+          "name": "classroomCourseId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "classroomCourseworkId": {
+          "name": "classroomCourseworkId",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "workType": {
+          "name": "workType",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "state": {
+          "name": "state",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PUBLISHED'"
+        },
+        "dueDate": {
+          "name": "dueDate",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "maxPoints": {
+          "name": "maxPoints",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "topicId": {
+          "name": "topicId",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alternateLink": {
+          "name": "alternateLink",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "materials": {
+          "name": "materials",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lastSyncedAt": {
+          "name": "lastSyncedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archivedAt": {
+          "name": "archivedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "google_classroom_coursework_external_idx": {
+          "name": "google_classroom_coursework_external_idx",
+          "columns": [
+            {
+              "expression": "classroomCourseId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "classroomCourseworkId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "google_classroom_coursework_classroomCourseId_google_classroom_courses_id_fk": {
+          "name": "google_classroom_coursework_classroomCourseId_google_classroom_courses_id_fk",
+          "tableFrom": "google_classroom_coursework",
+          "tableTo": "google_classroom_courses",
+          "columnsFrom": [
+            "classroomCourseId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.google_classroom_rosters": {
+      "name": "google_classroom_rosters",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "classroomCourseId": {
+          "name": "classroomCourseId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "studentGoogleUserId": {
+          "name": "studentGoogleUserId",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "googleEmail": {
+          "name": "googleEmail",
+          "type": "varchar(320)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "studentName": {
+          "name": "studentName",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "localUserId": {
+          "name": "localUserId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "state": {
+          "name": "state",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "lastSyncedAt": {
+          "name": "lastSyncedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "google_classroom_rosters_external_idx": {
+          "name": "google_classroom_rosters_external_idx",
+          "columns": [
+            {
+              "expression": "classroomCourseId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "studentGoogleUserId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "google_classroom_rosters_classroomCourseId_google_classroom_courses_id_fk": {
+          "name": "google_classroom_rosters_classroomCourseId_google_classroom_courses_id_fk",
+          "tableFrom": "google_classroom_rosters",
+          "tableTo": "google_classroom_courses",
+          "columnsFrom": [
+            "classroomCourseId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "google_classroom_rosters_localUserId_users_id_fk": {
+          "name": "google_classroom_rosters_localUserId_users_id_fk",
+          "tableFrom": "google_classroom_rosters",
+          "tableTo": "users",
+          "columnsFrom": [
+            "localUserId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.google_classroom_submissions": {
+      "name": "google_classroom_submissions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "courseworkId": {
+          "name": "courseworkId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "classroomSubmissionId": {
+          "name": "classroomSubmissionId",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "studentGoogleUserId": {
+          "name": "studentGoogleUserId",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "localUserId": {
+          "name": "localUserId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "state": {
+          "name": "state",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'NEW'"
+        },
+        "late": {
+          "name": "late",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "draftGrade": {
+          "name": "draftGrade",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "assignedGrade": {
+          "name": "assignedGrade",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alternateLink": {
+          "name": "alternateLink",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creationTime": {
+          "name": "creationTime",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updateTime": {
+          "name": "updateTime",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "submissionHistory": {
+          "name": "submissionHistory",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lastSyncedAt": {
+          "name": "lastSyncedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "google_classroom_submissions_external_idx": {
+          "name": "google_classroom_submissions_external_idx",
+          "columns": [
+            {
+              "expression": "courseworkId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "classroomSubmissionId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "google_classroom_submissions_courseworkId_google_classroom_coursework_id_fk": {
+          "name": "google_classroom_submissions_courseworkId_google_classroom_coursework_id_fk",
+          "tableFrom": "google_classroom_submissions",
+          "tableTo": "google_classroom_coursework",
+          "columnsFrom": [
+            "courseworkId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "google_classroom_submissions_localUserId_users_id_fk": {
+          "name": "google_classroom_submissions_localUserId_users_id_fk",
+          "tableFrom": "google_classroom_submissions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "localUserId"
           ],
           "columnsTo": [
             "id"
@@ -4783,6 +5322,25 @@
         "instructorId": {
           "name": "instructorId",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price": {
+          "name": "price",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'0'"
+        },
+        "stripeProductId": {
+          "name": "stripeProductId",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stripePriceId": {
+          "name": "stripePriceId",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": false
         },

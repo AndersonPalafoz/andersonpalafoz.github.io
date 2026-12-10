@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { activities, users } from "@/drizzle/schema";
 import { canManageCourse, type AdminAuthSession } from "@/lib/admin-auth";
+import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
 import {
   normalizeAcademicId,
   resolveAcademicContext,
@@ -98,11 +99,14 @@ export async function GET(request: NextRequest) {
 
     const teacher = session.user.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
     if (!teacher) return NextResponse.json({ error: "Professor não encontrado." }, { status: 403 });
-    const teacherCourses = await db.query.courses.findMany({ columns: { id: true, instructor: true } });
-    const allowedCourseIds = teacherCourses.filter((course) => {
-      const instructor = course.instructor?.toLowerCase();
-      return instructor === teacher.name?.toLowerCase() || instructor === teacher.email?.toLowerCase() || instructor === "anderson palafoz";
-    }).map((course) => course.id);
+    // Vínculo explícito por curso (oferta com o professor como dono ou
+    // atribuído), nunca comparação por nome de instrutor — o nome é
+    // editável no perfil e não é prova de vínculo (item 2).
+    const teacherCourses = await db.query.courses.findMany({ columns: { id: true } });
+    const allowedCourseIds: number[] = [];
+    for (const course of teacherCourses) {
+      if (await canManageCourse(session, course.id)) allowedCourseIds.push(course.id);
+    }
     if (allowedCourseIds.length === 0) return NextResponse.json({ activities: [], context: null });
     const scoped = await db.query.activities.findMany({ where: inArray(activities.courseId, allowedCourseIds), with: { course: true }, orderBy: [desc(activities.createdAt)] });
     return NextResponse.json({ activities: scoped.map(serializeActivity), context: null });
@@ -142,7 +146,7 @@ export async function POST(request: NextRequest) {
       ...(Array.isArray(body.attachments) ? { attachments: body.attachments } : {}),
       ...(Number.isFinite(Number(body.order)) ? { order: Number(body.order) } : {}),
     };
-    const [newActivity] = await db.insert(activities).values({ title, description: body.description ? String(body.description).trim() : null, courseId, offerId: context?.offerId ?? null, type: type as any, dueDate: body.dueDate ? new Date(body.dueDate) : null, metadata }).returning();
+    const [newActivity] = await db.insert(activities).values({ title, description: body.description ? sanitizeAssessmentHtml(String(body.description).trim()) : null, courseId, offerId: context?.offerId ?? null, type: type as any, dueDate: body.dueDate ? new Date(body.dueDate) : null, metadata }).returning();
     return NextResponse.json({ success: true, activity: serializeActivity(newActivity), context: context ? { offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null }, { status: 201 });
   } catch (error) {
     console.error("Erro ao criar tarefa:", error);
@@ -183,7 +187,7 @@ export async function PUT(request: NextRequest) {
     if (access.response) return access.response;
     const current = (existing.metadata || {}) as TaskMetadata;
     const nextMetadata: TaskMetadata = { ...current, ...(body.tag !== undefined ? { tag: String(body.tag).trim() || undefined } : {}), ...(body.status !== undefined ? { status: body.status === "completed" ? "completed" : "pending" } : {}), ...(body.subtasks !== undefined ? { subtasks: body.subtasks } : {}), ...(body.attachments !== undefined ? { attachments: body.attachments } : {}), ...(body.order !== undefined ? { order: Number(body.order) } : {}) };
-    const [updated] = await db.update(activities).set({ title: body.title !== undefined ? String(body.title).trim() : undefined, description: body.description !== undefined ? body.description : undefined, dueDate: body.dueDate === null || body.dueDate === "" ? null : body.dueDate !== undefined ? new Date(body.dueDate) : undefined, type: body.type || undefined, metadata: nextMetadata }).where(eq(activities.id, activityId)).returning();
+    const [updated] = await db.update(activities).set({ title: body.title !== undefined ? String(body.title).trim() : undefined, description: body.description === undefined ? undefined : body.description === null ? null : sanitizeAssessmentHtml(String(body.description)), dueDate: body.dueDate === null || body.dueDate === "" ? null : body.dueDate !== undefined ? new Date(body.dueDate) : undefined, type: body.type || undefined, metadata: nextMetadata }).where(eq(activities.id, activityId)).returning();
     return NextResponse.json({ success: true, activity: serializeActivity(updated), context: access.context ? { offerId: access.context.offerId, classId: access.context.classId, courseId: access.context.courseId } : null });
   } catch (error) {
     console.error("Erro ao atualizar tarefa:", error);
