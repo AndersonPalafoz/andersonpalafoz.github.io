@@ -153,7 +153,7 @@ export default function ProfessorProgressSpeakingPage() {
             </Link>
             <h1 className="flex items-center gap-3 text-2xl font-black tracking-tight text-foreground dark:text-foreground sm:text-3xl">
               <Mic className="text-primary" size={32} aria-hidden="true" />
-              Progresso de Aulas & Avaliação de Speaking
+              Progresso das aulas e speaking
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground sm:text-base">
               Acompanhe o andamento das aulas e avalie as gravações de áudio enviadas pelos alunos com feedback personalizado.
@@ -242,7 +242,7 @@ export default function ProfessorProgressSpeakingPage() {
         <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-6 p-5 sm:p-6">
           <h2 className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground">
             <MessageSquare className="text-primary" size={24} />
-            Avaliação de Gravações de Speaking (Feedback Docente)
+            Gravações de speaking e feedback
           </h2>
           <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/50 p-3 sm:flex-row sm:items-center">
             <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground dark:text-muted-foreground"><Filter size={14} className="text-primary" /> Status do feedback

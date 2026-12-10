@@ -12,7 +12,7 @@ describe("Contact page dark mode contrast", () => {
     expect(page).toContain("dark:bg-background");
     expect(page).toContain("dark:text-foreground");
     expect(page).toContain("dark:bg-card");
-    expect(form).toContain("dark:bg-card/80");
+    expect(form).toContain("surface-card"); // fundo do formulário vem da classe compartilhada (.surface-card usa --surface, escuro no dark mode)
     expect(form).toContain("dark:text-foreground");
     expect(form).toContain("dark:placeholder:text-muted-foreground");
   });

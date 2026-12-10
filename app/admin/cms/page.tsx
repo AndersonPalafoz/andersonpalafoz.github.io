@@ -358,7 +358,7 @@ export default function AdminCmsPage() {
             </Link>
             <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground"><span>Superadmin</span><span>/</span><span>CMS</span><span>/</span><span className="text-primary">{activeTab === "content" ? "Conteúdo" : activeTab === "media" ? "Biblioteca de mídia" : "Engajamento"}</span></div>
             <h1 className="text-3xl font-black text-foreground dark:text-foreground tracking-tight flex items-center gap-3">
-              <Globe className="text-primary" size={30} /> CMS Global & Biblioteca de Conteúdo
+              <Globe className="text-primary" size={30} /> Conteúdo do site
             </h1>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">Gerenciamento universal de conteúdo com histórico de revisões, editor visual rico, status, tags e duplicação em tempo real.</p>
             <p className="mt-2 inline-flex rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100">Controle exclusivo de superadmin</p>

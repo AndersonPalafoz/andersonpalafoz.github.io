@@ -3,25 +3,25 @@ import { LevelTestQuiz } from "@/components/level-test-quiz";
 export const metadata = {
   title: "Teste de nível de inglês gratuito | Anderson Palafoz",
   description:
-    "Descubra seu nível de inglês (A1–B2) em poucos minutos com um teste rápido e gratuito. Depois, agende uma aula experimental de 20 minutos no WhatsApp.",
+    "Em 10 perguntas rápidas, descubra seu nível de inglês (A1–B2). Depois, agende uma aula experimental gratuita de 20 minutos no WhatsApp para confirmar o nível em conversa.",
 };
 
 export default function TesteDeNivelPage() {
   return (
     <div className="w-full bg-background px-4 py-16 md:px-8 lg:px-16">
       <div className="mx-auto max-w-7xl">
-        <div className="mx-auto mb-10 max-w-3xl text-center">
+        <div className="mb-10 max-w-3xl">
           <p className="section-kicker mb-3">
             Teste gratuito · poucos minutos
           </p>
           <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
-            Descubra seu nível de inglês
+            Em 10 perguntas, a gente descobre seu nível.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-            Responda 10 perguntas rápidas de gramática e vocabulário, do básico ao
+          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
+            São 10 perguntas rápidas de gramática e vocabulário, do básico ao
             intermediário-avançado. No final você vê seu nível estimado (A1–B2) e o
             próximo passo — e pode agendar uma aula experimental gratuita de 20
-            minutos para confirmar o nível em conversa.
+            minutos para confirmar o nível em conversa comigo.
           </p>
         </div>
 

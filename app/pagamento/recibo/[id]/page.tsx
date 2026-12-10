@@ -128,7 +128,7 @@ export default function ReceiptDetailPage() {
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white shadow-md">AP</div>
             <div>
-              <h1 className="text-lg font-extrabold">Anderson Palafoz Platform</h1>
+              <h1 className="text-lg font-extrabold">Anderson Palafoz — Ensino de Inglês</h1>
               <p className="text-xs text-muted-foreground dark:text-muted-foreground">Recibo de pagamento</p>
             </div>
           </div>

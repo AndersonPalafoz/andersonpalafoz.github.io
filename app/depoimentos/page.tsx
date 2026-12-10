@@ -16,7 +16,6 @@ export default function DepoimentosPage() {
   return (
     <main className="min-h-screen bg-muted/60 dark:bg-background">
       <section className="public-hero relative border-b border-border/80 py-20 sm:py-28">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-primary/10 blur-3xl dark:bg-muted/60" />
         <div className="page-container relative">
           <Link
             href="/"

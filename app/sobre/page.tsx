@@ -80,7 +80,7 @@ export default function SobrePage() {
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
             <div className="space-y-6">
               <PageHeader
-                kicker="Trajetória Acadêmica e Profissional"
+                kicker="Minha trajetória"
                 title={
                   <>
                     Sobre

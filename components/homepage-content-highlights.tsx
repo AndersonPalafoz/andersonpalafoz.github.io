@@ -46,7 +46,7 @@ export function HomepageContentHighlights({
           Conteúdo para avançar no seu ritmo.
         </h2>
         <p className="mt-3 text-sm leading-7 text-muted-foreground dark:text-muted-foreground">
-          Conheça materiais e artigos publicados para estudar com autonomia e encontrar seu próximo passo.
+          Materiais e artigos que eu publico para você estudar com autonomia e encontrar o próximo passo.
         </p>
       </div>
 
@@ -59,7 +59,7 @@ export function HomepageContentHighlights({
                   Materiais para praticar
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
-                  Recursos públicos para o seu estudo.
+                  Materiais abertos para estudar quando quiser.
                 </p>
               </div>
               <Link

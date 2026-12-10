@@ -166,7 +166,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Relatório de Cursos - Anderson Palafoz Platform</title>
+          <title>Relatório de Cursos - Anderson Palafoz</title>
           <style>
             body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #1e293b; background: #fff; }
             .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #dc2626; padding-bottom: 20px; margin-bottom: 25px; }
@@ -187,8 +187,8 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             <div class="brand">
               <div class="logo-badge">AP</div>
               <div class="title-group">
-                <h1>Anderson Palafoz Platform</h1>
-                <p>Relatório Oficial do Catálogo Acadêmico de Cursos</p>
+                <h1>Anderson Palafoz</h1>
+                <p>Relatório do catálogo de cursos</p>
               </div>
             </div>
             <div class="meta">

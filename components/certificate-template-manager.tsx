@@ -348,7 +348,7 @@ export function CertificateTemplateManager() {
 
   return (
     <section className="space-y-6">
-      <div className="surface-card overflow-hidden border border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.10),transparent_34%),linear-gradient(135deg,hsl(var(--card)),hsl(var(--muted)/0.42))] p-6 sm:p-7">
+      <div className="surface-card overflow-hidden border border-border/70 bg-card p-6 sm:p-7">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20">
             <ShieldCheck size={20} />
@@ -629,7 +629,7 @@ export function CertificateTemplateManager() {
               </div>
               <div
                 ref={canvasShellRef}
-                className="min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-[radial-gradient(circle_at_center,rgba(214,40,40,0.08),transparent_58%),linear-gradient(135deg,hsl(var(--muted)/0.65),hsl(var(--background)))] p-3 shadow-inner dark:bg-background"
+                className="min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-muted/60 p-3 shadow-inner dark:bg-background"
               >
                 <div
                   className="relative mx-auto overflow-hidden rounded-2xl border-2 shadow-[0_20px_50px_rgba(15,23,42,0.16)] ring-1 ring-black/5"

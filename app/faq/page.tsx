@@ -52,9 +52,9 @@ export default function FaqPage() {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <PageHeader
-              kicker="Central de ajuda"
+              kicker="Perguntas frequentes"
               title="Perguntas frequentes"
-              lede="Encontre orientações rápidas sobre as aulas, os cursos, os materiais e o funcionamento da plataforma educacional Anderson Palafoz."
+              lede="Respostas rápidas sobre as aulas, os cursos e os materiais — e como tudo funciona por aqui."
             />
             <div className="rounded-2xl border border-border bg-white dark:border-border dark:bg-card p-6 shadow-sm sm:p-8">
               <MessageCircle className="text-primary" size={28} aria-hidden="true" />

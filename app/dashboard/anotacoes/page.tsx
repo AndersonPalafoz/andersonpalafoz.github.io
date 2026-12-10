@@ -93,7 +93,7 @@ export default function NotesPage() {
         <header className="flex flex-col justify-between gap-4 border-b border-border pb-6 dark:border-border sm:flex-row sm:items-end">
           <div>
             <p className="section-kicker">Estudo pessoal</p>
-            <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Central de Anotações</h1>
+            <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Minhas anotações</h1>
             <p className="mt-2 text-muted-foreground dark:text-muted-foreground">Pesquise e organize observações feitas nas aulas.</p>
           </div>
           <div className="flex flex-wrap gap-2">

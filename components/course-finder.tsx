@@ -112,7 +112,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
   return (
     <div className="surface-card mb-10 p-6 sm:p-8">
       <h2 className="text-xl font-black text-foreground">
-        Encontre o curso ideal para você
+        Qual curso combina com você?
       </h2>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
         Responda 3 perguntas rápidas e veja os cursos que combinam com o seu
@@ -259,7 +259,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
             <EmptyState
               icon={<Search size={24} aria-hidden="true" />}
               title="Nenhum curso publicado combina com essas respostas — mas você já pode começar."
-              description="Faça o teste de nível gratuito e agende uma aula experimental de 20 minutos: o Anderson confirma seu nível em conversa e indica o melhor caminho para você."
+              description="Faça o teste de nível gratuito e agende uma aula experimental de 20 minutos: eu confirmo seu nível em conversa e indico o melhor caminho para você."
               action={
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Link

@@ -66,7 +66,7 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
               <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-2">
                 <Award size={36} />
               </div>
-              <span className="text-xs font-bold uppercase tracking-widest text-primary">Anderson Palafoz Platform</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-primary">Anderson Palafoz</span>
               <h2 className="text-3xl font-extrabold text-foreground font-serif">Certificado de Conclusão</h2>
               <p className="text-sm text-muted-foreground">Certificamos com orgulho que</p>
               <h3 className="text-2xl font-bold text-foreground border-b-2 border-primary/25 pb-2 inline-block px-6">

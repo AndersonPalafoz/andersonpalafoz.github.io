@@ -437,7 +437,7 @@ export default function AdminCursos() {
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
               <BookOpen className="text-primary" size={32} />
-              Gerenciamento Completo de Cursos
+              Cursos
             </h1>
             <p className="text-muted-foreground mt-1">
               Crie, edite e estruture cursos de inglês com níveis CEFR (A1-C2), módulos e ementa detalhada.

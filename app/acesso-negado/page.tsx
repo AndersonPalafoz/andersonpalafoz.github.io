@@ -10,7 +10,7 @@ export default function DeniedAccessPage() {
         <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-primary">Acesso não liberado</p>
         <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Não é possível acessar esta área</h1>
         <p className="mt-5 leading-7 text-muted-foreground dark:text-muted-foreground">
-          Sua conta está bloqueada, suspensa ou ainda não possui autorização para entrar na área do aluno. Entre em contato para verificar a situação do cadastro.
+          Sua conta está bloqueada, suspensa ou ainda não possui autorização para entrar na área do aluno. Me chama pela página de contato que eu verifico seu cadastro.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link href="/" className="btn-primary inline-flex min-h-12 items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">

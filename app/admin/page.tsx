@@ -175,7 +175,7 @@ export default function AdminDashboardPage() {
         <div className="page-container max-w-4xl space-y-6">
           <section className="surface-card overflow-hidden rounded-3xl border border-brand-100 p-6 shadow-sm dark:border-stone-800/60 sm:p-8">
             <p className="text-[10px] font-black uppercase tracking-[0.16em] text-brand-700 dark:text-brand-200">Visualização segura · professor</p>
-            <h1 className="mt-2 text-3xl font-black text-foreground">A área docente em foco</h1>
+            <h1 className="mt-2 text-3xl font-black text-foreground">Visão de professor</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Nesta simulação, apenas os atalhos e a hierarquia visível de um professor são exibidos. Nenhuma permissão real foi alterada e ações administrativas continuam bloqueadas no servidor.</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {[
@@ -199,11 +199,11 @@ export default function AdminDashboardPage() {
           <div className="min-w-0 space-y-2">
             <div className="section-kicker">
               <ShieldCheck size={16} />
-              {superadmin ? "Superadministração Global" : "Governança Administrativa"}
+              {superadmin ? "Administração do site" : "Administração"}
             </div>
             <h1 className="max-w-full break-words text-[clamp(1.85rem,8.4vw,2.5rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-4xl">Painel do {roleLabel(visibleRole)}</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {superadmin ? "Controle global de identidade, CMS, integração financeira e todas as operações acadêmicas." : "Gestão ampla de pessoas, cursos, turmas, avaliações, certificados, moderação e auditoria."}
+              {superadmin ? "Identidade, conteúdo do site, pagamentos e todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados, moderação e auditoria."}
             </p>
           </div>
           <div className="relative z-[1] min-w-0 rounded-2xl border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">
@@ -227,7 +227,7 @@ export default function AdminDashboardPage() {
           materialsCount={stats?.totalMaterials || 0}
           enrollmentsCount={stats?.totalEnrollments || 0}
           isLoading={loading}
-          contextLabel="Governança da plataforma"
+          contextLabel="Administração da plataforma"
           contextDescription="Monitore o crescimento acadêmico e acesse rapidamente as operações que exigem atenção."
         />
 

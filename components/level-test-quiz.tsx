@@ -121,7 +121,7 @@ export function LevelTestQuiz() {
           <p className="mx-auto mt-6 max-w-xl text-xs leading-5 text-muted-foreground">
             Este é o resultado de uma autoavaliação rápida de 10 perguntas — não é um
             exame oficial e não vale como certificado. Na aula experimental gratuita
-            de 20 minutos, o Anderson confirma seu nível em conversa e indica o
+            de 20 minutos, eu confirmo seu nível em conversa e indico o
             curso ideal para você.
           </p>
           <button

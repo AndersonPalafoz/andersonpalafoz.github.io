@@ -216,7 +216,7 @@ export default function AdminAulasPage() {
           <div>
             <h1 className="text-3xl font-bold text-foreground dark:text-foreground flex items-center gap-3">
               <BookOpen className="text-primary" size={32} />
-              Construtor de Aulas & Materiais de Apoio
+              Aulas e materiais de apoio
             </h1>
             <p className="text-muted-foreground dark:text-muted-foreground mt-1">
               Organize aulas por módulos, adicione vídeos, texto explicativo e faça upload de materiais complementares.

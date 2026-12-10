@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: "https://andersonpalafoz.com",
-    siteName: "Anderson Palafoz Platform",
+    siteName: "Anderson Palafoz",
     images: [{ url: BRAND_ASSETS.horizontal, width: 1809, height: 555, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
   icons: {

@@ -203,7 +203,7 @@ export default function BlogArticlePage({
           <div className="bg-muted/60 dark:bg-card/60 border border-border dark:border-border p-6 md:p-8 rounded-2xl mb-12 shadow-sm">
             <h4 className="text-lg font-bold text-foreground dark:text-foreground mb-2">Deixe sua avaliação e comentário</h4>
             <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-6">
-              Sua opinião é fundamental para a melhoria contínua dos conteúdos acadêmicos.
+              Me conta o que você achou do artigo — eu leio todos os comentários.
             </p>
 
             <form onSubmit={handleCommentSubmit} className="space-y-4">

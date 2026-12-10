@@ -78,7 +78,7 @@ export default function MeusCursosExternosPage() {
                 <ArrowLeft size={18} />
               </Link>
               <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-foreground dark:text-foreground">
-                <BookOpen className="text-primary" size={26} /> Meus Cursos, Notas e Frequências Externas
+                <BookOpen className="text-primary" size={26} /> Meus cursos, notas e frequência
               </h1>
             </div>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground pl-13">

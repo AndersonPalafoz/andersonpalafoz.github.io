@@ -199,7 +199,7 @@ export default function AdminManualAccessPage() {
         <div className="page-container py-8">
           <Link href="/admin" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div><p className="section-kicker">Super Admin · Concessão Especial</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Como super administrador (palafozanderson@gmail.com), libere acesso a qualquer curso ou material pago para contas cadastradas com busca rápida e trilha de auditoria.</p></div>
+            <div><p className="section-kicker">Liberação manual</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Como super administrador (palafozanderson@gmail.com), libere acesso a qualquer curso ou material pago para contas cadastradas com busca rápida e trilha de auditoria.</p></div>
           </div>
         </div>
       </header>

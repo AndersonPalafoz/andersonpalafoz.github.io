@@ -126,7 +126,7 @@ export default function AdminReviewsPage() {
             <ChevronLeft size={16} /> Painel administrativo
           </Link>
           <p className="mt-4 section-kicker">Relacionamento e Moderação</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground">Central de Comentários e Avaliações</h1>
+          <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground">Comentários e avaliações</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
             Filtre por curso ou artigo, analise feedback dos alunos e responda com o selo oficial de professor.
           </p>

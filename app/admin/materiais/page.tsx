@@ -264,7 +264,7 @@ export default function AdminMateriaisReal() {
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
               <FileText className="text-brand-600" size={32} />
-              Gerenciamento Completo de Materiais
+              Materiais
             </h1>
             <p className="text-muted-foreground mt-1">
               Crie, edite, organize e gerencie a lixeira dos materiais educacionais da plataforma.

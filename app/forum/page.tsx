@@ -116,9 +116,9 @@ export default function ForumPage() {
     <div className="page-container py-8 sm:py-10 space-y-8">
       <div className="rounded-3xl bg-primary p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider"><MessageSquare size={15} /> Comunidade Acadêmica</div>
-          <h1 className="text-3xl font-black tracking-tight">Fórum de Discussão e Prática</h1>
-          <p className="text-white/90 text-sm max-w-xl leading-relaxed">Tire dúvidas e compartilhe dicas. Tópicos enviados passam por moderação antes de serem publicados.</p>
+          <div className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider"><MessageSquare size={15} /> Pergunte aqui</div>
+          <h1 className="text-3xl font-black tracking-tight">Fórum: dúvidas e prática de inglês</h1>
+          <p className="text-white/90 text-sm max-w-xl leading-relaxed">Tem uma dúvida de inglês? Pergunta aqui — eu respondo, e outros alunos também podem ajudar. Todo tópico passa por moderação antes de aparecer.</p>
         </div>
         <button type="button" onClick={() => setIsModalOpen(true)} className="bg-white text-primary hover:bg-muted font-black text-xs px-6 py-3.5 rounded-full shadow-lg transition flex items-center gap-2 shrink-0"><PlusCircle size={17} /> Nova Discussão</button>
       </div>
@@ -143,7 +143,7 @@ export default function ForumPage() {
         <EmptyState
           icon={<MessageSquare size={24} aria-hidden="true" />}
           title="Nenhum tópico publicado ainda."
-          description="Se você tem uma dúvida, publique uma nova discussão. Ela será analisada pela moderação."
+          description="Tem uma dúvida? Publica aqui — eu reviso antes de aparecer."
           action={
             <button type="button" onClick={() => setIsModalOpen(true)} className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">
               <PlusCircle size={17} aria-hidden="true" /> Criar a primeira discussão

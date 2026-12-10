@@ -59,9 +59,9 @@ export default function CadastroPage() {
     <main className="site-shell min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-8">
         <section className="min-w-0">
-          <p className="section-kicker">Acesso acadêmico</p>
-          <h1 className="mt-3 text-4xl font-black leading-tight tracking-tight text-foreground">Solicite seu papel na plataforma</h1>
-          <p className="mt-4 text-base leading-8 text-muted-foreground sm:text-lg">Toda conta começa com acesso pendente. Escolha o tipo de participação que deseja solicitar; o papel efetivo só será alterado depois da análise correspondente.</p>
+          <p className="section-kicker">Primeiro acesso</p>
+          <h1 className="mt-3 text-4xl font-black leading-tight tracking-tight text-foreground">Crie sua conta e peça acesso</h1>
+          <p className="mt-4 text-base leading-8 text-muted-foreground sm:text-lg">Toda conta começa com acesso pendente. Você escolhe se quer participar como aluno ou professor, e eu libero depois de analisar o pedido.</p>
           <div className="mt-6 grid gap-3 text-sm text-muted-foreground">
             <p className="flex items-center gap-3"><CheckCircle2 className="text-success-600" size={18} /> Aluno: revisão por professor aprovado ou super-admin.</p>
             <p className="flex items-center gap-3"><ShieldCheck className="text-primary" size={18} /> Professor: aprovação exclusiva do super-admin.</p>
@@ -69,7 +69,7 @@ export default function CadastroPage() {
           </div>
           <ol className="mt-7 grid grid-cols-2 gap-3" aria-label="Como funciona o cadastro">
             <li className="rounded-2xl border border-border/70 bg-card p-4"><span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-black text-white">1</span><p className="mt-3 text-sm font-black text-foreground">Crie sua conta</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Use um e-mail que você acessa.</p></li>
-            <li className="rounded-2xl border border-border/70 bg-card p-4"><span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#333333] text-xs font-black text-white">2</span><p className="mt-3 text-sm font-black text-foreground">Solicite o acesso</p><p className="mt-1 text-xs leading-5 text-muted-foreground">A equipe avalia o papel solicitado.</p></li>
+            <li className="rounded-2xl border border-border/70 bg-card p-4"><span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#333333] text-xs font-black text-white">2</span><p className="mt-3 text-sm font-black text-foreground">Solicite o acesso</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Eu avalio o pedido e libero o acesso.</p></li>
           </ol>
         </section>
 

@@ -64,7 +64,7 @@ export function MedalCertificateModal({ medalName, medalDescription, userName, a
             completou com excelência os requisitos acadêmicos e conquistou o emblema oficial em <strong className="text-primary">{awardedDate}</strong>.
           </p>
           <div className="pt-3 flex items-center justify-center gap-6 text-[10px] text-muted-foreground font-semibold">
-            <span>Anderson Palafoz Platform</span>
+            <span>Anderson Palafoz</span>
             <span>•</span>
             <span>Validação Verificada</span>
           </div>

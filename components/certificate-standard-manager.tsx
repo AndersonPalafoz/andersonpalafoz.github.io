@@ -285,7 +285,7 @@ export function CertificateStandardManager() {
         </div>
       )}
       <Card className="overflow-hidden rounded-[2rem] border-border/70 bg-card shadow-[0_18px_60px_rgba(15,23,42,0.08)]">
-        <CardHeader className="border-b border-primary/25 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_36%),linear-gradient(135deg,rgba(254,242,242,0.92),rgba(255,255,255,0.98))] pb-5 pt-6 sm:px-7 dark:border-brand-900/50 dark:bg-brand-950/20">
+        <CardHeader className="border-b border-primary/25 bg-brand-50 pb-5 pt-6 sm:px-7 dark:border-brand-900/50 dark:bg-brand-950/20">
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2 text-xl font-black tracking-tight text-brand-950 dark:text-brand-100">

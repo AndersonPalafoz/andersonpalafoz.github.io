@@ -113,7 +113,7 @@ export default function MateriaisPage() {
         <div className="max-w-7xl mx-auto w-full">
           <div className="space-y-8 max-w-3xl">
             <PageHeader
-              kicker="Biblioteca Acadêmica"
+              kicker="Meus materiais"
               title={
                 <>
                   Materiais
@@ -121,7 +121,7 @@ export default function MateriaisPage() {
                   <span className="text-primary">para estudar inglês</span>
                 </>
               }
-              lede="Explore worksheets, guias, recursos interativos e templates autorais para praticar inglês com autonomia — do nível A1 ao C2."
+              lede="Worksheets, guias e recursos que eu escrevo para você praticar inglês com autonomia — do nível A1 ao C2."
             />
 
             {/* Barra de Busca e Filtros */}

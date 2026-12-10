@@ -27,7 +27,7 @@ export default async function AdminCertificatesPage() {
         <header className="dashboard-hero flex flex-col gap-5 rounded-3xl p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
             <div className="section-kicker">
-              <ShieldCheck size={16} /> Governança de Certificados
+              <ShieldCheck size={16} /> Certificados
             </div>
             <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
               <FileSignature className="text-primary" /> Certificados

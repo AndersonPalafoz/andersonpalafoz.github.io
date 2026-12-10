@@ -20,7 +20,7 @@ export default async function BibliotecaPage() {
   return (
     <main className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <div className="border-b border-border pb-6 dark:border-border">
-        <PageHeader kicker="Recursos de estudo" title="Biblioteca" lede="Acesse todos os materiais de estudo disponíveis" />
+        <PageHeader kicker="Recursos de estudo" title="Biblioteca" lede="Todos os materiais de estudo, num lugar só" />
       </div>
 
       {materiais.length === 0 ? (

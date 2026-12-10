@@ -21,7 +21,7 @@ describe("role request and teacher moderation contract", () => {
   });
 
   it("exposes the request workflow in the UI", () => {
-    expect(registrationPage).toContain("Solicite seu papel na plataforma");
+    expect(registrationPage).toContain("Crie sua conta e peça acesso");
     expect(registrationPage).toContain('value="professor"');
     expect(professorPage).toContain("Aprovar aluno");
     expect(professorPage).toContain("Recusar");

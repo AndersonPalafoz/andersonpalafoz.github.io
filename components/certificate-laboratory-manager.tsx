@@ -109,7 +109,7 @@ export function CertificateLaboratoryManager() {
   return (
     <div className="space-y-6">
       <Card className="overflow-hidden rounded-[2rem] border-border/70 bg-card shadow-[0_18px_60px_rgba(15,23,42,0.08)]">
-        <CardHeader className="border-b border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_38%),linear-gradient(135deg,hsl(var(--muted)/0.72),hsl(var(--card))_55%)] px-5 py-6 sm:px-8 sm:py-8">
+        <CardHeader className="border-b border-border/70 bg-muted/70 px-5 py-6 sm:px-8 sm:py-8">
           <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
             <div className="flex min-w-0 items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-xl shadow-brand-600/25">

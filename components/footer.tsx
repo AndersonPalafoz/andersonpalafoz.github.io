@@ -23,7 +23,6 @@ const resources = [
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-[#262626] text-[#F3F4F6] shadow-[0_-20px_70px_rgba(38,38,38,0.25)]">
-      <div className="pointer-events-none absolute -right-32 -top-40 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.35fr_0.8fr_0.9fr_1.2fr] lg:gap-14">
           <div className="max-w-sm space-y-5">
@@ -38,7 +37,7 @@ export function Footer() {
                 className="h-9 w-auto max-w-full object-contain"
               />
             </Link>
-            <p className="text-sm leading-7 text-neutral-300">Ensino de inglês, materiais autorais e formação acadêmica para aprender com clareza, prática e propósito.</p>
+            <p className="text-sm leading-7 text-neutral-300">Sou professor de inglês em Salvador. Escrevo meus próprios materiais e dou aula do A1 ao B2, com acompanhamento de perto.</p>
             <div className="flex items-center gap-2 pt-1">
               <a href="https://www.facebook.com/APalafoz/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Facebook size={18} /></a>
               <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Instagram size={18} /></a>

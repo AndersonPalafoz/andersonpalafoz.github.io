@@ -158,7 +158,7 @@ export default function BlogPage() {
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
               <FileText className="text-success-600" size={32} />
-              Gerenciamento Completo do Blog & Knowledge Hub
+              Blog
             </h1>
             <p className="text-muted-foreground mt-1">
               Publique artigos acadêmicos, ensaios sobre linguística e dicas de inglês formatados em Markdown.
@@ -281,7 +281,7 @@ export default function BlogPage() {
         <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-sm overflow-hidden">
           <div className="p-6 border-b border-border flex items-center justify-between">
             <h2 className="text-xl font-bold text-foreground">Artigos Publicados</h2>
-            <span className="text-sm text-muted-foreground dark:text-muted-foreground font-medium">{posts.length} artigos no Knowledge Hub</span>
+            <span className="text-sm text-muted-foreground dark:text-muted-foreground font-medium">{posts.length} artigos no blog</span>
           </div>
 
           {loading ? (

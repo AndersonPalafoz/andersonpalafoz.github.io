@@ -38,7 +38,7 @@ interface GrantedMedalRecord {
 const CATEGORY_META: Record<string, { label: string; description: string; tone: string }> = {
   manual: { label: "Manual", description: "Reconhecimento concedido por observação pedagógica.", tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/50 dark:bg-warn-950/30 dark:text-warn-200" },
   academic: { label: "Acadêmica", description: "Evidência ligada ao desenvolvimento de uma competência.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
-  achievement: { label: "Conquista", description: "Marco relevante alcançado na percurso do aluno.", tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200" },
+  achievement: { label: "Conquista", description: "Marco relevante alcançado no percurso do aluno.", tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200" },
   streak: { label: "Constância", description: "Regularidade e compromisso contínuo com os estudos.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
 };
 
@@ -63,7 +63,7 @@ const MEDAL_TEMPLATES: Record<string, { code: string; title: string; icon: strin
     code: "primeiro-passo-custom",
     title: "Primeiro Passo",
     icon: "🚀",
-    description: "Celebra o primeiro marco concluído na percurso de aprendizagem.",
+    description: "Celebra o primeiro marco concluído no percurso de aprendizagem.",
     requirement: "Concluir a primeira atividade ou aula com progresso persistido.",
   },
   streak: {
@@ -281,8 +281,8 @@ export default function AdminMedalsPage() {
             <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-black text-primary transition hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
               <ArrowLeft size={14} /> Voltar ao Painel Admin
             </Link>
-            <div className="section-kicker w-fit"><Award size={15} /> Governança de conquistas</div>
-            <h1 className="max-w-3xl break-words text-[clamp(1.85rem,7vw,2.7rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere]">Gestão de Medalhas &amp; Conquistas</h1>
+            <div className="section-kicker w-fit"><Award size={15} /> Medalhas</div>
+            <h1 className="max-w-3xl break-words text-[clamp(1.85rem,7vw,2.7rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere]">Medalhas e conquistas</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Organize reconhecimentos acadêmicos, acompanhe concessões e premie evidências de aprendizagem com clareza.</p>
           </div>
           <div className="relative z-[1] rounded-2xl border border-primary/15 bg-white/75 p-4 shadow-sm backdrop-blur dark:border-brand-900/40 dark:bg-background/25">

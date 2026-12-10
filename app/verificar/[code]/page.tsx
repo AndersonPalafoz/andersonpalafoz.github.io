@@ -100,7 +100,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
       <header className="border-b border-border bg-white dark:border-border dark:bg-card">
         <div className="page-container py-6 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary">
-            <ArrowLeft size={16} /> Anderson Palafoz Platform
+            <ArrowLeft size={16} /> Anderson Palafoz
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-success-500/10 px-3 py-1 text-xs font-bold text-success-700 dark:text-success-300">
             <CheckCircle2 size={14} /> Documento Oficial Autêntico

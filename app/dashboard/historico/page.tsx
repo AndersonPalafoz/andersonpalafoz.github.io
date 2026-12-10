@@ -268,9 +268,9 @@ export default function HistoricoAcademicoPage() {
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <p className="section-kicker">
-            <Cloud size={14} aria-hidden="true" /> Registros acadêmicos persistidos
+            <Cloud size={14} aria-hidden="true" /> Histórico
           </p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Histórico Acadêmico e Relatórios</h1>
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Meu histórico</h1>
           <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Acompanhe notas e frequência usando somente registros acadêmicos reais da sua conta.</p>
         </div>
 

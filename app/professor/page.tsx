@@ -14,7 +14,7 @@ import { canAccessProfessorPortal, type StoredRole } from "@/lib/role-capabiliti
 
 export const metadata = {
   title: "Painel do Professor | Anderson Palafoz",
-  description: "Gerenciamento acadêmico de cursos, alunos, materiais e atividades.",
+  description: "Seus cursos, alunos, materiais e atividades, num lugar só.",
 };
 
 export default async function TeacherDashboardPage() {
@@ -40,7 +40,7 @@ export default async function TeacherDashboardPage() {
             </div>
             <h1 className="text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Painel do Professor</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground sm:text-base">
-              Gerencie conteúdos, acompanhe o engajamento dos alunos e organize o Academic Knowledge Hub com alta governança e dados em tempo real.
+              Aqui ficam seus cursos, seus alunos e seus materiais — e o que precisa da sua atenção hoje.
             </p>
           </div>
           <div className="relative z-[1] rounded-2xl border border-white/70 bg-card/70 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">

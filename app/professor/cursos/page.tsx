@@ -27,7 +27,7 @@ export default async function ProfessorCoursesPage() {
           <Link href="/professor" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <p className="section-kicker">Laboratório de criação</p>
+              <p className="section-kicker">Seus cursos</p>
               <h1 className="mt-2 flex flex-wrap items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl"><BookOpen className="text-primary" size={32} aria-hidden="true" /> Meus cursos</h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground sm:text-base">Crie e acompanhe cursos sob sua responsabilidade. O status, a lixeira e as ações permanecem restritos aos seus próprios cursos.</p>
             </div>

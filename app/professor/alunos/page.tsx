@@ -107,7 +107,7 @@ export default function ProfessorAlunosPage() {
           <Link href="/professor" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="section-kicker">Gestão acadêmica contextual</p>
+              <p className="section-kicker">Seus alunos</p>
               <h1 className="mt-2 text-3xl font-bold text-foreground dark:text-foreground">{title}</h1>
               <p className="mt-2 max-w-2xl text-muted-foreground dark:text-muted-foreground">{description}</p>
               {context && <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300">Oferta #{context.offerId ?? "legada"} · {students.length} registro(s) acadêmico(s)</p>}

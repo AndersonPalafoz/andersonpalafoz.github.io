@@ -56,7 +56,7 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
         </head>
         <body>
           <h1>Relatório Oficial de Progresso dos Alunos</h1>
-          <p>Anderson Palafoz Platform · Emitido em ${new Date().toLocaleString("pt-BR")}</p>
+          <p>Anderson Palafoz · Emitido em ${new Date().toLocaleString("pt-BR")}</p>
           <table>
             <thead>
               <tr><th>Aluno</th><th>E-mail</th><th>Status</th><th>Cursos Matriculados</th></tr>

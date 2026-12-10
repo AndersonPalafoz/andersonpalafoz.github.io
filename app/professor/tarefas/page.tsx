@@ -450,7 +450,7 @@ export default function TeacherTasksPage() {
             </Link>
             <h1 className="text-3xl font-bold flex items-center gap-3">
               <CheckSquare className="text-primary" size={32} aria-hidden="true" />
-              Gerenciamento de Tarefas, Checklists e Anexos
+              Tarefas, checklists e anexos
             </h1>
             <p className={`mt-1 ${darkMode ? "text-muted-foreground" : "text-muted-foreground"}`}>
               Organize prazos, checklists e materiais de apoio em um único fluxo de acompanhamento.

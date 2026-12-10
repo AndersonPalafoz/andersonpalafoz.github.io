@@ -843,7 +843,7 @@ export async function POST(request: NextRequest) {
           </div>
           <p>Acesse a plataforma para acompanhar suas aulas, materiais e notas oficiais.</p>
           <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
-          <p style="font-size: 11px; color: #9ca3af; text-align: center;">Anderson Palafoz Platform - Sistema Acadêmico Integrado</p>
+          <p style="font-size: 11px; color: #9ca3af; text-align: center;">Anderson Palafoz — Ensino de Inglês</p>
         </div>
       `;
 

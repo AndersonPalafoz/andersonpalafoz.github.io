@@ -312,7 +312,7 @@ export default function AcademicReportsPage() {
                 <ArrowLeft size={14} /> Voltar ao Painel Admin
               </Link>
               <span className="section-kicker mt-1">Relatórios acadêmicos</span>
-              <h1 className="mt-2 max-w-2xl text-2xl font-black leading-tight text-foreground sm:text-3xl">Relatórios Acadêmicos Reais & Classroom</h1>
+              <h1 className="mt-2 max-w-2xl text-2xl font-black leading-tight text-foreground sm:text-3xl">Relatórios acadêmicos</h1>
               <p className="mt-2 max-w-2xl text-xs text-muted-foreground sm:text-sm">
                 Dados 100% reais persistidos no Neon PostgreSQL e sincronizados via Google Classroom API.
               </p>

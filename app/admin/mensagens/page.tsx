@@ -132,7 +132,7 @@ export default function AdminMessagesPage() {
             </div>
             <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
               <MessageSquare className="text-primary" size={32} />
-              Central de Mensagens de Contato
+              Mensagens de contato
             </h1>
             <p className="text-muted-foreground mt-1">
               Visualize, organize e responda diretamente às mensagens enviadas pelos visitantes através da página <Link href="/contato" className="text-primary underline font-medium">/contato</Link>.

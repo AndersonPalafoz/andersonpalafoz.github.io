@@ -73,7 +73,7 @@ export default function NotificationsPage() {
     <main className="space-y-8 bg-muted/60 pb-12 text-foreground dark:bg-background dark:text-foreground">
       <header className="flex flex-col gap-4 border-b border-border pb-6 dark:border-border sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="section-kicker">Central de comunicação</p>
+          <p className="section-kicker">Recados</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Notificações</h1>
           <p className="mt-2 text-sm text-muted-foreground dark:text-muted-foreground">Acompanhe avisos de notas, materiais e atualizações importantes sobre seus estudos.</p>
         </div>

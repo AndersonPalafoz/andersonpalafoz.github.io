@@ -105,9 +105,9 @@ export default function ProfessorSpeakingEvalPage() {
           <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <span className="section-kicker">
-                <Mic size={15} aria-hidden="true" /> Avaliação de Pronúncia & Oralidade
+                <Mic size={15} aria-hidden="true" /> Pronúncia e oralidade
               </span>
-              <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Gravações de Speaking dos Alunos</h1>
+              <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Gravações de speaking dos alunos</h1>
               <p className="mt-1.5 text-sm text-muted-foreground dark:text-muted-foreground">Ouça áudios enviados nas aulas, confira a transcrição e atribua notas e feedback oficial.</p>
             </div>
           </div>

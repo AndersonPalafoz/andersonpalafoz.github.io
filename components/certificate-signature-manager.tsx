@@ -569,7 +569,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
 
   return (
     <div className="space-y-6">
-      <section className="surface-card overflow-hidden border border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.96),rgba(254,242,242,0.72))] p-5 sm:p-7">
+      <section className="surface-card overflow-hidden border border-border/70 bg-brand-50 p-5 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-primary dark:text-brand-300"><FileSignature size={15} /> Fluxo docente</p>

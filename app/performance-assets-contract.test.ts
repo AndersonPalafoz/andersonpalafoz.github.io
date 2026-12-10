@@ -20,7 +20,7 @@ describe("performance asset contract", () => {
     const config = readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8");
 
     expect(home).toContain('<Image');
-    expect(home).toContain('sizes="(max-width: 899px) 100vw, 58vw"');
+    expect(home).toContain('sizes="(max-width: 899px) 100vw, 42vw"');
     expect(navbar).toContain("priority");
     expect(footer).toContain('<Image');
     expect(config).toContain('formats: ["image/avif", "image/webp"]');
