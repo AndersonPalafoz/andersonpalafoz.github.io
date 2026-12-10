@@ -187,7 +187,7 @@
 
   button {
     font-family: Poppins, sans-serif;
-    border-radius: 14px;
+    border-radius: 999px;
     transition: all 200ms ease-out;
   }
 

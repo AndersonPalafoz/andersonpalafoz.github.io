@@ -189,7 +189,7 @@ export function ProfileBillingSection() {
                     <Download size={13} /> Baixar Recibo PDF
                   </Button>
                   {p.payment?.receiptUrl && (
-                    <a href={p.payment.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold hover:bg-primary/90 transition">
+                    <a href={p.payment.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-white text-xs font-bold hover:bg-primary/90 transition">
                       Stripe <ExternalLink size={13} />
                     </a>
                   )}

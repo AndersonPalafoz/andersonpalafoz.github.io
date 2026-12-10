@@ -231,17 +231,17 @@ export default async function CursosPage() {
             Me chama no WhatsApp: a gente conversa sobre seu nível, seu objetivo e o melhor formato para você.
           </p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
+            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
               <MessageCircle size={20} aria-hidden="true" />
               Conversar sobre meu nível
             </a>
             {cursos.length === 0 ? (
-              <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 <MessageCircle size={20} aria-hidden="true" />
                 Falar no WhatsApp
               </a>
             ) : (
-              <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 Ver cursos
               </Link>
             )}

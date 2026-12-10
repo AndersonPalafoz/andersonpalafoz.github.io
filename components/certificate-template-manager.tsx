@@ -798,19 +798,19 @@ export function CertificateTemplateManager() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="mr-1 hidden text-[10px] font-bold uppercase tracking-wide text-muted-foreground sm:inline">Inserir:</span>
                     {CERTIFICATE_ELEMENT_PRESETS.slice(0, 3).map(preset => (
-                      <button key={preset.id} type="button" onClick={() => addElementPreset(preset.id)} className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-[10px] font-bold text-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary" title={preset.description}>{preset.label}</button>
+                      <button key={preset.id} type="button" onClick={() => addElementPreset(preset.id)} className="rounded-full border border-border bg-background px-2.5 py-1.5 text-[10px] font-bold text-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary" title={preset.description}>{preset.label}</button>
                     ))}
                     <button
                       type="button"
                       onClick={() => addDesignElement("text")}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90"
                     >
                       <Type size={14} /> Texto
                     </button>
                     <button
                       type="button"
                       onClick={() => addDesignElement("shape")}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-warn-300 bg-warn-50 px-3 py-1.5 text-xs font-bold text-warn-900 transition hover:bg-warn-100 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-200"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-warn-300 bg-warn-50 px-3 py-1.5 text-xs font-bold text-warn-900 transition hover:bg-warn-100 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-200"
                     >
                       <Square size={14} /> Forma
                     </button>
@@ -832,7 +832,7 @@ export function CertificateTemplateManager() {
                           },
                         ]);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground transition hover:bg-muted"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground transition hover:bg-muted"
                     >
                       <UploadCloud size={14} /> Imagem
                     </button>
@@ -851,10 +851,10 @@ export function CertificateTemplateManager() {
                               <span className="truncate">{el.type === "text" || el.type === "badge" ? `${el.type === "badge" ? "Badge" : "Texto"}: ${el.content}` : el.type === "shape" ? `Forma ${index + 1}` : "Imagem / linha"}</span>
                             </span>
                             <div className="flex items-center gap-1">
-                              <button type="button" onClick={() => updateElement(el.id, { visible: el.visible === false })} className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground" title={el.visible === false ? "Mostrar elemento" : "Ocultar elemento"} aria-label={el.visible === false ? "Mostrar elemento" : "Ocultar elemento"}>
+                              <button type="button" onClick={() => updateElement(el.id, { visible: el.visible === false })} className="rounded-full p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground" title={el.visible === false ? "Mostrar elemento" : "Ocultar elemento"} aria-label={el.visible === false ? "Mostrar elemento" : "Ocultar elemento"}>
                                 {el.visible === false ? <EyeOff size={14} /> : <Eye size={14} />}
                               </button>
-                              <button type="button" onClick={() => commitElements(customElements.filter(item => item.id !== el.id))} className="rounded-md p-1 font-black text-primary transition hover:bg-primary/5 hover:text-primary" title="Remover elemento" aria-label="Remover elemento">✕</button>
+                              <button type="button" onClick={() => commitElements(customElements.filter(item => item.id !== el.id))} className="rounded-full p-1 font-black text-primary transition hover:bg-primary/5 hover:text-primary" title="Remover elemento" aria-label="Remover elemento">✕</button>
                             </div>
                           </div>
 
@@ -933,7 +933,7 @@ export function CertificateTemplateManager() {
                         </div>
                         <div className="flex items-center justify-between gap-2">
                           <label className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground">Cor <input type="color" value={mapping.color || "#24313a"} onChange={e => commitFieldMappings({ ...fieldMappings, [field.key]: { ...mapping, color: e.target.value } })} className="h-7 w-10 cursor-pointer rounded border border-border bg-background p-0.5" /></label>
-                          <button type="button" onClick={() => commitFieldMappings({ ...fieldMappings, [field.key]: { ...mapping, x: 421, align: "center" } })} className="rounded-lg bg-muted px-2 py-1.5 text-[10px] font-bold text-muted-foreground transition hover:bg-accent hover:text-accent-foreground" title="Alinhar ao centro da página">Centralizar</button>
+                          <button type="button" onClick={() => commitFieldMappings({ ...fieldMappings, [field.key]: { ...mapping, x: 421, align: "center" } })} className="rounded-full bg-muted px-2 py-1.5 text-[10px] font-bold text-muted-foreground transition hover:bg-accent hover:text-accent-foreground" title="Alinhar ao centro da página">Centralizar</button>
                         </div>
                       </div>
                     );
@@ -1055,7 +1055,7 @@ export function CertificateTemplateManager() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-black text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 lg:col-span-2"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-black text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60 lg:col-span-2"
         >
           {saving ? (
             <Loader2 className="animate-spin" size={18} />

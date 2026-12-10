@@ -56,16 +56,16 @@ export function AdminCertificateWorkflow() {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap" aria-label="Ações rápidas de certificados">
-        <button type="button" onClick={() => setStage("issue")} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-black text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 active:scale-[0.99]">
+        <button type="button" onClick={() => setStage("issue")} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90 active:scale-[0.99]">
           Emitir certificado <ArrowRight size={16} />
         </button>
-        <button type="button" onClick={() => setStage("signatures")} className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted">
+        <button type="button" onClick={() => setStage("signatures")} className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted">
           Revisar pendências <ListChecks size={16} />
         </button>
-        <button type="button" onClick={() => setStage("templates")} className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted">
+        <button type="button" onClick={() => setStage("templates")} className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted">
           Gerenciar modelos <Settings2 size={16} />
         </button>
-        <Link href="/admin/certificados?export=report" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted">
+        <Link href="/admin/certificados?export=report" className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted">
           Exportar relatório <ArrowRight size={16} />
         </Link>
       </div>
@@ -82,7 +82,7 @@ export function AdminCertificateWorkflow() {
             const active = item.id === stage;
             const complete = index < activeIndex;
             return (
-              <button key={item.id} type="button" onClick={() => setStage(item.id)} className={`flex min-h-16 items-center gap-3 rounded-2xl px-3 py-3 text-left transition active:scale-[0.99] ${active ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-muted/55 text-foreground hover:bg-muted"}`} aria-current={active ? "step" : undefined}>
+              <button key={item.id} type="button" onClick={() => setStage(item.id)} className={`flex min-h-16 items-center gap-3 rounded-full px-3 py-3 text-left transition active:scale-[0.99] ${active ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-muted/55 text-foreground hover:bg-muted"}`} aria-current={active ? "step" : undefined}>
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${active ? "bg-white/15" : "bg-background"}`}>{complete ? <CheckCircle2 size={18} /> : <Icon size={18} />}</span>
                 <span className="min-w-0"><span className="block text-xs font-black">{index + 1}. {item.label}</span><span className={`mt-0.5 block truncate text-[10px] ${active ? "text-white/75" : "text-muted-foreground"}`}>{item.description}</span></span>
               </button>

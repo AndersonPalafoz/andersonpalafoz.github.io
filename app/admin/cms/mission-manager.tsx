@@ -142,7 +142,7 @@ export function MissionManager() {
               )}
               <Button
                 type="submit"
-                className="bg-primary hover:bg-primary/90 text-white font-black text-xs h-10 px-6 rounded-xl shadow-sm gap-1.5"
+                className="bg-primary hover:bg-primary/90 text-white font-black text-xs h-10 px-6 rounded-full shadow-sm gap-1.5"
               >
                 {editingId ? "Atualizar Missão" : <><Plus size={15} /> Adicionar Missão</>}
               </Button>

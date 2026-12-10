@@ -95,7 +95,7 @@ export default function StudentReportPage() {
         <p className="text-xs text-muted-foreground max-w-md">{errorMsg || "Aluno não encontrado ou sem permissão de acesso."}</p>
         <Link
           href="/professor/turmas-externas"
-          className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition"
+          className="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold hover:bg-primary/90 transition"
         >
           Voltar para Turmas Externas
         </Link>
@@ -110,14 +110,14 @@ export default function StudentReportPage() {
         <header className="flex flex-col items-stretch gap-3 border-b border-border pb-5 print:hidden dark:border-border sm:flex-row sm:items-center sm:justify-between sm:pb-6">
           <Link
             href="/professor/turmas-externas"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2 text-xs font-bold text-foreground shadow-xs transition hover:bg-muted dark:border-border dark:bg-card dark:text-muted-foreground sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-3.5 py-2 text-xs font-bold text-foreground shadow-xs transition hover:bg-muted dark:border-border dark:bg-card dark:text-muted-foreground sm:w-auto"
           >
             <ArrowLeft size={16} /> Voltar para Gestão de Turmas
           </Link>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 sm:w-auto"
           >
             <FileText size={16} /> Imprimir / Salvar PDF
           </button>

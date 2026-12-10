@@ -73,7 +73,7 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10"
+        className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10"
       >
         <HelpCircle size={14} /> Solicitar Revisão (c/ Evidência)
       </button>
@@ -134,14 +134,14 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-xl border border-border dark:border-border px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
+                  className="rounded-full border border-border dark:border-border px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || uploading || !reason.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-black text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-black text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:opacity-60"
                 >
                   {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                   Enviar Solicitação

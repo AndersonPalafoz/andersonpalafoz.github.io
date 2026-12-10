@@ -26,7 +26,7 @@ export default async function ProfessorCertificatesPage() {
             <h1 className="flex min-w-0 items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl"><FileSignature aria-hidden="true" className="shrink-0 text-primary" /> <span className="break-words">Certificados e assinaturas</span></h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground sm:text-base">Emita certificados, revise uma prévia do documento e envie a versão final assinada. A fila exibe somente cursos que você pode gerenciar.</p>
           </div>
-          <Link href="/professor" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground dark:text-foreground transition hover:border-primary/25 hover:bg-muted"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel</Link>
+          <Link href="/professor" className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground dark:text-foreground transition hover:border-primary/25 hover:bg-muted"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel</Link>
         </header>
         <CertificateWorkspaceProvider>
           <CertificateSignatureManager />

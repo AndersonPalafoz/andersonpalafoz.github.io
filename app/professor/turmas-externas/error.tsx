@@ -14,10 +14,10 @@ export default function ExternalClassesError({ reset }: { error: Error & { diges
         <h1 className="mt-2 text-2xl font-black tracking-tight">Não foi possível exibir este painel</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">Ocorreu uma falha inesperada ao montar a página. Seus dados não foram apagados. Tente carregar novamente; se o problema continuar, volte ao painel e registre o horário do erro.</p>
         <div className="mt-7 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
-          <button type="button" onClick={() => reset()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800">
+          <button type="button" onClick={() => reset()} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800">
             <RefreshCw size={16} aria-hidden="true" /> Tentar novamente
           </button>
-          <Link href="/professor" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-primary dark:border-border dark:text-muted-foreground dark:hover:bg-stone-800">
+          <Link href="/professor" className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-primary dark:border-border dark:text-muted-foreground dark:hover:bg-stone-800">
             <ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel
           </Link>
         </div>

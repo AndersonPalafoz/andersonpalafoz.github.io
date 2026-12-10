@@ -345,7 +345,7 @@ export default function LessonPageClient() {
               <h1 className="text-2xl font-extrabold text-foreground dark:text-foreground mt-1">{lesson?.title || "Aula"}</h1>
               <p className="text-sm text-muted-foreground mt-1">Minhas aulas</p>
             </div>
-            <Button onClick={handleToggleComplete} disabled={loadingProgress} className={`gap-2 font-bold h-12 px-6 rounded-xl ${completed ? "bg-success-600 hover:bg-success-700 text-white" : "bg-primary hover:bg-primary/90 text-white"}`}>
+            <Button onClick={handleToggleComplete} disabled={loadingProgress} className={`gap-2 font-bold h-12 px-6 rounded-full ${completed ? "bg-success-600 hover:bg-success-700 text-white" : "bg-primary hover:bg-primary/90 text-white"}`}>
               <CheckCircle2 size={18} />
               {completed ? "Aula Concluída" : "Marcar como Concluída"}
             </Button>
@@ -378,7 +378,7 @@ export default function LessonPageClient() {
             {noteDeletedByAdminAt ? (
               <div className="flex items-start gap-2 rounded-2xl border border-warn-200 bg-warn-50 p-4 text-sm text-warn-800"><ShieldAlert size={18} className="mt-0.5 shrink-0" /><p>Esta anotação foi excluída por um administrador{noteDeletedByAdminEmail ? ` (${noteDeletedByAdminEmail})` : ""} em {new Date(noteDeletedByAdminAt).toLocaleString("pt-BR")}. O conteúdo original não pode mais ser editado.</p></div>
             ) : (
-              <><textarea value={personalNote} onChange={(event) => setPersonalNote(event.target.value)} placeholder="Registre vocabulário, dúvidas e observações importantes..." className="min-h-28 w-full rounded-2xl border border-border bg-muted/60 p-4 text-sm text-foreground outline-none focus:border-primary" /><div className="flex flex-wrap gap-2"><Button onClick={savePersonalNote} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-xl border-border font-bold">{savingNote && <Loader2 className="animate-spin" size={16} />} Salvar anotação</Button>{personalNote.trim() && <Button onClick={() => setConfirmDeleteNote(true)} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-xl border-primary/25 font-bold text-primary hover:bg-primary/5">{deletingNote ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />} Excluir anotação</Button>}</div></>
+              <><textarea value={personalNote} onChange={(event) => setPersonalNote(event.target.value)} placeholder="Registre vocabulário, dúvidas e observações importantes..." className="min-h-28 w-full rounded-2xl border border-border bg-muted/60 p-4 text-sm text-foreground outline-none focus:border-primary" /><div className="flex flex-wrap gap-2"><Button onClick={savePersonalNote} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-full border-border font-bold">{savingNote && <Loader2 className="animate-spin" size={16} />} Salvar anotação</Button>{personalNote.trim() && <Button onClick={() => setConfirmDeleteNote(true)} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-full border-primary/25 font-bold text-primary hover:bg-primary/5">{deletingNote ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />} Excluir anotação</Button>}</div></>
             )}
           </div>
 
@@ -444,7 +444,7 @@ export default function LessonPageClient() {
                     <Button
                       onClick={() => void updateListeningProgress(!listeningCompleted)}
                       disabled={savingListening || !listeningActivity}
-                      className={`w-full gap-2 rounded-xl font-bold text-xs ${listeningCompleted ? "bg-success-600 hover:bg-success-700 text-white" : "bg-primary hover:bg-primary/90 text-white"}`}
+                      className={`w-full gap-2 rounded-full font-bold text-xs ${listeningCompleted ? "bg-success-600 hover:bg-success-700 text-white" : "bg-primary hover:bg-primary/90 text-white"}`}
                       aria-pressed={listeningCompleted}
                     >
                       {savingListening ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
@@ -471,7 +471,7 @@ export default function LessonPageClient() {
                       <p className="mt-2 text-xs font-semibold">Sua tentativa anterior e a devolutiva continuam preservadas no histórico.</p>
                     </div>
                   )}
-                  <Button disabled={!speakingActivity || savingSpeaking} onClick={isRecording ? stopRecording : startRecording} className={`w-full py-3 rounded-xl text-white font-bold text-xs ${isRecording ? "bg-[#333333] hover:bg-[#1F1F1F]" : "bg-brand-600 hover:bg-brand-700"}`}>
+                  <Button disabled={!speakingActivity || savingSpeaking} onClick={isRecording ? stopRecording : startRecording} className={`w-full py-3 rounded-full text-white font-bold text-xs ${isRecording ? "bg-[#333333] hover:bg-[#1F1F1F]" : "bg-brand-600 hover:bg-brand-700"}`}>
                     {savingSpeaking ? <><Loader2 size={14} className="mr-2 animate-spin" /> Salvando...</> : isRecording ? <><Square size={14} className="mr-2" /> Parar gravação</> : <><Mic size={14} className="mr-2" /> {speakingReview ? "Enviar nova tentativa orientada" : speakingHistory.length > 0 ? "Regravar e comparar evolução" : "Gravar tentativa"}</>}
                   </Button>
                   <label className="block rounded-xl border border-dashed border-brand-100 bg-card/70 p-3 text-xs text-muted-foreground dark:text-muted-foreground">Enviar arquivo de áudio
@@ -506,8 +506,8 @@ export default function LessonPageClient() {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">Seu certificado foi gerado automaticamente e já está disponível para download.</p>
             {certificateCelebration.certificateCode && <p className="mt-3 rounded-xl bg-muted/60 px-3 py-2 font-mono text-xs font-bold text-muted-foreground dark:text-muted-foreground">Código: {certificateCelebration.certificateCode}</p>}
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <a href={certificateCelebration.certificateUrl} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/25 transition hover:bg-primary/90"><Download size={18} /> Baixar certificado PDF</a>
-              <button onClick={() => { const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(certificateCelebration.certificateUrl)}`; window.open(shareUrl, "_blank", "noopener,noreferrer"); }} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#0A66C2] bg-[#0A66C2] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#084d91]"><Share2 size={18} /> Compartilhar no LinkedIn</button>
+              <a href={certificateCelebration.certificateUrl} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/25 transition hover:bg-primary/90"><Download size={18} /> Baixar certificado PDF</a>
+              <button onClick={() => { const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(certificateCelebration.certificateUrl)}`; window.open(shareUrl, "_blank", "noopener,noreferrer"); }} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0A66C2] bg-[#0A66C2] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#084d91]"><Share2 size={18} /> Compartilhar no LinkedIn</button>
             </div>
             <button onClick={() => setCertificateCelebration(null)} className="mt-5 text-sm font-bold text-muted-foreground underline-offset-4 hover:text-foreground dark:text-foreground hover:underline">Continuar estudando</button>
           </div>

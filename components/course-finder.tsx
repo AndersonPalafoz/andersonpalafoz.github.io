@@ -90,7 +90,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href="/teste-de-nivel"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-black text-white transition hover:bg-primary/90"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-black text-white transition hover:bg-primary/90"
             >
               <Search size={17} aria-hidden="true" /> Fazer o teste de nível gratuito
             </Link>
@@ -98,7 +98,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
               href={buildWhatsAppUrl(trialMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted"
             >
               <MessageCircle size={17} aria-hidden="true" /> Agendar aula experimental
             </a>
@@ -198,7 +198,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
             track("course_finder_search", { goal: goal ?? "none", level, format });
             setSearched(true);
           }}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <Search size={17} aria-hidden="true" /> Buscar meu curso
         </button>
@@ -229,7 +229,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                     <div className="flex shrink-0 gap-2">
                       <Link
                         href={`/cursos/${course.id}`}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
                       >
                         Ver curso <ArrowRight size={14} aria-hidden="true" />
                       </Link>
@@ -240,7 +240,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Perguntar sobre o curso ${course.title} no WhatsApp`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-card px-3 text-foreground transition hover:bg-muted"
+                        className="inline-flex min-h-10 items-center justify-center rounded-full border border-border bg-card px-3 text-foreground transition hover:bg-muted"
                       >
                         <MessageCircle size={16} aria-hidden="true" />
                       </a>
@@ -264,7 +264,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Link
                     href="/teste-de-nivel"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-black text-white transition hover:bg-primary/90"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-white transition hover:bg-primary/90"
                   >
                     Fazer o teste de nível gratuito
                   </Link>
@@ -272,7 +272,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                     href={buildWhatsAppUrl(trialMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-xs font-black text-foreground transition hover:bg-muted"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-xs font-black text-foreground transition hover:bg-muted"
                   >
                     <MessageCircle size={15} aria-hidden="true" /> Agendar aula experimental
                   </a>

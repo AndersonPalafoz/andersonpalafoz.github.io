@@ -145,7 +145,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
                 href={downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-xs font-bold text-white transition hover:bg-primary/90 shadow-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-xs font-bold text-white transition hover:bg-primary/90 shadow-sm"
               >
                 <Download size={15} /> Baixar PDF Oficial
               </a>

@@ -219,7 +219,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
                   className="min-h-11 w-full rounded-xl border border-border bg-background py-2.5 pl-10 pr-10 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-brand-500 focus:ring-2 focus:ring-primary/25"
                 />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Limpar pesquisa de materiais" className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Limpar pesquisa de materiais" className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <X size={16} aria-hidden="true" />
                   </button>
                 )}

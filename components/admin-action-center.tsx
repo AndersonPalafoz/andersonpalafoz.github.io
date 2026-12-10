@@ -92,7 +92,7 @@ export function AdminActionCenter() {
       </div>
       <div className="flex flex-col gap-3 border-b border-border/70 bg-background/35 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5" aria-label="Filtros das pendências">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {pendingFilters.map((option) => <button key={option.value} type="button" onClick={() => setFilter(option.value)} aria-pressed={filter === option.value} className={`min-h-10 rounded-xl px-3 text-xs font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${filter === option.value ? "bg-primary text-white shadow-sm shadow-primary/20" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-primary dark:hover:text-brand-300"}`}>{option.label}</button>)}
+          {pendingFilters.map((option) => <button key={option.value} type="button" onClick={() => setFilter(option.value)} aria-pressed={filter === option.value} className={`min-h-10 rounded-full px-3 text-xs font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${filter === option.value ? "bg-primary text-white shadow-sm shadow-primary/20" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-primary dark:hover:text-brand-300"}`}>{option.label}</button>)}
         </div>
         <label className="flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-bold text-muted-foreground">
           <span className="shrink-0">Ordenar</span>

@@ -60,7 +60,7 @@ export default function FaqPage() {
               <MessageCircle className="text-primary" size={28} aria-hidden="true" />
               <h2 className="mt-4 text-2xl font-bold text-foreground dark:text-foreground">Ainda ficou com dúvida?</h2>
               <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground">Eu posso orientar você sobre acesso, aulas, materiais e próximos passos.</p>
-              <Link href="/contato" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link href="/contato" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
             </div>
           </div>
         </div>
@@ -88,7 +88,7 @@ export default function FaqPage() {
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
             <p className="mt-2 text-white/85">Envie sua dúvida e receba uma orientação personalizada.</p>
           </div>
-          <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
     </main>

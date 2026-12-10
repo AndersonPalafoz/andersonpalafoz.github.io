@@ -147,12 +147,12 @@ function PaymentSuccessContent() {
         </div>
         <div className="flex flex-col gap-3 pt-2 sm:flex-row">
           <Link href={data.course ? `/cursos/${data.course.id}` : "/dashboard/cursos"} className="flex-1">
-            <Button className="h-12 w-full gap-2 rounded-xl bg-primary font-semibold text-white shadow-md shadow-primary/20 hover:bg-primary/90">
+            <Button className="h-12 w-full gap-2 rounded-full bg-primary font-semibold text-white shadow-md shadow-primary/20 hover:bg-primary/90">
               {hasEnrollment ? "Acessar curso" : "Ir para meus cursos"} <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </Link>
           <Link href="/dashboard/compras" className="flex-1">
-            <Button variant="outline" className="h-12 w-full rounded-xl font-semibold">Histórico de compras</Button>
+            <Button variant="outline" className="h-12 w-full rounded-full font-semibold">Histórico de compras</Button>
           </Link>
         </div>
         <p className="pt-2 text-xs text-muted-foreground dark:text-muted-foreground">O recibo detalhado permanece disponível no histórico de compras da sua conta.</p>

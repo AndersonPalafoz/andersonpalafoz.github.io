@@ -148,7 +148,7 @@ export default function AdminDashboardPage() {
         <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 rounded-2xl">
           <h1 className="text-lg font-black">Não foi possível carregar os dados administrativos</h1>
           <p className="mt-2 text-sm">{error}</p>
-          <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90">Tentar novamente</button>
+          <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90">Tentar novamente</button>
         </div>
       </div>
     );
@@ -183,7 +183,7 @@ export default function AdminDashboardPage() {
                 ["/professor/turmas-externas", "Turmas e alunos"],
                 ["/professor/tarefas", "Tarefas e correções"],
                 ["/professor/progresso-aulas", "Progresso e speaking"],
-              ].map(([href, label]) => <Link key={href} href={href} className="rounded-2xl border border-brand-100 bg-brand-50 px-4 py-4 text-sm font-black text-stone-800 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
+              ].map(([href, label]) => <Link key={href} href={href} className="rounded-full border border-brand-100 bg-brand-50 px-4 py-4 text-sm font-black text-stone-800 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
             </div>
           </section>
         </div>
@@ -209,8 +209,8 @@ export default function AdminDashboardPage() {
           <div className="relative z-[1] min-w-0 rounded-2xl border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">
             <p className="px-1 pb-2 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">Ações frequentes</p>
             <div className="admin-action-grid grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-2">
-              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-12 min-w-0 items-center rounded-xl border px-3 py-3 text-xs font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-sm ${action.tone}`}><span className="truncate">{action.label}</span></Link>)}
-              <Link href="/professor/turmas-externas?tab=students" className="flex min-h-12 min-w-0 items-center rounded-xl border border-success-200 bg-success-50 px-3 py-3 text-xs font-bold leading-tight text-success-800 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span className="truncate">Turmas e avaliações</span></Link>
+              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-12 min-w-0 items-center rounded-full border px-3 py-3 text-xs font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-sm ${action.tone}`}><span className="truncate">{action.label}</span></Link>)}
+              <Link href="/professor/turmas-externas?tab=students" className="flex min-h-12 min-w-0 items-center rounded-full border border-success-200 bg-success-50 px-3 py-3 text-xs font-bold leading-tight text-success-800 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span className="truncate">Turmas e avaliações</span></Link>
             </div>
           </div>
         </section>

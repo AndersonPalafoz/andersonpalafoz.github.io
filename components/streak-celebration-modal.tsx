@@ -64,7 +64,7 @@ export function StreakCelebrationModal() {
         <button
           type="button"
           onClick={() => setShow(false)}
-          className="w-full rounded-2xl bg-primary py-3.5 text-xs font-black text-white shadow-lg shadow-brand-600/25 transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="w-full rounded-full bg-primary py-3.5 text-xs font-black text-white shadow-lg shadow-brand-600/25 transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Continuar estudando
         </button>

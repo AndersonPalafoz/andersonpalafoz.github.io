@@ -221,8 +221,8 @@ export default function AdminManualAccessPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setItemType("course")} className={`rounded-xl py-2.5 text-xs font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
-              <button type="button" onClick={() => setItemType("material")} className={`rounded-xl py-2.5 text-xs font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
+              <button type="button" onClick={() => setItemType("course")} className={`rounded-full py-2.5 text-xs font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
+              <button type="button" onClick={() => setItemType("material")} className={`rounded-full py-2.5 text-xs font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
             </div>
 
             {itemType === "course" ? (

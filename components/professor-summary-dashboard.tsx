@@ -80,7 +80,7 @@ export function ProfessorSummaryDashboard() {
         <button
           type="button"
           onClick={() => void loadSummary()}
-          className="mt-4 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
+          className="mt-4 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
         >
           Tentar novamente
         </button>
@@ -134,7 +134,7 @@ export function ProfessorSummaryDashboard() {
                 </div>
                 <Link
                   href={`/materiais/${q.materialId}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 shrink-0"
                 >
                   Responder <ExternalLink size={13} />
                 </Link>

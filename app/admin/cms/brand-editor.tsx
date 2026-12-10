@@ -59,7 +59,7 @@ export function BrandEditor() {
               key={logo.url}
               type="button"
               onClick={() => { setSelectedLogo(logo.url); setCustomUrl(""); }}
-              className={`relative flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all text-left ${isSelected ? "border-primary bg-primary/5 shadow-md ring-2 ring-brand-100" : "border-border hover:border-border bg-muted/50"}`}
+              className={`relative flex flex-col items-center justify-between p-4 rounded-full border-2 transition-all text-left ${isSelected ? "border-primary bg-primary/5 shadow-md ring-2 ring-brand-100" : "border-border hover:border-border bg-muted/50"}`}
             >
               {isSelected && (
                 <span className="absolute top-2 right-2 h-5 w-5 rounded-full bg-primary text-white flex items-center justify-center">
@@ -85,7 +85,7 @@ export function BrandEditor() {
             onChange={(e) => setCustomUrl(e.target.value)}
             className="bg-muted/60 border-border rounded-xl text-xs font-semibold"
           />
-          <Button onClick={handleSaveLogo} disabled={saving} className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 rounded-xl shrink-0 gap-2">
+          <Button onClick={handleSaveLogo} disabled={saving} className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 rounded-full shrink-0 gap-2">
             {saving ? <Loader2 className="animate-spin" size={15} /> : <Save size={15} />}
             Aplicar Logo
           </Button>

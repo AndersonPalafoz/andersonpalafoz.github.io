@@ -102,19 +102,19 @@ export function TeacherSearchWidget({ courses, students }: TeacherSearchWidgetPr
         <div className="flex items-center gap-2">
           <button
             onClick={() => setFilterType("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${filterType === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${filterType === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Todos
           </button>
           <button
             onClick={() => setFilterType("courses")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${filterType === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${filterType === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Cursos
           </button>
           <button
             onClick={() => setFilterType("students")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${filterType === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${filterType === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Alunos
           </button>
@@ -182,7 +182,7 @@ export function TeacherSearchWidget({ courses, students }: TeacherSearchWidgetPr
           {hasActiveFilters ? (
             <button
               onClick={clearFilters}
-              className="w-full py-2 px-4 rounded-xl border border-primary/25 bg-primary/5 text-primary hover:bg-primary/10 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
+              className="w-full py-2 px-4 rounded-full border border-primary/25 bg-primary/5 text-primary hover:bg-primary/10 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
             >
               <X size={14} /> Limpar Filtros
             </button>
@@ -213,7 +213,7 @@ export function TeacherSearchWidget({ courses, students }: TeacherSearchWidgetPr
                     </div>
                     <Link
                       href={`/cursos/${c.id}`}
-                      className="px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-xs font-bold flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-xs font-bold flex items-center gap-1"
                     >
                       Ver <ArrowRight size={14} />
                     </Link>

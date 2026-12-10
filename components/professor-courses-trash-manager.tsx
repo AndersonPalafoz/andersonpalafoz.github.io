@@ -149,7 +149,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab("active")}
-            className={`min-h-10 px-4 py-2 rounded-xl text-xs font-bold transition ${activeTab === "active" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-10 px-4 py-2 rounded-full text-xs font-bold transition ${activeTab === "active" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Cursos Ativos ({courses.length})
           </button>
@@ -158,7 +158,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               setActiveTab("trash");
               void loadTrash();
             }}
-            className={`min-h-10 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeTab === "trash" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-10 px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${activeTab === "trash" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             <Trash2 size={13} /> Lixeira ({trash.length})
           </button>
@@ -182,7 +182,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                     size="sm"
                     onClick={() => void handleSoftDelete(course.id, course.title)}
                     disabled={actionLoading === course.id}
-                    className="h-9 gap-1.5 text-xs font-bold border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-xl"
+                    className="h-9 gap-1.5 text-xs font-bold border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-full"
                   >
                     {actionLoading === course.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Enviar para Lixeira
                   </Button>
@@ -223,7 +223,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                   <Button
                     size="sm"
                     onClick={() => setConfirmModal({ isOpen: true, type: "batch", permanent: false })}
-                    className="h-9 bg-primary hover:bg-primary/90 text-white text-xs font-bold rounded-xl gap-1"
+                    className="h-9 bg-primary hover:bg-primary/90 text-white text-xs font-bold rounded-full gap-1"
                   >
                     <RotateCcw size={13} /> Restaurar ({selectedIds.length})
                   </Button>
@@ -231,7 +231,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                     size="sm"
                     variant="outline"
                     onClick={() => setConfirmModal({ isOpen: true, type: "batch", permanent: true })}
-                    className="h-9 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white text-xs font-bold rounded-xl gap-1"
+                    className="h-9 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white text-xs font-bold rounded-full gap-1"
                   >
                     <Trash2 size={13} /> Excluir ({selectedIds.length})
                   </Button>
@@ -275,7 +275,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                         variant="outline"
                         onClick={() => void handleRestoreSingle(course.id, course.title)}
                         disabled={actionLoading === course.id}
-                        className="h-9 gap-1 text-xs font-bold rounded-xl"
+                        className="h-9 gap-1 text-xs font-bold rounded-full"
                       >
                         <RotateCcw size={13} /> Restaurar
                       </Button>
@@ -284,7 +284,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                         variant="outline"
                         onClick={() => setConfirmModal({ isOpen: true, type: "single", permanent: true, id: course.id, title: course.title })}
                         disabled={actionLoading === course.id}
-                        className="h-9 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white gap-1 text-xs font-bold rounded-xl"
+                        className="h-9 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white gap-1 text-xs font-bold rounded-full"
                       >
                         <Trash2 size={13} /> Excluir Permanentemente
                       </Button>
@@ -314,14 +314,14 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               <Button
                 variant="outline"
                 onClick={() => setConfirmModal({ isOpen: false, type: "single", permanent: false })}
-                className="rounded-xl text-xs font-bold"
+                className="rounded-full text-xs font-bold"
               >
                 Cancelar
               </Button>
               <Button
                 variant="outline"
                 onClick={() => void executeConfirmedAction()}
-                className="rounded-xl text-xs font-bold gap-1 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white"
+                className="rounded-full text-xs font-bold gap-1 border-primary bg-primary text-white hover:bg-primary/90 hover:text-white"
               >
                 <Trash2 size={14} /> Sim, Excluir Permanentemente
               </Button>

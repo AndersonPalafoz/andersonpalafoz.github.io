@@ -224,7 +224,7 @@ export default function AdminAulasPage() {
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-bold transition shadow-md shadow-primary/20"
+            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition shadow-md shadow-primary/20"
           >
             <Plus size={20} />
             {showForm ? "Fechar Formulário" : "Nova Aula + Material"}
@@ -441,14 +441,14 @@ export default function AdminAulasPage() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-6 py-3 rounded-xl border border-border dark:border-border text-foreground dark:text-muted-foreground font-semibold hover:bg-muted/60 transition"
+                  className="px-6 py-3 rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground font-semibold hover:bg-muted/60 transition"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                  className="px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   Salvar Aula & Material
@@ -512,7 +512,7 @@ export default function AdminAulasPage() {
                     <button
                       type="button"
                       onClick={() => openPedagogyEditor(lesson)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 text-xs font-bold text-primary transition hover:bg-primary/10 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/5 px-3 text-xs font-bold text-primary transition hover:bg-primary/10 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200"
                       aria-label={`Editar objetivos e evidências da aula ${lesson.title}`}
                     >
                       <Pencil size={14} /> Proposta pedagógica
@@ -548,13 +548,13 @@ export default function AdminAulasPage() {
                 <h2 id="pedagogy-editor-title" className="mt-1 text-xl font-bold text-foreground dark:text-foreground">{editingPedagogy.title}</h2>
                 <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">A atualização preserva o roteiro e os materiais já associados.</p>
               </div>
-              <button type="button" onClick={() => setEditingPedagogy(null)} disabled={savingPedagogy} className="inline-flex min-h-10 items-center justify-center gap-1.5 self-start rounded-xl border border-border px-3 text-xs font-bold text-foreground transition hover:bg-muted/60 disabled:opacity-50 dark:border-border dark:text-border"><X size={15} /> Fechar</button>
+              <button type="button" onClick={() => setEditingPedagogy(null)} disabled={savingPedagogy} className="inline-flex min-h-10 items-center justify-center gap-1.5 self-start rounded-full border border-border px-3 text-xs font-bold text-foreground transition hover:bg-muted/60 disabled:opacity-50 dark:border-border dark:text-border"><X size={15} /> Fechar</button>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">Objetivos de aprendizagem<textarea rows={5} value={pedagogyDraft.learningObjectives} onChange={(event) => setPedagogyDraft((current) => ({ ...current, learningObjectives: event.target.value }))} className="mt-2 w-full resize-none rounded-xl border border-border p-3 text-sm outline-none focus:border-primary dark:border-border dark:bg-background" /></label>
               <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">Evidências de aprendizagem<textarea rows={5} value={pedagogyDraft.evidenceOfLearning} onChange={(event) => setPedagogyDraft((current) => ({ ...current, evidenceOfLearning: event.target.value }))} className="mt-2 w-full resize-none rounded-xl border border-border p-3 text-sm outline-none focus:border-primary dark:border-border dark:bg-background" /></label>
             </div>
-            <div className="mt-5 flex flex-wrap justify-end gap-3"><button type="button" onClick={() => setEditingPedagogy(null)} disabled={savingPedagogy} className="min-h-11 rounded-xl border border-border px-4 text-sm font-bold text-foreground dark:border-border dark:text-border">Cancelar</button><button type="submit" disabled={savingPedagogy} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary/90 disabled:opacity-60">{savingPedagogy && <Loader2 size={16} className="animate-spin" />} Salvar proposta</button></div>
+            <div className="mt-5 flex flex-wrap justify-end gap-3"><button type="button" onClick={() => setEditingPedagogy(null)} disabled={savingPedagogy} className="min-h-11 rounded-full border border-border px-4 text-sm font-bold text-foreground dark:border-border dark:text-border">Cancelar</button><button type="submit" disabled={savingPedagogy} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary/90 disabled:opacity-60">{savingPedagogy && <Loader2 size={16} className="animate-spin" />} Salvar proposta</button></div>
           </form>
         )}
       </div>

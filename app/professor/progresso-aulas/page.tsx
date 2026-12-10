@@ -107,12 +107,12 @@ export default function ProfessorProgressSpeakingPage() {
           <h2 className="text-2xl font-black text-foreground">Falha ao carregar progresso</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">{errorMessage}</p>
           <div className="pt-2 flex justify-center gap-3">
-            <Link href="/professor" className="px-4 py-2.5 rounded-xl border border-border bg-white text-foreground font-bold text-xs hover:bg-muted/60 transition">
+            <Link href="/professor" className="px-4 py-2.5 rounded-full border border-border bg-white text-foreground font-bold text-xs hover:bg-muted/60 transition">
               Voltar ao Painel
             </Link>
             <button
               onClick={() => loadData()}
-              className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary/90 transition shadow-md"
+              className="px-6 py-2.5 rounded-full bg-primary text-white font-bold text-xs hover:bg-primary/90 transition shadow-md"
             >
               Tentar Novamente
             </button>

@@ -65,7 +65,7 @@ export function RolePreviewToolbar() {
           <option value="admin">Visualizar admin</option>
           <option value="professor">Visualizar professor</option>
         </select>
-        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="rounded-lg p-0.5 text-brand-700 hover:bg-brand-50 dark:text-brand-100 dark:hover:bg-stone-800/50" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
+        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="rounded-full p-0.5 text-brand-700 hover:bg-brand-50 dark:text-brand-100 dark:hover:bg-stone-800/50" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
       </label>
       {previewRole && <p className="mt-1 max-w-[260px] text-[9px] font-semibold normal-case leading-snug text-stone-800 dark:text-brand-100">Modo visual: sua sessão e as permissões reais permanecem inalteradas.</p>}
     </div>

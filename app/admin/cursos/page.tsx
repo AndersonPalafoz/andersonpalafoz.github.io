@@ -431,7 +431,7 @@ export default function AdminCursos() {
               <Link href="/admin" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
-              <Link href="/admin/cursos/audit" className="text-xs font-bold text-foreground bg-muted hover:bg-muted/80 px-3 py-1.5 rounded-lg border border-border transition">
+              <Link href="/admin/cursos/audit" className="text-xs font-bold text-foreground bg-muted hover:bg-muted/80 px-3 py-1.5 rounded-full border border-border transition">
                 Ver Registro de Atividades (Auditoria)
               </Link>
             </div>
@@ -477,7 +477,7 @@ export default function AdminCursos() {
                 syncModality: "none" as SyncModality,
               });
             }}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md shadow-primary/20"
+            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition-all shadow-md shadow-primary/20"
           >
             <Plus size={20} />
             {showForm ? "Fechar Formulário" : "Novo Curso Completo"}
@@ -492,7 +492,7 @@ export default function AdminCursos() {
                 <p className="mt-1 text-sm">{errorDetails.message}</p>
                 <p className="mt-2 text-xs font-semibold">{errorDetails.actionHint}</p>
               </div>
-              <button type="button" onClick={() => void fetchCourses()} className="rounded-lg border border-brand-300 px-3 py-2 text-xs font-bold hover:bg-primary/10 dark:border-brand-800 dark:hover:bg-brand-900/40">Tentar novamente</button>
+              <button type="button" onClick={() => void fetchCourses()} className="rounded-full border border-brand-300 px-3 py-2 text-xs font-bold hover:bg-primary/10 dark:border-brand-800 dark:hover:bg-brand-900/40">Tentar novamente</button>
             </div>
           </div>
         )}
@@ -680,7 +680,7 @@ export default function AdminCursos() {
                       {uploadingCover ? "Enviando..." : "Enviar imagem"}
                     </label>
                     <input id="course-cover-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleCoverUpload} className="sr-only" disabled={uploadingCover} />
-                    {formData.imageUrl && <button type="button" onClick={() => setCoverRemovalPending(true)} className="inline-flex items-center justify-center rounded-xl bg-muted px-4 py-3 text-xs font-bold text-foreground transition hover:bg-muted whitespace-nowrap">Remover capa</button>}
+                    {formData.imageUrl && <button type="button" onClick={() => setCoverRemovalPending(true)} className="inline-flex items-center justify-center rounded-full bg-muted px-4 py-3 text-xs font-bold text-foreground transition hover:bg-muted whitespace-nowrap">Remover capa</button>}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">Cole um link direto ou envie JPG, PNG, WebP ou GIF. A imagem enviada fica armazenada de forma persistente.</p>
                 </div>
@@ -802,14 +802,14 @@ export default function AdminCursos() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-6 py-3 rounded-xl border border-border text-foreground font-semibold hover:bg-muted/60 transition"
+                  className="px-6 py-3 rounded-full border border-border text-foreground font-semibold hover:bg-muted/60 transition"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                  className="px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   {editingId ? "Salvar Alterações" : "Criar Curso & Ir para Módulos →"}
@@ -831,13 +831,13 @@ export default function AdminCursos() {
                 <div className="flex rounded-xl bg-muted p-1 border border-border">
                   <button
                     onClick={() => setActiveTab("courses")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeTab === "courses" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "courses" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Ativos ({courses.length})
                   </button>
                   <button
                     onClick={() => { setActiveTab("trash"); fetchTrash(); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Lixeira ({trashCourses.length})
                   </button>
@@ -930,19 +930,19 @@ export default function AdminCursos() {
 
                     <div className="flex items-center gap-3">
                       <Link href={`/admin/cursos/${course.id}/modulos`}>
-                        <button className="px-4 py-2 bg-primary/5 hover:bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                        <button className="px-4 py-2 bg-primary/5 hover:bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300 font-bold text-xs rounded-full transition flex items-center gap-1.5">
                           <Layers size={14} /> Gerenciar Módulos
                         </button>
                       </Link>
                       <button
                         onClick={() => handleEdit(course)}
-                        className="px-4 py-2 rounded-xl bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-full bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Edit2 size={14} /> Editar
                       </button>
                       <button
                         onClick={() => setCourseToDelete(course)}
-                        className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary/15 dark:text-brand-300 font-semibold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary/15 dark:text-brand-300 font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Trash2 size={14} /> Excluir
                       </button>
@@ -996,7 +996,7 @@ export default function AdminCursos() {
                         if (selectedTrashIds.length === trashCourses.length) setSelectedTrashIds([]);
                         else setSelectedTrashIds(trashCourses.map((c) => c.id));
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="px-3 py-1.5 rounded-full border border-border bg-background text-xs font-bold text-foreground hover:bg-muted transition"
                     >
                       {selectedTrashIds.length === trashCourses.length ? "Desmarcar Todos" : "Selecionar Todos"}
                     </button>
@@ -1008,21 +1008,21 @@ export default function AdminCursos() {
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("restore")}
-                      className="px-3.5 py-2 rounded-xl bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="px-3.5 py-2 rounded-full bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Restaurar Selecionados
                     </button>
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("permanent_delete")}
-                      className="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Excluir Selecionados (Definitivo)
                     </button>
                     <button
                       disabled={trashCourses.length === 0 || batchLoading}
                       onClick={() => setShowEmptyTrashModal(true)}
-                      className="px-3.5 py-2 rounded-xl bg-primary hover:bg-brand-800 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-full bg-primary hover:bg-brand-800 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm flex items-center gap-1.5"
                     >
                       <Trash2 size={14} /> Esvaziar Lixeira
                     </button>
@@ -1064,13 +1064,13 @@ export default function AdminCursos() {
                         <div className="flex items-center gap-3 pl-7 md:pl-0">
                           <button
                             onClick={() => handleRestore(course.id)}
-                            className="px-4 py-2 rounded-xl bg-success-50 hover:bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300 font-bold text-xs transition flex items-center gap-1.5"
+                            className="px-4 py-2 rounded-full bg-success-50 hover:bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300 font-bold text-xs transition flex items-center gap-1.5"
                           >
                             Restaurar
                           </button>
                           <button
                             onClick={() => setTrashCourseToPermanentDelete(course)}
-                            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm"
+                            className="px-4 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm"
                           >
                             Excluir Permanentemente
                           </button>
@@ -1089,7 +1089,7 @@ export default function AdminCursos() {
           <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <h2 id="remove-cover-title" className="text-xl font-black text-foreground">Remover imagem de capa?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">A capa será retirada deste formulário. Para persistir a remoção, confirme salvando o curso.</p>
-            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setCoverRemovalPending(false)} className="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="button" onClick={confirmCoverRemoval} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Remover imagem</button></div>
+            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setCoverRemovalPending(false)} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="button" onClick={confirmCoverRemoval} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Remover imagem</button></div>
           </div>
         </div>
       )}
@@ -1114,7 +1114,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={deletingCourse}
                 onClick={() => setCourseToDelete(null)}
-                className="px-4 py-2.5 rounded-xl border border-border text-foreground font-semibold text-xs hover:bg-muted/60 transition disabled:opacity-50"
+                className="px-4 py-2.5 rounded-full border border-border text-foreground font-semibold text-xs hover:bg-muted/60 transition disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1122,7 +1122,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={deletingCourse}
                 onClick={confirmDeleteCourse}
-                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
               >
                 {deletingCourse && <Loader2 className="animate-spin" size={14} />}
                 {deletingCourse ? "Excluindo..." : "Sim, excluir curso"}
@@ -1152,7 +1152,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={batchLoading}
                 onClick={() => setShowEmptyTrashModal(false)}
-                className="px-5 py-2.5 rounded-xl border border-border text-foreground font-bold text-xs hover:bg-muted/60 transition disabled:opacity-50"
+                className="px-5 py-2.5 rounded-full border border-border text-foreground font-bold text-xs hover:bg-muted/60 transition disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1160,7 +1160,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={batchLoading}
                 onClick={handleEmptyTrash}
-                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-black text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white font-black text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
               >
                 {batchLoading && <Loader2 className="animate-spin" size={14} />}
                 {batchLoading ? "Esvaziando..." : "Sim, Esvaziar Tudo"}
@@ -1209,7 +1209,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={deletingCourse}
                 onClick={() => setTrashCourseToPermanentDelete(null)}
-                className="px-5 py-2.5 rounded-xl border border-border text-foreground font-bold text-xs hover:bg-muted/60 transition disabled:opacity-50"
+                className="px-5 py-2.5 rounded-full border border-border text-foreground font-bold text-xs hover:bg-muted/60 transition disabled:opacity-50"
               >
                 Cancelar e Manter na Lixeira
               </button>
@@ -1217,7 +1217,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={deletingCourse}
                 onClick={() => handlePermanentDelete(trashCourseToPermanentDelete.id)}
-                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-black text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white font-black text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
               >
                 {deletingCourse && <Loader2 className="animate-spin" size={14} />}
                 {deletingCourse ? "Excluindo..." : "Sim, Excluir Definitivamente"}

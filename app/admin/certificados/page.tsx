@@ -38,7 +38,7 @@ export default async function AdminCertificatesPage() {
           </div>
           <Link
             href="/admin"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-bold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted sm:w-fit"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-3 text-sm font-bold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted sm:w-fit"
           >
             <ArrowLeft size={16} /> Voltar ao painel
           </Link>

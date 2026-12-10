@@ -237,7 +237,7 @@ export function MediaAssetLibrary() {
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <input type="file" ref={fileInputRef} onChange={handleFileSelect} multiple accept="image/*,audio/*,.pdf" className="hidden" />
-            <Button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm gap-2 transition-all active:scale-95">
+            <Button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-10 px-5 rounded-full shadow-sm gap-2 transition-all active:scale-95">
               {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
               {uploading ? "Enviando para o Storage..." : "Selecionar ou Arrastar Arquivos"}
             </Button>
@@ -260,7 +260,7 @@ export function MediaAssetLibrary() {
               <span>Progresso do envio</span>
               <div className="flex items-center gap-3">
                 <span>{uploadProgress}%</span>
-                <Button type="button" variant="outline" size="sm" onClick={cancelUpload} className="h-7 text-xs font-bold border-brand-300 dark:border-brand-800 text-primary dark:text-brand-400 hover:bg-primary/10 dark:hover:bg-brand-900/40 px-3 rounded-lg">
+                <Button type="button" variant="outline" size="sm" onClick={cancelUpload} className="h-7 text-xs font-bold border-brand-300 dark:border-brand-800 text-primary dark:text-brand-400 hover:bg-primary/10 dark:hover:bg-brand-900/40 px-3 rounded-full">
                   Cancelar
                 </Button>
               </div>
@@ -326,8 +326,8 @@ export function MediaAssetLibrary() {
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground"><span>{asset.size}</span><span>{new Date(asset.uploadedAt).toLocaleDateString("pt-BR")}</span></div>
                   </div>
                   <div className="flex items-center gap-1.5 pt-2 border-t border-border/60 dark:border-border/60">
-                    <Button variant="outline" size="sm" onClick={() => void handleCopyUrl(asset.url, asset.id)} className="flex-1 h-8 text-xs font-bold rounded-xl gap-1 bg-white dark:bg-muted hover:bg-muted dark:hover:bg-muted">{copiedId === asset.id ? <Check size={13} className="text-success-600" /> : <Copy size={13} />} Copiar URL</Button>
-                    <Button variant="outline" size="sm" onClick={() => void handleDelete(asset.id)} className="h-8 w-8 p-0 text-primary hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-xl border-border dark:border-border" title="Excluir arquivo" aria-label={`Excluir ${asset.name}`}><Trash2 size={13} /></Button>
+                    <Button variant="outline" size="sm" onClick={() => void handleCopyUrl(asset.url, asset.id)} className="flex-1 h-8 text-xs font-bold rounded-full gap-1 bg-white dark:bg-muted hover:bg-muted dark:hover:bg-muted">{copiedId === asset.id ? <Check size={13} className="text-success-600" /> : <Copy size={13} />} Copiar URL</Button>
+                    <Button variant="outline" size="sm" onClick={() => void handleDelete(asset.id)} className="h-8 w-8 p-0 text-primary hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-full border-border dark:border-border" title="Excluir arquivo" aria-label={`Excluir ${asset.name}`}><Trash2 size={13} /></Button>
                   </div>
                 </div>
               ))}
@@ -336,9 +336,9 @@ export function MediaAssetLibrary() {
 
             {pagination.totalPages > 1 && (
               <nav className="flex items-center justify-center gap-3 pt-2" aria-label="Paginação da biblioteca de mídia">
-                <Button variant="outline" size="sm" disabled={!pagination.hasPreviousPage || loading} onClick={() => void fetchAssets(pagination.page - 1)} className="rounded-xl gap-1"><ChevronLeft size={14} /> Anterior</Button>
+                <Button variant="outline" size="sm" disabled={!pagination.hasPreviousPage || loading} onClick={() => void fetchAssets(pagination.page - 1)} className="rounded-full gap-1"><ChevronLeft size={14} /> Anterior</Button>
                 <span className="text-xs font-bold text-muted-foreground dark:text-muted-foreground">{pagination.page} / {pagination.totalPages}</span>
-                <Button variant="outline" size="sm" disabled={!pagination.hasNextPage || loading} onClick={() => void fetchAssets(pagination.page + 1)} className="rounded-xl gap-1">Próxima <ChevronRight size={14} /></Button>
+                <Button variant="outline" size="sm" disabled={!pagination.hasNextPage || loading} onClick={() => void fetchAssets(pagination.page + 1)} className="rounded-full gap-1">Próxima <ChevronRight size={14} /></Button>
               </nav>
             )}
           </>

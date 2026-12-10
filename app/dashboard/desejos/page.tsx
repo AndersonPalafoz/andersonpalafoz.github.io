@@ -103,7 +103,7 @@ export default function WishlistPage() {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+              className={`rounded-full px-4 py-2 text-xs font-bold transition ${
                 selectedCategory === category
                   ? "bg-primary text-white shadow-sm"
                   : "bg-muted text-muted-foreground dark:text-muted-foreground hover:bg-muted/80"
@@ -162,12 +162,12 @@ export default function WishlistPage() {
                     variant="outline"
                     onClick={() => void remove(course.id, course.title)}
                     disabled={removing === course.id}
-                    className="rounded-xl text-xs gap-1 border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15"
+                    className="rounded-full text-xs gap-1 border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15"
                   >
                     {removing === course.id ? <Loader2 className="animate-spin" size={13} /> : <Trash2 size={13} />} Remover
                   </Button>
                   <Link href={`/cursos/${course.id}`}>
-                    <Button size="sm" className="gap-1 rounded-xl bg-primary text-xs text-white hover:bg-primary/90">
+                    <Button size="sm" className="gap-1 rounded-full bg-primary text-xs text-white hover:bg-primary/90">
                       {course.isFree ? "Ver curso" : "Comprar Agora"} <ShoppingCart size={14} />
                     </Button>
                   </Link>

@@ -116,7 +116,7 @@ export function InactivityMonitor() {
         <button
           type="button"
           onClick={resetTimers}
-          className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-2xl text-xs transition shadow-md"
+          className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-full text-xs transition shadow-md"
         >
           Continuar Conectado
         </button>

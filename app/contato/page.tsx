@@ -99,7 +99,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 <>
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
                   >
                     <Mail size={18} aria-hidden="true" />
                     Enviar email
@@ -108,7 +108,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                     href={CONTACT_WHATSAPP_HOMEPAGE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
                   >
                     <MessageCircle size={18} aria-hidden="true" />
                     Falar no WhatsApp
@@ -239,14 +239,14 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <a
               href="#mensagem"
               aria-label="Ir ao formulário de contato"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
             >
               Ir ao formulário
               <ArrowRight size={18} aria-hidden="true" />
             </a>
             <Link
               href="/aulas"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/80 px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/80 px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
             >
               Ver aulas
               <ArrowRight size={18} aria-hidden="true" />

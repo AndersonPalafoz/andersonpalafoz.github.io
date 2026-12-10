@@ -163,7 +163,7 @@ export function EnrollButton({
         </div>
         <Link
           href={resumeLessonId ? `/cursos/${courseId}/aulas/${resumeLessonId}${effectiveSelectedOfferId ? `?offerId=${effectiveSelectedOfferId}` : ""}` : `/cursos/${courseId}${effectiveSelectedOfferId ? `?offerId=${effectiveSelectedOfferId}` : ""}`}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           aria-label={resumeLessonId ? "Continuar na próxima aula pendente" : "Abrir o curso"}
         >
           <PlayCircle size={18} /> Continuar Assistindo
@@ -208,7 +208,7 @@ export function EnrollButton({
         type="button"
         onClick={handleEnroll}
         disabled={loading || status === "loading"}
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
         {!loading && !isFree && <CreditCard size={18} aria-hidden="true" />}

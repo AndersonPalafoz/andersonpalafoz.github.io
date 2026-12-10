@@ -198,7 +198,7 @@ export default function BlogPage() {
                 openNewPostForm();
               }
             }}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md shadow-primary/20"
+            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition-all shadow-md shadow-primary/20"
           >
             <Plus size={20} />
             {showForm ? "Fechar Formulário" : "Novo Artigo Completo"}
@@ -286,14 +286,14 @@ export default function BlogPage() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-6 py-3 rounded-xl border border-border text-foreground font-semibold hover:bg-background transition"
+                  className="px-6 py-3 rounded-full border border-border text-foreground font-semibold hover:bg-background transition"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                  className="px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   {editingId ? "Salvar Alterações" : "Publicar Artigo"}
@@ -352,7 +352,7 @@ export default function BlogPage() {
               <button
                 type="button"
                 onClick={openNewPostForm}
-                className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-bold transition shadow-md shadow-primary/20"
+                className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition shadow-md shadow-primary/20"
               >
                 <Plus size={18} /> Criar o primeiro artigo
               </button>
@@ -364,7 +364,7 @@ export default function BlogPage() {
               <button
                 type="button"
                 onClick={() => { setSearchQuery(""); setCategoryFilter("todas"); }}
-                className="px-6 py-3 rounded-xl border border-border text-foreground font-semibold hover:bg-background transition"
+                className="px-6 py-3 rounded-full border border-border text-foreground font-semibold hover:bg-background transition"
               >
                 Limpar filtros
               </button>
@@ -390,19 +390,19 @@ export default function BlogPage() {
                     <Link
                       href={`/blog/${post.slug}`}
                       target="_blank"
-                      className="px-4 py-2 rounded-xl bg-muted dark:bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-full bg-muted dark:bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
                     >
                       Ver Artigo
                     </Link>
                     <button
                       onClick={() => handleEditPost(post)}
-                      className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
                     >
                       <Edit2 size={14} /> Editar
                     </button>
                     <button
                       onClick={() => handleDeletePost(post)}
-                      className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
                     >
                       <Trash2 size={14} /> Excluir
                     </button>

@@ -97,10 +97,10 @@ export default function NotesPage() {
             <p className="mt-2 text-muted-foreground dark:text-muted-foreground">Pesquise e organize observações feitas nas aulas.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={exportNotes} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-bold text-foreground hover:border-brand-500 hover:text-primary dark:border-border dark:text-muted-foreground">
+            <button onClick={exportNotes} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-bold text-foreground hover:border-brand-500 hover:text-primary dark:border-border dark:text-muted-foreground">
               <Download size={16} aria-hidden="true" /> Exportar texto
             </button>
-            <a href="/api/notes/export" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white hover:bg-primary/90">
+            <a href="/api/notes/export" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-white hover:bg-primary/90">
               <Download size={16} aria-hidden="true" /> Exportar PDF
             </a>
           </div>
@@ -124,14 +124,14 @@ export default function NotesPage() {
                     <h2 className="font-bold text-foreground dark:text-foreground">{note.lesson?.title || "Aula sem título"}</h2>
                     <p className="text-xs text-muted-foreground dark:text-muted-foreground">Atualizada em {new Date(note.updatedAt).toLocaleString("pt-BR")}</p>
                   </div>
-                  {!note.deletedByAdminAt && <button onClick={() => setPendingDelete(note)} disabled={deletingId === note.id} aria-label="Excluir anotação" className="rounded-lg p-2 text-muted-foreground hover:bg-primary/5 hover:text-primary disabled:opacity-50 dark:text-muted-foreground"><Trash2 size={16} aria-hidden="true" /></button>}
+                  {!note.deletedByAdminAt && <button onClick={() => setPendingDelete(note)} disabled={deletingId === note.id} aria-label="Excluir anotação" className="rounded-full p-2 text-muted-foreground hover:bg-primary/5 hover:text-primary disabled:opacity-50 dark:text-muted-foreground"><Trash2 size={16} aria-hidden="true" /></button>}
                 </div>
                 {note.deletedByAdminAt ? (
                   <div className="flex items-start gap-2 rounded-xl border border-border bg-muted p-3 text-xs text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground"><ShieldAlert size={16} className="mt-0.5 shrink-0" /><span>Esta anotação foi excluída por um administrador em {new Date(note.deletedByAdminAt).toLocaleString("pt-BR")}.</span></div>
                 ) : (
                   <>
                     <textarea value={note.note} onChange={(event) => setNotes((current) => current.map((item) => item.id === note.id ? { ...item, note: event.target.value } : item))} className="min-h-28 w-full rounded-xl border border-border bg-muted/60 p-3 text-sm text-foreground outline-none focus:border-brand-500 dark:border-border dark:bg-card/60 dark:text-border" />
-                    <button onClick={() => void save(note)} disabled={savingId === note.id} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-60">{savingId === note.id && <Loader2 className="animate-spin" size={14} />} Salvar alteração</button>
+                    <button onClick={() => void save(note)} disabled={savingId === note.id} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-60">{savingId === note.id && <Loader2 className="animate-spin" size={14} />} Salvar alteração</button>
                   </>
                 )}
               </article>

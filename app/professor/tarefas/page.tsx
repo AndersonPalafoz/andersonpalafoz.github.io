@@ -463,18 +463,18 @@ export default function TeacherTasksPage() {
             <button
               onClick={exportToCSV}
               disabled={exportingFormat !== null}
-              className="px-4 py-2 rounded-xl bg-success-600 hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full bg-success-600 hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <Download size={14} aria-hidden="true" /> Exportar CSV
             </button>
             <button
               onClick={exportToPDF}
               disabled={exportingFormat !== null}
-              className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <FileText size={14} aria-hidden="true" /> {exportingFormat === "pdf" ? "Gerando PDF…" : "Exportar PDF"}
             </button>
-            <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-xl shadow-md">
+            <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-full shadow-md">
               {showForm ? "Fechar Formulário" : "+ Nova Tarefa"}
             </Button>
           </div>
@@ -646,7 +646,7 @@ export default function TeacherTasksPage() {
               <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="border-border">
                 Cancelar
               </Button>
-              <Button type="submit" disabled={submitting} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-xl">
+              <Button type="submit" disabled={submitting} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-full">
                 {submitting ? <Loader2 className="animate-spin mr-2" size={16} /> : null} Salvar Tarefa
               </Button>
             </div>
@@ -869,7 +869,7 @@ export default function TeacherTasksPage() {
                             <button
                               key={st.id}
                               onClick={() => toggleSubtask(act.id, st.id)}
-                              className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-semibold text-left transition ${
+                              className={`flex items-center gap-2 p-2 rounded-full border text-xs font-semibold text-left transition ${
                                 st.completed
                                   ? "bg-success-50 border-success-200 text-success-800 line-through"
                                   : "bg-muted/60 border-border text-foreground dark:bg-stone-800 dark:text-border"
@@ -893,7 +893,7 @@ export default function TeacherTasksPage() {
                                 href={att.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted dark:bg-stone-800 border border-border dark:border-border text-xs font-bold text-primary hover:underline"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted dark:bg-stone-800 border border-border dark:border-border text-xs font-bold text-primary hover:underline"
                               >
                                 <Paperclip size={12} /> {att.name} <Link2 size={12} className="text-muted-foreground ml-1" />
                               </a>

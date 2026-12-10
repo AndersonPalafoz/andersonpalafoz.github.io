@@ -1747,7 +1747,7 @@ export default function TurmasExternasPage() {
             <div className="flex items-center gap-3">
               <Link
                 href="/professor"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition shadow-xs"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition shadow-xs"
                 title="Voltar ao Painel"
               >
                 <ArrowLeft size={18} />
@@ -1764,14 +1764,14 @@ export default function TurmasExternasPage() {
             <button
               type="button"
               onClick={focusQuickSearch}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-xs font-black text-foreground shadow-sm transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted dark:text-border dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-brand-300 dark:focus:ring-offset-stone-800 md:hidden"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2.5 text-xs font-black text-foreground shadow-sm transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted dark:text-border dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-brand-300 dark:focus:ring-offset-stone-800 md:hidden"
               aria-label="Abrir busca rápida de turmas e alunos"
             >
               <Search size={15} aria-hidden="true" /> Buscar
             </button>
             {canManage && (<Link
               href="/professor/turmas-externas/criar"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
             >
               <Plus size={15} aria-hidden="true" /> Nova turma
             </Link>)}
@@ -1802,14 +1802,14 @@ export default function TurmasExternasPage() {
                 <button
                   type="button"
                   onClick={() => void loadClasses()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
                 >
                   <Loader2 size={13} aria-hidden="true" /> Tentar novamente
                 </button>
                 {loadError.action === "Fazer login" && (
                   <Link
                     href="/login"
-                    className="inline-flex items-center rounded-lg border border-brand-300 dark:border-brand-800 px-3 py-2 text-xs font-bold text-brand-800 dark:text-brand-200 transition hover:bg-primary/10 dark:hover:bg-brand-950/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
+                    className="inline-flex items-center rounded-full border border-brand-300 dark:border-brand-800 px-3 py-2 text-xs font-bold text-brand-800 dark:text-brand-200 transition hover:bg-primary/10 dark:hover:bg-brand-950/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-900"
                   >
                     Fazer login
                   </Link>
@@ -1833,7 +1833,7 @@ export default function TurmasExternasPage() {
           >
             {operationFeedback.type === "success" ? <CheckCircle2 size={17} className="mt-0.5 shrink-0" aria-hidden="true" /> : <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />}
             <p className="flex-1 text-xs font-semibold leading-relaxed">{operationFeedback.message}</p>
-            <button type="button" onClick={() => setOperationFeedback(null)} className="rounded-md p-1 opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-current" aria-label="Fechar mensagem">
+            <button type="button" onClick={() => setOperationFeedback(null)} className="rounded-full p-1 opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-current" aria-label="Fechar mensagem">
               <X size={15} aria-hidden="true" />
             </button>
           </div>
@@ -1907,7 +1907,7 @@ export default function TurmasExternasPage() {
               aria-describedby="external-class-search-hint"
               className="min-h-12 w-full rounded-2xl border border-border bg-muted/70 py-3 pl-10 pr-11 text-sm font-semibold text-foreground transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:border-border dark:bg-muted/80 dark:text-foreground dark:focus:ring-offset-stone-800"
             />
-            {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); quickSearchInputRef.current?.focus(); }} className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-white hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary dark:hover:bg-muted" aria-label="Limpar busca"><X size={16} aria-hidden="true" /></button>}
+            {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); quickSearchInputRef.current?.focus(); }} className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary dark:hover:bg-muted" aria-label="Limpar busca"><X size={16} aria-hidden="true" /></button>}
             </div>
             <p id="external-class-search-hint" aria-live="polite" className="mt-2 px-1 text-[11px] font-semibold text-muted-foreground dark:text-muted-foreground">
               {searchTerm.trim() ? `${filteredClasses.length} ${filteredClasses.length === 1 ? "turma encontrada" : "turmas encontradas"}. A busca inclui alunos, e-mail e matrícula.` : "Pesquise por turma, instituição, curso, aluno, e-mail ou matrícula."}
@@ -2032,7 +2032,7 @@ export default function TurmasExternasPage() {
               <button
                 type="button"
                 onClick={() => setSelectedInstitutionFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap ${
                   selectedInstitutionFilter === "all"
                     ? "bg-primary text-white shadow-xs"
                     : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted"
@@ -2045,7 +2045,7 @@ export default function TurmasExternasPage() {
                   key={inst}
                   type="button"
                   onClick={() => setSelectedInstitutionFilter(inst)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap ${
                     selectedInstitutionFilter.toLowerCase() === inst.toLowerCase()
                       ? "bg-primary text-white shadow-xs"
                       : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted"
@@ -2068,14 +2068,14 @@ export default function TurmasExternasPage() {
                 <h2 className="text-base font-black text-foreground dark:text-foreground flex items-center gap-2">
                   <BookOpen size={18} className="text-primary" /> {editingClassId ? "Editar Turma Externa" : "Nova Turma Externa"}
                 </h2>
-                <button type="button" onClick={() => setIsClassFormOpen((current) => !current)} className="rounded-xl border border-border dark:border-border px-3 py-2 text-[11px] font-black text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800" aria-expanded={isClassFormOpen}>
+                <button type="button" onClick={() => setIsClassFormOpen((current) => !current)} className="rounded-full border border-border dark:border-border px-3 py-2 text-[11px] font-black text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800" aria-expanded={isClassFormOpen}>
                   {isClassFormOpen ? "Recolher" : "Abrir formulário"}
                 </button>
                 {editingClassId && (
                   <button
                     type="button"
                     onClick={resetClassForm}
-                    className="text-muted-foreground hover:text-muted-foreground dark:hover:text-muted-foreground p-1 rounded-lg"
+                    className="text-muted-foreground hover:text-muted-foreground dark:hover:text-muted-foreground p-1 rounded-full"
                     title="Cancelar Edição"
                   >
                     <X size={16} />
@@ -2218,7 +2218,7 @@ export default function TurmasExternasPage() {
                     <button
                       type="button"
                       onClick={() => setIsDaysModalOpen(true)}
-                      className="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5"
                     >
                       <Calendar size={14} /> Configurar Aulas
                     </button>
@@ -2395,7 +2395,7 @@ export default function TurmasExternasPage() {
                   type="submit"
                   disabled={submitting || (Object.keys(touchedClassFields).length > 0 && !classFormIsValid)}
                   aria-disabled={submitting || !classFormIsValid}
-                  className="w-full py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   {editingClassId ? "Salvar Alterações da Turma" : "Criar Turma"}
@@ -2537,7 +2537,7 @@ export default function TurmasExternasPage() {
                 <button
                   type="submit"
                   disabled={submitting || !selectedClassId}
-                  className="w-full py-3 rounded-xl bg-stone-800 dark:bg-muted hover:bg-stone-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 rounded-full bg-stone-800 dark:bg-muted hover:bg-stone-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {submitting ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   {editingStudentId ? "Salvar Aluno" : "Matricular Aluno"}
@@ -2587,7 +2587,7 @@ export default function TurmasExternasPage() {
                   type="button"
                   onClick={() => void loadClasses()}
                   disabled={loading}
-                  className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
+                  className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
                 >
                   <RefreshCw size={14} className={loading ? "animate-spin" : ""} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}
                 </button>
@@ -2617,7 +2617,7 @@ export default function TurmasExternasPage() {
                       setSelectedYearFilter("all");
                       setSelectedSemesterFilter("all");
                     }}
-                    className="inline-flex items-center rounded-lg border border-border dark:border-border px-3 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="inline-flex items-center rounded-full border border-border dark:border-border px-3 py-2 text-xs font-bold text-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     Limpar filtros
                   </button>
@@ -2702,7 +2702,7 @@ export default function TurmasExternasPage() {
                               type="button"
                               onClick={() => void saveTeacherAssignments(cls)}
                               disabled={savingAssignmentId === cls.id}
-                              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-brand-700 px-3 py-2 font-black text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
+                              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-brand-700 px-3 py-2 font-black text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {savingAssignmentId === cls.id ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                               Salvar atribuições
@@ -2717,7 +2717,7 @@ export default function TurmasExternasPage() {
                           <button
                             type="button"
                             onClick={() => setActiveQuickActionsId(activeQuickActionsId === cls.id ? null : cls.id)}
-                            className="p-2.5 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-muted text-foreground dark:text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-brand-300 transition flex items-center gap-1 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
+                            className="p-2.5 rounded-full border border-border dark:border-border bg-muted/60 dark:bg-muted text-foreground dark:text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:border-primary/30 dark:hover:bg-primary/15 dark:hover:text-brand-300 transition flex items-center gap-1 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-stone-800"
                             title="Ações Rápidas da Turma"
                             aria-label="Ações Rápidas"
                           >
@@ -2908,7 +2908,7 @@ export default function TurmasExternasPage() {
                             Matriculados ({cls.filteredStudents.length})
                           </h4>
                           <div className="flex flex-wrap items-center gap-2">
-                            {canManage && <button type="button" onClick={() => provisionExternalAccess(cls.id)} disabled={provisioningAccess === cls.id || cls.students.length === 0} title={cls.students.length === 0 ? "Adicione alunos para reenviar senhas" : "Reenviar senha temporária para os alunos desta turma"} className="external-access-resend inline-flex items-center justify-center gap-1.5 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-[11px] font-black text-success-800 transition hover:bg-success-100 disabled:cursor-wait disabled:opacity-50 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200">{provisioningAccess === cls.id ? "Enviando..." : "Reenviar senha temporária"}</button>}
+                            {canManage && <button type="button" onClick={() => provisionExternalAccess(cls.id)} disabled={provisioningAccess === cls.id || cls.students.length === 0} title={cls.students.length === 0 ? "Adicione alunos para reenviar senhas" : "Reenviar senha temporária para os alunos desta turma"} className="external-access-resend inline-flex items-center justify-center gap-1.5 rounded-full border border-success-200 bg-success-50 px-3 py-2 text-[11px] font-black text-success-800 transition hover:bg-success-100 disabled:cursor-wait disabled:opacity-50 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200">{provisioningAccess === cls.id ? "Enviando..." : "Reenviar senha temporária"}</button>}
                             <button
                               type="button"
                               onClick={() => {
@@ -2991,7 +2991,7 @@ export default function TurmasExternasPage() {
                                       type="button"
                                       disabled={sendingEmailId === st.id}
                                       onClick={() => void resendExternalStudentPassword(cls.id, st.id, st.name)}
-                                      className="px-2.5 py-1.5 rounded-lg border border-success-200 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 text-xs font-bold hover:bg-primary/10 transition text-primary dark:text-brand-300 flex items-center gap-1"
+                                      className="px-2.5 py-1.5 rounded-full border border-success-200 dark:border-primary/30 bg-primary/5 dark:bg-primary/15 text-xs font-bold hover:bg-primary/10 transition text-primary dark:text-brand-300 flex items-center gap-1"
                                       title="Reenviar senha temporária para o aluno"
                                     >
                                       {sendingEmailId === st.id ? <Loader2 size={12} className="animate-spin" /> : <Mail size={12} />}
@@ -3063,7 +3063,7 @@ export default function TurmasExternasPage() {
                                   <button
                                     type="button"
                                     onClick={() => startEditStudent(st, cls.id)}
-                                    className="p-1.5 rounded-lg border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800 transition"
+                                    className="p-1.5 rounded-full border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted/60 dark:hover:bg-stone-800 transition"
                                     title="Editar Aluno"
                                   >
                                     <Edit3 size={14} />
@@ -3071,7 +3071,7 @@ export default function TurmasExternasPage() {
                                   <button
                                     type="button"
                                     onClick={() => setPendingConfirm({ title: "Remover este aluno da turma?", description: "O aluno deixará de aparecer na lista da turma.", confirmLabel: "Remover aluno", run: () => void handleDeleteStudent(st.id) })}
-                                    className="p-1.5 rounded-lg border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 dark:hover:bg-primary/15 transition"
+                                    className="p-1.5 rounded-full border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 dark:hover:bg-primary/15 transition"
                                     title="Excluir Aluno"
                                   >
                                     <Trash2 size={14} />
@@ -3106,7 +3106,7 @@ export default function TurmasExternasPage() {
                               type="button"
                               onClick={() => void handleSaveAttendance(cls.id, cls.students)}
                               disabled={submitting || cls.students.length === 0}
-                              className="w-full px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50 sm:w-auto"
+                              className="w-full px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm disabled:opacity-50 sm:w-auto"
                             >
                               {cls.attendance?.some((item) => item.date === classDate) ? "Atualizar chamada" : "Salvar chamada"}
                             </button>
@@ -3202,7 +3202,7 @@ export default function TurmasExternasPage() {
                                     <CheckCircle2 size={14} className={att.date === classDate ? "text-brand-600" : "text-success-600"} />
                                     <div className="min-w-0"><span className="block truncate font-bold text-foreground dark:text-foreground">Aula em {att.date}</span><span className="text-[10px] text-muted-foreground">Registrado em {new Date(att.createdAt).toLocaleDateString("pt-BR")}</span></div>
                                   </div>
-                                  <button type="button" onClick={() => handleEditAttendance(cls.id, att.date, cls.attendance || [])} className="shrink-0 rounded-lg border border-brand-100 bg-white px-2.5 py-1.5 text-[10px] font-black text-brand-700 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-card dark:text-brand-200 dark:hover:bg-stone-900/40">Editar chamada</button>
+                                  <button type="button" onClick={() => handleEditAttendance(cls.id, att.date, cls.attendance || [])} className="shrink-0 rounded-full border border-brand-100 bg-white px-2.5 py-1.5 text-[10px] font-black text-brand-700 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-card dark:text-brand-200 dark:hover:bg-stone-900/40">Editar chamada</button>
                                 </div>
                               ))}
                             </div>
@@ -3244,7 +3244,7 @@ export default function TurmasExternasPage() {
                                     </div>
                                     <div className="mt-1 flex gap-1.5">
                                       <input id={`manual-average-${manualAverageKey}`} type="text" inputMode="decimal" placeholder={calculatedAverage === null ? "0 a 10" : calculatedAverage.toFixed(1)} value={manualAverageDraft[manualAverageKey] ?? (manualAverage !== null ? manualAverage.toFixed(1) : "")} onChange={(e) => setManualAverageDraft((current) => ({ ...current, [manualAverageKey]: e.target.value }))} className="min-w-0 flex-1 rounded-md border border-brand-100 bg-white px-2 py-1 text-[11px] font-bold text-foreground dark:border-stone-800 dark:bg-card dark:text-foreground" aria-label={`Média manual de ${student.name}`} />
-                                      <button type="button" onClick={() => void handleSaveManualAverage(cls.id, student)} disabled={submitting || savingManualAverageKey === manualAverageKey || gradesClosed} className="rounded-md bg-brand-700 px-2 py-1 text-[10px] font-black text-white transition hover:bg-stone-800 disabled:opacity-50">{savingManualAverageKey === manualAverageKey ? "Salvando…" : "Salvar"}</button>
+                                      <button type="button" onClick={() => void handleSaveManualAverage(cls.id, student)} disabled={submitting || savingManualAverageKey === manualAverageKey || gradesClosed} className="rounded-full bg-brand-700 px-2 py-1 text-[10px] font-black text-white transition hover:bg-stone-800 disabled:opacity-50">{savingManualAverageKey === manualAverageKey ? "Salvando…" : "Salvar"}</button>
                                     </div>
                                     <textarea value={manualAverageReasonDraft[manualAverageKey] ?? manualAverageReason ?? ""} onChange={(e) => setManualAverageReasonDraft((current) => ({ ...current, [manualAverageKey]: e.target.value }))} maxLength={500} placeholder="Justificativa do ajuste (mínimo 8 caracteres)" className="mt-1 w-full rounded-md border border-brand-100 bg-white px-2 py-1 text-[10px] text-foreground dark:border-stone-800 dark:bg-card dark:text-muted-foreground" rows={2} aria-label={`Justificativa da média manual de ${student.name}`} />
                                     <div className="mt-1 flex items-center justify-between gap-2 text-[9px] text-brand-700/80 dark:text-brand-200/80"><span>{manualAverage !== null ? `Calculada: ${calculatedAverage === null ? "—" : calculatedAverage.toFixed(1)} · ajustada: ${manualAverage.toFixed(1)}` : "Sem ajuste: usa o cálculo automático"}</span>{manualAverage !== null && <button type="button" onClick={() => void handleSaveManualAverage(cls.id, student, "", "")} disabled={submitting || savingManualAverageKey === manualAverageKey || gradesClosed} className="font-black underline hover:text-stone-800 disabled:opacity-50 dark:hover:text-brand-50">Restaurar cálculo</button>}</div>
@@ -3265,7 +3265,7 @@ export default function TurmasExternasPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               <span className={`rounded-full px-2 py-1 text-[10px] font-black ${gradesClosed ? "bg-border text-muted-foreground dark:bg-muted dark:text-border" : "bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300"}`}>{gradesClosed ? "Notas fechadas" : "Lançamento aberto"}</span>
                               <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-black text-primary dark:bg-primary/15 dark:text-brand-300">Versão A aplicada</span>
-                              {canManage && <button type="button" onClick={() => void handleSetGradeStatus(cls.id, gradesClosed ? "open" : "closed")} disabled={submitting} className="rounded-lg border border-border px-2 py-1 text-[10px] font-black text-foreground transition hover:bg-white disabled:opacity-50 dark:border-border dark:text-border dark:hover:bg-stone-800">{gradesClosed ? "Reabrir notas" : "Fechar notas"}</button>}
+                              {canManage && <button type="button" onClick={() => void handleSetGradeStatus(cls.id, gradesClosed ? "open" : "closed")} disabled={submitting} className="rounded-full border border-border px-2 py-1 text-[10px] font-black text-foreground transition hover:bg-white disabled:opacity-50 dark:border-border dark:text-border dark:hover:bg-stone-800">{gradesClosed ? "Reabrir notas" : "Fechar notas"}</button>}
                             </div>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -3315,8 +3315,8 @@ export default function TurmasExternasPage() {
                           )}
                           <input type="text" placeholder="Feedback / comentário (opcional)" value={gradeFeedback[cls.id] || ""} onChange={(e) => setGradeFeedback({ ...gradeFeedback, [cls.id]: e.target.value })} className="w-full bg-white dark:bg-card border border-border dark:border-border rounded-xl p-2.5 text-xs font-semibold text-foreground dark:text-foreground" />
                           <div className="flex flex-wrap items-center gap-2">
-                            <button type="button" onClick={() => void handleSaveGrade(cls.id)} disabled={submitting || gradesClosed || cls.students.length === 0} className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50">{editingGradeClassId === cls.id ? "Salvar alterações" : "Salvar nota da avaliação"}</button>
-                            {editingGradeClassId === cls.id && <button type="button" onClick={cancelGradeEdit} disabled={submitting} className="rounded-xl border border-border bg-white px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:bg-stone-800">Cancelar edição</button>}
+                            <button type="button" onClick={() => void handleSaveGrade(cls.id)} disabled={submitting || gradesClosed || cls.students.length === 0} className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm disabled:opacity-50">{editingGradeClassId === cls.id ? "Salvar alterações" : "Salvar nota da avaliação"}</button>
+                            {editingGradeClassId === cls.id && <button type="button" onClick={cancelGradeEdit} disabled={submitting} className="rounded-full border border-border bg-white px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:bg-stone-800">Cancelar edição</button>}
                           </div>
                         </div>
 
@@ -3337,7 +3337,7 @@ export default function TurmasExternasPage() {
                             {cls.students.map((student) => <div key={student.id} className="grid grid-cols-[minmax(0,1fr)_96px] items-center gap-3 border-b border-border px-3 py-2 last:border-0 dark:border-border"><div className="min-w-0"><p className="truncate text-xs font-bold text-foreground dark:text-foreground">{student.name}</p><p className="truncate text-[10px] text-muted-foreground">{student.email || student.studentIdNumber || "Sem e-mail/matrícula"}</p></div><input type="text" inputMode="decimal" placeholder="Nota" aria-label={`Nota de ${student.name}`} value={simalBatchScores[cls.id]?.[student.id] || ""} onChange={(e) => setSimalBatchScores({ ...simalBatchScores, [cls.id]: { ...(simalBatchScores[cls.id] || {}), [student.id]: e.target.value } })} className="w-full rounded-lg border border-border bg-muted/60 p-2 text-center text-xs font-bold text-foreground dark:border-border dark:bg-muted dark:text-foreground" /></div>)}
                             {cls.students.length === 0 && <p className="p-4 text-center text-xs text-muted-foreground">Cadastre alunos na aba Alunos antes de lançar as notas.</p>}
                           </div>
-                          <button type="button" onClick={() => void handleSaveSimalBatch(cls)} disabled={submitting || gradesClosed || cls.students.length === 0} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-50">Salvar notas preenchidas</button>
+                          <button type="button" onClick={() => void handleSaveSimalBatch(cls)} disabled={submitting || gradesClosed || cls.students.length === 0} className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-50">Salvar notas preenchidas</button>
                         </div>
 
                         {/* Edição em Lote de Notas */}
@@ -3409,7 +3409,7 @@ export default function TurmasExternasPage() {
                               }
                             }}
                             disabled={submitting || gradesClosed || cls.students.length === 0}
-                            className="px-4 py-2 bg-stone-800 dark:bg-muted hover:bg-stone-800 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50"
+                            className="px-4 py-2 bg-stone-800 dark:bg-muted hover:bg-stone-800 text-white rounded-full text-xs font-bold transition shadow-sm disabled:opacity-50"
                           >
                             Aplicar Nota em Lote para Todos os Alunos
                           </button>
@@ -3441,7 +3441,7 @@ export default function TurmasExternasPage() {
                                       <button
                                         type="button"
                                         onClick={() => handleEditGrade(cls.id, g)}
-                                        className="rounded-lg border border-brand-100 p-1.5 text-brand-700 transition hover:bg-brand-50 dark:border-stone-800/60 dark:text-brand-200"
+                                        className="rounded-full border border-brand-100 p-1.5 text-brand-700 transition hover:bg-brand-50 dark:border-stone-800/60 dark:text-brand-200"
                                         title="Editar Nota"
                                       >
                                         <Edit3 size={14} />
@@ -3449,7 +3449,7 @@ export default function TurmasExternasPage() {
                                       <button
                                         type="button"
                                         onClick={() => setPendingConfirm({ title: "Excluir esta nota?", description: "A nota será removida do histórico da turma.", confirmLabel: "Excluir nota", run: () => void handleDeleteGrade(g.id) })}
-                                        className="p-1.5 rounded-lg border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 transition"
+                                        className="p-1.5 rounded-full border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 transition"
                                         title="Excluir Nota"
                                       >
                                         <Trash2 size={14} />
@@ -3505,7 +3505,7 @@ export default function TurmasExternasPage() {
                             type="button"
                             onClick={() => void handleAddMaterial(cls.id)}
                             disabled={submitting}
-                            className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50"
+                            className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold transition shadow-sm disabled:opacity-50"
                           >
                             Adicionar Material
                           </button>
@@ -3534,7 +3534,7 @@ export default function TurmasExternasPage() {
                                   <button
                                     type="button"
                                     onClick={() => setPendingConfirm({ title: "Remover este material da turma?", description: "O material deixará de aparecer na lista da turma.", confirmLabel: "Remover material", run: () => void handleDeleteMaterial(m.id) })}
-                                    className="p-1.5 rounded-lg border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 transition"
+                                    className="p-1.5 rounded-full border border-primary/25 dark:border-primary/30 text-primary hover:bg-primary/5 transition"
                                     title="Remover Material"
                                   >
                                     <Trash2 size={14} />
@@ -3566,7 +3566,7 @@ export default function TurmasExternasPage() {
               <button
                 type="button"
                 onClick={() => setIsDaysModalOpen(false)}
-                className="rounded-xl p-1.5 text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
+                className="rounded-full p-1.5 text-muted-foreground hover:bg-muted dark:hover:bg-stone-800"
               >
                 <X size={18} />
               </button>
@@ -3621,7 +3621,7 @@ export default function TurmasExternasPage() {
                   }
                   setIsDaysModalOpen(false);
                 }}
-                className="w-full py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-md transition"
+                className="w-full py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-md transition"
               >
                 Aplicar e Salvar Dias
               </button>
@@ -3659,7 +3659,7 @@ export default function TurmasExternasPage() {
                 type="button"
                 onClick={() => setClassPendingDeletion(null)}
                 disabled={deletingClassId !== null}
-                className="rounded-xl p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50 dark:hover:bg-stone-800 dark:hover:text-white"
+                className="rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50 dark:hover:bg-stone-800 dark:hover:text-white"
                 aria-label="Fechar confirmação"
               >
                 <X size={18} aria-hidden="true" />
@@ -3682,7 +3682,7 @@ export default function TurmasExternasPage() {
                 type="button"
                 onClick={() => setClassPendingDeletion(null)}
                 disabled={deletingClassId !== null}
-                className="rounded-xl border border-border px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-brand-700 dark:text-muted-foreground dark:hover:bg-stone-800"
+                className="rounded-full border border-border px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-brand-700 dark:text-muted-foreground dark:hover:bg-stone-800"
               >
                 Cancelar
               </button>
@@ -3690,7 +3690,7 @@ export default function TurmasExternasPage() {
                 type="button"
                 onClick={() => void confirmDeleteClass()}
                 disabled={deletingClassId !== null}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
               >
                 {deletingClassId !== null ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <Trash2 size={16} aria-hidden="true" />}
                 {deletingClassId !== null ? "Excluindo..." : "Excluir definitivamente"}

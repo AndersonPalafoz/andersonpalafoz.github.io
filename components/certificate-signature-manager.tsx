@@ -559,7 +559,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
         <button
           type="button"
           onClick={() => void loadCertificates()}
-          className="rounded-xl bg-primary px-4 py-2 font-bold text-white hover:bg-primary/90"
+          className="rounded-full bg-primary px-4 py-2 font-bold text-white hover:bg-primary/90"
         >
           Tentar novamente
         </button>
@@ -580,14 +580,14 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             <button
               type="button"
               onClick={() => setShowUnregisteredModal(true)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 sm:w-auto"
             >
               <FilePlus2 size={15} /> Novo certificado
             </button>
             <button
               type="button"
               onClick={handleExportPendingCsv}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition hover:bg-muted sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition hover:bg-muted sm:w-auto"
             >
               <Download size={15} /> Exportar pendências
             </button>
@@ -715,7 +715,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             type="button"
             onClick={() => requestDelete(selectedIds)}
             disabled={selectedIds.length === 0 || batchLoading || deleting}
-            className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-brand-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-brand-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 size={16} /> Excluir selecionados ({selectedIds.length})
           </button>
@@ -723,7 +723,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
             type="button"
             onClick={handleBatchDownload}
             disabled={selectedIds.length === 0 || batchLoading || deleting}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
           >
             {batchLoading ? (
               <Loader2 className="animate-spin" size={16} />
@@ -870,7 +870,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     <button
                       type="button"
                       onClick={() => setPreviewCert(certificate)}
-                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground hover:bg-muted sm:flex-1"
+                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-full border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground hover:bg-muted sm:flex-1"
                     >
                       <Eye size={16} className="text-primary" /> Pré-visualizar
                       certificado
@@ -879,7 +879,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                       type="button"
                       onClick={() => openIssueModal(certificate)}
                       disabled={issuingId === certificate.id}
-                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 dark:text-brand-200 disabled:opacity-50 sm:flex-1"
+                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 dark:text-brand-200 disabled:opacity-50 sm:flex-1"
                     >
                       <Sparkles size={16} /> Emitir / atualizar
                     </button>
@@ -888,7 +888,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                         href={certificate.downloadUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground hover:bg-muted"
                       >
                         <Download size={16} className="text-primary" /> Baixar PDF
                       </a>
@@ -897,7 +897,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                       type="button"
                       onClick={() => requestDelete([certificate.id])}
                       disabled={deleting}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-brand-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/20 dark:text-brand-200 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Trash2 size={16} /> Excluir
                     </button>
@@ -962,7 +962,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     <button
                       type="submit"
                       disabled={uploadingId === certificate.id}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {uploadingId === certificate.id ? (
                         <>
@@ -1000,7 +1000,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 type="button"
                 onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
                 disabled={effectivePage === 1}
-                className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Anterior
               </button>
@@ -1017,7 +1017,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                   setCurrentPage(page => Math.min(totalPages, page + 1))
                 }
                 disabled={effectivePage === totalPages}
-                className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Próxima
               </button>
@@ -1054,7 +1054,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               <button
                 type="button"
                 onClick={() => setIssueCert(null)}
-                className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label="Fechar confirmação"
               >
                 <X size={20} />
@@ -1145,7 +1145,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               <button
                 type="button"
                 onClick={() => setIssueCert(null)}
-                className="rounded-xl border border-border px-5 py-2.5 text-sm font-bold text-foreground hover:bg-muted"
+                className="rounded-full border border-border px-5 py-2.5 text-sm font-bold text-foreground hover:bg-muted"
               >
                 Cancelar
               </button>
@@ -1153,7 +1153,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 type="button"
                 onClick={() => void handleIssueCertificate()}
                 disabled={issuingId === issueCert.id}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-60"
               >
                 {issuingId === issueCert.id ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -1191,7 +1191,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
               <button
                 type="button"
                 onClick={() => setShowUnregisteredModal(false)}
-                className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label="Fechar modal"
               >
                 <X size={20} />
@@ -1236,14 +1236,14 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                     <button
                       type="button"
                       onClick={() => setCourseInputMode("select")}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition ${courseInputMode === "select" ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
+                      className={`px-2.5 py-1 rounded-full font-bold transition ${courseInputMode === "select" ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
                     >
                       Escolher da Lista
                     </button>
                     <button
                       type="button"
                       onClick={() => setCourseInputMode("custom")}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition ${courseInputMode === "custom" ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
+                      className={`px-2.5 py-1 rounded-full font-bold transition ${courseInputMode === "custom" ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}
                     >
                       Digitar Manualmente
                     </button>
@@ -1384,14 +1384,14 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 <button
                   type="button"
                   onClick={() => setShowUnregisteredModal(false)}
-                  className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-muted"
+                  className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-muted"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={unregisteredIssuing}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-60"
                 >
                   {unregisteredIssuing && (
                     <Loader2 size={15} className="animate-spin" />
@@ -1436,7 +1436,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={deleting}
-                className="rounded-xl border border-border px-5 py-2.5 text-sm font-bold text-foreground hover:bg-muted disabled:opacity-50"
+                className="rounded-full border border-border px-5 py-2.5 text-sm font-bold text-foreground hover:bg-muted disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1444,7 +1444,7 @@ export function CertificateSignatureManager({ audience = "teacher" }: { audience
                 type="button"
                 onClick={() => void handleDeleteConfirmed()}
                 disabled={deleting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
               >
                 {deleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                 {deleting ? "Excluindo..." : "Sim, excluir definitivamente"}
@@ -1584,7 +1584,7 @@ function PreviewModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X size={20} />
           </button>
@@ -1696,7 +1696,7 @@ function PreviewModal({
             <button
               type="button"
               onClick={() => void generatePreview(selectedTemplateId, includeBranding, customName, customCourse, customLevel, customCpf, customFontSize, customFontColor)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted"
             >
               Regenerar Prévia
             </button>
@@ -1732,7 +1732,7 @@ function PreviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-muted"
+              className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-muted"
             >
               Fechar
             </button>
@@ -1740,7 +1740,7 @@ function PreviewModal({
               <a
                 href={pdfUrl}
                 download={`certificado_${cert.studentName.replace(/\s+/g, "_")}.pdf`}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary/90 shadow-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary/90 shadow-sm"
               >
                 <Download size={15} /> Baixar PDF da Prévia
               </a>

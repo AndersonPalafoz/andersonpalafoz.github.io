@@ -96,14 +96,14 @@ export default function SobrePage() {
                   <>
                     <Link
                       href="/aulas"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 px-6 py-3 font-bold text-white transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary/90 px-6 py-3 font-bold text-white transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
                     >
                       Conhecer Aulas
                       <ArrowRight size={18} aria-hidden="true" />
                     </Link>
                     <Link
                       href="/materiais"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border dark:border-border bg-white dark:bg-muted px-6 py-3 font-bold text-foreground dark:text-foreground transition-all hover:bg-muted dark:hover:bg-muted active:scale-[0.98]"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted px-6 py-3 font-bold text-foreground dark:text-foreground transition-all hover:bg-muted dark:hover:bg-muted active:scale-[0.98]"
                     >
                       Explorar Materiais
                     </Link>
@@ -366,8 +366,8 @@ export default function SobrePage() {
             <p className="mt-3 leading-7 text-white/85">Conheça as aulas ou me chama no WhatsApp — a gente descobre seu nível juntos.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/70 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
+            <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/70 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
           </div>
         </div>
       </section>

@@ -83,7 +83,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
               onClick={exportCsv}
               disabled={csvLoading}
               aria-busy={csvLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors px-2.5 py-1.5 rounded-md border border-primary/30 hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors px-2.5 py-1.5 rounded-full border border-primary/30 hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
               title={csvLoading ? "Gerando relatório CSV" : "Baixar relatório completo em CSV"}
             >
               {csvLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Download className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -93,7 +93,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
           <button
             onClick={loadHistory}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded-md hover:bg-muted"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded-full hover:bg-muted"
             title="Atualizar histórico"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />

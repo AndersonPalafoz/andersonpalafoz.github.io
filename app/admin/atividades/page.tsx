@@ -146,7 +146,7 @@ export default function AdminActivitiesPage() {
             </ol>
           )}
         </section>
-        <div className="mt-4 flex items-center justify-between gap-3"><button type="button" disabled={offset === 0 || loading} onClick={() => setOffset((current) => Math.max(0, current - 25))} className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-foreground disabled:opacity-50">Anterior</button><span className="text-xs text-muted-foreground">Página {Math.floor(offset / 25) + 1}</span><button type="button" disabled={!hasMore || loading} onClick={() => setOffset((current) => current + 25)} className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-foreground disabled:opacity-50">Próxima</button></div>
+        <div className="mt-4 flex items-center justify-between gap-3"><button type="button" disabled={offset === 0 || loading} onClick={() => setOffset((current) => Math.max(0, current - 25))} className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground disabled:opacity-50">Anterior</button><span className="text-xs text-muted-foreground">Página {Math.floor(offset / 25) + 1}</span><button type="button" disabled={!hasMore || loading} onClick={() => setOffset((current) => current + 25)} className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground disabled:opacity-50">Próxima</button></div>
       </div>
     </div>
   );
