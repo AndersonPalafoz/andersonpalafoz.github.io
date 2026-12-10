@@ -151,7 +151,7 @@ export default function AdminNotesPage() {
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Aluno selecionado</p><h2 className="text-lg font-black text-foreground">Anotações de {studentLabel}</h2></div>
-              <button type="button" onClick={() => { setSelectedStudentId(null); setNotes([]); setStudentLabel(""); }} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-muted"><X size={14} /> Limpar seleção</button>
+              <button type="button" onClick={() => { setSelectedStudentId(null); setNotes([]); setStudentLabel(""); }} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-muted"><X size={14} /> Limpar seleção</button>
             </div>
             {loadingNotes ? (
               <div className="grid gap-3 sm:grid-cols-2"><div className="h-36 animate-pulse rounded-2xl bg-muted" /><div className="h-36 animate-pulse rounded-2xl bg-muted" /></div>
@@ -178,7 +178,7 @@ export default function AdminNotesPage() {
                           onClick={() => setPendingDelete(note)}
                           disabled={deletingId === note.id}
                           aria-label="Excluir anotação"
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-400 dark:hover:bg-primary/15"
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-400 dark:hover:bg-primary/15"
                         >
                           {deletingId === note.id ? <Loader className="animate-spin" size={14} /> : <Trash2 size={14} />}
                           Excluir

@@ -200,7 +200,7 @@ export default function LoginPage() {
               <Button
                 variant="outline"
                 onClick={() => setAuthMode("email")}
-                className="w-full h-12 rounded-xl border-border font-semibold"
+                className="w-full h-12 rounded-full border-border font-semibold"
               >
                 <Mail size={16} className="mr-2" /> Entrar com E-mail e Senha
               </Button>

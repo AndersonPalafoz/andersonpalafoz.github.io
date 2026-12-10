@@ -161,19 +161,19 @@ export default function AdminMessagesPage() {
             <Filter size={16} className="text-muted-foreground" />
             <button
               onClick={() => setFilterStatus("all")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-full text-sm font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Todas ({messages.length})
             </button>
             <button
               onClick={() => setFilterStatus("unread")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-full text-sm font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Não lidas ({unreadCount})
             </button>
             <button
               onClick={() => setFilterStatus("read")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-full text-sm font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Lidas ({messages.length - unreadCount})
             </button>
@@ -244,7 +244,7 @@ export default function AdminMessagesPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleToggleRead(selectedMessage.id, selectedMessage.isRead)}
-                      className="px-3 py-1.5 rounded-xl border border-border text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="px-3 py-1.5 rounded-full border border-border text-xs font-bold text-foreground hover:bg-muted transition"
                     >
                       {selectedMessage.isRead ? "Marcar como não lida" : "Marcar como lida"}
                     </button>
@@ -291,14 +291,14 @@ export default function AdminMessagesPage() {
                     <button
                       type="button"
                       onClick={() => setReplyText("")}
-                      className="px-5 py-2.5 rounded-xl border border-border text-sm font-bold text-foreground hover:bg-muted transition"
+                      className="px-5 py-2.5 rounded-full border border-border text-sm font-bold text-foreground hover:bg-muted transition"
                     >
                       Limpar
                     </button>
                     <button
                       type="submit"
                       disabled={replying || !replyText.trim()}
-                      className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-md shadow-primary/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-full text-sm font-bold transition shadow-md shadow-primary/20 disabled:opacity-50"
                     >
                       {replying ? <><Loader2 size={16} className="animate-spin" /> Registrando resposta...</> : <><Reply size={16} /> Registrar resposta</>}
                     </button>

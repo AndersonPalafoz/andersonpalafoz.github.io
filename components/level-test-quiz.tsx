@@ -104,14 +104,14 @@ export function LevelTestQuiz() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("level_test_whatsapp", { level: result.level })}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <MessageCircle size={17} aria-hidden="true" />
               Agendar aula experimental gratuita
             </a>
             <Link
               href="/cursos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Ver cursos do nível {result.level}
               <ArrowRight size={17} aria-hidden="true" />
@@ -171,7 +171,7 @@ export function LevelTestQuiz() {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => choose(index)}
-                className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                className={`flex w-full items-center gap-3 rounded-full border px-4 py-3.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
                     ? "border-primary bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-100"
                     : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5"
@@ -197,7 +197,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={() => setCurrent((c) => Math.max(0, c - 1))}
             disabled={current === 0}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Voltar
           </button>
@@ -205,7 +205,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={next}
             disabled={answers[current] === null}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {current + 1 === total ? "Ver meu resultado" : "Próxima pergunta"}
             <ArrowRight size={17} aria-hidden="true" />

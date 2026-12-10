@@ -212,7 +212,7 @@ export function ProfileForm({
                   type="button"
                   onClick={handleAvatarUpload}
                   disabled={uploadingAvatar}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
                 >
                   {uploadingAvatar ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
                   {uploadingAvatar ? "Enviando foto..." : "Salvar foto"}
@@ -265,7 +265,7 @@ export function ProfileForm({
 
         {feedback && <p className={feedback.type === "success" ? "text-sm font-medium text-success-700" : "text-sm font-medium text-primary"} role={feedback.type === "success" ? "status" : "alert"}>{feedback.text}</p>}
 
-        <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-50">
+        <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-50">
           {saving && <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />}
           {saving ? "Salvando..." : "Salvar Alterações"}
         </button>

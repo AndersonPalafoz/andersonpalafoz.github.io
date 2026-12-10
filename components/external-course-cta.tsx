@@ -20,7 +20,7 @@ export function ExternalCourseCta({ href }: { href: string }) {
           }
           setRedirecting(true);
         }}
-        className={`inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 ${redirecting ? "pointer-events-none opacity-70" : ""}`}
+        className={`inline-flex items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 ${redirecting ? "pointer-events-none opacity-70" : ""}`}
       >
         {redirecting ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ExternalLink size={16} aria-hidden="true" />}
         {redirecting ? "Abrindo ambiente externo..." : "Acessar ambiente externo autorizado"}

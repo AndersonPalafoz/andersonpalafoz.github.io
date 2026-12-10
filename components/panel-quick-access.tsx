@@ -46,7 +46,7 @@ export function PanelQuickAccess() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-black transition active:scale-[0.98] ${active ? "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/35 dark:text-brand-200" : "border-border bg-background text-muted-foreground hover:border-primary/25 hover:text-primary dark:hover:border-primary/30 dark:hover:text-brand-200"}`}
+              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs font-black transition active:scale-[0.98] ${active ? "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/35 dark:text-brand-200" : "border-border bg-background text-muted-foreground hover:border-primary/25 hover:text-primary dark:hover:border-primary/30 dark:hover:text-brand-200"}`}
             >
               <Icon size={15} aria-hidden="true" />
               {item.label}

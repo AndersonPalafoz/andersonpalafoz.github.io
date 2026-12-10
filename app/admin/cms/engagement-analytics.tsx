@@ -87,7 +87,7 @@ export function CMSEngagementAnalytics() {
           <Button
             onClick={() => setShowRawAudit(!showRawAudit)}
             variant="outline"
-            className="text-xs font-bold h-9 px-3 rounded-xl gap-1.5"
+            className="text-xs font-bold h-9 px-3 rounded-full gap-1.5"
           >
             {showRawAudit ? <EyeOff size={14} /> : <Eye size={14} />} {showRawAudit ? "Ocultar Dados Brutos" : "Auditar Dados Brutos (JSON)"}
           </Button>
@@ -95,7 +95,7 @@ export function CMSEngagementAnalytics() {
             onClick={() => void fetchRealStats()}
             variant="outline"
             disabled={loading}
-            className="text-xs font-bold h-9 px-3 rounded-xl gap-1.5"
+            className="text-xs font-bold h-9 px-3 rounded-full gap-1.5"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Atualizar
           </Button>
@@ -116,7 +116,7 @@ export function CMSEngagementAnalytics() {
               link.remove();
               toast.success("Relatório CSV de dados reais exportado com sucesso!");
             }}
-            className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-sm gap-1.5"
+            className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-9 px-4 rounded-full shadow-sm gap-1.5"
           >
             <Download size={14} /> Exportar CSV
           </Button>

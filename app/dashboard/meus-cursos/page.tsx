@@ -72,7 +72,7 @@ export default function MeusCursosExternosPage() {
             <div className="flex items-center gap-3">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition shadow-xs"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-card border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-stone-800 transition shadow-xs"
                 title="Voltar ao Dashboard"
               >
                 <ArrowLeft size={18} />
@@ -181,7 +181,7 @@ export default function MeusCursosExternosPage() {
                           href={m.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-4 rounded-2xl border border-border dark:border-border hover:border-primary dark:hover:border-brand-500 bg-muted/60 dark:bg-muted/60 transition flex items-start gap-3 group"
+                          className="p-4 rounded-full border border-border dark:border-border hover:border-primary dark:hover:border-brand-500 bg-muted/60 dark:bg-muted/60 transition flex items-start gap-3 group"
                         >
                           <div className="p-2 rounded-xl border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 mt-0.5">
                             <FileText size={16} />

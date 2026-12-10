@@ -248,7 +248,7 @@ export function CourseCatalog({
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:w-52 sm:items-stretch">
                   <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-sm font-black ${course.isFree ? "text-success-700" : "text-warn-700"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-full bg-success-100 px-2.5 py-1 text-[11px] font-black text-success-700">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
-                  <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
+                  <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
                   {course.externalRedirectUrl && (course.courseType === 1 || course.courseType === 4) && <p className="text-center text-[11px] font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
                 </div>
               </article>

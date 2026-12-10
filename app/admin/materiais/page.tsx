@@ -276,7 +276,7 @@ export default function AdminMateriaisReal() {
               setEditingId(null);
               setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true });
             }}
-            className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md shadow-brand-600/25"
+            className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-full font-bold transition-all shadow-md shadow-brand-600/25"
           >
             <Plus size={18} /> Novo Material
           </button>
@@ -382,14 +382,14 @@ export default function AdminMateriaisReal() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-6 py-3 rounded-xl border border-border text-foreground font-semibold hover:bg-background transition"
+                  className="px-6 py-3 rounded-full border border-border text-foreground font-semibold hover:bg-background transition"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition flex items-center gap-2 shadow-md shadow-brand-600/20 disabled:opacity-50"
+                  className="px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold transition flex items-center gap-2 shadow-md shadow-brand-600/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   {editingId ? "Salvar Alterações" : "Cadastrar Material"}
@@ -416,13 +416,13 @@ export default function AdminMateriaisReal() {
               <div className="flex rounded-xl bg-muted p-1 border border-border">
                 <button
                   onClick={() => setActiveTab("materials")}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${activeTab === "materials" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "materials" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   Ativos ({materials.length})
                 </button>
                 <button
                   onClick={() => { setActiveTab("trash"); fetchTrash(); }}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   Lixeira ({trashMaterials.length})
                 </button>
@@ -469,20 +469,20 @@ export default function AdminMateriaisReal() {
                           href={mat.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200 font-semibold text-xs transition flex items-center gap-1.5"
+                          className="px-4 py-2 rounded-full bg-brand-50 hover:bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200 font-semibold text-xs transition flex items-center gap-1.5"
                         >
                           <Download size={14} /> Arquivo
                         </a>
                       )}
                       <button
                         onClick={() => handleEdit(mat)}
-                        className="px-4 py-2 rounded-xl bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-full bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Edit2 size={14} /> Editar
                       </button>
                       <button
                         onClick={() => handleDelete(mat)}
-                        className="px-4 py-2 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Trash2 size={14} /> Excluir
                       </button>
@@ -522,7 +522,7 @@ export default function AdminMateriaisReal() {
                         if (selectedTrashIds.length === trashMaterials.length) setSelectedTrashIds([]);
                         else setSelectedTrashIds(trashMaterials.map((m) => m.id));
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="px-3 py-1.5 rounded-full border border-border bg-background text-xs font-bold text-foreground hover:bg-muted transition"
                     >
                       {selectedTrashIds.length === trashMaterials.length ? "Desmarcar Todos" : "Selecionar Todos"}
                     </button>
@@ -534,14 +534,14 @@ export default function AdminMateriaisReal() {
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("restore")}
-                      className="px-3.5 py-2 rounded-xl bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="px-3.5 py-2 rounded-full bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Restaurar Selecionados
                     </button>
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("permanent_delete")}
-                      className="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Excluir Selecionados (Definitivo)
                     </button>
@@ -579,13 +579,13 @@ export default function AdminMateriaisReal() {
                         <div className="flex items-center gap-3 pl-7 md:pl-0">
                           <button
                             onClick={() => handleRestore(mat.id)}
-                            className="px-4 py-2 rounded-xl bg-success-50 hover:bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300 font-bold text-xs transition"
+                            className="px-4 py-2 rounded-full bg-success-50 hover:bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300 font-bold text-xs transition"
                           >
                             Restaurar
                           </button>
                           <button
                             onClick={() => setTrashMaterialToPermanentDelete(mat)}
-                            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs transition shadow-sm"
+                            className="px-4 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition shadow-sm"
                           >
                             Excluir Permanentemente
                           </button>
@@ -605,7 +605,7 @@ export default function AdminMateriaisReal() {
           <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <h2 id="delete-material-title" className="text-xl font-black text-foreground">Mover material para a lixeira?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">O material <strong>{materialToDelete.title}</strong> será arquivado e poderá ser restaurado posteriormente na aba da lixeira.</p>
-            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setMaterialToDelete(null)} className="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-background">Cancelar</button><button type="button" onClick={() => void confirmDelete()} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Mover para lixeira</button></div>
+            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setMaterialToDelete(null)} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-background">Cancelar</button><button type="button" onClick={() => void confirmDelete()} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Mover para lixeira</button></div>
           </div>
         </div>
       )}
@@ -621,8 +621,8 @@ export default function AdminMateriaisReal() {
             </div>
             <p className="text-xs text-muted-foreground">Esta ação é irreversível e removerá permanentemente o material e seus vínculos de progresso.</p>
             <div className="flex justify-end gap-3 pt-2">
-              <button type="button" onClick={() => setTrashMaterialToPermanentDelete(null)} className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-background">Cancelar</button>
-              <button type="button" disabled={deletingPermanent} onClick={() => void handlePermanentDelete(trashMaterialToPermanentDelete.id)} className="rounded-xl bg-primary hover:bg-primary/90 text-white px-4 py-2 text-xs font-bold transition disabled:opacity-50">
+              <button type="button" onClick={() => setTrashMaterialToPermanentDelete(null)} className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-background">Cancelar</button>
+              <button type="button" disabled={deletingPermanent} onClick={() => void handlePermanentDelete(trashMaterialToPermanentDelete.id)} className="rounded-full bg-primary hover:bg-primary/90 text-white px-4 py-2 text-xs font-bold transition disabled:opacity-50">
                 {deletingPermanent && <Loader2 className="animate-spin inline mr-1.5" size={14} />} Excluir Definitivamente
               </button>
             </div>

@@ -235,7 +235,7 @@ export default function AdminEnrollmentsPage() {
                 {data?.courses.map((course) => <option key={course.id} value={course.id}>{course.title} — {course.level}</option>)}
               </select>
             </label>
-            <Button type="submit" disabled={submitting} className="h-11 rounded-xl bg-primary px-5 font-bold text-white hover:bg-primary/90">
+            <Button type="submit" disabled={submitting} className="h-11 rounded-full bg-primary px-5 font-bold text-white hover:bg-primary/90">
               {submitting ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
               {submitting ? "Salvando..." : "Matricular"}
             </Button>
@@ -290,7 +290,7 @@ export default function AdminEnrollmentsPage() {
                         <p className="text-[11px] text-muted-foreground dark:text-muted-foreground">Desde {formatDate(enrollment.enrolledAt)}</p>
                       </div>
                       {!isCancelled ? (
-                        <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(enrollment)} disabled={busyEnrollmentId === enrollment.id} className="h-10 rounded-xl border-primary/25 px-3 text-primary hover:bg-primary/5 hover:text-primary">
+                        <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(enrollment)} disabled={busyEnrollmentId === enrollment.id} className="h-10 rounded-full border-primary/25 px-3 text-primary hover:bg-primary/5 hover:text-primary">
                           {busyEnrollmentId === enrollment.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />}
                           <span className="hidden sm:inline">Desvincular</span>
                         </Button>

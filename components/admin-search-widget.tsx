@@ -157,25 +157,25 @@ export function AdminSearchWidget() {
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <button
             onClick={() => handleCategoryChange("all")}
-            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition text-center ${filterCategory === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Todos
           </button>
           <button
             onClick={() => handleCategoryChange("teachers")}
-            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition text-center ${filterCategory === "teachers" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "teachers" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Professores ({teachers.length})
           </button>
           <button
             onClick={() => handleCategoryChange("students")}
-            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition text-center ${filterCategory === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Alunos ({students.length})
           </button>
           <button
             onClick={() => handleCategoryChange("courses")}
-            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition text-center ${filterCategory === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Cursos ({courses.length})
           </button>
@@ -253,7 +253,7 @@ export function AdminSearchWidget() {
                       </div>
                       <Link
                         href="/admin/usuarios"
-                        className="px-2.5 py-1 rounded-lg bg-warn-500/10 text-warn-600 hover:bg-warn-500 hover:text-white transition text-[11px] font-bold shrink-0"
+                        className="px-2.5 py-1 rounded-full bg-warn-500/10 text-warn-600 hover:bg-warn-500 hover:text-white transition text-[11px] font-bold shrink-0"
                       >
                         Gerenciar
                       </Link>
@@ -269,14 +269,14 @@ export function AdminSearchWidget() {
                   <button
                     onClick={() => startTransition(() => setTeacherPage((p) => Math.max(1, p - 1)))}
                     disabled={teacherPage === 1}
-                    className="p-2 rounded-lg border border-border bg-background disabled:opacity-40"
+                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <button
                     onClick={() => startTransition(() => setTeacherPage((p) => (p * ITEMS_PER_PAGE < filteredTeachers.length ? p + 1 : p)))}
                     disabled={teacherPage * ITEMS_PER_PAGE >= filteredTeachers.length}
-                    className="p-2 rounded-lg border border-border bg-background disabled:opacity-40"
+                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -317,7 +317,7 @@ export function AdminSearchWidget() {
                       </div>
                       <Link
                         href="/admin/usuarios"
-                        className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-[11px] font-bold shrink-0"
+                        className="px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-[11px] font-bold shrink-0"
                       >
                         Gerenciar
                       </Link>
@@ -333,14 +333,14 @@ export function AdminSearchWidget() {
                   <button
                     onClick={() => startTransition(() => setStudentPage((p) => Math.max(1, p - 1)))}
                     disabled={studentPage === 1}
-                    className="p-2 rounded-lg border border-border bg-background disabled:opacity-40"
+                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <button
                     onClick={() => startTransition(() => setStudentPage((p) => (p * ITEMS_PER_PAGE < filteredStudents.length ? p + 1 : p)))}
                     disabled={studentPage * ITEMS_PER_PAGE >= filteredStudents.length}
-                    className="p-2 rounded-lg border border-border bg-background disabled:opacity-40"
+                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -381,7 +381,7 @@ export function AdminSearchWidget() {
                       </div>
                       <Link
                         href={`/cursos/${c.id}`}
-                        className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-[11px] font-bold flex items-center gap-1 shrink-0"
+                        className="px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-[11px] font-bold flex items-center gap-1 shrink-0"
                       >
                         Ver <ArrowRight size={12} />
                       </Link>
@@ -397,14 +397,14 @@ export function AdminSearchWidget() {
                   <button
                     onClick={() => startTransition(() => setCoursePage((p) => Math.max(1, p - 1)))}
                     disabled={coursePage === 1}
-                    className="p-2 rounded-lg border border-border bg-background disabled:opacity-40"
+                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <button
                     onClick={() => startTransition(() => setCoursePage((p) => (p * ITEMS_PER_PAGE < filteredCourses.length ? p + 1 : p)))}
                     disabled={coursePage * ITEMS_PER_PAGE >= filteredCourses.length}
-                    className="p-2 rounded-lg border border-border bg-background disabled:opacity-40"
+                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
                   >
                     <ChevronRight size={14} />
                   </button>

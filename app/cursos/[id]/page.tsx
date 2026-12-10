@@ -129,7 +129,7 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
                     <Link
                       key={lesson.id}
                       href={`/cursos/${courseId}/aulas/${lesson.id}${offerId ? `?offerId=${offerId}` : ""}`}
-                      className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-primary/5 transition group"
+                      className="flex items-center justify-between py-3 px-3 rounded-full hover:bg-primary/5 transition group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
@@ -225,8 +225,8 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
           <h1 className="text-2xl font-black text-warn-950 dark:text-warn-100">Curso externo com acesso restrito</h1>
           <p className="mt-3 text-sm leading-6 text-warn-900 dark:text-warn-200">Este curso é administrado para uma turma ou organização específica. Entre na sua conta autorizada ou fale com o professor para solicitar acesso.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href={`/login?callbackUrl=${encodeURIComponent(`/cursos/${course.id}`)}`} className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary/90">Entrar para continuar</Link>
-            <Link href="/contato" className="rounded-xl border border-warn-700 px-5 py-3 text-sm font-bold text-warn-950 hover:bg-warn-100 dark:text-warn-100 dark:hover:bg-warn-900/40">Falar com o professor</Link>
+            <Link href={`/login?callbackUrl=${encodeURIComponent(`/cursos/${course.id}`)}`} className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary/90">Entrar para continuar</Link>
+            <Link href="/contato" className="rounded-full border border-warn-700 px-5 py-3 text-sm font-bold text-warn-950 hover:bg-warn-100 dark:text-warn-100 dark:hover:bg-warn-900/40">Falar com o professor</Link>
           </div>
         </div>
       </div>
@@ -320,7 +320,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
               <ExternalCourseCta href={course.externalRedirectUrl} />
             )}
             {(courseType.id === 3 || courseType.id === 5) && (
-              <Link href={`/contato?curso=${course.id}`} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white dark:bg-black/20 px-4 py-3 text-sm font-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2">
+              <Link href={`/contato?curso=${course.id}`} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white dark:bg-black/20 px-4 py-3 text-sm font-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2">
                 {courseType.id === 5 ? "Entrar em contato para agendar" : "Solicitar um percurso personalizado"} <ExternalLink size={16} aria-hidden="true" />
               </Link>
             )}
@@ -397,7 +397,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                       href={link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-brand-50 dark:border-border bg-card/90 dark:bg-card/40 px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                      className="group flex min-h-16 items-center justify-between gap-4 rounded-full border border-brand-50 dark:border-border bg-card/90 dark:bg-card/40 px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
                       aria-label={`Abrir material ${index + 1} no Google Drive em nova aba`}
                     >
                       <span className="flex min-w-0 items-center gap-3">

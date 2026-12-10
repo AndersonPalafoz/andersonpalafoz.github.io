@@ -139,7 +139,7 @@ export default function AdminCourseModulesPage({
     return (
       <div className="min-h-screen bg-background px-4 py-12 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-2xl rounded-2xl border border-primary/25 bg-primary/5 p-6 text-brand-900 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-100" role="alert">
-          <div className="flex items-start gap-3"><AlertCircle className="mt-0.5 shrink-0" size={20} /><div><h1 className="font-black">Não foi possível carregar a estrutura do curso</h1><p className="mt-2 text-sm">{error}</p><Link href="/admin/cursos" className="mt-4 inline-flex rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90">Voltar para cursos</Link></div></div>
+          <div className="flex items-start gap-3"><AlertCircle className="mt-0.5 shrink-0" size={20} /><div><h1 className="font-black">Não foi possível carregar a estrutura do curso</h1><p className="mt-2 text-sm">{error}</p><Link href="/admin/cursos" className="mt-4 inline-flex rounded-full bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90">Voltar para cursos</Link></div></div>
         </div>
       </div>
     );
@@ -182,7 +182,7 @@ export default function AdminCourseModulesPage({
         {/* Ação destacada para adicionar módulo */}
         <section className="flex flex-col gap-4 rounded-2xl border border-primary/15 dark:border-brand-900/50 bg-brand-50 dark:bg-primary/10 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between md:p-8">
           <div><p className="section-kicker">Módulos do curso</p><h2 className="mt-2 text-xl font-black text-foreground">Construa o primeiro módulo do curso</h2><p className="mt-1 text-sm text-muted-foreground">Depois de criar o módulo, você poderá adicionar e ordenar as aulas correspondentes.</p></div>
-          <button type="button" onClick={() => setShowModuleModal(true)} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-black text-white shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary/90"><Plus size={18} /> Adicionar módulo</button>
+          <button type="button" onClick={() => setShowModuleModal(true)} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-black text-white shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary/90"><Plus size={18} /> Adicionar módulo</button>
         </section>
 
         {/* Lista de Módulos com Reordenação */}
@@ -218,7 +218,7 @@ export default function AdminCourseModulesPage({
                       <button
                         onClick={() => moveModule(index, "up")}
                         disabled={index === 0}
-                        className="rounded-lg p-2 text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-30"
+                        className="rounded-full p-2 text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-30"
                         title="Mover para cima"
                         aria-label={`Mover ${mod.title} para cima`}
                       >
@@ -227,7 +227,7 @@ export default function AdminCourseModulesPage({
                       <button
                         onClick={() => moveModule(index, "down")}
                         disabled={index === modules.length - 1}
-                        className="rounded-lg p-2 text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-30"
+                        className="rounded-full p-2 text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-30"
                         title="Mover para baixo"
                         aria-label={`Mover ${mod.title} para baixo`}
                       >
@@ -235,7 +235,7 @@ export default function AdminCourseModulesPage({
                       </button>
                     </div>
                     <Link href={`/admin/aulas?courseId=${courseId}`}>
-                      <button className="px-4 py-2 bg-muted hover:bg-muted text-foreground font-semibold text-xs rounded-xl transition">
+                      <button className="px-4 py-2 bg-muted hover:bg-muted text-foreground font-semibold text-xs rounded-full transition">
                         Gerenciar Aulas
                       </button>
                     </Link>
@@ -246,7 +246,7 @@ export default function AdminCourseModulesPage({
           )}
         </div>
       </div>
-      {showModuleModal && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-stone-900/70 p-4" role="dialog" aria-modal="true" aria-labelledby="module-modal-title"><div className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="section-kicker">Novo módulo</p><h2 id="module-modal-title" className="mt-2 text-2xl font-black text-foreground">Adicionar módulo ao curso</h2><p className="mt-2 text-sm text-muted-foreground">Use um título claro para orientar a progressão pedagógica do aluno.</p></div><button type="button" onClick={() => setShowModuleModal(false)} className="rounded-lg px-2 py-1 text-2xl leading-none text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar modal">×</button></div><form onSubmit={async (event) => { await handleCreateModule(event); if (newModuleTitle.trim()) setShowModuleModal(false); }} className="mt-6 space-y-4"><label htmlFor="new-module-title" className="text-xs font-black uppercase tracking-widest text-muted-foreground">Título do módulo</label><input id="new-module-title" type="text" required autoFocus value={newModuleTitle} onChange={(event) => setNewModuleTitle(event.target.value)} placeholder="Ex.: Fundamentos da comunicação" className="h-12 w-full rounded-xl border border-border px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /><div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end"><button type="button" onClick={() => setShowModuleModal(false)} className="h-11 rounded-xl border border-border px-5 text-sm font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="submit" disabled={saving} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-60">{saving ? <Loader2 className="animate-spin" size={17} /> : <Plus size={17} />} Criar módulo</button></div></form></div></div>}
+      {showModuleModal && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-stone-900/70 p-4" role="dialog" aria-modal="true" aria-labelledby="module-modal-title"><div className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="section-kicker">Novo módulo</p><h2 id="module-modal-title" className="mt-2 text-2xl font-black text-foreground">Adicionar módulo ao curso</h2><p className="mt-2 text-sm text-muted-foreground">Use um título claro para orientar a progressão pedagógica do aluno.</p></div><button type="button" onClick={() => setShowModuleModal(false)} className="rounded-full px-2 py-1 text-2xl leading-none text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar modal">×</button></div><form onSubmit={async (event) => { await handleCreateModule(event); if (newModuleTitle.trim()) setShowModuleModal(false); }} className="mt-6 space-y-4"><label htmlFor="new-module-title" className="text-xs font-black uppercase tracking-widest text-muted-foreground">Título do módulo</label><input id="new-module-title" type="text" required autoFocus value={newModuleTitle} onChange={(event) => setNewModuleTitle(event.target.value)} placeholder="Ex.: Fundamentos da comunicação" className="h-12 w-full rounded-xl border border-border px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /><div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end"><button type="button" onClick={() => setShowModuleModal(false)} className="h-11 rounded-full border border-border px-5 text-sm font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="submit" disabled={saving} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-60">{saving ? <Loader2 className="animate-spin" size={17} /> : <Plus size={17} />} Criar módulo</button></div></form></div></div>}
     </div>
   );
 }

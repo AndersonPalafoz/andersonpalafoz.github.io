@@ -114,7 +114,7 @@ export default function CourseActivityAuditPage() {
               link.click();
               URL.revokeObjectURL(link.href);
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-white px-4 py-3 text-xs font-bold transition disabled:opacity-50 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary/90 text-white px-4 py-3 text-xs font-bold transition disabled:opacity-50 shadow-sm"
           >
             <Download size={15} /> Exportar CSV da Página
           </button>
@@ -185,7 +185,7 @@ export default function CourseActivityAuditPage() {
                       type="button"
                       disabled={currentPage === 1}
                       onClick={() => setOffset((prev) => Math.max(0, prev - limit))}
-                      className="rounded-xl border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
+                      className="rounded-full border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
                     >
                       Anterior
                     </button>
@@ -193,7 +193,7 @@ export default function CourseActivityAuditPage() {
                       type="button"
                       disabled={currentPage >= totalPages}
                       onClick={() => setOffset((prev) => prev + limit)}
-                      className="rounded-xl border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
+                      className="rounded-full border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
                     >
                       Próxima
                     </button>

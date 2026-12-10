@@ -65,7 +65,7 @@ export function HomepageContentHighlights({
               <Link
                 href="/materiais"
                 onClick={() => track("homepage_cta_click", { action: "materials", placement: "content-highlights" })}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:bg-primary/15"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:bg-primary/15"
               >
                 Ver todos <ArrowRight size={14} aria-hidden="true" />
               </Link>
@@ -117,7 +117,7 @@ export function HomepageContentHighlights({
               <Link
                 href="/blog"
                 onClick={() => track("homepage_cta_click", { action: "blog", placement: "content-highlights" })}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:bg-primary/15"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:bg-primary/15"
               >
                 Ver todos <ArrowRight size={14} aria-hidden="true" />
               </Link>

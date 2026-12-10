@@ -251,7 +251,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             variant="outline"
             size="sm"
             onClick={exportCSV}
-            className="rounded-xl text-xs font-bold gap-1.5 border-border hover:bg-muted"
+            className="rounded-full text-xs font-bold gap-1.5 border-border hover:bg-muted"
           >
             <Download size={13} /> CSV
           </Button>
@@ -259,7 +259,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             variant="outline"
             size="sm"
             onClick={exportPDF}
-            className="rounded-xl text-xs font-bold gap-1.5 border-border hover:bg-muted"
+            className="rounded-full text-xs font-bold gap-1.5 border-border hover:bg-muted"
           >
             <FileText size={13} /> PDF com Logotipo
           </Button>
@@ -295,7 +295,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             <button
               key={tab.value}
               onClick={() => setStatusFilter(tab.value)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${statusFilter === tab.value ? "bg-primary text-white shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${statusFilter === tab.value ? "bg-primary text-white shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               {tab.label}
             </button>
@@ -351,7 +351,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                             <button
                               key={st}
                               onClick={() => void handleStatusChange(course.id, st)}
-                              className={`flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold rounded-xl transition text-left ${currentStatus === st ? "bg-primary/5 dark:bg-brand-950/50 text-primary" : "text-foreground hover:bg-muted"}`}
+                              className={`flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold rounded-full transition text-left ${currentStatus === st ? "bg-primary/5 dark:bg-brand-950/50 text-primary" : "text-foreground hover:bg-muted"}`}
                             >
                               {st}
                               {currentStatus === st && <Check size={12} className="text-primary" />}
@@ -369,7 +369,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/cursos/${course.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-bold px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary/90 transition shadow-sm"
+                    className="inline-flex items-center gap-1 text-xs font-bold px-3.5 py-2 rounded-full bg-primary text-white hover:bg-primary/90 transition shadow-sm"
                   >
                     <Eye size={13} /> Ver
                   </Link>
@@ -383,7 +383,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                         setOpenMenuId(isMenuOpen ? null : course.id);
                         setStatusDropdownId(null);
                       }}
-                      className="h-9 w-9 p-0 rounded-xl border-border hover:bg-muted"
+                      className="h-9 w-9 p-0 rounded-full border-border hover:bg-muted"
                       aria-label="Ações rápidas"
                     >
                       <MoreVertical size={16} />
@@ -394,14 +394,14 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                         <button
                           type="button"
                           onClick={() => { setOpenMenuId(null); setStatusDropdownId(course.id); }}
-                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-foreground hover:bg-muted rounded-xl transition text-left"
+                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-foreground hover:bg-muted rounded-full transition text-left"
                         >
                           <Edit2 size={13} className="text-brand-600" /> Alterar status do curso
                         </button>
                         <button
                           onClick={() => void handleSoftDelete(course.id, course.title)}
                           disabled={actionLoading === course.id}
-                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-warn-600 hover:bg-warn-50 dark:hover:bg-warn-950/40 rounded-xl transition text-left"
+                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-warn-600 hover:bg-warn-50 dark:hover:bg-warn-950/40 rounded-full transition text-left"
                         >
                           {actionLoading === course.id ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Enviar para Lixeira
                         </button>
@@ -411,7 +411,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                             setDeleteModal({ isOpen: true, id: course.id, title: course.title });
                           }}
                           disabled={actionLoading === course.id}
-                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-xl transition text-left border-t border-border mt-1 pt-2"
+                          className="flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-full transition text-left border-t border-border mt-1 pt-2"
                         >
                           <Trash2 size={13} /> Excluir Definitivamente
                         </button>}
@@ -429,7 +429,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             <Button
               variant="outline"
               onClick={() => setVisibleCount((prev) => prev + 4)}
-              className="rounded-xl text-xs font-bold border-border hover:bg-muted w-full sm:w-auto"
+              className="rounded-full text-xs font-bold border-border hover:bg-muted w-full sm:w-auto"
             >
               Carregar Mais Cursos ({filteredCourses.length - visibleCount} restantes)
             </Button>
@@ -452,14 +452,14 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
               <Button
                 variant="outline"
                 onClick={() => setDeleteModal({ isOpen: false })}
-                className="rounded-xl text-xs font-bold"
+                className="rounded-full text-xs font-bold"
               >
                 Cancelar
               </Button>
               <Button
                 variant="default"
                 onClick={() => void handlePermanentDelete()}
-                className="rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white gap-1"
+                className="rounded-full text-xs font-bold bg-primary hover:bg-primary/90 text-white gap-1"
               >
                 <Trash2 size={14} /> Sim, Excluir Definitivamente
               </Button>

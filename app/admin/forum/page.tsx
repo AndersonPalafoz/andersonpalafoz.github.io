@@ -137,7 +137,7 @@ export default function AdminForumModerationPage() {
           <option value="all">Todos os status</option>
           {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
-        <button type="button" onClick={loadPosts} className="rounded-xl border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-muted">Atualizar</button>
+        <button type="button" onClick={loadPosts} className="rounded-full border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-muted">Atualizar</button>
       </div>
 
       {loading ? (
@@ -175,15 +175,15 @@ export default function AdminForumModerationPage() {
               <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                 {editingId === post.id ? (
                   <>
-                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
-                    <button type="button" onClick={() => setEditingId(null)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground"><XCircle size={14} /> Cancelar</button>
+                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
+                    <button type="button" onClick={() => setEditingId(null)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-foreground"><XCircle size={14} /> Cancelar</button>
                   </>
                 ) : (
                   <>
-                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex items-center gap-1.5 rounded-lg bg-success-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
-                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
-                    <button type="button" onClick={() => startEdit(post)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"><Edit3 size={14} /> Editar</button>
-                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => rejectPost(post.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
+                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex items-center gap-1.5 rounded-full bg-success-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
+                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
+                    <button type="button" onClick={() => startEdit(post)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"><Edit3 size={14} /> Editar</button>
+                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => rejectPost(post.id)} className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
                   </>
                 )}
                 {savingId === post.id && <Loader2 size={16} className="animate-spin text-muted-foreground self-center" />}

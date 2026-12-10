@@ -10,7 +10,7 @@ export function MaterialLoginLock({ materialId }: { materialId?: number }) {
   return (
     <Link
       href={loginHref}
-      className="group relative inline-flex min-h-10 items-center gap-2 rounded-xl border border-warn-300 bg-warn-50 px-3 py-2 text-xs font-bold text-warn-950 transition hover:border-warn-400 hover:bg-warn-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warn-600 focus-visible:ring-offset-2 dark:border-warn-700 dark:bg-warn-950/50 dark:text-warn-100 dark:hover:bg-warn-950/80"
+      className="group relative inline-flex min-h-10 items-center gap-2 rounded-full border border-warn-300 bg-warn-50 px-3 py-2 text-xs font-bold text-warn-950 transition hover:border-warn-400 hover:bg-warn-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warn-600 focus-visible:ring-offset-2 dark:border-warn-700 dark:bg-warn-950/50 dark:text-warn-100 dark:hover:bg-warn-950/80"
       aria-label="Material protegido. Faça login para baixar"
       title="Faça login para baixar este material"
     >

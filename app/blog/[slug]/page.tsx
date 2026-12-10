@@ -238,7 +238,7 @@ export default function BlogArticlePage({
                       type="button"
                       key={star}
                       onClick={() => setRating(star)}
-                      aria-label={`Avaliar com ${star} estrelas`} aria-pressed={rating === star} className="rounded-md p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      aria-label={`Avaliar com ${star} estrelas`} aria-pressed={rating === star} className="rounded-full p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <Star
                         size={28}
@@ -265,7 +265,7 @@ export default function BlogArticlePage({
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-primary hover:bg-primary/90 text-white font-semibold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition disabled:opacity-50"
+                className="bg-primary hover:bg-primary/90 text-white font-semibold px-6 py-3 rounded-full flex items-center justify-center gap-2 transition disabled:opacity-50"
               >
                 {submitting ? (
                   <>

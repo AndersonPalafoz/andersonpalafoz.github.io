@@ -59,7 +59,7 @@ export function CertificateShareButton({
         onClick={() =>
           toast.success("Abrindo o LinkedIn para compartilhar sua conquista.")
         }
-        className="inline-flex items-center gap-1.5 rounded-xl border border-[#0A66C2] bg-[#0A66C2]/10 px-3 py-2 text-xs font-bold text-[#0A66C2] transition hover:bg-[#0A66C2] hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#0A66C2] bg-[#0A66C2]/10 px-3 py-2 text-xs font-bold text-[#0A66C2] transition hover:bg-[#0A66C2] hover:text-white"
       >
         <Linkedin size={14} /> Compartilhar no LinkedIn
       </a>
@@ -77,7 +77,7 @@ export function CertificateShareButton({
         rel="noopener noreferrer"
         aria-label="Compartilhar no WhatsApp"
         onClick={() => toast.success("Abrindo o WhatsApp...")}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-success-600 bg-success-600/10 px-3 py-2 text-xs font-bold text-success-700 dark:text-success-300 transition hover:bg-success-600 hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-full border border-success-600 bg-success-600/10 px-3 py-2 text-xs font-bold text-success-700 dark:text-success-300 transition hover:bg-success-600 hover:text-white"
       >
         <MessageCircle size={14} /> WhatsApp
       </a>
@@ -88,7 +88,7 @@ export function CertificateShareButton({
         rel="noopener noreferrer"
         aria-label="Compartilhar no X (Twitter)"
         onClick={() => toast.success("Abrindo o X (Twitter)...")}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-foreground hover:bg-muted"
+        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-foreground hover:bg-muted"
       >
         <Twitter size={14} /> Twitter / X
       </a>
@@ -97,7 +97,7 @@ export function CertificateShareButton({
         type="button"
         onClick={handleCopyLink}
         aria-label="Copiar link do certificado"
-        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-primary hover:bg-primary/5 dark:hover:bg-primary/15"
+        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-primary hover:bg-primary/5 dark:hover:bg-primary/15"
       >
         <Copy size={14} /> Copiar Link
       </button>

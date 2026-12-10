@@ -64,7 +64,7 @@ function StudentInternalClassCard({ item }: { item: StudentClass }) {
         {celebrating && <p className="mt-2 text-xs font-bold text-success-700 dark:text-success-300" role="status">Progresso atualizado após uma nova conclusão.</p>}
         {!celebrating && <p className="mt-2 text-xs text-muted-foreground dark:text-muted-foreground">{item.progressHasEvidence ? `${item.completedLessons}/${item.totalLessons} aulas e ${item.completedActivities}/${item.totalActivities} atividades concluídas.` : "Ainda não há aulas ou atividades com evidência de progresso."}</p>}
       </div>
-      <Link href={`/dashboard/cursos/${item.id}`} className="mt-5 inline-flex rounded-xl border border-border px-3 py-2 text-sm font-bold text-primary transition hover:border-primary/25 hover:bg-muted/60 dark:border-border dark:hover:bg-stone-800">Acessar curso</Link>
+      <Link href={`/dashboard/cursos/${item.id}`} className="mt-5 inline-flex rounded-full border border-border px-3 py-2 text-sm font-bold text-primary transition hover:border-primary/25 hover:bg-muted/60 dark:border-border dark:hover:bg-stone-800">Acessar curso</Link>
     </article>
   );
 }
@@ -77,7 +77,7 @@ export function StudentInternalClasses({ classes }: { classes: StudentClass[] })
           <Layers3 className="mx-auto text-muted-foreground dark:text-muted-foreground" size={28} aria-hidden="true" />
           <h2 className="mt-3 font-bold text-foreground dark:text-foreground">Você ainda não está vinculado a uma turma</h2>
           <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Quando uma turma interna for liberada para você, ela aparecerá aqui com o curso, a agenda e o seu progresso.</p>
-          <Link href="/dashboard/cursos" className="mt-5 inline-flex rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary/90">Ver meus cursos</Link>
+          <Link href="/dashboard/cursos" className="mt-5 inline-flex rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary/90">Ver meus cursos</Link>
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">

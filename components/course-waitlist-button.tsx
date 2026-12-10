@@ -59,7 +59,7 @@ export function CourseWaitlistButton({ courseId }: { courseId: number }) {
             void handleWaitlist(emailInput);
           }}
           disabled={loading}
-          className="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50 whitespace-nowrap"
+          className="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-full font-bold text-sm transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50 whitespace-nowrap"
         >
           {loading && <Loader2 size={16} className="animate-spin" />}
           <span>Confirmar Aviso</span>
@@ -78,7 +78,7 @@ export function CourseWaitlistButton({ courseId }: { courseId: number }) {
         void handleWaitlist();
       }}
       disabled={loading}
-      className="bg-primary hover:bg-primary/90 text-white px-6 py-3.5 rounded-xl font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+      className="bg-primary hover:bg-primary/90 text-white px-6 py-3.5 rounded-full font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
     >
       {loading && <Loader2 size={18} className="animate-spin" />}
       <Bell size={18} />

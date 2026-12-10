@@ -255,7 +255,7 @@ export default function HistoricoAcademicoPage() {
         </div>
         <button
           onClick={() => window.location.reload()}
-          className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 py-3 rounded-2xl shadow-md transition"
+          className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 py-3 rounded-full shadow-md transition"
         >
           Tentar Novamente
         </button>
@@ -290,7 +290,7 @@ export default function HistoricoAcademicoPage() {
           <button
             type="button"
             onClick={handleExportPDF}
-            className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-5 py-3 rounded-2xl shadow-md transition flex items-center gap-2"
+            className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-5 py-3 rounded-full shadow-md transition flex items-center gap-2"
           >
             <Download size={15} /> Exportar PDF
           </button>

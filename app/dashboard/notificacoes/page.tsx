@@ -84,7 +84,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => void markRead()}
               disabled={busyId === "all"}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border dark:border-border bg-white dark:bg-card px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:text-primary disabled:opacity-60 shadow-xs"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-card px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:text-primary disabled:opacity-60 shadow-xs"
             >
               <CheckCheck size={15} aria-hidden="true" /> Marcar todas como lidas
             </button>
@@ -94,7 +94,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => setConfirmClearOpen(true)}
               disabled={busyId === "clear"}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
             >
               <Trash2 size={15} aria-hidden="true" /> Limpar todas
             </button>

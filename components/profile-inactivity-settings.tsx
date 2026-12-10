@@ -31,7 +31,7 @@ export function ProfileInactivitySettings() {
             key={opt}
             type="button"
             onClick={() => handleChangeMinutes(opt)}
-            className={`px-4 py-2 rounded-xl text-xs font-black transition ${minutes === opt ? "bg-primary text-white shadow-sm" : "bg-muted text-foreground hover:bg-muted"}`}
+            className={`px-4 py-2 rounded-full text-xs font-black transition ${minutes === opt ? "bg-primary text-white shadow-sm" : "bg-muted text-foreground hover:bg-muted"}`}
           >
             {opt} min
           </button>

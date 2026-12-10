@@ -338,7 +338,7 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={closeTour}
-                className="bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:bg-primary/90 transition"
+                className="bg-primary text-white px-5 py-2.5 rounded-full text-xs font-bold shadow-sm hover:bg-primary/90 transition"
               >
                 Entendi, começar!
               </button>
@@ -360,7 +360,7 @@ export default function DashboardLayout({
         </Link>
         <div className="flex items-center gap-3 border-b border-border/70 bg-card p-5">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
-          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
+          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
             {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={48} height={48} loading="eager" fetchPriority="high" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
             {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[10px]">...</span>}
           </button>
@@ -451,7 +451,7 @@ export default function DashboardLayout({
           <div className="flex items-center gap-3">
             <NotificationBell />
             <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${roleBadgeColor}`}>{roleLabel(visibleRole)}</span>
-            <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
+            <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
               <Home size={15} /> Ver site
             </Link>
           </div>
@@ -465,12 +465,12 @@ export default function DashboardLayout({
               aria-label="Voltar para a página inicial do site"
               title="Página inicial do site"
               onClick={() => setSidebarOpen(false)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
             >
               <Home size={21} aria-hidden="true" />
               <span className="sr-only">Página inicial</span>
             </Link>
-            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300" aria-label={sidebarOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={sidebarOpen} aria-controls="dashboard-mobile-navigation">
+            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300" aria-label={sidebarOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={sidebarOpen} aria-controls="dashboard-mobile-navigation">
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>

@@ -38,7 +38,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("**", "**")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Negrito"
             >
               <Bold size={15} />
@@ -46,7 +46,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("*", "*")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Itálico"
             >
               <Italic size={15} />
@@ -55,7 +55,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("# ")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Título 1"
             >
               <Heading1 size={15} />
@@ -63,7 +63,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("## ")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Título 2"
             >
               <Heading2 size={15} />
@@ -72,7 +72,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("- ")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Lista com marcadores"
             >
               <List size={15} />
@@ -80,7 +80,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("1. ")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Lista numerada"
             >
               <ListOrdered size={15} />
@@ -89,7 +89,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("> ")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Citação"
             >
               <Quote size={15} />
@@ -97,7 +97,7 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => insertTag("[", "](https://)")}
-              className="p-1.5 rounded-lg text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
+              className="p-1.5 rounded-full text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-muted transition"
               title="Link"
             >
               <LinkIcon size={15} />
@@ -107,14 +107,14 @@ export function RichTextEditor({ value, onChange, placeholder, label }: RichText
             <button
               type="button"
               onClick={() => setActiveTab("write")}
-              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${activeTab === "write" ? "bg-white dark:bg-card text-foreground dark:text-foreground shadow-xs" : "text-muted-foreground dark:text-muted-foreground"}`}
+              className={`px-3 py-1 rounded-full text-[11px] font-bold transition ${activeTab === "write" ? "bg-white dark:bg-card text-foreground dark:text-foreground shadow-xs" : "text-muted-foreground dark:text-muted-foreground"}`}
             >
               Editar
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("preview")}
-              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition ${activeTab === "preview" ? "bg-white dark:bg-card text-foreground dark:text-foreground shadow-xs" : "text-muted-foreground dark:text-muted-foreground"}`}
+              className={`px-3 py-1 rounded-full text-[11px] font-bold transition ${activeTab === "preview" ? "bg-white dark:bg-card text-foreground dark:text-foreground shadow-xs" : "text-muted-foreground dark:text-muted-foreground"}`}
             >
               Pré-visualizar
             </button>

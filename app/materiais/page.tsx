@@ -145,7 +145,7 @@ export default function MateriaisPage() {
                   </span>
                   <button
                     onClick={() => { setSelectedLevel("all"); setPage(1); }}
-                    className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    className={`min-h-9 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
                       selectedLevel === "all" ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                     }`}
                   >
@@ -155,7 +155,7 @@ export default function MateriaisPage() {
                     <button
                       key={niv}
                       onClick={() => { setSelectedLevel(niv); setPage(1); }}
-                      className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      className={`min-h-9 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
                         selectedLevel === niv ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                       }`}
                     >
@@ -168,7 +168,7 @@ export default function MateriaisPage() {
                   <span className="text-xs font-bold uppercase text-muted-foreground">Categoria:</span>
                   <button
                     onClick={() => { setSelectedCategory("all"); setPage(1); }}
-                    className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    className={`min-h-9 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
                       selectedCategory === "all" ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                     }`}
                   >
@@ -178,7 +178,7 @@ export default function MateriaisPage() {
                     <button
                       key={cat}
                       onClick={() => { setSelectedCategory(cat); setPage(1); }}
-                      className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      className={`min-h-9 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
                         selectedCategory === cat ? "bg-primary text-white" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                       }`}
                     >
@@ -280,7 +280,7 @@ export default function MateriaisPage() {
 
                     <div className="flex shrink-0 flex-col gap-2 sm:w-48">
                       {sessionStatus === "unauthenticated" && <MaterialLoginLock materialId={Number(material.id)} />}
-                      <Link href={`/materiais/${material.id}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-primary/90 hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                      <Link href={`/materiais/${material.id}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-primary/90 hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                         <Download size={18} aria-hidden="true" />
                         <span>Visualizar material</span>
                       </Link>
@@ -310,7 +310,7 @@ export default function MateriaisPage() {
           {!loading && filteredMaterials.length > 0 && (
             <div className="mt-10 flex flex-col items-center gap-3" aria-live="polite">
               {meta.hasMore ? (
-                <button type="button" onClick={() => setPage((current) => current + 1)} disabled={loadingMore} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary px-5 py-3 text-sm font-bold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-primary/15">
+                <button type="button" onClick={() => setPage((current) => current + 1)} disabled={loadingMore} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3 text-sm font-bold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-primary/15">
                   {loadingMore && <Loader2 size={17} className="animate-spin" />}
                   {loadingMore ? "Carregando materiais…" : "Carregar mais materiais"}
                 </button>

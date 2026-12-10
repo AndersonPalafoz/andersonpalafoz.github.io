@@ -223,7 +223,7 @@ export function CertificateKonvaPrototype() {
               </div>
 
               <div className="pt-4">
-                <Button onClick={handleExportPDF} disabled={isExporting} className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl">
+                <Button onClick={handleExportPDF} disabled={isExporting} className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-full">
                   {isExporting ? <RefreshCw className="animate-spin mr-2" size={16} /> : <Download className="mr-2" size={16} />}
                   Exportar PDF (Konva Engine)
                 </Button>

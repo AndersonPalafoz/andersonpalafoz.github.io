@@ -199,7 +199,7 @@ export default function ProfessorSpeakingEvalPage() {
                         type="button"
                         onClick={() => void handleGrade(sub.id)}
                         disabled={gradingId === sub.id}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary/90 disabled:opacity-60"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary/90 disabled:opacity-60"
                       >
                         <Send size={15} aria-hidden="true" />
                         {gradingId === sub.id ? "Salvando..." : "Salvar Avaliação"}

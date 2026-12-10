@@ -26,7 +26,7 @@ export function SuperadminControlCenter() {
       <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
         {superadminTools.map(tool => {
           const Icon = tool.icon;
-          return <Link key={tool.href} href={tool.href} className="group min-w-0 rounded-2xl border border-brand-100/70 bg-card/70 p-4 transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-md dark:border-stone-800/50 dark:bg-background/20">
+          return <Link key={tool.href} href={tool.href} className="group min-w-0 rounded-full border border-brand-100/70 bg-card/70 p-4 transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-md dark:border-stone-800/50 dark:bg-background/20">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-stone-900/60 dark:text-brand-100"><Icon size={17} /></span>
             <p className="mt-3 text-sm font-black text-foreground">{tool.label}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{tool.detail}</p>

@@ -53,7 +53,7 @@ export function WeeklyGoalsWidget() {
   }
 
   if (error) {
-    return <div className="surface-card flex flex-col gap-4 border-warn-200 bg-warn-50/60 p-6 text-sm text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/20 dark:text-warn-200 sm:flex-row sm:items-center sm:justify-between"><p>Não foi possível carregar o resumo semanal.</p><button type="button" onClick={() => { setError(null); setLoading(true); setReloadCount((count) => count + 1); }} className="min-h-11 rounded-xl border border-warn-300 px-4 font-bold transition hover:bg-warn-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warn-600 focus-visible:ring-offset-2 dark:border-warn-800 dark:hover:bg-warn-900/40">Tentar novamente</button></div>;
+    return <div className="surface-card flex flex-col gap-4 border-warn-200 bg-warn-50/60 p-6 text-sm text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/20 dark:text-warn-200 sm:flex-row sm:items-center sm:justify-between"><p>Não foi possível carregar o resumo semanal.</p><button type="button" onClick={() => { setError(null); setLoading(true); setReloadCount((count) => count + 1); }} className="min-h-11 rounded-full border border-warn-300 px-4 font-bold transition hover:bg-warn-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warn-600 focus-visible:ring-offset-2 dark:border-warn-800 dark:hover:bg-warn-900/40">Tentar novamente</button></div>;
   }
 
   if (!summary) return null;

@@ -163,7 +163,7 @@ export function ProfileLearningHistoryAndCertificates() {
             </p>
             <Link
               href="/cursos"
-              className="mt-3 inline-block bg-primary text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-primary/90 transition"
+              className="mt-3 inline-block bg-primary text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-primary/90 transition"
             >
               Explorar Cursos
             </Link>
@@ -235,7 +235,7 @@ export function ProfileLearningHistoryAndCertificates() {
                         `/api/certificates/${cert.id}/download`
                       }
                       download
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <Download size={14} /> Baixar PDF Assinado
                     </a>
@@ -245,7 +245,7 @@ export function ProfileLearningHistoryAndCertificates() {
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <Download size={14} /> Baixar PDF
                     </a>

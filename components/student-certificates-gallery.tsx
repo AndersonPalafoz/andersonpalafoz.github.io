@@ -215,14 +215,14 @@ export function StudentCertificatesGallery() {
             type="button"
             onClick={handleDownloadAll}
             disabled={batchDownloading || certificates.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300"
           >
             <Download size={15} /> {batchDownloading ? "Preparando ZIP..." : "Baixar todos em ZIP"}
           </button>
           <button
             type="button"
             onClick={handleExportHistoryPdf}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary/90 shadow-sm"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary/90 shadow-sm"
           >
             <FileText size={15} /> Exportar Histórico em PDF
           </button>
@@ -331,7 +331,7 @@ export function StudentCertificatesGallery() {
                         href={downloadUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary/90"
+                        className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary/90"
                       >
                         <Download size={14} /> {cert.signedPdfUrl ? "Baixar PDF assinado" : "Baixar PDF oficial"}
                       </a>

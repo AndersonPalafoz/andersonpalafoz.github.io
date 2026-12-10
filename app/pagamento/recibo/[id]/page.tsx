@@ -183,11 +183,11 @@ export default function ReceiptDetailPage() {
         </div>
 
         <footer className="flex flex-col gap-3 pt-4 print:hidden sm:flex-row">
-          <Button onClick={handlePrint} className="h-12 flex-1 gap-2 rounded-xl bg-primary font-semibold text-white shadow-md hover:bg-primary/90">
+          <Button onClick={handlePrint} className="h-12 flex-1 gap-2 rounded-full bg-primary font-semibold text-white shadow-md hover:bg-primary/90">
             <Printer size={18} aria-hidden="true" /> Imprimir / salvar PDF
           </Button>
           <Link href="/dashboard/compras" className="flex-1">
-            <Button variant="outline" className="h-12 w-full gap-2 rounded-xl font-semibold">
+            <Button variant="outline" className="h-12 w-full gap-2 rounded-full font-semibold">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar às compras
             </Button>
           </Link>

@@ -562,11 +562,11 @@ export default function AdminCmsPage() {
                   type="button"
                   variant="outline"
                   onClick={() => setPreviewOpen(true)}
-                  className="w-full border-border dark:border-border font-bold text-xs h-11 rounded-xl gap-1.5 hover:bg-muted/60"
+                  className="w-full border-border dark:border-border font-bold text-xs h-11 rounded-full gap-1.5 hover:bg-muted/60"
                 >
                   <Eye size={15} className="text-primary" /> Pré-visualizar
                 </Button>
-                <Button type="submit" disabled={saving} className="w-full bg-primary hover:bg-primary/90 text-white font-black text-xs h-11 rounded-xl shadow-md shadow-primary/20 gap-1.5">
+                <Button type="submit" disabled={saving} className="w-full bg-primary hover:bg-primary/90 text-white font-black text-xs h-11 rounded-full shadow-md shadow-primary/20 gap-1.5">
                   {saving ? <Loader2 className="animate-spin" size={15} /> : <Save size={15} />}
                   Salvar Bloco
                 </Button>
@@ -591,7 +591,7 @@ export default function AdminCmsPage() {
                 <Folder className="text-primary" size={18} />
                 <h3 className="font-extrabold text-foreground dark:text-foreground text-sm">Gerenciador de Mídia (Arraste arquivos aqui)</h3>
               </div>
-              <Button onClick={() => fileInputRef.current?.click()} size="sm" className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-9 rounded-xl gap-1.5">
+              <Button onClick={() => fileInputRef.current?.click()} size="sm" className="bg-primary hover:bg-primary/90 text-white font-bold text-xs h-9 rounded-full gap-1.5">
                 <UploadCloud size={14} /> Enviar Arquivo
               </Button>
             </div>
@@ -605,7 +605,7 @@ export default function AdminCmsPage() {
             <div className="rounded-2xl border border-primary/15 dark:border-brand-900/50 bg-primary/5 dark:bg-brand-950/20 p-4 text-xs text-muted-foreground dark:text-muted-foreground">
               <p className="font-bold text-foreground dark:text-border">A biblioteca completa usa dados paginados e filtros no servidor.</p>
               <p className="mt-1">Para pesquisar, visualizar ou copiar ativos já persistidos, abra a aba Biblioteca de mídia. O upload abaixo continua disponível para inserir rapidamente um arquivo real no bloco em edição.</p>
-              <Button type="button" variant="outline" onClick={() => setActiveTab("media")} className="mt-3 h-9 rounded-xl border-primary/25 dark:border-brand-900/50 bg-white dark:bg-card text-xs font-bold text-primary dark:text-brand-400 hover:bg-primary/5 dark:hover:bg-primary/15">Abrir biblioteca paginada</Button>
+              <Button type="button" variant="outline" onClick={() => setActiveTab("media")} className="mt-3 h-9 rounded-full border-primary/25 dark:border-brand-900/50 bg-white dark:bg-card text-xs font-bold text-primary dark:text-brand-400 hover:bg-primary/5 dark:hover:bg-primary/15">Abrir biblioteca paginada</Button>
             </div>
           </div>
           
@@ -749,7 +749,7 @@ export default function AdminCmsPage() {
                     <Button
                       size="sm"
                       onClick={() => handleRestoreRevision(rev.id)}
-                      className="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs h-9 rounded-xl shrink-0 gap-1"
+                      className="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs h-9 rounded-full shrink-0 gap-1"
                     >
                       Restaurar Versão
                     </Button>
@@ -780,19 +780,19 @@ export default function AdminCmsPage() {
               <div className="flex items-center gap-1 bg-muted dark:bg-muted p-1 rounded-xl">
                 <button
                   onClick={() => setPreviewDevice("mobile")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "mobile" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition ${previewDevice === "mobile" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
                 >
                   <Smartphone size={14} /> Celular
                 </button>
                 <button
                   onClick={() => setPreviewDevice("tablet")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "tablet" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition ${previewDevice === "tablet" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
                 >
                   <Tablet size={14} /> Tablet
                 </button>
                 <button
                   onClick={() => setPreviewDevice("desktop")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${previewDevice === "desktop" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition ${previewDevice === "desktop" ? "bg-white dark:bg-muted text-primary dark:text-brand-400 shadow-sm" : "text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white"}`}
                 >
                   <Monitor size={14} /> Desktop
                 </button>
@@ -823,7 +823,7 @@ export default function AdminCmsPage() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <Button onClick={() => setPreviewOpen(false)} className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 py-2.5 rounded-xl">
+              <Button onClick={() => setPreviewOpen(false)} className="bg-primary hover:bg-primary/90 text-white font-black text-xs px-6 py-2.5 rounded-full">
                 Fechar Pré-visualização
               </Button>
             </div>

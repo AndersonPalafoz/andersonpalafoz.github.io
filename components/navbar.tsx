@@ -332,7 +332,7 @@ export function Navbar() {
           </div>
 
           {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className="my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[#E5E7EB]/80 bg-[#FFFFFF]/95 px-2 py-4 shadow-[0_20px_50px_rgba(51,51,51,0.12)] backdrop-blur-xl dark:border-[#404040] dark:bg-[#262626]/95 lg:hidden">
-            {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between rounded-2xl bg-primary px-3.5 py-3 text-sm font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-100">Painel</span></Link>}
+            {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between rounded-full bg-primary px-3.5 py-3 text-sm font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-100">Painel</span></Link>}
             <div className="grid gap-1">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.label}</Link>)}
             </div>
@@ -341,7 +341,7 @@ export function Navbar() {
                 <Link href="/dashboard/desejos" onClick={() => setIsOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary"><span className="flex items-center gap-2"><Heart size={17} className={wishlistCount > 0 ? "fill-brand-600 text-primary" : ""} /> Meus cursos salvos</span>{wishlistCount > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-black text-white">{wishlistCount}</span>}</Link>
                 <Link href="/dashboard/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary"><User size={17} /> Meu Perfil e Faturamento</Link>
                 <button type="button" onClick={() => signOut()} className="flex items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-bold text-primary dark:text-brand-300 hover:bg-primary/5 dark:hover:bg-primary/10"><LogOut size={17} /> Sair</button>
-              </> : <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-xl bg-primary px-3 py-3 text-sm font-black text-white"><LogIn size={17} /> Entrar</Link>}
+              </> : <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-full bg-primary px-3 py-3 text-sm font-black text-white"><LogIn size={17} /> Entrar</Link>}
             </div>
           </div>}
         </div>

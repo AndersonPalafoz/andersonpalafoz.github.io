@@ -228,7 +228,7 @@ export default function AcademicReportsPage() {
   return (
       <div className="site-shell pb-28" aria-busy={loading}>
       {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-3 text-xs font-bold text-brand-700 sm:mx-auto dark:text-brand-100"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
-      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-brand-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-brand-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-brand-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
+      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-brand-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-brand-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
       {data && !data.academicDataStatus.gradesAvailable && <div role="status" aria-live="polite" className="mx-4 mt-4 max-w-7xl rounded-2xl border border-warn-500/30 bg-warn-500/10 px-4 py-3 text-sm font-semibold text-warn-800 sm:mx-auto dark:text-warn-100">Os alunos e as matrículas foram carregados. As notas externas estão temporariamente indisponíveis, por isso a média será exibida quando a consulta for restabelecida.</div>}
       {/* Toast Notification Banner */}
       {toastMessage && (
@@ -255,7 +255,7 @@ export default function AcademicReportsPage() {
           <div className="surface-card w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => { setSelectedStudentId(null); setStudentDetail(null); }}
-              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-xl bg-muted/50 transition"
+              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-full bg-muted/50 transition"
             >
               <X size={18} />
             </button>
@@ -528,7 +528,7 @@ export default function AcademicReportsPage() {
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Média</span><strong className="text-sm text-success-600">{r.averageGrade}</strong></div>
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Frequência</span><strong className="text-sm text-foreground">{r.attendanceRate}</strong></div>
                     </div>
-                    <button type="button" onClick={() => handleOpenStudentModal(r.id)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"><Eye size={14} /> Ver detalhes</button>
+                    <button type="button" onClick={() => handleOpenStudentModal(r.id)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"><Eye size={14} /> Ver detalhes</button>
                   </article>
                 ))}
               </div>
@@ -572,7 +572,7 @@ export default function AcademicReportsPage() {
                         <td className="px-4 py-4">
                           <button
                             onClick={(e) => { e.stopPropagation(); handleOpenStudentModal(r.id); }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-bold transition text-[11px]"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary font-bold transition text-[11px]"
                           >
                             <Eye size={14} /> Ver Detalhes
                           </button>
@@ -596,14 +596,14 @@ export default function AcademicReportsPage() {
                 <button
                   onClick={() => setPage((p) => Math.max(p - 1, 1))}
                   disabled={page === 1}
-                  className="px-3 py-1.5 rounded-xl border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
+                  className="px-3 py-1.5 rounded-full border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
                 >
                   Anterior
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(p + 1, data.pagination.totalPages))}
                   disabled={page === data.pagination.totalPages}
-                  className="px-3 py-1.5 rounded-xl border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
+                  className="px-3 py-1.5 rounded-full border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
                 >
                   Próxima
                 </button>
