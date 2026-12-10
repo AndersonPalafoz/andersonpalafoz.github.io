@@ -1734,7 +1734,7 @@ export default function TurmasExternasPage() {
   <div className="external-classes-page min-h-screen overflow-x-clip bg-background p-4 pb-24 font-sans text-foreground sm:p-6 lg:px-8 lg:py-7">
       <div className="mx-auto w-full max-w-7xl min-w-0 space-y-5 sm:space-y-6">
         {/* Cabeçalho */}
-        <header className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden rounded-[24px] border border-primary/15 bg-gradient-to-br from-primary/5 via-card/95 to-white px-5 py-5 shadow-sm backdrop-blur dark:border-primary/25 dark:bg-card/90 dark:from-primary/10 dark:via-stone-800/90 dark:to-stone-800 md:px-7 md:py-6">
+        <header className="relative flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden rounded-[24px] border border-primary/15 bg-card px-5 py-5 shadow-sm dark:border-primary/25 dark:bg-card/90 md:px-7 md:py-6">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <Link
@@ -2563,7 +2563,7 @@ export default function TurmasExternasPage() {
                         <div className="h-9 w-20 bg-muted dark:bg-muted rounded-xl" />
                       </div>
                     </div>
-                    <div className="grid grid-cols-4 gap-3 bg-muted/60 dark:bg-muted/40 p-3 rounded-2xl">
+                    <div className="grid grid-cols-1 gap-3 bg-muted/60 dark:bg-muted/40 p-3 rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
                       {[1, 2, 3, 4].map((box) => (
                         <div key={box} className="h-10 bg-muted dark:bg-muted rounded-xl" />
                       ))}

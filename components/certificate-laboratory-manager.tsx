@@ -112,7 +112,7 @@ export function CertificateLaboratoryManager() {
         <CardHeader className="border-b border-border/70 bg-[radial-gradient(circle_at_top_right,rgba(214,40,40,0.12),transparent_38%),linear-gradient(135deg,hsl(var(--muted)/0.72),hsl(var(--card))_55%)] px-5 py-6 sm:px-8 sm:py-8">
           <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
             <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-xl shadow-brand-600/25">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-xl shadow-brand-600/25">
                 <Palette size={22} />
               </div>
               <div className="min-w-0">
@@ -181,7 +181,7 @@ export function CertificateLaboratoryManager() {
               </TabsList>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-gradient-to-r from-background to-muted/30 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/30 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="flex min-w-0 items-start gap-3">
                 <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"><Sliders size={15} /></div>
                 <div className="min-w-0">

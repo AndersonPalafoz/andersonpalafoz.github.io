@@ -201,7 +201,7 @@ export default function StudentReportPage() {
                       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Frequência registrada</strong><span className="text-[10px] font-semibold text-muted-foreground">Limite máx. faltas: {enrol.maxAbsencePercent}%</span></div>
                       {enrol.attendance.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma presença registrada nesta turma.</p> : (
                         <>
-                          <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
+                          <div className="grid grid-cols-1 gap-2 text-center text-[10px] sm:grid-cols-3">
                             <div className="rounded-xl bg-success-50 p-2 text-success-700 dark:bg-success-950/30 dark:text-success-300"><strong className="block text-base">{enrol.attendanceSummary.present}</strong>Presenças</div>
                             <div className="rounded-xl bg-primary/5 p-2 text-primary dark:bg-brand-950/30 dark:text-brand-300"><strong className="block text-base">{enrol.attendanceSummary.absent}</strong>Faltas ({enrol.attendanceSummary.absencePercent ?? 0}%)</div>
                             <div className="rounded-xl bg-warn-50 p-2 text-warn-700 dark:bg-warn-950/30 dark:text-warn-300"><strong className="block text-base">{enrol.attendanceSummary.late}</strong>Atrasos</div>

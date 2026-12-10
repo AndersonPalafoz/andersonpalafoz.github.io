@@ -2,11 +2,12 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
   BookOpen,
   GraduationCap,
   Heart,
+  Languages,
   Lightbulb,
+  MonitorSmartphone,
   Users,
 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -22,47 +23,51 @@ export const metadata = {
 
 const timelineEvents = [
   {
-    period: "Formação Inicial e Graduação",
+    period: "Licenciatura em Letras — UFBA",
     titulo: "Licenciatura em Letras com Inglês pela UFBA",
     descricao:
-      "Conclusão da graduação na Universidade Federal da Bahia (UFBA), com imersão em linguística aplicada, morfossintaxe e metodologias modernas de aquisição de segunda língua.",
+      "Sou licenciado em Letras com Inglês pela UFBA, com formação em linguística aplicada, morfossintaxe e metodologias de ensino de segunda língua.",
   },
   {
-    period: "Aprofundamento Acadêmico",
+    period: "Bacharelado em Inglês — UFBA, em curso",
     titulo: "Bacharelado em Inglês na UFBA",
     descricao:
-      "Continuidade dos estudos acadêmicos na UFBA, com foco avançado em literatura de língua inglesa, análise sintática e produção crítica.",
+      "Estou cursando o bacharelado em Inglês na UFBA, com conclusão prevista para 2027, aprofundando literatura, sintaxe e produção acadêmica.",
   },
   {
-    period: "Atuação Pedagógica",
-    titulo: "Ensino de Inglês e Projetos Comunitários",
+    period: "Sala de aula — rede pública, PROFICI, SIMAL e MegaWorks",
+    titulo: "Ensino de inglês em sala de aula",
     descricao:
-      "Atuação no planejamento de aulas para iniciantes e jovens, unindo rigor metodológico, letramento étnico-racial e ferramentas digitais.",
+      "Dou aula na rede pública em Salvador, no PROFICI/UFBA, no SIMAL e na MegaWorks — do básico ao intermediário, com turmas de jovens e adultos.",
   },
   {
-    period: "Inovação Educacional",
-    titulo: "Plataforma Digital e Knowledge Hub",
+    period: "Plataforma própria",
+    titulo: "Plataforma digital com cursos e materiais",
     descricao:
-      "Desenvolvimento de ecossistema próprio para centralizar cursos, materiais didáticos exclusivos e recursos interativos baseados no modelo ESA.",
+      "Escrevo meus próprios materiais e organizo cursos, worksheets e guias nesta plataforma, sempre no modelo ESA.",
   },
 ];
 
 const researchInterests = [
   {
+    icon: Languages,
     titulo: "Morfologia e Sintaxe",
-    descricao: "Investigação da estrutura frasal e verbos inacusativos/inergativos na aquisição do inglês.",
+    descricao: "Estrutura frasal e verbos inacusativos e inergativos na aquisição do inglês.",
   },
   {
+    icon: Users,
     titulo: "Letramento Étnico-Racial",
-    descricao: "Integração de representatividade e inclusão social na prática de ensino de línguas.",
+    descricao: "Representatividade e inclusão social na prática de ensino de línguas.",
   },
   {
+    icon: MonitorSmartphone,
     titulo: "Tecnologia e Ferramentas Digitais na Educação",
-    descricao: "Uso inteligente de ferramentas digitais e recursos digitais avançados para personalização de estudos.",
+    descricao: "Ferramentas digitais para personalizar o estudo de cada aluno.",
   },
   {
+    icon: BookOpen,
     titulo: "Quadrinhos como Ferramenta Pedagógica",
-    descricao: "Uso de narrativas visuais e quadrinhos para dinamizar a leitura e a compreensão de vocabulário.",
+    descricao: "Narrativas visuais e quadrinhos para dinamizar a leitura e a compreensão de vocabulário.",
   },
 ];
 
@@ -113,9 +118,9 @@ export default function SobrePage() {
             <div className="relative">
               <div className="surface-card p-8 sm:p-10">
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-400">Resumo Profissional</p>
-                <h2 className="mt-3 text-2xl font-black text-foreground dark:text-foreground">Compromisso com a excelência acadêmica</h2>
+                <h2 className="mt-3 text-2xl font-black text-foreground dark:text-foreground">O que eu faço, na prática</h2>
                 <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
-                  Com sólida formação universitária e atuação em Salvador (Bahia), Anderson alia o rigor teórico da linguística à aplicação prática em sala de aula, ajudando alunos a destravarem o inglês com segurança e autonomia.
+                  Sou licenciado em Letras com Inglês pela UFBA e dou aula na rede pública em Salvador, no PROFICI/UFBA, no SIMAL e na MegaWorks. Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
                 </p>
                 <div className="mt-8 grid grid-cols-2 gap-6 border-t border-border dark:border-border pt-6">
                   <div>
@@ -140,7 +145,7 @@ export default function SobrePage() {
             <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-400">Base Universitária</p>
             <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Formação Acadêmica e Pesquisa</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-sm">
-              Trajetória consolidada na Universidade Federal da Bahia, com foco em estudos linguísticos avançados.
+              Trajetória na UFBA, da licenciatura ao bacharelado em curso, com pesquisa em linguística.
             </p>
           </div>
 
@@ -185,7 +190,7 @@ export default function SobrePage() {
             <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-400">Evolução</p>
             <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Linha do Tempo Profissional</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-sm">
-              Passos marcantes na consolidação da carreira docente e acadêmica.
+              Os passos da minha formação e do meu trabalho, em ordem.
             </p>
           </div>
 
@@ -218,7 +223,7 @@ export default function SobrePage() {
             {researchInterests.map((item) => (
               <div key={item.titulo} className="surface-card interactive-card p-6">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
-                  <Award size={22} aria-hidden="true" />
+                  <item.icon size={22} aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 font-black text-foreground dark:text-foreground">{item.titulo}</h3>
                 <p className="mt-2 text-xs leading-6 text-muted-foreground dark:text-muted-foreground">{item.descricao}</p>
@@ -235,10 +240,10 @@ export default function SobrePage() {
             <div>
               <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-400">Metodologia ESA</p>
               <h2 className="text-3xl font-black leading-tight sm:text-4xl text-foreground dark:text-foreground">
-                Filosofia de Ensino Baseada em Objetivos Claros
+                Como eu ensino
               </h2>
               <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
-                O ensino de inglês não deve ser mecânico. A abordagem pedagógica prioriza o modelo <strong className="font-semibold text-foreground dark:text-foreground">Engage, Study, Activate (ESA)</strong>, separando momentos de aquecimento, estudo aprofundado de morfologia/sintaxe e ativação prática individualizada.
+                Eu não acredito em inglês mecânico. Nas minhas aulas, eu uso o modelo <strong className="font-semibold text-foreground dark:text-foreground">Engage, Study, Activate (ESA)</strong>: a gente começa aquecendo com o tema, estuda morfologia e sintaxe em contexto e termina usando o inglês de verdade.
               </p>
               <ul className="mt-6 space-y-3 text-muted-foreground dark:text-muted-foreground text-sm">
                 <li className="flex items-center gap-3">
@@ -354,8 +359,8 @@ export default function SobrePage() {
         <div className="mx-auto flex max-w-7xl flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-brand-300">Próximo passo</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Quer aprender inglês com uma abordagem clara?</h2>
-            <p className="mt-3 leading-7 text-white/85">Conheça as aulas e encontre o formato mais adequado para seus objetivos.</p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Quer começar? Me chama e a gente descobre seu nível.</h2>
+            <p className="mt-3 leading-7 text-white/85">Conheça as aulas ou me chama no WhatsApp — a gente descobre seu nível juntos.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>

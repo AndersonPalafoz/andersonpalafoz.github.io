@@ -90,7 +90,7 @@ export function ProfessorSummaryDashboard() {
 
   return (
     <div className="space-y-8">
-      <section className="overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-brand-50 via-card to-card p-5 shadow-[0_18px_45px_rgba(220,38,38,0.08)] dark:border-brand-900/40 dark:from-primary/10 sm:p-6">
+      <section className="overflow-hidden rounded-3xl border border-primary/25 bg-brand-50 p-5 shadow-[0_18px_45px_rgba(220,38,38,0.08)] dark:border-brand-900/40 dark:bg-primary/10 sm:p-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Fila de trabalho docente</p><h2 className="mt-1 text-xl font-black text-foreground">Prioridades da sua área</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Acesse diretamente os fluxos que mais exigem uma decisão pedagógica.</p></div>
           <span className="w-fit rounded-full border border-primary/25 bg-background/80 px-3 py-1 text-[10px] font-black text-primary dark:border-brand-900/50 dark:text-brand-300">{questions.length + classes.length} sinal(is) no resumo</span>

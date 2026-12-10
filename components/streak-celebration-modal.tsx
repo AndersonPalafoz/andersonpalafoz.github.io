@@ -47,7 +47,7 @@ export function StreakCelebrationModal() {
           <X size={18} aria-hidden="true" />
         </button>
 
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-warn-400 to-brand-600 text-white shadow-lg shadow-brand-600/30 animate-bounce">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 animate-bounce">
           <Flame size={40} className="fill-white" aria-hidden="true" />
         </div>
 

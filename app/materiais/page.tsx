@@ -110,7 +110,6 @@ export default function MateriaisPage() {
     <div className="w-full">
       {/* Hero Section */}
       <section className="public-hero relative px-4 py-20 md:px-8 lg:px-16 border-b border-border dark:border-border">
-        <div className="pointer-events-none absolute -right-32 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl dark:bg-muted/60" />
         <div className="max-w-7xl mx-auto w-full">
           <div className="space-y-8 max-w-3xl">
             <PageHeader
@@ -119,7 +118,7 @@ export default function MateriaisPage() {
                 <>
                   Materiais
                   <br />
-                  <span className="text-primary">para estudar melhor</span>
+                  <span className="text-primary">para estudar inglês</span>
                 </>
               }
               lede="Explore worksheets, guias, recursos interativos e templates autorais para praticar inglês com autonomia — do nível A1 ao C2."

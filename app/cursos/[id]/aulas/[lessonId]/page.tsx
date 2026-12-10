@@ -431,7 +431,7 @@ export default function LessonPageClient() {
           <div className="border-t border-border pt-6 space-y-6">
             <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas (Listening & Speaking)</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-2xl bg-gradient-to-br from-primary/5 to-warn-50 dark:from-primary/15 dark:to-warn-950/30 border border-primary/25 dark:border-primary/30 space-y-4">
+              <div className="p-6 rounded-2xl bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 space-y-4">
                 <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Compreensão Auditiva</span><span className="text-xs text-muted-foreground dark:text-muted-foreground font-medium">Listening Exercise</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground dark:text-foreground text-base">Ouça o áudio de referência</h4>
                 <p className="text-xs text-muted-foreground dark:text-muted-foreground dark:text-muted-foreground leading-relaxed">Pratique a escuta ativa acompanhando o diálogo principal da aula.</p>
@@ -455,7 +455,7 @@ export default function LessonPageClient() {
                 )}
               </div>
 
-              <div className="p-6 rounded-2xl bg-gradient-to-br from-brand-50 to-brand-50 border border-brand-100 space-y-4">
+              <div className="p-6 rounded-2xl bg-brand-50 border border-brand-100 space-y-4">
                 <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-brand-600 bg-white px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-xs text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">Speaking Ativo</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Grave sua voz e acompanhe suas tentativas</h4>
                 <p className="text-xs text-muted-foreground dark:text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Atividade de conversação guiada."}</p>
@@ -496,7 +496,7 @@ export default function LessonPageClient() {
       {certificateCelebration && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="certificate-celebration-title">
           <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-primary/25 bg-white p-8 text-center shadow-2xl animate-in fade-in zoom-in-95">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-primary via-warn-400 to-primary" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-primary" />
             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-warn-100 text-warn-600 animate-bounce"><PartyPopper size={42} /></div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Conquista desbloqueada</p>
             <h2 id="certificate-celebration-title" className="mt-2 text-3xl font-black text-foreground">Parabéns! Curso concluído.</h2>

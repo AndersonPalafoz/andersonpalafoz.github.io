@@ -99,7 +99,7 @@ export default async function DashboardPage() {
         <div>
           <span className="section-kicker">Área do aluno</span>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Olá, {primeiroNome}</h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">Aqui está um resumo do seu progresso e dos próximos passos da sua jornada.</p>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">Aqui está um resumo do seu progresso e dos próximos passos.</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-2 rounded-2xl border border-primary/15 bg-muted px-4 py-3 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300 sm:flex">

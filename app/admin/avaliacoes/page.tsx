@@ -144,7 +144,7 @@ export default function AdminAvaliacoesPage() {
               <div className="overflow-hidden rounded-xl border border-border bg-background p-3 text-center"><img src={pendingImageUrl} alt="Pré-visualização" style={{ width: imageWidth, maxWidth: "100%", height: "auto", margin: "0 auto", borderRadius: "8px" }} /></div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">Tamanho / Largura da imagem no enunciado</label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   {[{ label: "Pequena (30%)", value: "30%" }, { label: "Média (50%)", value: "50%" }, { label: "Grande (80%)", value: "80%" }, { label: "Completa (100%)", value: "100%" }].map((opt) => <button key={opt.value} type="button" onClick={() => setImageWidth(opt.value)} className={`rounded-xl border p-2.5 text-xs font-bold transition-all ${imageWidth === opt.value ? "border-primary bg-primary/5 text-primary shadow-xs" : "border-border bg-card text-card-foreground hover:bg-background"}`}>{opt.label}</button>)}
                 </div>
               </div>

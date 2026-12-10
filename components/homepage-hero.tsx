@@ -10,62 +10,62 @@ const heroImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image
 
 export function HomepageHero({ title }: { title: string }) {
   return (
-    <section aria-labelledby="homepage-hero-title" className="bg-[#F3F4F6] px-5 py-6 dark:bg-[#1F1F1F] sm:px-8 sm:py-8 lg:px-12">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#D62828] via-[#B91C1C] to-[#A81E1E] text-white shadow-[0_30px_70px_rgba(51,51,51,0.28)] ring-1 ring-black/10">
-        <div className="grid min-[900px]:min-h-[450px] min-[900px]:grid-cols-[0.92fr_1.08fr]">
-          <div className="order-2 flex flex-col items-start justify-center px-6 py-9 sm:px-10 sm:py-11 min-[900px]:order-1 min-[900px]:px-12 min-[900px]:py-8">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-white/80 sm:text-sm">
-              Aulas de inglês com Anderson Palafoz
-            </p>
-            <h1 id="homepage-hero-title" className="max-w-xl font-sans text-4xl font-black leading-[1.04] tracking-tight text-white sm:text-5xl min-[900px]:text-[2.5rem] min-[1280px]:text-[3.75rem]">
-              {title}
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
-              Aulas e materiais autorais com orientação direta, conectados aos seus objetivos e à sua rotina.
-            </p>
-            <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <a
-                href={CONTACT_WHATSAPP_TRIAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => track("homepage_cta_click", { action: "whatsapp", placement: "hero" })}
-                className="homepage-hero-primary-cta inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-bold text-[#B91C1C] shadow-[0_10px_25px_rgba(0,0,0,0.25)] transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#D62828]"
-              >
-                Agende uma aula experimental gratuita
-                <MessageCircle size={17} aria-hidden="true" />
-              </a>
-              <Link
-                href="/cursos"
-                onClick={() => track("homepage_cta_click", { action: "courses", placement: "hero" })}
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/70 px-5 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#D62828]"
-              >
-                Ver cursos
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
-            <p className="mt-4 text-sm text-white/85">
-              Não sabe seu nível?{" "}
-              <Link
-                href="/teste-de-nivel"
-                onClick={() => track("homepage_cta_click", { action: "level-test", placement: "hero" })}
-                className="font-bold text-white underline underline-offset-4 hover:text-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                Faça o teste gratuito de nível
-              </Link>
-            </p>
+    <section aria-labelledby="homepage-hero-title" className="bg-white px-5 py-10 dark:bg-[#1F1F1F] sm:px-8 sm:py-14 lg:px-12">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 min-[900px]:grid-cols-[1.05fr_0.95fr] min-[900px]:gap-14">
+        <div>
+          <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-primary sm:text-sm">
+            <span aria-hidden="true" className="h-0.5 w-8 shrink-0 bg-primary" />
+            Aulas de inglês com Anderson Palafoz
+          </p>
+          <h1 id="homepage-hero-title" className="max-w-xl font-sans text-4xl font-black leading-[1.04] tracking-tight text-[#262626] dark:text-[#F3F4F6] sm:text-5xl min-[1280px]:text-[3.75rem]">
+            {title}
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-7 text-[#737373] dark:text-[#A3A3A3] sm:text-lg sm:leading-8">
+            Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.
+          </p>
+          <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <a
+              href={CONTACT_WHATSAPP_TRIAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("homepage_cta_click", { action: "whatsapp", placement: "hero" })}
+              className="homepage-hero-primary-cta inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              Agende uma aula experimental gratuita
+              <MessageCircle size={17} aria-hidden="true" />
+            </a>
+            <Link
+              href="/cursos"
+              onClick={() => track("homepage_cta_click", { action: "courses", placement: "hero" })}
+              className="inline-flex min-h-12 items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
+            >
+              Ver cursos
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
+          <p className="mt-4 text-sm text-[#737373] dark:text-[#A3A3A3]">
+            Não sabe seu nível?{" "}
+            <Link
+              href="/teste-de-nivel"
+              onClick={() => track("homepage_cta_click", { action: "level-test", placement: "hero" })}
+              className="font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
+            >
+              Faça o teste gratuito de nível
+            </Link>
+          </p>
+        </div>
 
-          <div className="relative order-1 aspect-[16/9] overflow-hidden bg-brand-950 min-[900px]:order-2 min-[900px]:aspect-auto min-[900px]:min-h-[450px]">
+        <div className="relative mx-auto w-full max-w-md min-[900px]:max-w-none">
+          <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 rounded-2xl border-2 border-primary" />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-950">
             <Image
               src={heroImage}
               alt="Fotografia pessoal de Anderson Palafoz, sorrindo e usando terno azul-marinho"
               fill
-              sizes="(max-width: 899px) 100vw, 58vw"
+              sizes="(max-width: 899px) 100vw, 42vw"
               preload
               className="object-cover object-[75%_center]"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-950/45 via-transparent to-transparent" />
-            <div aria-hidden="true" className="absolute inset-0 ring-1 ring-inset ring-white/20" />
           </div>
         </div>
       </div>

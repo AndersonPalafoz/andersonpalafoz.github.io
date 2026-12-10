@@ -373,7 +373,7 @@ export default function AdminCmsPage() {
       {/* Abas Superiores do CMS */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-6">
         <div className="rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-sm">
-          <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Seções do CMS">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist" aria-label="Seções do CMS">
             {[
               { id: "content" as const, label: "Conteúdo", description: "Editar e publicar blocos", icon: Edit3 },
               { id: "media" as const, label: "Biblioteca de mídia", description: "Imagens, áudio e documentos", icon: Folder },

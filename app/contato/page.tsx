@@ -31,10 +31,10 @@ export const metadata = {
 const faqItems = [
   {
     pergunta: "Qual é o tempo de resposta?",
-    resposta: "Normalmente respondemos em até 24 horas úteis.",
+    resposta: "Normalmente respondo em até 24 horas úteis.",
   },
   {
-    pergunta: "Vocês oferecem aulas particulares?",
+    pergunta: "Você oferece aulas particulares?",
     resposta:
       "Sim. Envie uma mensagem contando seu objetivo, nível de inglês e disponibilidade para receber orientações sobre as aulas.",
   },
@@ -99,7 +99,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                   <span className="block text-primary">Anderson Palafoz</span>
                 </>
               }
-              lede="Tem uma dúvida sobre cursos, uma sugestão ou uma proposta de parceria? Escolha o canal mais conveniente e envie sua mensagem."
+              lede="Tem uma dúvida sobre cursos, uma sugestão ou uma proposta de parceria? Me conta o que você precisa: dúvida sobre curso, sugestão ou parceria."
               actions={
                 <>
                   <a
@@ -127,7 +127,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 Atendimento
               </p>
               <h2 className="mt-3 text-2xl font-bold text-foreground dark:text-foreground">
-                Um canal aberto para sua jornada
+                Fala comigo direto
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground">
                 Seja para começar a estudar inglês ou desenvolver um projeto educacional, sua mensagem será recebida com atenção.

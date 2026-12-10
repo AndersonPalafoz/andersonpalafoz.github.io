@@ -17,10 +17,9 @@ export default async function BlogPage() {
   return (
     <div className="w-full">
       <section className="public-hero relative flex min-h-[62vh] items-center px-4 py-20 md:px-8 lg:px-16">
-        <div className="pointer-events-none absolute -right-36 top-12 h-80 w-80 rounded-full bg-primary/10 blur-3xl dark:bg-muted/60" />
         <div className="mx-auto w-full max-w-7xl">
           <PageHeader
-            kicker="Knowledge Hub"
+            kicker="Blog"
             title={
               <>
                 Blog de
@@ -28,7 +27,7 @@ export default async function BlogPage() {
                 <span className="text-primary">Inglês e Educação</span>
               </>
             }
-            lede="Artigos, dicas, insights e reflexões sobre ensino de inglês, linguística, educação e tecnologia."
+            lede="Escrevo sobre ensino de inglês, linguística e educação: o que eu uso em sala de aula e o que estou estudando."
             actions={
               <Link href="#artigos-publicados" className="btn-primary inline-flex min-h-12 items-center justify-center text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Explorar artigos</Link>
             }

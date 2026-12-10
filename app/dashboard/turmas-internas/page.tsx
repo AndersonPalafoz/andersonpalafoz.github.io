@@ -45,7 +45,7 @@ export default async function StudentInternalClassesPage() {
       <div className="page-container space-y-8">
         <header className="dashboard-hero rounded-3xl p-5 sm:p-8">
           <Link href="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel</Link>
-          <div className="flex items-start gap-4"><div className="rounded-2xl border border-border bg-muted p-3 text-primary dark:border-border dark:bg-muted dark:text-brand-300"><Layers3 size={26} aria-hidden="true" /></div><div><p className="section-kicker">Sua jornada</p><h1 className="mt-1 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Minhas turmas internas</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Acompanhe as turmas em que você está matriculado e acesse seus cursos com clareza.</p></div></div>
+          <div className="flex items-start gap-4"><div className="rounded-2xl border border-border bg-muted p-3 text-primary dark:border-border dark:bg-muted dark:text-brand-300"><Layers3 size={26} aria-hidden="true" /></div><div><p className="section-kicker">Minhas turmas</p><h1 className="mt-1 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Minhas turmas internas</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Acompanhe as turmas em que você está matriculado e acesse seus cursos com clareza.</p></div></div>
         </header>
         <StudentInternalClasses classes={classes} />
       </div>

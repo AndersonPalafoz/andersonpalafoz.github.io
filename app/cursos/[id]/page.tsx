@@ -339,7 +339,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
 
           <section
             aria-labelledby="google-drive-materials-title"
-            className="relative overflow-hidden rounded-3xl border border-brand-100 dark:border-border bg-gradient-to-br from-brand-50 via-white to-brand-50 dark:from-muted/30 dark:via-background dark:to-muted/25 p-5 shadow-sm sm:p-7"
+            className="relative overflow-hidden rounded-3xl border border-brand-100 dark:border-border bg-brand-50 dark:bg-muted/30 p-5 shadow-sm sm:p-7"
           >
             <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-brand-50/70 dark:bg-muted/30 blur-2xl" aria-hidden="true" />
             <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">

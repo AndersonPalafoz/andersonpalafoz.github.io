@@ -38,7 +38,7 @@ interface GrantedMedalRecord {
 const CATEGORY_META: Record<string, { label: string; description: string; tone: string }> = {
   manual: { label: "Manual", description: "Reconhecimento concedido por observação pedagógica.", tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/50 dark:bg-warn-950/30 dark:text-warn-200" },
   academic: { label: "Acadêmica", description: "Evidência ligada ao desenvolvimento de uma competência.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
-  achievement: { label: "Conquista", description: "Marco relevante alcançado na jornada do aluno.", tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200" },
+  achievement: { label: "Conquista", description: "Marco relevante alcançado na percurso do aluno.", tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200" },
   streak: { label: "Constância", description: "Regularidade e compromisso contínuo com os estudos.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
 };
 
@@ -63,7 +63,7 @@ const MEDAL_TEMPLATES: Record<string, { code: string; title: string; icon: strin
     code: "primeiro-passo-custom",
     title: "Primeiro Passo",
     icon: "🚀",
-    description: "Celebra o primeiro marco concluído na jornada de aprendizagem.",
+    description: "Celebra o primeiro marco concluído na percurso de aprendizagem.",
     requirement: "Concluir a primeira atividade ou aula com progresso persistido.",
   },
   streak: {

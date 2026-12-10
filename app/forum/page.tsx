@@ -114,7 +114,7 @@ export default function ForumPage() {
 
   return (
     <div className="page-container py-8 sm:py-10 space-y-8">
-      <div className="rounded-3xl bg-gradient-to-br from-[#D62828] via-[#B91C1C] to-[#A81E1E] p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="rounded-3xl bg-primary p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider"><MessageSquare size={15} /> Comunidade Acadêmica</div>
           <h1 className="text-3xl font-black tracking-tight">Fórum de Discussão e Prática</h1>

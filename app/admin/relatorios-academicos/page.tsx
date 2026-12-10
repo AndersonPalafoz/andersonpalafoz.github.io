@@ -508,7 +508,7 @@ export default function AcademicReportsPage() {
                       <div className="flex-1 space-y-2"><Skeleton className="h-4 w-48" /><Skeleton className="h-3 w-32" /></div>
                       <Skeleton className="h-7 w-24 rounded-lg" />
                     </div>
-                    <div className="mt-3 grid grid-cols-3 gap-3"><Skeleton className="h-8 rounded-lg" /><Skeleton className="h-8 rounded-lg" /><Skeleton className="h-8 rounded-lg" /></div>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"><Skeleton className="h-8 rounded-lg" /><Skeleton className="h-8 rounded-lg" /><Skeleton className="h-8 rounded-lg" /></div>
                   </div>
                 ))}
               </div>
@@ -523,7 +523,7 @@ export default function AcademicReportsPage() {
                       <div className="min-w-0"><p className="truncate font-black text-foreground">{r.studentName}</p><p className="truncate text-[11px] text-muted-foreground">{r.studentEmail}</p></div>
                       <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${r.dataSource === "Google Classroom" ? "border-primary/25 bg-primary/10 text-primary" : "border-brand-500/20 bg-brand-500/10 text-brand-600"}`}>{r.dataSource}</span>
                     </div>
-                    <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                    <div className="mt-4 grid grid-cols-1 gap-2 text-center sm:grid-cols-3">
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Cursos</span><strong className="text-sm text-foreground">{r.enrolledCoursesCount}</strong></div>
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Média</span><strong className="text-sm text-success-600">{r.averageGrade}</strong></div>
                       <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Frequência</span><strong className="text-sm text-foreground">{r.attendanceRate}</strong></div>

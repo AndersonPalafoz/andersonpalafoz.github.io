@@ -11,7 +11,7 @@ const superadminTools = [
 
 export function SuperadminControlCenter() {
   return (
-    <section className="overflow-hidden rounded-3xl border border-brand-100/80 bg-gradient-to-br from-brand-50 via-card to-card shadow-[0_16px_45px_rgba(91,33,182,0.08)] dark:border-stone-800/60 dark:from-stone-900/20" aria-labelledby="superadmin-control-center-title">
+    <section className="overflow-hidden rounded-3xl border border-brand-100/80 bg-brand-50 shadow-[0_16px_45px_rgba(91,33,182,0.08)] dark:border-stone-800/60 dark:bg-stone-900/20" aria-labelledby="superadmin-control-center-title">
       <div className="flex flex-col gap-4 border-b border-brand-100/70 p-5 dark:border-stone-800/40 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/20"><ShieldCheck size={21} /></span>

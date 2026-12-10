@@ -57,7 +57,7 @@ function CapabilityColumns({ isSuperadmin }: { isSuperadmin: boolean }) {
 export function AdminCapabilityMap({ isSuperadmin = false }: { isSuperadmin?: boolean }) {
   return (
     <section className="surface-card overflow-hidden rounded-3xl border border-border/70 shadow-[0_16px_45px_rgba(15,23,42,0.06)]" aria-labelledby="admin-capability-map-title">
-      <div className="border-b border-border/70 bg-gradient-to-r from-muted/60 via-card to-brand-50/50 p-5 dark:from-stone-900/30 dark:via-card dark:to-brand-950/20 sm:p-6">
+      <div className="border-b border-border/70 bg-muted/60 p-5 dark:bg-stone-900/30 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="section-kicker">Matriz operacional</p>

@@ -25,9 +25,8 @@ export default function DepoimentosPage() {
             <ArrowLeft size={15} /> Voltar para o início
           </Link>
           <PageHeader
-            kicker="Prova social"
-            title="Aprendizado que deixa marcas positivas."
-            lede="Conheça relatos publicados por alunos e compartilhe também a sua experiência de estudar inglês com uma metodologia clara, prática e acolhedora."
+            title="O que os alunos dizem."
+            lede="Aqui eu publico relatos de alunos — e você também pode compartilhar a sua experiência de estudar inglês comigo."
             actions={
               <a
                 href={googleProfileUrl}
@@ -43,7 +42,7 @@ export default function DepoimentosPage() {
         </div>
       </section>
 
-      <section className="border-b border-border bg-card px-4 py-16 dark:border-border dark:bg-background sm:px-6 lg:px-16"><div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start"><div><p className="text-xs font-black uppercase tracking-[0.16em] text-primary">O que vem depois</p><h2 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">Quer construir sua própria evolução?</h2><p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Conheça as aulas ou fale comigo para entender qual formato combina com seu objetivo.</p><div className="mt-6 flex flex-wrap gap-3"><Link href="/aulas" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Conhecer aulas</Link><Link href="/contato" className="inline-flex min-h-11 items-center rounded-xl border border-border px-5 py-3 text-sm font-black text-muted-foreground transition hover:border-primary/25 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:text-muted-foreground">Falar comigo</Link></div></div><EmptyState
+      <section className="border-b border-border bg-card px-4 py-16 dark:border-border dark:bg-background sm:px-6 lg:px-16"><div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start"><div><div className="mt-6 flex flex-wrap gap-3"><Link href="/aulas" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Conhecer aulas</Link><Link href="/contato" className="inline-flex min-h-11 items-center rounded-xl border border-border px-5 py-3 text-sm font-black text-muted-foreground transition hover:border-primary/25 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:text-muted-foreground">Falar comigo</Link></div></div><EmptyState
             icon={<MessageSquareQuote size={24} aria-hidden="true" />}
             title="Ainda não há depoimentos publicados aqui"
             description="Assim que os alunos compartilharem suas experiências, elas aparecem nesta página. Enquanto isso, veja as avaliações públicas no Google."

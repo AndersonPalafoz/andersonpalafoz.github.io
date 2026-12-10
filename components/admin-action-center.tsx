@@ -76,7 +76,7 @@ export function AdminActionCenter() {
 
   return (
     <section className="surface-card overflow-hidden rounded-3xl border border-border/70 shadow-[0_16px_45px_rgba(15,23,42,0.06)]">
-      <div className="flex flex-col gap-4 border-b border-border/70 bg-gradient-to-r from-brand-50/80 via-card to-card p-5 dark:from-primary/10 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex flex-col gap-4 border-b border-border/70 bg-brand-50/80 p-5 dark:bg-primary/10 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20"><ShieldCheck size={21} /></div>
           <div>

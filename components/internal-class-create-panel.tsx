@@ -118,7 +118,7 @@ export function InternalClassCreatePanel({ courses }: { courses: CourseOption[] 
   const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
   const sectionClass = "rounded-2xl border border-border/80 bg-background/65 p-4 shadow-sm sm:p-5";
 
-  return <section className="surface-card overflow-hidden border-primary/25 bg-gradient-to-br from-brand-50/80 via-card to-card p-0 shadow-sm dark:border-brand-950/60 dark:from-primary/10" aria-labelledby="create-internal-class-title">
+  return <section className="surface-card overflow-hidden border-primary/25 bg-brand-50/80 p-0 shadow-sm dark:border-brand-950/60 dark:bg-primary/10" aria-labelledby="create-internal-class-title">
     <div className="border-b border-primary/15 px-5 py-5 sm:px-7 sm:py-6 dark:border-primary/25">
       <div className="flex items-start justify-between gap-4">
         <div><p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Novo registro interno</p><h2 id="create-internal-class-title" className="mt-1 text-2xl font-black tracking-tight text-foreground">Criar turma interna</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Configure uma oferta acadêmica dentro da plataforma. Você poderá ajustar alunos, materiais e conteúdo depois.</p></div>

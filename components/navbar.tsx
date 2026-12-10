@@ -170,7 +170,7 @@ export function Navbar() {
   return (
     <>
       {toastMessage && (
-        <aside aria-label="Notificação do sistema" className="fixed bottom-24 right-5 z-50 bg-[#262626] dark:bg-muted text-white dark:text-foreground px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 border border-[#404040] dark:border-border">
+        <aside aria-label="Notificação do sistema" className="fixed bottom-24 right-5 z-50 max-sm:bottom-28 bg-[#262626] dark:bg-muted text-white dark:text-foreground px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 border border-[#404040] dark:border-border">
           <Check size={16} className="text-success-400 dark:text-success-600 shrink-0" />
           <span>{toastMessage}</span>
         </aside>
