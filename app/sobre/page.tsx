@@ -35,10 +35,10 @@ const timelineEvents = [
       "Estou cursando o bacharelado em Inglês na UFBA, com conclusão prevista para 2027, aprofundando literatura, sintaxe e produção acadêmica.",
   },
   {
-    period: "Sala de aula — rede pública, PROFICI, SIMAL e MegaWorks",
+    period: "Sala de aula — SIMAL e MegaWorks",
     titulo: "Ensino de inglês em sala de aula",
     descricao:
-      "Dou aula na rede pública em Salvador, no PROFICI/UFBA, no SIMAL e na MegaWorks — do básico ao intermediário, com turmas de jovens e adultos.",
+      "Dou aula no SIMAL e na MegaWorks — do básico ao intermediário, com turmas de jovens e adultos. O SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2026).",
   },
   {
     period: "Plataforma própria",
@@ -120,7 +120,7 @@ export default function SobrePage() {
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-400">Resumo Profissional</p>
                 <h2 className="mt-3 text-2xl font-black text-foreground dark:text-foreground">O que eu faço, na prática</h2>
                 <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
-                  Sou licenciado em Letras com Inglês pela UFBA e dou aula na rede pública em Salvador, no PROFICI/UFBA, no SIMAL e na MegaWorks. Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
+                  Sou licenciado em Letras com Inglês pela UFBA e dou aula no SIMAL e na MegaWorks — o SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2026). Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
                 </p>
                 <div className="mt-8 grid grid-cols-2 gap-6 border-t border-border dark:border-border pt-6">
                   <div>

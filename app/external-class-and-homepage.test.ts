@@ -60,7 +60,7 @@ describe("homepage content contract", () => {
 
   it("shows only verified academic and learning-scope claims", () => {
     expect(credibility).toContain("Licenciado em Letras — UFBA");
-    expect(credibility).toContain("Professor na rede pública em Salvador");
+    expect(credibility).toContain("Professor de inglês em Salvador");
     expect(credibility).toContain("Aulas do A1 ao B2; materiais até C1 e C2");
   });
 });
