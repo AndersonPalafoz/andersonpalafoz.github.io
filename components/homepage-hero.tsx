@@ -42,6 +42,14 @@ export function HomepageHero({ title }: { title: string }) {
               Ver cursos
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
+            <Link
+              href="/planos"
+              onClick={() => track("homepage_cta_click", { action: "plans", placement: "hero" })}
+              className="inline-flex min-h-12 items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
+            >
+              Ver planos e preços
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
           <p className="mt-4 text-sm text-[#737373] dark:text-[#A3A3A3]">
             Não sabe seu nível?{" "}
