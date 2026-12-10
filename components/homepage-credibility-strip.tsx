@@ -4,8 +4,8 @@ const credibilityPoints = [
     description: "Formação docente voltada ao ensino da língua inglesa.",
   },
   {
-    title: "Professor na rede pública em Salvador",
-    description: "Sala de aula em Salvador, além do PROFICI, do SIMAL e da MegaWorks.",
+    title: "Professor de inglês em Salvador",
+    description: "Aulas no SIMAL e na MegaWorks, em Salvador.",
   },
   {
     title: "Aulas do A1 ao B2; materiais até C1 e C2",
