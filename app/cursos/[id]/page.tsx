@@ -79,13 +79,13 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
       {modulesWithLessons.map(({ mod, lessons, completedInMod }) => {
         return (
           <div key={mod.id} className="surface-card p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="min-w-0">
                 <span className="text-xs font-bold uppercase tracking-wider text-primary">Módulo {mod.order}</span>
                 <h3 className="text-xl font-bold text-foreground mt-1">{mod.title}</h3>
                 {mod.description && <p className="text-foreground dark:text-muted-foreground text-sm mt-1">{mod.description}</p>}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <span className="text-xs font-semibold bg-muted px-3 py-1 rounded-full text-foreground dark:text-muted-foreground">
                   {completedInMod}/{lessons.length} concluídas
                 </span>
@@ -123,7 +123,6 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
                                 <CheckCircle size={12} aria-hidden="true" /> Concluída
                               </span>
                             )}
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">Listening & Speaking</span>
                           </div>
                           {lesson.description && (
                             <p className="text-xs text-muted-foreground dark:text-muted-foreground line-clamp-1">{lesson.description}</p>
@@ -259,12 +258,12 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
         />
 
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex shrink-0 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
               {formatLevel(course.level)}
             </span>
             {user && (
-                <span className="text-sm font-bold text-foreground bg-muted px-4 py-1.5 rounded-full">
+                <span className="min-w-0 text-sm font-bold text-foreground bg-muted px-4 py-1.5 rounded-full">
                 Progresso: {progressPercentage}% concluído {totalLessonsCount > 0 ? `(${completedLessonsCount}/${totalLessonsCount} aulas)` : "(aulas ainda não publicadas)"}
               </span>
             )}

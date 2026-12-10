@@ -13,11 +13,11 @@ export const metadata = {
 const faqItems = [
   {
     question: "Quais níveis de inglês são atendidos nas aulas?",
-    answer: "As aulas são planejadas para estudantes dos níveis A1 ao B2. A plataforma também disponibiliza materiais de estudo que podem chegar aos níveis C1 e C2.",
+    answer: "Eu planejo as aulas para estudantes dos níveis A1 ao B2. Os materiais que eu escrevo podem chegar aos níveis C1 e C2.",
   },
   {
     question: "Como funciona o acesso à área do aluno?",
-    answer: "Você pode entrar utilizando uma conta autorizada. Novas contas começam com acesso pendente e passam por uma análise antes de receberem permissões acadêmicas.",
+    answer: "Você entra com uma conta autorizada. Contas novas começam com acesso pendente: eu analiso seu pedido antes de liberar o acesso às aulas e aos materiais.",
   },
   {
     question: "Posso solicitar uma aula individual?",
@@ -29,15 +29,15 @@ const faqItems = [
   },
   {
     question: "Onde encontro materiais, vídeos e áudios?",
-    answer: "Os materiais ficam disponíveis na área de Materiais e podem incluir documentos, imagens, áudio e vídeo. Cursos, aulas e conteúdos do blog também podem utilizar esses formatos.",
+    answer: "Eu deixo os materiais na área de Materiais: documentos, imagens, áudio e vídeo. As aulas, os cursos e o blog também usam esses formatos.",
   },
   {
     question: "Como acompanho meu progresso?",
-    answer: "Na área do aluno, você pode consultar o avanço nas aulas, atividades e cursos. O professor também acompanha indicadores de frequência e participação.",
+    answer: "Na área do aluno, você acompanha seu avanço nas aulas, nas atividades e nos cursos. Eu acompanho sua frequência e sua participação por lá também.",
   },
   {
     question: "Como falar com um professor?",
-    answer: "Alunos aprovados podem utilizar o sistema de mensagens diretas para conversar comigo. Para dúvidas gerais, use a página de Contato.",
+    answer: "Se você já é aluno, pode me chamar nas mensagens diretas. Para dúvidas gerais, use a página de Contato.",
   },
   {
     question: "Como posso solicitar suporte?",
@@ -88,7 +88,7 @@ export default function FaqPage() {
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
             <p className="mt-2 text-white/85">Envie sua dúvida e receba uma orientação personalizada.</p>
           </div>
-          <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
     </main>

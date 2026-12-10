@@ -266,7 +266,7 @@ export default function UsuariosPage() {
           <div>
             <p className="section-kicker">{isSuperadmin ? "Superadministração" : "Administração acadêmica"}</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-4xl">Usuários e aprovações</h1>
-            <p className="mt-2 max-w-2xl text-muted-foreground dark:text-muted-foreground">Aprove cadastros, vincule alunos a professores e preserve o histórico. Promoções administrativas e exclusões definitivas permanecem sob governança global.</p>
+            <p className="mt-2 max-w-2xl text-muted-foreground dark:text-muted-foreground">Aprove cadastros e vincule alunos a professores. Promoções e exclusões definitivas só eu (superadmin) faço — o histórico fica guardado.</p>
           </div>
           <Button onClick={() => setShowCreateForm((current) => !current)} className="bg-primary text-white hover:bg-primary/90">
             <Plus size={17} className="mr-2" />

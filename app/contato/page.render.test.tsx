@@ -22,7 +22,7 @@ describe("ContatoPage server rendering", () => {
     const page = await ContatoPage({});
     const markup = renderToStaticMarkup(page);
 
-    expect(markup).toContain("Fale com o");
+    expect(markup).toContain("Fala comigo");
     expect(markup).toContain("Anderson Palafoz");
     expect(markup).toContain('id="contact-name"');
     expect(markup).toContain('id="contact-email"');

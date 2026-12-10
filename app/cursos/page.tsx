@@ -145,20 +145,19 @@ export default async function CursosPage() {
             <h2 id="metodo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Um caminho claro da compreensão ao uso real</h2>
             <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Cada etapa da aula tem um papel: eu preparo, a gente estuda junto e você usa o inglês de verdade.</p>
           </div>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
               { icon: Lightbulb, title: "Engage", text: "A gente começa pelo que você já sabe: eu conecto o tema à sua realidade antes de apresentar qualquer conteúdo novo." },
               { icon: BookOpen, title: "Study", text: "Eu explico vocabulário, gramática e pronúncia em contexto — não é lista solta, é dentro de frases que você vai usar." },
               { icon: PencilLine, title: "Practice", text: "Você pratica com atividades guiadas e recebe correção minha, com o que melhorar na hora." },
               { icon: Mic2, title: "Activate", text: "Você usa o inglês em tarefas de fala e escrita e em situações reais, no seu ritmo." },
             ].map(({ icon: Icon, title, text }, index) => (
-              <li key={title} className="surface-card p-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-muted-foreground">0{index + 1}</span>
-                  <Icon className="text-primary" size={22} aria-hidden="true" />
-                </div>
-                <h3 className="mt-5 font-black text-foreground dark:text-foreground">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{text}</p>
+              <li key={title} className="flex items-start gap-5 py-5">
+                <span className="text-2xl font-semibold text-primary">0{index + 1}</span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 font-black text-foreground dark:text-foreground">{title}<Icon className="text-primary" size={18} aria-hidden="true" /></span>
+                  <span className="mt-1 block text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
+                </span>
               </li>
             ))}
           </ol>

@@ -60,8 +60,8 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
       </Button>
 
       {showModal && certData && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-8 shadow-2xl relative space-y-6 border-8 border-primary/10 print:border-none">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center overflow-y-auto p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-8 shadow-2xl relative space-y-6 border-8 border-primary/10 print:border-none">
             <div className="text-center space-y-3">
               <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-2">
                 <Award size={36} />

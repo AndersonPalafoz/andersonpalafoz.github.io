@@ -11,18 +11,18 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
-    <nav aria-label="Você está aqui" className="mb-6 flex items-center space-x-2 text-sm">
-      <Link href="/" className="text-primary hover:text-brand-700 hover:underline">
+    <nav aria-label="Você está aqui" className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <Link href="/" className="shrink-0 text-primary hover:text-brand-700 hover:underline">
         Início
       </Link>
 
       {items.map((item, index) => (
-        <div key={index} className="flex items-center space-x-2">
-          <span className="text-muted-foreground" aria-hidden="true">/</span>
+        <div key={index} className="flex min-w-0 items-center gap-x-2">
+          <span className="shrink-0 text-muted-foreground" aria-hidden="true">/</span>
           {index === items.length - 1 ? (
-            <span aria-current="page" className="text-muted-foreground">{item.label}</span>
+            <span aria-current="page" className="min-w-0 truncate text-muted-foreground" title={item.label}>{item.label}</span>
           ) : (
-            <Link href={item.href} className="text-primary hover:text-brand-700 hover:underline">
+            <Link href={item.href} className="shrink-0 text-primary hover:text-brand-700 hover:underline">
               {item.label}
             </Link>
           )}

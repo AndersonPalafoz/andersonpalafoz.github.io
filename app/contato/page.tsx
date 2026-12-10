@@ -93,12 +93,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-20">
             <PageHeader
               kicker="Vamos conversar"
-              title={
-                <>
-                  Fale com o
-                  <span className="block text-primary">Anderson Palafoz</span>
-                </>
-              }
+              title="Fala comigo"
               lede="Tem uma dúvida sobre cursos, uma sugestão ou uma proposta de parceria? Me conta o que você precisa: dúvida sobre curso, sugestão ou parceria."
               actions={
                 <>
@@ -130,8 +125,9 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 Fala comigo direto
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground">
-                Seja para começar a estudar inglês ou desenvolver um projeto educacional, sua mensagem será recebida com atenção.
+                Seja para começar a estudar inglês ou desenvolver um projeto educacional, sua mensagem chega direto para mim.
               </p>
+              <p className="mt-4 text-sm font-semibold text-foreground dark:text-foreground">— Anderson Palafoz</p>
               <div className="mt-6 flex items-start gap-3 border-t border-border dark:border-border pt-6">
                 <Clock3 className="mt-0.5 shrink-0 text-primary" size={20} aria-hidden="true" />
                 <div>

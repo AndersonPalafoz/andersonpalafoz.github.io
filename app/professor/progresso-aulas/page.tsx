@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Mic, Clock, Filter, Volume2, MessageSquare, Search, Users, Activity, RotateCcw, ListChecks } from "lucide-react";
+import { ArrowLeft, AlertTriangle, CheckCircle2, Mic, Clock, Filter, Volume2, MessageSquare, Search, Users, Activity, RotateCcw, ListChecks } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -101,7 +101,7 @@ export default function ProfessorProgressSpeakingPage() {
       <div className="min-h-screen bg-muted/60 px-4 py-16 dark:bg-background sm:px-6 lg:px-8">
         <div className="max-w-xl mx-auto rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card p-8 rounded-3xl border border-primary/25 bg-muted/60 dark:bg-background text-center space-y-4 shadow-sm">
           <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto font-bold text-xl">
-            ⚠️
+            <AlertTriangle size={28} aria-hidden="true" />
           </div>
           <h2 className="text-2xl font-black text-foreground">Falha ao carregar progresso</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">{errorMessage}</p>

@@ -16,7 +16,7 @@ describe("external class deletion safeguards", () => {
     expect(page).toContain("aria-labelledby=\"delete-external-class-title\"");
     expect(page).toContain("Excluir definitivamente");
     expect(page).toContain("onClick={() => handleDeleteClass(cls.id)}");
-    const deletionHandler = page.slice(page.indexOf("const handleDeleteClass"), page.indexOf("const handleSaveStudent"));
+    const deletionHandler = page.slice(page.indexOf("const handleDeleteClass"), page.indexOf("const resendExternalStudentPassword"));
     expect(deletionHandler).not.toContain("window.confirm(");
   });
 

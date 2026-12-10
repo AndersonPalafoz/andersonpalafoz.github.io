@@ -930,7 +930,7 @@ export default function TeacherTasksPage() {
         {/* Modal de Confirmação de Exclusão */}
         {deleteModalOpen && activityToDelete && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className={`max-w-md w-full rounded-3xl p-6 shadow-2xl border space-y-4 animate-in fade-in zoom-in-95 ${darkMode ? "bg-muted border-border text-white" : "bg-white border-border text-foreground"}`}>
+            <div className={`max-w-md w-full rounded-3xl p-6 shadow-2xl border space-y-4 animate-in fade-in zoom-in-95 max-h-[90dvh] overflow-y-auto ${darkMode ? "bg-muted border-border text-white" : "bg-white border-border text-foreground"}`}>
               <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
                 <AlertTriangle size={24} />
               </div>

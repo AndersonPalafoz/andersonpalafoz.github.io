@@ -12,7 +12,6 @@ import { BookOpen, Award, CheckSquare, ArrowRight, Sparkles } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { WeeklyGoalsWidget } from "./metas-semanais";
 import { ClassroomGradesNotificationBanner } from "./classroom-notifications";
-import { OnboardingModal } from "@/components/onboarding-modal";
 import { ClassroomImportAction } from "@/components/classroom-import-action";
 import { WeeklyProgressChart } from "@/components/weekly-progress-chart";
 import { StreakCelebrationModal } from "@/components/streak-celebration-modal";
@@ -92,7 +91,6 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-10 pb-16">
       <StreakCelebrationModal />
-      <OnboardingModal />
       <MedalNotificationAlert />
 
       <header className="dashboard-hero flex flex-col gap-4 rounded-3xl border border-border p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7 dark:border-border">
@@ -103,7 +101,7 @@ export default async function DashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-2 rounded-2xl border border-primary/15 bg-muted px-4 py-3 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300 sm:flex">
-            <Sparkles size={16} /> Aprenda com clareza e propósito
+            <Sparkles size={16} /> Eu deixo seu progresso e seus próximos passos aqui
           </div>
           <DashboardPdfExport
             userName={session?.user?.name || "Aluno(a)"}

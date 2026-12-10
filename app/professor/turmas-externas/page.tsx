@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import Papa from "papaparse";
 import Link from "next/link";
 import { AcademicReportFilter, REPORT_MIN_GRADE, REPORT_MIN_ATTENDANCE, academicReportFilterLabel, filterAcademicReportRows, getMaxAbsenceFromMinimumAttendance, getMinimumAttendanceFromMaxAbsence, hasFailedByGrade, hasFailedByAttendance, summarizeAcademicReportRows } from "@/lib/external-academic-report";
-import { ArrowLeft, BookOpen, Building2, Plus, Trash2, Users, Loader2, AlertCircle, Search, Edit3, X, FileSpreadsheet, BarChart3, CheckCircle2, Award, FileText, Calendar, Mail, MoreVertical, Clock3, ClipboardCheck, AlertTriangle, Sparkles, RefreshCw } from "lucide-react";
+import { ArrowLeft, BookOpen, Building2, Plus, Trash2, Users, Loader2, AlertCircle, Search, Edit3, X, FileSpreadsheet, BarChart3, CheckCircle2, Award, FileText, Calendar, CalendarDays, Mail, MoreVertical, Clock3, ClipboardCheck, AlertTriangle, Sparkles, RefreshCw, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { calculateSimalComposite } from "@/lib/simal-grading";
 import { calculateCourseGrade, normalizeGradeInput, parseGradeNumber } from "@/lib/course-grading";
@@ -1748,7 +1748,7 @@ export default function TurmasExternasPage() {
                 <Building2 className="text-primary" size={26} /> Turmas externas
               </h1>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground pl-13 max-w-3xl">
+            <p className="text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground pl-12 max-w-3xl">
               Organize alunos, aulas, frequência, avaliações e materiais em um só lugar.
             </p>
           </div>
@@ -2000,9 +2000,9 @@ export default function TurmasExternasPage() {
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
               >
                 <option value="all">Todas as Frequências</option>
-                <option value="above_limit">Acima do Limite de Faltas 🚨</option>
-                <option value="near_limit">Próximos do Limite (80%-100%) ⚠️</option>
-                <option value="regular">Frequência Regular ✅</option>
+                <option value="above_limit">Acima do Limite de Faltas</option>
+                <option value="near_limit">Próximos do Limite (80%-100%)</option>
+                <option value="regular">Frequência Regular</option>
               </select>
             </div>
 
@@ -2655,9 +2655,9 @@ export default function TurmasExternasPage() {
                         <h3 className="text-xl sm:text-2xl font-black tracking-tight text-foreground dark:text-foreground">{cls.className}</h3>
                         <p className="text-xs font-semibold text-primary dark:text-brand-400">{cls.courseName}</p>
                         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground pt-1">
-                          {(cls as any).classDays && <span>🗓 Dias: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classDays}</strong></span>}
-                          {(cls as any).classTime && <span>⏰ Horário: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classTime}</strong></span>}
-                          {(cls as any).workloadHours && <span>⏱ Carga Horária: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).workloadHours}h</strong></span>}
+                          {(cls as any).classDays && <span className="inline-flex items-center gap-1"><CalendarDays size={13} aria-hidden="true" /> Dias: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classDays}</strong></span>}
+                          {(cls as any).classTime && <span className="inline-flex items-center gap-1"><Clock3 size={13} aria-hidden="true" /> Horário: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).classTime}</strong></span>}
+                          {(cls as any).workloadHours && <span className="inline-flex items-center gap-1"><Timer size={13} aria-hidden="true" /> Carga Horária: <strong className="text-foreground dark:text-muted-foreground">{(cls as any).workloadHours}h</strong></span>}
                         </div>
                         {cls.description && <p className="text-xs text-muted-foreground pt-1">{cls.description}</p>}
                         {canManage && (
@@ -2890,7 +2890,7 @@ export default function TurmasExternasPage() {
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
-                        <Award size={14} /> Notas & Avaliações ({cls.grades?.length || 0})
+                        <Award size={14} /> Notas ({cls.grades?.length || 0})
                       </button>
                       <button
                         type="button"
@@ -2901,7 +2901,7 @@ export default function TurmasExternasPage() {
                             : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-stone-800/70 dark:hover:text-white"
                         }`}
                       >
-                        <FileText size={14} /> Materiais Didáticos ({cls.materials?.length || 0})
+                        <FileText size={14} /> Materiais ({cls.materials?.length || 0})
                       </button>
                     </div>
 
@@ -2965,12 +2965,12 @@ export default function TurmasExternasPage() {
                                     </span>
                                     {isHighAbsence && (
                                       <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-primary/10 text-primary dark:bg-brand-950/80 dark:text-brand-300 flex items-center gap-1" title="Faltas acima do limite permitido!">
-                                        🚨 Faltas ({absencePercent.toFixed(0)}%)
+                                        <AlertTriangle size={11} aria-hidden="true" /> Faltas ({absencePercent.toFixed(0)}%)
                                       </span>
                                     )}
                                     {isLowGrade && (
                                       <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-warn-100 text-warn-800 dark:bg-warn-950/80 dark:text-warn-300 flex items-center gap-1" title="Média de notas abaixo de 6.0">
-                                        ⚠️ Nota Baixa ({avgGrade.toFixed(1)})
+                                        <AlertTriangle size={11} aria-hidden="true" /> Nota Baixa ({avgGrade.toFixed(1)})
                                       </span>
                                     )}
                                   </div>
@@ -3641,7 +3641,7 @@ export default function TurmasExternasPage() {
           }}
         >
           <section
-            className="w-full max-w-lg rounded-3xl border border-border bg-white p-6 text-foreground shadow-2xl dark:border-border dark:bg-card dark:text-foreground sm:p-8"
+            className="w-full max-w-lg rounded-3xl border border-border bg-white p-6 text-foreground shadow-2xl dark:border-border dark:bg-card dark:text-foreground sm:p-8 max-h-[90dvh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-external-class-title"

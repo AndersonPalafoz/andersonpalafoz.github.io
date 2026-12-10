@@ -15,7 +15,7 @@ const styles = {
 
 export function PanelRoleContext({ panel, email, role }: PanelRoleContextProps) {
   const effectiveRole = getEffectiveRole({ email, role });
-  const panelLabel = panel === "admin" ? "Centro de governança" : "Espaço de trabalho docente";
+  const panelLabel = panel === "admin" ? "Painel de administração" : "Espaço de trabalho docente";
   const description = effectiveRole === "superadmin"
     ? "Acesso global, incluindo CMS, operações financeiras e auditoria." 
     : effectiveRole === "admin"

@@ -203,7 +203,7 @@ export default function AdminDashboardPage() {
             </div>
             <h1 className="max-w-full break-words text-[clamp(1.85rem,8.4vw,2.5rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-4xl">Painel do {roleLabel(visibleRole)}</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {superadmin ? "Identidade, conteúdo do site, pagamentos e todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados, moderação e auditoria."}
+              {superadmin ? "Eu cuido da identidade, do conteúdo do site, dos pagamentos e de todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados, moderação e auditoria."}
             </p>
           </div>
           <div className="relative z-[1] min-w-0 rounded-2xl border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">

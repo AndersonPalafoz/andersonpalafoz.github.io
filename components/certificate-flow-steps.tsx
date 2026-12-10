@@ -43,7 +43,7 @@ export function CertificateFlowSteps({
                 </span>
                 <strong className="truncate text-[11px] font-black">{index + 1}. {step.title}</strong>
               </span>
-              {!compact && <span className={`mt-1 block truncate text-[10px] ${active ? "text-white/75" : "opacity-80"}`}>{step.description}</span>}
+              {!compact && <span className={`mt-1 hidden truncate text-[10px] sm:block ${active ? "text-white/75" : "opacity-80"}`}>{step.description}</span>}
             </li>
           );
         })}

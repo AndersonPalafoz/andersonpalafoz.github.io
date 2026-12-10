@@ -33,7 +33,7 @@ export default async function AdminCertificatesPage() {
               <FileSignature className="text-primary" /> Certificados
             </h1>
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Emita certificados pelo gerador oficial, revise pendências, gerencie modelos parametrizados e encaminhe documentos para assinatura. O laboratório com Fabric, Konva e GrapesJS permanece separado para experimentação e não participa da emissão oficial.
+              Eu emito, reviso e assino os certificados por aqui — pelo gerador oficial, com modelos e pendências. O laboratório com Fabric, Konva e GrapesJS fica separado, só para experimentação, e não participa da emissão oficial.
             </p>
           </div>
           <Link

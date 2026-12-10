@@ -316,11 +316,11 @@ export default function LessonPageClient() {
   return (
     <main className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border bg-white shadow-sm dark:border-border dark:bg-card">
-        <div className="container max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href={`/cursos/${courseId}${courseContextQuery}`} className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:text-foreground font-semibold transition">
-            <ChevronLeft size={20} /> Voltar ao Curso ({courseTitle})
+        <div className="container max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+          <Link href={`/cursos/${courseId}${courseContextQuery}`} className="flex min-w-0 items-center gap-2 text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:text-foreground font-semibold transition" title={`Voltar ao curso ${courseTitle}`}>
+            <ChevronLeft size={20} className="shrink-0" /> <span className="truncate">Voltar ao Curso ({courseTitle})</span>
           </Link>
-          <span className="text-xs font-mono font-bold text-muted-foreground">Aula #{lessonId}          </span>
+          <span className="shrink-0 text-xs font-mono font-bold text-muted-foreground">Aula #{lessonId}          </span>
         </div>
       </header>
 
@@ -342,7 +342,7 @@ export default function LessonPageClient() {
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-primary">{lesson?.type || "Aula Prática"}</span>
               <h1 className="text-2xl font-extrabold text-foreground dark:text-foreground mt-1">{lesson?.title || "Aula"}</h1>
-              <p className="text-sm text-muted-foreground mt-1">Plataforma Acadêmica Anderson Palafoz</p>
+              <p className="text-sm text-muted-foreground mt-1">Minhas aulas</p>
             </div>
             <Button onClick={handleToggleComplete} disabled={loadingProgress} className={`gap-2 font-bold h-12 px-6 rounded-xl ${completed ? "bg-success-600 hover:bg-success-700 text-white" : "bg-primary hover:bg-primary/90 text-white"}`}>
               <CheckCircle2 size={18} />
@@ -455,8 +455,8 @@ export default function LessonPageClient() {
                 )}
               </div>
 
-              <div className="p-6 rounded-2xl bg-brand-50 border border-brand-100 space-y-4">
-                <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-brand-600 bg-white px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-xs text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">Speaking Ativo</span></div>
+              <div className="p-6 rounded-2xl bg-brand-50 dark:bg-primary/15 border border-brand-100 dark:border-primary/30 space-y-4">
+                <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-xs text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">Speaking Ativo</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Grave sua voz e acompanhe suas tentativas</h4>
                 <p className="text-xs text-muted-foreground dark:text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Atividade de conversação guiada."}</p>
                 <div className="pt-2 space-y-3">
@@ -475,9 +475,9 @@ export default function LessonPageClient() {
                     <input type="file" accept="audio/*" disabled={!speakingActivity || savingSpeaking} onChange={(e) => { const f = e.target.files?.[0]; if (f) void submitSpeakingAudio(f); e.currentTarget.value = ""; }} className="mt-2 block w-full text-xs file:mr-3 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" />
                   </label>
 
-                  {latestFeedback && <div className="p-4 rounded-xl bg-white border border-brand-100 space-y-2 animate-fadeIn"><div className="flex items-center justify-between"><span className="text-xs font-bold text-brand-700">Resultado da tentativa</span><span className="text-xs font-extrabold px-2 py-0.5 rounded bg-success-100 text-success-800">{latestFeedback.aiScore ?? "—"}/100</span></div><p className="flex items-start gap-2 text-xs font-semibold text-primary"><MessageSquare size={14} className="mt-0.5 shrink-0" /><span>{latestFeedback.teacherFeedback || latestFeedback.aiFeedback}</span></p>{latestFeedback.teacherAudioFeedbackUrl && <audio controls src={latestFeedback.teacherAudioFeedbackUrl} className="h-8 w-full" aria-label="Feedback em áudio do professor" />}{latestFeedback.improvement !== null && <div className="flex items-center gap-2 rounded-lg bg-success-50 px-3 py-2 text-xs font-bold text-success-700"><TrendingUp size={14} /><span>{latestFeedback.improvement >= 0 ? "+" : ""}{latestFeedback.improvement} pontos vs tentativa anterior.</span></div>}</div>}
+                  {latestFeedback && <div className="p-4 rounded-xl bg-white dark:bg-black/20 border border-brand-100 dark:border-primary/30 space-y-2 animate-fadeIn"><div className="flex items-center justify-between"><span className="text-xs font-bold text-brand-700">Resultado da tentativa</span><span className="text-xs font-extrabold px-2 py-0.5 rounded bg-success-100 text-success-800">{latestFeedback.aiScore ?? "—"}/100</span></div><p className="flex items-start gap-2 text-xs font-semibold text-primary"><MessageSquare size={14} className="mt-0.5 shrink-0" /><span>{latestFeedback.teacherFeedback || latestFeedback.aiFeedback}</span></p>{latestFeedback.teacherAudioFeedbackUrl && <audio controls src={latestFeedback.teacherAudioFeedbackUrl} className="h-8 w-full" aria-label="Feedback em áudio do professor" />}{latestFeedback.improvement !== null && <div className="flex items-center gap-2 rounded-lg bg-success-50 px-3 py-2 text-xs font-bold text-success-700"><TrendingUp size={14} /><span>{latestFeedback.improvement >= 0 ? "+" : ""}{latestFeedback.improvement} pontos vs tentativa anterior.</span></div>}</div>}
 
-                  {speakingHistory.length > 0 && <div className="pt-2 border-t border-brand-50"><p className="text-xs font-bold text-foreground mb-2">Histórico ({speakingHistory.length})</p><div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">{speakingHistory.map((item) => <div key={item.id} className="flex items-center justify-between bg-white p-2 rounded-lg text-xs border border-brand-50"><span className="font-semibold text-foreground">Tentativa #{item.attemptNumber}</span><div className="flex items-center gap-2">{item.audioResponseUrl && <audio controls src={item.audioResponseUrl} className="h-6 max-w-[120px]" />}<span className="font-bold text-brand-600">{item.aiScore ?? "—"} pts</span></div></div>)}</div></div>}
+                  {speakingHistory.length > 0 && <div className="pt-2 border-t border-brand-50"><p className="text-xs font-bold text-foreground mb-2">Histórico ({speakingHistory.length})</p><div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">{speakingHistory.map((item) => <div key={item.id} className="flex items-center justify-between bg-white dark:bg-black/20 p-2 rounded-lg text-xs border border-brand-50 dark:border-primary/30"><span className="font-semibold text-foreground">Tentativa #{item.attemptNumber}</span><div className="flex items-center gap-2">{item.audioResponseUrl && <audio controls src={item.audioResponseUrl} className="h-6 max-w-[120px]" />}<span className="font-bold text-brand-600">{item.aiScore ?? "—"} pts</span></div></div>)}</div></div>}
                 </div>
               </div>
             </div>

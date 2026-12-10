@@ -22,7 +22,7 @@ describe("admin certificate workflow", () => {
     const page = read("app/admin/certificados/page.tsx");
     expect(page).toContain('title: "Certificados | Administração"');
     expect(page).toContain("3 etapas oficiais · laboratório experimental separado");
-    expect(page).toContain("O laboratório com Fabric, Konva e GrapesJS permanece separado para experimentação e não participa da emissão oficial.");
+    expect(page).toContain("O laboratório com Fabric, Konva e GrapesJS fica separado, só para experimentação, e não participa da emissão oficial.");
   });
 
   it("keeps the issued certificate list searchable, filterable and mobile-friendly", () => {

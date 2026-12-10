@@ -101,14 +101,14 @@ export default function AdminActivitiesPage() {
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary"><ArrowLeft size={16} />Voltar ao painel</Link>
-            <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-primary">Governança</p>
+            <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-primary">Histórico</p>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Atividades do super-admin</h1>
             <p className="mt-2 max-w-2xl text-muted-foreground">Histórico de aprovações, recusas, alterações de papel, exclusões lógicas e recuperações de contas.</p>
           </div>
           <Button type="button" variant="outline" onClick={() => void fetchActivities()} className="gap-2"><RefreshCw size={16} />Atualizar histórico</Button>
         </div>
 
-        <div className="mb-6 rounded-2xl border border-brand-500/30 bg-stone-900/20 text-brand-100"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Este registro é somente para consulta. Cada entrada identifica a conta afetada, o administrador responsável e o horário da ação.</p></div></div>
+        <div className="mb-6 rounded-2xl border border-brand-500/30 bg-stone-900/20 text-brand-100"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Eu deixo este registro só para consulta. Cada entrada mostra a conta afetada, quem fez a ação e quando.</p></div></div>
 
         <div className="mb-6 flex flex-wrap gap-2">
           <select value={filter} onChange={(event) => { setFilter(event.target.value as ActivityFilter); setOffset(0); }} className="field-control h-11 max-w-xs font-medium">

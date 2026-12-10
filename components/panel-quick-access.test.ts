@@ -7,7 +7,6 @@ const quickAccess = readFileSync(resolve(root, "components/panel-quick-access.ts
 const dashboardShell = readFileSync(resolve(root, "app/dashboard/dashboard-shell.tsx"), "utf8");
 const adminLayout = readFileSync(resolve(root, "app/admin/layout.tsx"), "utf8");
 const professorLayout = readFileSync(resolve(root, "app/professor/layout.tsx"), "utf8");
-const adminMobileNav = readFileSync(resolve(root, "components/admin-mobile-nav.tsx"), "utf8");
 
 describe("atalhos diretos entre áreas", () => {
   it("filtra atalhos administrativos, docentes e exclusivos de superadmin pela capacidade efetiva", () => {
@@ -23,7 +22,9 @@ describe("atalhos diretos entre áreas", () => {
     expect(dashboardShell).toContain('href: "/professor"');
     expect(adminLayout).toContain("DashboardShell");
     expect(professorLayout).toContain("DashboardShell");
-    expect(adminMobileNav).toContain('href: "/professor"');
-    expect(adminMobileNav).toContain('label: "Docência"');
+    // A navegação mobile administrativa vive no DashboardShell
+    // (components/admin-mobile-nav.tsx foi removido — ADM-12);
+    // o href "/professor" já é assertado acima neste mesmo teste.
+    expect(dashboardShell).toContain('label: "Docência"');
   });
 });

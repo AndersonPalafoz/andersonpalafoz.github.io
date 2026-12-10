@@ -81,7 +81,7 @@ export default function MeusCursosExternosPage() {
                 <BookOpen className="text-primary" size={26} /> Meus cursos, notas e frequência
               </h1>
             </div>
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground pl-13">
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground pl-12">
               Acompanhe seu desempenho acadêmico, notas lançadas pelos professores, taxa de presença e materiais disponibilizados.
             </p>
           </div>

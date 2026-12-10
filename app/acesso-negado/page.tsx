@@ -17,7 +17,7 @@ export default function DeniedAccessPage() {
             Voltar para o início
           </Link>
           <Link href="/contato" className="btn-secondary inline-flex min-h-12 items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-            Falar com Anderson
+            Fala comigo
           </Link>
         </div>
       </section>

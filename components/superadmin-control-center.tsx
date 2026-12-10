@@ -17,7 +17,7 @@ export function SuperadminControlCenter() {
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/20"><ShieldCheck size={21} /></span>
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-700 dark:text-brand-200">Camada exclusiva</p>
-            <h2 id="superadmin-control-center-title" className="mt-1 text-xl font-black text-foreground">Centro de governança global</h2>
+            <h2 id="superadmin-control-center-title" className="mt-1 text-xl font-black text-foreground">Meu centro de controle</h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">Ferramentas de marca, finanças e rastreabilidade. Essas ações não são disponibilizadas a administradores ou professores.</p>
           </div>
         </div>

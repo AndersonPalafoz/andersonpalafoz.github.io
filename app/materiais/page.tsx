@@ -5,7 +5,6 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Download, FileText, BookOpen, Zap, Headphones, PenTool, Search, Filter, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { GrammarGuidesSection } from "./guias-gramatica";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
@@ -203,22 +202,17 @@ export default function MateriaisPage() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" aria-busy="true" aria-label="Carregando materiais...">
+            <div className="divide-y divide-border border-y border-border" aria-busy="true" aria-label="Carregando materiais...">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="flex flex-col justify-between rounded-2xl border border-border/80 dark:border-border bg-white dark:bg-card p-8 shadow-sm animate-pulse">
-                  <div>
-                    <div className="flex items-start justify-between mb-4 gap-3">
-                      <div className="w-12 h-12 bg-muted dark:bg-muted rounded-xl" />
-                      <div className="w-16 h-6 bg-muted dark:bg-muted rounded-full" />
-                    </div>
-                    <div className="w-24 h-4 bg-muted dark:bg-muted rounded mb-3" />
-                    <div className="w-3/4 h-6 bg-muted dark:bg-muted rounded mb-3" />
-                    <div className="space-y-2 mb-6">
-                      <div className="w-full h-4 bg-muted dark:bg-muted rounded" />
-                      <div className="w-5/6 h-4 bg-muted dark:bg-muted rounded" />
-                    </div>
+                <div key={i} className="flex flex-col gap-4 py-6 sm:flex-row sm:items-start">
+                  <div className="h-12 w-12 shrink-0 animate-pulse rounded-2xl bg-muted dark:bg-muted" />
+                  <div className="min-w-0 flex-1 animate-pulse">
+                    <div className="h-4 w-24 rounded bg-muted dark:bg-muted" />
+                    <div className="mt-3 h-6 w-3/4 rounded bg-muted dark:bg-muted" />
+                    <div className="mt-2 h-4 w-full rounded bg-muted dark:bg-muted" />
+                    <div className="mt-2 h-4 w-5/6 rounded bg-muted dark:bg-muted" />
                   </div>
-                  <div className="w-full h-12 bg-muted dark:bg-muted rounded-xl" />
+                  <div className="h-12 w-full shrink-0 animate-pulse rounded-xl bg-muted dark:bg-muted sm:w-48" />
                 </div>
               ))}
             </div>
@@ -255,62 +249,55 @@ export default function MateriaisPage() {
               className="px-6 py-16 text-center"
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="divide-y divide-border border-y border-border">
               {filteredMaterials.map((material) => {
                 const Icon = CATEGORY_ICONS[material.category] || FileText;
                 return (
-                  <div
+                  <article
                     key={material.id}
-                    className="group interactive-card flex flex-col justify-between rounded-3xl border border-border/80 bg-white p-6 shadow-sm dark:border-border dark:bg-card sm:p-7"
+                    className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-start"
                   >
-                    <div>
-                      <div className="flex items-start justify-between mb-4 gap-3">
-                        <div className="w-12 h-12 bg-primary/5 dark:bg-brand-950 text-primary dark:text-brand-400 rounded-xl flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                          <Icon size={24} aria-hidden="true" />
-                        </div>
-                        <div className="flex flex-wrap justify-end gap-2">
-                          {completedMaterialIds.includes(Number(material.id)) && <span className="inline-flex items-center gap-1 rounded-full bg-success-50 dark:bg-success-950/60 px-3 py-1 text-xs font-bold text-success-700 dark:text-success-300"><CheckCircle2 size={13} aria-hidden="true" /> Concluído</span>}
-                          <span className="bg-primary/10 dark:bg-brand-950 text-primary dark:text-brand-400 px-3 py-1 rounded-full text-xs font-bold">
-                            {material.level}
-                          </span>
-                        </div>
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/5 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white dark:bg-brand-950 dark:text-brand-400">
+                      <Icon size={24} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{material.category}</span>
+                        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary dark:bg-brand-950 dark:text-brand-400">
+                          {material.level}
+                        </span>
+                        {completedMaterialIds.includes(Number(material.id)) && <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-3 py-1 text-xs font-bold text-success-700 dark:bg-success-950/60 dark:text-success-300"><CheckCircle2 size={13} aria-hidden="true" /> Concluído</span>}
                       </div>
-                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{material.category}</span>
-                      <h3 className="text-xl font-bold text-foreground dark:text-foreground mt-1 mb-2 group-hover:text-primary transition-colors">
+                      <h3 className="mt-2 text-xl font-bold text-foreground transition-colors group-hover:text-primary dark:text-foreground">
                         {material.title}
                       </h3>
-                      <p className="text-muted-foreground dark:text-muted-foreground text-sm leading-relaxed mb-6 line-clamp-3">
+                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">
                         {material.description || "Recurso didático autoral desenvolvido para prática em sala e estudo autônomo."}
                       </p>
                     </div>
 
-                    <div className="flex flex-col gap-2">
+                    <div className="flex shrink-0 flex-col gap-2 sm:w-48">
                       {sessionStatus === "unauthenticated" && <MaterialLoginLock materialId={Number(material.id)} />}
                       <Link href={`/materiais/${material.id}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-primary/90 hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                         <Download size={18} aria-hidden="true" />
                         <span>Visualizar material</span>
                       </Link>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
               {loadingMore && (
                 <>
                   {[1, 2, 3].map((i) => (
-                    <div key={`skeleton-more-${i}`} className="flex flex-col justify-between rounded-2xl border border-border/80 dark:border-border bg-white dark:bg-card p-8 shadow-sm animate-pulse opacity-70">
-                      <div>
-                        <div className="flex items-start justify-between mb-4 gap-3">
-                          <div className="w-12 h-12 bg-muted dark:bg-muted rounded-xl" />
-                          <div className="w-16 h-6 bg-muted dark:bg-muted rounded-full" />
-                        </div>
-                        <div className="w-24 h-4 bg-muted dark:bg-muted rounded mb-3" />
-                        <div className="w-3/4 h-6 bg-muted dark:bg-muted rounded mb-3" />
-                        <div className="space-y-2 mb-6">
-                          <div className="w-full h-4 bg-muted dark:bg-muted rounded" />
-                          <div className="w-5/6 h-4 bg-muted dark:bg-muted rounded" />
-                        </div>
+                    <div key={`skeleton-more-${i}`} className="flex flex-col gap-4 py-6 opacity-70 sm:flex-row sm:items-start">
+                      <div className="h-12 w-12 shrink-0 animate-pulse rounded-2xl bg-muted dark:bg-muted" />
+                      <div className="min-w-0 flex-1 animate-pulse">
+                        <div className="h-4 w-24 rounded bg-muted dark:bg-muted" />
+                        <div className="mt-3 h-6 w-3/4 rounded bg-muted dark:bg-muted" />
+                        <div className="mt-2 h-4 w-full rounded bg-muted dark:bg-muted" />
+                        <div className="mt-2 h-4 w-5/6 rounded bg-muted dark:bg-muted" />
                       </div>
-                      <div className="w-full h-12 bg-muted dark:bg-muted rounded-xl" />
+                      <div className="h-12 w-full shrink-0 animate-pulse rounded-xl bg-muted dark:bg-muted sm:w-48" />
                     </div>
                   ))}
                 </>
@@ -333,9 +320,6 @@ export default function MateriaisPage() {
           )}
         </div>
       </section>
-
-      {/* Seção de Guias de Gramática em PDF */}
-      <GrammarGuidesSection />
     </div>
   );
 }
