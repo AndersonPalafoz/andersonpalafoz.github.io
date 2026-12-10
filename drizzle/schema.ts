@@ -212,6 +212,19 @@ export const materials = pgTable("materials", {
   isPublic: boolean("isPublic").default(true).notNull(),
   courseId: integer("courseId").references(() => courses.id),
   instructorId: integer("instructorId").references(() => users.id),
+  /**
+   * Preço avulso do material em reais (ex.: "19.90"). Sem preço definido
+   * (nulo ou "0") o material NÃO é vendido avulso: o checkout recusa e o
+   * webhook não cumpre. O material continua incluído no curso ao qual
+   * pertence (`courseId`) para quem compra o curso. Decisão do Anderson em
+   * 10/12/2026: cada material tem o seu próprio preço — nada de valor fixo
+   * único para todos. `stripePriceId` segue o mesmo padrão dos cursos
+   * (`ensureCoursePrice`): o preço do Stripe é criado a partir deste valor
+   * e reutilizado nas compras seguintes.
+   */
+  price: numeric("price", { precision: 10, scale: 2 }).default("0"),
+  stripeProductId: varchar("stripeProductId", { length: 255 }),
+  stripePriceId: varchar("stripePriceId", { length: 255 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   deletedAt: timestamp("deletedAt"),

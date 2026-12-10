@@ -2,7 +2,20 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthSecret } from "@/lib/auth-secret";
-import { canAccessAdminPortal, canAccessProfessorPortal } from "@/lib/role-capabilities";
+
+// O papel vem do token JWT, que o callback `jwt` preenche exclusivamente a
+// partir do banco. O e-mail, sozinho, NUNCA concede acesso: a concessão de
+// super-admin por e-mail em `lib/role-capabilities.ts` não é usada aqui,
+// senão uma conta com o e-mail administrativo mas papel "user" no banco
+// entraria no painel. Papel de admin só existe por seed explícito no banco
+// ou ação de super-admin já existente.
+function hasAdminRole(role: unknown) {
+  return role === "admin" || role === "super_admin";
+}
+
+function hasProfessorRole(role: unknown) {
+  return role === "professor" || role === "admin" || role === "super_admin";
+}
 
 export async function proxy(request: NextRequest) {
   const token = await getToken({
@@ -28,14 +41,14 @@ export async function proxy(request: NextRequest) {
 
   // O painel é reservado ao papel admin e ao acesso aprovado.
   if (isAdminRoute) {
-    if (!canAccessAdminPortal({ email: token.email, role: token.role }) || !isApproved || !isActive) {
+    if (!hasAdminRole(token.role) || !isApproved || !isActive) {
       return NextResponse.redirect(new URL("/", request.url));
     }
   }
 
   // O painel do professor é reservado a professores e administradores aprovados.
   if (isProfessorRoute) {
-    const canAccessTeacherPanel = canAccessProfessorPortal({ email: token.email, role: token.role });
+    const canAccessTeacherPanel = hasProfessorRole(token.role);
     if (!canAccessTeacherPanel || !isActive || !isApproved) {
       const destination = token.approvalStatus === "rejected" || !isActive
         ? "/acesso-negado?reason=blocked"

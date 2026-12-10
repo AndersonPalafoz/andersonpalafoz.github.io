@@ -49,7 +49,9 @@ export async function GET(request: NextRequest) {
       courseTitle: c.course?.title || "Curso Oficial",
       verificationCode: c.certificateCode || `AP-${c.id}`,
       issueDate: c.issuedAt ? new Date(c.issuedAt).toLocaleDateString("pt-BR") : "Hoje",
-      certificateUrl: c.certificateUrl,
+      certificateUrl: c.certificateUrl
+        ? `/api/certificates/${c.id}/download`
+        : null,
       signed: Boolean(c.certificateUrl),
     }));
 
@@ -297,7 +299,9 @@ export async function POST(request: NextRequest) {
       certificate: {
         id: certificateRecord.id,
         certificateCode: verificationCode,
-        certificateUrl,
+        // O valor persistido é caminho de objeto no bucket privado; o
+        // cliente baixa pela rota autorizada, nunca pela URL direta.
+        certificateUrl: `/api/certificates/${certificateRecord.id}/download`,
       },
     });
   } catch (error: any) {

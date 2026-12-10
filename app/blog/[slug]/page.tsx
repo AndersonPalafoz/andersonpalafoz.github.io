@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { useSession } from "next-auth/react";
 import { BookOpen, Calendar, Clock, Star, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
@@ -18,7 +19,6 @@ interface CommentReply {
 interface Comment {
   id: number;
   userName: string;
-  userEmail?: string;
   rating: number;
   comment: string;
   createdAt: string;
@@ -31,14 +31,13 @@ export default function BlogArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
+  const { data: session } = useSession();
   const [article, setArticle] = useState<any>(null);
   const [loadingArticle, setLoadingArticle] = useState(true);
   const [comments, setComments] = useState<Comment[]>([]);
   const [loadingComments, setLoadingComments] = useState(true);
 
   // Form states
-  const [userName, setUserName] = useState("");
-  const [userEmail, setUserEmail] = useState("");
   const [rating, setRating] = useState(5);
   const [commentText, setCommentText] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -69,8 +68,12 @@ export default function BlogArticlePage({
 
   const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userName.trim() || !commentText.trim()) {
-      toast.error("Por favor, preencha seu nome e seu comentário.");
+    if (!session) {
+      toast.error("Faça login para comentar.");
+      return;
+    }
+    if (!commentText.trim()) {
+      toast.error("Por favor, escreva seu comentário.");
       return;
     }
 
@@ -82,8 +85,6 @@ export default function BlogArticlePage({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userName,
-          userEmail,
           rating,
           comment: commentText,
         }),
@@ -205,30 +206,15 @@ export default function BlogArticlePage({
               Me conta o que você achou do artigo — eu leio todos os comentários.
             </p>
 
-            <form onSubmit={handleCommentSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Seu Nome *</label>
-                  <input
-                    type="text"
-                    required
-                    value={userName}
-                    onChange={(e) => setUserName(e.target.value)}
-                    placeholder="Ex: Maria Silva"
-                    className="w-full h-11 px-4 rounded-xl border border-border dark:border-border bg-white dark:bg-card outline-none focus:border-primary text-sm transition"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Seu E-mail (opcional)</label>
-                  <input
-                    type="email"
-                    value={userEmail}
-                    onChange={(e) => setUserEmail(e.target.value)}
-                    placeholder="seu.email@exemplo.com"
-                    className="w-full h-11 px-4 rounded-xl border border-border dark:border-border bg-white dark:bg-card outline-none focus:border-primary text-sm transition"
-                  />
-                </div>
+            {!session ? (
+              <div className="rounded-xl border border-border bg-white p-5 text-sm text-muted-foreground dark:bg-card">
+                <p className="font-bold text-foreground dark:text-foreground">Faça login para comentar</p>
+                <p className="mt-1">Os comentários são identificados com a sua conta — sem nome ou e-mail avulso.</p>
+                <Link href="/login" className="mt-3 inline-block rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90">Entrar</Link>
               </div>
+            ) : (
+            <form onSubmit={handleCommentSubmit} className="space-y-4">
+              <p className="text-sm text-muted-foreground dark:text-muted-foreground">Comentando como <strong className="text-foreground dark:text-foreground">{session.user?.name || session.user?.email}</strong></p>
 
               <div>
                 <label className="block text-xs font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Avaliação por Estrelas</label>
@@ -280,6 +266,7 @@ export default function BlogArticlePage({
                 )}
               </button>
             </form>
+            )}
           </div>
 
           {/* Lista de Comentários */}

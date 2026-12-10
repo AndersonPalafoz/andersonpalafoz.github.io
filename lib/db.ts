@@ -175,11 +175,23 @@ export async function updateUserProfile(
     avatarUrl: string;
   }>
 ) {
+  // Retorna SOMENTE campos seguros de perfil. Nunca devolva a linha inteira:
+  // ela inclui passwordHash e outros campos sensíveis (stripeCustomerId, openId etc.).
   return await db
     .update(schema.users)
     .set({ ...data, updatedAt: new Date() })
     .where(eq(schema.users.id, userId))
-    .returning();
+    .returning({
+      id: schema.users.id,
+      name: schema.users.name,
+      socialName: schema.users.socialName,
+      cpf: schema.users.cpf,
+      email: schema.users.email,
+      phone: schema.users.phone,
+      location: schema.users.location,
+      bio: schema.users.bio,
+      avatarUrl: schema.users.avatarUrl,
+    });
 }
 
 export async function getUserEnrollments(userId: number) {
@@ -603,6 +615,35 @@ export async function deleteCourse(id: number) {
 }
 
 // Admin CRUD helpers for Materials
+/**
+ * Valida e normaliza o preço avulso de um material vindo do painel admin.
+ * Aceita número ou string numérica em reais ("19.90", 19.9, "0"). Retorna
+ * `undefined` quando o campo não foi enviado (manter o valor atual),
+ * `null` quando enviado vazio (remover o preço avulso — o material deixa
+ * de ser vendido avulso e continua incluído no curso) e a string com 2
+ * casas decimais quando válido. Preço negativo ou com mais de 2 casas é
+ * recusado. O preço é decisão comercial do Anderson: as rotas admin só
+ * aceitam o campo de administradores globais (ver `isGlobalAdmin` nas
+ * rotas de materiais); aqui só há validação, não autorização.
+ */
+export function parseMaterialPrice(value: unknown):
+  | { ok: true; price: string | null | undefined }
+  | { ok: false; error: string } {
+  if (value === undefined) return { ok: true, price: undefined };
+  if (value === null || value === "") return { ok: true, price: null };
+  // Validar pelo texto (sem aritmética de ponto flutuante): inteiro ou com
+  // 1–2 casas decimais, sem sinal, sem notação científica.
+  const text = typeof value === "number" ? String(value) : String(value).trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(text)) {
+    return { ok: false, error: "Preço do material inválido: informe um valor em reais maior ou igual a zero, com no máximo 2 casas decimais." };
+  }
+  const numeric = Number(text);
+  if (!Number.isFinite(numeric) || numeric < 0) {
+    return { ok: false, error: "Preço do material inválido: informe um valor em reais maior ou igual a zero." };
+  }
+  return { ok: true, price: numeric.toFixed(2) };
+}
+
 export async function createMaterial(data: {
   title: string;
   description?: string;
@@ -611,6 +652,8 @@ export async function createMaterial(data: {
   fileUrl?: string;
   isPublic?: boolean;
   instructorId?: number;
+  /** Preço avulso em reais ("19.90"); omitido = "0" (sem venda avulsa). */
+  price?: string | null;
 }) {
   return await db
     .insert(schema.materials)
@@ -622,6 +665,7 @@ export async function createMaterial(data: {
       fileUrl: data.fileUrl,
       isPublic: data.isPublic ?? true,
       instructorId: data.instructorId,
+      price: data.price ?? "0",
     })
     .returning();
 }
@@ -635,6 +679,8 @@ export async function updateMaterial(
     level: string;
     fileUrl: string;
     isPublic: boolean;
+    /** Preço avulso em reais ("19.90"); null remove a venda avulsa. */
+    price: string | null;
   }>
 ) {
   return await db
@@ -919,6 +965,83 @@ export async function fulfillCoursePurchase(input: {
   return {
     purchase: insertedPurchase[0] || null,
     alreadyFulfilled: insertedPurchase.length === 0,
+  };
+}
+
+/**
+ * Cumpre a compra paga de um material avulso (webhook do Stripe).
+ * Segue o padrão de `fulfillCoursePurchase`: concessão idempotente (o índice
+ * único (userId, materialId) de `manual_access_grants` + `onConflictDoNothing`
+ * impede duplicar a concessão em reentregas do webhook) e sem duplicar nada
+ * quando a sessão já foi cumprida.
+ *
+ * `manual_access_grants` é a única tabela do schema que registra concessão de
+ * acesso a material por usuário — é o registro durável da compra, usado para
+ * auditoria e reembolso. `grantedBy` é a conta administradora mais antiga
+ * (a do seed, do Anderson): a concessão é automática, não manual, mas a
+ * coluna é NOT NULL e o campo é usado em outro lugar apenas para o bloqueio
+ * de exclusão de quem concedeu acessos — nunca como decisão de acesso.
+ *
+ * ATENÇÃO — lacuna fora deste arquivo: a rota de download
+ * (`app/api/materials/[id]/download`) hoje NÃO consulta `manualAccessGrants`
+ * (só `isPublic`, papel admin/professor e compra/matrícula do curso vinculado).
+ * Ou seja, mesmo com a concessão registrada aqui, o comprador de um material
+ * avulso (sem `courseId`) continua recebendo 403 no download até que aquela
+ * rota passe a honrar a concessão. Isso precisa ser feito por outra frente.
+ */
+export async function fulfillMaterialPurchase(input: {
+  userId: number;
+  materialId: number;
+  stripeCheckoutSessionId: string;
+  stripePaymentIntentId?: string | null;
+  stripeCustomerId?: string | null;
+}) {
+  const material = await db.query.materials.findFirst({
+    where: eq(schema.materials.id, input.materialId),
+  });
+  if (!material || material.deletedAt) {
+    throw new Error("Material não encontrado durante o cumprimento do pagamento.");
+  }
+
+  const existingGrant = await db.query.manualAccessGrants.findFirst({
+    where: and(
+      eq(schema.manualAccessGrants.userId, input.userId),
+      eq(schema.manualAccessGrants.materialId, input.materialId),
+    ),
+  });
+  if (existingGrant) {
+    return { grant: existingGrant, alreadyFulfilled: true };
+  }
+
+  // Conta administradora mais antiga (seed) como responsável pelo registro da
+  // concessão automática. Nunca é o comprador: `grantedBy` alimenta o bloqueio
+  // de exclusão de quem concedeu acessos manuais a outras contas.
+  const ownerAdmin = await db.query.users.findFirst({
+    where: eq(schema.users.role, "admin"),
+    orderBy: asc(schema.users.id),
+  });
+  if (!ownerAdmin) {
+    throw new Error("Nenhum administrador encontrado para registrar a concessão do material.");
+  }
+
+  const [grant] = await db
+    .insert(schema.manualAccessGrants)
+    .values({
+      userId: input.userId,
+      materialId: input.materialId,
+      grantedBy: ownerAdmin.id,
+      reason: `Compra via Stripe (sessão ${input.stripeCheckoutSessionId})`,
+    })
+    .onConflictDoNothing()
+    .returning();
+  return {
+    grant: grant ?? (await db.query.manualAccessGrants.findFirst({
+      where: and(
+        eq(schema.manualAccessGrants.userId, input.userId),
+        eq(schema.manualAccessGrants.materialId, input.materialId),
+      ),
+    })) ?? null,
+    alreadyFulfilled: !grant,
   };
 }
 

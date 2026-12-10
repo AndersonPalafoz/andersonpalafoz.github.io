@@ -77,7 +77,13 @@ export async function PUT(request: Request) {
     const { token, password } = await request.json();
     if (!isPasswordAcceptable(String(password || ""))) return NextResponse.json({ error: "A senha deve ter ao menos 8 caracteres, uma letra e um número." }, { status: 400 });
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return NextResponse.json({ error: "Token inválido ou expirado." }, { status: 400 });
+    // A validação do token não tinha limite de tentativas. Limita por IP e por
+    // token (mesmo padrão do POST e do login), sem quebrar o fluxo legítimo:
+    // o token tem 256 bits, expira em 30 min e só pode ser usado uma vez.
+    const ip = getRequestIp(request.headers);
+    if (!(await allowLimitedRequest("password-reset-attempt-ip", ip, 10))) return NextResponse.json({ error: "Muitas tentativas. Tente novamente mais tarde." }, { status: 429 });
     const tokenHash = hashToken(token);
+    if (!(await allowLimitedRequest("password-reset-attempt-token", tokenHash, 10))) return NextResponse.json({ error: "Muitas tentativas. Tente novamente mais tarde." }, { status: 429 });
     const result = await db.transaction(async (tx) => {
       const [reset] = await tx.update(passwordResetTokens)
         .set({ usedAt: new Date() })

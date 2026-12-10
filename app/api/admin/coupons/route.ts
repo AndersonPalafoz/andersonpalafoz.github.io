@@ -63,6 +63,37 @@ export async function POST(request: NextRequest) {
       metadata: { created_by: String(user.id), code },
     });
 
+    // O cliente digita códigos promocionais no Checkout (`allow_promotion_codes`),
+    // e o Stripe só aceita códigos de Promotion Code — um Coupon sozinho é
+    // backend-driven e não é digitável. Sem este passo, o código criado aqui
+    // nunca aplicaria desconto na página do Stripe. O limite global é
+    // replicado no Promotion Code para valer também no resgate digitado.
+    let stripePromotionCodeId: string | null = null;
+    try {
+      const stripePromotionCode = await stripe.promotionCodes.create({
+        code,
+        promotion: { type: "coupon", coupon: stripeCoupon.id },
+        active: true,
+        max_redemptions: maxRedemptions ?? undefined,
+      });
+      stripePromotionCodeId = stripePromotionCode.id;
+    } catch (promotionCodeError) {
+      const existing = await stripe.promotionCodes.list({ code, limit: 1 }).catch(() => null);
+      stripePromotionCodeId = existing?.data[0]?.id ?? null;
+      if (!stripePromotionCodeId) {
+        console.error("Não foi possível criar o código promocional do cupom no Stripe; o desconto só valerá por aplicação direta no servidor.", {
+          code,
+          stripeCouponId: stripeCoupon.id,
+          error: promotionCodeError instanceof Error ? promotionCodeError.message : "unknown_error",
+        });
+      }
+    }
+
+    // Limite por cliente: 1 resgate por usuário por cupom (política do servidor,
+    // `MAX_COUPON_REDEMPTIONS_PER_USER` em lib/stripe.ts). Não há coluna para
+    // esse limite no schema, por isso ele é fixo e validado no checkout (código
+    // informado) e no webhook (código digitado no Stripe). O limite global
+    // (`maxRedemptions`) continua sendo o do Stripe.
     const [created] = await db.insert(coupons).values({
       code,
       stripeCouponId: stripeCoupon.id,
@@ -75,7 +106,7 @@ export async function POST(request: NextRequest) {
       createdBy: user.id,
     }).returning();
 
-    return NextResponse.json({ coupon: created }, { status: 201 });
+    return NextResponse.json({ coupon: created, stripePromotionCodeId }, { status: 201 });
   } catch (error) {
     console.error("Erro ao criar cupom:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível criar o cupom." }, { status: 500 });

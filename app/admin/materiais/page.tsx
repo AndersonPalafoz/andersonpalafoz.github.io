@@ -16,6 +16,8 @@ interface Material {
   fileUrl: string | null;
   description?: string | null;
   isPublic?: boolean;
+  /** Preço avulso em reais ("19.90"); nulo ou "0" = sem venda avulsa. */
+  price?: string | null;
   createdAt: string;
   deletedAt?: string | null;
 }
@@ -41,6 +43,7 @@ export default function AdminMateriaisReal() {
     fileUrl: "",
     description: "",
     isPublic: true,
+    price: "",
   });
   const [saving, setSaving] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
@@ -125,7 +128,7 @@ export default function AdminMateriaisReal() {
       setErrorDetails(null);
       await fetchMaterials();
       await fetchTrash();
-      setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true });
+      setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true, price: "" });
       setEditingId(null);
       setShowForm(false);
       toast.success("Material salvo com sucesso.");
@@ -144,6 +147,7 @@ export default function AdminMateriaisReal() {
       fileUrl: material.fileUrl || "",
       description: material.description || "",
       isPublic: material.isPublic ?? true,
+      price: material.price && Number(material.price) > 0 ? String(material.price) : "",
     });
     setEditingId(material.id);
     setShowForm(true);
@@ -274,7 +278,7 @@ export default function AdminMateriaisReal() {
             onClick={() => {
               setShowForm(!showForm);
               setEditingId(null);
-              setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true });
+              setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true, price: "" });
             }}
             className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-full font-bold transition-all shadow-md shadow-brand-600/25"
           >
@@ -343,6 +347,17 @@ export default function AdminMateriaisReal() {
                     <option value="true">Público (Visível para visitantes)</option>
                     <option value="false">Exclusivo para Alunos Matriculados</option>
                   </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Preço avulso (R$)</label>
+                  <input
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    inputMode="decimal"
+                    placeholder="Ex: 19.90"
+                    className="w-full h-12 rounded-xl border border-border bg-background px-4 text-sm text-foreground focus:ring-2 focus:ring-brand-600 outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-muted-foreground">Deixe em branco para não vender avulso — o material continua incluído no curso.</p>
                 </div>
               </div>
 

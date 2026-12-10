@@ -6,6 +6,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { generateCertificateQrDataUrl } from "@/lib/certificate-qr";
 import { EmptyState } from "@/components/empty-state";
+import {
+  createSignedCertificatePdfUrl,
+  createSignedCertificateUrl,
+} from "@/lib/learning-storage";
 
 interface Props {
   params: Promise<{ code: string }>;
@@ -90,7 +94,20 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
   }
 
   const item = cert[0];
-  const downloadUrl = item.signedPdfUrl || item.certificateUrl || "#";
+  // Página pública de verificação: o código é a credencial. O PDF está em
+  // bucket privado, então gera URL assinada de curta duração (5 min) no
+  // servidor em vez de expor o caminho/URL persistido. Sem PDF, null.
+  let downloadUrl: string | null = null;
+  const storedPdfUrl = item.signedPdfUrl || item.certificateUrl;
+  if (storedPdfUrl) {
+    try {
+      downloadUrl = item.signedPdfUrl
+        ? await createSignedCertificateUrl(item.signedPdfUrl)
+        : await createSignedCertificatePdfUrl(item.certificateUrl!);
+    } catch (error) {
+      console.error("Erro ao gerar link assinado do certificado:", error);
+    }
+  }
   const qrDataUrl = item.certificateCode
     ? await generateCertificateQrDataUrl(item.certificateCode, { width: 180, margin: 1 })
     : null;
@@ -140,7 +157,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
             </div>
             <div className="flex flex-col items-start gap-3 sm:items-end">
               <p className="text-xs text-muted-foreground dark:text-muted-foreground">Emitido digitalmente com assinatura oficial da plataforma.</p>
-              {downloadUrl !== "#" && (
+              {downloadUrl && (
               <a
                 href={downloadUrl}
                 target="_blank"

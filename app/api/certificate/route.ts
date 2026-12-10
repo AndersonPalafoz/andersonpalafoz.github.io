@@ -45,7 +45,11 @@ export async function GET(request: NextRequest) {
       issueDate:
         result.certificate?.issuedAt?.toLocaleDateString("pt-BR") || null,
       certificateCode: result.certificate?.certificateCode || null,
-      certificateUrl: result.certificate?.certificateUrl || null,
+      // O valor persistido é caminho de objeto no bucket privado; expor
+      // só a rota de download autorizada, nunca a URL direta.
+      certificateUrl: result.certificate
+        ? `/api/certificates/${result.certificate.id}/download`
+        : null,
       signedCertificateDownloadUrl: result.certificate?.signedPdfUrl
         ? `/api/certificates/${result.certificate.id}/download`
         : null,

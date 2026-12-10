@@ -9,8 +9,6 @@ import { getAuthSecret } from "./auth-secret";
 import { allowLimitedRequest, getRequestIp } from "./contact-rate-limit";
 import { hasClassroomReadonlyScope, persistClassroomConnection } from "./google-classroom-oauth";
 
-const ADMIN_EMAIL = "palafozanderson@gmail.com";
-
 export const authOptions: NextAuthOptions = {
   providers: [
     ...(process.env.GOOGLE_CLIENT_ID ? [GoogleProvider({
@@ -59,16 +57,14 @@ export const authOptions: NextAuthOptions = {
           where: eq(users.email, user.email),
         });
 
-        if (existingUser?.deletedAt && user.email.trim().toLowerCase() !== ADMIN_EMAIL) {
+        if (existingUser?.deletedAt) {
           return false;
         }
 
         if (!existingUser) {
-          const isAdminUser = user.email === ADMIN_EMAIL;
-          const userRole = isAdminUser ? "admin" : "user";
-          const initialApprovalStatus = isAdminUser ? "approved" : "pending";
-
-          // Nova conta criada sem nenhuma matrícula ou progresso automático (vazia por padrão)
+          // Nova conta criada sem nenhuma matrícula ou progresso automático (vazia por padrão).
+          // Papel de admin NUNCA é concedido aqui: só seed explícito no banco ou
+          // ação de super-admin existente pode atribuir o papel "admin".
           await db
             .insert(users)
             .values({
@@ -76,20 +72,11 @@ export const authOptions: NextAuthOptions = {
               name: user.name || "User",
               email: user.email,
               loginMethod: "google",
-              role: userRole,
-              approvalStatus: initialApprovalStatus,
+              role: "user",
+              approvalStatus: "pending",
               avatarUrl: user.image || null,
             })
             .returning();
-        } else {
-          if (existingUser.email === ADMIN_EMAIL) {
-            if (existingUser.role !== "admin" || existingUser.approvalStatus !== "approved" || existingUser.deletedAt !== null) {
-              await db
-                .update(users)
-                .set({ role: "admin", approvalStatus: "approved", deletedAt: null })
-                .where(eq(users.email, ADMIN_EMAIL));
-            }
-          }
         }
 
         if (account?.provider === "google" && account.scope && hasClassroomReadonlyScope(account.scope)) {
@@ -180,10 +167,8 @@ export const authOptions: NextAuthOptions = {
           token.deletedAt = new Date().toISOString();
         }
 
-        if (token.email === ADMIN_EMAIL && token.id) {
-          token.role = "admin";
-          token.approvalStatus = "approved";
-        }
+        // O papel e o approvalStatus do token vêm exclusivamente do banco.
+        // Nenhum e-mail concede papel de admin por si só.
       }
 
       return token;

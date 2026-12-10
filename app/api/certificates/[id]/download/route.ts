@@ -5,7 +5,8 @@ import { certificates, users } from "@/drizzle/schema";
 import { authOptions } from "@/lib/auth";
 import { canManageCourse, type AdminAuthSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { createSignedCertificateUrl } from "@/lib/learning-storage";
+import { createSignedCertificatePdfUrl, createSignedCertificateUrl } from "@/lib/learning-storage";
+import { isSuperAdminRole } from "@/lib/role-capabilities";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -23,6 +24,10 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     if (!currentUser) {
       return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
     }
+    // Conta desativada ou não aprovada não baixa certificados.
+    if (currentUser.deletedAt || currentUser.approvalStatus !== "approved") {
+      return NextResponse.json({ error: "Sua conta não está ativa para baixar certificados." }, { status: 403 });
+    }
 
     const certificate = await db.query.certificates.findFirst({
       where: eq(certificates.id, certificateId),
@@ -36,7 +41,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }
 
     const isOwner = certificate.userId === currentUser.id;
-    const isGlobalAdmin = currentUser.email?.toLowerCase() === "palafozanderson@gmail.com" || currentUser.role === "admin";
+    // Papel global vem do papel no banco, nunca da comparação de e-mail.
+    const isGlobalAdmin = currentUser.role === "admin" || isSuperAdminRole(currentUser.role);
     const canManage = !isOwner && currentUser.role === "professor"
       ? await canManageCourse({ user: { id: currentUser.id, email: currentUser.email, name: currentUser.name, role: currentUser.role } } as AdminAuthSession, certificate.courseId)
       : false;
@@ -45,12 +51,13 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ error: "Você não tem permissão para baixar este certificado." }, { status: 403 });
     }
 
-    // PDFs assinados estão em bucket privado e recebem URL temporária. PDFs
-    // oficiais emitidos já têm URL persistida; ambos seguem a mesma rota e a
-    // mesma checagem de autorização antes do redirecionamento.
+    // Os dois PDFs estão em buckets privados e recebem URL assinada com
+    // expiração. O PDF oficial pode estar persistido como URL pública legada
+    // ou como caminho do objeto; ambos seguem a mesma rota e a mesma checagem
+    // de autorização antes do redirecionamento.
     const downloadUrl = certificate.signedPdfUrl
       ? await createSignedCertificateUrl(certificate.signedPdfUrl)
-      : certificate.certificateUrl!;
+      : await createSignedCertificatePdfUrl(certificate.certificateUrl!);
     return NextResponse.redirect(downloadUrl);
   } catch (error) {
     console.error("Erro ao gerar download do certificado assinado:", error);

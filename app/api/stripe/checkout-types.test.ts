@@ -30,4 +30,20 @@ describe("Stripe checkout and fulfillment for course types 1 and 2", () => {
     expect(dbSource).toContain("coursePurchases");
     expect(dbSource).toContain("enrollments");
   });
+
+  it("charges each material at its own registered price and refuses unpriced materials", () => {
+    const source = fs.readFileSync(checkoutRoutePath, "utf8");
+    expect(source).toContain("ensureMaterialPrice");
+    expect(source).toContain("materialPriceInCents");
+    expect(source).toContain("ainda não tem preço definido para venda avulsa");
+    expect(source).not.toContain("MATERIAL_CHECKOUT_PRICE_CENTS");
+  });
+
+  it("fulfills material purchases idempotently and keeps course materials included", () => {
+    const webhookSource = fs.readFileSync(webhookRoutePath, "utf8");
+    const dbSource = fs.readFileSync(dbLibPath, "utf8");
+    expect(webhookSource).toContain("fulfillMaterialPurchase");
+    expect(dbSource).toContain("fulfillMaterialPurchase");
+    expect(dbSource).toContain("manualAccessGrants");
+  });
 });

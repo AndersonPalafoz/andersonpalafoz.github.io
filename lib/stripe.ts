@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { courses, type Course } from "@/drizzle/schema";
+import { courses, materials, type Course, type Material } from "@/drizzle/schema";
 
 let stripeClient: Stripe | null = null;
 
@@ -50,8 +50,115 @@ export function getStripe() {
   return stripeClient;
 }
 
-export function getStripeOrigin(request: Request) {
-  return request.headers.get("origin") || process.env.NEXTAUTH_URL || "http://localhost:3000";
+/** Limite de resgates de um mesmo cupom por usuário (política do servidor). */
+export const MAX_COUPON_REDEMPTIONS_PER_USER = 1;
+
+/**
+ * Origem de retorno do Stripe, sempre a partir da configuração do servidor.
+ * O cabeçalho `Origin` da requisição NUNCA é usado: um atacante poderia
+ * apontar o retorno/pagamento para um domínio próprio. A ordem segue o
+ * padrão já usado no projeto (`NEXT_PUBLIC_SITE_URL` em
+ * lib/learning-storage.ts; `NEXTAUTH_URL` como URL canônica em
+ * VERCEL_ENV_SETUP.md e no layout).
+ *
+ * O parâmetro `request` é mantido por compatibilidade com os chamadores e é
+ * ignorado de propósito.
+ */
+export function getStripeOrigin(_request?: Request) {
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.NEXTAUTH_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  ];
+  for (const candidate of candidates) {
+    const origin = toSafeHttpOrigin(candidate);
+    if (origin) return origin;
+  }
+  return "http://localhost:3000";
+}
+
+function toSafeHttpOrigin(value: string | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\/[^/]+$/i.test(trimmed)) return null;
+  return trimmed;
+}
+
+/**
+ * Ambiente esperado dos eventos do Stripe, derivado da chave secreta
+ * configurada (`sk_live_*` -> live, `sk_test_*` -> test). O webhook rejeita
+ * eventos cujo `livemode` não bata com a chave, para que um endpoint de
+ * teste nunca cumpra uma compra de produção e vice-versa.
+ */
+export function getExpectedStripeLivemode(): boolean | null {
+  const secretKey = process.env.STRIPE_SECRET_KEY?.trim() || "";
+  if (secretKey.startsWith("sk_live_")) return true;
+  if (secretKey.startsWith("sk_test_")) return false;
+  return null;
+}
+
+function couponIdOf(value: string | Stripe.Coupon | null | undefined): string | null {
+  if (!value) return null;
+  return typeof value === "string" ? value : value.id;
+}
+
+/** IDs dos cupons do Stripe aplicados a uma sessão de checkout. */
+export function getSessionCouponIds(session: Stripe.Checkout.Session): string[] {
+  const ids: string[] = [];
+  for (const discount of session.discounts ?? []) {
+    const couponId = couponIdOf(discount.coupon);
+    if (couponId) ids.push(couponId);
+  }
+  return ids;
+}
+
+/**
+ * Conta quantas sessões de checkout pagas de um cliente já resgataram um
+ * cupom, para o limite por usuário. Fonte de verdade é o Stripe: o
+ * `coursePurchases` local não registra qual cupom foi usado (sem mudança de
+ * schema), então a contagem lista as sessões do cliente.
+ *
+ * Limites conhecidos: só a primeira página (até 100 sessões) por cliente é
+ * contada, e a lista é por `customer` do Stripe — um usuário sem `customer`
+ * ainda (nunca pagou) conta zero. A condição de corrida entre a validação no
+ * checkout e a confirmação no webhook é mitigada pelo segundo controle no
+ * webhook (que recusa o cumprimento quando o limite já estourou); duas
+ * sessões simultâneas do mesmo usuário/cupom ainda podem passar nas duas
+ * checagens antes de qualquer pagamento — sem uma tabela de resgates com
+ * restrição única não há como eliminar essa janela.
+ */
+export async function countUserCouponRedemptions(
+  stripe: Stripe,
+  input: {
+    stripeCustomerId?: string | null;
+    userEmail?: string | null;
+    stripeCouponId: string;
+    excludeSessionId?: string;
+  },
+): Promise<number> {
+  const customerIds: string[] = [];
+  if (input.stripeCustomerId) {
+    customerIds.push(input.stripeCustomerId);
+  } else if (input.userEmail) {
+    const customers = await stripe.customers.list({ email: input.userEmail, limit: 10 });
+    for (const customer of customers.data) customerIds.push(customer.id);
+  }
+  if (customerIds.length === 0) return 0;
+
+  let count = 0;
+  for (const customerId of customerIds) {
+    const sessions = await stripe.checkout.sessions.list({
+      customer: customerId,
+      limit: 100,
+      expand: ["data.discounts"],
+    });
+    for (const session of sessions.data) {
+      if (session.id === input.excludeSessionId) continue;
+      if (session.payment_status !== "paid") continue;
+      if (getSessionCouponIds(session).includes(input.stripeCouponId)) count += 1;
+    }
+  }
+  return count;
 }
 
 export async function ensureCoursePrice(course: Course) {
@@ -71,6 +178,45 @@ export async function ensureCoursePrice(course: Course) {
     unit_amount: amountInCents,
   });
   await db.update(courses).set({ stripeProductId: product.id, stripePriceId: price.id, updatedAt: new Date() }).where(eq(courses.id, course.id));
+  return price.id;
+}
+
+/**
+ * Preço avulso do material em centavos, a partir do valor cadastrado no
+ * registro do material (`materials.price`). Retorna 0 (ou NaN, se o valor
+ * cadastrado for inválido) quando o material não tem preço definido — nesse
+ * caso o material NÃO é vendido avulso. Decisão do Anderson em 10/12/2026:
+ * cada material tem o seu próprio preço; nenhum valor fixo único.
+ */
+export function materialPriceInCents(material: Pick<Material, "price">): number {
+  return Math.round(Number(material.price || 0) * 100);
+}
+
+/**
+ * Preço do Stripe para a compra avulsa de um material, seguindo o mesmo
+ * padrão de `ensureCoursePrice`: reutiliza o `stripePriceId` armazenado no
+ * material; sem ele, cria produto + preço no Stripe a partir do preço
+ * cadastrado (`materials.price`) e grava os IDs no registro. Lança erro
+ * quando o material não tem preço válido — o checkout transforma isso numa
+ * recusa clara (422), nunca num preço inventado.
+ */
+export async function ensureMaterialPrice(material: Material) {
+  const stripe = getStripe();
+  if (material.stripePriceId) return material.stripePriceId;
+  const amountInCents = materialPriceInCents(material);
+  if (!Number.isFinite(amountInCents) || amountInCents < 50) throw new Error("O material ainda não tem preço definido para venda avulsa.");
+
+  const product = await stripe.products.create({
+    name: `Material: ${material.title}`,
+    description: material.description || `Material de inglês ${material.level}`,
+    metadata: { material_id: String(material.id), level: material.level },
+  });
+  const price = await stripe.prices.create({
+    product: product.id,
+    currency: "brl",
+    unit_amount: amountInCents,
+  });
+  await db.update(materials).set({ stripeProductId: product.id, stripePriceId: price.id, updatedAt: new Date() }).where(eq(materials.id, material.id));
   return price.id;
 }
 

@@ -254,8 +254,11 @@ export function ProfileLearningHistoryAndCertificates() {
                       Disponível em breve
                     </span>
                   )}
+                  {/* Compartilhar aponta para a página pública de
+                      verificação: o PDF em si exige login (rota de download)
+                      e não serve como link público. */}
                   <CertificateShareButton
-                    certificateUrl={cert.signedPdfUrl || cert.certificateUrl}
+                    certificateUrl={cert.certificateCode ? `/verificar/${encodeURIComponent(cert.certificateCode)}` : null}
                     courseTitle={cert.course?.title || "Curso"}
                   />
                 </div>
