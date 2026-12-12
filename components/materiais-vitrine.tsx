@@ -1,0 +1,79 @@
+import { Download, ShoppingCart } from "lucide-react";
+
+const MATERIAIS = [
+  {
+    titulo: "Guia de Sobrevivência em Inglês",
+    nivel: "A1",
+    paginas: 4,
+    descricao: "Frases essenciais com tradução e pronúncia para viagem, restaurante, compras, hotel e emergência.",
+    preco: null as string | null,
+    href: "/materiais/guia-de-sobrevivencia-em-ingles-a1.pdf",
+  },
+  {
+    titulo: "50 Frases para o Dia a Dia",
+    nivel: "A1–A2",
+    paginas: 3,
+    descricao: "As 50 frases que você mais vai usar, numeradas e organizadas por situação, com moldes para criar centenas de outras.",
+    preco: null,
+    href: "/materiais/50-frases-para-o-dia-a-dia-a1-a2.pdf",
+  },
+  {
+    titulo: "Workbook Present Simple e Rotina",
+    nivel: "A1–A2",
+    paginas: 12,
+    descricao: "Mais de 60 exercícios com gabarito completo: afirmativas, negativas, perguntas, advérbios de frequência e erros comuns de brasileiros.",
+    preco: "R$ 19,90",
+    href: "https://buy.stripe.com/00w5kEf5D7Ebfjn0RI6Na01",
+  },
+  {
+    titulo: "Inglês para Entrevistas de Emprego",
+    nivel: "A2–B1",
+    paginas: 12,
+    descricao: "Apresentação de 60 segundos, método STAR, 9 perguntas clássicas com modelos de resposta, simulação completa e plano de treino de 7 dias.",
+    preco: "R$ 29,90",
+    href: "https://buy.stripe.com/cNiaEY8Hfe2z9Z32ZQ6Na02",
+  },
+];
+
+export function MateriaisVitrine() {
+  return (
+    <section className="py-16 px-4 md:px-8 lg:px-16">
+      <div className="max-w-7xl mx-auto w-full">
+        <h2 className="text-3xl font-bold">Materiais em destaque</h2>
+        <p className="mt-2 text-muted-foreground">
+          Baixe os gratuitos agora. Nos pagos, o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação.
+        </p>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {MATERIAIS.map((m) => (
+            <article key={m.titulo} className="surface-card flex flex-col p-6">
+              <span className="text-xs font-bold uppercase text-primary">
+                {m.nivel} · {m.paginas} páginas · PDF
+              </span>
+              <h3 className="mt-2 text-lg font-bold leading-snug">{m.titulo}</h3>
+              <p className="mt-2 flex-1 text-sm text-muted-foreground">{m.descricao}</p>
+              <p className="mt-4 text-xl font-bold">{m.preco ?? "Gratuito"}</p>
+              {m.preco ? (
+                <a
+                  href={m.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                >
+                  <ShoppingCart size={16} aria-hidden="true" /> Comprar agora
+                </a>
+              ) : (
+                <a
+                  href={m.href}
+                  download
+                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                >
+                  <Download size={16} aria-hidden="true" /> Baixar grátis
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
