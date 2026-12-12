@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
+import { MateriaisVitrine } from "@/components/materiais-vitrine";
 
 const CATEGORY_ICONS: Record<string, typeof FileText> = {
   Worksheets: FileText,
@@ -193,6 +194,8 @@ export default function MateriaisPage() {
       </section>
 
       {/* Lista de Materiais */}
+      <MateriaisVitrine />
+
       <section className="py-16 px-4 md:px-8 lg:px-16 bg-muted/60 dark:bg-background">
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-8">
