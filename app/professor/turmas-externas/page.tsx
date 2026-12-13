@@ -1916,8 +1916,9 @@ export default function TurmasExternasPage() {
 
           <div className="external-class-filters mt-4 grid w-full grid-cols-1 items-stretch gap-3 border-t border-border/60 pt-4 sm:grid-cols-2 sm:items-center lg:mt-0 lg:grid-cols-2 lg:border-t-0 lg:pt-0 xl:grid-cols-3">
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Ano:</span>
+              <label htmlFor="external-class-filter-year" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Ano:</label>
               <select
+                id="external-class-filter-year"
                 value={selectedYearFilter}
                 onChange={(e) => setSelectedYearFilter(e.target.value)}
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
@@ -1930,8 +1931,9 @@ export default function TurmasExternasPage() {
             </div>
 
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Semestre:</span>
+              <label htmlFor="external-class-filter-semester" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Semestre:</label>
               <select
+                id="external-class-filter-semester"
                 value={selectedSemesterFilter}
                 onChange={(e) => setSelectedSemesterFilter(e.target.value)}
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
@@ -1943,8 +1945,9 @@ export default function TurmasExternasPage() {
             </div>
 
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Modalidade:</span>
+              <label htmlFor="external-class-filter-modality" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Modalidade:</label>
               <select
+                id="external-class-filter-modality"
                 value={selectedModalityFilter}
                 onChange={(e) => setSelectedModalityFilter(e.target.value)}
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
@@ -1957,8 +1960,9 @@ export default function TurmasExternasPage() {
             </div>
 
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Nível:</span>
+              <label htmlFor="external-class-filter-level" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Nível:</label>
               <select
+                id="external-class-filter-level"
                 value={selectedLevelFilter}
                 onChange={(e) => setSelectedLevelFilter(e.target.value)}
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
@@ -1971,8 +1975,9 @@ export default function TurmasExternasPage() {
             </div>
 
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Ordenar:</span>
+              <label htmlFor="external-class-filter-sort" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Ordenar:</label>
               <select
+                id="external-class-filter-sort"
                 value={classSortOrder}
                 onChange={(e) => setClassSortOrder(e.target.value)}
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
@@ -1985,8 +1990,9 @@ export default function TurmasExternasPage() {
             </div>
 
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Status Aluno:</span>
+              <label htmlFor="external-class-filter-student-status" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Status Aluno:</label>
               <select
+                id="external-class-filter-student-status"
                 value={studentStatusFilter}
                 onChange={(e) => setStudentStatusFilter(e.target.value)}
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
@@ -1999,8 +2005,9 @@ export default function TurmasExternasPage() {
             </div>
 
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Frequência:</span>
+              <label htmlFor="external-class-filter-attendance" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Frequência:</label>
               <select
+                id="external-class-filter-attendance"
                 value={studentAttendanceFilter}
                 onChange={(e) => setStudentAttendanceFilter(e.target.value)}
                 className="bg-muted/60 dark:bg-muted border border-border dark:border-border rounded-xl px-3 py-2 text-xs font-semibold text-foreground dark:text-foreground focus:outline-none"
@@ -2013,8 +2020,9 @@ export default function TurmasExternasPage() {
             </div>
 
             <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2 [&>select]:w-full sm:[&>select]:w-auto">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Relatório:</span>
+              <label htmlFor="external-class-filter-report" className="text-xs font-bold text-muted-foreground whitespace-nowrap">Relatório:</label>
               <select
+                id="external-class-filter-report"
                 value={reportFilter}
                 onChange={(e) => setReportFilter(e.target.value as AcademicReportFilter)}
                 aria-label="Filtrar exportação por reprovação"

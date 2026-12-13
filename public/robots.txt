@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin/
+Disallow: /professor/
 Disallow: /dashboard/
-Sitemap: https://andersonpalafoz.github.io/sitemap.xml
+Sitemap: https://andersonpalafoz.vercel.app/sitemap.xml

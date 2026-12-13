@@ -99,8 +99,9 @@ export default function LoginPage() {
                 Digite seu e-mail cadastrado para receber um link seguro de redefinição de senha.
               </p>
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">E-mail Cadastrado</label>
+                <label htmlFor="login-forgot-email" className="block text-xs font-semibold uppercase text-muted-foreground mb-1">E-mail Cadastrado</label>
                 <input
+                  id="login-forgot-email"
                   type="email"
                   required
                   value={email}
@@ -123,8 +124,9 @@ export default function LoginPage() {
           ) : authMode === "email" ? (
             <form onSubmit={handleCredentialsLogin} className="space-y-4 animate-in fade-in">
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">E-mail</label>
+                <label htmlFor="login-email" className="block text-xs font-semibold uppercase text-muted-foreground mb-1">E-mail</label>
                 <input
+                  id="login-email"
                   type="email"
                   required
                   value={email}
@@ -136,12 +138,13 @@ export default function LoginPage() {
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-xs font-semibold uppercase text-muted-foreground">Senha</label>
+                  <label htmlFor="login-password" className="block text-xs font-semibold uppercase text-muted-foreground">Senha</label>
                   <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs text-primary font-semibold hover:underline">
                     Esqueceu a senha?
                   </button>
                 </div>
                 <input
+                  id="login-password"
                   type="password"
                   required
                   value={password}

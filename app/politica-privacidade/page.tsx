@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 
 export const metadata = {
   title: "Política de Privacidade | Anderson Palafoz",
-  description: "Política de privacidade e proteção de dados da plataforma Anderson Palafoz.",
+  description: "Política de privacidade, cookies e proteção de dados da plataforma Anderson Palafoz.",
   alternates: {
     canonical: "/politica-privacidade",
   },
@@ -71,7 +71,20 @@ export default function PoliticaPrivacidadePage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">5. Contato</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">5. Cookies e tecnologias semelhantes</h2>
+            <p>
+              Usamos cookies essenciais para manter sessões, preferências de tema e o funcionamento seguro da plataforma. Eles não são usados para publicidade e ajudam a proteger as áreas restritas do aluno, professor e administração. O Vercel Web Analytics, usado para as métricas agregadas descritas acima, não usa cookies; o aviso exibido no site registra apenas a escolha de consentimento no navegador.
+            </p>
+            <p>
+              O site também disponibiliza o VLibras, recurso de acessibilidade carregado a partir de <strong>vlibras.gov.br</strong>; ao utilizá-lo, o navegador pode realizar uma conexão com esse serviço externo para carregar o widget.
+            </p>
+            <p>
+              Você pode apagar os cookies nas configurações do navegador. Isso pode encerrar sua sessão ou restaurar preferências padrão.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">6. Contato</h2>
             <p>
               Caso tenha dúvidas sobre esta Política de Privacidade ou sobre o tratamento dos seus dados, entre em contato através da nossa <Link href="/contato" className="text-primary font-semibold hover:underline">página de contato</Link>.
             </p>
