@@ -35,6 +35,8 @@ const MATERIAIS = [
   },
 ];
 
+export const TOTAL_MATERIAIS_VITRINE = MATERIAIS.length;
+
 export function MateriaisVitrine() {
   return (
     <section className="py-16 px-4 md:px-8 lg:px-16">

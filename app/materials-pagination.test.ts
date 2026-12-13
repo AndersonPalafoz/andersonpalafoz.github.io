@@ -45,7 +45,9 @@ describe("Public materials pagination contract", () => {
     const page = read("app/materiais/page.tsx");
     expect(page).toContain("Carregar mais materiais");
     expect(page).toContain("loadingMore");
-    expect(page).toContain("Exibindo {filteredMaterials.length} de {meta.total} materiais");
+    expect(page).toContain("Exibindo {filteredMaterials.length + TOTAL_MATERIAIS_VITRINE} de {totalDisponivel} materiais");
+    expect(page).toContain("{totalDisponivel} materiais disponíveis");
+    expect(page).toContain("const totalDisponivel = meta.total + TOTAL_MATERIAIS_VITRINE");
     expect(page).toContain('role="alert"');
     expect(page).toContain("animate-pulse");
     expect(page).toContain("aria-busy");
