@@ -1,19 +1,22 @@
 import { Download, ShoppingCart } from "lucide-react";
+import { capaEntrevistas, capaFrases, capaGuia, capaWorkbook } from "./materiais-capas";
 
 const MATERIAIS = [
   {
     titulo: "Guia de Sobrevivência em Inglês",
     nivel: "A1",
     paginas: 4,
-    descricao: "Frases essenciais com tradução e pronúncia para viagem, restaurante, compras, hotel e emergência.",
+    descricao: "Do aeroporto de Salvador ao restaurante lá fora: frases com tradução e pronúncia, cena real de chegada e 6 frases de resgate para nunca travar.",
+    capa: capaGuia,
     preco: null as string | null,
     href: "/materiais/guia-de-sobrevivencia-em-ingles-a1.pdf",
   },
   {
     titulo: "50 Frases para o Dia a Dia",
     nivel: "A1–A2",
-    paginas: 3,
-    descricao: "As 50 frases que você mais vai usar, numeradas e organizadas por situação, com moldes para criar centenas de outras.",
+    paginas: 4,
+    descricao: "As frases do seu dia — ônibus na Paralela, café da manhã, trabalho — numeradas por situação, com moldes para criar centenas de outras.",
+    capa: capaFrases,
     preco: null,
     href: "/materiais/50-frases-para-o-dia-a-dia-a1-a2.pdf",
   },
@@ -21,7 +24,8 @@ const MATERIAIS = [
     titulo: "Workbook Present Simple e Rotina",
     nivel: "A1–A2",
     paginas: 12,
-    descricao: "Mais de 60 exercícios com gabarito completo: afirmativas, negativas, perguntas, advérbios de frequência e erros comuns de brasileiros.",
+    descricao: "Sua rotina de verdade em inglês: 60+ exercícios com gabarito, leitura de um dia em Salvador e os erros que mais entregam o brasileiro.",
+    capa: capaWorkbook,
     preco: "R$ 19,90",
     href: "https://buy.stripe.com/00w5kEf5D7Ebfjn0RI6Na01",
   },
@@ -29,7 +33,8 @@ const MATERIAIS = [
     titulo: "Inglês para Entrevistas de Emprego",
     nivel: "A2–B1",
     paginas: 12,
-    descricao: "Apresentação de 60 segundos, método STAR, 9 perguntas clássicas com modelos de resposta, simulação completa e plano de treino de 7 dias.",
+    descricao: "Apresentação de 60 segundos, método STAR com exemplos concretos e simulação completa para você treinar em voz alta por 7 dias.",
+    capa: capaEntrevistas,
     preco: "R$ 29,90",
     href: "https://buy.stripe.com/cNiaEY8Hfe2z9Z32ZQ6Na02",
   },
@@ -47,7 +52,10 @@ export function MateriaisVitrine() {
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {MATERIAIS.map((m) => (
-            <article key={m.titulo} className="surface-card flex flex-col p-6">
+            <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={m.capa} alt={`Capa ilustrada de ${m.titulo}`} className="aspect-[3/1] w-full object-cover" loading="lazy" />
+              <div className="flex flex-1 flex-col p-6">
               <span className="text-xs font-bold uppercase text-primary">
                 {m.nivel} · {m.paginas} páginas · PDF
               </span>
@@ -72,6 +80,7 @@ export function MateriaisVitrine() {
                   <Download size={16} aria-hidden="true" /> Baixar grátis
                 </a>
               )}
+              </div>
             </article>
           ))}
         </div>
