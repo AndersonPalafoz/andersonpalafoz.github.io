@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { MateriaisVitrine } from "@/components/materiais-vitrine";
+import { MateriaisVitrine, TOTAL_MATERIAIS_VITRINE } from "@/components/materiais-vitrine";
 
 const CATEGORY_ICONS: Record<string, typeof FileText> = {
   Worksheets: FileText,
@@ -105,6 +105,11 @@ export default function MateriaisPage() {
   const filteredMaterials = materiais;
   const niveis = facets.levels;
   const categorias = facets.categories;
+  // A vitrine (materiais em destaque) é estática e fica fora do banco;
+  // o contador precisa somá-la ao total da biblioteca para refletir
+  // tudo o que a página realmente exibe.
+  const totalDisponivel = meta.total + TOTAL_MATERIAIS_VITRINE;
+  const filtroAtivo = searchQuery.trim() !== "" || selectedLevel !== "all" || selectedCategory !== "all";
 
   return (
     <div className="w-full">
@@ -200,7 +205,7 @@ export default function MateriaisPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-8">
             <h2 aria-live="polite" className="text-3xl font-bold text-foreground dark:text-foreground">
-              {meta.total} materiais disponíveis
+              {totalDisponivel} materiais disponíveis
             </h2>
           </div>
 
@@ -231,6 +236,10 @@ export default function MateriaisPage() {
                 className="px-6 py-16 text-center"
               />
             </div>
+          ) : filteredMaterials.length === 0 && !filtroAtivo ? (
+            <p className="border-y border-border py-6 text-sm text-muted-foreground dark:text-muted-foreground">
+              Os materiais em destaque acima estão disponíveis para baixar ou comprar.
+            </p>
           ) : filteredMaterials.length === 0 ? (
             <EmptyState
               icon={<FileText size={24} aria-hidden="true" />}
@@ -318,9 +327,9 @@ export default function MateriaisPage() {
                   {loadingMore ? "Carregando materiais…" : "Carregar mais materiais"}
                 </button>
               ) : (
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">Todos os {meta.total} materiais disponíveis foram carregados.</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground">Todos os {totalDisponivel} materiais disponíveis foram carregados.</p>
               )}
-              <p className="text-xs text-muted-foreground dark:text-muted-foreground">Exibindo {filteredMaterials.length} de {meta.total} materiais</p>
+              <p className="text-xs text-muted-foreground dark:text-muted-foreground">Exibindo {filteredMaterials.length + TOTAL_MATERIAIS_VITRINE} de {totalDisponivel} materiais</p>
             </div>
           )}
         </div>
