@@ -15,6 +15,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { getPublicArticles, getPublicMaterials } from "./public-content";
+import { STATIC_ARTICLES } from "./blog-static-post";
 
 describe("public content queries", () => {
   beforeEach(() => {
@@ -27,14 +28,16 @@ describe("public content queries", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns only articles selected by the published-content query", async () => {
+  it("returns the published-content query articles plus static editorial posts", async () => {
     const articles = [{ id: 1, title: "Pronúncia", published: new Date() }];
     mocks.findArticles.mockResolvedValue(articles);
 
-    await expect(getPublicArticles(3)).resolves.toEqual({
-      articles,
-      available: true,
-    });
+    const result = await getPublicArticles(3);
+    expect(result.available).toBe(true);
+    // Artigo do banco (publicado agora) vem antes do editorial fixo de 14/12/2026.
+    expect(result.articles[0]).toEqual(articles[0]);
+    expect(result.articles).toContainEqual(STATIC_ARTICLES[0]);
+    expect(result.articles.length).toBeLessThanOrEqual(3);
     expect(mocks.findArticles).toHaveBeenCalledWith(
       expect.objectContaining({ limit: 3, where: expect.anything(), orderBy: expect.anything() }),
     );
