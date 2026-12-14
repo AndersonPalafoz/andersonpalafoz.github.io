@@ -1,6 +1,17 @@
 import { Download, ShoppingCart } from "lucide-react";
+import { capaPastSimple20261214, capaTrabalho20261214 } from "./materiais-capas-20261214";
 
-const MATERIAIS = [
+type MaterialDestaque = {
+  titulo: string;
+  nivel: string;
+  paginas: number;
+  descricao: string;
+  capa?: string;
+  preco: string | null;
+  href: string;
+};
+
+const MATERIAIS: MaterialDestaque[] = [
   {
     titulo: "Guia de Sobrevivência em Inglês",
     nivel: "A1",
@@ -33,6 +44,24 @@ const MATERIAIS = [
     preco: "R$ 29,90",
     href: "https://buy.stripe.com/cNiaEY8Hfe2z9Z32ZQ6Na02",
   },
+  {
+    titulo: "Inglês no trabalho: mensagens e e-mails curtos",
+    nivel: "A2",
+    paginas: 4,
+    descricao: "Saudação, pedido educado, e-mail curto completo e respostas de WhatsApp de trabalho — modelos prontos com tradução e pronúncia.",
+    capa: capaTrabalho20261214,
+    preco: null,
+    href: "/materiais/ingles-no-trabalho-mensagens-emails-a2.pdf",
+  },
+  {
+    titulo: "Workbook Past Simple: conte sua história em inglês",
+    nivel: "A1–A2",
+    paginas: 12,
+    descricao: "Teoria curta do passado, 20 verbos essenciais, exercícios com gabarito, leitura de um dia em Salvador e produção guiada da sua história.",
+    capa: capaPastSimple20261214,
+    preco: "R$ 24,90",
+    href: "https://buy.stripe.com/9B6fZi6z7gaH6MRfMC6Na03",
+  },
 ];
 
 export const TOTAL_MATERIAIS_VITRINE = MATERIAIS.length;
@@ -47,7 +76,12 @@ export function MateriaisVitrine() {
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {MATERIAIS.map((m) => (
-            <article key={m.titulo} className="surface-card flex flex-col p-6">
+            <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
+              {m.capa ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={m.capa} alt={`Capa ilustrada de ${m.titulo}`} className="aspect-[3/1] w-full object-cover" loading="lazy" />
+              ) : null}
+              <div className="flex flex-1 flex-col p-6">
               <span className="text-xs font-bold uppercase text-primary">
                 {m.nivel} · {m.paginas} páginas · PDF
               </span>
@@ -72,6 +106,7 @@ export function MateriaisVitrine() {
                   <Download size={16} aria-hidden="true" /> Baixar grátis
                 </a>
               )}
+              </div>
             </article>
           ))}
         </div>
