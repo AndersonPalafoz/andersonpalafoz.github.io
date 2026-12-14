@@ -1,6 +1,7 @@
 import { and, desc, eq, isNotNull, isNull, lte } from "drizzle-orm";
 import { articles, materials } from "@/drizzle/schema";
 import { db } from "./db";
+import { STATIC_ARTICLES } from "./blog-static-post";
 
 export async function getPublicArticles(limit?: number) {
   try {
@@ -15,8 +16,17 @@ export async function getPublicArticles(limit?: number) {
       ...(limit ? { limit } : {}),
     });
 
+    const merged = [
+      ...STATIC_ARTICLES.filter((a) => !rows.some((r) => r.slug === a.slug)),
+      ...rows,
+    ].sort((a, b) => {
+      const ta = a.published ? new Date(a.published).getTime() : 0;
+      const tb = b.published ? new Date(b.published).getTime() : 0;
+      return tb - ta;
+    });
+
     return {
-      articles: rows,
+      articles: limit ? merged.slice(0, limit) : merged,
       available: true as const,
     };
   } catch (error) {
