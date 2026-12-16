@@ -172,7 +172,7 @@ export default async function DashboardPage() {
                 <article key={enrollment.id} className={`surface-card interactive-card overflow-hidden rounded-3xl p-5 sm:p-6 ${index === 0 ? "dashboard-feature-card lg:col-span-2" : ""}`}>
                   {index === 0 && <div className="mb-4 flex items-center justify-between gap-3"><span className="section-kicker">Seu próximo passo</span><span className="rounded-full bg-success-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-success-700 dark:bg-success-950/40 dark:text-success-300">Recomendado</span></div>}
                   <div className="flex items-start gap-4">
-                    {enrollment.course?.imageUrl ? <img src={enrollment.course.imageUrl} alt="" className="h-16 w-24 shrink-0 rounded-2xl object-cover" /> : <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-2xl bg-primary/5 text-brand-400 dark:bg-primary/15"><BookOpen size={22} /></div>}
+                    {enrollment.course?.imageUrl ? <img src={enrollment.course.imageUrl} alt={`Capa do curso ${enrollment.course?.title || ""}`.trim()} className="h-16 w-24 shrink-0 rounded-2xl object-cover" /> : <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-2xl bg-primary/5 text-brand-400 dark:bg-primary/15"><BookOpen size={22} /></div>}
                     <div className="min-w-0 flex-1">
                       <span className="inline-flex rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-primary dark:bg-primary/15 dark:text-brand-300">{enrollment.course?.level}</span>
                       <h3 className="mt-2 truncate text-lg font-black text-foreground">{enrollment.course?.title}</h3>

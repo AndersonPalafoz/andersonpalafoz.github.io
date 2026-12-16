@@ -280,7 +280,7 @@ export default function AdminEnrollmentsPage() {
                         <h3 className="font-bold text-foreground dark:text-foreground">{enrollment.student.name || "Aluno sem nome"}</h3>
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-success-100 dark:bg-success-950/40 text-success-700 dark:text-success-300" : "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200"}`}>{statusLabels[enrollment.status]}</span>
                       </div>
-                      <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{enrollment.student.email || "Email não informado"}</p>
+                      <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{enrollment.student.email || "E-mail não informado"}</p>
                       <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-foreground dark:text-muted-foreground"><GraduationCap size={15} className="text-primary" /> {enrollment.course.title} <span className="font-normal text-muted-foreground dark:text-muted-foreground">· {enrollment.course.level}</span></p>
                     </div>
                     <div className="flex items-center gap-4 sm:justify-end">

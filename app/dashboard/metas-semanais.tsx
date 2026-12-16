@@ -63,11 +63,11 @@ export function WeeklyGoalsWidget() {
 
   if (traditionalMode) {
     return (
-      <section className="surface-card space-y-4 p-6 sm:p-8" aria-labelledby="weekly-summary-title">
+      <section className="surface-card space-y-4 p-6 sm:p-8" aria-labelledby="weekly-summary-traditional-title">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <span className="eyebrow">Modo Tradicional</span>
-            <h2 id="weekly-summary-title" className="mt-1 text-xl font-black text-foreground">Registro semanal de estudo</h2>
+            <h2 id="weekly-summary-traditional-title" className="mt-1 text-xl font-black text-foreground">Registro semanal de estudo</h2>
             <p className="mt-1 text-xs text-muted-foreground">Somente atividades concluídas que foram registradas no banco.</p>
           </div>
           <div className="rounded-2xl bg-muted px-4 py-3 text-center">

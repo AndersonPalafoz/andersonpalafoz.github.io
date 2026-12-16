@@ -14,6 +14,7 @@ const navLinks = [
   { href: "/", label: "Início" },
   { href: "/sobre", label: "Sobre" },
   { href: "/cursos", label: "Cursos" },
+  { href: "/planos", label: "Planos" },
   { href: "/materiais", label: "Materiais" },
   { href: "/teste-de-nivel", label: "Teste de nível" },
   { href: "/blog", label: "Blog" },

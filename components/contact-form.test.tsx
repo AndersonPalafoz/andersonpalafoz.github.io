@@ -42,7 +42,7 @@ describe("ContactForm interaction", () => {
     render(<ContactForm />);
 
     fireEvent.change(screen.getByLabelText(/Nome completo/), { target: { value: "Ana Silva" } });
-    fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "ana@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^E-mail/), { target: { value: "ana@example.com" } });
     fireEvent.change(screen.getByLabelText(/Assunto/), { target: { value: "Parceria" } });
     fireEvent.change(screen.getByLabelText(/Mensagem/), { target: { value: "Gostaria de conversar sobre uma parceria educacional." } });
     fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));

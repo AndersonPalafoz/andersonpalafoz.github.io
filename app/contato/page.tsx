@@ -46,7 +46,7 @@ const faqItems = [
   {
     pergunta: "Há possibilidade de parcerias?",
     resposta:
-      "Sim. Parcerias educacionais, projetos e propostas de conteúdo podem ser enviados pelo formulário ou por email.",
+      "Sim. Parcerias educacionais, projetos e propostas de conteúdo podem ser enviados pelo formulário ou por e-mail.",
   },
 ];
 
@@ -102,7 +102,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
                   >
                     <Mail size={18} aria-hidden="true" />
-                    Enviar email
+                    Enviar e-mail
                   </a>
                   <a
                     href={CONTACT_WHATSAPP_HOMEPAGE_URL}
@@ -163,7 +163,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                   <Mail size={20} aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block font-semibold text-foreground dark:text-foreground">Email</span>
+                  <span className="block font-semibold text-foreground dark:text-foreground">E-mail</span>
                   <span className="mt-1 block break-all text-sm text-muted-foreground dark:text-muted-foreground group-hover:text-primary">{CONTACT_EMAIL}</span>
                 </span>
               </a>

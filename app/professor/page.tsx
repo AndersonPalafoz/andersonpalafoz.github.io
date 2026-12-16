@@ -169,7 +169,7 @@ export default async function TeacherDashboardPage() {
               <thead className="border-b border-border dark:border-border text-xs uppercase text-muted-foreground dark:text-muted-foreground font-semibold">
                 <tr>
                   <th className="pb-3">Nome</th>
-                  <th className="pb-3">Email</th>
+                  <th className="pb-3">E-mail</th>
                   <th className="pb-3">Função</th>
                   <th className="pb-3">Último Acesso</th>
                 </tr>
