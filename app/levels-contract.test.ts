@@ -14,8 +14,11 @@ describe("CEFR communication contract", () => {
     expect(levelsUtility).toContain('return "Avançado [C1-C2]"');
   });
 
-  it("communicates the same CEFR distinction on the About page and metadata", () => {
-    expect(aboutPage).toContain("Básico");
-    expect(aboutPage).toContain("Avançado");
+  it("communicates the CEFR distinction on the About page and metadata", () => {
+    expect(aboutPage).toContain("aulas de inglês do A1 ao B2");
+    expect(aboutPage).toContain("materiais que podem avançar até os níveis C1 e C2");
+    expect(aboutPage).toContain("As aulas são organizadas do");
+    expect(aboutPage).toContain("A1 ao B2");
+    expect(aboutPage).toContain("C1 e C2");
   });
 });
