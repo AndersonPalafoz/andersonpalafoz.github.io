@@ -23,7 +23,7 @@ export function HomepageHero({ title }: { title: string }) {
           <p className="mt-5 max-w-lg text-base leading-7 text-[#737373] dark:text-[#A3A3A3] sm:text-lg sm:leading-8">
             Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.
           </p>
-          <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center">
             <a
               href={CONTACT_WHATSAPP_TRIAL_URL}
               target="_blank"
@@ -40,6 +40,14 @@ export function HomepageHero({ title }: { title: string }) {
               className="inline-flex min-h-12 items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
             >
               Ver cursos
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/planos"
+              onClick={() => track("homepage_cta_click", { action: "plans", placement: "hero" })}
+              className="inline-flex min-h-12 items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
+            >
+              Ver planos e preços
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
@@ -62,7 +70,7 @@ export function HomepageHero({ title }: { title: string }) {
               src={heroImage}
               alt="Fotografia pessoal de Anderson Palafoz, sorrindo e usando terno azul-marinho"
               fill
-              sizes="(max-width: 899px) 100vw, 42vw"
+              sizes="(max-width: 520px) calc(100vw - 40px), (max-width: 899px) 448px, 580px"
               preload
               className="object-cover object-[75%_center]"
             />

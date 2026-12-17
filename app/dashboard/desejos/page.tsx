@@ -131,7 +131,7 @@ export default function WishlistPage() {
                 <div className="relative h-48 overflow-hidden bg-primary/5 dark:bg-brand-950/20">
                   {course.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={course.imageUrl} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   ) : (
                     <div className="flex h-full items-center justify-center text-primary">
                       <Heart size={42} />
