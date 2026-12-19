@@ -30,7 +30,7 @@ export const BIBLE_VERSE = {
 };
 
 export const BRAND_COLORS = {
-  primary: "#D62828",
+  primary: "#B5121B",
   primaryHover: "#B91C1C",
   dark: "#333333",
   light: "#F3F4F6",
@@ -40,7 +40,7 @@ export const BRAND_COLORS = {
 export const SUPPORT_COLORS = {
   success: "#4A7A5B",
   warning: "#D97706",
-  error: "#D62828",
+  error: "#B5121B",
   info: "#2563EB",
 };
 

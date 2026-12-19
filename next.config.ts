@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // O preview gerenciado e o builder nativo do Vercel precisam compartilhar o diretório padrão.
   // Artefatos `.next` são ignorados pelo Git e nunca devem ser enviados ao repositório.
   distDir: ".next",
@@ -18,7 +19,7 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    optimizePackageImports: ["@radix-ui/react-icons"],
+    optimizePackageImports: ["lucide-react"],
   },
   typescript: {
     tsconfigPath: "./tsconfig.json",

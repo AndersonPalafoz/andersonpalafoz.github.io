@@ -1,5 +1,4 @@
 import "./globals.css";
-import Script from "next/script";
 import "./accessibility.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SessionProviderWrapper } from "@/components/session-provider";
@@ -8,16 +7,9 @@ import { InactivityMonitor } from "@/components/inactivity-monitor";
 import { SiteFrame } from "@/components/site-frame";
 import type { Metadata } from "next";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
-import { Inter, Poppins } from "next/font/google";
+import { Poppins } from "next/font/google";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-  preload: false,
-});
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -48,6 +40,7 @@ export const metadata: Metadata = {
     siteName: "Anderson Palafoz",
     images: [{ url: BRAND_ASSETS.horizontal, width: 1809, height: 555, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
+  twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do A1 ao B2: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.horizontal] },
   icons: {
     icon: [
       { url: BRAND_ASSETS.faviconLight, type: "image/png", sizes: "512x512" },
@@ -119,8 +112,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${poppins.variable} ${inter.variable} site-shell font-sans text-foreground antialiased`}>
-        <Script id="structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <body className={`${poppins.variable} site-shell font-sans text-foreground antialiased`}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <SessionProviderWrapper>
           <ThemeProvider>
             <SiteFrame>{children}</SiteFrame>

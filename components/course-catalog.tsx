@@ -178,7 +178,7 @@ export function CourseCatalog({
             return (
               <article key={course.id} className="surface-card interactive-card group flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-6">
                 {course.imageUrl ? (
-                  <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} className="h-24 w-full shrink-0 rounded-2xl object-cover sm:h-28 sm:w-44" />
+                  <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" decoding="async" width={352} height={224} className="h-24 w-full shrink-0 rounded-2xl object-cover sm:h-28 sm:w-44" />
                 ) : (
                   <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-2xl bg-primary text-3xl font-black text-white sm:h-28 sm:w-44" aria-hidden="true">
                     {course.level}

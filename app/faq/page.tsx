@@ -38,7 +38,7 @@ const faqSchema = {
 
 export default function FaqPage() {
   return (
-    <main className="min-h-screen bg-white text-foreground dark:bg-background dark:text-foreground">
+    <div className="min-h-screen bg-white text-foreground dark:bg-background dark:text-foreground">
       <Script id="faq-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <section className="public-hero px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28">
         <div className="mx-auto max-w-6xl">
@@ -77,13 +77,13 @@ export default function FaqPage() {
       <section className="border-t border-border bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-brand-300">Próximo passo</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
             <p className="mt-2 text-white/85">Envie sua dúvida e receba uma orientação personalizada.</p>
           </div>
           <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

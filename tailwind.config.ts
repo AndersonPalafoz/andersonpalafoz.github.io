@@ -34,7 +34,7 @@ const config: Config = {
         primary: "hsl(var(--primary))",
         "primary-foreground": "hsl(var(--primary-foreground))",
         /* Vermelho da marca, em tons — a paleta antiga do site, melhorada:
-           #D62828 como vermelho principal, um vermelho mais profundo
+           #B5121B como vermelho principal, um vermelho mais profundo
            (#A81E1E) para títulos/hover e tons claros suaves para fundos e
            selos. O azul-marinho da identidade anterior foi removido. */
         brand: {
@@ -43,8 +43,8 @@ const config: Config = {
           200: "#F6C9C9",
           300: "#EF9E9E",
           400: "#E45A5A",
-          500: "#D62828",
-          600: "#B91C1C",
+          500: "#B5121B",
+          600: "#9C0F17",
           700: "#A81E1E",
           800: "#7F1D1D",
           900: "#5F1515",

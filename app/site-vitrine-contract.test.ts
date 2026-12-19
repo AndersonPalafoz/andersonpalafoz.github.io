@@ -20,7 +20,7 @@ describe("vitrine pública sem promessa vazia", () => {
 
   it("explica certificado, pagamento e remarcação sem inventar condições", () => {
     const faq = read("app/faq/page.tsx");
-    expect(faq).toContain("Não é certificação oficial");
+    expect(faq).toContain("não é certificação oficial");
     expect(faq).toContain("confirmadas antes da matrícula");
     expect(read("app/termos/page.tsx")).toContain("Termos e condições");
   });

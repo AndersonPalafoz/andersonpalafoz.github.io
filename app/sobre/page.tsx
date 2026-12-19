@@ -73,7 +73,7 @@ const researchInterests = [
 
 export default function SobrePage() {
   return (
-    <main className="w-full bg-background text-foreground transition-colors duration-300">
+    <div className="w-full bg-background text-foreground transition-colors duration-300">
       {/* Hero Section */}
       <section className="public-hero relative px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
@@ -373,6 +373,6 @@ export default function SobrePage() {
       </section>
 
 
-    </main>
+    </div>
   );
 }

@@ -87,7 +87,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
   }
 
   return (
-    <main className="w-full bg-white text-foreground dark:text-foreground dark:bg-background dark:text-foreground">
+    <div className="w-full bg-white text-foreground dark:text-foreground dark:bg-background dark:text-foreground">
       <section className="public-hero relative px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-20">
@@ -254,6 +254,6 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
