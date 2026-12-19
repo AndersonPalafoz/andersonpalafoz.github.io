@@ -173,7 +173,7 @@ export default async function CursosPage() {
           <div className="max-w-2xl">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Trilhas por nível</p>
             <h2 id="trilhas-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
-            <p className="mt-4 leading-7 text-muted-foreground">As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito e confirme na experimental online de 20 a 30 minutos.</p>
+            <p className="mt-4 leading-7 text-muted-foreground">As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito e confirme na experimental online de cerca de 30 minutos.</p>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[

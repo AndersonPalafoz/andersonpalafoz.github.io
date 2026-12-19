@@ -97,7 +97,7 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
               </div>
               <div className="text-right">
                 <p className="font-bold text-foreground">Anderson Palafoz</p>
-                <p>Professor Titular e Pesquisador</p>
+                <p>Professor de Inglês · Licenciado em Letras (UFBA)</p>
               </div>
             </div>
 

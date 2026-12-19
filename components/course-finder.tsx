@@ -78,14 +78,14 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
   }, [searched, courses, goal, level, format]);
 
   const trialMessage =
-    "Olá, Anderson!\n\nUsei o buscador de cursos no seu site e gostaria de agendar uma aula experimental gratuita de 20 a 30 minutos para descobrir o curso ideal para mim.";
+    "Olá, Anderson!\n\nUsei o buscador de cursos no seu site e gostaria de agendar uma aula experimental gratuita de cerca de 30 minutos para descobrir o curso ideal para mim.";
 
   if (courses.length === 0) {
     return (
       <EmptyState
         icon={<Search size={24} aria-hidden="true" />}
         title="Comece pela trilha do seu nível"
-        description="As aulas são organizadas do A1 ao B2, no formato individual online, presencial em Salvador ou turma online. Faça o teste gratuito e agende a experimental de 20 a 30 minutos para confirmar nível, objetivo e formato."
+        description="As aulas são organizadas do A1 ao B2, no formato individual online, presencial em Salvador ou turma online. Faça o teste gratuito e agende a experimental de cerca de 30 minutos para confirmar nível, objetivo e formato."
         action={
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
@@ -235,7 +235,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                       </Link>
                       <a
                         href={buildWhatsAppUrl(
-                          `Olá, Anderson!\n\nVi o curso "${course.title}" no buscador do seu site e gostaria de agendar uma aula experimental gratuita de 20 a 30 minutos.`,
+                          `Olá, Anderson!\n\nVi o curso "${course.title}" no buscador do seu site e gostaria de agendar uma aula experimental gratuita de cerca de 30 minutos.`,
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -259,7 +259,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
             <EmptyState
               icon={<Search size={24} aria-hidden="true" />}
               title="Nenhum item do catálogo combina com essas respostas — mas você já pode começar."
-              description="Faça o teste de nível gratuito e agende uma aula experimental de 20 a 30 minutos: eu confirmo seu nível em conversa e indico a trilha e o formato para você."
+              description="Faça o teste de nível gratuito e agende uma aula experimental de cerca de 30 minutos: eu confirmo seu nível em conversa e indico a trilha e o formato para você."
               action={
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Link

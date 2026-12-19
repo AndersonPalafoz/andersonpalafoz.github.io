@@ -147,5 +147,5 @@ export function levelForScore(score: number, total: number): LevelResult {
 }
 
 export function levelTestWhatsAppMessage(result: LevelResult, score: number, total: number): string {
-  return `Olá, Anderson!\n\nFiz o teste de nível no seu site: ${score} de ${total} acertos — resultado ${result.title}.\n\nGostaria de agendar uma aula experimental gratuita de 20 minutos para confirmar meu nível e conhecer o curso ideal para mim.`;
+  return `Olá, Anderson!\n\nFiz o teste de nível no seu site: ${score} de ${total} acertos — resultado ${result.title}.\n\nGostaria de agendar uma aula experimental gratuita de cerca de 30 minutos para confirmar meu nível e conhecer o curso ideal para mim.`;
 }

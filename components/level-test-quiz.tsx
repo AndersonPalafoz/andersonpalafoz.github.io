@@ -121,7 +121,7 @@ export function LevelTestQuiz() {
           <p className="mx-auto mt-6 max-w-xl text-xs leading-5 text-muted-foreground">
             Este é o resultado de uma autoavaliação rápida de 10 perguntas — não é um
             exame oficial e não vale como certificado. Na aula experimental gratuita
-            de 20 a 30 minutos, eu confirmo seu nível em conversa e indico o
+            de cerca de 30 minutos, eu confirmo seu nível em conversa e indico o
             curso ideal para você.
           </p>
           <p className="mt-4 text-sm text-muted-foreground">Quer ver valores antes? <Link href="/planos" className="font-bold text-primary hover:underline">Planos e preços</Link></p>

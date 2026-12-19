@@ -131,11 +131,11 @@ export default function PlanosPage() {
                 <span className="text-muted-foreground dark:text-muted-foreground"> /mês</span>
               </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
-                Turma só online, com 4 a 8 alunos. Dias, horários e frequência são confirmados antes da matrícula.
+                Turma só online, com 4 a 8 alunos, 2 aulas por semana de 1 hora. Dias e horário fixos de cada turma são confirmados antes da matrícula.
               </p>
               <ul className="mt-6 space-y-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Aula de 1 hora, em turma só online</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Dias a combinar — nos meus cursos próprios, não atendo terças e sábados</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />2 aulas por semana, dias fixos — nos meus cursos próprios, não atendo terças e sábados</li>
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />No máximo 8 alunos por turma</li>
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />A turma só abre com no mínimo 4 alunos</li>
                 {includedItems.map(({ icon: Icon, text }) => (
@@ -166,13 +166,13 @@ export default function PlanosPage() {
           <ul className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
               { icon: Clock, text: "A aula padrão dura 1 hora. Os dias e horários a gente combina — nos meus cursos próprios, não atendo terças e sábados." },
-              { icon: Users, text: "A turma é só online e só abre com no mínimo 4 alunos. No máximo 8 por turma, para todo mundo falar de verdade." },
-              { icon: Home, text: "O presencial é só individual, na residência do aluno, em Salvador. Bairro atendido e deslocamento são confirmados no WhatsApp antes de fechar; não tenho espaço para turmas presenciais." },
+              { icon: Users, text: "A turma é só online, 2 aulas por semana de 1 hora, e só abre com no mínimo 4 alunos. No máximo 8 por turma. A mensalidade é fixa e já considera o calendário do mês; feriados e reposições são combinados com a turma com antecedência." },
+              { icon: Home, text: "O presencial é só individual, na residência do aluno, em Salvador. Para endereços com deslocamento maior, combinamos antes de fechar — em geral, mínimo de 2 aulas seguidas no mesmo dia. Bairro e condições são confirmados no WhatsApp antes de qualquer pagamento." },
               { icon: FileText, text: "O material digital está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula." },
-              { icon: MessageCircle, text: "Você escolhe como pagar entre as formas combinadas antes de começar. Forma, vencimento e condições ficam confirmados no WhatsApp antes da matrícula — nada é cobrado sem esse combinado." },
-              { icon: CalendarDays, text: "Falta ou remarcação: avise com a maior antecedência possível pelo WhatsApp. As condições de remarcação e atraso são confirmadas antes da matrícula e valem igual para todo mundo." },
-              { icon: Users, text: "Na turma online, dias, horários, frequência, agrupamento por nível e próxima abertura são confirmados antes da matrícula." },
-              { icon: CalendarDays, text: "A aula experimental é gratuita, sempre online e dura de 20 a 30 minutos — mesmo para quem quer o presencial." },
+              { icon: MessageCircle, text: "Você escolhe como pagar: Pix ou cartão de crédito. Pacotes são pagos antes de começar; na turma, a mensalidade vence no dia 10. Eu lembro pelo WhatsApp antes do vencimento. Se atrasar, há 5 dias de carência; depois disso as aulas ficam pausadas até regularizar." },
+              { icon: CalendarDays, text: "Precisa remarcar? Avise pelo WhatsApp com pelo menos 24 horas de antecedência: reagendamos sem custo, até 2 vezes por mês, com reposição em até 14 dias. Falta sem aviso, ou aviso em cima da hora, conta como aula dada. Na turma, a falta não gera reposição individual, mas você recebe o material da aula." },
+              { icon: Users, text: "Na turma online, dias e horário fixos, agrupamento por nível e próxima abertura são confirmados antes da matrícula." },
+              { icon: CalendarDays, text: "A aula experimental é gratuita, sempre online e dura cerca de 30 minutos — mesmo para quem quer o presencial." },
             ].map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-5 py-5">
                 <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
@@ -195,7 +195,7 @@ export default function PlanosPage() {
             {[
               { title: "Descubra seu nível", text: "Faça o teste de nível gratuito do site para a gente saber de onde começar.", href: "/teste-de-nivel", linkLabel: "Fazer o teste de nível" },
               { title: "Chame no WhatsApp", text: "A gente conversa sobre seu objetivo, seu nível e o melhor formato para a sua rotina.", href: CONTACT_WHATSAPP_HOMEPAGE_URL, linkLabel: "Chamar no WhatsApp" },
-              { title: "Agende a aula experimental", text: "Uma aula online gratuita de 20 a 30 minutos para conhecer o jeito de ensinar antes de decidir.", href: CONTACT_WHATSAPP_TRIAL_URL, linkLabel: "Agendar aula experimental" },
+              { title: "Agende a aula experimental", text: "Uma aula online gratuita de cerca de 30 minutos para conhecer o jeito de ensinar antes de decidir.", href: CONTACT_WHATSAPP_TRIAL_URL, linkLabel: "Agendar aula experimental" },
             ].map(({ title, text, href, linkLabel }, index) => (
               <li key={title} className="flex items-start gap-5 py-5">
                 <span className="text-2xl font-semibold text-primary">0{index + 1}</span>

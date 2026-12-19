@@ -15,7 +15,7 @@ export function HomepageOfferStrip() {
           <div>
             <p className="section-kicker mb-2">Planos e preços</p>
             <h2 id="homepage-offer-title" className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Formatos para estudar comigo</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Aula padrão de 1 hora, material digital incluído e aula experimental gratuita online de 20 a 30 minutos.</p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Aula padrão de 1 hora, material digital incluído e aula experimental gratuita online de cerca de 30 minutos.</p>
           </div>
           <Link href="/planos" className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-black text-primary hover:text-brand-800 dark:text-brand-300">Ver todos os preços <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>

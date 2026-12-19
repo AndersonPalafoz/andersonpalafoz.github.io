@@ -41,7 +41,7 @@ const faqItems = [
   {
     pergunta: "Como posso conhecer os cursos?",
     resposta:
-      "Veja trilhas e formatos em Cursos e preços em Planos. Para escolher, faça o teste de nível e agende a experimental gratuita online de 20 a 30 minutos.",
+      "Veja trilhas e formatos em Cursos e preços em Planos. Para escolher, faça o teste de nível e agende a experimental gratuita online de cerca de 30 minutos.",
   },
   {
     pergunta: "Há possibilidade de parcerias?",
