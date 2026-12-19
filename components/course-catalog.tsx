@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpDown, Filter, Layers, Search, BookOpen } from "lucide-react";
 import { WishlistToggle } from "@/components/course-engagement";
-import { COURSE_TYPE_OPTIONS, getCourseTypeDefinition, getSyncModalityLabel, normalizeCourseType } from "@/lib/course-types";
+import { getSyncModalityLabel } from "@/lib/course-types";
 import { CalendarDays, GraduationCap } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 
@@ -46,7 +46,6 @@ export function CourseCatalog({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedCourseType, setSelectedCourseType] = useState("all");
   const [selectedPrice, setSelectedPrice] = useState("all");
   const [sortOrder, setSortOrder] = useState("recommended");
 
@@ -66,16 +65,15 @@ export function CourseCatalog({
         .some((value) => String(value).toLocaleLowerCase().includes(query));
       const matchesLevel = selectedLevel === "all" || course.level === selectedLevel;
       const matchesCategory = selectedCategory === "all" || course.category === selectedCategory;
-      const matchesCourseType = selectedCourseType === "all" || String(normalizeCourseType(course.courseType)) === selectedCourseType;
       const matchesPrice = selectedPrice === "all" || (selectedPrice === "free" ? course.isFree : !course.isFree);
-      return matchesQuery && matchesLevel && matchesCategory && matchesCourseType && matchesPrice;
+      return matchesQuery && matchesLevel && matchesCategory && matchesPrice;
     }).sort((a, b) => {
       if (sortOrder === "title") return a.title.localeCompare(b.title, "pt-BR");
       if (sortOrder === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
       if (sortOrder === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
       return 0;
     });
-  }, [courses, searchQuery, selectedLevel, selectedCategory, selectedCourseType, selectedPrice, sortOrder]);
+  }, [courses, searchQuery, selectedLevel, selectedCategory, selectedPrice, sortOrder]);
 
   return (
     <>
@@ -104,28 +102,6 @@ export function CourseCatalog({
               {level === "all" ? "Todos" : level}
             </button>
           ))}
-          <span className="ml-2 mr-1 text-xs font-black uppercase tracking-wide text-muted-foreground">Tipo</span>
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtros rápidos por tipo de curso">
-            <button
-              type="button"
-              aria-pressed={selectedCourseType === "all"}
-              onClick={() => setSelectedCourseType("all")}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedCourseType === "all" ? "bg-primary text-white" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary"}`}
-            >
-              Todos
-            </button>
-            {COURSE_TYPE_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={selectedCourseType === String(option.id)}
-                onClick={() => setSelectedCourseType(String(option.id))}
-                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedCourseType === String(option.id) ? option.className : "border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-primary"}`}
-              >
-                {option.shortLabel}
-              </button>
-            ))}
-          </div>
           {categories.length > 0 && (
             <>
               <span className="ml-2 mr-1 text-xs font-black uppercase tracking-wide text-muted-foreground">Categoria</span>
@@ -178,8 +154,8 @@ export function CourseCatalog({
             </select>
           </label>
         </div>
-        {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedCourseType !== "all" || selectedPrice !== "all" || sortOrder !== "recommended") && (
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto">Limpar filtros</button>
+        {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedPrice !== "all" || sortOrder !== "recommended") && (
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto">Limpar filtros</button>
         )}
       </div>
 
@@ -189,7 +165,7 @@ export function CourseCatalog({
           title="Nenhum curso corresponde aos filtros atuais."
           description="Tente outro termo ou remova algum filtro."
           action={
-            <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedCourseType("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="btn-primary inline-flex min-h-12 items-center justify-center text-sm">Ver todos os cursos</button>
+            <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="btn-primary inline-flex min-h-12 items-center justify-center text-sm">Ver todos os cursos</button>
           }
           className="px-6 py-16 text-center"
         />
@@ -197,7 +173,6 @@ export function CourseCatalog({
         <div className="space-y-4">
           {filteredCourses.map((course) => {
             const hasAccess = enrolled.has(course.id);
-            const courseType = getCourseTypeDefinition(course.courseType);
             const syncLabel = getSyncModalityLabel(course.syncModality);
             const wasPurchased = purchased.has(course.id);
             return (
@@ -211,13 +186,7 @@ export function CourseCatalog({
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      aria-label={`Tipo de curso: ${courseType.label}`}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide shadow-sm ${courseType.className}`}
-                    >
-                      <BookOpen size={12} aria-hidden="true" /> {courseType.tag}
-                    </span>
-                    <span aria-label="Origem: Curso interno" className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-primary">Curso interno</span>
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-primary">{course.level}</span>
                     <span className="rounded-full bg-muted px-3 py-1 text-xs font-black">{course.isFree ? "Gratuito" : "Pago"}</span>
                     <span className="ml-auto"><WishlistToggle courseId={course.id} initialSaved={wishlist.has(course.id)} /></span>
                   </div>
@@ -226,8 +195,7 @@ export function CourseCatalog({
                   {course.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{course.description}</p>}
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground">
                     <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary" />{course.modules ?? 0} módulos</span>
-                    <span className="rounded-full border border-border px-2.5 py-1">{courseType.shortLabel}</span>
-                    {courseType.supportsSync && <span className="rounded-full border border-border px-2.5 py-1">{syncLabel}</span>}
+                    {course.syncModality && course.syncModality !== "none" && <span className="rounded-full border border-border px-2.5 py-1">{syncLabel}</span>}
                   </div>
                   {course.publishedOffers && course.publishedOffers.length > 0 && (
                     <div className="mt-3 rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
@@ -249,7 +217,7 @@ export function CourseCatalog({
                 <div className="flex shrink-0 flex-col gap-3 sm:w-52 sm:items-stretch">
                   <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-sm font-black ${course.isFree ? "text-success-700" : "text-warn-700"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-full bg-success-100 px-2.5 py-1 text-[11px] font-black text-success-700">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
                   <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
-                  {course.externalRedirectUrl && (course.courseType === 1 || course.courseType === 4) && <p className="text-center text-[11px] font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
+                  {course.externalRedirectUrl && <p className="text-center text-[11px] font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
                 </div>
               </article>
             );
