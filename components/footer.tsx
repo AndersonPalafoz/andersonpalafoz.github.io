@@ -19,6 +19,7 @@ const resources = [
   // Rotas públicas de suporte: <Link href="/faq" /> e <Link href="/politica-privacidade" />
   ["Perguntas frequentes", "/faq"],
   ["Política de Privacidade", "/politica-privacidade"],
+  ["Termos e condições", "/termos"],
 ] as const;
 
 export function Footer() {

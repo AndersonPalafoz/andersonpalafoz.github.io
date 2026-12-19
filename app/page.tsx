@@ -5,8 +5,9 @@ import { getPublicArticles, getPublicMaterials } from "@/lib/public-content";
 import { getCmsContent } from "@/lib/public-cms";
 
 export const metadata = {
-  title: "Anderson Palafoz | Professor de Inglês",
-  description: "Professor de inglês em Salvador. Conheça cursos, materiais autorais e artigos para estudar com clareza e conversar sobre seus objetivos."
+  title: "Professor de Inglês em Salvador e Online | Anderson Palafoz",
+  description: "Aulas de inglês do A1 ao B2 com professor licenciado pela UFBA: individual online, presencial em Salvador e turma online. Teste de nível e experimental gratuitos.",
+  alternates: { canonical: "/" },
 };
 
 export const dynamic = "force-dynamic";
