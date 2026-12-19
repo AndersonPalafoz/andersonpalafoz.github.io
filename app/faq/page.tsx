@@ -1,4 +1,5 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
+import Script from "next/script";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 
@@ -38,7 +39,7 @@ const faqSchema = {
 export default function FaqPage() {
   return (
     <main className="min-h-screen bg-white text-foreground dark:bg-background dark:text-foreground">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <Script id="faq-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <section className="public-hero px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">

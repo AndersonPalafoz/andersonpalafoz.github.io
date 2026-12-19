@@ -1,4 +1,5 @@
 import "./globals.css";
+import Script from "next/script";
 import "./accessibility.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SessionProviderWrapper } from "@/components/session-provider";
@@ -119,7 +120,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${poppins.variable} ${inter.variable} site-shell font-sans text-foreground antialiased`}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <Script id="structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <SessionProviderWrapper>
           <ThemeProvider>
             <SiteFrame>{children}</SiteFrame>
