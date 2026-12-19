@@ -126,7 +126,7 @@ export default function MateriaisPage() {
                   <span className="text-primary">para estudar inglês</span>
                 </>
               }
-              lede="Worksheets, guias e recursos que eu escrevo para você praticar inglês com autonomia — do nível A1 ao C2."
+              lede="Worksheets, guias e recursos que eu escrevo para você praticar com autonomia. Aulas do A1 ao B2; materiais podem avançar até C1 e C2."
             />
 
             {/* Barra de Busca e Filtros */}

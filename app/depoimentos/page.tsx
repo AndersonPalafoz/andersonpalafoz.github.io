@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 export const metadata: Metadata = {
   title: "Depoimentos | Anderson Palafoz",
   description: "Relatos de alunos de Anderson Palafoz sobre estudar inglês — página em construção, ainda sem depoimentos publicados.",
+  robots: { index: false, follow: true },
 };
 
 export default function DepoimentosPage() {
