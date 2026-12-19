@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpDown, Filter, Layers, Search, BookOpen } from "lucide-react";
+import { ArrowRight, ArrowUpDown, Filter, Layers, Search } from "lucide-react";
 import { WishlistToggle } from "@/components/course-engagement";
 import { getSyncModalityLabel } from "@/lib/course-types";
 import { CalendarDays, GraduationCap } from "lucide-react";
