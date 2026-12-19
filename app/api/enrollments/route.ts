@@ -1,8 +1,8 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { enrollments, courses, users, courseOffers, courseOfferStudents } from "@/drizzle/schema";
-import { eq, and, sql } from "drizzle-orm";
+import { enrollments, courses, users, courseOffers, courseOfferStudents, coursePurchases, manualAccessGrants } from "@/drizzle/schema";
+import { eq, and } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { notifyStudentAndTeacher } from "@/lib/email";
 
@@ -42,6 +42,7 @@ export async function POST(request: Request) {
       );
     }
 
+    if (user[0].deletedAt || user[0].approvalStatus !== "approved") return NextResponse.json({ error: "Conta sem acesso autorizado." }, { status: 403 });
     const userId = user[0].id;
 
     // Verificar se o curso existe
@@ -70,32 +71,19 @@ export async function POST(request: Request) {
       if (!offerRecord || offerRecord.deletedAt || offerRecord.status !== "published") {
         return NextResponse.json({ error: "Oferta não encontrada ou indisponível para matrícula." }, { status: 404 });
       }
-      const isPrivileged = session.user.role === "admin" || session.user.role === "super_admin" || session.user.email === "palafozanderson@gmail.com";
+      const isPrivileged = user[0].role === "admin";
       if (offerRecord.sourceExternalClassId !== null && !isPrivileged) {
         return NextResponse.json({ error: "Turmas externas não aceitam autoinscrição. O aluno precisa ser cadastrado por um professor ou administrador." }, { status: 403 });
       }
     }
-    const isCourseFree = courseRecord.isFree === true || Number(courseRecord.price || 0) <= 0;
+    const isCourseFree = courseRecord.isFree === true;
 
-    // Se o curso for pago, verificar se o usuário possui liberação manual de acesso (pela tabela paidAccessGrants ou similar)
-    // ou registro de checkout bem-sucedido na tabela coursePurchases.
     if (!isCourseFree) {
-      // Verificar liberação administrativa ou compra paga
-      // Vamos checar se existe registro em paidAccessGrants ou coursePurchases para o usuário e curso
-      const paidAccessGrants = await db.execute(
-        sql`SELECT * FROM paid_access_grants WHERE user_id = ${userId} AND (course_id = ${courseId} OR course_id IS NULL) AND status = 'active'`
-      ).catch(() => []) as any;
-
-      const coursePurchases = await db.execute(
-        sql`SELECT * FROM course_purchases WHERE user_id = ${userId} AND course_id = ${courseId} AND status = 'completed'`
-      ).catch(() => []) as any;
-
-      const paidRows = Array.isArray(paidAccessGrants) ? paidAccessGrants : (paidAccessGrants?.rows || []);
-      const purchaseRows = Array.isArray(coursePurchases) ? coursePurchases : (coursePurchases?.rows || []);
-
-      const hasPaid = paidRows.length > 0 || 
-                      purchaseRows.length > 0 ||
-                      (session?.user?.role === 'admin' || session?.user?.role === 'super_admin' || session?.user?.email === 'palafozanderson@gmail.com'); // Administrador pode se inscrever livremente
+      const [grant, purchase] = await Promise.all([
+        db.query.manualAccessGrants.findFirst({ where: and(eq(manualAccessGrants.userId, userId), eq(manualAccessGrants.courseId, courseId)) }),
+        db.query.coursePurchases.findFirst({ where: and(eq(coursePurchases.userId, userId), eq(coursePurchases.courseId, courseId)) }),
+      ]);
+      const hasPaid = Boolean(grant || purchase || user[0].role === "admin");
 
       if (!hasPaid) {
         return NextResponse.json(

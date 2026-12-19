@@ -23,7 +23,7 @@ const summaryRoute = readFileSync(new URL("../api/professor/resumo/route.ts", im
     expect(speakingPage).not.toContain("useState<number>(85)");
     expect(speakingRoute).not.toContain("analyzeSpeakingAudio");
     expect(speakingRoute).not.toContain("triggerAIAnalysis");
-    expect(speakingRoute).toContain("Informe uma nota do professor");
+    expect(speakingRoute).toContain("Informe uma nota entre 0 e 100.");
   });
 
   it("escopa o resumo de turmas externas ao professor autenticado", () => {
