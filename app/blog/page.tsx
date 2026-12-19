@@ -7,7 +7,8 @@ import { EmptyState } from "@/components/empty-state";
 
 export const metadata = {
   title: "Blog | Anderson Palafoz",
-  description: "Artigos, dicas e insights sobre ensino de inglês e educação.",
+  description: "Artigos práticos de inglês e educação de Anderson Palafoz, ligados a materiais e planos para continuar estudando.",
+  alternates: { canonical: "/blog" },
 };
 
 export default async function BlogPage() {

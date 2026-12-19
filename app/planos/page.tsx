@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, CalendarDays, Check, Clock, FileText, GraduationCap, Home, MessageCircle, MonitorSmartphone, Users } from "lucide-react";
 import { buildWhatsAppUrl, CONTACT_WHATSAPP_HOMEPAGE_URL, CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
 import { PageHeader } from "@/components/page-header";
@@ -13,7 +14,7 @@ export const metadata = {
 
 const includedItems = [
   { icon: FileText, text: "Material digital incluído" },
-  { icon: GraduationCap, text: "Acesso à plataforma incluído" },
+  { icon: GraduationCap, text: "Área do aluno após matrícula e liberação do acesso" },
 ];
 
 export default function PlanosPage() {
@@ -31,7 +32,7 @@ export default function PlanosPage() {
                   <span className="text-primary"> sem surpresa</span>
                 </>
               }
-              lede="Aulas de inglês online e presenciais, com material digital e acesso à plataforma incluídos em todos os planos. Escolha o formato que cabe na sua rotina."
+              lede="Aulas de inglês online e presenciais em Salvador, com material digital incluído. Preço, formato e condições antes de fechar — sem surpresa."
             />
           </div>
         </div>
@@ -97,7 +98,7 @@ export default function PlanosPage() {
               </p>
               <ul className="mt-6 space-y-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Aula de 1 hora, só você e eu</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Na sua casa — o presencial é sempre na residência do aluno</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Na sua casa, em Salvador — sempre na residência do aluno; bairro e deslocamento confirmados antes de fechar</li>
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Dias e horários a combinar</li>
                 {includedItems.map(({ icon: Icon, text }) => (
                   <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />{text}</li>
@@ -109,7 +110,7 @@ export default function PlanosPage() {
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 740</strong> <span className="line-through">R$ 800</span></p>
               </div>
               <a
-                href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual presencial.")}
+                href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual presencial. Meu bairro é: ")}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary mt-8 min-h-12 w-full"
@@ -130,7 +131,7 @@ export default function PlanosPage() {
                 <span className="text-muted-foreground dark:text-muted-foreground"> /mês</span>
               </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
-                Turma só online, com 4 a 8 alunos.
+                Turma só online, com 4 a 8 alunos. Dias, horários e frequência são confirmados antes da matrícula.
               </p>
               <ul className="mt-6 space-y-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Aula de 1 hora, em turma só online</li>
@@ -142,7 +143,7 @@ export default function PlanosPage() {
                 ))}
               </ul>
               <a
-                href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a turma online.")}
+                href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a turma online: dias, horários, frequência e próxima abertura.")}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary mt-8 min-h-12 w-full"
@@ -166,10 +167,12 @@ export default function PlanosPage() {
             {[
               { icon: Clock, text: "A aula padrão dura 1 hora. Os dias e horários a gente combina — nos meus cursos próprios, não atendo terças e sábados." },
               { icon: Users, text: "A turma é só online e só abre com no mínimo 4 alunos. No máximo 8 por turma, para todo mundo falar de verdade." },
-              { icon: Home, text: "O presencial é só individual e acontece sempre na residência do aluno. Não tenho espaço para turmas presenciais." },
+              { icon: Home, text: "O presencial é só individual, na residência do aluno, em Salvador. Bairro atendido e deslocamento são confirmados no WhatsApp antes de fechar; não tenho espaço para turmas presenciais." },
               { icon: FileText, text: "O material digital está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula." },
-              { icon: MessageCircle, text: "Você escolhe como pagar. A forma de pagamento a gente combina pelo WhatsApp." },
-              { icon: CalendarDays, text: "A aula experimental é gratuita, sempre online e mais curta — mesmo para os cursos presenciais." },
+              { icon: MessageCircle, text: "Você escolhe como pagar entre as formas combinadas antes de começar. Forma, vencimento e condições ficam confirmados no WhatsApp antes da matrícula — nada é cobrado sem esse combinado." },
+              { icon: CalendarDays, text: "Falta ou remarcação: avise com a maior antecedência possível pelo WhatsApp. As condições de remarcação e atraso são confirmadas antes da matrícula e valem igual para todo mundo." },
+              { icon: Users, text: "Na turma online, dias, horários, frequência, agrupamento por nível e próxima abertura são confirmados antes da matrícula." },
+              { icon: CalendarDays, text: "A aula experimental é gratuita, sempre online e dura de 20 a 30 minutos — mesmo para quem quer o presencial." },
             ].map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-5 py-5">
                 <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
@@ -177,6 +180,7 @@ export default function PlanosPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-6 max-w-3xl text-sm leading-6 text-muted-foreground">Veja também as <Link href="/faq" className="font-bold text-primary hover:underline">perguntas frequentes</Link> e os <Link href="/termos" className="font-bold text-primary hover:underline">termos e condições</Link>.</p>
         </div>
       </section>
 
@@ -191,7 +195,7 @@ export default function PlanosPage() {
             {[
               { title: "Descubra seu nível", text: "Faça o teste de nível gratuito do site para a gente saber de onde começar.", href: "/teste-de-nivel", linkLabel: "Fazer o teste de nível" },
               { title: "Chame no WhatsApp", text: "A gente conversa sobre seu objetivo, seu nível e o melhor formato para a sua rotina.", href: CONTACT_WHATSAPP_HOMEPAGE_URL, linkLabel: "Chamar no WhatsApp" },
-              { title: "Agende a aula experimental", text: "Uma aula online, gratuita e mais curta, para você conhecer o jeito de ensinar antes de decidir.", href: CONTACT_WHATSAPP_TRIAL_URL, linkLabel: "Agendar aula experimental" },
+              { title: "Agende a aula experimental", text: "Uma aula online gratuita de 20 a 30 minutos para conhecer o jeito de ensinar antes de decidir.", href: CONTACT_WHATSAPP_TRIAL_URL, linkLabel: "Agendar aula experimental" },
             ].map(({ title, text, href, linkLabel }, index) => (
               <li key={title} className="flex items-start gap-5 py-5">
                 <span className="text-2xl font-semibold text-primary">0{index + 1}</span>

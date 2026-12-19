@@ -1,4 +1,5 @@
-import { Download, ShoppingCart } from "lucide-react";
+import { Download, MessageCircle, ShoppingCart } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/contact";
 import { capaEntrevistas, capaFrases, capaGuia, capaWorkbook } from "./materiais-capas";
 import { capaPastSimple20261214, capaTrabalho20261214 } from "./materiais-capas-20261214";
 
@@ -10,6 +11,7 @@ type MaterialDestaque = {
   capa?: string;
   preco: string | null;
   href: string;
+  uso: string;
 };
 
 const MATERIAIS: MaterialDestaque[] = [
@@ -21,6 +23,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaGuia,
     preco: null as string | null,
     href: "/materiais/guia-de-sobrevivencia-em-ingles-a1.pdf",
+    uso: "Para quem vai viajar e quer se virar no aeroporto, hotel e restaurante.",
   },
   {
     titulo: "50 Frases para o Dia a Dia",
@@ -30,6 +33,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaFrases,
     preco: null,
     href: "/materiais/50-frases-para-o-dia-a-dia-a1-a2.pdf",
+    uso: "Para começar a falar da rotina sem decorar regra solta.",
   },
   {
     titulo: "Workbook Present Simple e Rotina",
@@ -39,6 +43,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaWorkbook,
     preco: "R$ 19,90",
     href: "https://buy.stripe.com/00w5kEf5D7Ebfjn0RI6Na01",
+    uso: "Para A1–A2 que trava na rotina e no presente simples.",
   },
   {
     titulo: "Inglês para Entrevistas de Emprego",
@@ -48,6 +53,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaEntrevistas,
     preco: "R$ 29,90",
     href: "https://buy.stripe.com/cNiaEY8Hfe2z9Z32ZQ6Na02",
+    uso: "Para quem tem entrevista em inglês e precisa treinar em voz alta.",
   },
   {
     titulo: "Inglês no trabalho: mensagens e e-mails curtos",
@@ -57,6 +63,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaTrabalho20261214,
     preco: null,
     href: "/materiais/ingles-no-trabalho-mensagens-emails-a2.pdf",
+    uso: "Para responder mensagens e e-mails de trabalho sem travar.",
   },
   {
     titulo: "Workbook Past Simple: conte sua história em inglês",
@@ -66,6 +73,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaPastSimple20261214,
     preco: "R$ 24,90",
     href: "https://buy.stripe.com/9B6fZi6z7gaH6MRfMC6Na03",
+    uso: "Para contar o que aconteceu e sair do presente o tempo todo.",
   },
 ];
 
@@ -77,9 +85,9 @@ export function MateriaisVitrine() {
       <div className="max-w-7xl mx-auto w-full">
         <h2 className="text-3xl font-bold">Materiais em destaque</h2>
         <p className="mt-2 text-muted-foreground">
-          Baixe os gratuitos agora. Nos pagos, o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação.
+          Baixe os gratuitos agora — a prévia é o material inteiro. Nos pagos, veja para quem é, nível e páginas; o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo dos workbooks? Me chama no WhatsApp.
         </p>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MATERIAIS.map((m) => (
             <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
               {m.capa ? (
@@ -91,7 +99,8 @@ export function MateriaisVitrine() {
                 {m.nivel} · {m.paginas} páginas · PDF
               </span>
               <h3 className="mt-2 text-lg font-bold leading-snug">{m.titulo}</h3>
-              <p className="mt-2 flex-1 text-sm text-muted-foreground">{m.descricao}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{m.descricao}</p>
+              <p className="mt-2 flex-1 text-sm font-semibold text-foreground">{m.uso}</p>
               <p className="mt-4 text-xl font-bold">{m.preco ?? "Gratuito"}</p>
               {m.preco ? (
                 <a
@@ -110,6 +119,11 @@ export function MateriaisVitrine() {
                 >
                   <Download size={16} aria-hidden="true" /> Baixar grátis
                 </a>
+              )}
+              {m.preco ? (
+                <a href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</a>
+              ) : (
+                <a href={buildWhatsAppUrl(`Olá, Anderson!\n\nBaixei "${m.titulo}" e quero receber dicas e próximos materiais.`)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Receber próximos materiais</a>
               )}
               </div>
             </article>

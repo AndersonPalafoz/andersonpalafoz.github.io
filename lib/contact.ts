@@ -12,8 +12,8 @@ export function buildWhatsAppUrl(message: string): string {
 export const CONTACT_LOCATION = "Salvador, Bahia — Brasil";
 export const CONTACT_LOCATION_URL =
   "https://www.google.com/maps/search/?api=1&query=Salvador%2C%20Bahia%2C%20Brasil";
-export const CONTACT_INSTAGRAM_URL = "https://instagram.com";
-export const CONTACT_LINKEDIN_URL = "https://linkedin.com";
+export const CONTACT_INSTAGRAM_URL = "https://instagram.com/andersonpalafoz";
+export const CONTACT_LINKEDIN_URL = "https://www.linkedin.com/in/andersonpalafoz/";
 
 export type ContactMessage = {
   name: string;
