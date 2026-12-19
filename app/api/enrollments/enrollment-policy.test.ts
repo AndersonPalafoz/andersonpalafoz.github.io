@@ -8,8 +8,9 @@ describe("Enrollment Policy for Free and Paid Courses", () => {
     const source = fs.readFileSync(routePath, "utf8");
 
     expect(source).toContain("isCourseFree");
-    expect(source).toContain("paid_access_grants");
-    expect(source).toContain("course_purchases");
+    expect(source).toContain("manualAccessGrants.findFirst");
+    expect(source).toContain("coursePurchases.findFirst");
+    expect(source).toContain('user[0].approvalStatus !== "approved"');
     expect(source).toContain("Este curso é pago. É necessário concluir o pagamento via Stripe ou aguardar a liberação manual pelo administrador.");
   });
 

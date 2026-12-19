@@ -8,6 +8,9 @@ describe("External course authorization", () => {
 
     expect(source).toContain("const isExternalCourse = course.courseType === 4");
     expect(source).toContain("coursePurchases");
+    expect(source).toContain("manualAccessGrants");
+    expect(source).toContain('account.approvalStatus === "approved"');
+    expect(source).toContain("hasCourseAccess ? parseGoogleDriveLinks");
     expect(source).toContain("enrollments");
     expect(source).toContain("Curso externo com acesso restrito");
     expect(source).toContain("Entrar para continuar");

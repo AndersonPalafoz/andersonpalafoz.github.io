@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { speakingAttempts, users, lessonProgress, userActivityProgress, courseOfferStudents } from "@/drizzle/schema";
@@ -17,7 +15,7 @@ async function signProgressAudio(value: string | null, kind: "student-attempt" |
 import { UploadValidationError } from "@/lib/upload-content";
 import { buildPedagogicalInterventions } from "@/lib/pedagogical-interventions";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, exists, inArray } from "drizzle-orm";
 import { resolveAcademicContext } from "@/lib/academic-context";
 import { canAccessAcademicContext } from "@/lib/academic-context";
 import type { AdminAuthSession } from "@/lib/admin-auth";
@@ -68,7 +66,7 @@ export async function GET(request: NextRequest) {
     );
     const studentIds = assignedStudents.map(s => s.id);
 
-    const allLessonProgress = studentIds.length > 0 ? await db.query.lessonProgress.findMany({
+    const allLessonProgress = studentIds.length > 0 && session.user.role === "admin" ? await db.query.lessonProgress.findMany({
       where: inArray(lessonProgress.userId, studentIds),
     }) : [];
 
@@ -96,7 +94,7 @@ export async function GET(request: NextRequest) {
       teacherAudioFeedbackUrl: await signProgressAudio(attempt.teacherAudioFeedbackUrl, "teacher-feedback"),
     })));
     return NextResponse.json({
-      students: assignedStudents,
+      students: assignedStudents.map(({ id, name, email, avatarUrl, lastSignedIn }) => ({ id, name, email, avatarUrl, lastSignedIn })),
       lessonProgress: allLessonProgress,
       activityProgress: signedProgress,
       speakingAttempts: signedAttempts,
@@ -115,8 +113,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || (session.user.role !== "professor" && session.user.role !== "admin")) {
+    const session = await requireTeacherOrAdmin();
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -136,8 +134,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "activityProgressId é obrigatório" }, { status: 400 });
     }
 
+    const scope = speakingAccessScope(session.user.id, session.user.role === "admin" || session.user.role === "super_admin");
     const existingProgress = await db.query.userActivityProgress.findFirst({
-      where: eq(userActivityProgress.id, activityProgressId),
+      where: and(eq(userActivityProgress.id, activityProgressId), scope),
     });
     if (!existingProgress) return NextResponse.json({ error: "Submissão não encontrada." }, { status: 404 });
 
@@ -154,11 +153,6 @@ export async function POST(request: NextRequest) {
     }
 
     const teacher = session.user.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
-    if (session.user.role === "professor") {
-      if (!teacher) return NextResponse.json({ error: "Não foi possível confirmar sua identidade docente." }, { status: 403 });
-      const assignedStudent = await db.query.users.findFirst({ where: and(eq(users.id, existingProgress.userId), eq(users.teacherId, teacher.id)) });
-      if (!assignedStudent) return NextResponse.json({ error: "Você não tem acesso a esta submissão." }, { status: 403 });
-    }
     let teacherAudioFeedbackUrl: string | undefined;
     if (teacherAudio instanceof File) {
       teacherAudioFeedbackUrl = (await uploadLearningAudio(teacher?.id || 0, teacherAudio, "teacher-feedback")).url;
@@ -169,7 +163,7 @@ export async function POST(request: NextRequest) {
     }) : null;
     const parsedScore = scoreValue !== undefined && scoreValue !== null && String(scoreValue) !== "" ? Number(scoreValue) : null;
     const finalScore = parsedScore !== null && Number.isFinite(parsedScore) ? parsedScore : existingProgress.score;
-    if (finalScore === null || finalScore === undefined) return NextResponse.json({ error: "Informe uma nota do professor antes de concluir a avaliação." }, { status: 400 });
+    if (finalScore === null || finalScore === undefined || !Number.isFinite(finalScore) || finalScore < 0 || finalScore > 100 || (scoreValue !== null && scoreValue !== undefined && String(scoreValue) !== "" && !Number.isFinite(parsedScore))) return NextResponse.json({ error: "Informe uma nota entre 0 e 100." }, { status: 400 });
     if (requestRevision && teacherFeedback.length < 12) {
       return NextResponse.json({ error: "Explique em pelo menos 12 caracteres o que o estudante deve revisar antes de reenviar." }, { status: 400 });
     }
@@ -185,14 +179,24 @@ export async function POST(request: NextRequest) {
     const updated = await db
       .update(userActivityProgress)
       .set(progressUpdate)
-      .where(eq(userActivityProgress.id, activityProgressId))
+      .where(and(eq(userActivityProgress.id, activityProgressId), scope))
       .returning();
+
+    if (!updated.length) return NextResponse.json({ error: "Submissão não encontrada." }, { status: 404 });
 
     if (targetAttempt) {
       await db.update(speakingAttempts).set({
         teacherFeedback: feedbackToSave,
         ...(teacherAudioFeedbackUrl ? { teacherAudioFeedbackUrl } : {}),
-      }).where(eq(speakingAttempts.id, targetAttempt.id));
+      }).where(and(
+        eq(speakingAttempts.id, targetAttempt.id),
+        exists(db.select({ id: userActivityProgress.id }).from(userActivityProgress).where(and(
+          eq(userActivityProgress.id, activityProgressId),
+          eq(userActivityProgress.userId, speakingAttempts.userId),
+          eq(userActivityProgress.activityId, speakingAttempts.activityId),
+          scope,
+        ))),
+      ));
     }
 
     return NextResponse.json({ success: true, revisionRequested: requestRevision, context: context ? { kind: context.kind, offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null }, { headers: { "Cache-Control": "private, no-store" } });
