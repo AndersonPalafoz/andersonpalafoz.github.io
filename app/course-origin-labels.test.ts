@@ -7,8 +7,8 @@ describe("Course origin labels", () => {
     const catalogPath = path.join(process.cwd(), "components/course-catalog.tsx");
     const source = fs.readFileSync(catalogPath, "utf8");
 
-    expect(source).toContain('aria-label="Origem: Curso interno"');
-    expect(source).toContain("Curso interno");
+    expect(source).not.toContain('aria-label="Origem: Curso interno"');
+    expect(source).not.toContain("Curso interno");
   });
 
   it("identifies external institutional classes in the teacher list", () => {
