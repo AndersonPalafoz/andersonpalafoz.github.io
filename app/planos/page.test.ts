@@ -27,9 +27,9 @@ describe("planos e preços", () => {
     expect(planosPage).toContain("sempre na residência do aluno");
     expect(planosPage).toContain("Material digital incluído");
     expect(planosPage).toContain("R$ 5 por aula");
-    expect(planosPage).toContain("Acesso à plataforma incluído");
+    expect(planosPage).toContain("Área do aluno após matrícula e liberação do acesso");
     expect(planosPage).toContain("não atendo terças e sábados");
-    expect(planosPage).toContain("sempre online e mais curta");
+    expect(planosPage).toContain("sempre online e dura de 20 a 30 minutos");
   });
 
   it("não lista métodos de pagamento específicos — o aluno escolhe", () => {
@@ -47,8 +47,8 @@ describe("planos e preços", () => {
     expect(planosPage).not.toContain("wa.me/");
   });
 
-  it("não inventa duração da experimental nem frequência da turma", () => {
-    expect(planosPage).not.toMatch(/30\s*min/i);
+  it("harmoniza a experimental já publicada e não inventa frequência da turma", () => {
+    expect(planosPage).toContain("20 a 30 minutos");
     expect(planosPage).not.toContain("2 aulas por semana");
     expect(planosPage).toContain("Turma só online, com 4 a 8 alunos");
   });
