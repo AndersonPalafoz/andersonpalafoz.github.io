@@ -16,7 +16,7 @@ export default function DepoimentosPage() {
         <div className="page-container relative">
           <Link
             href="/"
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-black text-muted-foreground transition hover:-translate-x-0.5 hover:border-primary/25 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:border-primary/50 dark:hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-black text-muted-foreground transition hover:-translate-x-0.5 hover:border-primary/25 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:border-primary/50 dark:hover:text-primary"
           >
             <ArrowLeft size={15} /> Voltar para o início
           </Link>

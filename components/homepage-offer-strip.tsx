@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 const offers = [
   { title: "Individual online", price: "R$ 75/hora", detail: "Pacotes de 4 aulas por R$ 280 e de 8 por R$ 540." },
   { title: "Individual presencial", price: "R$ 100/hora", detail: "Na residência do aluno, em Salvador. Área e deslocamento confirmados antes de fechar." },
-  { title: "Turma online", price: "R$ 450/mês", detail: "Turma só online, de 4 a 8 alunos. Dias, horários e frequência confirmados antes da matrícula." },
+  { title: "Turma online", price: "R$ 450/mês", detail: "Turma só online, de 4 a 8 alunos, com 2 aulas por semana. Dias e horário confirmados antes da matrícula." },
 ];
 
 export function HomepageOfferStrip() {

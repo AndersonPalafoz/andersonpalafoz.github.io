@@ -8,6 +8,10 @@ describe("vitrine pública sem promessa vazia", () => {
   it("mostra preços na home e trilhas A1-B2 em cursos", () => {
     expect(read("components/homepage-offer-strip.tsx")).toContain("R$ 75/hora");
     expect(read("components/homepage-offer-strip.tsx")).toContain("R$ 450/mês");
+    expect(read("components/homepage-offer-strip.tsx")).toContain("2 aulas por semana");
+    expect(read("components/course-type-legend.tsx")).toContain("2 aulas por semana");
+    expect(read("components/homepage-offer-strip.tsx")).not.toContain("frequência confirmados");
+    expect(read("components/course-type-legend.tsx")).not.toContain("frequência confirmados");
     expect(read("app/cursos/page.tsx")).toContain("Do A1 ao B2, um passo de cada vez");
     expect(read("components/course-finder.tsx")).not.toContain("Ainda não há cursos publicados");
   });

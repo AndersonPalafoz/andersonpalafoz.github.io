@@ -79,8 +79,17 @@ export function Navbar() {
         setThemeDropdownOpen(false);
       }
     };
+    const closeDropdownsOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setUserDropdownOpen(false);
+      setThemeDropdownOpen(false);
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", closeDropdownsOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", closeDropdownsOnEscape);
+    };
   }, []);
 
   // Atalho de teclado Alt+C para Alto Contraste
@@ -204,8 +213,9 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted px-3.5 text-xs font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:shadow-sm"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted px-3.5 text-xs font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:shadow-sm"
                   aria-expanded={themeDropdownOpen}
+                  aria-haspopup="menu"
                   aria-label="Opções de tema e acessibilidade"
                   title="Alterar tema visual"
                 >
@@ -248,13 +258,13 @@ export function Navbar() {
               </div>
 
               {session ? <>
-                <Link href="/dashboard/desejos" aria-label={`Abrir Meus cursos salvos${wishlistCount ? `, ${wishlistCount} cursos salvos` : ""}`} className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary ${wishlistPulse ? "animate-pulse" : ""}`}>
+                <Link href="/dashboard/desejos" aria-label={`Abrir Meus cursos salvos${wishlistCount ? `, ${wishlistCount} cursos salvos` : ""}`} className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary ${wishlistPulse ? "animate-pulse" : ""}`}>
                   <Heart size={17} className={wishlistCount > 0 || wishlistPulse ? "fill-brand-600 text-primary" : ""} />
                   {wishlistCount > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[10px] font-black leading-5 text-white">{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
                 </Link>
                 <NotificationBell />
                 {/* Links de Professor e Admin movidos estritamente para o dashboard conforme solicitado */}
-                <Link href="/dashboard" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#B5121B] px-4 text-xs font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LayoutDashboard size={15} /> Minha área</Link>
+                <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#B5121B] px-4 text-xs font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LayoutDashboard size={15} /> Minha área</Link>
                 
                 {/* Indicador de Ofensiva Diária (Streak) Dinâmico */}
                 <StreakBadge />
@@ -266,6 +276,8 @@ export function Navbar() {
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                     className="flex items-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted p-1 pl-2 transition hover:border-primary/25 hover:shadow-sm"
                     aria-expanded={userDropdownOpen}
+                    aria-haspopup="menu"
+                    aria-label="Menu da conta"
                   >
                     <span className="text-xs font-bold text-foreground dark:text-muted-foreground max-w-[100px] truncate">{session.user?.name || "Conta"}</span>
                     {session.user?.image ? (
@@ -306,14 +318,14 @@ export function Navbar() {
                     </div>
                   )}
                 </div>
-              </> : <Link href="/login" className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>}
+              </> : <Link href="/login" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>}
             </div>
 
             <div className="flex items-center gap-2 lg:hidden">
               <button
                 type="button"
                 onClick={() => applyTheme(themeMode === "contrast" ? "system" : "contrast")}
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition ${themeMode === "contrast" ? "bg-brand-500 text-white border-brand-600" : "border-border dark:border-border text-foreground dark:text-muted-foreground"}`}
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition ${themeMode === "contrast" ? "bg-brand-500 text-white border-brand-600" : "border-border dark:border-border text-foreground dark:text-muted-foreground"}`}
                 aria-label="Alto contraste"
               >
                 <Eye size={17} />
@@ -321,7 +333,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => applyTheme(themeMode === "dark" ? "light" : "dark")}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground"
                 aria-label="Alternar tema"
               >
                 {themeMode === "dark" ? <Sun size={17} className="text-brand-400" /> : <Moon size={17} />}
