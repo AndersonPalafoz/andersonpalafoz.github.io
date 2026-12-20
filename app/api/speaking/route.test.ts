@@ -71,8 +71,9 @@ function expectTeacherScope(condition: SQL) {
   expect(sql).toContain('"course_offer_teacher_assignments"');
   expect(sql).toContain('"teacherId"');
   expect(sql).toContain('"activities"');
-  expect(sql).toContain('"offerId" is null');
-  expect(sql).toContain('lower("courses"."instructor")');
+  expect(sql).toContain('"course_offer_students"');
+  expect(sql).toContain('"deleted_at" is null');
+  expect(sql).not.toContain('lower("courses"."instructor")');
   expect(sql).toContain('"userActivityProgress"."activityId"');
   expect(params).toEqual(expect.arrayContaining([7, "professor", "approved"]));
 }
@@ -116,7 +117,7 @@ describe("API de Speaking — autorização por curso e turma", () => {
     expect(sql).toContain('"activities"."id" = "userActivityProgress"."activityId"');
     expect(sql).toContain('"course_offers"."id" = "activities"."offerId"');
     expect(sql).toContain('"course_offer_teacher_assignments"."offerId" = "course_offers"."id"');
-    expect(sql).toContain('"courses"."id" = "activities"."courseId"');
+    expect(sql).toContain('"course_offer_students"."userId" = "userActivityProgress"."userId"');
   });
 
   it("não assina nem retorna gravações quando a consulta não encontra submissões autorizadas", async () => {

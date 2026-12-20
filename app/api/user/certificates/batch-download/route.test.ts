@@ -25,4 +25,10 @@ describe("certificate batch download integration contract", () => {
     expect(source).toContain("canManageCourse");
     expect(source).toContain("Você não tem permissão para exportar");
   });
+
+  it("revalidates the account and does not elevate by e-mail", () => {
+    expect(source).toContain('currentUser.approvalStatus !== "approved"');
+    expect(source).toContain("currentUser.deletedAt");
+    expect(source).not.toContain("SUPER_ADMIN_EMAIL");
+  });
 });

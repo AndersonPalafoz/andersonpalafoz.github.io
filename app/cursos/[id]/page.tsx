@@ -11,8 +11,8 @@ import { CourseWaitlistButton } from "@/components/course-waitlist-button";
 import { CertificateModal } from "@/components/certificate-modal";
 import { CourseEngagement } from "@/components/course-engagement";
 import { BookOpen, Layers, PlayCircle, Clock, CheckCircle, ExternalLink, HardDrive } from "lucide-react";
-import { coursePurchases, enrollments, lessonProgress } from "@/drizzle/schema";
-import { eq, and } from "drizzle-orm";
+import { coursePurchases, enrollments, lessonProgress, manualAccessGrants, users } from "@/drizzle/schema";
+import { eq, and, inArray } from "drizzle-orm";
 import { parseGoogleDriveLinks } from "@/lib/google-drive-links";
 import { getCourseTypeDefinition, getSyncModalityLabel } from "@/lib/course-types";
 import { listPublishedCourseOffers } from "@/lib/course-offer-service";
@@ -202,21 +202,24 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
   }
 
   const isExternalCourse = course.courseType === 4;
-  const isPrivilegedUser = user?.role === "admin" || user?.role === "professor" || user?.email === "palafozanderson@gmail.com";
-  let hasExternalCourseAccess = !isExternalCourse || isPrivilegedUser;
-
-  if (isExternalCourse && !hasExternalCourseAccess && Number.isInteger(Number(user?.id)) && Number(user?.id) > 0) {
-    const userId = Number(user.id);
-    const [enrollment, purchase] = await Promise.all([
+  const account = user?.email ? await db.query.users.findFirst({ where: eq(users.email, user.email) }) : null;
+  const activeAccount = account && !account.deletedAt && account.approvalStatus === "approved" ? account : null;
+  let hasCourseAccess = course.isFree && !isExternalCourse || activeAccount?.role === "admin";
+  if (!hasCourseAccess && activeAccount) {
+    const [enrollment, purchase, grant] = await Promise.all([
       db.query.enrollments.findFirst({
-        where: and(eq(enrollments.userId, userId), eq(enrollments.courseId, course.id)),
+        where: and(eq(enrollments.userId, activeAccount.id), eq(enrollments.courseId, course.id), inArray(enrollments.status, ["active", "completed"])),
       }),
       db.query.coursePurchases.findFirst({
-        where: and(eq(coursePurchases.userId, userId), eq(coursePurchases.courseId, course.id)),
+        where: and(eq(coursePurchases.userId, activeAccount.id), eq(coursePurchases.courseId, course.id)),
+      }),
+      db.query.manualAccessGrants.findFirst({
+        where: and(eq(manualAccessGrants.userId, activeAccount.id), eq(manualAccessGrants.courseId, course.id)),
       }),
     ]);
-    hasExternalCourseAccess = Boolean(enrollment || purchase);
+    hasCourseAccess = Boolean(enrollment || purchase || grant);
   }
+  const hasExternalCourseAccess = !isExternalCourse || hasCourseAccess;
 
   if (isExternalCourse && !hasExternalCourseAccess) {
     return (
@@ -252,7 +255,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
       })
     : null;
 
-  const driveLinks = parseGoogleDriveLinks((course as any).googleDriveLinks);
+  const driveLinks = hasCourseAccess ? parseGoogleDriveLinks((course as any).googleDriveLinks) : [];
   const courseType = getCourseTypeDefinition(course.courseType);
   const syncLabel = getSyncModalityLabel(course.syncModality);
 
