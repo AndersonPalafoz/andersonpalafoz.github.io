@@ -18,10 +18,13 @@ describe("vitrine pública sem promessa vazia", () => {
     expect(cadastro).not.toContain('<option value="professor">');
   });
 
-  it("explica certificado, pagamento e remarcação sem inventar condições", () => {
+  it("explica certificado, pagamento e remarcação com as regras aprovadas", () => {
     const faq = read("app/faq/page.tsx");
     expect(faq).toContain("não é certificação oficial");
-    expect(faq).toContain("confirmadas antes da matrícula");
+    expect(faq).toContain("2 aulas por semana");
+    expect(faq).toContain("mensalidade vence no dia 10");
+    expect(faq).toContain("5 dias de carência");
+    expect(faq).toContain("pelo menos 24 horas");
     expect(read("app/termos/page.tsx")).toContain("Termos e condições");
   });
 });
