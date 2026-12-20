@@ -27,15 +27,17 @@ describe("planos e preços", () => {
     expect(planosPage).toContain("sempre na residência do aluno");
     expect(planosPage).toContain("Material digital incluído");
     expect(planosPage).toContain("R$ 5 por aula");
-    expect(planosPage).toContain("Acesso à plataforma incluído");
+    expect(planosPage).toContain("Área do aluno após matrícula e liberação do acesso");
     expect(planosPage).toContain("não atendo terças e sábados");
-    expect(planosPage).toContain("sempre online e mais curta");
+    expect(planosPage).toContain("sempre online e dura cerca de 30 minutos");
   });
 
-  it("não lista métodos de pagamento específicos — o aluno escolhe", () => {
+  it("lista Pix ou cartão — o aluno escolhe", () => {
     expect(planosPage).toContain("Você escolhe como pagar");
     expect(planosPage).not.toMatch(/boleto/i);
-    expect(planosPage).not.toMatch(/cartão de crédito/i);
+    expect(planosPage).toMatch(/Pix ou cartão de crédito/i);
+    expect(planosPage).toContain("mensalidade vence no dia 10");
+    expect(planosPage).toContain("pelo menos 24 horas");
   });
 
   it("liga a página ao teste de nível e ao WhatsApp", () => {
@@ -47,9 +49,9 @@ describe("planos e preços", () => {
     expect(planosPage).not.toContain("wa.me/");
   });
 
-  it("não inventa duração da experimental nem frequência da turma", () => {
-    expect(planosPage).not.toMatch(/30\s*min/i);
-    expect(planosPage).not.toContain("2 aulas por semana");
+  it("harmoniza a experimental e publica a frequência recomendada da turma", () => {
+    expect(planosPage).toContain("cerca de 30 minutos");
+    expect(planosPage).toContain("2 aulas por semana");
     expect(planosPage).toContain("Turma só online, com 4 a 8 alunos");
   });
 

@@ -16,7 +16,8 @@ import { PageHeader } from "@/components/page-header";
 
 export const metadata = {
   title: "Cursos de Inglês | Anderson Palafoz",
-  description: "Explore os cursos de inglês de Anderson Palafoz, com metodologias do Básico ao Avançado.",
+  description: "Trilhas de inglês do A1 ao B2 com Anderson Palafoz: conversação, trabalho, viagem e reforço, online ou presencial em Salvador.",
+  alternates: { canonical: "/cursos" },
 };
 
 const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2", "Básico", "Intermediário", "Avançado"];
@@ -86,7 +87,7 @@ export default async function CursosPage() {
                   <span className="text-primary"> inglês</span>
                 </>
               }
-              lede="Cursos estruturados do Básico ao Avançado, com metodologia ESA (Engage, Study, Activate) e foco em comunicação prática."
+              lede="Você fala inglês em toda aula, não só estuda regra. Trilhas do Básico ao Avançado (A1 ao B2), com aquecimento, estudo em contexto e prática real."
             />
 
             {/* Stats — ocultas enquanto não há cursos publicados */}
@@ -120,9 +121,10 @@ export default async function CursosPage() {
           </div>
           <div className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
-              { title: "Construir base", text: "Começar do zero ou reorganizar seus fundamentos.", href: "#catalogo-cursos" },
-              { title: "Avançar com estrutura", text: "Seguir uma trilha do Básico ao Avançado.", href: "#catalogo-cursos" },
-              { title: "Entender meu caminho", text: "Conversar sobre objetivos, nível e formato.", href: "/contato" },
+              { title: "Trabalho e entrevista", text: "Apresentação, reuniões, mensagens e entrevista em inglês, no seu nível.", href: "/planos" },
+              { title: "Viagem e conversação", text: "Situações reais para viajar e conversar sem travar.", href: "/teste-de-nivel" },
+              { title: "Jovens e reforço escolar", text: "Base sólida com histórias, jogos e acompanhamento de perto.", href: "/contato" },
+              { title: "Começar do zero", text: "Organizar os fundamentos e avançar nível a nível, do A1 ao B2.", href: "#trilhas" },
             ].map(({ title, text, href }, index) => (
               <Link key={title} href={href} className="group flex items-start gap-5 py-5">
                 <span className="text-2xl font-semibold text-primary">0{index + 1}</span>
@@ -166,13 +168,41 @@ export default async function CursosPage() {
         </div>
       </section>
 
+      <section id="trilhas" className="scroll-mt-24 border-y border-border bg-muted/60 px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Trilhas por nível</p>
+            <h2 id="trilhas-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
+            <p className="mt-4 leading-7 text-muted-foreground">As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito e confirme na experimental online de cerca de 30 minutos.</p>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { level: "A1", title: "Primeiros passos", text: "Apresentações, rotina, pedidos e frases para se virar." },
+              { level: "A2", title: "Autonomia básica", text: "Passado, planos, trabalho e situações do dia a dia." },
+              { level: "B1", title: "Conversação", text: "Opiniões, histórias, viagens e trabalho com mais fluidez." },
+              { level: "B2", title: "Confiança", text: "Argumentação, entrevistas e comunicação profissional." },
+            ].map((item) => (
+              <article key={item.level} className="surface-card p-5">
+                <p className="text-3xl font-black text-primary">{item.level}</p>
+                <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/teste-de-nivel" className="btn-primary inline-flex min-h-12 items-center justify-center">Fazer o teste de nível gratuito</Link>
+            <Link href="/planos" className="btn-secondary inline-flex min-h-12 items-center justify-center">Ver planos e preços</Link>
+          </div>
+        </div>
+      </section>
+
       {/* Cursos */}
       <section id="catalogo-cursos" className="scroll-mt-24 bg-white px-4 py-20 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12">
-            <span className="section-kicker">Catálogo</span>
+            <span className="section-kicker">Formatos e catálogo</span>
             <h2 className="mt-4 text-4xl font-black text-foreground dark:text-foreground md:text-5xl">
-              Encontre seu curso
+              Escolha como estudar
             </h2>
           </div>
 

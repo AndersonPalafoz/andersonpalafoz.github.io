@@ -5,7 +5,7 @@
 /* ==========================================================================
    Tokens da marca — AndersonEdu
    Fundo branco #FFFFFF, canvas #F3F4F6, texto #333333/#262626, muted
-   #666/#737373. Vermelho #D62828 como cor primária, #A81E1E para hover e
+   #666/#737373. Vermelho #B5121B como cor primária, #A81E1E para hover e
    títulos. Sucesso verde-sálvia #4A7A5B, aviso #D97706. Azul #2563EB só
    onde o significado é "info". Sem navy/creme, sem Fraunces, sem dourado
    (só em estrelas/chamas de avaliação). Tipografia Poppins em tudo.
@@ -13,7 +13,7 @@
 @layer base {
   :root {
     /* Hex diretos da identidade (uso pontual em CSS puro). */
-    --primary-hex: #D62828;
+    --primary-hex: #B5121B;
     --primary-hover: #A81E1E;
     --primary-deep: #A81E1E;
     --dark: #333333;
@@ -32,23 +32,23 @@
     --card-foreground: 0 0% 20%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 20%;
-    --primary: 0 69% 50%;
+    --primary: 357 82% 39%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 20%;
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted-foreground: 0 0% 40%;
     --accent: 0 85% 96%;
-    --accent-foreground: 0 69% 35%;
+    --accent-foreground: 357 82% 32%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 91%;
     --input: 0 0% 91%;
-    --ring: 0 69% 50%;
+    --ring: 357 82% 39%;
     --radius: 1rem;
 
     /* Tokens da direção visual 2026. */
-    --brand-600: #D62828;
+    --brand-600: #B5121B;
     --brand-700: #A81E1E;
     --brand-50: #FDECEC;
     --ink-950: #262626;
@@ -214,7 +214,7 @@
   textarea:focus,
   select:focus {
     outline: none;
-    border-color: #D62828;
+    border-color: #B5121B;
     box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.12);
   }
 
@@ -323,12 +323,12 @@
 
   .card:hover {
     @apply shadow-md;
-    border-color: #D62828;
+    border-color: #B5121B;
   }
 
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-medium text-white shadow-sm shadow-brand-700/20 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-brand-700/25 active:translate-y-0;
-    background-color: #D62828;
+    background-color: #B5121B;
   }
 
   .btn-primary:hover {
@@ -337,8 +337,8 @@
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-full border bg-transparent px-6 py-3 font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
-    border-color: #D62828;
-    color: #D62828;
+    border-color: #B5121B;
+    color: #B5121B;
   }
 
   /* Botão secundário cinza-escuro, em pílula, par do primário vermelho. */
@@ -348,7 +348,7 @@
 
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-transparent px-6 py-3 font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
-    color: #D62828;
+    color: #B5121B;
   }
 
   /* Selo vermelho suave para informações secundárias. */
@@ -360,7 +360,7 @@
   .brand-rule {
     display: block;
     height: 5px;
-    border-top: 2px solid #D62828;
+    border-top: 2px solid #B5121B;
     border-bottom: 1px solid rgba(214, 40, 40, 0.55);
   }
 
@@ -507,12 +507,12 @@
 }
 
 .dark .homepage .homepage-hero-primary-cta {
-  background-color: #D62828 !important;
+  background-color: #B5121B !important;
   color: #FFFFFF !important;
 }
 
 .dark .homepage .homepage-hero-primary-cta:hover {
-  background-color: #D62828 !important;
+  background-color: #B5121B !important;
 }
 
 /* ==========================================================================

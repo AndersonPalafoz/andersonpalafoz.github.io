@@ -1,4 +1,5 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
+import Script from "next/script";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 
@@ -11,43 +12,34 @@ export const metadata = {
 };
 
 const faqItems = [
-  {
-    question: "Quais níveis de inglês são atendidos nas aulas?",
-    answer: "Eu planejo as aulas para estudantes dos níveis A1 ao B2. Os materiais que eu escrevo podem chegar aos níveis C1 e C2.",
-  },
-  {
-    question: "Como funciona o acesso à área do aluno?",
-    answer: "Você entra com uma conta autorizada. Contas novas começam com acesso pendente: eu analiso seu pedido antes de liberar o acesso às aulas e aos materiais.",
-  },
-  {
-    question: "Posso solicitar uma aula individual?",
-    answer: "Sim. Eu organizo cursos e sessões individuais, de acordo com seus objetivos, disponibilidade e nível.",
-  },
-  {
-    question: "Existem cursos em grupo?",
-    answer: "Sim. Também dou aula para turmas em grupo, com acompanhamento de progresso, atividades e registro de presença nas sessões.",
-  },
-  {
-    question: "Onde encontro materiais, vídeos e áudios?",
-    answer: "Eu deixo os materiais na área de Materiais: documentos, imagens, áudio e vídeo. As aulas, os cursos e o blog também usam esses formatos.",
-  },
-  {
-    question: "Como acompanho meu progresso?",
-    answer: "Na área do aluno, você acompanha seu avanço nas aulas, nas atividades e nos cursos. Eu acompanho sua frequência e sua participação por lá também.",
-  },
-  {
-    question: "Como falo com você?",
-    answer: "Se você já é aluno, pode me chamar nas mensagens diretas. Para dúvidas gerais, use a página de Contato.",
-  },
-  {
-    question: "Como posso solicitar suporte?",
-    answer: "Envie uma mensagem pela página de Contato. Normalmente, eu respondo em até 24 horas úteis.",
-  },
+  { question: "Quanto custa estudar com você?", answer: "Individual online: R$ 75/hora (4 aulas por R$ 280; 8 por R$ 540). Individual presencial na residência do aluno, em Salvador: R$ 100/hora (4 por R$ 370; 8 por R$ 740). Turma online: R$ 450/mês, de 4 a 8 alunos. A aula padrão dura 1 hora e o material digital está incluído; impresso, +R$ 5 por aula. Veja a página de planos para o detalhe." },
+  { question: "Como funciona a aula experimental?", answer: "É gratuita, sempre online e dura cerca de 30 minutos, mesmo para quem quer aula presencial. Nela eu confirmo seu nível em conversa, entendo seu objetivo e indico o formato. Agende pelo WhatsApp." },
+  { question: "Quais níveis você atende?", answer: "As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito do site." },
+  { question: "Como funciona a turma online?", answer: "A turma é só online, com 2 aulas por semana de 1 hora, abre com no mínimo 4 alunos e tem no máximo 8. Dias e horário fixos, agrupamento por nível e próxima abertura são confirmados no WhatsApp antes da matrícula. A mensalidade é fixa e já considera o calendário do mês." },
+  { question: "Onde é a aula presencial?", answer: "Sempre na residência do aluno, em Salvador, e só individual. Para endereços com deslocamento maior, combinamos antes de fechar — em geral, mínimo de 2 aulas seguidas no mesmo dia. Bairro e condições são confirmados antes de qualquer pagamento." },
+  { question: "Quais dias e horários estão disponíveis?", answer: "Os dias e horários a gente combina conforme sua rotina. Nos meus cursos próprios, não atendo terças e sábados." },
+  { question: "Como pago? E se eu faltar ou atrasar?", answer: "Você escolhe como pagar: Pix ou cartão de crédito. Pacotes são pagos antes de começar; na turma, a mensalidade vence no dia 10, com lembrete pelo WhatsApp e 5 dias de carência — depois disso as aulas ficam pausadas até regularizar. Para remarcar, avise com pelo menos 24 horas: até 2 vezes por mês, reposição em até 14 dias. Falta sem aviso conta como aula dada." },
+  { question: "O material está incluído?", answer: "O material digital está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula. Materiais avulsos da vitrine têm preço próprio na página de materiais." },
+  { question: "Como funciona o acesso à área do aluno?", answer: "Depois da matrícula, você cria a conta de aluno e eu libero o acesso. Contas novas começam pendentes justamente para proteger materiais e dados de quem já estuda comigo." },
+  { question: "O certificado é oficial?", answer: "Não. Ao concluir um nível do meu curso, você recebe um certificado de conclusão com horas e nível alcançado. Ele não é certificação oficial de proficiência internacional." },
+  { question: "Como recebo um material pago?", answer: "O pagamento dos materiais da vitrine é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Se algo der errado na entrega, me chame no WhatsApp ou por e-mail." },
+  { question: "Como falo com você?", answer: "Para aula e experimental, o WhatsApp é o caminho mais rápido. Para material comprado, parceria ou assunto detalhado, use o formulário de contato ou e-mail. Normalmente respondo em até 24 horas úteis." },
 ];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
 
 export default function FaqPage() {
   return (
-    <main className="min-h-screen bg-white text-foreground dark:bg-background dark:text-foreground">
+    <div className="min-h-screen bg-white text-foreground dark:bg-background dark:text-foreground">
+      <Script id="faq-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <section className="public-hero px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
@@ -78,19 +70,20 @@ export default function FaqPage() {
               </details>
             ))}
           </div>
+          <p className="mt-8 text-sm leading-6 text-muted-foreground">Preços completos em <Link href="/planos" className="font-bold text-primary hover:underline">planos e preços</Link>; condições em <Link href="/termos" className="font-bold text-primary hover:underline">termos e condições</Link>.</p>
         </div>
       </section>
 
       <section className="border-t border-border bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-brand-300">Próximo passo</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
             <p className="mt-2 text-white/85">Envie sua dúvida e receba uma orientação personalizada.</p>
           </div>
           <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

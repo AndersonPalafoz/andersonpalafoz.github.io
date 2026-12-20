@@ -26,6 +26,7 @@ export async function generateMetadata({
       return {
         title: `${material.title} | Anderson Palafoz`,
         description: material.description || `Material de inglês com Anderson Palafoz.`,
+        alternates: { canonical: `/materiais/${id}` },
       };
     }
   } catch (error) {
@@ -49,7 +50,7 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
 
   if (!material) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-16 dark:bg-background">
+      <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-16 dark:bg-background">
         <EmptyState
           icon={<FileText size={24} aria-hidden="true" />}
           title="Material não encontrado"
@@ -61,12 +62,12 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
           }
           className="w-full max-w-xl px-6 py-12 text-center"
         />
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
+    <div className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <div className="mx-auto max-w-3xl px-4 py-12">
         <Breadcrumbs
           items={[
@@ -141,7 +142,7 @@ src={previewUrl}
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -199,9 +200,9 @@ export default async function MaterialPage({
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-muted-foreground dark:bg-background dark:text-muted-foreground">
+        <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-muted-foreground dark:bg-background dark:text-muted-foreground">
           <p>Carregando material...</p>
-        </main>
+        </div>
       }
     >
       <MaterialDetail materialId={parseInt(id)} />

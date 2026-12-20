@@ -1,7 +1,10 @@
-import { BookOpen, CalendarDays, ExternalLink, Users } from "lucide-react";
-import { COURSE_TYPE_OPTIONS } from "@/lib/course-types";
+import { Home, MonitorSmartphone, Users } from "lucide-react";
 
-const TYPE_ICONS = [BookOpen, Users, BookOpen, ExternalLink, CalendarDays];
+const FORMATS = [
+  { icon: MonitorSmartphone, title: "Individual online", text: "Aula de 1 hora só para você, de onde estiver. R$ 75/hora, com pacotes." },
+  { icon: Home, title: "Individual presencial", text: "Na residência do aluno, em Salvador. R$ 100/hora; bairro e deslocamento confirmados antes de fechar." },
+  { icon: Users, title: "Turma online", text: "Só online, de 4 a 8 alunos. R$ 450/mês; dias, horários e frequência confirmados antes da matrícula." },
+];
 
 export function CourseTypeLegend() {
   return (
@@ -9,28 +12,21 @@ export function CourseTypeLegend() {
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset sm:p-6">
         <span>
           <span className="eyebrow">Escolha o formato ideal</span>
-          <span className="mt-1 block text-lg font-black text-foreground">Como funcionam os tipos de curso?</span>
-          <span className="mt-1 block text-sm text-muted-foreground">Entenda o acesso, o contato com o professor e a forma de participação antes de escolher.</span>
+          <span className="mt-1 block text-lg font-black text-foreground">Como funcionam os formatos de aula?</span>
+          <span className="mt-1 block text-sm text-muted-foreground">Preço, contato com o professor e forma de participação antes de escolher.</span>
         </span>
         <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary transition-transform duration-200 group-open:rotate-180 dark:bg-primary/15 dark:text-brand-200">⌄</span>
       </summary>
       <ul className="divide-y divide-border border-t border-border bg-muted/20 p-5 sm:p-6">
-        {COURSE_TYPE_OPTIONS.map((courseType, index) => {
-          const Icon = TYPE_ICONS[index];
-          return (
-            <li key={courseType.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-              <span className={`mt-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${courseType.accentClassName}`} aria-hidden="true">
-                <Icon size={17} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-black text-foreground">
-                  {courseType.shortLabel} <span className="ml-1 text-[10px] font-black uppercase tracking-wide text-muted-foreground">Tipo {courseType.id}</span>
-                </span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{courseType.description}</span>
-              </span>
-            </li>
-          );
-        })}
+        {FORMATS.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+            <span className="mt-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white" aria-hidden="true"><Icon size={17} /></span>
+            <span className="min-w-0">
+              <span className="block text-sm font-black text-foreground">{title}</span>
+              <span className="mt-1 block text-xs leading-5 text-muted-foreground">{text}</span>
+            </span>
+          </li>
+        ))}
       </ul>
     </details>
   );

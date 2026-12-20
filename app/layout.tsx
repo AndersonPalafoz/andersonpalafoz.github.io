@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./accessibility.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SessionProviderWrapper } from "@/components/session-provider";
 import { ToastProvider } from "@/components/toast-provider";
@@ -6,16 +7,9 @@ import { InactivityMonitor } from "@/components/inactivity-monitor";
 import { SiteFrame } from "@/components/site-frame";
 import type { Metadata } from "next";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
-import { Inter, Poppins } from "next/font/google";
+import { Poppins } from "next/font/google";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-  preload: false,
-});
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -27,15 +21,15 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://andersonpalafoz.vercel.app"),
-  title: "Anderson Palafoz | Ensino de Inglês",
+  title: "Anderson Palafoz | Professor de Inglês em Salvador e Online",
   description:
-    "Aulas de inglês do A1 ao B2 com Anderson Palafoz, professor em Salvador. Cursos, materiais autorais e blog.",
+    "Aulas de inglês do A1 ao B2 com Anderson Palafoz, professor licenciado pela UFBA em Salvador: online, presencial e turma online, com materiais autorais.",
   keywords: [
-    "inglês",
-    "ensino",
-    "cursos",
-    "materiais",
-    "educação",
+    "professor de inglês em Salvador",
+    "aula de inglês online",
+    "aula particular de inglês",
+    "inglês para entrevista de emprego",
+    "aulas de inglês A1 B2",
     "Anderson Palafoz",
   ],
   authors: [{ name: "Anderson Palafoz" }],
@@ -46,6 +40,7 @@ export const metadata: Metadata = {
     siteName: "Anderson Palafoz",
     images: [{ url: BRAND_ASSETS.horizontal, width: 1809, height: 555, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
+  twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do A1 ao B2: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.horizontal] },
   icons: {
     icon: [
       { url: BRAND_ASSETS.faviconLight, type: "image/png", sizes: "512x512" },
@@ -53,6 +48,33 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: BRAND_ASSETS.faviconLight, type: "image/png" }],
   },
+};
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      name: "Anderson Bacelar Palafoz",
+      jobTitle: "Professor de inglês",
+      url: "https://andersonpalafoz.vercel.app/sobre",
+      sameAs: [
+        "https://instagram.com/andersonpalafoz",
+        "https://www.linkedin.com/in/andersonpalafoz/",
+        "https://www.facebook.com/APalafoz/",
+      ],
+    },
+    {
+      "@type": "LocalBusiness",
+      name: "Anderson Palafoz — Professor de Inglês",
+      url: "https://andersonpalafoz.vercel.app",
+      telephone: "+55-71-99122-2257",
+      email: "palafozanderson@gmail.com",
+      address: { "@type": "PostalAddress", addressLocality: "Salvador", addressRegion: "BA", addressCountry: "BR" },
+      areaServed: ["Salvador", "Brasil (online)"],
+      priceRange: "R$ 75–R$ 450",
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -90,7 +112,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${poppins.variable} ${inter.variable} site-shell font-sans text-foreground antialiased`}>
+      <body className={`${poppins.variable} site-shell font-sans text-foreground antialiased`}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <SessionProviderWrapper>
           <ThemeProvider>
             <SiteFrame>{children}</SiteFrame>

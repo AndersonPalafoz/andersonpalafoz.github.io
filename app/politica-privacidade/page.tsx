@@ -24,7 +24,7 @@ export default function PoliticaPrivacidadePage() {
           <PageHeader
             kicker="Transparência e Segurança"
             title="Política de Privacidade"
-            lede="Última atualização: 16 de novembro de 2026"
+            lede="Última atualização: 18 de dezembro de 2026"
           />
         </div>
 
@@ -81,9 +81,9 @@ export default function PoliticaPrivacidadePage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">6. Contato</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">6. Seus direitos e contato</h2>
             <p>
-              Caso tenha dúvidas sobre esta Política de Privacidade ou sobre o tratamento dos seus dados, entre em contato através da nossa <Link href="/contato" className="text-primary font-semibold hover:underline">página de contato</Link>.
+              Você pode pedir acesso, correção ou exclusão dos seus dados, e tirar dúvidas sobre esta política, pela <Link href="/contato" className="text-primary font-semibold hover:underline">página de contato</Link> ou pelo e-mail palafozanderson@gmail.com. Serviços usados para operar o site podem tratar dados na medida necessária: hospedagem e métricas agregadas (Vercel), pagamentos de materiais (Stripe), banco de dados e armazenamento de arquivos da área do aluno.
             </p>
           </section>
         </div>

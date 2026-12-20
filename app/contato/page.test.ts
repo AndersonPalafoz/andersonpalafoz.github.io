@@ -12,7 +12,7 @@ describe("contact page contract", () => {
     expect(pageSource).toContain('title: "Contato | Anderson Palafoz"');
     expect(pageSource).toContain('canonical: "/contato"');
     expect(pageSource).toContain('href="#mensagem"');
-    expect(pageSource).toContain('href="/aulas"');
+    expect(pageSource).toContain('href="/cursos"');
     expect(pageSource).toContain('id="faq"');
     expect(pageSource).toContain("Encontre respostas rápidas antes de enviar sua mensagem.");
   });

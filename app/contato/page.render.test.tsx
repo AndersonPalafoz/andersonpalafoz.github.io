@@ -31,7 +31,7 @@ describe("ContatoPage server rendering", () => {
     expect(markup).toContain("palafozanderson@gmail.com");
     expect(markup).toContain("https://wa.me/5571991222257");
     expect(markup).toContain('href="#mensagem"');
-    expect(markup).toContain('href="/aulas"');
+    expect(markup).toContain('href="/cursos"');
     expect(markup).toContain("Perguntas frequentes");
     expect(markup.indexOf("Enviar uma mensagem")).toBeLessThan(markup.indexOf("Perguntas frequentes"));
   });

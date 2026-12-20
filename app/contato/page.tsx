@@ -41,7 +41,7 @@ const faqItems = [
   {
     pergunta: "Como posso conhecer os cursos?",
     resposta:
-      "Acesse a página de aulas para conhecer as modalidades, o público-alvo e a proposta pedagógica da plataforma.",
+      "Veja trilhas e formatos em Cursos e preços em Planos. Para escolher, faça o teste de nível e agende a experimental gratuita online de cerca de 30 minutos.",
   },
   {
     pergunta: "Há possibilidade de parcerias?",
@@ -87,7 +87,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
   }
 
   return (
-    <main className="w-full bg-white text-foreground dark:text-foreground dark:bg-background dark:text-foreground">
+    <div className="w-full bg-white text-foreground dark:text-foreground dark:bg-background dark:text-foreground">
       <section className="public-hero relative px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-20">
@@ -151,7 +151,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               Escolha como prefere falar
             </h2>
             <p className="mt-4 max-w-md leading-7 text-muted-foreground dark:text-muted-foreground">
-              Para assuntos mais detalhados, use o formulário. Se preferir uma conversa rápida, o WhatsApp é o caminho mais direto.
+              Aula e experimental: WhatsApp. Material comprado ou entrega: WhatsApp ou e-mail com o nome do material. Parceria e assunto detalhado: formulário ou e-mail.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -245,15 +245,15 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               <ArrowRight size={18} aria-hidden="true" />
             </a>
             <Link
-              href="/aulas"
+              href="/cursos"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/80 px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
             >
-              Ver aulas
+              Ver cursos
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

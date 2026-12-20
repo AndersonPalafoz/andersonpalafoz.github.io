@@ -44,7 +44,7 @@ const timelineEvents = [
     period: "Plataforma própria",
     titulo: "Plataforma digital com cursos e materiais",
     descricao:
-      "Escrevo meus próprios materiais e organizo cursos e worksheets neste site, sempre no modelo ESA.",
+      "Escrevo meus próprios materiais e organizo trilhas e worksheets neste site, sempre com prática de verdade em aula.",
   },
 ];
 
@@ -73,7 +73,7 @@ const researchInterests = [
 
 export default function SobrePage() {
   return (
-    <main className="w-full bg-background text-foreground transition-colors duration-300">
+    <div className="w-full bg-background text-foreground transition-colors duration-300">
       {/* Hero Section */}
       <section className="public-hero relative px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
@@ -95,10 +95,10 @@ export default function SobrePage() {
                 actions={
                   <>
                     <Link
-                      href="/aulas"
+                      href="/cursos"
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary/90 px-6 py-3 font-bold text-white transition-all shadow-lg shadow-primary/20 active:scale-[0.98]"
                     >
-                      Conhecer Aulas
+                      Conhecer cursos
                       <ArrowRight size={18} aria-hidden="true" />
                     </Link>
                     <Link
@@ -246,7 +246,7 @@ export default function SobrePage() {
                 Como eu ensino
               </h2>
               <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-sm">
-                Eu não acredito em inglês mecânico. Nas minhas aulas, eu uso o modelo <strong className="font-semibold text-foreground dark:text-foreground">Engage, Study, Activate (ESA)</strong>: a gente começa aquecendo com o tema, estuda morfologia e sintaxe em contexto e termina usando o inglês de verdade.
+                Você fala inglês em toda aula, não só estuda regra. Eu uso o modelo <strong className="font-semibold text-foreground dark:text-foreground">Engage, Study, Activate (ESA)</strong>: aquecimento, estudo em contexto e uso real — a morfologia e a sintaxe entram a serviço da comunicação.
               </p>
               <ul className="mt-6 space-y-3 text-muted-foreground dark:text-muted-foreground text-sm">
                 <li className="flex items-center gap-3">
@@ -366,13 +366,13 @@ export default function SobrePage() {
             <p className="mt-3 leading-7 text-white/85">Conheça as aulas ou me chama no WhatsApp — a gente descobre seu nível juntos.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href="/aulas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Conhecer aulas <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/cursos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Conhecer cursos <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/70 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
           </div>
         </div>
       </section>
 
 
-    </main>
+    </div>
   );
 }

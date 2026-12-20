@@ -7,7 +7,7 @@ import { CheckCircle2, GraduationCap, Loader2, ShieldCheck } from "lucide-react"
 
 export default function CadastroPage() {
   const { data: session, status, update } = useSession();
-  const [requestedRole, setRequestedRole] = useState("student");
+  const requestedRole = "student";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +30,7 @@ export default function CadastroPage() {
       const login = await signIn("credentials", { email, password, redirect: false, callbackUrl: "/cadastro" });
       if (login?.error) throw new Error("Conta criada. Entre pela página de login para continuar.");
       await update();
-      setMessage("Conta criada. Agora solicite o papel de aluno ou professor para liberar o acesso correspondente.");
+      setMessage("Conta criada. Agora solicite o acesso de aluno para eu liberar sua área.");
     } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível criar a conta."); } finally { setSaving(false); }
   };
 
@@ -47,7 +47,7 @@ export default function CadastroPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não foi possível enviar a solicitação");
-      setMessage("Solicitação enviada. Aguarde a análise de um professor ou administrador.");
+      setMessage("Solicitação enviada. Eu analiso e libero seu acesso de aluno.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível enviar a solicitação");
     } finally {
@@ -60,11 +60,11 @@ export default function CadastroPage() {
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-8">
         <section className="min-w-0">
           <p className="section-kicker">Primeiro acesso</p>
-          <h1 className="mt-3 text-4xl font-black leading-tight tracking-tight text-foreground">Crie sua conta e peça acesso</h1>
-          <p className="mt-4 text-base leading-8 text-muted-foreground sm:text-lg">Toda conta começa com acesso pendente. Você escolhe se quer participar como aluno ou professor, e eu libero depois de analisar o pedido.</p>
+          <h1 className="mt-3 text-4xl font-black leading-tight tracking-tight text-foreground">Crie sua conta de aluno</h1>
+          <p className="mt-4 text-base leading-8 text-muted-foreground sm:text-lg">Depois da matrícula, crie sua conta de aluno. Ela começa pendente e eu libero o acesso depois de analisar o pedido.</p>
           <div className="mt-6 grid gap-3 text-sm text-muted-foreground">
-            <p className="flex items-center gap-3"><CheckCircle2 className="text-success-600" size={18} /> Aluno: revisão por professor aprovado ou super-admin.</p>
-            <p className="flex items-center gap-3"><ShieldCheck className="text-primary" size={18} /> Professor: aprovação exclusiva do super-admin.</p>
+            <p className="flex items-center gap-3"><CheckCircle2 className="text-success-600" size={18} /> Acesso de aluno liberado por mim após a matrícula.</p>
+            <p className="flex items-center gap-3"><ShieldCheck className="text-primary" size={18} /> Conta pendente protege materiais e dados de quem já estuda comigo.</p>
             <p className="flex items-center gap-3"><GraduationCap className="text-brand-600" size={18} /> O pedido não altera permissões enquanto estiver pendente.</p>
           </div>
           <ol className="mt-7 grid grid-cols-2 gap-3" aria-label="Como funciona o cadastro">
@@ -79,7 +79,7 @@ export default function CadastroPage() {
           ) : !session?.user ? (
             <form onSubmit={submitRegistration} className="space-y-4" noValidate={false}>
               <h2 className="text-2xl font-black text-foreground">Criar conta</h2>
-              <p className="text-sm text-muted-foreground">Você poderá solicitar o papel de aluno ou professor após o cadastro.</p>
+              <p className="text-sm text-muted-foreground">Depois do cadastro, solicite o acesso de aluno nesta mesma página.</p>
               <div><label htmlFor="registration-name" className="mb-1.5 block text-sm font-bold text-foreground">Nome completo</label><input id="registration-name" required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Como você gostaria de ser chamado(a)?" className="field-control" /></div>
               <div><label htmlFor="registration-email" className="mb-1.5 block text-sm font-bold text-foreground">E-mail</label><input id="registration-email" required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@exemplo.com" className="field-control" /></div>
               <div><label htmlFor="registration-password" className="mb-1.5 block text-sm font-bold text-foreground">Senha</label><input id="registration-password" required minLength={8} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby="password-guidance" placeholder="Crie uma senha segura" className="field-control" /><div id="password-guidance" aria-live="polite" className="mt-2 rounded-xl border border-border/70 bg-muted/35 p-3"><p className="text-xs font-bold text-foreground">Use pelo menos:</p><ul className="mt-1.5 grid gap-1 text-xs"><li className={passwordChecks.length ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.length ? "✓" : "○"} 8 caracteres</li><li className={passwordChecks.letter ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.letter ? "✓" : "○"} uma letra</li><li className={passwordChecks.number ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.number ? "✓" : "○"} um número</li></ul></div></div>
@@ -94,13 +94,7 @@ export default function CadastroPage() {
                 <p className="text-sm text-muted-foreground">Conta conectada como</p>
                 <p className="mt-1 font-semibold text-foreground">{session.user.email}</p>
               </div>
-              <div>
-                <label htmlFor="requestedRole" className="block text-sm font-semibold text-foreground">Papel desejado</label>
-                <select id="requestedRole" value={requestedRole} onChange={(event) => setRequestedRole(event.target.value)} className="field-control mt-2">
-                  <option value="student">Aluno</option>
-                  <option value="professor">Professor</option>
-                </select>
-              </div>
+              <p className="rounded-2xl border border-border/70 bg-muted/30 p-4 text-sm leading-6 text-muted-foreground">Você está solicitando <strong className="text-foreground">acesso de aluno</strong>. Eu analiso o pedido e libero a área do aluno.</p>
               <button type="submit" disabled={saving} aria-busy={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
                 {saving && <Loader2 className="animate-spin" size={18} />} {saving ? "Enviando solicitação…" : "Enviar solicitação"}
               </button>

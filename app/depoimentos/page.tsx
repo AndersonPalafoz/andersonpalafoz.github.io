@@ -6,11 +6,12 @@ import { PageHeader } from "@/components/page-header";
 export const metadata: Metadata = {
   title: "Depoimentos | Anderson Palafoz",
   description: "Relatos de alunos de Anderson Palafoz sobre estudar inglês — página em construção, ainda sem depoimentos publicados.",
+  robots: { index: false, follow: true },
 };
 
 export default function DepoimentosPage() {
   return (
-    <main className="min-h-screen bg-muted/60 dark:bg-background">
+    <div className="min-h-screen bg-muted/60 dark:bg-background">
       <section className="public-hero relative border-b border-border/80 py-20 sm:py-28">
         <div className="page-container relative">
           <Link
@@ -39,6 +40,6 @@ export default function DepoimentosPage() {
               Enviar meu relato
             </Link>
           </div></div></section>
-    </main>
+    </div>
   );
 }
