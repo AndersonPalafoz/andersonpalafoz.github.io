@@ -249,10 +249,6 @@ export function ProfileForm({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="profile-phone" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">Telefone</label>
-            <input id="profile-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" className="w-full rounded-xl border border-border dark:border-border px-3 py-2.5 dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          </div>
-          <div>
             <label htmlFor="profile-location" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">Localização</label>
             <input id="profile-location" type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Cidade, Estado" className="w-full rounded-xl border border-border dark:border-border px-3 py-2.5 dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
           </div>

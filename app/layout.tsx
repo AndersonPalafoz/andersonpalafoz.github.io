@@ -9,7 +9,6 @@ import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { Inter, Poppins } from "next/font/google";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
-import { VlibrasWidget } from "@/components/vlibras-widget";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -43,14 +42,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: "https://andersonpalafoz.com",
+    url: "https://andersonpalafoz.vercel.app",
     siteName: "Anderson Palafoz",
     images: [{ url: BRAND_ASSETS.horizontal, width: 1809, height: 555, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
   icons: {
     icon: [
-      { url: BRAND_ASSETS.faviconLight, type: "image/png", sizes: "1260x1254" },
-      { url: BRAND_ASSETS.faviconDark, type: "image/png", sizes: "1260x1254", media: "(prefers-color-scheme: dark)" },
+      { url: BRAND_ASSETS.faviconLight, type: "image/png", sizes: "512x512" },
+      { url: BRAND_ASSETS.faviconDark, type: "image/png", sizes: "512x512", media: "(prefers-color-scheme: dark)" },
     ],
     apple: [{ url: BRAND_ASSETS.faviconLight, type: "image/png" }],
   },
@@ -99,7 +98,6 @@ export default function RootLayout({
             <InactivityMonitor />
             <PrivacyAwareSpeedInsights />
             <PrivacyAwareAnalytics />
-            <VlibrasWidget />
           </ThemeProvider>
         </SessionProviderWrapper>
       </body>

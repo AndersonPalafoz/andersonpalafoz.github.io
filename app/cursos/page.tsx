@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { BookOpen, MessageCircle, ArrowRight, Lightbulb, PencilLine, Mic2, RotateCcw } from "lucide-react";
+import { BookOpen, MessageCircle, ArrowRight, Lightbulb, Mic2, RotateCcw } from "lucide-react";
 import { CONTACT_WHATSAPP_HOMEPAGE_URL } from "@/lib/contact";
 import { CourseCatalog } from "@/components/course-catalog";
 import { CourseFinder } from "@/components/course-finder";
@@ -147,8 +147,7 @@ export default async function CursosPage() {
           <ol className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
               { icon: Lightbulb, title: "Engage", text: "A gente começa pelo que você já sabe: eu conecto o tema à sua realidade antes de apresentar qualquer conteúdo novo." },
-              { icon: BookOpen, title: "Study", text: "Eu explico vocabulário, gramática e pronúncia em contexto — não é lista solta, é dentro de frases que você vai usar." },
-              { icon: PencilLine, title: "Practice", text: "Você pratica com atividades guiadas e recebe correção minha, com o que melhorar na hora." },
+              { icon: BookOpen, title: "Study", text: "Eu explico vocabulário, gramática e pronúncia em contexto — não é lista solta, é dentro de frases que você vai usar — e você pratica com atividades guiadas, com correção minha na hora." },
               { icon: Mic2, title: "Activate", text: "Você usa o inglês em tarefas de fala e escrita e em situações reais, no seu ritmo." },
             ].map(({ icon: Icon, title, text }, index) => (
               <li key={title} className="flex items-start gap-5 py-5">
@@ -245,6 +244,9 @@ export default async function CursosPage() {
                 Ver cursos
               </Link>
             )}
+            <Link href="/planos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              Ver planos e preços
+            </Link>
           </div>
         </div>
       </section>

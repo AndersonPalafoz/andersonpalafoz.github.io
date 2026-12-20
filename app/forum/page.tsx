@@ -127,10 +127,10 @@ export default function ForumPage() {
       {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary">{error}</div>}
 
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-        <label className="relative w-full md:w-96">
+        <label htmlFor="forum-search" className="relative w-full md:w-96">
           <span className="sr-only">Buscar tópicos</span>
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-          <input type="search" placeholder="Buscar dúvidas, termos ou dicas..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="w-full bg-background border border-border rounded-2xl pl-10 pr-4 py-3 text-sm font-bold text-foreground focus:outline-primary" />
+          <input id="forum-search" type="search" placeholder="Buscar dúvidas, termos ou dicas..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="w-full bg-background border border-border rounded-2xl pl-10 pr-4 py-3 text-sm font-bold text-foreground focus:outline-primary" />
         </label>
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto min-w-0 pb-2 md:pb-0">
           {categories.map((category) => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${selectedCategory === category ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>{category}</button>)}

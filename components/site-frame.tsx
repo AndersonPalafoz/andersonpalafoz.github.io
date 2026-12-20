@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { WhatsAppFloat } from "@/components/whatsapp-float";
 
 export function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,7 +17,6 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       <Navbar />
       <main className="min-h-screen pt-[4.75rem]">{children}</main>
       <Footer />
-      <WhatsAppFloat />
     </>
   );
 }

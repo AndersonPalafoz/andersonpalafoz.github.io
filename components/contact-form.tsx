@@ -112,7 +112,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
 
           <div>
             <label htmlFor="contact-email" className="mb-2 block text-sm font-semibold text-foreground dark:text-foreground">
-              Email <span className="text-primary" aria-hidden="true">*</span>
+              E-mail <span className="text-primary" aria-hidden="true">*</span>
             </label>
             <input
               id="contact-email"
