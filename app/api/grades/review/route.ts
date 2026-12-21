@@ -1,3 +1,4 @@
+import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
@@ -50,7 +51,7 @@ export async function PATCH(request: Request) {
     if (!session?.user?.email) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
 
     const user = await getUserByEmail(session.user.email);
-    if (!user || (user.role !== "admin" && user.role !== "professor")) {
+    if (!user || !isTeacherOrAdminRole(user.role)) {
       return NextResponse.json({ error: "Acesso restrito" }, { status: 403 });
     }
 

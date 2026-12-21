@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCourses, getTrashCourses, createCourse, updateCourse, softDeleteCourse, restoreCourse, deleteCourse } from "@/lib/db";
@@ -64,7 +65,7 @@ export async function GET(request: NextRequest) {
     const mode = searchParams.get("mode");
 
     const email = admin.user.email?.toLowerCase();
-    const isGlobal = email === "palafozanderson@gmail.com" || admin.user.role === "admin" || admin.user.role === "super_admin";
+    const isGlobal = email === SUPER_ADMIN_EMAIL || isAdminRole(admin.user.role);
     const instructorFilter = !isGlobal ? admin.user.name || email : null;
 
     if (mode === "trash") {

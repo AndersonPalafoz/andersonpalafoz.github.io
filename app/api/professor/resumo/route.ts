@@ -1,3 +1,4 @@
+import { isAdminRole, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { desc, eq, sql } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
@@ -13,7 +14,7 @@ export async function GET() {
     }
     
     const user = await getUserByEmail(session.user.email);
-    if (!user || (user.role !== "admin" && user.role !== "professor")) {
+    if (!user || !isTeacherOrAdminRole(user.role)) {
       return NextResponse.json({ error: "Acesso restrito a professores" }, { status: 403 });
     }
 
@@ -38,16 +39,16 @@ export async function GET() {
     ]);
 
     const visibleCourseIds = new Set(
-      (user.role === "admin" ? courseRows : courseRows.filter((course) => course.instructor === "Anderson Palafoz" || course.instructor === user.name))
+      (isAdminRole(user.role) ? courseRows : courseRows.filter((course) => course.instructor === "Anderson Palafoz" || course.instructor === user.name))
         .map((course) => course.id)
     );
 
     const pendingQuestions = allComments.filter((comment) => 
-      (user.role === "admin" || (comment.materialCourseId !== null && visibleCourseIds.has(comment.materialCourseId))) && 
+      (isAdminRole(user.role) || (comment.materialCourseId !== null && visibleCourseIds.has(comment.materialCourseId))) && 
       comment.student.email !== session.user?.email
     ).slice(0, 30);
 
-    const classes = user.role === "admin" 
+    const classes = isAdminRole(user.role) 
       ? await db.select().from(externalClasses).catch(() => []) 
       : await db.select().from(externalClasses).where(eq(externalClasses.teacherId, user.id)).catch(() => []);
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
+
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { MessageSquare, Send, Loader2, ShieldCheck } from "lucide-react";
@@ -144,7 +146,7 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-foreground dark:text-foreground">{comment.user.name || "Aluno(a)"}</span>
-                      {comment.user.role === "admin" || comment.user.role === "professor" ? (
+                      {isTeacherOrAdminRole(comment.user.role) ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary/5 dark:bg-brand-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-brand-400">
                           <ShieldCheck size={11} /> Professor
                         </span>

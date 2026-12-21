@@ -48,11 +48,11 @@ export default function FaqPage() {
               title="Perguntas frequentes"
               lede="Respostas rápidas sobre as aulas, os cursos e os materiais — e como tudo funciona por aqui."
             />
-            <div className="rounded-2xl border border-border bg-white dark:border-border dark:bg-card p-6 shadow-sm sm:p-8">
-              <MessageCircle className="text-primary" size={28} aria-hidden="true" />
+            <div className="rounded-lg border border-border bg-white dark:border-border dark:bg-card p-6 shadow-sm sm:p-8">
+              <MessageCircle className="text-primary dark:text-brand-300" size={28} aria-hidden="true" />
               <h2 className="mt-4 text-2xl font-bold text-foreground dark:text-foreground">Ainda ficou com dúvida?</h2>
               <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground">Eu posso orientar você sobre acesso, aulas, materiais e próximos passos.</p>
-              <Link href="/contato" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link href="/contato" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:bg-[#B5121B]">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
             </div>
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function FaqPage() {
         <div className="mx-auto max-w-4xl">
           <div className="space-y-3">
             {faqItems.map((item) => (
-              <details key={item.question} className="group rounded-2xl border border-border bg-muted/60 dark:border-border dark:bg-card px-5 py-4 shadow-sm transition open:border-primary/25 dark:open:border-primary/30 sm:px-6">
+              <details key={item.question} className="group rounded-lg border border-border bg-muted/60 dark:border-border dark:bg-card px-5 py-4 shadow-sm transition open:border-primary/25 dark:open:border-primary/30 sm:px-6">
                 <summary className="cursor-pointer list-none pr-10 font-semibold text-foreground dark:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
                   <span className="relative block after:absolute after:right-0 after:top-1/2 after:text-2xl after:font-normal after:text-primary after:content-['+'] after:-translate-y-1/2 group-open:after:content-['−']">{item.question}</span>
                 </summary>
@@ -70,18 +70,18 @@ export default function FaqPage() {
               </details>
             ))}
           </div>
-          <p className="mt-8 text-sm leading-6 text-muted-foreground">Preços completos em <Link href="/planos" className="font-bold text-primary hover:underline">planos e preços</Link>; condições em <Link href="/termos" className="font-bold text-primary hover:underline">termos e condições</Link>.</p>
+          <p className="mt-8 text-base leading-6 text-muted-foreground">Preços completos em <Link href="/planos" className="font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>; condições em <Link href="/termos" className="font-bold text-primary hover:underline dark:text-brand-300">termos e condições</Link>.</p>
         </div>
       </section>
 
-      <section className="border-t border-border bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16">
+      <section className="border-t border-border bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16 dark:bg-[#B5121B]">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
             <p className="mt-2 text-white/85">Envie sua dúvida e receba uma orientação personalizada.</p>
           </div>
-          <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
     </div>

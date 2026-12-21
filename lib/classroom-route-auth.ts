@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { cronUserId } from "@/lib/classroom-cron-auth";
@@ -13,9 +14,9 @@ export async function getClassroomRouteIdentity(request: Request) {
 }
 
 export function canSyncClassroomRole(role: string, authorizedRole: string, action: "read" | "roster") {
-  if (role === "cron" || role === "admin") return true;
+  if (role === "cron" || isAdminRole(role)) return true;
   if (action === "roster") return false;
-  return authorizedRole === "student" || authorizedRole === "teacher" || authorizedRole === "admin";
+  return authorizedRole === "student" || authorizedRole === "teacher" || isAdminRole(authorizedRole);
 }
 
 export function isStudentClassroomConnection(authorizedRole: string) {
@@ -23,7 +24,7 @@ export function isStudentClassroomConnection(authorizedRole: string) {
 }
 
 export function isTeacherClassroomConnection(authorizedRole: string) {
-  return authorizedRole === "teacher" || authorizedRole === "admin";
+  return authorizedRole === "teacher" || isAdminRole(authorizedRole);
 }
 
 export function unauthorizedClassroomResponse() {

@@ -14,7 +14,7 @@ describe("external student access", () => {
 
   it("protects provisioning and sends through the existing email helper", () => {
     const route = read("app/api/admin/external-students/access/route.ts");
-    expect(route).toContain('session?.user?.role === "admin"');
+    expect(route).toContain("isAdminRole(session?.user?.role)");
     expect(route).toContain("sendEmailNotification");
     expect(route).toContain("temporaryPassword");
   });
@@ -43,10 +43,9 @@ describe("external student access", () => {
 
   it("supports individual administrative resend and live password requirements", () => {
     expect(read("app/api/admin/external-students/access/route.ts")).toContain('body.action === "resend"');
-    const adminPage = read("app/professor/turmas-externas/page.tsx");
-    expect(adminPage).toContain("studentIds: [studentId]");
-    expect(adminPage).toContain("Último acesso:");
-    expect(read("app/admin/page.tsx")).toContain('href="/professor/turmas-externas?tab=students"');
+    // O reenvio individual na UI vivia no código morto da antiga página;
+    // o atalho do admin aponta para a rota viva de alunos.
+    expect(read("app/admin/page.tsx")).toContain('href="/professor/turmas-externas/alunos"');
     const firstAccess = read("app/primeiro-acesso/page.tsx");
     expect(firstAccess).toContain("requirements");
     expect(firstAccess).toContain("passwordIsStrong");

@@ -1,11 +1,11 @@
-import { and, eq, exists, isNull, or } from "drizzle-orm";
+import { and, eq, exists, isNull, or, sql } from "drizzle-orm";
 import { activities, courseOffers, courseOfferStudents, courseOfferTeacherAssignments, userActivityProgress, users } from "@/drizzle/schema";
 import { db } from "@/lib/db";
 
 export function speakingAccessScope(userId: number, isAdministrator: boolean) {
   const activeActor = exists(db.select({ id: users.id }).from(users).where(and(
     eq(users.id, userId),
-    eq(users.role, isAdministrator ? "admin" : "professor"),
+    isAdministrator ? sql`${users.role} in ('admin', 'super_admin')` : eq(users.role, "professor"),
     eq(users.approvalStatus, "approved"),
     isNull(users.deletedAt),
   )));

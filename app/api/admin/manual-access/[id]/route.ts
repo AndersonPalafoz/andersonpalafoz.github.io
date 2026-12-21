@@ -1,10 +1,10 @@
+import { SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
 import { adminAuditLogs, manualAccessGrants, users } from "@/drizzle/schema";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {

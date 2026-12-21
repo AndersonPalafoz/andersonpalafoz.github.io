@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { sql, and, eq, gte, isNotNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { lessonProgress, userActivityProgress, userGamificationPoints } from "@/drizzle/schema";
@@ -143,6 +144,6 @@ export async function checkAndAwardStreakBonus(userId: number): Promise<{ streak
 
 export function isApprovedStudentSession(session: { user?: { approvalStatus?: string | null; role?: string | null } } | null | undefined) {
   if (!session?.user) return false;
-  if (session.user.role === "admin") return true;
+  if (isAdminRole(session.user.role)) return true;
   return session.user.approvalStatus === "approved";
 }

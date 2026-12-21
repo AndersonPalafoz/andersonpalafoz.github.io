@@ -5,18 +5,19 @@ import { join } from "node:path";
 const root = process.cwd();
 const read = (relativePath: string) => readFileSync(join(root, relativePath), "utf8");
 
-describe("external classes academic term filters", () => {
-  const page = read("app/professor/turmas-externas/page.tsx");
+// Os filtros de ano/semestre viviam no código morto da antiga página.
+// A busca viva é a de alunos (nome/e-mail + turma).
+describe("external classes student search and class filter", () => {
+  const students = read("components/external-students-manager.tsx");
 
-  it("contains year and semester select filters in the UI", () => {
-    expect(page).toContain("selectedYearFilter");
-    expect(page).toContain("selectedSemesterFilter");
-    expect(page).toContain("Ano:");
-    expect(page).toContain("Semestre:");
+  it("contains search and class filter controls in the UI", () => {
+    expect(students).toContain('placeholder="Buscar por nome ou e-mail"');
+    expect(students).toContain("classFilter");
+    expect(students).toContain("Todas as turmas");
   });
 
-  it("filters classes correctly by academic year and semester pattern matching", () => {
-    expect(page).toContain("matchesYear");
-    expect(page).toContain("matchesSemester");
+  it("shows an explicit empty state when nothing matches", () => {
+    expect(students).toContain("Nenhum aluno encontrado");
+    expect(students).toContain("Notas SIMAL");
   });
 });

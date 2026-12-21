@@ -60,7 +60,7 @@ export function LevelTestQuiz() {
     return (
       <div className="mx-auto max-w-3xl">
         <div className="surface-card p-6 text-center sm:p-10">
-          <CheckCircle2 size={44} className="mx-auto text-primary" aria-hidden="true" />
+          <CheckCircle2 size={44} className="mx-auto text-primary dark:text-brand-300" aria-hidden="true" />
           <p className="section-kicker mt-4">
             Seu resultado
           </p>
@@ -70,7 +70,7 @@ export function LevelTestQuiz() {
           <p className="mt-3 text-base font-bold text-foreground">
             Você acertou {score} de {total} perguntas.
           </p>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
+          <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-muted-foreground">
             {result.description} {result.nextStep}
           </p>
 
@@ -81,16 +81,16 @@ export function LevelTestQuiz() {
             {CEFR_LADDER.map((level, index) => (
               <div key={level} className="flex flex-1 flex-col items-center gap-2">
                 <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-black ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full text-base font-black ${
                     index <= resultIndex
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-white dark:bg-[#B5121B]"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {level}
                 </span>
                 {index === resultIndex && (
-                  <span className="text-[11px] font-black uppercase tracking-wide text-primary">
+                  <span className="text-xs font-black uppercase tracking-wide text-primary dark:text-brand-300">
                     Você está aqui
                   </span>
                 )}
@@ -104,31 +104,31 @@ export function LevelTestQuiz() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("level_test_whatsapp", { level: result.level })}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-[#B5121B]"
             >
               <MessageCircle size={17} aria-hidden="true" />
               Agendar aula experimental gratuita
             </a>
             <Link
               href="/cursos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 text-base font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Ver cursos do nível {result.level}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
 
-          <p className="mx-auto mt-6 max-w-xl text-xs leading-5 text-muted-foreground">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-6 text-muted-foreground">
             Este é o resultado de uma autoavaliação rápida de 10 perguntas — não é um
             exame oficial e não vale como certificado. Na aula experimental gratuita
             de cerca de 30 minutos, eu confirmo seu nível em conversa e indico o
             curso ideal para você.
           </p>
-          <p className="mt-4 text-sm text-muted-foreground">Quer ver valores antes? <Link href="/planos" className="font-bold text-primary hover:underline">Planos e preços</Link></p>
+          <p className="mt-4 text-base text-muted-foreground">Quer ver valores antes? <Link href="/planos" className="font-bold text-primary hover:underline dark:text-brand-300">Planos e preços</Link></p>
           <button
             type="button"
             onClick={restart}
-            className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide text-primary hover:text-primary/80"
+            className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide text-primary hover:text-primary/80 dark:text-brand-300 dark:hover:text-brand-200"
           >
             <RotateCcw size={14} aria-hidden="true" /> Refazer o teste
           </button>
@@ -139,7 +139,7 @@ export function LevelTestQuiz() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-4 flex items-center justify-between text-xs font-bold text-muted-foreground">
+      <div className="mb-4 flex items-center justify-between text-base font-bold text-muted-foreground">
         <span>
           Pergunta {current + 1} de {total} · Nível {question.level}
         </span>
@@ -172,16 +172,16 @@ export function LevelTestQuiz() {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => choose(index)}
-                className={`flex w-full items-center gap-3 rounded-full border px-4 py-3.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                className={`flex w-full items-center gap-3 rounded-lg border px-4 py-3.5 text-left text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
                     ? "border-primary bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-100"
                     : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5"
                 }`}
               >
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-black ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-base font-black ${
                     selected
-                      ? "border-primary bg-primary text-white"
+                      ? "border-primary bg-primary text-white dark:bg-[#B5121B]"
                       : "border-border text-muted-foreground"
                   }`}
                 >
@@ -198,7 +198,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={() => setCurrent((c) => Math.max(0, c - 1))}
             disabled={current === 0}
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border bg-card px-6 text-base font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Voltar
           </button>
@@ -206,7 +206,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={next}
             disabled={answers[current] === null}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-8 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#B5121B]"
           >
             {current + 1 === total ? "Ver meu resultado" : "Próxima pergunta"}
             <ArrowRight size={17} aria-hidden="true" />

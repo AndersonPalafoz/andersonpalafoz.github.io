@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
+import {
+  capaGuiaPronunciaTh,
+  capaGuiaSintaxeAvancada,
+  capaGuiaTemposVerbaisPassado,
+  capaGuiaVerbosModais,
+} from "@/components/materiais-capas-guias";
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 
@@ -58,6 +64,43 @@ describe("site P0 trust contract", () => {
     expect(script).toContain("Assinatura do certificado");
     expect(script).toContain("lacuna para revis");
     expect(script).toContain("Anderson Palafoz");
+  });
+
+  it("free PDFs are clean at origin and stay 100% ASCII", () => {
+    const asciiScript = read("scripts/patch-pdf-brand-ascii.mjs");
+    expect(asciiScript).toContain("Assinatura do certificado");
+    expect(asciiScript).toContain("ASCIIHexDecode");
+    const dir = join(process.cwd(), "public", "materiais");
+    const pdfs = readdirSync(dir).filter((name) => name.endsWith(".pdf"));
+    expect(pdfs).toHaveLength(7);
+    for (const pdf of pdfs) {
+      const bytes = readFileSync(join(dir, pdf));
+      expect(bytes.every((byte) => byte < 128), pdf).toBe(true);
+      expect(bytes.toString("latin1"), pdf).not.toContain("AndersonEdu");
+      expect(bytes.toString("latin1"), pdf).toContain("Anderson Palafoz");
+    }
+  });
+
+  it("all 10 showcase materials have a cover", () => {
+    const vitrine = read("components/materiais-vitrine.tsx");
+    expect(vitrine).toContain("capa: string;");
+    expect(vitrine.match(/^ {4}capa: /gm)).toHaveLength(10);
+    expect(vitrine).toContain("aspect-[3/1]");
+    expect(vitrine).toContain("Capa ilustrada de");
+    const guias: Array<[string, string, string]> = [
+      [capaGuiaPronunciaTh, "Guia de Pronúncia", "A1–B2"],
+      [capaGuiaTemposVerbaisPassado, "Tempos Verbais:", "A2–B1"],
+      [capaGuiaVerbosModais, "Verbos", "B1–B2"],
+      [capaGuiaSintaxeAvancada, "Sintaxe Avançada", "C1–C2"],
+    ];
+    for (const [capa, titulo, nivel] of guias) {
+      expect(capa.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true);
+      const svg = decodeURIComponent(capa.split(",", 2)[1]);
+      expect(svg).toContain('viewBox="0 0 900 300"');
+      expect(svg).toContain("#B5121B");
+      expect(svg).toContain(titulo);
+      expect(svg).toContain(nivel);
+    }
   });
 
   it("empty course catalog is presented as formats and tracks", () => {

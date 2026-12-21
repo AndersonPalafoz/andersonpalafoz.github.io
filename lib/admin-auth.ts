@@ -3,9 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users, courses, externalClasses, externalClassTeacherAssignments, materials, courseOffers, courseOfferTeacherAssignments, courseOfferStudents } from "@/drizzle/schema";
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { isSuperAdminRole } from "./role-capabilities";
-
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
+import { isAdminRole, isSuperAdminRole, isSuperadmin, type StoredRole } from "./role-capabilities";
 
 export interface AdminAuthSession {
   user: {
@@ -48,9 +46,7 @@ export async function requireSuperAdmin(): Promise<AdminAuthSession | null> {
   // conta dele continua reconhecida pelo e-mail. NÃO remover esta
   // comparação sem antes concluir essa migração, ou o Anderson perde o
   // acesso a auditoria, CMS, cupons, logs e matrículas.
-  const isSuperAdminByRole = session.user.role === "super_admin";
-  const isSuperAdminByLegacyEmail = session.user.email?.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
-  return isSuperAdminByRole || isSuperAdminByLegacyEmail ? session : null;
+  return isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole }) ? session : null;
 }
 
 export async function requireTeacherOrAdmin(): Promise<AdminAuthSession | null> {
@@ -69,7 +65,7 @@ async function getActiveApprovedDbUser(email: string) {
 }
 
 function isDbAdmin(dbUser: { role: string }) {
-  return dbUser.role === "admin" || dbUser.role === "super_admin";
+  return isAdminRole(dbUser.role);
 }
 
 /**

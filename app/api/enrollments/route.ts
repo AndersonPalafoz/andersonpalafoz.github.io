@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
       if (!offerRecord || offerRecord.deletedAt || offerRecord.status !== "published") {
         return NextResponse.json({ error: "Oferta não encontrada ou indisponível para matrícula." }, { status: 404 });
       }
-      const isPrivileged = user[0].role === "admin";
+      const isPrivileged = isAdminRole(user[0].role);
       if (offerRecord.sourceExternalClassId !== null && !isPrivileged) {
         return NextResponse.json({ error: "Turmas externas não aceitam autoinscrição. O aluno precisa ser cadastrado por um professor ou administrador." }, { status: 403 });
       }
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
         db.query.manualAccessGrants.findFirst({ where: and(eq(manualAccessGrants.userId, userId), eq(manualAccessGrants.courseId, courseId)) }),
         db.query.coursePurchases.findFirst({ where: and(eq(coursePurchases.userId, userId), eq(coursePurchases.courseId, courseId)) }),
       ]);
-      const hasPaid = Boolean(grant || purchase || user[0].role === "admin");
+      const hasPaid = Boolean(grant || purchase || isAdminRole(user[0].role));
 
       if (!hasPaid) {
         return NextResponse.json(

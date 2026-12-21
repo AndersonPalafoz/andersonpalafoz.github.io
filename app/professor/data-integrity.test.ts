@@ -11,7 +11,8 @@ const summaryRoute = readFileSync(new URL("../api/professor/resumo/route.ts", im
  describe("Painel do professor: contrato de dados reais", () => {
   it("não contém condições permissivas que expõem dados globais", () => {
     expect(teacherHelpers).not.toContain("|| true");
-    expect(progressPage).toContain("visibleCourseIds");
+    expect(progressPage).toContain('redirect("/professor/progresso-aulas")');
+    expect(progressPage).not.toContain("db.select()");
   });
 
   it("carrega o seletor de cursos por endpoint autenticado do professor", () => {

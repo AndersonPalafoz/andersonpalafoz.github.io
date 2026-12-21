@@ -1,3 +1,4 @@
+import { isAdminRole, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
@@ -36,7 +37,7 @@ const summarizeAttendance = (attendance: Array<{ date: string; status: string }>
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user || (session.user.role !== "professor" && session.user.role !== "admin")) {
+    if (!session?.user || !isTeacherOrAdminRole(session.user.role)) {
       return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     }
     const { searchParams } = new URL(request.url);
@@ -123,10 +124,10 @@ export async function GET(request: NextRequest) {
     if (!studentRecord) return NextResponse.json({ error: "Aluno externo não encontrado." }, { status: 404 });
     const classRecord = await db.query.externalClasses.findFirst({ where: eq(externalClasses.id, studentRecord.externalClassId) });
     if (!classRecord) return NextResponse.json({ error: "Turma do aluno não encontrada." }, { status: 404 });
-    if (session.user.role !== "admin" && classRecord.teacherId !== teacher.id) return NextResponse.json({ error: "Acesso negado a este boletim." }, { status: 403 });
+    if (!isAdminRole(session.user.role) && classRecord.teacherId !== teacher.id) return NextResponse.json({ error: "Acesso negado a este boletim." }, { status: 403 });
 
     const identityFilter = or(eq(externalStudents.name, studentRecord.name), studentRecord.email ? eq(externalStudents.email, studentRecord.email) : eq(externalStudents.id, studentRecord.id));
-    const enrollmentFilter = session.user.role === "admin" ? identityFilter : and(identityFilter, eq(externalClasses.teacherId, teacher.id));
+    const enrollmentFilter = isAdminRole(session.user.role) ? identityFilter : and(identityFilter, eq(externalClasses.teacherId, teacher.id));
     const records = await db.select({ student: externalStudents, classItem: externalClasses }).from(externalStudents).innerJoin(externalClasses, eq(externalStudents.externalClassId, externalClasses.id)).where(enrollmentFilter);
     const enrollments = await Promise.all(records.map(async ({ student, classItem }) => {
       const [grades, attendanceRows] = await Promise.all([

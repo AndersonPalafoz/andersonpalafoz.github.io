@@ -2,13 +2,19 @@ import { Download, MessageCircle, ShoppingCart } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { capaEntrevistas, capaFrases, capaGuia, capaWorkbook } from "./materiais-capas";
 import { capaPastSimple20261214, capaTrabalho20261214 } from "./materiais-capas-20261214";
+import {
+  capaGuiaPronunciaTh,
+  capaGuiaSintaxeAvancada,
+  capaGuiaTemposVerbaisPassado,
+  capaGuiaVerbosModais,
+} from "./materiais-capas-guias";
 
 type MaterialDestaque = {
   titulo: string;
   nivel: string;
   paginas: number;
   descricao: string;
-  capa?: string;
+  capa: string;
   preco: string | null;
   href: string;
   uso: string;
@@ -80,6 +86,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A1–B2",
     paginas: 6,
     descricao: "O som do TH sem mistério: posição da língua, pares que confundem e treino guiado para think, this e thank you saírem naturais.",
+    capa: capaGuiaPronunciaTh,
     preco: null,
     href: "/materiais/guia-pronuncia-th-a1-b2.pdf",
     uso: "Para destravar o som que mais entrega o brasileiro falando inglês.",
@@ -89,6 +96,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A2–B1",
     paginas: 6,
     descricao: "Past simple, past continuous e present perfect lado a lado, com linha do tempo, exemplos reais e exercícios para contar o que aconteceu.",
+    capa: capaGuiaTemposVerbaisPassado,
     preco: null,
     href: "/materiais/guia-tempos-verbais-passado-a2-b1.pdf",
     uso: "Para parar de misturar os passados e contar histórias com segurança.",
@@ -98,6 +106,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "B1–B2",
     paginas: 5,
     descricao: "Can, could, must, should e might com o sentido real de cada um, diferenças que importam e frases prontas para trabalho e viagem.",
+    capa: capaGuiaVerbosModais,
     preco: null,
     href: "/materiais/guia-verbos-modais-b1-b2.pdf",
     uso: "Para pedir, obrigar, aconselhar e supor sem soar traduzido.",
@@ -107,6 +116,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "C1–C2",
     paginas: 6,
     descricao: "Estruturas avançadas e subjuntivo em inglês para quem já domina o básico e quer precisão em texto formal, prova e trabalho.",
+    capa: capaGuiaSintaxeAvancada,
     preco: null,
     href: "/materiais/guia-sintaxe-avancada-subjuntivo-c1-c2.pdf",
     uso: "Para avançado que quer escrever e falar com precisão fina.",
@@ -126,10 +136,8 @@ export function MateriaisVitrine() {
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MATERIAIS.map((m) => (
             <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
-              {m.capa ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={m.capa} alt={`Capa ilustrada de ${m.titulo}`} className="aspect-[3/1] w-full object-cover" loading="lazy" />
-              ) : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={m.capa} alt={`Capa ilustrada de ${m.titulo}`} className="aspect-[3/1] w-full object-cover" loading="lazy" />
               <div className="flex flex-1 flex-col p-6">
               <span className="text-xs font-bold uppercase text-primary">
                 {m.nivel} · {m.paginas} páginas · PDF

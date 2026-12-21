@@ -1,5 +1,7 @@
 "use client";
 
+import { isSuperadmin } from "@/lib/role-capabilities";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, KeyRound, ShieldCheck, CheckCircle2, UserCheck, BookOpen, Search, Sparkles, X } from "lucide-react";
@@ -80,7 +82,7 @@ export default function AdminManualAccessPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user || user.email?.toLowerCase() !== "palafozanderson@gmail.com") {
+    if (!user || !isSuperadmin({ email: user.email, role: user.role })) {
       window.location.href = "/";
       return;
     }
@@ -191,7 +193,7 @@ export default function AdminManualAccessPage() {
   if (authLoading || loading) {
     return <div className="site-shell flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" size={34} /></div>;
   }
-  if (!user || user.email?.toLowerCase() !== "palafozanderson@gmail.com") return null;
+  if (!user || !isSuperadmin({ email: user.email, role: user.role })) return null;
 
   return (
     <div className="site-shell min-h-screen bg-background pb-16 text-foreground">

@@ -9,6 +9,6 @@ describe("course review replies contract", () => {
     expect(source).toContain("courseReviewReplies");
     expect(source).toContain("notifications");
     expect(source).toContain("course_review_reply");
-    expect(source).toContain('session?.user?.role !== "admin"');
+    expect(source).toContain("!isTeacherOrAdminRole(session?.user?.role)");
   });
 });

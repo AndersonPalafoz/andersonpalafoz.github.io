@@ -7,7 +7,6 @@ import { requireSuperAdmin } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
 export async function GET() {
   try {

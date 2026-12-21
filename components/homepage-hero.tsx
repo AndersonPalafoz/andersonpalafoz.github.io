@@ -5,15 +5,16 @@ import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
+import { HomepageCredibilityStrip } from "./homepage-credibility-strip";
 
 const heroImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image.png-DHzkUiPGb3OUjAUkPWCLcSA2y2n0jv.webp";
 
 export function HomepageHero({ title }: { title: string }) {
   return (
-    <section aria-labelledby="homepage-hero-title" className="bg-white px-5 py-10 dark:bg-[#1F1F1F] sm:px-8 sm:py-14 lg:px-12">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 min-[900px]:grid-cols-[1.05fr_0.95fr] min-[900px]:gap-14">
+    <section aria-labelledby="homepage-hero-title" className="bg-white dark:bg-[#1F1F1F]">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 min-[900px]:grid-cols-[1.05fr_0.95fr] min-[900px]:gap-14 lg:px-12">
         <div>
-          <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-primary sm:text-sm">
+          <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-primary dark:text-brand-300">
             <span aria-hidden="true" className="h-0.5 w-8 shrink-0 bg-primary" />
             Aulas de inglês com Anderson Palafoz
           </p>
@@ -23,35 +24,27 @@ export function HomepageHero({ title }: { title: string }) {
           <p className="mt-5 max-w-lg text-base leading-7 text-[#737373] dark:text-[#A3A3A3] sm:text-lg sm:leading-8">
             Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.
           </p>
-          <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a
               href={CONTACT_WHATSAPP_TRIAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("homepage_cta_click", { action: "whatsapp", placement: "hero" })}
-              className="homepage-hero-primary-cta inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="homepage-hero-primary-cta inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-bold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Agende uma aula experimental gratuita
               <MessageCircle size={17} aria-hidden="true" />
             </a>
             <Link
-              href="/cursos"
-              onClick={() => track("homepage_cta_click", { action: "courses", placement: "hero" })}
-              className="inline-flex min-h-12 items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
-            >
-              Ver cursos
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <Link
               href="/planos"
               onClick={() => track("homepage_cta_click", { action: "plans", placement: "hero" })}
-              className="inline-flex min-h-12 items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-primary px-6 text-base font-bold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 dark:hover:text-brand-200"
             >
               Ver planos e preços
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
-          <p className="mt-4 text-sm text-[#737373] dark:text-[#A3A3A3]">
+          <p className="mt-4 text-base text-[#737373] dark:text-[#A3A3A3]">
             Não sabe seu nível?{" "}
             <Link
               href="/teste-de-nivel"
@@ -64,8 +57,8 @@ export function HomepageHero({ title }: { title: string }) {
         </div>
 
         <div className="relative mx-auto w-full max-w-md min-[900px]:max-w-none">
-          <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 rounded-2xl border-2 border-primary" />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-950">
+          <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 rounded-lg border-2 border-primary" />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-brand-950">
             <Image
               src={heroImage}
               alt="Fotografia pessoal de Anderson Palafoz, sorrindo e usando terno azul-marinho"
@@ -77,6 +70,7 @@ export function HomepageHero({ title }: { title: string }) {
           </div>
         </div>
       </div>
+      <HomepageCredibilityStrip />
     </section>
   );
 }

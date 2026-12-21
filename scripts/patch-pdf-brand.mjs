@@ -1,7 +1,9 @@
-// Troca a marca antiga nos PDFs gratuitos durante o build: o nome do site
-// não é AndersonEdu. Roda no prebuild porque os PDFs binários do repo ainda
-// trazem rodapé/metadados antigos; o arquivo servido sai limpo, inclusive
-// na camada de texto. Idempotente: sem ocorrência, não altera nada.
+// Rede de segurança no build: troca a marca antiga nos PDFs gratuitos se
+// algum voltar sujo — o nome do site não é AndersonEdu. Os PDFs do repo já
+// estão limpos na origem (scripts/patch-pdf-brand-ascii.mjs, que preserva o
+// ASCII puro), então aqui é no-op: sem ocorrência, não altera nada. Se um
+// dia ele alterar, a saída é binário não-UTF8 e NÃO deve ser commitada;
+// limpe a origem com o script ASCII.
 import { PDFDocument, PDFRawStream, decodePDFRawStream, PDFName, PDFArray } from "pdf-lib";
 import fs from "node:fs";
 import path from "node:path";

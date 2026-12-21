@@ -1,18 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const externalPage = readFileSync(new URL("./turmas-externas/page.tsx", import.meta.url), "utf8");
+const externalDetail = readFileSync(new URL("../../components/external-class-detail.tsx", import.meta.url), "utf8");
 const progressPage = readFileSync(new URL("./progresso-aulas/page.tsx", import.meta.url), "utf8");
 const progressRoute = readFileSync(new URL("../api/professor/progress-speaking/route.ts", import.meta.url), "utf8");
 const legacyRoute = readFileSync(new URL("../api/professor/external-classes/route.ts", import.meta.url), "utf8");
 
 describe("offer context integration contracts", () => {
-  it("keeps the legacy class URL while adding offerId to workspace navigation and payloads", () => {
-    expect(externalPage).toContain("offerId?: number | null");
-    expect(externalPage).toContain("getAcademicContextPayload");
-    expect(externalPage).toContain('url.searchParams.set("offerId", String(selectedClass.offerId))');
-    expect(externalPage).toContain('action: "saveAttendance", ...getAcademicContextPayload(classId)');
-    expect(externalPage).toContain('action: "saveGrade"');
+  it("keeps the legacy class URL and returns to the canonical root", () => {
+    expect(externalDetail).toContain('href="/professor/turmas-externas"');
+    expect(externalDetail).not.toContain("/professor/turmas-externas/gerenciar");
+    expect(externalDetail).toContain("saveAttendance");
+    expect(legacyRoute).toContain("offerId: resolvedOfferId");
   });
 
   it("loads and refreshes progress using the selected offer context", () => {

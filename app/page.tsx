@@ -1,5 +1,6 @@
 import { HomepageContentHighlights } from "@/components/homepage-content-highlights";
 import { HomepageExperience } from "@/components/homepage-experience";
+import { capaFrases, capaGuia, capaWorkbook } from "@/components/materiais-capas";
 import { getPublicArticles, getPublicMaterials } from "@/lib/public-content";
 import { getCmsContent } from "@/lib/public-cms";
 
@@ -33,10 +34,18 @@ export default async function HomePage() {
     category,
     level,
   }));
+  // Capas reais da vitrine de materiais, importadas só no servidor e
+  // passadas como props: o componente cliente não importa os base64.
+  // Mesmo com o banco vazio, as capas aparecem e levam para /materiais.
+  const covers = [
+    { title: "Guia de Sobrevivência em Inglês", level: "A1", cover: capaGuia },
+    { title: "50 Frases para o Dia a Dia", level: "A1–A2", cover: capaFrases },
+    { title: "Workbook Present Simple e Rotina", level: "A1–A2", cover: capaWorkbook },
+  ];
 
   return (
     <HomepageExperience heroTitle={heroTitle}>
-      <HomepageContentHighlights articles={articles} materials={materials} />
+      <HomepageContentHighlights covers={covers} articles={articles} materials={materials} />
     </HomepageExperience>
   );
 }

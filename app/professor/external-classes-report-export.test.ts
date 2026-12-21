@@ -75,93 +75,29 @@ describe("critérios de reprovação dos relatórios acadêmicos", () => {
   });
 });
 
-describe("contrato da exportação de relatórios acadêmicos de turmas externas", () => {
-  const source = readFileSync(resolve(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
+// A exportação CSV/Excel/PDF vivia só no código inalcançável da antiga
+// página e saiu com ele; os critérios de reprovação continuam no
+// utilitário (testado acima) e os dados, na API de turmas externas.
+describe("contrato dos dados acadêmicos de turmas externas", () => {
+  const route = readFileSync(resolve(process.cwd(), "app/api/professor/external-classes/route.ts"), "utf8");
   const utilitySource = readFileSync(resolve(process.cwd(), "lib/external-academic-report.ts"), "utf8");
-
-  it("consolida presença e notas a partir dos registros persistidos da turma", () => {
-    expect(source).toContain("getAcademicReportRows");
-    expect(source).toContain("JSON.parse(attendance.attendanceData)");
-    expect(source).toContain("cls.grades || []");
-    expect(source).toContain("averageGrade");
-    expect(source).toContain("gradePassed");
-    expect(source).toContain("attendancePercent");
-  });
+  const root = readFileSync(resolve(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
 
   it("define critérios explícitos para reprovação por nota e frequência", () => {
     expect(utilitySource).toContain('export type AcademicReportFilter = "all" | "grade" | "attendance" | "any"');
     expect(utilitySource).toContain("export const REPORT_MIN_GRADE = 6");
     expect(utilitySource).toContain("export const REPORT_MIN_ATTENDANCE = 75");
-    expect(source).toContain("failedByGrade");
-    expect(source).toContain("failedByAttendance");
-    expect(source).toContain("getMinimumAttendanceFromMaxAbsence");
-    expect(source).toContain("Frequência mínima para aprovação (%)");
-    expect(source).toContain("filterAcademicReportRows");
   });
 
-  it("exporta CSV com identificação acadêmica, metadados e filtro aplicado", () => {
-    expect(source).toContain("exportAcademicCsv");
-    expect(source).toContain("RELATÓRIO ACADÊMICO — NOTAS E PRESENÇAS");
-    expect(source).toContain("CPF");
-    expect(source).toContain("Universidade");
-    expect(source).toContain("Frequência (%)");
-    expect(source).toContain("Situação acadêmica");
-    expect(source).toContain("relatorio_academico_");
-    expect(source).toContain("_${filter}.csv");
-    expect(source).toContain("text/csv;charset=utf-8");
-    expect(source).toContain('join(";")');
-    expect(source).toContain("\\uFEFF");
-    expect(source).toContain("Filtro aplicado");
-    expect(source).toContain("Alunos incluídos");
+  it("consolida presença e notas a partir dos registros persistidos", () => {
+    expect(route).toContain("externalClassGrades");
+    expect(route).toContain("externalClassAttendance");
+    expect(route).toContain("attendanceData");
   });
 
-  it("oferece relatório Excel estruturado com filtros e colunas dimensionadas", () => {
-    expect(source).toContain("exportAcademicXlsx");
-    expect(source).toContain("relatorio_academico_${cls.offerId ?? `legado-${cls.id}`}_${filter}.xlsx");
-    expect(source).toContain("Relatório acadêmico");
-    expect(source).toContain('worksheet["!cols"]');
-    expect(source).toContain('worksheet["!autofilter"]');
-    expect(source).toContain('worksheet["!freeze"]');
-  });
-
-  it("abre uma prévia imprimível em PDF com o filtro e os limites acadêmicos", () => {
-    expect(source).toContain("exportAcademicPdf");
-    expect(source).toContain("window.open(\"\", \"_blank\"");
-    expect(source).toContain("@page { size: A4 landscape");
-    expect(source).toContain("Relatório acadêmico PDF");
-    expect(source).toContain("academicReportFilterLabel(filter, minimumAttendance, minimumGrade)");
-    expect(source).toContain("Critérios de reprovação");
-    expect(source).toContain("Frequência mínima");
-    expect(source).toContain("minimumAttendance");
-    expect(source).toContain("summarizeAcademicReportRows(reportRows, minimumGrade, minimumAttendance)");
-    expect(source).toContain("Resumo do desempenho acadêmico");
-    expect(source).toContain("bar-approved");
-    expect(source).toContain("bar-failed");
-    expect(source).toContain("bar-insufficient");
-    expect(source).toContain("background: #16a34a");
-    expect(source).toContain("background: #dc2626");
-    expect(source).toContain("background: #9ca3af");
-    expect(source).toContain("table-layout: fixed");
-    expect(source).toContain("thead { display: table-header-group; }");
-    expect(source).toContain("A4 portrait");
-    expect(source).toContain(".approved-label { color: #166534; }");
-    expect(source).toContain(".failed-label { color: #991b1b; }");
-    expect(source).toContain(".insufficient-label { color: #4b5563; }");
-    expect(source).toContain("Dados insuficientes");
-    expect(source).toContain("Média final");
-    expect(source).toContain("Nota SIMAL");
-    expect(source).toContain("Situação");
-    expect(source).toContain("academicStatusLabel");
-    expect(source).toContain("Aprovado");
-  });
-
-  it("oferece o filtro e as ações de exportação no desktop e no menu de ações rápidas", () => {
-    expect(source).toContain("aria-label=\"Filtrar exportação por reprovação\"");
-    expect(source).toContain("Reprovados por nota (regra da turma)");
-    expect(source).toContain("Reprovados por falta (regra da turma)");
-    expect(source).toContain("Relatório CSV");
-    expect(source).toContain("Relatório acadêmico PDF");
-    expect(source).toContain("Relatório acadêmico CSV");
-    expect(source).toContain("Relatório acadêmico PDF");
+  it("não promete exportação inexistente na entrada canônica", () => {
+    expect(root).not.toContain("exportAcademicCsv");
+    expect(root).not.toContain("exportAcademicPdf");
+    expect(root).toContain("ExternalClassesManager");
   });
 });

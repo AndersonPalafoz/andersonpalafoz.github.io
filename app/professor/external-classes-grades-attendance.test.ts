@@ -23,13 +23,12 @@ describe("External Classes Grades and Attendance Feature Contract", () => {
     expect(content).toContain("const normalizedBatchMaxScore = normalizeGradeInput(maxScore || \"10.0\")");
   });
 
-  it("provides calculated averages and private teacher notes in the management UI", () => {
-    const pagePath = path.join(process.cwd(), "app/professor/turmas-externas/page.tsx");
-    const content = fs.readFileSync(pagePath, "utf8");
-    expect(content).toContain("Resumo calculado por aluno");
-    expect(content).toContain("Anotações do professor");
-    expect(content).toContain("Visível apenas no gerenciamento da turma pelo professor.");
-    expect(content).toContain("averageGrade.toFixed(1)");
+  it("provides averages and private teacher notes in the alive UI", () => {
+    const detail = fs.readFileSync(path.join(process.cwd(), "components/external-class-detail.tsx"), "utf8");
+    const editor = fs.readFileSync(path.join(process.cwd(), "components/external-academic-editor.tsx"), "utf8");
+    expect(detail).toContain("Notas SIMAL");
+    expect(detail).toContain("toFixed(1)");
+    expect(editor).toContain("Anotações do professor");
   });
 
   it("implements saveAttendance action in external-classes API route with date and student status map", () => {
@@ -44,13 +43,11 @@ describe("External Classes Grades and Attendance Feature Contract", () => {
     expect(content).toContain("contextualAttendanceData");
   });
 
-  it("renders attendance and grades management UI in the teacher turmas-externas page", () => {
-    const pagePath = path.join(process.cwd(), "app/professor/turmas-externas/page.tsx");
-    expect(fs.existsSync(pagePath)).toBe(true);
-    const content = fs.readFileSync(pagePath, "utf8");
-    expect(content).toContain("saveGrade");
-    expect(content).toContain("saveAttendance");
-    expect(content).toContain("Chamada");
-    expect(content).toContain("Notas e Avaliações");
+  it("renders attendance and grades management UI in the alive class detail", () => {
+    const detail = fs.readFileSync(path.join(process.cwd(), "components/external-class-detail.tsx"), "utf8");
+    expect(detail).toContain("saveAttendance");
+    expect(detail).toContain("updateGrade");
+    expect(detail).toContain("Frequência");
+    expect(detail).toContain("Notas SIMAL");
   });
 });

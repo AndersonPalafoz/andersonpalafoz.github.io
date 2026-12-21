@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
     const userRole = session?.user?.role;
     const userEmail = session?.user?.email;
-    const isAdminOrTeacher = userRole === "admin" || userRole === "super_admin" || userRole === "professor" || userEmail === "palafozanderson@gmail.com";
+    const isAdminOrTeacher = isTeacherOrAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL;
     if (!session?.user || !isAdminOrTeacher) {
       return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     }
@@ -93,7 +94,7 @@ export async function GET(request: NextRequest) {
     const email = userEmail;
     if (!email) return NextResponse.json({ error: "E-mail não encontrado na sessão." }, { status: 400 });
 
-    const isGlobalAdmin = userRole === "admin" || userRole === "super_admin" || userEmail === "palafozanderson@gmail.com" || email === "palafozanderson@gmail.com";
+    const isGlobalAdmin = isAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL || email === SUPER_ADMIN_EMAIL;
     const teacher = await db.query.users.findFirst({ where: eq(users.email, email) });
     if (!teacher && !isGlobalAdmin) return NextResponse.json({ error: "Professor não encontrado na plataforma." }, { status: 404 });
     const mode = searchParams.get("mode");
@@ -237,7 +238,7 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
     const userRole = session?.user?.role;
     const userEmail = session?.user?.email;
-    const isAdminOrTeacher = userRole === "admin" || userRole === "super_admin" || userRole === "professor" || userEmail === "palafozanderson@gmail.com";
+    const isAdminOrTeacher = isTeacherOrAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL;
     if (!session?.user || !isAdminOrTeacher) {
       return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     }
@@ -245,7 +246,7 @@ export async function POST(request: NextRequest) {
     const email = userEmail;
     if (!email) return NextResponse.json({ error: "E-mail não encontrado na sessão." }, { status: 400 });
 
-    const isGlobalAdmin = userRole === "admin" || userRole === "super_admin" || userEmail === "palafozanderson@gmail.com" || email === "palafozanderson@gmail.com";
+    const isGlobalAdmin = isAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL || email === SUPER_ADMIN_EMAIL;
     const teacher = await db.query.users.findFirst({ where: eq(users.email, email) });
     if (!teacher) return NextResponse.json({ error: "Sua conta administrativa/profissional ainda não está registrada na plataforma." }, { status: 404 });
     const delegatedRows = !isGlobalAdmin

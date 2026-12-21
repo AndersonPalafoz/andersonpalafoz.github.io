@@ -2,27 +2,26 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-describe("exportações acadêmicas contextualizadas", () => {
-  const source = fs.readFileSync(path.join(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
+// A exportação de relatório (CSV/Excel/PDF) vivia só no código
+// inalcançável da antiga página e saiu com ele. O contexto acadêmico
+// vivo (offerId/courseOfferStudentId) é o da API de turmas externas.
+describe("contexto acadêmico de turmas externas (API)", () => {
+  const route = fs.readFileSync(path.join(process.cwd(), "app/api/professor/external-classes/route.ts"), "utf8");
+  const root = fs.readFileSync(path.join(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
 
-  it("inclui offerId nos metadados e nomes dos arquivos", () => {
-    expect(source).toContain("Oferta / contexto");
-    expect(source).toContain("cls.offerId ??");
-    expect(source).toContain("relatorio_academico_${cls.offerId");
+  it("valida offerId contra a turma legada de origem", () => {
+    expect(route).toContain("requestedOfferId");
+    expect(route).toContain("sourceExternalClassId");
+    expect(route).toContain("A oferta e a turma informadas não correspondem.");
   });
 
-  it("inclui courseOfferStudentId no CSV e Excel", () => {
-    expect(source).toContain("Matrícula acadêmica");
-    expect(source).toContain("student.courseOfferStudentId ??");
+  it("persiste offerId e courseOfferStudentId nos lançamentos", () => {
+    expect(route).toContain("offerId: resolvedOfferId");
+    expect(route).toContain("courseOfferStudentId");
   });
 
-  it("mantém alunos externos sem conta nos relatórios", () => {
-    expect(source).toContain("student.email || \"\"");
-    expect(source).toContain("student.courseOfferStudentId ?? \"\"");
-  });
-
-  it("inclui o contexto acadêmico no PDF", () => {
-    expect(source).toContain("<b>Oferta / contexto</b>");
-    expect(source).toContain("<th>Matrícula acadêmica</th>");
+  it("não promete exportação inexistente na entrada canônica", () => {
+    expect(root).not.toContain("exportAcademicCsv");
+    expect(root).toContain("ExternalClassesManager");
   });
 });

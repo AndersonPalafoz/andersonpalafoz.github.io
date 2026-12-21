@@ -6,7 +6,7 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { courseOfferStudents, courseOffers, courses, users } from "@/drizzle/schema";
-import { canAccessProfessorPortal, getEffectiveRole } from "@/lib/role-capabilities";
+import { canAccessProfessorPortal, getEffectiveRole, isAdminRole } from "@/lib/role-capabilities";
 import { listCourseOffers } from "@/lib/course-offer-service";
 import { InternalClassesWorkspace, type InternalClass } from "@/components/internal-classes-workspace";
 import { InternalClassCreatePanel } from "@/components/internal-class-create-panel";
@@ -23,7 +23,7 @@ export default async function InternalClassesPage({ searchParams }: PageProps) {
   const role = getEffectiveRole({ email, role: session.user.role });
   const user = email ? await db.query.users.findFirst({ where: eq(users.email, email) }) : undefined;
   if (!user) redirect("/login?callbackUrl=/professor/turmas-internas");
-  const isGlobalAdmin = role === "admin" || role === "superadmin";
+  const isGlobalAdmin = isAdminRole(role);
   const offers = (await listCourseOffers({ userId: user.id, globalAdmin: isGlobalAdmin })).filter((offer) => !offer.sourceExternalClassId);
   const availableCourses = isGlobalAdmin
     ? await db.query.courses.findMany({ where: isNull(courses.deletedAt), columns: { id: true, title: true, level: true } })

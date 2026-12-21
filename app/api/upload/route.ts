@@ -1,3 +1,4 @@
+import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { UploadValidationError } from "@/lib/upload-content";
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user || (session.user.role !== "admin" && session.user.role !== "professor")) {
+    if (!session?.user || !isTeacherOrAdminRole(session.user.role)) {
       return NextResponse.json({ error: "Acesso não autorizado" }, { status: 403 });
     }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { SUPER_ADMIN_EMAIL, isTeacherOrAdminRole } from "@/lib/role-capabilities";
+
 import { useState, useEffect, useMemo, useTransition } from "react";
 import { Search, BookOpen, Users, GraduationCap, ArrowRight, X, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -54,7 +56,7 @@ export function AdminSearchWidget() {
   }, []);
 
   const teachers = useMemo(() => {
-    return usersList.filter((u) => u.role === "professor" || u.role === "admin" || u.email === "palafozanderson@gmail.com");
+    return usersList.filter((u) => isTeacherOrAdminRole(u.role) || u.email === SUPER_ADMIN_EMAIL);
   }, [usersList]);
 
   const students = useMemo(() => {

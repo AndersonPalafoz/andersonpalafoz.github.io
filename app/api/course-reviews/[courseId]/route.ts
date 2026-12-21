@@ -1,3 +1,4 @@
+import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
@@ -40,7 +41,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ cours
   const session = await getServerSession(authOptions);
   const authorId = userId(session);
   if (!authorId || !courseId) return NextResponse.json({ error: "Autenticação e curso válidos são necessários." }, { status: 400 });
-  if (session?.user?.role !== "admin" && session?.user?.role !== "professor") return NextResponse.json({ error: "Apenas professores podem responder reviews." }, { status: 403 });
+  if (!isTeacherOrAdminRole(session?.user?.role)) return NextResponse.json({ error: "Apenas professores podem responder reviews." }, { status: 403 });
   const body = await request.json();
   const reviewId = Number(body.reviewId);
   const message = String(body.message || "").trim();

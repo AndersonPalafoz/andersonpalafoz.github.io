@@ -12,10 +12,13 @@ describe("Course origin labels", () => {
   });
 
   it("identifies external institutional classes in the teacher list", () => {
-    const externalClassesPath = path.join(process.cwd(), "app/professor/turmas-externas/page.tsx");
-    const source = fs.readFileSync(externalClassesPath, "utf8");
+    // A lista viva é o ExternalClassesManager renderizado pela raiz canônica.
+    const root = fs.readFileSync(path.join(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
+    const manager = fs.readFileSync(path.join(process.cwd(), "components/external-classes-manager.tsx"), "utf8");
 
-    expect(source).toContain('aria-label="Origem: Turma externa institucional"');
-    expect(source).toContain("Turma externa");
+    expect(root).toContain('title="Turmas externas"');
+    expect(root).toContain("ExternalClassesManager");
+    expect(manager).toContain("Gestão acadêmica");
+    expect(manager).toContain("item.institution");
   });
 });

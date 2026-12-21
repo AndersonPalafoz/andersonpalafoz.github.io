@@ -15,14 +15,14 @@ describe("SIMAL external-class assessments", () => {
     expect(schema).toContain('default("custom")');
   });
 
-  it("exposes versioned assessment presets and all graded components", () => {
-    const page = read("app/professor/turmas-externas/page.tsx");
-    for (const value of ["simal-units-1-2-4", "simal-units-1-2-4-b", "simal-speaking", "simal-presentation", "grammar", "reading", "writing", "listening", "speaking", "presentation"]) {
-      expect(page).toContain(value);
+  it("exposes the graded SIMAL components in the alive class detail", () => {
+    const detail = read("components/external-class-detail.tsx");
+    for (const value of ["grammar", "reading", "writing", "listening", "speaking", "presentation"]) {
+      expect(detail).toContain(value);
     }
-    expect(page).toContain("Lançamento SIMAL por aluno");
-    expect(page).toContain("Preencha somente os alunos avaliados");
-    expect(page).toContain("handleSaveSimalBatch");
+    expect(detail).toContain("Notas SIMAL");
+    expect(detail).toContain("Lançamento em lote");
+    expect(detail).toContain("assessmentType");
   });
 
   it("persists assessment metadata and rejects scores outside the configured range", () => {

@@ -15,13 +15,11 @@ describe("academic report pages", () => {
     expect(source).toContain("requireAdmin()");
   });
 
-  it("uses stable direct queries on the individual teacher progress page", () => {
+  it("redirects the orphan teacher progress page to progresso-aulas", () => {
     const source = read("app/professor/progresso/page.tsx");
-    expect(source).toContain("db.select().from(users)");
-    expect(source).toContain("db.select().from(progress)");
-    expect(source).toContain("db.select().from(enrollments)");
-    expect(source).toContain("courseTitles.get(enrollment.courseId)");
-    expect(source).toContain("canAccessProfessorPortal");
+    expect(source).toContain('redirect("/professor/progresso-aulas")');
+    const speaking = read("app/professor/speaking/page.tsx");
+    expect(speaking).toContain('redirect("/professor/progresso-aulas")');
   });
 
   it("keeps the speaking progress route resilient with loading and error feedback", () => {
@@ -35,12 +33,10 @@ describe("academic report pages", () => {
 
 
 describe("private report visual consistency", () => {
-  it("keeps the teacher progress report explicitly runtime-driven and tokenized", () => {
+  it("keeps the orphan progress route as a bare redirect (no data queries)", () => {
     const source = read("app/professor/progresso/page.tsx");
-    expect(source).toContain('export const dynamic = "force-dynamic"');
-    expect(source).toContain('export const revalidate = 0');
-    expect(source).toContain("site-shell");
-    expect(source).toContain("surface-card");
+    expect(source).not.toContain("db.select()");
+    expect(source).toContain('redirect("/professor/progresso-aulas")');
   });
 
   it("uses semantic surfaces and a loading skeleton in speaking progress", () => {
@@ -69,12 +65,11 @@ describe("private report visual consistency", () => {
     expect(source).toContain("Carregando relatórios administrativos");
   });
 
-  it("keeps external class failure status distinct from successful synchronization", () => {
-    const source = read("app/professor/turmas-externas/page.tsx");
-    expect(source).toContain("Falha na atualização");
-    expect(source).toContain('loadError ? "Falha na atualização" : lastUpdatedAt ?');
-    expect(source).toContain("pb-24");
-    expect(source).toContain("Carregando turmas, alunos e indicadores");
-    expect(source).toContain("Não conseguimos carregar suas turmas");
+  it("keeps external class failure distinct from the empty/loading states", () => {
+    const manager = read("components/external-classes-manager.tsx");
+    expect(manager).toContain('role="alert"');
+    expect(manager).toContain("Não foi possível carregar as turmas.");
+    expect(manager).toContain("Carregando turmas...");
+    expect(manager).toContain("Nenhuma turma cadastrada");
   });
 });

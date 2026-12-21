@@ -1,5 +1,7 @@
 "use client";
 
+import { isAdminRole } from "@/lib/role-capabilities";
+
 import { useCallback, useState, useEffect } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { redirect } from "next/navigation";
@@ -135,7 +137,7 @@ export default function AcademicReportsPage() {
 
   useEffect(() => {
     if (isLoading) return;
-    if (!user || user.role !== "admin") {
+    if (!user || !isAdminRole(user.role)) {
       redirect("/");
       return;
     }

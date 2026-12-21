@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { users } from "@/drizzle/schema";
 import { requireAdmin } from "@/lib/admin-auth";
-import { isSuperadmin } from "@/lib/role-capabilities";
+import { isSuperadmin, isAdminRole } from "@/lib/role-capabilities";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 const VALID_ROLES = ["user", "professor", "admin"] as const;
 
 export async function POST(request: NextRequest) {
@@ -31,7 +30,7 @@ export async function POST(request: NextRequest) {
     if (!VALID_ROLES.includes(role)) {
       return NextResponse.json({ error: "Papel inválido." }, { status: 400 });
     }
-    if (!hasGlobalGovernance && role === "admin") {
+    if (!hasGlobalGovernance && isAdminRole(role)) {
       return NextResponse.json({ error: "Somente o superadministrador pode criar novas contas administrativas." }, { status: 403 });
     }
 

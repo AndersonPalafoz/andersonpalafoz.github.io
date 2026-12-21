@@ -6,6 +6,7 @@ describe("Teacher panel helper and permissions", () => {
   it("identifies teacher and admin roles correctly", () => {
     expect(isTeacherOrAdminRole("professor")).toBe(true);
     expect(isTeacherOrAdminRole("admin")).toBe(true);
+    expect(isTeacherOrAdminRole("super_admin")).toBe(true);
     expect(isTeacherOrAdminRole("user")).toBe(false);
     expect(isTeacherOrAdminRole(undefined)).toBe(false);
   });

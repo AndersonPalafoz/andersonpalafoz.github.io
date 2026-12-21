@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
@@ -5,7 +6,6 @@ import { db } from "@/lib/db";
 import { users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 
-const ADMIN_EMAIL = "palafozanderson@gmail.com";
 const ALLOWED_REQUESTS = new Set(["student", "professor"]);
 
 export async function POST(request: NextRequest) {
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (session.user.email === ADMIN_EMAIL || session.user.role === "admin") {
+    if (session.user.email === SUPER_ADMIN_EMAIL || isAdminRole(session.user.role)) {
       return NextResponse.json({ error: "Administrators do not need to request a role" }, { status: 400 });
     }
 

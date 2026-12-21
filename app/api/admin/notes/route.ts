@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const session = await requireAdmin();
   if (!session) return NextResponse.json({ error: "Acesso restrito a administradores e professores." }, { status: 403 });
-  if (session.user.role !== "admin" && session.user.role !== "super_admin" && session.user.email?.toLowerCase() !== "palafozanderson@gmail.com") {
+  if (!isAdminRole(session.user.role) && session.user.email?.toLowerCase() !== SUPER_ADMIN_EMAIL) {
     return NextResponse.json({ error: "Somente administradores podem excluir anotações de alunos." }, { status: 403 });
   }
 

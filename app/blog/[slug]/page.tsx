@@ -109,7 +109,7 @@ export default function BlogArticlePage({
   if (loadingArticle) {
     return (
       <div className="min-h-screen bg-white dark:bg-card flex items-center justify-center">
-        <div className="flex items-center gap-2 text-primary">
+        <div className="flex items-center gap-2 text-primary dark:text-brand-300">
           <Loader2 className="animate-spin" size={24} />
           <span>Carregando artigo...</span>
         </div>
@@ -146,7 +146,7 @@ export default function BlogArticlePage({
     : null;
 
   return (
-    <main className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
+    <div className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         <Breadcrumbs
           items={[
@@ -157,7 +157,7 @@ export default function BlogArticlePage({
 
         <article className="mt-8">
           {article.category && (
-            <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
+            <span className="inline-flex rounded-lg border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
               {article.category}
             </span>
           )}
@@ -166,24 +166,24 @@ export default function BlogArticlePage({
             {article.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-6 text-muted-foreground dark:text-muted-foreground mb-8 text-sm border-b border-border dark:border-border pb-6">
+          <div className="flex flex-wrap items-center gap-6 text-muted-foreground dark:text-muted-foreground mb-8 text-base border-b border-border dark:border-border pb-6">
             <div className="flex items-center gap-2">
-              <Calendar size={16} className="text-primary" />
+              <Calendar size={16} className="text-primary dark:text-brand-300" />
               <span>{publishedDate}</span>
             </div>
             {article.readingTime && (
               <div className="flex items-center gap-2">
-                <Clock size={16} className="text-primary" />
+                <Clock size={16} className="text-primary dark:text-brand-300" />
                 <span>{article.readingTime} min de leitura</span>
               </div>
             )}
             {comments.length > 0 ? (
-              <div className="flex items-center gap-1.5 text-warn-500 font-semibold bg-warn-50 px-3 py-1 rounded-full text-xs">
+              <div className="flex items-center gap-1.5 text-warn-500 font-semibold bg-warn-50 px-3 py-1 rounded-lg text-xs dark:text-warn-300 dark:bg-warn-950/60">
                 <Star size={14} className="fill-amber-500 text-amber-500" />
                 <span>{averageRating} ({comments.length} {comments.length === 1 ? "avaliação" : "avaliações"})</span>
               </div>
             ) : (
-              <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Sem avaliações ainda</span>
+              <span className="rounded-lg bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Sem avaliações ainda</span>
             )}
           </div>
 
@@ -194,37 +194,37 @@ export default function BlogArticlePage({
         <section className="mt-16 pt-12 border-t border-border dark:border-border">
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-2xl font-bold text-foreground dark:text-foreground flex items-center gap-2">
-              <MessageSquare className="text-primary" size={24} />
+              <MessageSquare className="text-primary dark:text-brand-300" size={24} />
               Avaliações e Comentários ({comments.length})
             </h3>
           </div>
 
           {/* Formulário de Envio */}
-          <div className="bg-muted/60 dark:bg-card/60 border border-border dark:border-border p-6 md:p-8 rounded-2xl mb-12 shadow-sm">
+          <div className="bg-muted/60 dark:bg-card/60 border border-border dark:border-border p-6 md:p-8 rounded-lg mb-12 shadow-sm">
             <h4 className="text-lg font-bold text-foreground dark:text-foreground mb-2">Deixe sua avaliação e comentário</h4>
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-6">
+            <p className="text-base text-muted-foreground dark:text-muted-foreground mb-6">
               Me conta o que você achou do artigo — eu leio todos os comentários.
             </p>
 
             {!session ? (
-              <div className="rounded-xl border border-border bg-white p-5 text-sm text-muted-foreground dark:bg-card">
+              <div className="rounded-lg border border-border bg-white p-5 text-base text-muted-foreground dark:bg-card">
                 <p className="font-bold text-foreground dark:text-foreground">Faça login para comentar</p>
                 <p className="mt-1">Os comentários são identificados com a sua conta — sem nome ou e-mail avulso.</p>
-                <Link href="/login" className="mt-3 inline-block rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90">Entrar</Link>
+                <Link href="/login" className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-base font-bold text-white transition hover:bg-primary/90 dark:bg-[#B5121B]">Entrar</Link>
               </div>
             ) : (
             <form onSubmit={handleCommentSubmit} className="space-y-4">
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground">Comentando como <strong className="text-foreground dark:text-foreground">{session.user?.name || session.user?.email}</strong></p>
+              <p className="text-base text-muted-foreground dark:text-muted-foreground">Comentando como <strong className="text-foreground dark:text-foreground">{session.user?.name || session.user?.email}</strong></p>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Avaliação por Estrelas</label>
+                <label className="block text-base font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Avaliação por Estrelas</label>
                 <div className="flex items-center gap-2 py-2">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       type="button"
                       key={star}
                       onClick={() => setRating(star)}
-                      aria-label={`Avaliar com ${star} estrelas`} aria-pressed={rating === star} className="rounded-full p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      aria-label={`Avaliar com ${star} estrelas`} aria-pressed={rating === star} className="rounded-lg p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <Star
                         size={28}
@@ -232,26 +232,26 @@ export default function BlogArticlePage({
                       />
                     </button>
                   ))}
-                  <span className="ml-2 text-sm font-semibold text-foreground dark:text-muted-foreground">{rating} de 5 estrelas</span>
+                  <span className="ml-2 text-base font-semibold text-foreground dark:text-muted-foreground">{rating} de 5 estrelas</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Seu Comentário *</label>
+                <label className="block text-base font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Seu Comentário *</label>
                 <textarea
                   required
                   rows={4}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   placeholder="Escreva sua reflexão, dúvida ou contribuição sobre o artigo..."
-                  className="w-full p-4 rounded-xl border border-border dark:border-border bg-white dark:bg-card outline-none focus:border-primary text-sm transition resize-none"
+                  className="w-full p-4 rounded-lg border border-border dark:border-border bg-white dark:bg-card outline-none focus:border-primary text-base transition resize-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-primary hover:bg-primary/90 text-white font-semibold px-6 py-3 rounded-full flex items-center justify-center gap-2 transition disabled:opacity-50"
+                className="bg-primary hover:bg-primary/90 text-white font-semibold px-6 py-3 rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-50 dark:bg-[#B5121B]"
               >
                 {submitting ? (
                   <>
@@ -273,19 +273,19 @@ export default function BlogArticlePage({
           {loadingComments ? (
             <div className="text-center py-8 text-muted-foreground dark:text-muted-foreground">Carregando comentários...</div>
           ) : comments.length === 0 ? (
-            <div className="text-center py-12 bg-muted/60 dark:bg-card/60 rounded-2xl border border-border dark:border-border">
+            <div className="text-center py-12 bg-muted/60 dark:bg-card/60 rounded-lg border border-border dark:border-border">
               <MessageSquare size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground mb-3" />
               <p className="text-muted-foreground dark:text-muted-foreground font-medium">Nenhum comentário ainda.</p>
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground mt-1">Seja o primeiro a avaliar e comentar este artigo!</p>
+              <p className="text-base text-muted-foreground dark:text-muted-foreground mt-1">Seja o primeiro a avaliar e comentar este artigo!</p>
             </div>
           ) : (
             <div className="space-y-6">
               {comments.map((c) => (
-                <div key={c.id} className="bg-white dark:bg-card border border-border dark:border-border p-6 rounded-2xl shadow-sm space-y-3 transition hover:border-primary/25">
+                <div key={c.id} className="bg-white dark:bg-card border border-border dark:border-border p-6 rounded-lg shadow-sm space-y-3 transition hover:border-primary/25">
                   <div className="flex items-center justify-between">
                     <div>
                       <h5 className="font-bold text-foreground dark:text-foreground">{c.userName}</h5>
-                      <span className="text-xs text-muted-foreground dark:text-muted-foreground">
+                      <span className="text-base text-muted-foreground dark:text-muted-foreground">
                         {new Date(c.createdAt).toLocaleDateString("pt-BR", {
                           day: "numeric",
                           month: "short",
@@ -303,17 +303,17 @@ export default function BlogArticlePage({
                       ))}
                     </div>
                   </div>
-                  <p className="text-foreground dark:text-muted-foreground text-sm leading-relaxed">{c.comment}</p>
+                  <p className="text-foreground dark:text-muted-foreground text-base leading-relaxed">{c.comment}</p>
                   {(c.replies || []).length > 0 && (
                     <div className="mt-5 space-y-3 border-l-4 border-primary pl-4">
                       {(c.replies || []).map((reply) => (
-                        <div key={reply.id} className="rounded-xl bg-primary/5 p-4 dark:bg-brand-950/20">
+                        <div key={reply.id} className="rounded-lg bg-primary/5 p-4 dark:bg-brand-950/20">
                           <div className="flex flex-wrap items-center gap-2">
-                            <strong className="text-sm text-primary dark:text-brand-300">{reply.authorName}</strong>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white"><CheckCircle2 size={11} /> Resposta do Professor</span>
-                            <time className="text-xs text-muted-foreground dark:text-muted-foreground">{new Date(reply.createdAt).toLocaleDateString("pt-BR")}</time>
+                            <strong className="text-base text-primary dark:text-brand-300">{reply.authorName}</strong>
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-primary px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white dark:bg-[#B5121B]"><CheckCircle2 size={11} /> Resposta do Professor</span>
+                            <time className="text-base text-muted-foreground dark:text-muted-foreground">{new Date(reply.createdAt).toLocaleDateString("pt-BR")}</time>
                           </div>
-                          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-foreground dark:text-muted-foreground">{reply.message}</p>
+                          <p className="mt-2 whitespace-pre-wrap text-base leading-6 text-foreground dark:text-muted-foreground">{reply.message}</p>
                         </div>
                       ))}
                     </div>
@@ -324,6 +324,6 @@ export default function BlogArticlePage({
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

@@ -22,12 +22,12 @@ export function EmptyState({ icon, title, description, action, className }: Empt
   return (
     <div className={cn("empty-state", className)}>
       {icon ? (
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
           {icon}
         </div>
       ) : null}
       <h2 className="mt-4 text-xl font-black text-foreground">{title}</h2>
-      {description ? <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">{description}</p> : null}
+      {description ? <p className="mx-auto mt-2 max-w-md text-base leading-6 text-muted-foreground">{description}</p> : null}
       {action ? <div className="mt-6 flex justify-center">{action}</div> : null}
     </div>
   );

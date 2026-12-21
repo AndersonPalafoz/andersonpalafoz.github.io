@@ -4,7 +4,8 @@ export type EffectiveRole = "student" | "professor" | "admin" | "superadmin";
 // E-mail da conta do Anderson. Usado SOMENTE como diferenciador
 // PROVISÓRIO entre administradores (ver getEffectiveRole). Não é
 // prova de privilégio por si só.
-const LEGACY_SUPERADMIN_EMAIL = "palafozanderson@gmail.com";
+export const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
+const LEGACY_SUPERADMIN_EMAIL = SUPER_ADMIN_EMAIL;
 
 /**
  * Papel efetivo derivado do `role` persistido no banco.
@@ -57,6 +58,23 @@ export function isSuperadmin(input: { email?: string | null; role?: StoredRole }
  */
 export function isSuperAdminRole(role: string | null | undefined): boolean {
   return role === "super_admin";
+}
+
+/**
+ * Papel administrativo persistido (ou efetivo): "admin", "super_admin"
+ * (valor futuro do enum) e "superadmin" (papel efetivo derivado).
+ * Usar em vez de comparações ad-hoc `role === "admin"`, que trancariam
+ * o Anderson fora após a migração que atribuir "super_admin" à conta
+ * dele. Não concede nada por e-mail: o provisório e-mail+admin vive
+ * somente em `getEffectiveRole`/`isSuperadmin`.
+ */
+export function isAdminRole(role: string | null | undefined): boolean {
+  return role === "admin" || role === "super_admin" || role === "superadmin";
+}
+
+/** Professor ou qualquer papel administrativo (ver `isAdminRole`). */
+export function isTeacherOrAdminRole(role: string | null | undefined): boolean {
+  return role === "professor" || isAdminRole(role);
 }
 
 export function roleLabel(role: EffectiveRole) {

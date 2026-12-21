@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, inArray, or, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -12,7 +13,6 @@ import {
 } from "@/drizzle/schema";
 import { canManageCourseOffer, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 const GLOBAL_ROLES = new Set(["admin", "super_admin"]);
 const ATTENDANCE_STATUSES = new Set(["present", "absent", "justified"]);
 

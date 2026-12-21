@@ -9,7 +9,7 @@ describe("external class enrollment policy", () => {
     const route = read("app/api/enrollments/route.ts");
     expect(route).toContain("sourceExternalClassId");
     expect(route).toContain("Turmas externas não aceitam autoinscrição");
-    expect(route).toContain('const isPrivileged = user[0].role === "admin"');
+    expect(route).toContain("const isPrivileged = isAdminRole(user[0].role)");
     expect(route).not.toContain('session.user.role === "super_admin"');
   });
 
