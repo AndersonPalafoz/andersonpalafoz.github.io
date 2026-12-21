@@ -43,7 +43,7 @@ describe("limite da recuperação de senha", () => {
   });
 
   it("permite envio legítimo e normaliza o e-mail antes de limitar", async () => {
-    mocks.findUser.mockResolvedValue({ id: 1, email: "aluno@example.com", name: "Aluno", loginMethod: "external-password", mustChangePassword: false, approvalStatus: "approved" });
+    mocks.findUser.mockResolvedValue({ id: 1, email: "aluno@example.com", name: "Aluno", loginMethod: "credentials", passwordHash: "hash", mustChangePassword: false, approvalStatus: "pending" });
     const response = await POST(request(" Aluno@Example.com "));
 
     expect(response.status).toBe(200);
@@ -54,7 +54,7 @@ describe("limite da recuperação de senha", () => {
   });
 
   it("não envia recuperação para conta excluída", async () => {
-    mocks.findUser.mockResolvedValue({ id: 1, email: "aluno@example.com", loginMethod: "external-password", mustChangePassword: false, approvalStatus: "approved", deletedAt: new Date() });
+    mocks.findUser.mockResolvedValue({ id: 1, email: "aluno@example.com", loginMethod: "credentials", passwordHash: "hash", mustChangePassword: false, approvalStatus: "approved", deletedAt: new Date() });
     expect((await POST(request("aluno@example.com"))).status).toBe(200);
     expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.sendEmail).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe("uso único do token de recuperação", () => {
     expect(tokenQuery.sql).toContain('"expiresAt" > now()');
     const userQuery = dialect.sqlToQuery(conditions[1].condition);
     expect(userQuery.sql).toContain('"deletedAt" is null');
-    expect(userQuery.params).toEqual(expect.arrayContaining([42, "external-password", false, "approved"]));
+    expect(userQuery.params).toEqual(expect.arrayContaining([42, "credentials", "external-password", "admin-created", false]));
   });
 
   it("rejeita reutilização e não atualiza a senha novamente", async () => {

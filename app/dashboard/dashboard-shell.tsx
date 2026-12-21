@@ -86,7 +86,7 @@ const adminNavItems: NavigationItem[] = [
 ];
 
 const superadminNavItems: NavigationItem[] = [
-  { href: "/admin/cms", label: "CMS e marca", mobileLabel: "CMS", icon: Settings },
+  { href: "/admin/cms", label: "CMS", mobileLabel: "CMS", icon: Settings },
   { href: "/admin/cupons", label: "Stripe e cupons", mobileLabel: "Cupons", icon: WalletCards },
   { href: "/admin/auditoria", label: "Auditoria", mobileLabel: "Auditoria", icon: Shield },
 ];

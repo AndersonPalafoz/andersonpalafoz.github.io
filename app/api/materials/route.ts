@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { enrollments, materials, users } from "@/drizzle/schema";
-import { and, asc, count, eq, ilike, inArray, or } from "drizzle-orm";
+import { materials, users } from "@/drizzle/schema";
+import { and, asc, count, eq, ilike, or } from "drizzle-orm";
+import { getAccessibleCourseIds, getManuallyGrantedMaterialIds, materialAccessWhere } from "@/lib/material-access";
 
 const DEFAULT_PAGE_SIZE = 24;
 const MAX_PAGE_SIZE = 60;
@@ -18,17 +19,14 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
     let accessFilter;
 
-    if (session?.user?.email) {
-      const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-      const privileged = user?.role === "admin" || user?.role === "professor";
-      const enrolled = user ? await db.select({ courseId: enrollments.courseId }).from(enrollments).where(eq(enrollments.userId, user.id)) : [];
-      const courseIds = enrolled.map((item) => item.courseId).filter((id): id is number => Number.isInteger(id));
-      accessFilter = privileged || courseIds.length > 0
-        ? or(eq(materials.isPublic, true), ...(privileged ? [] : [inArray(materials.courseId, courseIds)]))
-        : eq(materials.isPublic, true);
-    } else {
-      accessFilter = eq(materials.isPublic, true);
-    }
+    const user = session?.user?.email
+      ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
+      : null;
+    const [courseIds, materialIds] = await Promise.all([
+      getAccessibleCourseIds(user ?? null),
+      getManuallyGrantedMaterialIds(user ?? null),
+    ]);
+    accessFilter = materialAccessWhere(user ?? null, courseIds, materialIds);
 
     const search = request.nextUrl.searchParams.get("search")?.trim().slice(0, 120) || "";
     const level = request.nextUrl.searchParams.get("level")?.trim().slice(0, 80) || "";

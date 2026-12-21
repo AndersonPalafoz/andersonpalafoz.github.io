@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { updateCourseProgress } from "@/lib/db";
+import { db, updateCourseProgress } from "@/lib/db";
+import { courses, users } from "@/drizzle/schema";
+import { eq } from "drizzle-orm";
+import { hasCourseProgressAccess } from "@/lib/course-access";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 
@@ -29,6 +32,15 @@ export async function POST(
         { error: "User ID not found in session" },
         { status: 400 }
       );
+    }
+
+    const [user, course] = await Promise.all([
+      db.query.users.findFirst({ where: eq(users.id, userId) }),
+      db.query.courses.findFirst({ where: eq(courses.id, courseId) }),
+    ]);
+    if (!user || !course) return NextResponse.json({ error: "Curso ou usuário não encontrado." }, { status: 404 });
+    if (!(await hasCourseProgressAccess(user, course))) {
+      return NextResponse.json({ error: "Matricule-se no curso para registrar progresso." }, { status: 403 });
     }
 
     const result = await updateCourseProgress(

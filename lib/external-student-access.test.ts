@@ -30,13 +30,14 @@ describe("external student access", () => {
     expect(read("app/dashboard/dashboard-shell.tsx")).toContain('href: "/dashboard/aluno-externo"');
   });
 
-  it("restricts password recovery to completed external accounts", () => {
+  it("allows password recovery for site accounts and completed external accounts", () => {
     const recovery = read("app/api/auth/forgot-password/route.ts");
-    expect(recovery).toContain('user?.loginMethod === "external-password"');
-    expect(recovery).toContain('user.mustChangePassword === false');
-    expect(recovery).toContain('eq(users.loginMethod, "external-password")');
-    expect(recovery).toContain('eq(users.mustChangePassword, false)');
-    expect(recovery).toContain('eq(users.approvalStatus, "approved")');
+    expect(recovery).toContain('"credentials"');
+    expect(recovery).toContain('"external-password"');
+    expect(recovery).toContain('"admin-created"');
+    expect(recovery).toContain('user.passwordHash');
+    expect(recovery).toContain('user.loginMethod === "external-password" && user.mustChangePassword !== false');
+    expect(recovery).toContain('inArray(users.loginMethod');
     expect(recovery).toContain('isNull(users.deletedAt)');
   });
 

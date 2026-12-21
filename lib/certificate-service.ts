@@ -17,6 +17,7 @@ import {
 import crypto from "node:crypto";
 import { loadOfficialPrincipalLogoBytes } from "@/lib/brand-assets-server";
 import { parseCertificateComposition } from "@/lib/certificate-composition";
+import { hasCourseProgressAccess } from "@/lib/course-access";
 
 export async function getCourseCompletion(userId: number, courseId: number) {
   const modules = await getModulesByCourse(courseId);
@@ -56,6 +57,19 @@ export async function issueCertificateIfEligible(
   });
   const existing = await getCertificateByUserCourse(userId, courseId);
   const isExternalCourse = course.courseType === 4;
+
+  // Emissão automática (sem decisão administrativa explícita) exige conta
+  // aprovada e vínculo real com o curso. A emissão manual do admin passa
+  // opções e continua sendo uma decisão registrada do administrador.
+  if (!options && !(await hasCourseProgressAccess(student ?? null, course))) {
+    return {
+      eligible: false,
+      percentage: completion.percentage,
+      certificate: null,
+      course,
+      student,
+    };
+  }
 
   // A emissão externa exige decisão do administrador; o endpoint administrativo é o lugar adequado para registrá-la.
   if (

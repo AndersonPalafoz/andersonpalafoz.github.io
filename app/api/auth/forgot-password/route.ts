@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { passwordResetTokens, users } from "@/drizzle/schema";
 import { sendEmailNotification } from "@/lib/email";
@@ -48,8 +48,15 @@ export async function POST(request: Request) {
     if (!(await allowLimitedRequest("password-recovery-email", normalizedEmail, 3))) return recoveryResponse();
 
     const user = await db.query.users.findFirst({ where: eq(users.email, normalizedEmail) });
-    const canRecoverExternalPassword = user?.loginMethod === "external-password" && user.mustChangePassword === false && user.approvalStatus === "approved" && !user.deletedAt;
-    if (user?.email && canRecoverExternalPassword) {
+    const passwordLoginMethods = ["credentials", "external-password", "admin-created"];
+    const canRecoverPassword = Boolean(
+      user &&
+        passwordLoginMethods.includes(user.loginMethod) &&
+        user.passwordHash &&
+        !user.deletedAt &&
+        !(user.loginMethod === "external-password" && user.mustChangePassword !== false),
+    );
+    if (user?.email && canRecoverPassword) {
       const token = randomBytes(32).toString("hex");
       await db.insert(passwordResetTokens).values({ userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 30 * 60 * 1000) });
       const origin = getCanonicalOrigin();
@@ -93,7 +100,12 @@ export async function PUT(request: Request) {
 
       const [updatedUser] = await tx.update(users)
         .set({ passwordHash: hashPassword(String(password)), mustChangePassword: false, updatedAt: new Date() })
-        .where(and(eq(users.id, reset.userId), eq(users.loginMethod, "external-password"), eq(users.mustChangePassword, false), eq(users.approvalStatus, "approved"), isNull(users.deletedAt)))
+        .where(and(
+          eq(users.id, reset.userId),
+          inArray(users.loginMethod, ["credentials", "external-password", "admin-created"]),
+          or(ne(users.loginMethod, "external-password"), eq(users.mustChangePassword, false)),
+          isNull(users.deletedAt),
+        ))
         .returning({ id: users.id });
       return updatedUser ? "reset" as const : "ineligible" as const;
     });

@@ -209,7 +209,7 @@ export default async function CursosPage() {
       <section id="catalogo-cursos" className="scroll-mt-24 bg-white px-4 py-20 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12">
-            <span className="section-kicker">Formatos e catálogo</span>
+            <span className="section-kicker">{cursos.length > 0 ? "Formatos e catálogo" : "Formatos e trilhas"}</span>
             <h2 className="mt-4 text-4xl font-black text-foreground dark:text-foreground md:text-5xl">
               Escolha como estudar
             </h2>

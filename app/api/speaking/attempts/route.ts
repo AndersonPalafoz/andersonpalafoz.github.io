@@ -4,7 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
 import { createSpeakingAttempt, db, getSpeakingAttempts } from "@/lib/db";
-import { activities, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
+import { activities, courses, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
+import { hasCourseProgressAccess } from "@/lib/course-access";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
 
 async function signedAttempt<T extends { userId: number; audioResponseUrl: string; teacherAudioFeedbackUrl: string | null }>(attempt: T) {
@@ -51,11 +52,13 @@ export async function POST(request: NextRequest) {
     const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
     if (!user || !activity) return NextResponse.json({ error: "Atividade ou usuário não encontrado." }, { status: 404 });
     if (activity.type !== "speaking") return NextResponse.json({ error: "A atividade informada não é de Speaking." }, { status: 400 });
+    const course = await db.query.courses.findFirst({ where: eq(courses.id, activity.courseId) });
+    if (!(await hasCourseProgressAccess(user, course))) {
+      return NextResponse.json({ error: "Matricule-se no curso para registrar Speaking e progresso." }, { status: 403 });
+    }
 
     const uploaded = await uploadLearningAudio(user.id, audio, "student-attempt");
     const analysis = await analyzeSpeakingAudio(uploaded.url);
-    const previousAttempts = await getSpeakingAttempts(user.id, activityId);
-    const previous = previousAttempts[0];
     const attempt = await createSpeakingAttempt({
       userId: user.id,
       activityId,
@@ -76,24 +79,28 @@ export async function POST(request: NextRequest) {
         eq(table.details, JSON.stringify({ source: "activity", activityId })),
       ),
     });
-    const shouldAwardCompletionXp = currentProgress?.status !== "completed" && !existingCompletionEvent;
+    const shouldAwardCompletionXp = !existingCompletionEvent;
     if (currentProgress) {
       await db.update(userActivityProgress).set({
         audioResponseUrl: uploaded.url,
-        score: analysis.score,
+        score: null,
+        teacherFeedback: null,
+        teacherAudioFeedbackUrl: null,
         submittedAt: new Date(),
-        status: "completed",
-        completedAt: new Date(),
+        status: "in_progress",
+        completedAt: null,
       }).where(eq(userActivityProgress.id, currentProgress.id));
     } else {
       await db.insert(userActivityProgress).values({
         userId: user.id,
         activityId,
         audioResponseUrl: uploaded.url,
-        score: analysis.score,
+        score: null,
+        teacherFeedback: null,
+        teacherAudioFeedbackUrl: null,
         submittedAt: new Date(),
-        status: "completed",
-        completedAt: new Date(),
+        status: "in_progress",
+        completedAt: null,
       });
     }
 
@@ -117,7 +124,7 @@ export async function POST(request: NextRequest) {
       pointsAwarded,
       awardedMedals: medalResult.awarded ? [medalResult.medal.medalCode] : [],
       attempt: await signedAttempt(attempt),
-      comparison: previous ? { previousScore: previous.aiScore, improvement: analysis.score - (previous.aiScore || 0) } : null,
+      comparison: null,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });

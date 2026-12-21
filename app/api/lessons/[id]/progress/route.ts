@@ -5,7 +5,8 @@ import { issueCertificateIfEligible } from "@/lib/certificate-service";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { awardLessonCompletionXp, checkAndAwardStreakBonus, LESSON_COMPLETION_XP } from "@/lib/gamification";
-import { eventLogs, lessonProgress, lessons, modules } from "@/drizzle/schema";
+import { courses, eventLogs, lessonProgress, lessons, modules, users } from "@/drizzle/schema";
+import { hasCourseProgressAccess } from "@/lib/course-access";
 import { awardMedalIfEligible } from "@/lib/medal-awards";
 
 export async function POST(
@@ -23,6 +24,19 @@ export async function POST(
     const userId = Number.parseInt(session.user.id ?? "", 10);
     if (!Number.isInteger(lessonId) || lessonId <= 0 || !Number.isInteger(userId) || userId <= 0) {
       return NextResponse.json({ error: "Identificador inválido." }, { status: 400 });
+    }
+
+    const [user, lesson] = await Promise.all([
+      db.query.users.findFirst({ where: eq(users.id, userId) }),
+      getLessonById(lessonId),
+    ]);
+    if (!user || !lesson) return NextResponse.json({ error: "Aula ou usuário não encontrado." }, { status: 404 });
+    const lessonModuleForAccess = await getModuleById(lesson.moduleId);
+    const course = lessonModuleForAccess
+      ? await db.query.courses.findFirst({ where: eq(courses.id, lessonModuleForAccess.courseId) })
+      : null;
+    if (!(await hasCourseProgressAccess(user, course))) {
+      return NextResponse.json({ error: "Matricule-se no curso para registrar progresso e certificado." }, { status: 403 });
     }
 
     const previousProgress = await getUserLessonProgress(userId, lessonId);
@@ -53,7 +67,7 @@ export async function POST(
 
     let awardedMedals: string[] = [];
     if (completed) {
-      const lessonModule = await getModuleById((await getLessonById(lessonId))?.moduleId ?? 0);
+      const lessonModule = lessonModuleForAccess;
       if (lessonModule) {
         const courseModules = await db.select({ id: modules.id }).from(modules).where(eq(modules.courseId, lessonModule.courseId));
         const courseModuleIds = courseModules.map((row) => row.id);
@@ -76,8 +90,7 @@ export async function POST(
 
     let certificate = null;
     if (completed) {
-      const lesson = await getLessonById(lessonId);
-      const lessonModule = lesson ? await getModuleById(lesson.moduleId) : null;
+      const lessonModule = lessonModuleForAccess;
       if (lessonModule) {
         const result = await issueCertificateIfEligible(userId, lessonModule.courseId);
         certificate = result.certificate;

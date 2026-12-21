@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { getMaterialById, getRelatedMaterials, getSavedMaterialIds } from "@/lib/db";
+import { getMaterialById, getRelatedMaterials, getSavedMaterialIds, getUserByEmail } from "@/lib/db";
+import { hasMaterialAccess } from "@/lib/material-access";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import Link from "next/link";
@@ -39,10 +40,13 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
   const session = await getServerSession(authOptions);
   const isAuthenticated = Boolean(session?.user?.email);
   const material = await getMaterialById(materialId);
-  const driveFileId = material?.fileUrl ? extractGoogleDriveFileId(material.fileUrl) : null;
+  const user = session?.user?.email ? await getUserByEmail(session.user.email) : null;
+  const canAccessMaterial = await hasMaterialAccess(user ?? null, material ?? null);
+  const accessibleFileUrl = canAccessMaterial ? material?.fileUrl : null;
+  const driveFileId = accessibleFileUrl ? extractGoogleDriveFileId(accessibleFileUrl) : null;
   const previewUrl = driveFileId
     ? `https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/preview`
-    : material?.fileUrl;
+    : accessibleFileUrl;
   const userId = Number(session?.user?.id);
   const savedMaterialIds = material && Number.isInteger(userId) && userId > 0
     ? await getSavedMaterialIds(userId, [material.id])
@@ -115,19 +119,19 @@ src={previewUrl}
                 />
               </section>
             )}
-            {material.fileUrl && /\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(material.fileUrl) && (
+            {accessibleFileUrl && /\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(accessibleFileUrl) && (
               <section className="overflow-hidden rounded-2xl border border-border bg-muted/60 p-4 shadow-sm" aria-label="Visualizador da imagem">
                 <div className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground"><ImageIcon size={18} aria-hidden="true" className="text-primary" />Pré-visualização da imagem</div>
-                <img src={material.fileUrl} alt={`Pré-visualização de ${material.title}`} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-xl object-contain" />
+                <img src={accessibleFileUrl} alt={`Pré-visualização de ${material.title}`} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-xl object-contain" />
               </section>
             )}
             <div className="flex flex-wrap items-center gap-3">
               {!isAuthenticated && <MaterialLoginLock materialId={material.id} />}
               <MaterialProgressButton materialId={material.id} />
-              {material.fileUrl ? (
-                <DownloadMaterialButton materialId={material.id} fileUrl={material.fileUrl} />
+              {canAccessMaterial ? (
+                <DownloadMaterialButton materialId={material.id} />
               ) : (
-                <p className="inline-flex items-center gap-2 rounded-xl border border-warn-200 bg-warn-50 px-4 py-3 text-sm font-semibold text-warn-800 dark:border-warn-800 dark:bg-warn-950/30 dark:text-warn-100"><FileText size={16} aria-hidden="true" /> Arquivo ainda não disponível para este material.</p>
+                <p className="inline-flex items-center gap-2 rounded-xl border border-warn-200 bg-warn-50 px-4 py-3 text-sm font-semibold text-warn-800 dark:border-warn-800 dark:bg-warn-950/30 dark:text-warn-100"><FileText size={16} aria-hidden="true" /> Este material é liberado para alunos matriculados ou com acesso autorizado.</p>
               )}
             </div>
 
