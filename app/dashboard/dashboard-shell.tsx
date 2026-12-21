@@ -324,14 +324,14 @@ export default function DashboardLayout({
       {/* Tour Guiado Modal */}
       {showTour && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground max-w-md w-full rounded-3xl p-6 border border-border shadow-2xl relative space-y-4 max-h-[90dvh] overflow-y-auto">
+          <div className="bg-card text-card-foreground max-w-md w-full rounded-lg p-6 border border-border shadow-2xl relative space-y-4 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-primary text-white flex items-center justify-center font-bold">
+              <div className="h-10 w-10 rounded-lg bg-primary text-white flex items-center justify-center font-bold">
                 <Sparkles size={20} />
               </div>
               <div>
                 <h3 className="font-bold text-lg">Te mostro rapidinho onde fica tudo</h3>
-                <p className="text-xs text-muted-foreground">Um tour rapidinho pela sua área</p>
+                <p className="text-base text-muted-foreground">Um tour rapidinho pela sua área</p>
               </div>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -341,7 +341,7 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={closeTour}
-                className="bg-primary text-white px-5 py-2.5 rounded-full text-xs font-bold shadow-sm hover:bg-primary/90 transition"
+                className="inline-flex min-h-11 items-center bg-primary text-white px-5 py-2.5 rounded-lg text-base font-bold shadow-sm hover:bg-primary/90 transition"
               >
                 Entendi, começar!
               </button>
@@ -352,29 +352,29 @@ export default function DashboardLayout({
 
           <aside
             id="dashboard-mobile-navigation"
-            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-2xl md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
+            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-lg md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
-          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-black text-white shadow-lg shadow-primary/25">A</span>
+          <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-lg font-black text-white shadow-lg shadow-primary/25">A</span>
           <span className="min-w-0">
             <span className="block truncate text-base font-black leading-tight tracking-tight text-foreground">Anderson Palafoz</span>
-            <span className="block truncate text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Professor de Inglês</span>
+            <span className="block text-base font-bold uppercase tracking-[0.04em] text-muted-foreground">Professor de Inglês</span>
           </span>
         </Link>
         <div className="flex items-center gap-3 border-b border-border/70 bg-card p-5">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
-          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
-            {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={48} height={48} loading="eager" fetchPriority="high" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
-            {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[10px]">...</span>}
+          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
+            {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={56} height={56} loading="eager" fetchPriority="high" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
+            {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-base">...</span>}
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-0.5">
-              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${roleBadgeColor}`}>
+              <span className={`rounded-lg px-2.5 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>
                 {roleLabel(visibleRole)}
               </span>
             </div>
-            <p className="font-semibold text-foreground text-sm truncate">{session?.user?.name || "Aluno"}</p>
-            <p className="text-[11px] text-muted-foreground truncate">{session?.user?.email}</p>
+            <p className="truncate text-base font-bold text-foreground">{session?.user?.name || "Aluno"}</p>
+            <p className="break-all text-base leading-snug text-muted-foreground">{session?.user?.email}</p>
           </div>
         </div>
 
@@ -384,9 +384,9 @@ export default function DashboardLayout({
           {sections.map((section) => (
             <section key={section.label} className="space-y-1.5" aria-label={section.label}>
               <div className="flex items-center justify-between px-3">
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">{section.label}</p>
+                <p className="text-base font-black uppercase tracking-[0.04em] text-muted-foreground">{section.label}</p>
                 <span className="flex items-center gap-2">
-                  {section.label === "Superadministração" && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[8px] font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/50 dark:text-brand-100">Exclusivo</span>}
+                  {section.label === "Superadministração" && <span className="rounded-lg bg-brand-50 px-2 py-0.5 text-base font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/50 dark:text-brand-100">Exclusivo</span>}
                   {section.label === "Docência" && <button type="button" onClick={() => setShowTour(true)} className="text-muted-foreground transition hover:text-foreground" title="Ver orientação da navegação"><HelpCircle size={14} /></button>}
                 </span>
               </div>
@@ -396,10 +396,10 @@ export default function DashboardLayout({
                 const showWishlistBadge = item.href === "/dashboard/desejos" && wishlistCount > 0;
                 return (
                   <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)}>
-                    <div className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${active ? "bg-primary/5 text-primary shadow-sm shadow-primary/5 dark:bg-primary/15 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                    <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold transition-all ${active ? "bg-primary text-white shadow-sm shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                       <Icon size={19} className={item.href === "/dashboard/desejos" && wishlistPulse ? "animate-pulse" : undefined} />
                       <span className="flex-1">{item.label}</span>
-                      {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-[11px] font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
+                      {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-base font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
                     </div>
                   </Link>
                 );
@@ -408,15 +408,15 @@ export default function DashboardLayout({
           ))}
           <section className="space-y-1.5 border-t border-border/70 pt-4" aria-label="Menu principal do site">
             <div className="px-3">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">Menu principal do site</p>
-              <p className="mt-1 px-0 text-[11px] leading-relaxed text-muted-foreground">Acesse as páginas públicas sem sair do painel.</p>
+              <p className="text-base font-black uppercase tracking-[0.04em] text-muted-foreground">Menu principal do site</p>
+              <p className="mt-1 px-0 text-base leading-relaxed text-muted-foreground">Acesse as páginas públicas sem sair do painel.</p>
             </div>
             {publicNavItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href, item.exact);
               return (
                 <Link key={`public-${item.href}`} href={item.href} onClick={() => setSidebarOpen(false)}>
-                  <div className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${active ? "bg-primary/5 text-primary shadow-sm shadow-primary/5 dark:bg-primary/15 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                  <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold transition-all ${active ? "bg-primary text-white shadow-sm shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                     <Icon size={19} />
                     <span className="flex-1">{item.label}</span>
                   </div>
@@ -430,14 +430,14 @@ export default function DashboardLayout({
           <Link
             href="/"
             onClick={() => setSidebarOpen(false)}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
+            className="flex min-h-12 w-full items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
           >
             <Home size={19} aria-hidden="true" />
             Ver site
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300"
+            className="flex min-h-12 w-full items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300"
           >
             <LogOut size={19} />
             Sair
@@ -448,19 +448,19 @@ export default function DashboardLayout({
       <div className="flex min-w-0 flex-1 flex-col overflow-visible md:overflow-hidden">
         <header className="dashboard-panel-topbar hidden min-h-[4.75rem] items-center justify-between border-b border-border/70 px-6 py-3 text-card-foreground md:flex lg:px-8">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">Área protegida</p>
+            <p className="text-base font-black uppercase tracking-[0.04em] text-muted-foreground">Área protegida</p>
             <p className="truncate text-lg font-black text-foreground">{activeTitle}</p>
           </div>
           <div className="flex items-center gap-3">
             <NotificationBell />
-            <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${roleBadgeColor}`}>{roleLabel(visibleRole)}</span>
-            <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
+            <span className={`rounded-lg px-3 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>{roleLabel(visibleRole)}</span>
+            <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-base font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
               <Home size={15} /> Ver site
             </Link>
           </div>
         </header>
         <header className="dashboard-topbar flex items-center justify-between border-b border-border/70 p-4 text-card-foreground shadow-sm md:hidden">
-          <div className="min-w-0"><p className="truncate font-bold text-foreground">{activeTitle}</p><p className="text-[10px] font-black uppercase tracking-[0.12em] text-muted-foreground">{roleLabel(visibleRole)}</p></div>
+          <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p><p className="text-base font-bold uppercase tracking-wide text-muted-foreground">{roleLabel(visibleRole)}</p></div>
           <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
             <Link
@@ -468,12 +468,12 @@ export default function DashboardLayout({
               aria-label="Voltar para a página inicial do site"
               title="Página inicial do site"
               onClick={() => setSidebarOpen(false)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-primary/15 dark:hover:text-brand-300"
             >
               <Home size={21} aria-hidden="true" />
               <span className="sr-only">Página inicial</span>
             </Link>
-            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300" aria-label={sidebarOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={sidebarOpen} aria-controls="dashboard-mobile-navigation">
+            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border p-2.5 text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300" aria-label={sidebarOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={sidebarOpen} aria-controls="dashboard-mobile-navigation">
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
@@ -484,7 +484,7 @@ export default function DashboardLayout({
         </main>
       </div>
 
-      <nav className="dashboard-bottom-nav fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-2xl border border-border/80 bg-card/95 p-1.5 shadow-[0_16px_45px_rgba(15,23,42,0.16)] backdrop-blur-xl md:hidden" aria-label="Atalhos e menu principal mobile">
+      <nav className="dashboard-bottom-nav fixed inset-x-2 bottom-2 z-30 grid grid-cols-5 rounded-lg border border-border bg-card p-1 shadow-[6px_6px_0_rgba(181,18,27,0.16)] md:hidden" aria-label="Atalhos e menu principal mobile">
         {mobileNavItems.map(item => {
           const Icon = item.icon;
           const active = isActive(item.href, item.exact);
@@ -494,9 +494,9 @@ export default function DashboardLayout({
               href={item.href}
               onClick={() => setSidebarOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition ${active ? "bg-primary/5 text-primary dark:bg-brand-950/50 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[15px] font-bold leading-tight tracking-tight transition ${active ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
-              <Icon size={17} />
+              <Icon size={20} />
               <span className="max-w-full truncate">{item.mobileLabel || item.label}</span>
             </Link>
           );
@@ -507,9 +507,9 @@ export default function DashboardLayout({
           aria-label="Abrir todas as funções disponíveis"
           aria-expanded={sidebarOpen}
           aria-controls="dashboard-mobile-navigation"
-          className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[9px] font-black transition ${hasMobileOverflowActive || sidebarOpen ? "bg-primary/5 text-primary dark:bg-brand-950/50 dark:text-brand-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+          className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[15px] font-bold leading-tight tracking-tight transition ${hasMobileOverflowActive || sidebarOpen ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
         >
-          <Menu size={17} />
+          <Menu size={20} />
           <span className="max-w-full truncate">Mais</span>
         </button>
       </nav>

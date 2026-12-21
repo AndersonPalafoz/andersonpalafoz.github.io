@@ -61,7 +61,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
                   rx="6"
                   className="fill-brand-600 transition-all duration-300 hover:fill-brand-700"
                 />
-                <text x={groupWidth / 2 - barWidth / 6} y={chartHeight - enrHeight - 6} textAnchor="middle" className="text-[9px] fill-foreground font-bold">
+                <text x={groupWidth / 2 - barWidth / 6} y={chartHeight - enrHeight - 6} textAnchor="middle" className="text-[14px] fill-foreground font-bold">
                   {item.enrollments > 0 ? item.enrollments : ""}
                 </text>
 
@@ -74,11 +74,11 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
                   rx="6"
                   className="fill-muted-foreground transition-all duration-300 hover:fill-foreground"
                 />
-                <text x={groupWidth / 2 + barWidth + 6} y={chartHeight - courseHeight - 6} textAnchor="middle" className="text-[9px] fill-foreground font-bold">
+                <text x={groupWidth / 2 + barWidth + 6} y={chartHeight - courseHeight - 6} textAnchor="middle" className="text-[14px] fill-foreground font-bold">
                   {(item.coursesCreated || 0) > 0 ? item.coursesCreated : ""}
                 </text>
 
-                <text x={groupWidth / 2} y={chartHeight + 24} textAnchor="middle" className="text-[11px] fill-muted-foreground font-black uppercase tracking-wider">
+                <text x={groupWidth / 2} y={chartHeight + 24} textAnchor="middle" className="text-[14px] fill-muted-foreground font-black uppercase tracking-wider">
                   {item.month}
                 </text>
               </g>
@@ -145,10 +145,10 @@ export default function AdminDashboardPage() {
   if (error && !stats) {
     return (
       <div className="site-shell page-container py-12">
-        <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 rounded-2xl">
+        <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 rounded-lg">
           <h1 className="text-lg font-black">Não foi possível carregar os dados administrativos</h1>
           <p className="mt-2 text-sm">{error}</p>
-          <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90">Tentar novamente</button>
+          <button type="button" onClick={() => window.location.reload()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-bold text-white hover:bg-primary/90">Tentar novamente</button>
         </div>
       </div>
     );
@@ -174,8 +174,8 @@ export default function AdminDashboardPage() {
     return (
       <div className="site-shell px-4 py-8 sm:px-6 lg:px-8">
         <div className="page-container max-w-4xl space-y-6">
-          <section className="surface-card overflow-hidden rounded-3xl border border-brand-100 p-6 shadow-sm dark:border-stone-800/60 sm:p-8">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-brand-700 dark:text-brand-200">Visualização segura · professor</p>
+          <section className="surface-card overflow-hidden rounded-lg border border-brand-100 p-6 shadow-sm dark:border-stone-800/60 sm:p-8">
+            <p className="text-base font-black uppercase tracking-[0.08em] text-brand-700 dark:text-brand-200">Visualização segura · professor</p>
             <h1 className="mt-2 text-3xl font-black text-foreground">Visão de professor</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Nesta simulação, apenas os atalhos e a hierarquia visível de um professor são exibidos. Nenhuma permissão real foi alterada e ações administrativas continuam bloqueadas no servidor.</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -184,7 +184,7 @@ export default function AdminDashboardPage() {
                 ["/professor/turmas-externas", "Turmas e alunos"],
                 ["/professor/tarefas", "Tarefas e correções"],
                 ["/professor/progresso-aulas", "Progresso e speaking"],
-              ].map(([href, label]) => <Link key={href} href={href} className="rounded-full border border-brand-100 bg-brand-50 px-4 py-4 text-sm font-black text-stone-800 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
+              ].map(([href, label]) => <Link key={href} href={href} className="flex min-h-14 items-center rounded-lg border border-brand-100 bg-brand-50 px-4 py-4 text-base font-black text-stone-800 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
             </div>
           </section>
         </div>
@@ -196,7 +196,7 @@ export default function AdminDashboardPage() {
     <div className="site-shell admin-dashboard-page py-4 sm:py-8">
       <div className="page-container min-w-0 space-y-6 sm:space-y-8">
         {/* Header Harmonizado com o Painel do Professor */}
-        <section className="dashboard-hero admin-dashboard-hero grid min-w-0 gap-5 rounded-2xl p-4 sm:gap-6 sm:rounded-3xl sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(23rem,0.86fr)] xl:items-center">
+        <section className="dashboard-hero admin-dashboard-hero grid min-w-0 gap-5 rounded-lg p-4 sm:gap-6 sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(23rem,0.86fr)] xl:items-center">
           <div className="min-w-0 space-y-2">
             <div className="section-kicker">
               <ShieldCheck size={16} />
@@ -204,14 +204,14 @@ export default function AdminDashboardPage() {
             </div>
             <h1 className="max-w-full break-words text-[clamp(1.85rem,8.4vw,2.5rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-4xl">Painel do {roleLabel(visibleRole)}</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {superadmin ? "Eu cuido da identidade, do conteúdo do site, dos pagamentos e de todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados, moderação e auditoria."}
+              {superadmin ? "Eu cuido dos pagamentos, das pessoas, do blog, dos materiais e de todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados, moderação e auditoria."}
             </p>
           </div>
-          <div className="relative z-[1] min-w-0 rounded-2xl border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">
-            <p className="px-1 pb-2 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">Ações frequentes</p>
+          <div className="relative z-[1] min-w-0 rounded-lg border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">
+            <p className="px-1 pb-2 text-base font-black uppercase tracking-[0.08em] text-muted-foreground">Ações frequentes</p>
             <div className="admin-action-grid grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-2">
-              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-12 min-w-0 items-center rounded-full border px-3 py-3 text-xs font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-sm ${action.tone}`}><span className="truncate">{action.label}</span></Link>)}
-              <Link href="/professor/turmas-externas/alunos" className="flex min-h-12 min-w-0 items-center rounded-full border border-success-200 bg-success-50 px-3 py-3 text-xs font-bold leading-tight text-success-800 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span className="truncate">Turmas e avaliações</span></Link>
+              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-14 min-w-0 items-center rounded-lg border px-3 py-3 text-base font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-sm ${action.tone}`}><span>{action.label}</span></Link>)}
+              <Link href="/professor/turmas-externas/alunos" className="flex min-h-14 min-w-0 items-center rounded-lg border border-success-200 bg-success-50 px-3 py-3 text-base font-bold leading-tight text-success-800 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span>Turmas e avaliações</span></Link>
             </div>
           </div>
         </section>
@@ -234,35 +234,35 @@ export default function AdminDashboardPage() {
 
         {/* Monitor de Vendas / Stripe & Matrículas */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-          <div className="order-2 space-y-4 rounded-3xl p-4 surface-card sm:p-8 lg:order-1 lg:col-span-2">
+          <div className="order-2 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-1 lg:col-span-2">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2">
               <BarChart3 className="text-primary" size={22} />
               Evolução de Matrículas e Cursos Criados
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               Eu acompanho aqui, mês a mês, a conversão de alunos e a produção acadêmica.
             </p>
             <MonthlyActivityChart data={stats?.monthlyActivity || []} />
           </div>
 
-          <div className="order-1 space-y-4 rounded-3xl p-4 surface-card sm:p-8 lg:order-2">
+          <div className="order-1 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-2">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2">
               <Users className="text-primary" size={22} />
               Busca Administrativa Rápida
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               Encontre alunos, professores e registros por nome, CPF ou e-mail instantaneamente.
             </p>
             <AdminSearchWidget />
           </div>
         </div>
 
-        {superadmin && <div className="surface-card p-6 sm:p-8 rounded-3xl space-y-4">
+        {superadmin && <div className="surface-card p-6 sm:p-8 rounded-lg space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Award className="text-brand-600" size={22} /> Monitor de Comércio e Faturamento</h2>
-            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/40 dark:text-brand-100">Exclusivo</span>
+            <span className="rounded-lg bg-brand-50 px-3 py-1 text-base font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/40 dark:text-brand-100">Exclusivo</span>
           </div>
-          <p className="text-xs sm:text-sm text-muted-foreground">Acompanhe o status do Stripe, faturamento consolidado, cupons ativos e transações recentes.</p>
+          <p className="text-base text-muted-foreground">Acompanhe o status do Stripe, faturamento consolidado, cupons ativos e transações recentes.</p>
           <AdminCommerceMonitor data={stats?.commerce || {
             commerceAvailable: false,
             salesSummary: { totalPurchases: 0, totalRevenue: 0, currency: "BRL", revenueBasis: "unavailable", uniqueBuyers: 0, totalEnrollments: 0 },
