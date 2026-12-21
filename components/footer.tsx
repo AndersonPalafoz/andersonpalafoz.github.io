@@ -41,9 +41,9 @@ export function Footer() {
             </Link>
             <p className="text-sm leading-7 text-neutral-300">Sou professor de inglês em Salvador. Escrevo meus próprios materiais e dou aula do A1 ao B2, com acompanhamento de perto.</p>
             <div className="flex items-center gap-2 pt-1">
-              <a href="https://www.facebook.com/APalafoz/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Facebook size={18} /></a>
-              <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Instagram size={18} /></a>
-              <a href="https://www.linkedin.com/in/andersonpalafoz/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Linkedin size={18} /></a>
+              <a href="https://www.facebook.com/APalafoz/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Facebook size={18} /></a>
+              <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Instagram size={18} /></a>
+              <a href="https://www.linkedin.com/in/andersonpalafoz/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition hover:border-brand-400/50 hover:bg-primary/10 hover:text-brand-300"><Linkedin size={18} /></a>
             </div>
           </div>
 
