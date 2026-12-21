@@ -7,9 +7,9 @@ export const revalidate = 3600;
 
 const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "https://andersonpalafoz.vercel.app").replace(/\/$/, "");
 
-const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }> = [
-  { path: "/", priority: 1, changeFrequency: "weekly" },
-  { path: "/sobre", priority: 0.9, changeFrequency: "monthly" },
+const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; lastModified?: string }> = [
+  { path: "/", priority: 1, changeFrequency: "weekly", lastModified: "2026-12-21" },
+  { path: "/sobre", priority: 0.9, changeFrequency: "monthly", lastModified: "2026-12-21" },
   { path: "/cursos", priority: 0.9, changeFrequency: "weekly" },
   { path: "/planos", priority: 0.9, changeFrequency: "monthly" },
   { path: "/materiais", priority: 0.8, changeFrequency: "weekly" },
@@ -18,7 +18,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
   { path: "/contato", priority: 0.7, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
   { path: "/politica-privacidade", priority: 0.5, changeFrequency: "monthly" },
-  { path: "/termos", priority: 0.4, changeFrequency: "yearly" },
+  { path: "/termos", priority: 0.4, changeFrequency: "monthly", lastModified: "2026-12-21" },
 ];
 
 function validDate(value: Date | string | null | undefined): Date | undefined {
@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${BASE_URL}${route.path === "/" ? "/" : route.path}`,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
+    lastModified: validDate(route.lastModified),
   }));
 
   const [articlesResult, materialsResult, coursesResult] = await Promise.allSettled([

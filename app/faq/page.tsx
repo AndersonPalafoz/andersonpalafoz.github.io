@@ -22,7 +22,7 @@ const faqItems = [
   { question: "O material está incluído?", answer: "O material digital está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula. Materiais avulsos da vitrine têm preço próprio na página de materiais." },
   { question: "Como funciona o acesso à área do aluno?", answer: "Depois da matrícula, você cria a conta de aluno e eu libero o acesso. Contas novas começam pendentes justamente para proteger materiais e dados de quem já estuda comigo." },
   { question: "O certificado é oficial?", answer: "Não. Ao concluir um nível do meu curso, você recebe um certificado de conclusão com horas e nível alcançado. Ele não é certificação oficial de proficiência internacional." },
-  { question: "Como recebo um material pago?", answer: "O pagamento dos materiais da vitrine é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Se algo der errado na entrega, me chame no WhatsApp ou por e-mail." },
+  { question: "Como recebo um material pago?", answer: "O pagamento dos materiais da vitrine é pelo Stripe e eu envio o PDF para o seu e-mail em até 1 dia útil após a confirmação. Se algo der errado na entrega, me chame no WhatsApp ou por e-mail." },
   { question: "Como falo com você?", answer: "Para aula e experimental, o WhatsApp é o caminho mais rápido. Para material comprado, parceria ou assunto detalhado, use o formulário de contato ou e-mail. Normalmente respondo em até 24 horas úteis." },
 ];
 

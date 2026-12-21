@@ -974,7 +974,7 @@ export default function AdminCursos() {
                     >
                       <option value="all">Todas as Categorias</option>
                       <option value="Gramática">Gramática & Sintaxe</option>
-                      <option value="Letramento">Letramento Étnico-Racial</option>
+                      <option value="Letramento">Linguística Aplicada</option>
                       <option value="Leitura">Leitura Acadêmica</option>
                       <option value="Geral">Geral</option>
                     </select>
