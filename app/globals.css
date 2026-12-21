@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Tokens da marca — AndersonEdu
+   Tokens da marca — Anderson Palafoz
    Fundo branco #FFFFFF, canvas #F3F4F6, texto #333333/#262626, muted
    #666/#737373. Vermelho #B5121B como cor primária, #A81E1E para hover e
    títulos. Sucesso verde-sálvia #4A7A5B, aviso #D97706. Azul #2563EB só
    onde o significado é "info". Sem navy/creme, sem Fraunces, sem dourado
-   (só em estrelas/chamas de avaliação). Tipografia Poppins em tudo.
+   (só em estrelas/chamas de avaliação). Tipografia Arial: títulos em negrito itálico e corpo legível.
    ========================================================================== */
 @layer base {
   :root {
@@ -45,7 +45,7 @@
     --border: 0 0% 91%;
     --input: 0 0% 91%;
     --ring: 357 82% 39%;
-    --radius: 1rem;
+    --radius: 0.5rem;
 
     /* Tokens da direção visual 2026. */
     --brand-600: #B5121B;
@@ -55,11 +55,11 @@
     --ink-800: #404040;
     --ink-500: #737373;
     --canvas: #F3F4F6;
-    --surface: rgba(255, 255, 255, 0.92);
+    --surface: #FFFFFF;
     --surface-strong: #FFFFFF;
     --line-soft: rgba(0, 0, 0, 0.10);
-    --shadow-soft: 0 18px 55px rgba(51, 51, 51, 0.07);
-    --shadow-hover: 0 24px 70px rgba(158, 27, 35, 0.12);
+    --shadow-soft: 6px 6px 0 rgba(181, 18, 27, 0.14);
+    --shadow-hover: 8px 8px 0 rgba(181, 18, 27, 0.20);
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
@@ -104,7 +104,7 @@
   *::before,
   *::after {
     box-sizing: border-box;
-    font-family: Poppins, system-ui, -apple-system, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
   }
 
   * {
@@ -121,8 +121,8 @@
   body {
     background: var(--canvas);
     color: hsl(var(--foreground));
-    font-family: var(--font-poppins), Poppins, system-ui, sans-serif;
-    font-size: 1.025rem;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1.125rem;
     line-height: 1.6;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -135,8 +135,14 @@
 
   /* Hierarquia tipográfica da identidade: h1 48px/800, h2 36px/700,
      h3 28px/600, h4 24px/600. Corpo nunca abaixo de 16px. */
-  h1, h2, h3, h4, h5, h6, button, label, nav {
-    font-family: var(--font-poppins), Poppins, system-ui, sans-serif;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  button, label, nav {
+    font-family: Arial, Helvetica, sans-serif;
   }
 
   h1 {
@@ -179,15 +185,15 @@
   }
 
   p {
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 18px;
+    line-height: 1.6;
     font-weight: 400;
     color: hsl(var(--muted-foreground));
   }
 
   button {
-    font-family: Poppins, sans-serif;
-    border-radius: 999px;
+    font-family: Arial, Helvetica, sans-serif;
+    border-radius: 8px;
     transition: all 200ms ease-out;
   }
 
@@ -203,8 +209,8 @@
   input,
   textarea,
   select {
-    font-family: Poppins, sans-serif;
-    border-radius: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    border-radius: 8px;
     border: 1px solid #e5e7eb;
     padding: 12px 16px;
     font-size: 16px;
@@ -297,14 +303,14 @@
 
   .surface-card {
     border: 1px solid var(--line-soft);
-    border-radius: 1rem;
+    border-radius: 0.5rem;
     background: var(--surface);
     box-shadow: var(--shadow-soft);
     transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out);
   }
 
   .interactive-card {
-    @apply transition duration-200 ease-out hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_45px_rgba(158,27,35,0.12)];
+    @apply transition duration-200 ease-out hover:border-brand-300;
   }
 
   .muted-label {
@@ -313,11 +319,11 @@
 
   .card {
     border: 1px solid rgba(229, 231, 235, 0.8);
-    border-radius: 1rem;
+    border-radius: 0.5rem;
     background: hsl(var(--card));
     color: hsl(var(--card-foreground));
     padding: 1.5rem;
-    box-shadow: 0 12px 35px rgba(51, 51, 51, 0.06);
+    box-shadow: 6px 6px 0 rgba(181, 18, 27, 0.12);
     transition: box-shadow 200ms ease-out, border-color 200ms ease-out;
   }
 
@@ -327,7 +333,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-medium text-white shadow-sm shadow-brand-700/20 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-brand-700/25 active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-medium text-white shadow-sm shadow-brand-700/20 transition-all hover:shadow-md hover:shadow-brand-700/25;
     background-color: #B5121B;
   }
 
@@ -343,7 +349,7 @@
 
   /* Botão secundário cinza-escuro, em pílula, par do primário vermelho. */
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#333333] px-6 py-3 font-semibold text-white shadow-sm shadow-[#262626]/20 transition-all hover:-translate-y-0.5 hover:bg-[#1F1F1F] hover:shadow-md active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#333333] px-6 py-3 font-semibold text-white shadow-sm shadow-[#262626]/20 transition-all hover:bg-[#1F1F1F] hover:shadow-md;
   }
 
   .btn-ghost {
@@ -377,7 +383,7 @@
 
 /* Hover de cartão interativo sobre superfície (vence a versão em camada). */
 .surface-card.interactive-card:hover {
-  transform: translateY(-3px);
+  transform: none;
   border-color: rgba(214, 40, 40, 0.30);
   box-shadow: var(--shadow-hover);
 }
@@ -426,13 +432,13 @@
 }
 
 .dashboard-topbar {
-  background: color-mix(in srgb, hsl(var(--card)) 88%, transparent);
-  backdrop-filter: blur(18px);
+  background: hsl(var(--card));
+
 }
 
 .dashboard-panel-topbar {
-  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent);
-  backdrop-filter: blur(18px);
+  background: hsl(var(--card));
+
 }
 
 .dashboard-content {
@@ -466,7 +472,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line-soft);
-  border-radius: 1.35rem;
+  border-radius: 0.5rem;
   background: var(--surface);
   padding: 1.25rem;
   box-shadow: var(--shadow-soft);
@@ -617,7 +623,7 @@
   }
 
   p {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   input,
