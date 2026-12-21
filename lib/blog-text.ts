@@ -17,11 +17,22 @@ export function stripMarkdown(source: string | null | undefined): string {
     .trim();
 }
 
+/** Índice leve de busca: palavras únicas normalizadas, sem o texto inteiro. */
+export function buildSearchIndex(content: string | null | undefined): string {
+  const normalized = stripMarkdown(content)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR");
+  const tokens = normalized.match(/[a-z0-9]{3,}/g) ?? [];
+  return Array.from(new Set(tokens)).join(" ");
+}
+
 export function summarizeArticle(content: string | null | undefined) {
   const text = stripMarkdown(content);
   const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
   return {
     excerpt: text.slice(0, 280),
     readingTime: Math.max(1, Math.ceil(words / 200)),
+    searchIndex: buildSearchIndex(content),
   };
 }

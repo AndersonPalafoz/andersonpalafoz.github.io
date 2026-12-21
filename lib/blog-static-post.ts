@@ -1,4 +1,4 @@
-// Artigo editorial fixo do blog AndersonEdu (publicado junto ao código,
+// Artigo editorial fixo do blog de Anderson Palafoz (publicado junto ao código,
 // visível em /blog e em /blog/[slug] via /api/articles).
 
 export const STATIC_ARTICLES = [

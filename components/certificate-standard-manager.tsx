@@ -248,7 +248,7 @@ export function CertificateStandardManager() {
 
       const payload = await response.json();
       if (!response.ok) {
-        throw new Error(payload.error || "Erro ao gerar certificado oficial.");
+        throw new Error(payload.error || "Erro ao gerar certificado de conclusão.");
       }
 
       setIssuedResult({
@@ -275,7 +275,7 @@ export function CertificateStandardManager() {
               <span className="absolute inset-0 rounded-xl bg-brand-400/10 animate-pulse" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-black text-foreground">{isGenerating ? "Gerando certificado oficial" : "Preparando exportação dos certificados"}</p>
+              <p className="text-xs font-black text-foreground">{isGenerating ? "Gerando certificado de conclusão" : "Preparando exportação dos certificados"}</p>
               <p className="text-[11px] text-muted-foreground">O arquivo está sendo preparado. Não feche esta página.</p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary/10 dark:bg-brand-950/60">
                 <div className="h-full w-2/5 rounded-full bg-primary transition-transform duration-700 ease-out animate-[loading-progress_1.4s_ease-in-out_infinite]" />

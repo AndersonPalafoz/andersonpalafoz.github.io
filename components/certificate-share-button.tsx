@@ -29,7 +29,7 @@ export function CertificateShareButton({
     ? certificateUrl
     : `${window.location.origin}${certificateUrl}`;
   const text = encodeURIComponent(
-    `Concluí com êxito o curso ${courseTitle || "de Inglês"} na plataforma de Anderson Palafoz! Confira meu certificado oficial.`
+    `Concluí com êxito o curso ${courseTitle || "de Inglês"} na plataforma de Anderson Palafoz! Confira meu certificado de conclusão.`
   );
 
   const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(absoluteUrl)}`;

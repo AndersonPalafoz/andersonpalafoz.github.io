@@ -342,7 +342,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                 <div className="flex flex-col sm:flex-row items-center justify-between bg-success-50 dark:bg-success-950/40 border border-success-200 dark:border-success-900/70 p-4 rounded-2xl gap-4">
                   <div>
                     <p className="font-bold text-success-900 dark:text-success-100">Parabéns! Você concluiu 100% deste curso.</p>
-                    <p className="text-sm text-success-700 dark:text-success-200">Seu certificado oficial de conclusão já está disponível para emissão.</p>
+                    <p className="text-sm text-success-700 dark:text-success-200">Seu certificado de conclusão já está disponível para emissão.</p>
                   </div>
                   <CertificateModal courseId={course.id} courseName={course.title} percentage={progressPercentage} />
                 </div>
