@@ -45,7 +45,7 @@ export async function requireSuperAdmin(): Promise<AdminAuthSession | null> {
   // adicione o valor ao enum e atribua o papel à conta do Anderson, a
   // conta dele continua reconhecida pelo e-mail. NÃO remover esta
   // comparação sem antes concluir essa migração, ou o Anderson perde o
-  // acesso a auditoria, CMS, cupons, logs e matrículas.
+  // acesso a auditoria, cupons, logs e matrículas.
   return isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole }) ? session : null;
 }
 

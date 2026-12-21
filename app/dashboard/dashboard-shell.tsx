@@ -28,7 +28,6 @@ import {
   FileSignature,
   FolderKanban,
   MessageSquare,
-  Settings,
   WalletCards,
   Users,
   Layers3,
@@ -78,7 +77,7 @@ const adminNavItems: NavigationItem[] = [
   { href: "/professor/turmas-internas", label: "Turmas internas", icon: Layers3 },
   { href: "/admin/materiais", label: "Materiais", icon: Library },
   { href: "/admin/atividades", label: "Atividades", icon: CheckSquare },
-  { href: "/admin/blog", label: "Conteúdo e blog", icon: FileText },
+  { href: "/admin/blog", label: "Conteúdo e blog", mobileLabel: "Blog", icon: FileText },
   { href: "/admin/mensagens", label: "Mensagens", icon: MessageSquare },
   { href: "/admin/certificados", label: "Certificados", mobileLabel: "Certifs.", icon: FileSignature },
   { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
@@ -91,7 +90,6 @@ const adminNavItems: NavigationItem[] = [
 ];
 
 const superadminNavItems: NavigationItem[] = [
-  { href: "/admin/cms", label: "CMS", mobileLabel: "CMS", icon: Settings },
   { href: "/admin/cupons", label: "Stripe e cupons", mobileLabel: "Cupons", icon: WalletCards },
   { href: "/admin/auditoria", label: "Auditoria", mobileLabel: "Auditoria", icon: Shield },
 ];
@@ -311,7 +309,7 @@ export default function DashboardLayout({
   const activeTitle = allNavItems.find(item => isActive(item.href, item.exact))?.label || "Minha Área";
   const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-500 text-white" : "bg-success-600 text-white";
   const mobileNavItems = visibleRole === "superadmin"
-    ? [adminNavItems[0], superadminNavItems[0], superadminNavItems[1], superadminNavItems[2]]
+    ? [adminNavItems[0], superadminNavItems[0], superadminNavItems[1], adminNavItems[6]]
     : visibleRole === "admin"
       ? [adminNavItems[0], adminNavItems[1], adminNavItems[7], adminNavItems[8]]
     : visibleRole === "professor"

@@ -18,7 +18,6 @@ const globalOperations = [
 ];
 
 const superadminOperations = [
-  { label: "CMS", detail: "Controla conteúdo global, mídia e revisões.", href: "/admin/cms", icon: Globe2 },
   { label: "Stripe e cupons", detail: "Administra descontos, campanhas e dados financeiros sensíveis.", href: "/admin/cupons", icon: BadgePercent },
   { label: "Auditoria", detail: "Consulta eventos persistidos para rastrear acessos e mudanças críticas.", href: "/admin/auditoria", icon: ShieldCheck },
 ];
@@ -62,7 +61,7 @@ export function AdminCapabilityMap({ isSuperadmin = false }: { isSuperadmin?: bo
           <div>
             <p className="section-kicker">Matriz operacional</p>
             <h2 id="admin-capability-map-title" className="mt-1 text-xl font-black text-foreground">{isSuperadmin ? "Hierarquia de operações da plataforma" : "O que cada papel pode fazer"}</h2>
-            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">{isSuperadmin ? "Superadministração reúne as capacidades de administrador e professor, com ferramentas adicionais de marca, finanças e auditoria." : "O administrador pode executar as operações do professor, mas trabalha com visão transversal, controle de todos os registros e ações administrativas adicionais."}</p>
+            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">{isSuperadmin ? "Superadministração reúne as capacidades de administrador e professor, com ferramentas adicionais de finanças e auditoria." : "O administrador pode executar as operações do professor, mas trabalha com visão transversal, controle de todos os registros e ações administrativas adicionais."}</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-2 text-[10px] font-black uppercase tracking-wide text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-300"><ShieldCheck size={14} /> Escopo global</span>
         </div>

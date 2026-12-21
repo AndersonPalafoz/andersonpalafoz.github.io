@@ -21,7 +21,7 @@ const LEGACY_SUPERADMIN_EMAIL = SUPER_ADMIN_EMAIL;
  * do Anderson, o superadmin é a conta dele (role "admin" no banco +
  * e-mail legado). Sem esse provisório, o Anderson perderia as funções
  * exclusivas de superadmin (criar admins, estatísticas comerciais,
- * portão do CMS). Ver `requireSuperAdmin` (lib/admin-auth.ts), que
+ * portão de cupons/auditoria). Ver `requireSuperAdmin` (lib/admin-auth.ts), que
  * usa o mesmo provisório.
  */
 export function getEffectiveRole(input: { email?: string | null; role?: StoredRole }): EffectiveRole {

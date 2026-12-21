@@ -38,10 +38,10 @@ describe("homepage content contract", () => {
   const credibility = read("components/homepage-credibility-strip.tsx");
   const footer = read("components/footer.tsx");
 
-  it("passes published CMS hero copy to the client component and keeps a fallback", () => {
-    expect(page).toContain('getCmsContent("home", "hero_title"');
+  it("passes fixed hero copy to the client component without a CMS", () => {
+    expect(page).not.toContain("getCmsContent");
     expect(page).toContain("heroTitle={heroTitle}");
-    expect(page).toContain('cmsHeroTitle.trim() || "Inglês com estrutura, conversa e acompanhamento de perto."');
+    expect(page).toContain('const heroTitle = "Inglês com estrutura, conversa e acompanhamento de perto.";');
     expect(experience).toContain("<HomepageHero title={heroTitle} eyebrow={heroEyebrow} subtitle={heroSubtitle} />");
     expect(hero).toContain("HomepageHero({ title, eyebrow");
     expect(hero).toContain("{title}");

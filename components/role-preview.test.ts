@@ -7,7 +7,6 @@ const preview = readFileSync(resolve(root, "components/role-preview.tsx"), "utf8
 const quickAccess = readFileSync(resolve(root, "components/panel-quick-access.tsx"), "utf8");
 const adminDashboard = readFileSync(resolve(root, "app/admin/page.tsx"), "utf8");
 const externalManager = readFileSync(resolve(root, "components/external-classes-manager.tsx"), "utf8");
-const cms = readFileSync(resolve(root, "app/admin/cms/page.tsx"), "utf8");
 const coupons = readFileSync(resolve(root, "app/admin/cupons/page.tsx"), "utf8");
 
 describe("visualização segura e feedback operacional", () => {
@@ -28,7 +27,6 @@ describe("visualização segura e feedback operacional", () => {
   });
 
   it("explica fluxos operacionais nas ferramentas exclusivas de superadmin", () => {
-    expect(cms).toContain("Fluxo recomendado para publicação");
     expect(coupons).toContain("Fluxo seguro de cupons");
     expect(coupons).toContain("Configurar");
     expect(coupons).toContain("Acompanhar");

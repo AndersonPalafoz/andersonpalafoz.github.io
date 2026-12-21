@@ -108,9 +108,9 @@ describe("site P0 trust contract", () => {
     expect(read("components/course-finder.tsx")).toContain("Comece pela trilha do seu nível");
   });
 
-  it("CMS brand editor is disabled", () => {
-    expect(read("app/admin/cms/page.tsx")).not.toContain("BrandEditor");
-    expect(read("app/api/admin/cms/route.ts")).toContain("Editor de marca desativado");
-    expect(read("app/admin/page.tsx")).not.toContain("CMS e marca");
+  it("CMS is removed from menu, routes and API", () => {
+    expect(read("app/admin/page.tsx")).not.toContain("/admin/cms");
+    expect(read("app/dashboard/dashboard-shell.tsx")).not.toContain("/admin/cms");
+    expect(read("app/page.tsx")).not.toContain("getCmsContent");
   });
 });

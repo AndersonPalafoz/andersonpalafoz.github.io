@@ -62,8 +62,10 @@ describe("navegação lateral unificada", () => {
   });
 
   it("prioriza os controles exclusivos de superadmin na navegação mobile sem expô-los a outros papéis", () => {
-    expect(shell).toContain('mobileLabel: "CMS"');
+    expect(shell).not.toContain('mobileLabel: "CMS"');
+    expect(shell).not.toContain('href: "/admin/cms"');
     expect(shell).toContain('mobileLabel: "Cupons"');
+    expect(shell).toContain('mobileLabel: "Blog"');
     expect(shell).toContain('mobileLabel: "Auditoria"');
     expect(shell).toContain("superadminNavItems[0]");
     expect(shell).toContain("Superadministração");
@@ -98,7 +100,7 @@ describe("navegação lateral unificada", () => {
     expect(shell).toContain('aria-label="Atalhos e menu principal mobile"');
     expect(shell).toContain("setSidebarOpen(true)");
     expect(shell).toContain("teacherNavItems[4]");
-    expect(shell).toContain("superadminNavItems[2]");
+    expect(shell).toContain("adminNavItems[6]");
   });
 
   it("oferece o menu principal público dentro do drawer mobile do dashboard", () => {
