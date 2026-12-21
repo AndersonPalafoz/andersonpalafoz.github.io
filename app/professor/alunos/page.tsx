@@ -138,6 +138,14 @@ export default function ProfessorAlunosPage() {
                       {student.studentIdNumber && <span className="rounded-full bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">Registro: {student.studentIdNumber}</span>}
                     </div>
                   </div>
+                  {!pendingRequest && (
+                    <nav aria-label={`Ficha de ${student.socialName || student.name || "aluno"}`} className="flex flex-wrap gap-2 text-base font-semibold">
+                      <Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-primary hover:border-primary/40" href="/professor/progresso-aulas">Progresso e speaking</Link>
+                      <Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-primary hover:border-primary/40" href="/professor/tarefas">Tarefas</Link>
+                      <Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-primary hover:border-primary/40" href="/professor/boletim">Boletim</Link>
+                      <Link className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-primary hover:border-primary/40" href="/professor/certificados">Certificados</Link>
+                    </nav>
+                  )}
                   {pendingRequest && <div className="flex flex-col gap-2 sm:flex-row"><button disabled={actionId === student.userId} onClick={() => void review(student.userId!, "reject")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/25 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"><UserX size={16} aria-hidden="true" /> Recusar</button><button disabled={actionId === student.userId} onClick={() => void review(student.userId!, "approve")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-success-600 px-4 py-2 text-sm font-semibold text-white hover:bg-success-700 disabled:opacity-60">{actionId === student.userId ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} aria-hidden="true" />} Aprovar aluno</button></div>}
                 </article>;
               })}
