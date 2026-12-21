@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
+
+describe("site P1 contract", () => {
+  it("login honors a safe internal callbackUrl", () => {
+    const login = read("app/login/page.tsx");
+    expect(login).toContain("getSafeCallbackUrl");
+    expect(login).toContain('!callbackUrl.startsWith("//")');
+    expect(login).toContain("signIn(\"google\", { callbackUrl: getSafeCallbackUrl() })");
+  });
+
+  it("requesting a role never downgrades an approved account", () => {
+    expect(read("app/api/user/request-role/route.ts")).toContain(
+      'currentUser.approvalStatus === "approved" ? "approved" : "pending"',
+    );
+  });
+
+  it("lesson renders content, navigation and non-repeated activities", () => {
+    const page = read("app/cursos/[id]/aulas/[lessonId]/page.tsx");
+    const detail = read("app/api/lessons/[id]/detail/route.ts");
+    expect(page).toContain("Conteúdo da aula");
+    expect(page).toContain("Aula anterior");
+    expect(page).toContain("Próxima aula");
+    expect(detail).toContain("taggedActivities");
+    expect(detail).toContain("lessonIndex === 0");
+    expect(detail).toContain("fileUrl: _fileUrl");
+  });
+
+  it("admin navigation exposes operational orphan pages", () => {
+    const shell = read("app/dashboard/dashboard-shell.tsx");
+    for (const href of ["/admin/matriculas", "/admin/liberacao-acesso", "/admin/chamada", "/admin/avaliacoes", "/admin/anotacoes"]) {
+      expect(shell).toContain(href);
+    }
+  });
+
+  it("CMS is reduced to the block the site actually reads", () => {
+    expect(read("app/admin/cms/page.tsx")).toContain("título principal");
+    expect(read("app/api/admin/cms/route.ts")).toContain("CMS mínimo");
+  });
+
+  it("blog displays one source at a time", () => {
+    expect(read("lib/public-content.ts")).toContain("rows.length > 0 ? rows : STATIC_ARTICLES");
+  });
+
+  it("external classes page renders the manager", () => {
+    const page = read("app/professor/turmas-externas/page.tsx");
+    expect(page.match(/ExternalClassesManager/g)?.length).toBeGreaterThan(0);
+    expect(page).toContain("ExternalClassesManager");
+  });
+});

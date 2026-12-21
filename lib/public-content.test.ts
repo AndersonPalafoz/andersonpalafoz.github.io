@@ -28,27 +28,26 @@ describe("public content queries", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns the published-content query articles plus static editorial posts", async () => {
+  it("returns only database articles when the database has published posts", async () => {
     const articles = [{ id: 1, title: "Pronúncia", published: new Date() }];
     mocks.findArticles.mockResolvedValue(articles);
 
     const result = await getPublicArticles(3);
     expect(result.available).toBe(true);
-    // Artigo do banco (publicado agora) vem antes do editorial fixo de 14/12/2026.
-    expect(result.articles[0]).toEqual(articles[0]);
-    expect(result.articles).toContainEqual(STATIC_ARTICLES[0]);
+    expect(result.articles).toEqual(articles);
+    expect(result.articles).not.toContainEqual(STATIC_ARTICLES[0]);
     expect(result.articles.length).toBeLessThanOrEqual(3);
     expect(mocks.findArticles).toHaveBeenCalledWith(
       expect.objectContaining({ limit: 3, where: expect.anything(), orderBy: expect.anything() }),
     );
   });
 
-  it("returns an unavailable state when the article query fails", async () => {
+  it("falls back to the static article when the article query fails", async () => {
     mocks.findArticles.mockRejectedValue(new Error("connection timeout"));
 
     await expect(getPublicArticles()).resolves.toEqual({
-      articles: [],
-      available: false,
+      articles: STATIC_ARTICLES,
+      available: true,
     });
   });
 

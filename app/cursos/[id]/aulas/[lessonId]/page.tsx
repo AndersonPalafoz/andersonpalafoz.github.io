@@ -7,6 +7,7 @@ import { ChevronLeft, CheckCircle2, Download, Eye, ExternalLink, TrendingUp, Mic
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { DownloadMaterialButton } from "@/components/download-material-button";
 
 interface SpeakingAttempt {
   id: number;
@@ -26,13 +27,13 @@ interface MaterialItem {
   description: string | null;
   category: string;
   level: string;
-  fileUrl: string | null;
 }
 
 interface LessonData {
   id: number;
   title: string;
   description: string | null;
+  content?: string | null;
   videoUrl: string | null;
   audioUrl: string | null;
   type: string;
@@ -57,9 +58,9 @@ export default function LessonPageClient() {
   const [courseTitle, setCourseTitle] = useState("");
   const [courseAudioUrl, setCourseAudioUrl] = useState<string | null>(null);
   const [materials, setMaterials] = useState<MaterialItem[]>([]);
+  const [navigation, setNavigation] = useState<{ previous: { id: number; title: string } | null; next: { id: number; title: string } | null }>({ previous: null, next: null });
   const [completed, setCompleted] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(false);
-  const [activePreviewUrl, setActivePreviewUrl] = useState<string | null>(null);
   const [certificateCelebration, setCertificateCelebration] = useState<{ id: number; downloadUrl: string; certificateCode?: string | null } | null>(null);
   const [personalNote, setPersonalNote] = useState("");
   const [noteDeletedByAdminAt, setNoteDeletedByAdminAt] = useState<string | null>(null);
@@ -91,6 +92,7 @@ export default function LessonPageClient() {
         setCourseTitle(json.course?.title || "");
         setCourseAudioUrl(json.course?.audioUrl || null);
         setMaterials(json.materials || []);
+        setNavigation(json.navigation || { previous: null, next: null });
         setCompleted(json.completed);
         const noteRes = await fetch(`/api/notes?lessonId=${lessonId}${offerQuery}`);
         if (noteRes.ok) {
@@ -358,6 +360,21 @@ export default function LessonPageClient() {
             </div>
           )}
 
+          {lesson?.content && (
+            <section className="space-y-3" aria-labelledby="lesson-content-title">
+              <h2 id="lesson-content-title" className="font-bold text-lg text-foreground dark:text-foreground">Conteúdo da aula</h2>
+              <div className="space-y-3 text-base leading-7 text-foreground dark:text-foreground">
+                {lesson.content.split(/\n{2,}/).map((block, index) => {
+                  const text = block.trim();
+                  if (!text) return null;
+                  if (text.startsWith("## ")) return <h3 key={index} className="pt-2 text-lg font-black">{text.slice(3)}</h3>;
+                  if (text.startsWith("# ")) return <h3 key={index} className="pt-2 text-xl font-black">{text.slice(2)}</h3>;
+                  return <p key={index} className="whitespace-pre-wrap">{text}</p>;
+                })}
+              </div>
+            </section>
+          )}
+
           {lesson?.pedagogy && (lesson.pedagogy.learningObjectives.length > 0 || lesson.pedagogy.evidenceOfLearning.length > 0) && (
             <section className="rounded-2xl border border-primary/15 bg-primary/5 p-5 dark:border-primary/30 dark:bg-brand-950/20" aria-labelledby="lesson-pedagogy-title">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -400,31 +417,9 @@ export default function LessonPageClient() {
                         <p className="text-xs text-muted-foreground">{mat.category} • Nível {mat.level}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {mat.fileUrl && (
-                        <>
-                          <Button size="sm" variant="outline" onClick={() => setActivePreviewUrl(activePreviewUrl === mat.fileUrl ? null : mat.fileUrl)} className="border-border font-semibold gap-1.5">
-                            <Eye size={14} /> {activePreviewUrl === mat.fileUrl ? "Ocultar" : "Visualizar"}
-                          </Button>
-                          <a href={mat.fileUrl} download target="_blank" rel="noopener noreferrer">
-                            <Button size="sm" className="bg-primary hover:bg-primary/90 text-white font-semibold gap-1.5"><Download size={14} /> Baixar</Button>
-                          </a>
-                        </>
-                      )}
-                    </div>
+                    <DownloadMaterialButton materialId={mat.id} />
                   </div>
                 ))}
-                {activePreviewUrl && (
-                  <div className="rounded-2xl border border-border bg-white p-4 space-y-3 animate-fadeIn">
-                    <div className="flex items-center justify-between border-b pb-2">
-                      <span className="text-xs font-bold text-foreground uppercase">Visualizador Integrado</span>
-                      <a href={activePreviewUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-primary hover:underline flex items-center gap-1">Abrir em nova aba <ExternalLink size={12} /></a>
-                    </div>
-                    <div className="w-full h-96 rounded-xl border border-border overflow-hidden bg-muted flex items-center justify-center">
-                      <iframe src={activePreviewUrl} className="w-full h-full" title="Visualizador" />
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -483,6 +478,10 @@ export default function LessonPageClient() {
               </div>
             </div>
           </div>
+          <nav className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:justify-between" aria-label="Navegação entre aulas">
+            {navigation.previous ? <Link href={`/cursos/${courseId}/aulas/${navigation.previous.id}${courseContextQuery}`} className="btn-secondary inline-flex min-h-12 items-center justify-center">← Aula anterior: {navigation.previous.title}</Link> : <span />}
+            {navigation.next && <Link href={`/cursos/${courseId}/aulas/${navigation.next.id}${courseContextQuery}`} className="btn-primary inline-flex min-h-12 items-center justify-center">Próxima aula: {navigation.next.title} →</Link>}
+          </nav>
         </section>
       </div>
 

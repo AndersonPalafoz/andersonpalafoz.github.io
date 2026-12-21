@@ -34,17 +34,7 @@ interface RevisionItem {
 }
 
 const PAGE_OPTIONS = [
-  { value: "global", label: "Global (Todo o site / Navbar / Rodapé)" },
-  { value: "home", label: "Página Inicial (Home)" },
-  { value: "sobre", label: "Sobre o Professor" },
-  { value: "aulas", label: "Catálogo de Aulas" },
-  { value: "materiais", label: "Biblioteca de Materiais" },
-  { value: "blog", label: "Blog e Artigos" },
-  { value: "contato", label: "Página de Contato" },
-  { value: "faq", label: "Perguntas Frequentes (FAQ)" },
-  { value: "dashboard", label: "Área do Aluno / Dashboard" },
-  { value: "professor", label: "Painel do Professor" },
-  { value: "admin", label: "Painel Administrativo" },
+  { value: "home", label: "Página Inicial (Home) — título principal" },
 ];
 
 import { MediaAssetLibrary } from "./media-library";
@@ -64,7 +54,7 @@ export default function AdminCmsPage() {
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [pageKey, setPageKey] = useState("home");
-  const [sectionKey, setSectionKey] = useState("");
+  const [sectionKey, setSectionKey] = useState("hero_title");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [status, setStatus] = useState("published");
@@ -476,7 +466,7 @@ export default function AdminCmsPage() {
               <div>
                 <label className="block text-[11px] font-black text-muted-foreground dark:text-muted-foreground uppercase tracking-wider mb-1">Chave da Seção (slug único)</label>
                 <Input
-                  placeholder="ex: hero_title, banner_text"
+                  placeholder="hero_title"
                   value={sectionKey}
                   onChange={(e) => setSectionKey(e.target.value)}
                   disabled={Boolean(editingId)}

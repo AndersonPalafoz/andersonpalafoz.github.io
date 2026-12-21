@@ -41,6 +41,9 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { action, id, blockId, pageKey, sectionKey, title, content, status, contentType, orderIndex, tag } = body;
+    if (pageKey && sectionKey && (pageKey !== "home" || sectionKey !== "hero_title")) {
+      return NextResponse.json({ error: "CMS mínimo: só o título principal da home é editável aqui, porque é o único bloco lido pelo site." }, { status: 400 });
+    }
     if (pageKey === "brand" || sectionKey === "site_logo_url") {
       return NextResponse.json({ error: "Editor de marca desativado: a logo atual não é alterada pelo CMS." }, { status: 400 });
     }

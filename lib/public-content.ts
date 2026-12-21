@@ -16,25 +16,19 @@ export async function getPublicArticles(limit?: number) {
       ...(limit ? { limit } : {}),
     });
 
-    const merged = [
-      ...STATIC_ARTICLES.filter((a) => !rows.some((r) => r.slug === a.slug)),
-      ...rows,
-    ].sort((a, b) => {
-      const ta = a.published ? new Date(a.published).getTime() : 0;
-      const tb = b.published ? new Date(b.published).getTime() : 0;
-      return tb - ta;
-    });
-
+    // Fonte única exibida: artigos publicados no banco. O artigo estático é
+    // apenas reserva enquanto o banco ainda não tem nenhum artigo publicado.
+    const displayedArticles = rows.length > 0 ? rows : STATIC_ARTICLES;
     return {
-      articles: limit ? merged.slice(0, limit) : merged,
+      articles: limit ? displayedArticles.slice(0, limit) : displayedArticles,
       available: true as const,
     };
   } catch (error) {
     console.info("Public articles are temporarily unavailable:", error);
 
     return {
-      articles: [],
-      available: false as const,
+      articles: limit ? STATIC_ARTICLES.slice(0, limit) : STATIC_ARTICLES,
+      available: true as const,
     };
   }
 }

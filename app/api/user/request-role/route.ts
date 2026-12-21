@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       .update(users)
       .set({
         requestedRole,
-        approvalStatus: "pending",
+        approvalStatus: currentUser.approvalStatus === "approved" ? "approved" : "pending",
         updatedAt: new Date(),
       })
       .where(eq(users.id, currentUser.id))

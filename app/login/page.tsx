@@ -29,8 +29,15 @@ export default function LoginPage() {
     window.history.replaceState({}, "", "/login");
   }, []);
 
+  const getSafeCallbackUrl = () => {
+    const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+    return callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+      ? callbackUrl
+      : "/dashboard";
+  };
+
   const handleGoogleSignIn = () => {
-    signIn("google", { callbackUrl: "/dashboard/cursos" });
+    signIn("google", { callbackUrl: getSafeCallbackUrl() });
   };
 
   const handleCredentialsLogin = async (e: React.FormEvent) => {
@@ -42,10 +49,11 @@ export default function LoginPage() {
 
     try {
       setLoading(true);
-      const result = await signIn("credentials", { email, password, redirect: false, callbackUrl: "/dashboard" });
+      const callbackUrl = getSafeCallbackUrl();
+      const result = await signIn("credentials", { email, password, redirect: false, callbackUrl });
       if (result?.error) throw new Error("E-mail ou senha inválidos.");
       toast.success("Login realizado com sucesso!");
-      router.push(result?.url || "/dashboard");
+      router.push(callbackUrl);
     } catch {
       toast.error("Erro ao autenticar. Verifique suas credenciais.");
     } finally {
