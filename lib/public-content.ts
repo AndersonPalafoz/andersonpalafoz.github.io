@@ -17,7 +17,7 @@ export async function getPublicArticles(limit?: number) {
     });
 
     // O artigo editorial estático continua publicado ao lado dos artigos do
-    // banco; se o CMS publicar o mesmo slug, a versão do banco prevalece.
+    // banco; se o admin do blog publicar o mesmo slug, a versão do banco prevalece.
     const databaseSlugs = new Set(rows.map((article) => article.slug));
     const displayedArticles = [
       ...rows,

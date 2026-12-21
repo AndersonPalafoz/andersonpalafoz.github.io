@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
 const proxy = readFileSync(resolve(root, "proxy.ts"), "utf8");
-const cmsApi = readFileSync(resolve(root, "app/api/admin/cms/route.ts"), "utf8");
 const couponsApi = readFileSync(resolve(root, "app/api/admin/coupons/route.ts"), "utf8");
 
 describe("administração das subpáginas administrativas", () => {
@@ -22,8 +21,8 @@ describe("administração das subpáginas administrativas", () => {
     expect(proxy).not.toContain("canAccessProfessorPortal");
   });
 
-  it("mantém CMS e operações de cupom restritos ao superadmin", () => {
-    expect(cmsApi).toContain("requireSuperAdmin");
+  it("mantém operações de cupom restritas ao superadmin e não expõe CMS", () => {
     expect(couponsApi).toContain("requireSuperAdminUser");
+    expect(proxy).not.toContain("/admin/cms");
   });
 });

@@ -13,7 +13,8 @@ describe("atalhos diretos entre áreas", () => {
     expect(quickAccess).toContain("useRolePreview");
     expect(quickAccess).toContain("visibleRole");
     expect(quickAccess).toContain("superadminOnly");
-    expect(quickAccess).toContain('href: "/admin/cms"');
+    expect(quickAccess).not.toContain('href: "/admin/cms"');
+    expect(quickAccess).toContain('href: "/admin/cupons"');
     expect(quickAccess).toContain('href: "/professor"');
   });
 

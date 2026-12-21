@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 const root = process.cwd();
 const adminLayout = readFileSync(resolve(root, "app/admin/layout.tsx"), "utf8");
 const professorLayout = readFileSync(resolve(root, "app/professor/layout.tsx"), "utf8");
-const cms = readFileSync(resolve(root, "app/admin/cms/page.tsx"), "utf8");
 const coupons = readFileSync(resolve(root, "app/admin/cupons/page.tsx"), "utf8");
 const couponDelete = readFileSync(resolve(root, "app/api/admin/coupons/[id]/route.ts"), "utf8");
 const teacherProgress = readFileSync(resolve(root, "app/professor/progresso/page.tsx"), "utf8");
@@ -17,9 +16,7 @@ describe("contexto e acesso dos painéis", () => {
     expect(professorLayout).toContain("RolePreviewProvider");
   });
 
-  it("mantém CMS e Stripe como operações exclusivas do superadmin", () => {
-    expect(cms).toContain("canUseCms");
-    expect(cms).toContain("Controle exclusivo de superadmin");
+  it("mantém Stripe como operação exclusiva do superadmin, sem CMS", () => {
     expect(coupons).toContain("isSuperadmin");
     expect(couponDelete).toContain("requireSuperAdminUser");
   });

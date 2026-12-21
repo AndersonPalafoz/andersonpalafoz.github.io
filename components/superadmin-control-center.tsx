@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgePercent, FileText, Globe2, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgePercent, FileText, ShieldCheck } from "lucide-react";
 
 const superadminTools = [
-  { href: "/admin/cms", label: "CMS e identidade", detail: "Conteúdo global, mídia, revisões e marca.", icon: Globe2 },
   { href: "/admin/cupons", label: "Stripe e cupons", detail: "Descontos, campanhas e controles financeiros.", icon: BadgePercent },
   { href: "/admin/auditoria", label: "Auditoria de acessos", detail: "Rastreabilidade de eventos e mudanças críticas.", icon: FileText },
 ];
@@ -18,12 +17,12 @@ export function SuperadminControlCenter() {
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-700 dark:text-brand-200">Camada exclusiva</p>
             <h2 id="superadmin-control-center-title" className="mt-1 text-xl font-black text-foreground">Meu centro de controle</h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">Ferramentas de marca, finanças e rastreabilidade. Essas ações não são disponibilizadas a administradores ou professores.</p>
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">Ferramentas de finanças e rastreabilidade. Essas ações não são disponibilizadas a administradores ou professores.</p>
           </div>
         </div>
         <span className="inline-flex shrink-0 rounded-full border border-brand-100 bg-card/80 px-3 py-2 text-[10px] font-black uppercase tracking-wide text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/40 dark:text-brand-100">Superadmin</span>
       </div>
-      <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
+      <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
         {superadminTools.map(tool => {
           const Icon = tool.icon;
           return <Link key={tool.href} href={tool.href} className="group min-w-0 rounded-full border border-brand-100/70 bg-card/70 p-4 transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-md dark:border-stone-800/50 dark:bg-background/20">

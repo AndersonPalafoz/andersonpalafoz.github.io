@@ -36,9 +36,10 @@ describe("site P1 contract", () => {
     }
   });
 
-  it("CMS is reduced to the blocks the site actually reads", () => {
-    expect(read("app/admin/cms/page.tsx")).toContain("blocos lidos pelo site");
-    expect(read("app/api/admin/cms/route.ts")).toContain("CMS mínimo");
+  it("home hero copy is fixed in code, blog and materials keep their own admin", () => {
+    expect(read("app/page.tsx")).toContain('const heroEyebrow = "Aulas de inglês com Anderson Palafoz";');
+    expect(read("app/dashboard/dashboard-shell.tsx")).toContain('href: "/admin/blog"');
+    expect(read("app/dashboard/dashboard-shell.tsx")).toContain('href: "/admin/materiais"');
   });
 
   it("blog merges database and static editorial articles without duplicates", () => {

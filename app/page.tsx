@@ -2,7 +2,6 @@ import { HomepageContentHighlights } from "@/components/homepage-content-highlig
 import { HomepageExperience } from "@/components/homepage-experience";
 import { capaFrases, capaGuia, capaWorkbook } from "@/components/materiais-capas";
 import { getPublicArticles, getPublicMaterials } from "@/lib/public-content";
-import { getCmsContent } from "@/lib/public-cms";
 
 export const metadata = {
   title: "Professor de Inglês em Salvador e Online | Anderson Palafoz",
@@ -13,16 +12,13 @@ export const metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [cmsHeroEyebrow, cmsHeroTitle, cmsHeroSubtitle, publicArticles, publicMaterials] = await Promise.all([
-    getCmsContent("home", "hero_eyebrow", "Aulas de inglês com Anderson Palafoz"),
-    getCmsContent("home", "hero_title", "Inglês com estrutura, conversa e acompanhamento de perto."),
-    getCmsContent("home", "hero_subtitle", "Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto."),
+  const [publicArticles, publicMaterials] = await Promise.all([
     getPublicArticles(3),
     getPublicMaterials(3),
   ]);
-  const heroTitle = cmsHeroTitle.trim() || "Inglês com estrutura, conversa e acompanhamento de perto.";
-  const heroEyebrow = cmsHeroEyebrow.trim() || "Aulas de inglês com Anderson Palafoz";
-  const heroSubtitle = cmsHeroSubtitle.trim() || "Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.";
+  const heroTitle = "Inglês com estrutura, conversa e acompanhamento de perto.";
+  const heroEyebrow = "Aulas de inglês com Anderson Palafoz";
+  const heroSubtitle = "Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.";
   const articles = publicArticles.articles.map((article) => ({
     title: article.title,
     slug: article.slug,
