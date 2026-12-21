@@ -68,6 +68,7 @@ export default async function TeacherDashboardPage() {
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-border/60 pt-3 text-xs font-semibold text-muted-foreground dark:text-muted-foreground">
               <Link href="/professor/alunos" className="hover:text-primary">Alunos</Link>
+              <Link href="/professor/alunos/diretorio" className="hover:text-primary">Diretório e ficha única</Link>
               <Link href="/professor/progresso-aulas" className="hover:text-primary">Aulas e speaking</Link>
               <Link href="/professor/tarefas" className="hover:text-primary">Tarefas</Link>
               <Link href="/professor/certificados" className="hover:text-primary">Certificados</Link>
