@@ -174,6 +174,6 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("Error fetching academic reports:", error);
-    return NextResponse.json({ error: "Failed to fetch reports" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar os relatórios." }, { status: 500 });
   }
 }

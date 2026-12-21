@@ -154,7 +154,7 @@ export default function AcademicReportsPage() {
     setLoadingStudent(true);
     try {
       const res = await fetch(`/api/admin/academic-reports/student?id=${studentId}`);
-      if (!res.ok) throw new Error("Failed to fetch student details");
+      if (!res.ok) throw new Error("Não foi possível carregar os dados do aluno.");
       const json = await res.json();
       setStudentDetail(json.student);
     } catch (err) {

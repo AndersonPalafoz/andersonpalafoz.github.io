@@ -9,20 +9,20 @@ import { HomepageCredibilityStrip } from "./homepage-credibility-strip";
 
 const heroImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image.png-DHzkUiPGb3OUjAUkPWCLcSA2y2n0jv.webp";
 
-export function HomepageHero({ title }: { title: string }) {
+export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson Palafoz", subtitle = "Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto." }: { title: string; eyebrow?: string; subtitle?: string }) {
   return (
     <section aria-labelledby="homepage-hero-title" className="bg-white dark:bg-[#1F1F1F]">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 min-[900px]:grid-cols-[1.05fr_0.95fr] min-[900px]:gap-14 lg:px-12">
         <div>
           <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-primary dark:text-brand-300">
             <span aria-hidden="true" className="h-0.5 w-8 shrink-0 bg-primary" />
-            Aulas de inglês com Anderson Palafoz
+            {eyebrow}
           </p>
           <h1 id="homepage-hero-title" className="max-w-xl font-sans text-4xl font-black leading-[1.04] tracking-tight text-[#262626] dark:text-[#F3F4F6] sm:text-5xl min-[1280px]:text-[3.75rem]">
             {title}
           </h1>
           <p className="mt-5 max-w-lg text-base leading-7 text-[#737373] dark:text-[#A3A3A3] sm:text-lg sm:leading-8">
-            Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.
+            {subtitle}
           </p>
           <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a

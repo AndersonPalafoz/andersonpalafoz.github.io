@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ lesson: createdLessons[0], module: targetModule, material }, { status: 201 });
   } catch (error) {
     console.error("Error creating lesson:", error);
-    return NextResponse.json({ error: "Failed to create lesson" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível criar a aula." }, { status: 500 });
   }
 }
 
@@ -162,6 +162,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ lessons: allLessons, modules: courseModules });
   } catch (error) {
     console.error("Error fetching lessons:", error);
-    return NextResponse.json({ error: "Failed to fetch lessons" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar as aulas." }, { status: 500 });
   }
 }

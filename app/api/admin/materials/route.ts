@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(scopedMaterials);
   } catch (error) {
     console.error("Error fetching materials:", error);
-    return NextResponse.json({ error: "Failed to fetch materials" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar os materiais." }, { status: 500 });
   }
 }
 
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(material, { status: 201 });
   } catch (error) {
     console.error("Error creating material:", error);
-    return NextResponse.json({ error: "Failed to create material" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível criar o material." }, { status: 500 });
   }
 }
 
@@ -105,7 +105,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(material);
   } catch (error) {
     console.error("Error updating material:", error);
-    return NextResponse.json({ error: "Failed to update material" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível atualizar o material." }, { status: 500 });
   }
 }
 
@@ -134,6 +134,6 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(await softDeleteMaterial(materialId));
   } catch (error) {
     console.error("Error deleting material:", error);
-    return NextResponse.json({ error: "Failed to delete material" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível excluir o material." }, { status: 500 });
   }
 }

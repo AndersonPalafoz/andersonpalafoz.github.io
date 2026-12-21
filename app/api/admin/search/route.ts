@@ -80,7 +80,7 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("Error in optimized admin search API:", error);
-    return NextResponse.json({ error: "Failed to fetch paginated admin search data" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar a busca administrativa." }, { status: 500 });
   }
 }
 

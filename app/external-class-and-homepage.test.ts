@@ -42,8 +42,8 @@ describe("homepage content contract", () => {
     expect(page).toContain('getCmsContent("home", "hero_title"');
     expect(page).toContain("heroTitle={heroTitle}");
     expect(page).toContain('cmsHeroTitle.trim() || "Inglês com estrutura, conversa e acompanhamento de perto."');
-    expect(experience).toContain("<HomepageHero title={heroTitle} />");
-    expect(hero).toContain("HomepageHero({ title }: { title: string })");
+    expect(experience).toContain("<HomepageHero title={heroTitle} eyebrow={heroEyebrow} subtitle={heroSubtitle} />");
+    expect(hero).toContain("HomepageHero({ title, eyebrow");
     expect(hero).toContain("{title}");
   });
 

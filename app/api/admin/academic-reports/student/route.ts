@@ -48,6 +48,6 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("Error fetching student individual details:", error);
-    return NextResponse.json({ error: "Failed to fetch student details" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar os dados do aluno." }, { status: 500 });
   }
 }
