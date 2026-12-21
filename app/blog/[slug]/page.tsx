@@ -46,9 +46,9 @@ export default function BlogArticlePage({
     async function fetchArticleAndComments() {
       try {
         setLoadingArticle(true);
-        const res = await fetch("/api/articles");
+        const res = await fetch(`/api/articles?slug=${encodeURIComponent(slug)}`);
         const data = await res.json();
-        const found = (data.articles || []).find((a: any) => a.slug === slug);
+        const found = res.ok ? data.article : null;
         setArticle(found || null);
 
         if (found) {

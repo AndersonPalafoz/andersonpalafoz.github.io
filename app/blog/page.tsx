@@ -6,6 +6,8 @@ import { summarizeArticle } from "@/lib/blog-text";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 
+export const revalidate = 300;
+
 export const metadata = {
   title: "Blog | Anderson Palafoz",
   description: "Artigos práticos de inglês e educação de Anderson Palafoz, ligados a materiais e planos para continuar estudando.",

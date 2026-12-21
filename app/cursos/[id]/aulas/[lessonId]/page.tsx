@@ -308,14 +308,14 @@ export default function LessonPageClient() {
 
   if (loadingInitial) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
+      <div className="flex min-h-screen items-center justify-center bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
         <Loader2 className="animate-spin text-primary" size={40} />
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
+    <div className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border bg-white shadow-sm dark:border-border dark:bg-card">
         <div className="container max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
           <Link href={`/cursos/${courseId}${courseContextQuery}`} className="flex min-w-0 items-center gap-2 text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:text-foreground font-semibold transition" title={courseTitle ? `Voltar ao curso ${courseTitle}` : "Voltar ao curso"}>
@@ -510,6 +510,6 @@ export default function LessonPageClient() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

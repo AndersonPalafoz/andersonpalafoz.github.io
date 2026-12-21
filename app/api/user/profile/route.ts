@@ -39,7 +39,7 @@ export async function GET() {
     if (!user || user.deletedAt) return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
     return NextResponse.json(
       { user: { id: user.id, name: user.name, socialName: user.socialName, cpf: user.cpf, email: user.email, phone: user.phone, location: user.location, bio: user.bio, avatarUrl: user.avatarUrl } },
-      { headers: { "Cache-Control": "private, max-age=300, stale-while-revalidate=86400" } },
+      { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
     console.error("Error loading profile:", error);

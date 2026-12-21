@@ -10,7 +10,7 @@ export function NotificationBell() {
   useEffect(() => {
     const fetchUnread = async () => {
       try {
-        const res = await fetch("/api/notifications", { cache: "no-store" });
+        const res = await fetch("/api/notifications?count=1", { cache: "no-store" });
         const data = await res.json();
         if (res.ok && typeof data.unreadCount === "number") {
           setUnreadCount(data.unreadCount);
@@ -20,15 +20,24 @@ export function NotificationBell() {
       }
     };
     void fetchUnread();
-    const interval = setInterval(fetchUnread, 30000); // Atualiza a cada 30s
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (!document.hidden) void fetchUnread();
+    }, 30000); // Atualiza a cada 30s, sem gastar rede com a aba oculta
+    const onVisibilityChange = () => {
+      if (!document.hidden) void fetchUnread();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, []);
 
   return (
     <Link
       href="/dashboard/notificacoes"
       aria-label={`Notificações${unreadCount > 0 ? `, ${unreadCount} não lidas` : ""}`}
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 hover:text-primary"
+      className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 hover:text-primary"
     >
       <Bell size={17} />
       {unreadCount > 0 && (

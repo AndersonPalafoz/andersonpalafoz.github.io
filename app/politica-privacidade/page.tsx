@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function PoliticaPrivacidadePage() {
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl space-y-10">
         <div>
           <Link
@@ -93,6 +93,6 @@ export default function PoliticaPrivacidadePage() {
           <Link href="/contato" className="text-sm font-bold text-primary transition hover:text-primary hover:underline">Dúvidas sobre seus dados? Fale conosco.</Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

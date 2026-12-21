@@ -29,9 +29,20 @@ export async function generateMetadata({
   try {
     const course = await getCourseById(Number(id));
     if (course?.title) {
+      const description = course.description || "Curso de inglês com Anderson Palafoz.";
+      const canonical = `/cursos/${course.id}`;
       return {
         title: `${course.title} | Anderson Palafoz`,
-        description: course.description || `Curso de inglês com Anderson Palafoz.`,
+        description,
+        alternates: { canonical },
+        openGraph: {
+          type: "website",
+          locale: "pt_BR",
+          url: canonical,
+          title: course.title,
+          description,
+        },
+        twitter: { card: "summary", title: course.title, description },
       };
     }
   } catch (error) {

@@ -1,9 +1,32 @@
 import { NextResponse } from "next/server";
-import { getPublicArticles } from "@/lib/public-content";
+import { getPublicArticleBySlug, getPublicArticles } from "@/lib/public-content";
 
-export async function GET() {
-  const { articles, available } = await getPublicArticles(100);
+const PUBLIC_CACHE = "public, s-maxage=300, stale-while-revalidate=600";
 
+export async function GET(request: Request) {
+  const slug = new URL(request.url).searchParams.get("slug")?.trim();
+
+  if (slug) {
+    if (slug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
+      return NextResponse.json({ error: "Artigo não encontrado." }, { status: 404 });
+    }
+    const { article, available } = await getPublicArticleBySlug(slug);
+    if (!available) {
+      return NextResponse.json(
+        { error: "Conteúdo temporariamente indisponível." },
+        { status: 503 },
+      );
+    }
+    if (!article) {
+      return NextResponse.json({ error: "Artigo não encontrado." }, { status: 404 });
+    }
+    return NextResponse.json(
+      { article },
+      { headers: { "Cache-Control": PUBLIC_CACHE } },
+    );
+  }
+
+  const { articles: rows, available } = await getPublicArticles(100);
   if (!available) {
     return NextResponse.json(
       { error: "Conteúdo temporariamente indisponível." },
@@ -11,5 +34,10 @@ export async function GET() {
     );
   }
 
-  return NextResponse.json({ articles });
+  // A listagem não precisa do texto inteiro; o artigo completo vem por slug.
+  const articles = rows.map(({ content: _content, ...article }) => article);
+  return NextResponse.json(
+    { articles },
+    { headers: { "Cache-Control": PUBLIC_CACHE } },
+  );
 }

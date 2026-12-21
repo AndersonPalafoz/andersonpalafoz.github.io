@@ -24,10 +24,20 @@ export async function generateMetadata({
   try {
     const material = await getMaterialById(Number(id));
     if (material?.title) {
+      const description = material.description || "Material de inglês com Anderson Palafoz.";
+      const canonical = `/materiais/${material.id}`;
       return {
         title: `${material.title} | Anderson Palafoz`,
-        description: material.description || `Material de inglês com Anderson Palafoz.`,
-        alternates: { canonical: `/materiais/${id}` },
+        description,
+        alternates: { canonical },
+        openGraph: {
+          type: "website",
+          locale: "pt_BR",
+          url: canonical,
+          title: material.title,
+          description,
+        },
+        twitter: { card: "summary", title: material.title, description },
       };
     }
   } catch (error) {

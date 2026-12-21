@@ -52,7 +52,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-10 text-foreground dark:bg-background dark:text-foreground">
+    <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-10 text-foreground dark:bg-background dark:text-foreground">
       <form onSubmit={submit} className="surface-card w-full max-w-md space-y-5 p-8">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-muted text-primary dark:border-border dark:bg-muted dark:text-brand-300"><LockKeyhole size={28} aria-hidden="true" /></div>
         <div className="text-center">
@@ -65,13 +65,13 @@ function ResetPasswordForm() {
         <Button disabled={loading || !token || !passwordIsStrong} className="h-12 w-full bg-primary text-white hover:bg-primary/90">{loading && <Loader2 className="mr-2 animate-spin" size={16} />} Salvar nova senha</Button>
         <Link href="/login" className="block text-center text-sm font-bold text-primary hover:underline">Voltar ao login</Link>
       </form>
-    </main>
+    </div>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<main className="flex min-h-screen items-center justify-center bg-muted/60 text-muted-foreground dark:bg-background dark:text-muted-foreground">Carregando formulário...</main>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-muted/60 text-muted-foreground dark:bg-background dark:text-muted-foreground">Carregando formulário...</div>}>
       <ResetPasswordForm />
     </Suspense>
   );

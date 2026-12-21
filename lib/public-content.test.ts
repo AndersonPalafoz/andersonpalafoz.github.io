@@ -2,24 +2,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   findArticles: vi.fn(),
+  findArticle: vi.fn(),
   findMaterials: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({
   db: {
     query: {
-      articles: { findMany: mocks.findArticles },
+      articles: { findMany: mocks.findArticles, findFirst: mocks.findArticle },
       materials: { findMany: mocks.findMaterials },
     },
   },
 }));
 
-import { getPublicArticles, getPublicMaterials } from "./public-content";
+import { getPublicArticleBySlug, getPublicArticles, getPublicMaterials } from "./public-content";
 import { STATIC_ARTICLES } from "./blog-static-post";
 
 describe("public content queries", () => {
   beforeEach(() => {
     mocks.findArticles.mockReset();
+    mocks.findArticle.mockReset();
     mocks.findMaterials.mockReset();
     vi.spyOn(console, "info").mockImplementation(() => undefined);
   });
@@ -28,14 +30,14 @@ describe("public content queries", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns only database articles when the database has published posts", async () => {
-    const articles = [{ id: 1, title: "Pronúncia", published: new Date() }];
+  it("merges database articles with the static editorial article", async () => {
+    const articles = [{ id: 1, slug: "pronuncia", title: "Pronúncia", published: new Date() }];
     mocks.findArticles.mockResolvedValue(articles);
 
     const result = await getPublicArticles(3);
     expect(result.available).toBe(true);
-    expect(result.articles).toEqual(articles);
-    expect(result.articles).not.toContainEqual(STATIC_ARTICLES[0]);
+    expect(result.articles).toContainEqual(articles[0]);
+    expect(result.articles).toContainEqual(STATIC_ARTICLES[0]);
     expect(result.articles.length).toBeLessThanOrEqual(3);
     expect(mocks.findArticles).toHaveBeenCalledWith(
       expect.objectContaining({ limit: 3, where: expect.anything(), orderBy: expect.anything() }),
@@ -47,6 +49,23 @@ describe("public content queries", () => {
 
     await expect(getPublicArticles()).resolves.toEqual({
       articles: STATIC_ARTICLES,
+      available: true,
+    });
+  });
+
+  it("returns a published database article by slug", async () => {
+    const article = { id: 9, slug: "artigo", title: "Artigo", content: "Texto" };
+    mocks.findArticle.mockResolvedValue(article);
+
+    await expect(getPublicArticleBySlug("artigo")).resolves.toEqual({ article, available: true });
+    expect(mocks.findArticle).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the static editorial article reachable by slug", async () => {
+    mocks.findArticle.mockResolvedValue(undefined);
+
+    await expect(getPublicArticleBySlug(STATIC_ARTICLES[0].slug)).resolves.toEqual({
+      article: STATIC_ARTICLES[0],
       available: true,
     });
   });

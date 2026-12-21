@@ -41,8 +41,10 @@ describe("site P1 contract", () => {
     expect(read("app/api/admin/cms/route.ts")).toContain("CMS mínimo");
   });
 
-  it("blog displays one source at a time", () => {
-    expect(read("lib/public-content.ts")).toContain("rows.length > 0 ? rows : STATIC_ARTICLES");
+  it("blog merges database and static editorial articles without duplicates", () => {
+    const source = read("lib/public-content.ts");
+    expect(source).toContain("databaseSlugs");
+    expect(source).toContain("STATIC_ARTICLES.filter");
   });
 
   it("external classes page renders the manager", () => {
