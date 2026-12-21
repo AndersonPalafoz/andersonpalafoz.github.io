@@ -13,12 +13,16 @@ export const metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [cmsHeroTitle, publicArticles, publicMaterials] = await Promise.all([
+  const [cmsHeroEyebrow, cmsHeroTitle, cmsHeroSubtitle, publicArticles, publicMaterials] = await Promise.all([
+    getCmsContent("home", "hero_eyebrow", "Aulas de inglês com Anderson Palafoz"),
     getCmsContent("home", "hero_title", "Inglês com estrutura, conversa e acompanhamento de perto."),
+    getCmsContent("home", "hero_subtitle", "Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto."),
     getPublicArticles(3),
     getPublicMaterials(3),
   ]);
   const heroTitle = cmsHeroTitle.trim() || "Inglês com estrutura, conversa e acompanhamento de perto.";
+  const heroEyebrow = cmsHeroEyebrow.trim() || "Aulas de inglês com Anderson Palafoz";
+  const heroSubtitle = cmsHeroSubtitle.trim() || "Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.";
   const articles = publicArticles.articles.map((article) => ({
     title: article.title,
     slug: article.slug,
@@ -44,7 +48,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <HomepageExperience heroTitle={heroTitle}>
+    <HomepageExperience heroTitle={heroTitle} heroEyebrow={heroEyebrow} heroSubtitle={heroSubtitle}>
       <HomepageContentHighlights covers={covers} articles={articles} materials={materials} />
     </HomepageExperience>
   );

@@ -36,8 +36,8 @@ describe("site P1 contract", () => {
     }
   });
 
-  it("CMS is reduced to the block the site actually reads", () => {
-    expect(read("app/admin/cms/page.tsx")).toContain("título principal");
+  it("CMS is reduced to the blocks the site actually reads", () => {
+    expect(read("app/admin/cms/page.tsx")).toContain("blocos lidos pelo site");
     expect(read("app/api/admin/cms/route.ts")).toContain("CMS mínimo");
   });
 

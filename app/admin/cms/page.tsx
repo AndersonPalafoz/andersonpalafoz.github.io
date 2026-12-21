@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { isSuperadmin } from "@/lib/role-capabilities";
+import { CMS_BLOCKS } from "@/lib/cms-blocks";
 
 interface CmsBlock {
   id: number;
@@ -34,7 +35,7 @@ interface RevisionItem {
 }
 
 const PAGE_OPTIONS = [
-  { value: "home", label: "Página Inicial (Home) — título principal" },
+  { value: "home", label: "Página Inicial (Home) — blocos lidos pelo site" },
 ];
 
 import { MediaAssetLibrary } from "./media-library";
@@ -464,14 +465,25 @@ export default function AdminCmsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-black text-muted-foreground dark:text-muted-foreground uppercase tracking-wider mb-1">Chave da Seção (slug único)</label>
-                <Input
-                  placeholder="hero_title"
+                <label className="block text-[11px] font-black text-muted-foreground dark:text-muted-foreground uppercase tracking-wider mb-1">Bloco editável (lido pelo site)</label>
+                <select
                   value={sectionKey}
                   onChange={(e) => setSectionKey(e.target.value)}
                   disabled={Boolean(editingId)}
-                  className="bg-muted/60 dark:bg-card/60 border-border dark:border-border rounded-xl text-xs font-semibold"
-                />
+                  className="w-full bg-muted/60 dark:bg-card/60 border border-border dark:border-border rounded-xl px-3 py-2.5 text-xs font-bold text-foreground dark:text-foreground"
+                >
+                  {CMS_BLOCKS.filter((block) => block.pageKey === pageKey).map((block) => (
+                    <option key={block.sectionKey} value={block.sectionKey}>
+                      {block.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Só estes blocos aparecem no site. Blog é editado em{" "}
+                  <Link href="/admin/blog" className="font-bold text-primary underline underline-offset-2">Blog</Link>{" "}
+                  e materiais em{" "}
+                  <Link href="/admin/materiais" className="font-bold text-primary underline underline-offset-2">Materiais</Link>.
+                </p>
               </div>
 
               <div>

@@ -41,7 +41,7 @@ const lessonSteps = [
  * depoimentos reais (nome, objetivo, nível antes → depois), a faixa entra
  * entre o bloco 4 e o bloco 5.
  */
-export function HomepageExperience({ heroTitle, children }: { heroTitle: string; children?: ReactNode }) {
+export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, children }: { heroTitle: string; heroEyebrow?: string; heroSubtitle?: string; children?: ReactNode }) {
   const cookieConsentMissing = useSyncExternalStore(
     () => () => undefined,
     () => !document.cookie.split("; ").some((item) => item.startsWith("site-cookie-consent=")),
@@ -80,7 +80,7 @@ export function HomepageExperience({ heroTitle, children }: { heroTitle: string;
       )}
 
       {/* Bloco 1 — hero + credibilidade */}
-      <HomepageHero title={heroTitle} />
+      <HomepageHero title={heroTitle} eyebrow={heroEyebrow} subtitle={heroSubtitle} />
 
       {/* Bloco 2 — preços */}
       <Reveal>

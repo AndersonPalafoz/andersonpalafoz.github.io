@@ -3,6 +3,7 @@ import { requireSuperAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { siteContentBlocks, siteContentRevisions } from "@/drizzle/schema";
 import { eq, desc } from "drizzle-orm";
+import { getCmsBlockDefinition } from "@/lib/cms-blocks";
 
 export const runtime = "nodejs";
 
@@ -41,11 +42,15 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { action, id, blockId, pageKey, sectionKey, title, content, status, contentType, orderIndex, tag } = body;
-    if (pageKey && sectionKey && (pageKey !== "home" || sectionKey !== "hero_title")) {
-      return NextResponse.json({ error: "CMS mínimo: só o título principal da home é editável aqui, porque é o único bloco lido pelo site." }, { status: 400 });
+    const definition = getCmsBlockDefinition(pageKey, sectionKey);
+    if ((pageKey || sectionKey) && !definition) {
+      return NextResponse.json({ error: "CMS mínimo: só os blocos registrados e lidos pelo site são editáveis aqui. Marca/logo não é alterada pelo CMS." }, { status: 400 });
     }
-    if (pageKey === "brand" || sectionKey === "site_logo_url") {
-      return NextResponse.json({ error: "Editor de marca desativado: a logo atual não é alterada pelo CMS." }, { status: 400 });
+    if (definition && typeof content === "string" && content.trim().length > definition.maxLength) {
+      return NextResponse.json({ error: `Texto longo demais para este bloco (máximo ${definition.maxLength} caracteres).` }, { status: 400 });
+    }
+    if (status !== undefined && status !== "published" && status !== "draft") {
+      return NextResponse.json({ error: "Status inválido: use publicado ou rascunho." }, { status: 400 });
     }
 
     if (action === "restore" && blockId && id) {
@@ -55,6 +60,12 @@ export async function POST(request: NextRequest) {
       if (!rev) {
         return NextResponse.json({ error: "Versão de revisão não encontrada." }, { status: 404 });
       }
+      const target = await db.query.siteContentBlocks.findFirst({
+        where: eq(siteContentBlocks.id, Number(blockId)),
+      });
+      if (!target || !getCmsBlockDefinition(target.pageKey, target.sectionKey)) {
+        return NextResponse.json({ error: "CMS mínimo: este bloco não é lido pelo site e não pode ser restaurado." }, { status: 400 });
+      }
       const updated = await db.update(siteContentBlocks)
         .set({ title: rev.title, content: rev.content, status: rev.status, updatedAt: new Date() })
         .where(eq(siteContentBlocks.id, Number(blockId)))
@@ -62,25 +73,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ block: updated[0], message: "Versão anterior restaurada com sucesso!" });
     }
 
-    if (action === "duplicate" && id) {
-      const source = await db.query.siteContentBlocks.findFirst({
-        where: eq(siteContentBlocks.id, Number(id)),
-      });
-      if (!source) {
-        return NextResponse.json({ error: "Bloco original não encontrado." }, { status: 404 });
-      }
-      const duplicated = await db.insert(siteContentBlocks).values({
-        pageKey: source.pageKey,
-        sectionKey: `${source.sectionKey}_copy_${Date.now().toString().slice(-4)}`,
-        title: `${source.title} (Cópia)`,
-        content: source.content,
-        status: source.status,
-        contentType: source.contentType,
-        orderIndex: source.orderIndex + 1,
-        tag: source.tag,
-        updatedAt: new Date(),
-      }).returning();
-      return NextResponse.json({ block: duplicated[0], message: "Bloco duplicado com sucesso!" });
+    if (action === "duplicate") {
+      return NextResponse.json({ error: "Bloco do CMS é único e não pode ser duplicado: a cópia não seria lida pelo site." }, { status: 400 });
     }
 
     if (!pageKey || !sectionKey || !title || content === undefined) {
