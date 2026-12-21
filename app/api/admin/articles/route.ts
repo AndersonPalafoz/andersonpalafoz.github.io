@@ -13,7 +13,7 @@ export async function GET() {
     return NextResponse.json(articles);
   } catch (error) {
     console.error("Error fetching articles:", error);
-    return NextResponse.json({ error: "Failed to fetch articles" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar os artigos." }, { status: 500 });
   }
 }
 
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(article, { status: 201 });
   } catch (error) {
     console.error("Error creating article:", error);
-    return NextResponse.json({ error: "Failed to create article" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível criar o artigo." }, { status: 500 });
   }
 }
 
@@ -51,7 +51,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(article);
   } catch (error) {
     console.error("Error updating article:", error);
-    return NextResponse.json({ error: "Failed to update article" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível atualizar o artigo." }, { status: 500 });
   }
 }
 
@@ -72,6 +72,6 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(article);
   } catch (error) {
     console.error("Error deleting article:", error);
-    return NextResponse.json({ error: "Failed to delete article" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível excluir o artigo." }, { status: 500 });
   }
 }

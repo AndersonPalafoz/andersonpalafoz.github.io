@@ -783,11 +783,16 @@ export async function publishArticle(id: number) {
 
 // Admin dashboard statistics
 export async function getAdminStats() {
-  const coursesCount = await db.query.courses.findMany();
-  const materialsCount = await db.query.materials.findMany();
-  const articlesCount = await db.query.articles.findMany();
-  const usersCount = await db.query.users.findMany();
-  const enrollmentsCount = await db.query.enrollments.findMany();
+  // Só as colunas usadas nos indicadores, em paralelo: carregar as tabelas
+  // inteiras em sequência deixava o painel lento e sujeito a timeout.
+  const [coursesCount, materialsCount, articlesCount, usersCount, enrollmentsCount] =
+    await Promise.all([
+      db.query.courses.findMany({ columns: { deletedAt: true, createdAt: true, updatedAt: true } }),
+      db.query.materials.findMany({ columns: { id: true } }),
+      db.query.articles.findMany({ columns: { id: true } }),
+      db.query.users.findMany({ columns: { deletedAt: true, role: true, lastSignedIn: true } }),
+      db.query.enrollments.findMany({ columns: { progress: true, enrolledAt: true } }),
+    ]);
 
   const activeUsers = usersCount.filter(user => !user.deletedAt);
   const completed = enrollmentsCount.filter(e => e.progress === 100);

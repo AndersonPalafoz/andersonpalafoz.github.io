@@ -48,7 +48,7 @@ export default function AdminRelatoriosPage() {
           setLoading(true);
           const res = await fetch("/api/admin/stats", { cache: "no-store", signal: controller.signal });
           const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Failed to fetch stats");
+          if (!res.ok) throw new Error(data.error || "Não foi possível carregar as estatísticas administrativas.");
           if (!controller.signal.aborted) setStats(data);
         } catch {
           if (!controller.signal.aborted) toast.error("Não foi possível carregar os relatórios administrativos.");
