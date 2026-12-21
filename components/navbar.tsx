@@ -175,7 +175,7 @@ export function Navbar() {
   }, [session]);
 
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-  const linkClass = (href: string) => `relative flex min-h-11 items-center rounded-full px-3.5 py-2 text-[13px] font-bold transition-all hover:-translate-y-0.5 ${isActive(href) ? "bg-primary/5 text-brand-800 shadow-sm ring-1 ring-primary/30 dark:bg-primary/15 dark:text-brand-300 dark:ring-brand-500/30" : "text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-[#262626] hover:text-primary dark:hover:text-brand-300"}`;
+  const linkClass = (href: string) => `relative flex min-h-11 items-center rounded-lg px-3.5 py-2 text-base font-bold transition-colors ${isActive(href) ? "bg-primary/5 text-brand-800 shadow-sm ring-1 ring-primary/30 dark:bg-primary/15 dark:text-brand-300 dark:ring-brand-500/30" : "text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-[#262626] hover:text-primary dark:hover:text-brand-300"}`;
 
   return (
     <>
@@ -187,10 +187,10 @@ export function Navbar() {
       )}
 
       {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className="fixed inset-0 top-[4.75rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] lg:hidden" />}
-      <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b transition-all duration-300 ${scrolled ? "border-[#E5E7EB]/80 bg-[#FFFFFF]/90 shadow-[0_12px_40px_rgba(51,51,51,0.08)] backdrop-blur-2xl dark:border-[#404040] dark:bg-[#262626]/90" : "border-[#E5E7EB]/60 bg-[#FFFFFF]/95 shadow-[0_8px_30px_rgba(51,51,51,0.04)] backdrop-blur-xl dark:border-[#404040]/70 dark:bg-[#262626]/95"}`}>
+      <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b transition-all duration-300 ${scrolled ? "border-b-2 border-[#B5121B] bg-white dark:border-[#404040] dark:bg-[#262626]" : "border-b-2 border-[#B5121B] bg-white dark:border-[#404040] dark:bg-[#262626]"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex min-h-[4.75rem] items-center justify-between gap-4">
-            <Link href="/" className="group shrink-0 rounded-2xl border border-[#E5E7EB]/70 bg-[#FFFFFF]/95 px-2.5 py-1.5 shadow-[0_8px_22px_rgba(51,51,51,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-brand-700 dark:border-[#404040] dark:bg-[#FFFFFF]" aria-label="Anderson Palafoz — página inicial">
+            <Link href="/" className="group shrink-0 rounded-lg bg-white px-1 py-1 transition-colors focus-visible:outline-brand-700 dark:border-[#404040] dark:bg-[#FFFFFF]" aria-label="Anderson Palafoz — página inicial">
               <Image
                 src={BRAND_ASSETS.horizontal}
                 alt="Anderson Palafoz — Professor de Inglês"
@@ -344,7 +344,7 @@ export function Navbar() {
             </div>
           </div>
 
-          {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className="my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[#E5E7EB]/80 bg-[#FFFFFF]/95 px-2 py-4 shadow-[0_20px_50px_rgba(51,51,51,0.12)] backdrop-blur-xl dark:border-[#404040] dark:bg-[#262626]/95 lg:hidden">
+          {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className="my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-4 dark:border-[#404040] dark:bg-[#262626] lg:hidden">
             {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between rounded-full bg-primary px-3.5 py-3 text-sm font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-100">Painel</span></Link>}
             <div className="grid gap-1">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.label}</Link>)}

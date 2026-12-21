@@ -7,17 +7,8 @@ import { InactivityMonitor } from "@/components/inactivity-monitor";
 import { SiteFrame } from "@/components/site-frame";
 import type { Metadata } from "next";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
-import { Poppins } from "next/font/google";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "900"],
-  variable: "--font-poppins",
-  display: "swap",
-  preload: true,
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://andersonpalafoz.vercel.app"),
@@ -112,7 +103,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${poppins.variable} site-shell font-sans text-foreground antialiased`}>
+      <body className={`site-shell font-sans text-foreground antialiased`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <SessionProviderWrapper>
           <ThemeProvider>

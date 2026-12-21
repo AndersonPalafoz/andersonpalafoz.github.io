@@ -3,13 +3,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 describe("performance asset contract", () => {
-  it("loads brand fonts through next/font without duplicate CSS imports", () => {
+  it("uses system Arial without webfont downloads", () => {
     const layout = readFileSync(resolve(process.cwd(), "app/layout.tsx"), "utf8");
     const globals = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
 
-    expect(layout).toContain('from "next/font/google"');
-    expect(layout).toContain('variable: "--font-poppins"');
-    expect(layout).toContain('display: "swap"');
+    expect(layout).not.toContain("next/font/google");
+    expect(globals).toContain("Arial, Helvetica, sans-serif");
     expect(globals).not.toContain("fonts.googleapis.com");
   });
 
