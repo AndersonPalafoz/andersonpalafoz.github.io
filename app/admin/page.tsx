@@ -162,7 +162,7 @@ export default function AdminDashboardPage() {
     { href: "/admin/certificados", label: "Certificados", mobile: true, tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-300" },
     { href: "/professor/turmas-internas", label: "Turmas internas", mobile: true, tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300" },
     ...(superadmin ? [
-      { href: "/admin/cms", label: "CMS e marca", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
+      { href: "/admin/cms", label: "CMS", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
       { href: "/admin/cupons", label: "Stripe e cupons", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
       { href: "/admin/auditoria", label: "Auditoria", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
     ] : []),

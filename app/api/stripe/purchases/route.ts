@@ -4,65 +4,148 @@ import { eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users, coursePurchases, courses, enrollments } from "@/drizzle/schema";
+import { getStripe } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
+
+const noStoreHeaders = { "Cache-Control": "no-store" };
+
+type VerifiedPayment = {
+  amountTotal: number | null;
+  currency: string | null;
+  paymentStatus: string | null;
+  receiptUrl: string | null;
+};
+
+async function verifyStripePayment(
+  checkoutSessionId: string | null,
+  userId: number,
+): Promise<{ payment: VerifiedPayment | null; paymentError: string | null }> {
+  if (!checkoutSessionId || checkoutSessionId.startsWith("mock_")) {
+    return {
+      payment: null,
+      paymentError: "Pagamento não verificado: esta compra não possui uma sessão Stripe verificável.",
+    };
+  }
+
+  try {
+    const checkout = await getStripe().checkout.sessions.retrieve(checkoutSessionId, {
+      expand: ["payment_intent.latest_charge"],
+    });
+    if (checkout.metadata?.user_id !== String(userId)) {
+      return { payment: null, paymentError: "Pagamento não verificado para esta conta." };
+    }
+    if (checkout.payment_status !== "paid") {
+      return {
+        payment: {
+          amountTotal: null,
+          currency: null,
+          paymentStatus: checkout.payment_status ?? null,
+          receiptUrl: null,
+        },
+        paymentError: "O Stripe ainda não confirmou este pagamento.",
+      };
+    }
+    const paymentIntent =
+      typeof checkout.payment_intent === "object" && checkout.payment_intent
+        ? checkout.payment_intent
+        : null;
+    const charge =
+      paymentIntent &&
+      typeof paymentIntent.latest_charge === "object" &&
+      paymentIntent.latest_charge
+        ? paymentIntent.latest_charge
+        : null;
+    return {
+      payment: {
+        amountTotal: checkout.amount_total ?? null,
+        currency: checkout.currency ?? null,
+        paymentStatus: checkout.payment_status,
+        receiptUrl: charge?.receipt_url || null,
+      },
+      paymentError: null,
+    };
+  } catch {
+    return {
+      payment: null,
+      paymentError: "Pagamento não verificado: não foi possível confirmar esta compra no Stripe.",
+    };
+  }
+}
 
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
-      return NextResponse.json({ purchases: [], error: "Não autenticado." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json(
+        { purchases: [], error: "Não autenticado." },
+        { status: 401, headers: noStoreHeaders },
+      );
     }
 
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
+    const user = await db.query.users.findFirst({
+      where: eq(users.email, session.user.email),
+    });
     if (!user) {
-      return NextResponse.json({ purchases: [], error: "Usuário não encontrado." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json(
+        { purchases: [], error: "Usuário não encontrado." },
+        { status: 404, headers: noStoreHeaders },
+      );
     }
 
-    // Buscar compras reais da tabela coursePurchases com join em courses
-    const rawPurchases = await db.select({
-      purchaseId: coursePurchases.id,
-      checkoutSessionId: coursePurchases.stripeCheckoutSessionId,
-      createdAt: coursePurchases.createdAt,
-      courseId: courses.id,
-      courseTitle: courses.title,
-      courseLevel: courses.level,
-    })
+    const rawPurchases = await db
+      .select({
+        purchaseId: coursePurchases.id,
+        checkoutSessionId: coursePurchases.stripeCheckoutSessionId,
+        createdAt: coursePurchases.createdAt,
+        courseId: courses.id,
+        courseTitle: courses.title,
+        courseLevel: courses.level,
+      })
       .from(coursePurchases)
       .innerJoin(courses, eq(coursePurchases.courseId, courses.id))
       .where(eq(coursePurchases.userId, user.id));
 
     const items = await Promise.all(
-      rawPurchases.map(async (p) => {
-        const enrollment = await db.query.enrollments.findFirst({
-          where: (en, { and, eq: eqOp }) => and(eqOp(en.userId, user.id), eqOp(en.courseId, p.courseId)),
-        });
+      rawPurchases.map(async (purchase) => {
+        const [enrollment, verified] = await Promise.all([
+          db.query.enrollments.findFirst({
+            where: (enrollmentRow, { and, eq: eqOp }) =>
+              and(eqOp(enrollmentRow.userId, user.id), eqOp(enrollmentRow.courseId, purchase.courseId)),
+          }),
+          verifyStripePayment(purchase.checkoutSessionId, user.id),
+        ]);
 
         return {
-          id: p.purchaseId,
-          checkoutSessionId: p.checkoutSessionId || `mock_session_${p.purchaseId}`,
-          purchasedAt: p.createdAt ? new Date(p.createdAt).toISOString() : new Date().toISOString(),
+          id: purchase.purchaseId,
+          checkoutSessionId:
+            purchase.checkoutSessionId && !purchase.checkoutSessionId.startsWith("mock_")
+              ? purchase.checkoutSessionId
+              : null,
+          purchasedAt: purchase.createdAt
+            ? new Date(purchase.createdAt).toISOString()
+            : null,
           course: {
-            id: p.courseId,
-            title: p.courseTitle,
-            level: p.courseLevel,
+            id: purchase.courseId,
+            title: purchase.courseTitle,
+            level: purchase.courseLevel,
           },
-          payment: {
-            amountTotal: 14700, // R$ 147,00 padrão ou verificado
-            currency: "BRL",
-            paymentStatus: "completed",
-            receiptUrl: null,
-          },
-          paymentError: null,
+          payment: verified.payment,
+          paymentError: verified.paymentError,
           progress: enrollment?.progress ?? 0,
         };
-      })
+      }),
     );
 
-    return NextResponse.json({ purchases: items }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ purchases: items }, { headers: noStoreHeaders });
   } catch (error) {
     console.error("Purchases history error:", error);
-    // Retornar array vazio em vez de erro 500 para nunca quebrar a página de perfil
-    return NextResponse.json({ purchases: [], error: "Não foi possível carregar o histórico de compras no momento." }, { status: 200, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      {
+        purchases: [],
+        error: "Não foi possível carregar o histórico de compras no momento.",
+      },
+      { status: 200, headers: noStoreHeaders },
+    );
   }
 }

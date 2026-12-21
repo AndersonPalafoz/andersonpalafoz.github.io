@@ -18,7 +18,7 @@ const globalOperations = [
 ];
 
 const superadminOperations = [
-  { label: "CMS e marca", detail: "Controla conteúdo global, mídia, revisões e identidade institucional.", href: "/admin/cms", icon: Globe2 },
+  { label: "CMS", detail: "Controla conteúdo global, mídia e revisões.", href: "/admin/cms", icon: Globe2 },
   { label: "Stripe e cupons", detail: "Administra descontos, campanhas e dados financeiros sensíveis.", href: "/admin/cupons", icon: BadgePercent },
   { label: "Auditoria", detail: "Consulta eventos persistidos para rastrear acessos e mudanças críticas.", href: "/admin/auditoria", icon: ShieldCheck },
 ];

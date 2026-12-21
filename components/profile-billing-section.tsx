@@ -9,8 +9,8 @@ import { createTablePdf, downloadPdf } from "@/lib/pdf-export";
 
 interface PurchaseItem {
   id: number;
-  checkoutSessionId: string;
-  purchasedAt: string;
+  checkoutSessionId: string | null;
+  purchasedAt: string | null;
   course: { id: number; title: string; level: string };
   payment: { amountTotal: number | null; currency: string | null; paymentStatus: string | null; receiptUrl?: string | null } | null;
   paymentError?: string | null;
@@ -37,7 +37,7 @@ export function ProfileBillingSection() {
   const filteredPurchases = useMemo(() => {
     return purchases.filter((p) => {
       if (statusFilter !== "all" && (p.payment?.paymentStatus || "unverified") !== statusFilter) return false;
-      const purchaseDateStr = new Date(p.purchasedAt).toISOString().slice(0, 10);
+      const purchaseDateStr = new Date(p.purchasedAt || "").toISOString().slice(0, 10);
       if (startDate && purchaseDateStr < startDate) return false;
       if (endDate && purchaseDateStr > endDate) return false;
       return true;
@@ -53,7 +53,7 @@ export function ProfileBillingSection() {
     const rows = filteredPurchases.map((p) => {
       const amount = p.payment?.amountTotal != null && p.payment.currency ? (p.payment.amountTotal / 100).toFixed(2) : "não verificado";
       const status = p.payment?.paymentStatus || "não verificado";
-      return [`"${p.course.title}"`, `"${new Date(p.purchasedAt).toLocaleDateString("pt-BR")}"`, `"${status}"`, amount, `"${p.checkoutSessionId}"`].join(",");
+      return [`"${p.course.title}"`, `"${new Date(p.purchasedAt || "").toLocaleDateString("pt-BR")}"`, `"${status}"`, amount, `"${p.checkoutSessionId || "não verificado"}"`].join(",");
     }).join("\n");
 
     const url = URL.createObjectURL(new Blob([headers + rows], { type: "text/csv;charset=utf-8;" }));
@@ -73,7 +73,7 @@ export function ProfileBillingSection() {
     try {
       const bytes = await createTablePdf("Faturamento e Recibos — Anderson Palafoz", ["Curso", "Data", "Status", "Valor"], filteredPurchases.map((p) => [
         p.course.title,
-        new Date(p.purchasedAt).toLocaleDateString("pt-BR"),
+        new Date(p.purchasedAt || "").toLocaleDateString("pt-BR"),
         p.payment?.paymentStatus || "não verificado",
         p.payment?.amountTotal != null && p.payment.currency ? (p.payment.amountTotal / 100).toLocaleString("pt-BR", { style: "currency", currency: p.payment.currency }) : "Não verificado",
       ]));
@@ -93,13 +93,13 @@ export function ProfileBillingSection() {
         [
           ["Curso Adquirido", p.course.title],
           ["Nível", p.course.level],
-          ["Data da Compra", new Date(p.purchasedAt).toLocaleDateString("pt-BR")],
-          ["Status do Pagamento", p.payment?.paymentStatus || "concluído"],
+          ["Data da Compra", new Date(p.purchasedAt || "").toLocaleDateString("pt-BR")],
+          ["Status do Pagamento", p.payment?.paymentStatus || "não verificado"],
           ["Valor Total", amount],
-          ["ID da Sessão / Transação", p.checkoutSessionId],
+          ["ID da Sessão / Transação", p.checkoutSessionId || "não verificado"],
         ]
       );
-      downloadPdf(bytes, `recibo-compra-curso-${p.course.id}-${p.checkoutSessionId}.pdf`);
+      downloadPdf(bytes, `recibo-compra-curso-${p.course.id}-${p.checkoutSessionId || "não verificado"}.pdf`);
       toast.success("Recibo individual baixado em PDF com sucesso!");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao gerar recibo em PDF.");
@@ -176,7 +176,7 @@ export function ProfileBillingSection() {
               <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-border/70 bg-muted/30">
                 <div>
                   <h4 className="font-bold text-foreground text-sm">{p.course.title}</h4>
-                  <p className="text-xs text-muted-foreground mt-0.5">Comprado em {new Date(p.purchasedAt).toLocaleDateString("pt-BR")} • Status: <span className={`font-semibold uppercase ${p.payment ? "text-success-600" : "text-warn-600"}`}>{p.payment?.paymentStatus || "Pagamento não verificado"}</span></p>{p.paymentError && <p className="mt-1 text-[11px] text-warn-700 dark:text-warn-300">{p.paymentError}</p>}
+                  <p className="text-xs text-muted-foreground mt-0.5">Comprado em {new Date(p.purchasedAt || "").toLocaleDateString("pt-BR")} • Status: <span className={`font-semibold uppercase ${p.payment ? "text-success-600" : "text-warn-600"}`}>{p.payment?.paymentStatus || "Pagamento não verificado"}</span></p>{p.paymentError && <p className="mt-1 text-[11px] text-warn-700 dark:text-warn-300">{p.paymentError}</p>}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap justify-end">
                   <span className="text-sm font-black text-foreground mr-2">{amount}</span>

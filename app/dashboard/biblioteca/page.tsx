@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { getMaterials, getUserByEmail, db } from "@/lib/db";
+import { getUserByEmail, db } from "@/lib/db";
+import { materials } from "@/drizzle/schema";
+import { getAccessibleCourseIds, getManuallyGrantedMaterialIds, materialAccessWhere } from "@/lib/material-access";
 import { materialProgress } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
@@ -13,16 +15,29 @@ import { PageHeader } from "@/components/page-header";
 export const metadata = { title: "Biblioteca | Anderson Palafoz" };
 
 export default async function BibliotecaPage() {
-  const materiais = await getMaterials();
   const session = await getServerSession(authOptions);
   const user = session?.user?.email ? await getUserByEmail(session.user.email) : null;
+  const [courseIds, materialIds] = await Promise.all([
+    getAccessibleCourseIds(user ?? null),
+    getManuallyGrantedMaterialIds(user ?? null),
+  ]);
+  const materiais = await db
+    .select({
+      id: materials.id,
+      title: materials.title,
+      category: materials.category,
+      level: materials.level,
+      downloads: materials.downloads,
+    })
+    .from(materials)
+    .where(materialAccessWhere(user ?? null, courseIds, materialIds));
   const completedRows = user ? await db.select({ materialId: materialProgress.materialId }).from(materialProgress).where(eq(materialProgress.userId, user.id)) : [];
   const completedMaterialIds = new Set(completedRows.map((row) => row.materialId));
 
   return (
     <main className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <div className="border-b border-border pb-6 dark:border-border">
-        <PageHeader kicker="Recursos de estudo" title="Biblioteca" lede="Todos os materiais de estudo, num lugar só" />
+        <PageHeader kicker="Recursos de estudo" title="Biblioteca" lede="Materiais públicos e liberados para a sua conta" />
       </div>
 
       {materiais.length === 0 ? (
@@ -49,11 +64,7 @@ export default async function BibliotecaPage() {
                 </div>
               </div>
 
-              {material.fileUrl ? (
-                <DownloadMaterialButton materialId={material.id} fileUrl={material.fileUrl} />
-              ) : (
-                <span className="text-sm text-muted-foreground dark:text-muted-foreground flex-shrink-0">Em breve</span>
-              )}
+              <DownloadMaterialButton materialId={material.id} />
             </div>
           ))}
         </div>

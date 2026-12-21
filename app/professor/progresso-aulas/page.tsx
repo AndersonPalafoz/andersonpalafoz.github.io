@@ -302,11 +302,11 @@ export default function ProfessorProgressSpeakingPage() {
                         {attempts.map((attempt: any) => (
                           <div key={attempt.id} className="flex flex-col gap-3 rounded-xl border border-primary/25 bg-muted/60 dark:bg-background p-3 md:flex-row md:items-center">
                             <div className="flex-1">
-                              <p className="text-xs font-bold text-foreground dark:text-foreground">Tentativa #{attempt.attemptNumber} · {attempt.aiScore ?? "—"}/100</p>
+                              <p className="text-xs font-bold text-foreground dark:text-foreground">Tentativa #{attempt.attemptNumber} · Aguardando nota</p>
                               <p className="text-[11px] text-muted-foreground dark:text-muted-foreground">{attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString("pt-BR") : "Data não informada"}</p>
                             </div>
                             {attempt.audioResponseUrl && <audio controls src={attempt.audioResponseUrl} className="h-8 w-full md:w-56" />}
-                            <Button size="sm" variant="outline" onClick={() => { setSelectedAttemptId(attempt.id); setEvaluatingId(sub.id); setScoreVal(sub.score ?? attempt.aiScore ?? null); setFeedbackText(attempt.teacherFeedback || sub.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }} className="text-xs">Avaliar esta</Button>
+                            <Button size="sm" variant="outline" onClick={() => { setSelectedAttemptId(attempt.id); setEvaluatingId(sub.id); setScoreVal(sub.score ?? null); setFeedbackText(attempt.teacherFeedback || sub.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }} className="text-xs">Avaliar esta</Button>
                           </div>
                         ))}
                       </div>
@@ -373,7 +373,7 @@ export default function ProfessorProgressSpeakingPage() {
                       <div className="flex justify-end">
                         <Button
                           size="sm"
-                          onClick={() => { setEvaluatingId(sub.id); setSelectedAttemptId(attempts[0]?.id || null); setScoreVal(sub.score ?? attempts[0]?.aiScore ?? null); setFeedbackText(sub.teacherFeedback || attempts[0]?.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }}
+                          onClick={() => { setEvaluatingId(sub.id); setSelectedAttemptId(attempts[0]?.id || null); setScoreVal(sub.score ?? null); setFeedbackText(sub.teacherFeedback || attempts[0]?.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }}
                           className="bg-foreground text-background text-xs font-bold hover:bg-foreground/90"
                         >
                           Avaliar Submissão

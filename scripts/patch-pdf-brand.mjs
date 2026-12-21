@@ -20,8 +20,16 @@ for (const file of fs.readdirSync(dir).filter((name) => name.endsWith(".pdf"))) 
     };
     collect(page.node.get(PDFName.of("Contents")));
     for (const stream of streams) {
-      const text = Buffer.from(decodePDFRawStream(stream).decode()).toString("latin1");
-      if (!text.includes("AndersonEdu")) continue;
+      let text = Buffer.from(decodePDFRawStream(stream).decode()).toString("latin1");
+      const hasBrand = text.includes("AndersonEdu");
+      const hasInternalNote = text.includes("Assinatura do certificado") && text.includes("lacuna para revis");
+      if (!hasBrand && !hasInternalNote) continue;
+      if (hasInternalNote) {
+        // Remove a caixa interna de revisão (fundo, borda e camada de texto),
+        // sem aplicar assinatura nem alterar o conteúdo pedagógico.
+        text = text.replace(/q\n1 0 0 1 45\.1378 [0-9.]+ cm\nq\n\.996078 \.94902 \.94902 rg[\s\S]*?\nQ\nQ\nQ\n/, "");
+        replaced += 1;
+      }
       replaced += text.split("AndersonEdu").length - 1;
       const patched = Buffer.from(text.replaceAll("AndersonEdu", "Anderson Palafoz"), "latin1");
       page.node.set(PDFName.of("Contents"), doc.context.register(doc.context.flateStream(patched)));

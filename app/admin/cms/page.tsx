@@ -4,7 +4,6 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Trash2, Edit3, Save, Search, Globe, Layers, Loader2, ArrowLeft, Eye, UploadCloud, X, Smartphone, Tablet, Monitor, Folder, Undo2, Redo2, History, Copy, Clock } from "lucide-react";
-import { BrandEditor } from "./brand-editor";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +34,6 @@ interface RevisionItem {
 }
 
 const PAGE_OPTIONS = [
-  { value: "brand", label: "Marca, Logo e Identidade Visual" },
   { value: "global", label: "Global (Todo o site / Navbar / Rodapé)" },
   { value: "home", label: "Página Inicial (Home)" },
   { value: "sobre", label: "Sobre o Professor" },
@@ -577,7 +575,6 @@ export default function AdminCmsPage() {
 
         {/* Gerenciador de Mídia e Listagem Avançada com Filtros e Busca */}
         <div className="lg:col-span-2 space-y-6">
-          {selectedPageFilter === "brand" && <BrandEditor />}
 
           {/* Gerenciador de Mídia com Drag & Drop */}
           <div

@@ -4,7 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";
 import { db } from "@/lib/db";
-import { activities, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
+import { activities, courses, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
+import { hasCourseProgressAccess } from "@/lib/course-access";
 
 function activityIdFrom(params: { id: string }) {
   const value = Number(params.id);
@@ -38,6 +39,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
   if (!activity || !["listening", "speaking"].includes(activity.type)) return NextResponse.json({ error: "Atividade de Listening ou Speaking não encontrada." }, { status: 404 });
+  const course = await db.query.courses.findFirst({ where: eq(courses.id, activity.courseId) });
+  if (!(await hasCourseProgressAccess(user, course))) {
+    return NextResponse.json({ error: "Matricule-se no curso para registrar progresso." }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => ({}));
   const completed = body.completed !== false;

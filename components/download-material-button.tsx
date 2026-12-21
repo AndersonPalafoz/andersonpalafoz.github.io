@@ -3,13 +3,7 @@
 import { useState } from "react";
 import { Download, Lock } from "lucide-react";
 
-export function DownloadMaterialButton({
-  materialId,
-  fileUrl: defaultFileUrl,
-}: {
-  materialId: number;
-  fileUrl: string;
-}) {
+export function DownloadMaterialButton({ materialId }: { materialId: number }) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -40,8 +34,11 @@ export function DownloadMaterialButton({
         // Ignora erro de progresso
       }
 
-      const targetUrl = data.fileUrl || defaultFileUrl;
-      window.open(targetUrl, "_blank", "noopener,noreferrer");
+      if (!data.fileUrl) {
+        setErrorMessage("Arquivo ainda não disponível para este material.");
+        return;
+      }
+      window.open(data.fileUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
       console.error("Erro ao baixar material:", err);
       setErrorMessage("Erro ao verificar autorização de download.");

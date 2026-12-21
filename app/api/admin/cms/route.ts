@@ -41,6 +41,9 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { action, id, blockId, pageKey, sectionKey, title, content, status, contentType, orderIndex, tag } = body;
+    if (pageKey === "brand" || sectionKey === "site_logo_url") {
+      return NextResponse.json({ error: "Editor de marca desativado: a logo atual não é alterada pelo CMS." }, { status: 400 });
+    }
 
     if (action === "restore" && blockId && id) {
       const rev = await db.query.siteContentRevisions.findFirst({
