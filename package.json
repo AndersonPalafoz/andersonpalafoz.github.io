@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
-    "build": "NODE_ENV=production next build",
+    "build": "node scripts/patch-pdf-brand.mjs && NODE_ENV=production next build",
     "start": "next start",
     "lint": "eslint .",
     "check": "tsc --noEmit",
