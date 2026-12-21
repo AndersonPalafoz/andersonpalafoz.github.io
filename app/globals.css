@@ -113,12 +113,16 @@
 
   html {
     box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: clip;
     scroll-behavior: smooth;
     font-size: 16px;
     background: var(--canvas);
   }
 
   body {
+    max-width: 100%;
+    overflow-x: clip;
     background: var(--canvas);
     color: hsl(var(--foreground));
     font-family: Arial, Helvetica, sans-serif;
@@ -231,9 +235,21 @@
 
   img,
   video,
-  iframe {
+  iframe,
+  canvas,
+  svg {
     max-width: 100%;
+  }
+
+  img,
+  video,
+  iframe {
     height: auto;
+  }
+
+  pre,
+  code {
+    overflow-wrap: anywhere;
   }
 
   main.min-h-screen {
