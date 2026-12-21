@@ -31,4 +31,38 @@ describe("vitrine pública sem promessa vazia", () => {
     expect(faq).toContain("pelo menos 24 horas");
     expect(read("app/termos/page.tsx")).toContain("Termos e condições");
   });
+
+  it("sobre fala de Linguística Aplicada/autoetnografia, sem letramento étnico-racial nem nomes das filhas/jogos", () => {
+    const sobre = read("app/sobre/page.tsx");
+    const home = read("components/homepage-experience.tsx");
+    expect(sobre).toContain("Linguística Aplicada e Autoetnografia");
+    expect(sobre).toContain("Idiomas sem Fronteiras (IsF)");
+    expect(sobre).toContain("identidade cristã");
+    expect(sobre).toContain("sem proselitismo");
+    expect(sobre.toLowerCase()).not.toContain("letramento étnico-racial");
+    expect(sobre.toLowerCase()).not.toContain("representatividade étnico-racial");
+    for (const texto of [sobre, home]) {
+      expect(texto).not.toContain("Luna");
+      expect(texto).not.toContain("Thalita");
+      expect(texto).not.toContain("Bienal");
+    }
+    expect(home).toContain("Aprenda brincando");
+    expect(home).toContain("pai de duas meninas pequenas");
+    // Versículo do rodapé mantido por decisão do Anderson.
+    expect(read("components/footer.tsx")).toContain("Colossenses 3:23");
+  });
+
+  it("termos cobrem validade, cancelamento, reajuste, menor e entrega do PDF", () => {
+    const termos = read("app/termos/page.tsx");
+    expect(termos).toContain("Validade dos pacotes");
+    expect(termos).toContain("6 meses");
+    expect(termos).toContain("Cancelamento e reembolso");
+    expect(termos).toContain("direito de arrependimento em até 7 dias");
+    expect(termos).toContain("Reajuste de preços");
+    expect(termos).toContain("aviso de pelo menos 30 dias");
+    expect(termos).toContain("Alunos menores de idade");
+    expect(termos).toContain("responsável legal");
+    expect(termos).toContain("em até 1 dia útil");
+    expect(read("app/faq/page.tsx")).toContain("em até 1 dia útil");
+  });
 });
