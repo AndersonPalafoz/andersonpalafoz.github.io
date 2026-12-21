@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     const passwordLoginMethods = ["credentials", "external-password", "admin-created"];
     const canRecoverPassword = Boolean(
       user &&
-        passwordLoginMethods.includes(user.loginMethod) &&
+        passwordLoginMethods.includes(user.loginMethod ?? "") &&
         user.passwordHash &&
         !user.deletedAt &&
         !(user.loginMethod === "external-password" && user.mustChangePassword !== false),

@@ -97,7 +97,7 @@ export async function getAccessibleCourseIds(user: CourseAccessUser): Promise<nu
         ...purchaseRows.filter((row) => row.fulfilledAt).map((row) => row.courseId),
         ...grantRows.map((row) => row.courseId),
         ...offerRows.filter((row) => row.status !== "cancelled").map((row) => row.courseId),
-      ].filter((id): id is number => Number.isInteger(id) && id > 0),
+      ].filter((id): id is number => id !== null && Number.isInteger(id) && id > 0),
     ),
   );
 }
@@ -111,7 +111,7 @@ export async function getManuallyGrantedMaterialIds(user: CourseAccessUser): Pro
     .where(eq(manualAccessGrants.userId, user.id));
   return rows
     .map((row) => row.materialId)
-    .filter((id): id is number => Number.isInteger(id) && id > 0);
+    .filter((id): id is number => id !== null && Number.isInteger(id) && id > 0);
 }
 
 export function materialAccessWhere(user: CourseAccessUser, courseIds: number[], materialIds: number[]) {

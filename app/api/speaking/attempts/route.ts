@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
 import { createSpeakingAttempt, db, getSpeakingAttempts } from "@/lib/db";
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
     if (currentProgress) {
       await db.update(userActivityProgress).set({
         audioResponseUrl: uploaded.url,
-        score: null,
+        score: sql`NULL`,
         teacherFeedback: null,
         teacherAudioFeedbackUrl: null,
         submittedAt: new Date(),
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
         userId: user.id,
         activityId,
         audioResponseUrl: uploaded.url,
-        score: null,
+        score: sql`NULL`,
         teacherFeedback: null,
         teacherAudioFeedbackUrl: null,
         submittedAt: new Date(),

@@ -111,9 +111,9 @@ export default function PurchasesAndSubscriptionsPage() {
       const bytes = await createTablePdf("Histórico de compras — Anderson Palafoz", ["Curso", "Valor", "Data", "Status", "Sessão Stripe"], filteredPurchases.map((purchase) => [
         purchase.course.title,
         formatAmount(purchase),
-        new Date(purchase.purchasedAt).toLocaleDateString("pt-BR"),
+        purchase.purchasedAt ? new Date(purchase.purchasedAt).toLocaleDateString("pt-BR") : "Data não verificada",
         purchase.payment?.paymentStatus || "Pagamento não verificado",
-        purchase.checkoutSessionId,
+        purchase.checkoutSessionId || "não verificado",
       ]));
       downloadPdf(bytes, `historico-compras-${Date.now()}.pdf`);
       toast.success("Histórico exportado em PDF.");

@@ -238,9 +238,9 @@ export default function LessonPageClient() {
       const payload = await res.json();
       if (!res.ok) throw new Error(payload.error || "Erro ao salvar gravação.");
       setSpeakingHistory((current) => [payload.attempt, ...current]);
-      setLatestFeedback({ ...payload.attempt, previousScore, improvement });
+      setLatestFeedback({ ...payload.attempt, aiScore: null, aiFeedback: "Gravação recebida. Aguardando avaliação do professor.", teacherFeedback: null, teacherAudioFeedbackUrl: null, previousScore: null, improvement: null });
       setSpeakingReview(null);
-      toast.success(previousScore === null ? "Speaking concluído e gravação enviada." : "Regravação de Speaking salva e comparada.", {
+      toast.success("Gravação enviada. Aguardando avaliação do professor.", {
         action: {
           label: "Desfazer",
           onClick: () => {
