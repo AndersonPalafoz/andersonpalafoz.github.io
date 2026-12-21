@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { GraduationCap, ArrowRight } from "lucide-react";
-import { getTeacherDashboardData, getTeacherCourses, getTeacherStudents, getTeacherMaterials } from "@/lib/teacher";
+import { getTeacherDashboardData, getTeacherCourses, getTeacherStudents, getTeacherMaterials, getTeacherPendencias, getTeacherCourseContexts } from "@/lib/teacher";
+import { ProfessorPendenciasHoje, ProfessorCourseContexts } from "@/components/professor-pendencias-hoje";
 import { TeacherMaterialsZipExport } from "@/components/teacher-materials-zip-export";
 import { TeacherSearchWidget } from "@/components/teacher-search-widget";
 import { ProfessorSummaryDashboard } from "@/components/professor-summary-dashboard";
@@ -22,11 +23,13 @@ export default async function TeacherDashboardPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user || !canAccessProfessorPortal({ email: session.user.email, role: session.user.role as StoredRole })) redirect("/login?callbackUrl=/professor");
   const teacherEmail = session.user.email ?? undefined;
-  const [data, allCourses, allStudents, allMaterials] = await Promise.all([
+  const [data, allCourses, allStudents, allMaterials, pendencias, courseContexts] = await Promise.all([
     getTeacherDashboardData(teacherEmail),
     getTeacherCourses(teacherEmail),
     getTeacherStudents(teacherEmail),
     getTeacherMaterials(teacherEmail),
+    getTeacherPendencias(teacherEmail),
+    getTeacherCourseContexts(teacherEmail),
   ]);
 
   return (
@@ -71,6 +74,10 @@ export default async function TeacherDashboardPage() {
             </div>
           </div>
         </section>
+
+        <ProfessorPendenciasHoje pendencias={pendencias} />
+
+        <ProfessorCourseContexts groups={courseContexts} />
 
         {/* Painel Estatístico Estilo Dashboard do Aluno */}
         <StudentStyleDashboardStats
