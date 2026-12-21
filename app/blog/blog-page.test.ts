@@ -24,6 +24,14 @@ describe("Public blog usability contract", () => {
     expect(browser).toContain("/blog/${article.slug}");
   });
 
+  it("sends only article summaries to the client browser", () => {
+    const page = read("app/blog/page.tsx");
+    const browser = read("components/blog-browser.tsx");
+    expect(page).toContain("summarizeArticle(article.content)");
+    expect(browser).toContain("article.excerpt");
+    expect(browser).not.toContain("article.content");
+  });
+
   it("keeps the public CTA actionable instead of displaying a non-persisted newsletter form", () => {
     const page = read("app/blog/page.tsx");
     expect(page).toContain("/contato");

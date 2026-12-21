@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { BlogBrowser } from "@/components/blog-browser";
 import { getPublicArticles } from "@/lib/public-content";
+import { summarizeArticle } from "@/lib/blog-text";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 
@@ -13,7 +14,17 @@ export const metadata = {
 
 export default async function BlogPage() {
   const { articles: allArticles, available } = await getPublicArticles();
-  const articles = allArticles.filter((article) => article.published);
+  // Só resumo vai para o cliente: o texto inteiro fica no servidor/artigo.
+  const articles = allArticles
+    .filter((article) => article.published)
+    .map((article) => ({
+      id: article.id,
+      slug: article.slug,
+      title: article.title,
+      category: article.category,
+      published: article.published,
+      ...summarizeArticle(article.content),
+    }));
 
   return (
     <div className="w-full">

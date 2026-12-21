@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { HomepageContentHighlights } from "@/components/homepage-content-highlights";
 import { HomepageExperience } from "@/components/homepage-experience";
 import { getPublicArticles, getPublicMaterials } from "@/lib/public-content";
@@ -10,17 +9,15 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function HomePage() {
-  const [cookieStore, cmsHeroTitle, publicArticles, publicMaterials] = await Promise.all([
-    cookies(),
+  const [cmsHeroTitle, publicArticles, publicMaterials] = await Promise.all([
     getCmsContent("home", "hero_title", "Inglês com estrutura, conversa e acompanhamento de perto."),
     getPublicArticles(3),
     getPublicMaterials(3),
   ]);
   const heroTitle = cmsHeroTitle.trim() || "Inglês com estrutura, conversa e acompanhamento de perto.";
-  const showCookieNotice = !cookieStore.get("site-cookie-consent")?.value;
   const articles = publicArticles.articles.map((article) => ({
     title: article.title,
     slug: article.slug,
@@ -38,7 +35,7 @@ export default async function HomePage() {
   }));
 
   return (
-    <HomepageExperience showCookieNotice={showCookieNotice} heroTitle={heroTitle}>
+    <HomepageExperience heroTitle={heroTitle}>
       <HomepageContentHighlights articles={articles} materials={materials} />
     </HomepageExperience>
   );

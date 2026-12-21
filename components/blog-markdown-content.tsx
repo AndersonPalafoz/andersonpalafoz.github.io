@@ -4,23 +4,7 @@ import { useMemo } from "react";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 
-/** Converte Markdown em texto puro para excerto/busca (sem marcação visível). */
-export function stripMarkdown(source: string | null | undefined): string {
-  if (!source) return "";
-  return source
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`([^`]*)`/g, "$1")
-    .replace(/^#{1,6}\s+/gm, "")
-    .replace(/[*_~]{1,3}([^*_~]+)[*_~]{1,3}/g, "$1")
-    .replace(/^>\s?/gm, "")
-    .replace(/^[-*+]\s+/gm, "")
-    .replace(/^\d+\.\s+/gm, "")
-    .replace(/\n+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { stripMarkdown } from "@/lib/blog-text";
 
 function renderMarkdown(source: string): string {
   const rendered = marked.parse(source, { gfm: true, breaks: true });

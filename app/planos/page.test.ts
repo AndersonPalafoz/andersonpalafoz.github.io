@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const planosPage = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 const navbar = readFileSync(new URL("../../components/navbar.tsx", import.meta.url), "utf8");
 const footer = readFileSync(new URL("../../components/footer.tsx", import.meta.url), "utf8");
-const sitemap = readFileSync(new URL("../../public/sitemap.xml", import.meta.url), "utf8");
+const sitemap = readFileSync(new URL("../sitemap.ts", import.meta.url), "utf8");
 
 describe("planos e preços", () => {
   it("publica os três planos com os preços decididos", () => {
@@ -58,6 +58,6 @@ describe("planos e preços", () => {
   it("está ligada no menu, no rodapé e no sitemap", () => {
     expect(navbar).toContain('{ href: "/planos", label: "Planos" }');
     expect(footer).toContain('["Planos e preços", "/planos"]');
-    expect(sitemap).toContain("https://andersonpalafoz.vercel.app/planos");
+    expect(sitemap).toContain('path: "/planos"');
   });
 });

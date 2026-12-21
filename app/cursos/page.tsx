@@ -13,6 +13,7 @@ import { coursePurchases, enrollments, users, wishlistItems, courseOffers } from
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 import { PageHeader } from "@/components/page-header";
+import { unstable_cache } from "next/cache";
 
 export const metadata = {
   title: "Cursos de Inglês | Anderson Palafoz",
@@ -22,16 +23,44 @@ export const metadata = {
 
 const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2", "Básico", "Intermediário", "Avançado"];
 
+const getPublicCourseCatalog = unstable_cache(
+  async () => {
+    const rawCursos = await getCourses();
+    const cursosDb = rawCursos.filter((c) => Number(c.courseType) !== 4 && c.category !== "Curso Externo / Avulso" && isLearnerVisibleCourse(c));
+    const offers = cursosDb.length > 0
+      ? await db.select({
+          id: courseOffers.id,
+          courseId: courseOffers.courseId,
+          offerName: courseOffers.offerName,
+          academicTerm: courseOffers.academicTerm,
+          institution: courseOffers.institution,
+          modality: courseOffers.modality,
+          classDays: courseOffers.classDays,
+          classTime: courseOffers.classTime,
+        }).from(courseOffers).where(and(
+          inArray(courseOffers.courseId, cursosDb.map((course) => course.id)),
+          eq(courseOffers.status, "published"),
+          isNull(courseOffers.deletedAt),
+        )).catch((error) => {
+          console.error("CursosPage: failed to load published offers", error);
+          return [];
+        })
+      : [];
+    return { cursosDb, offers };
+  },
+  ["public-course-catalog"],
+  { revalidate: 300 },
+);
+
 export default async function CursosPage() {
   const session = await getServerSession(authOptions);
   const user = session?.user?.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
-  const [rawCursos, purchasedRows, enrollmentRows, wishlistRows] = await Promise.all([
-    getCourses(),
+  const [{ cursosDb, offers: offerRows }, purchasedRows, enrollmentRows, wishlistRows] = await Promise.all([
+    getPublicCourseCatalog(),
     user ? db.select({ courseId: coursePurchases.courseId }).from(coursePurchases).where(eq(coursePurchases.userId, user.id)) : Promise.resolve([]),
     user ? db.select({ courseId: enrollments.courseId }).from(enrollments).where(eq(enrollments.userId, user.id)) : Promise.resolve([]),
     user ? db.select({ courseId: wishlistItems.courseId }).from(wishlistItems).where(eq(wishlistItems.userId, user.id)) : Promise.resolve([]),
   ]);
-  const cursosDb = rawCursos.filter((c) => Number(c.courseType) !== 4 && c.category !== "Curso Externo / Avulso" && isLearnerVisibleCourse(c));
   const publishedOffersByCourse = new Map<number, Array<{
     id: number;
     offerName: string;
@@ -41,30 +70,10 @@ export default async function CursosPage() {
     classDays: string | null;
     classTime: string | null;
   }>>();
-  if (cursosDb.length > 0) {
-    try {
-      const offerRows = await db.select({
-        id: courseOffers.id,
-        courseId: courseOffers.courseId,
-        offerName: courseOffers.offerName,
-        academicTerm: courseOffers.academicTerm,
-        institution: courseOffers.institution,
-        modality: courseOffers.modality,
-        classDays: courseOffers.classDays,
-        classTime: courseOffers.classTime,
-      }).from(courseOffers).where(and(
-        inArray(courseOffers.courseId, cursosDb.map((course) => course.id)),
-        eq(courseOffers.status, "published"),
-        isNull(courseOffers.deletedAt),
-      ));
-      for (const offer of offerRows) {
-        const current = publishedOffersByCourse.get(offer.courseId) ?? [];
-        current.push(offer);
-        publishedOffersByCourse.set(offer.courseId, current);
-      }
-    } catch (error) {
-      console.error("CursosPage: failed to load published offers", error);
-    }
+  for (const offer of offerRows) {
+    const current = publishedOffersByCourse.get(offer.courseId) ?? [];
+    current.push(offer);
+    publishedOffersByCourse.set(offer.courseId, current);
   }
   const purchasedCourseIds = new Set(purchasedRows.map((row) => row.courseId));
   const enrolledCourseIds = new Set(enrollmentRows.map((row) => row.courseId));
