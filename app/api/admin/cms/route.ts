@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     const { action, id, blockId, pageKey, sectionKey, title, content, status, contentType, orderIndex, tag } = body;
     const definition = getCmsBlockDefinition(pageKey, sectionKey);
     if ((pageKey || sectionKey) && !definition) {
-      return NextResponse.json({ error: "CMS mínimo: só os blocos registrados e lidos pelo site são editáveis aqui. Marca/logo não é alterada pelo CMS." }, { status: 400 });
+      return NextResponse.json({ error: "CMS mínimo: só os blocos registrados e lidos pelo site são editáveis aqui. Editor de marca desativado: a logo atual não é alterada pelo CMS." }, { status: 400 });
     }
     if (definition && typeof content === "string" && content.trim().length > definition.maxLength) {
       return NextResponse.json({ error: `Texto longo demais para este bloco (máximo ${definition.maxLength} caracteres).` }, { status: 400 });
