@@ -21,7 +21,7 @@ export default function TesteDeNivelPage() {
           <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
             São 10 perguntas rápidas de gramática e vocabulário, do básico ao
             intermediário-avançado. No final você vê seu nível estimado (A1–B2) e o
-            próximo passo — e pode agendar uma aula experimental gratuita de 20
+            próximo passo — e pode agendar uma aula experimental gratuita de cerca de 30
             minutos para confirmar o nível em conversa comigo.
           </p>
         </div>

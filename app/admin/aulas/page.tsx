@@ -365,7 +365,7 @@ export default function AdminAulasPage() {
                       type="text"
                       value={formData.materialUrl}
                       onChange={(e) => setFormData({ ...formData, materialUrl: e.target.value })}
-                      placeholder="URL do PDF ou anexo (ex: /materiais/everyday-vocabulary-b1.pdf)"
+                      placeholder="URL do PDF ou anexo (ex: /materiais/50-frases-para-o-dia-a-dia-a1-a2.pdf)"
                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-border dark:border-border outline-none focus:border-primary transition bg-white dark:bg-card"
                     />
                   </div>

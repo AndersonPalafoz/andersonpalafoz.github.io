@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stripMarkdown, summarizeArticle } from "./blog-text";
+import { buildSearchIndex, stripMarkdown, summarizeArticle } from "./blog-text";
 
 describe("resumo do blog", () => {
   it("gera excerto curto e tempo de leitura sem devolver o texto inteiro", () => {
@@ -8,5 +8,7 @@ describe("resumo do blog", () => {
     expect(summary.excerpt.length).toBeLessThanOrEqual(280);
     expect(summary.readingTime).toBe(3);
     expect(stripMarkdown("**oi** [link](/blog)")).toBe("oi link");
+    expect(summary.searchIndex).toContain("palavra");
+    expect(buildSearchIndex("Inglês inglês AÇÃO ação")).toBe("ingles acao");
   });
 });

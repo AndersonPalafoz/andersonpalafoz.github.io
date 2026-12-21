@@ -13,6 +13,8 @@ describe("sitemap dinâmico", () => {
     expect(sitemap).toContain("/cursos/${course.id}");
     expect(sitemap).not.toContain("/admin");
     expect(sitemap).not.toContain("/dashboard");
+    expect(sitemap).not.toContain('path: "/privacidade"');
+    expect(sitemap).not.toContain('path: "/depoimentos"');
     expect(sitemap).toContain("Promise.allSettled");
   });
 });

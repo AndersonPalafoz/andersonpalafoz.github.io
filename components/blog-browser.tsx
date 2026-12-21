@@ -10,6 +10,7 @@ type BlogArticle = {
   slug: string;
   title: string;
   excerpt: string;
+  searchIndex?: string;
   readingTime: number;
   category: string | null;
   published: Date | string | null;
@@ -22,9 +23,9 @@ export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const categories = useMemo(() => ["Todos", ...Array.from(new Set(articles.map((article) => article.category).filter((value): value is string => Boolean(value))))], [articles]);
   const filteredArticles = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
+    const normalizedQuery = query.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
     return articles.filter((article) => {
-      const searchable = `${article.title} ${article.excerpt} ${article.category || ""}`.toLocaleLowerCase("pt-BR");
+      const searchable = `${article.title} ${article.excerpt} ${article.category || ""} ${article.searchIndex || ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
       return (!normalizedQuery || searchable.includes(normalizedQuery)) && (category === "Todos" || article.category === category);
     });
   }, [articles, category, query]);

@@ -351,11 +351,11 @@ export default function DashboardLayout({
             id="dashboard-mobile-navigation"
             className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-2xl md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
       >
-        <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="AndersonEdu — voltar à página inicial">
+        <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
           <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-black text-white shadow-lg shadow-primary/25">A</span>
           <span className="min-w-0">
-            <span className="block truncate text-base font-black leading-tight tracking-tight text-foreground">AndersonEdu</span>
-            <span className="block truncate text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Inglês · Anderson Palafoz</span>
+            <span className="block truncate text-base font-black leading-tight tracking-tight text-foreground">Anderson Palafoz</span>
+            <span className="block truncate text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Professor de Inglês</span>
           </span>
         </Link>
         <div className="flex items-center gap-3 border-b border-border/70 bg-card p-5">
