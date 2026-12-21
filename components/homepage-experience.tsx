@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, MessageCircle, X } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
@@ -14,8 +14,14 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
   return <div className={`home-reveal ${className}`}>{children}</div>;
 }
 
-export function HomepageExperience({ showCookieNotice, heroTitle, children }: { showCookieNotice: boolean; heroTitle: string; children?: ReactNode }) {
-  const [cookieVisible, setCookieVisible] = useState(showCookieNotice);
+export function HomepageExperience({ heroTitle, children }: { heroTitle: string; children?: ReactNode }) {
+  const cookieConsentMissing = useSyncExternalStore(
+    () => () => undefined,
+    () => !document.cookie.split("; ").some((item) => item.startsWith("site-cookie-consent=")),
+    () => false,
+  );
+  const [cookieDismissed, setCookieDismissed] = useState(false);
+  const cookieVisible = cookieConsentMissing && !cookieDismissed;
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("is-visible")), { threshold: 0.12 });
@@ -25,7 +31,7 @@ export function HomepageExperience({ showCookieNotice, heroTitle, children }: { 
 
   const closeCookies = (value: "accepted" | "dismissed") => {
     document.cookie = `site-cookie-consent=${value}; max-age=31536000; path=/; SameSite=Lax`;
-    setCookieVisible(false);
+    setCookieDismissed(true);
   };
 
   return <div className="homepage bg-white text-[#333333] dark:bg-[#211812] dark:text-[#F3F4F6]">
