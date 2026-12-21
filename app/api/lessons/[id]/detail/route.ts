@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { db, getLessonById, getModuleById, getCourseById } from "@/lib/db";
 import { getLessonBody, getLessonPedagogy } from "@/lib/lesson-pedagogy";
-import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, materials, lessonProgress, userActivityProgress, users } from "@/drizzle/schema";
-import { and, eq } from "drizzle-orm";
+import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, lessons, materials, lessonProgress, modules, userActivityProgress, users } from "@/drizzle/schema";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
 import { hasCourseContentAccess } from "@/lib/course-access";
 import { isSuperAdminRole } from "@/lib/role-capabilities";
@@ -82,9 +82,36 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       where: eq(materials.lessonId, lessonId),
     });
 
-    const lessonActivities = await db.query.activities.findMany({
+    const courseModules = lessonModule
+      ? await db.select({ id: modules.id, order: modules.order }).from(modules).where(eq(modules.courseId, lessonModule.courseId)).orderBy(asc(modules.order), asc(modules.id))
+      : [];
+    const courseLessons = courseModules.length
+      ? await db.select({ id: lessons.id, title: lessons.title, moduleId: lessons.moduleId, order: lessons.order }).from(lessons).where(inArray(lessons.moduleId, courseModules.map((item) => item.id)))
+      : [];
+    const moduleOrder = new Map(courseModules.map((item, index) => [item.id, index]));
+    const orderedLessons = [...courseLessons].sort((a, b) =>
+      (moduleOrder.get(a.moduleId) ?? 0) - (moduleOrder.get(b.moduleId) ?? 0) || a.order - b.order || a.id - b.id,
+    );
+    const lessonIndex = orderedLessons.findIndex((item) => item.id === lessonId);
+    const navigation = {
+      previous: lessonIndex > 0 ? orderedLessons[lessonIndex - 1] : null,
+      next: lessonIndex >= 0 && lessonIndex < orderedLessons.length - 1 ? orderedLessons[lessonIndex + 1] : null,
+    };
+
+    const allCourseActivities = await db.query.activities.findMany({
       where: eq(activities.courseId, lessonModule?.courseId || 0),
     });
+    const taggedActivities = allCourseActivities.filter((activity) => {
+      const metadata = activity.metadata as { lessonId?: number } | null;
+      return metadata?.lessonId === lessonId;
+    });
+    // Atividade de curso sem vínculo com aula não se repete em todas: fica
+    // só na primeira aula, até ser vinculada explicitamente a uma aula.
+    const lessonActivities = taggedActivities.length > 0
+      ? taggedActivities
+      : lessonIndex === 0
+        ? allCourseActivities.filter((activity) => !(activity.metadata as { lessonId?: number } | null)?.lessonId)
+        : [];
 
     const progressRecord = activeUser
       ? await db.query.lessonProgress.findFirst({
@@ -102,8 +129,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       lesson: { ...lesson, audioUrl: await signedLessonAudio(lesson.audioUrl), content: getLessonBody(lesson.content), pedagogy: getLessonPedagogy(lesson.content) },
       module: lessonModule,
       course: course ? { ...course, audioUrl: await signedLessonAudio(course.audioUrl) } : course,
-      materials: lessonMaterials,
+      materials: lessonMaterials.map(({ fileUrl: _fileUrl, ...material }) => material),
       activities: lessonActivities,
+      navigation,
       completed: progressRecord?.completed === 1,
       activityProgress: await Promise.all(activityProgress.map(async (progress) => ({ ...progress, audioResponseUrl: null, teacherAudioFeedbackUrl: await signedFeedback(progress.teacherAudioFeedbackUrl) }))),
     }, { headers: { "Cache-Control": "private, no-store" } });

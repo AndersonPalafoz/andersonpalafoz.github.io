@@ -7,9 +7,9 @@ const registrationPage = readFileSync(new URL("./cadastro/page.tsx", import.meta
 const professorPage = readFileSync(new URL("./professor/alunos/page.tsx", import.meta.url), "utf8");
 
 describe("role request and teacher moderation contract", () => {
-  it("keeps role requests explicit and pending", () => {
+  it("keeps role requests explicit without downgrading approved accounts", () => {
     expect(requestRoleRoute).toContain("requestedRole");
-    expect(requestRoleRoute).toContain('approvalStatus: "pending"');
+    expect(requestRoleRoute).toContain('currentUser.approvalStatus === "approved" ? "approved" : "pending"');
     expect(requestRoleRoute).toContain('new Set(["student", "professor"])');
   });
 

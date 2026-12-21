@@ -166,6 +166,8 @@ export default function AdminDashboardPage() {
       { href: "/admin/cupons", label: "Stripe e cupons", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
       { href: "/admin/auditoria", label: "Auditoria", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
     ] : []),
+    { href: "/admin/matriculas", label: "Matrículas", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
+    { href: "/admin/liberacao-acesso", label: "Liberação de acesso", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
     { href: "/admin/cursos", label: "Gerenciar cursos", mobile: true, wideMobile: true, tone: "border-transparent bg-primary text-primary-foreground shadow-sm shadow-primary/20" },
   ];
 
