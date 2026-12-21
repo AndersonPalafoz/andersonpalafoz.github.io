@@ -96,7 +96,7 @@ describe("vitrine pública sem promessa vazia", () => {
     expect(login).not.toContain("<main");
     const globals = read("app/globals.css");
     expect(globals).not.toContain(".public-hero::after");
-    expect(globals).toContain("font-size: 0.75rem");
+    expect(globals).toContain("font-size: 1rem");
     expect(globals).toContain("--shadow-soft: 6px 6px 0 rgba(0, 0, 0, 0.45)");
   });
 });

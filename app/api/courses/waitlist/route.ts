@@ -1,51 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { courses, users } from "@/drizzle/schema";
-import { eq } from "drizzle-orm";
-import postgres from "postgres";
+import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 
 export const dynamic = "force-dynamic";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const courseId = body.courseId ? Number(body.courseId) : null;
-    if (!courseId) {
+    const ip = getRequestIp(request.headers);
+    if (!(await allowLimitedRequest("course-waitlist-ip", ip, 20))) {
+      return NextResponse.json(
+        { error: "Muitas tentativas. Tente novamente mais tarde." },
+        { status: 429 },
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    const courseId = Number(body?.courseId);
+    if (!Number.isInteger(courseId) || courseId <= 0) {
       return NextResponse.json({ error: "ID do curso inválido." }, { status: 400 });
     }
 
     const session = await getServerSession(authOptions);
     let userId: number | null = null;
-    let email = body.email?.trim();
+    let email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
 
     if (session?.user?.email) {
-      email = session.user.email;
+      email = session.user.email.trim().toLowerCase();
       const user = await db.query.users.findFirst({ where: eq(users.email, email) });
       if (user) userId = user.id;
     }
 
-    if (!email || !email.includes("@")) {
+    if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
       return NextResponse.json({ error: "Informe um e-mail válido para receber o aviso." }, { status: 400 });
     }
 
-    const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
+    if (!(await allowLimitedRequest("course-waitlist-email", email, 5))) {
+      return NextResponse.json(
+        { error: "Muitas tentativas. Tente novamente mais tarde." },
+        { status: 429 },
+      );
+    }
+
+    const course = await db.query.courses.findFirst({
+      columns: { id: true },
+      where: and(eq(courses.id, courseId), isNull(courses.deletedAt)),
+    });
     if (!course) {
       return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
     }
 
-    // Inserção direta via postgres driver para evitar falhas de Drizzle em tabelas adicionadas dinamicamente
-    const sql = postgres(process.env.NEON_DATABASE_URL || "", { prepare: false, max: 1 });
-    try {
-      await sql`
-        INSERT INTO course_waitlist ("courseId", "userId", email)
-        VALUES (${courseId}, ${userId}, ${email})
-        ON CONFLICT ("courseId", email) DO NOTHING
-      `;
-    } finally {
-      await sql.end({ timeout: 3 });
-    }
+    // Reusa o pool Drizzle existente; abrir um cliente postgres por requisição
+    // desperdiçava conexões justamente num endpoint público.
+    await db.execute(sql`
+      INSERT INTO course_waitlist ("courseId", "userId", email)
+      VALUES (${courseId}, ${userId}, ${email})
+      ON CONFLICT ("courseId", email) DO NOTHING
+    `);
 
     return NextResponse.json({ success: true, message: "Você será avisado assim que o conteúdo for publicado!" });
   } catch (error) {

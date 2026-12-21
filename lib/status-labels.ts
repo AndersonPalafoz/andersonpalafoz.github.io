@@ -13,7 +13,7 @@ const STUDENT_STATUS: Record<string, StatusMeta> = {
 };
 
 export function studentStatusMeta(status?: string | null): StatusMeta {
-  if (!status) return STUDENT_STATUS.active;
+  if (!status) return { label: "Sem status", className: "bg-muted text-muted-foreground dark:text-muted-foreground" };
   return STUDENT_STATUS[status] ?? { label: status, className: "bg-muted text-muted-foreground dark:text-muted-foreground" };
 }
 
@@ -22,6 +22,7 @@ const ROLE_LABELS: Record<string, string> = {
   student: "Aluno",
   admin: "Administrador",
   superadmin: "Superadmin",
+  super_admin: "Superadmin",
   professor: "Professor",
   teacher: "Professor",
 };

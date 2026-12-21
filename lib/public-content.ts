@@ -16,9 +16,13 @@ export async function getPublicArticles(limit?: number) {
       ...(limit ? { limit } : {}),
     });
 
-    // Fonte única exibida: artigos publicados no banco. O artigo estático é
-    // apenas reserva enquanto o banco ainda não tem nenhum artigo publicado.
-    const displayedArticles = rows.length > 0 ? rows : STATIC_ARTICLES;
+    // O artigo editorial estático continua publicado ao lado dos artigos do
+    // banco; se o CMS publicar o mesmo slug, a versão do banco prevalece.
+    const databaseSlugs = new Set(rows.map((article) => article.slug));
+    const displayedArticles = [
+      ...rows,
+      ...STATIC_ARTICLES.filter((article) => !databaseSlugs.has(article.slug)),
+    ].sort((a, b) => new Date(b.published ?? 0).getTime() - new Date(a.published ?? 0).getTime());
     return {
       articles: limit ? displayedArticles.slice(0, limit) : displayedArticles,
       available: true as const,
@@ -52,5 +56,24 @@ export async function getPublicMaterials(limit?: number) {
       materials: [],
       available: false as const,
     };
+  }
+}
+
+export async function getPublicArticleBySlug(slug: string) {
+  const fallback = STATIC_ARTICLES.find((article) => article.slug === slug) ?? null;
+  try {
+    const publishedBefore = new Date();
+    const article = await db.query.articles.findFirst({
+      where: and(
+        eq(articles.slug, slug),
+        isNull(articles.deletedAt),
+        isNotNull(articles.published),
+        lte(articles.published, publishedBefore),
+      ),
+    });
+    return { article: article ?? fallback, available: true as const };
+  } catch (error) {
+    console.info("Public article is temporarily unavailable:", error);
+    return { article: fallback, available: true as const };
   }
 }

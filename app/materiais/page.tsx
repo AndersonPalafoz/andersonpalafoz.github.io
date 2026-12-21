@@ -108,8 +108,9 @@ export default function MateriaisPage() {
   // A vitrine (materiais em destaque) é estática e fica fora do banco;
   // o contador precisa somá-la ao total da biblioteca para refletir
   // tudo o que a página realmente exibe.
-  const totalDisponivel = meta.total + TOTAL_MATERIAIS_VITRINE;
   const filtroAtivo = searchQuery.trim() !== "" || selectedLevel !== "all" || selectedCategory !== "all";
+  const totalVitrineExibida = filtroAtivo ? 0 : TOTAL_MATERIAIS_VITRINE;
+  const totalDisponivel = meta.total + totalVitrineExibida;
 
   return (
     <div className="w-full">
@@ -144,12 +145,14 @@ export default function MateriaisPage() {
                 />
               </div>
 
-              <div className="flex flex-wrap gap-4 items-center justify-between pt-2" aria-label="Filtros da biblioteca">
+              <div className="flex flex-wrap gap-4 items-center justify-between pt-2" role="group" aria-label="Filtros da biblioteca">
                 <div className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
-                  <span className="text-xs font-bold uppercase text-muted-foreground flex items-center gap-1">
+                  <span className="text-base font-bold uppercase text-muted-foreground flex items-center gap-1">
                     <Filter size={14} aria-hidden="true" /> Nível:
                   </span>
                   <button
+                    type="button"
+                    aria-pressed={selectedLevel === "all"}
                     onClick={() => { setSelectedLevel("all"); setPage(1); }}
                     className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
                       selectedLevel === "all" ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
@@ -159,6 +162,8 @@ export default function MateriaisPage() {
                   </button>
                   {niveis.map((niv) => (
                     <button
+                      type="button"
+                      aria-pressed={selectedLevel === niv}
                       key={niv}
                       onClick={() => { setSelectedLevel(niv); setPage(1); }}
                       className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
@@ -171,8 +176,10 @@ export default function MateriaisPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
-                  <span className="text-xs font-bold uppercase text-muted-foreground">Categoria:</span>
+                  <span className="text-base font-bold uppercase text-muted-foreground">Categoria:</span>
                   <button
+                    type="button"
+                    aria-pressed={selectedCategory === "all"}
                     onClick={() => { setSelectedCategory("all"); setPage(1); }}
                     className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
                       selectedCategory === "all" ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
@@ -182,6 +189,8 @@ export default function MateriaisPage() {
                   </button>
                   {categorias.map((cat) => (
                     <button
+                      type="button"
+                      aria-pressed={selectedCategory === cat}
                       key={cat}
                       onClick={() => { setSelectedCategory(cat); setPage(1); }}
                       className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
@@ -198,8 +207,8 @@ export default function MateriaisPage() {
         </div>
       </section>
 
-      {/* Lista de Materiais */}
-      <MateriaisVitrine />
+      {/* A vitrine estática não participa da busca/filtros da biblioteca. */}
+      {!filtroAtivo && <MateriaisVitrine />}
 
       <section className="py-16 px-4 md:px-8 lg:px-16 bg-muted/60 dark:bg-background">
         <div className="max-w-7xl mx-auto">
@@ -274,11 +283,11 @@ export default function MateriaisPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{material.category}</span>
-                        <span className="rounded-lg bg-primary/10 px-3 py-1 text-xs font-bold text-primary dark:bg-brand-950 dark:text-brand-300">
+                        <span className="text-base font-semibold uppercase tracking-wider text-muted-foreground">{material.category}</span>
+                        <span className="rounded-lg bg-primary/10 px-3 py-1 text-base font-bold text-primary dark:bg-brand-950 dark:text-brand-300">
                           {material.level}
                         </span>
-                        {completedMaterialIds.includes(Number(material.id)) && <span className="inline-flex items-center gap-1 rounded-lg bg-success-50 px-3 py-1 text-xs font-bold text-success-700 dark:bg-success-950/60 dark:text-success-300"><CheckCircle2 size={13} aria-hidden="true" /> Concluído</span>}
+                        {completedMaterialIds.includes(Number(material.id)) && <span className="inline-flex items-center gap-1 rounded-lg bg-success-50 px-3 py-1 text-base font-bold text-success-700 dark:bg-success-950/60 dark:text-success-300"><CheckCircle2 size={13} aria-hidden="true" /> Concluído</span>}
                       </div>
                       <h3 className="mt-2 text-xl font-bold text-foreground transition-colors group-hover:text-primary dark:text-foreground dark:group-hover:text-brand-300">
                         {material.title}
@@ -329,7 +338,7 @@ export default function MateriaisPage() {
               ) : (
                 <p className="text-base text-muted-foreground dark:text-muted-foreground">Todos os {totalDisponivel} materiais disponíveis foram carregados.</p>
               )}
-              <p className="text-base text-muted-foreground dark:text-muted-foreground">Exibindo {filteredMaterials.length + TOTAL_MATERIAIS_VITRINE} de {totalDisponivel} materiais</p>
+              <p className="text-base text-muted-foreground dark:text-muted-foreground">Exibindo {filteredMaterials.length + totalVitrineExibida} de {totalDisponivel} materiais</p>
             </div>
           )}
         </div>

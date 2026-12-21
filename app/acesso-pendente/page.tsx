@@ -3,13 +3,14 @@ import Link from "next/link";
 import { Clock3 } from "lucide-react";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Acesso pendente | Anderson Palafoz",
   description: "Sua conta está aguardando aprovação. Eu analiso seu pedido antes de liberar o acesso.",
 };
 
 export default function PendingAccessPage() {
   return (
-    <main className="site-shell flex min-h-[70vh] items-center justify-center bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-20">
+    <div className="site-shell flex min-h-[70vh] items-center justify-center bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-20">
       <section className="surface-card w-full max-w-xl p-8 text-center sm:p-12">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-border bg-muted text-warn-600 dark:border-border dark:bg-muted dark:text-warn-300" aria-hidden="true">
           <Clock3 size={24} />
@@ -28,6 +29,6 @@ export default function PendingAccessPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

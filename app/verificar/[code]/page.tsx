@@ -29,27 +29,20 @@ export async function generateMetadata({ params }: Props): Promise<any> {
     .limit(1);
 
   const title = cert.length > 0 ? `Certificado de Conclusão — ${cert[0].studentName} (${cert[0].courseTitle})` : "Verificação de Certificado | Anderson Palafoz";
-  const description = "Certificado oficial emitido por Anderson Palafoz. Documento autenticado.";
+  const description = "Certificado de conclusão verificável pelo código de autenticidade.";
 
   return {
     title,
     description,
+    robots: { index: false, follow: false },
     openGraph: {
       title,
       description,
       type: "article",
-      url: `https://andersonpalafoz.vercel.app/verificar/${code}`,
-      images: [
-        {
-          url: "https://andersonpalafoz.vercel.app/og-certificate.png",
-          width: 1200,
-          height: 630,
-          alt: "Certificado Oficial Anderson Palafoz",
-        },
-      ],
+      url: `https://andersonpalafoz.vercel.app/verificar/${encodeURIComponent(code)}`,
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title,
       description,
     },
@@ -77,19 +70,19 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
 
   if (cert.length === 0) {
     return (
-      <main className="site-shell flex min-h-screen items-center justify-center bg-muted/60 p-6 text-foreground dark:bg-background dark:text-foreground">
+      <div className="site-shell flex min-h-screen items-center justify-center bg-muted/60 p-6 text-foreground dark:bg-background dark:text-foreground">
         <EmptyState
           icon={<ShieldCheck size={24} />}
           title="Certificado Não Encontrado"
           description={<>O código de autenticidade informado ({code}) não corresponde a nenhum certificado válido emitido na plataforma.</>}
           action={
-            <Link href="/" className="btn-primary inline-flex min-h-11 items-center justify-center text-xs">
+            <Link href="/" className="btn-primary inline-flex min-h-11 items-center justify-center text-base">
               Voltar ao Início
             </Link>
           }
           className="w-full max-w-md p-8 text-center"
         />
-      </main>
+      </div>
     );
   }
 
@@ -116,34 +109,34 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
     <div className="site-shell min-h-screen bg-muted/60 pb-16 text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border bg-white dark:border-border dark:bg-card">
         <div className="page-container py-6 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary">
+          <Link href="/" className="inline-flex items-center gap-2 text-base font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary">
             <ArrowLeft size={16} /> Anderson Palafoz
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-500/10 px-3 py-1 text-xs font-bold text-success-700 dark:text-success-300">
-            <CheckCircle2 size={14} /> Documento Oficial Autêntico
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-500/10 px-3 py-1 text-base font-bold text-success-700 dark:text-success-300">
+            <CheckCircle2 size={14} /> Certificado verificável
           </span>
         </div>
       </header>
 
-      <main className="page-container mt-10 max-w-2xl">
+      <div className="page-container mt-10 max-w-2xl">
         <section className="surface-card space-y-6 p-8 sm:p-10">
           <div className="text-center space-y-2 border-b border-border dark:border-border pb-6">
             <div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
               <Award size={32} />
             </div>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Validação de Autenticidade</p>
+            <p className="text-base font-black uppercase tracking-[0.2em] text-primary">Validação de Autenticidade</p>
             <h1 className="text-2xl font-black text-foreground sm:text-3xl">{item.courseTitle}</h1>
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground">Nível {item.level} • Concluído em {new Date(item.issuedAt).toLocaleDateString("pt-BR")}</p>
+            <p className="text-base text-muted-foreground dark:text-muted-foreground">Nível {item.level} • Concluído em {new Date(item.issuedAt).toLocaleDateString("pt-BR")}</p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 text-sm bg-muted/30 p-5 rounded-2xl border border-border/50">
+          <div className="grid gap-4 sm:grid-cols-2 text-base bg-muted/30 p-5 rounded-2xl border border-border/50">
             <div>
-              <p className="text-xs font-bold text-muted-foreground dark:text-muted-foreground uppercase">Titular do Certificado</p>
+              <p className="text-base font-bold text-muted-foreground dark:text-muted-foreground uppercase">Titular do Certificado</p>
               <p className="mt-1 font-black text-foreground text-base">{item.studentName || "Aluno(a)"}</p>
             </div>
             <div>
-              <p className="text-xs font-bold text-muted-foreground dark:text-muted-foreground uppercase">Código de Autenticidade</p>
-              <p className="mt-1 font-mono font-bold text-foreground text-xs bg-background p-2 rounded-lg border border-border">{item.certificateCode}</p>
+              <p className="text-base font-bold text-muted-foreground dark:text-muted-foreground uppercase">Código de Autenticidade</p>
+              <p className="mt-1 font-mono font-bold text-foreground text-base bg-background p-2 rounded-lg border border-border">{item.certificateCode}</p>
             </div>
           </div>
 
@@ -151,26 +144,26 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
             <div className="flex items-center gap-3">
               {qrDataUrl && <img src={qrDataUrl} alt="QR Code para validar este certificado" className="h-20 w-20 rounded-lg border border-border bg-white p-1" />}
               <div>
-                <p className="text-xs font-bold text-foreground">Validação pública</p>
-                <p className="mt-1 max-w-xs text-xs text-muted-foreground dark:text-muted-foreground">Escaneie o QR Code ou use o código de autenticidade acima.</p>
+                <p className="text-base font-bold text-foreground">Validação pública</p>
+                <p className="mt-1 max-w-xs text-base text-muted-foreground dark:text-muted-foreground">Escaneie o QR Code ou use o código de autenticidade acima.</p>
               </div>
             </div>
             <div className="flex flex-col items-start gap-3 sm:items-end">
-              <p className="text-xs text-muted-foreground dark:text-muted-foreground">Emitido digitalmente com assinatura oficial da plataforma.</p>
+              <p className="text-base text-muted-foreground dark:text-muted-foreground">{item.signedPdfUrl ? "PDF assinado disponível para download." : "Documento digital verificável pelo código de autenticidade."}</p>
               {downloadUrl && (
               <a
                 href={downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-xs font-bold text-white transition hover:bg-primary/90 shadow-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-bold text-white transition hover:bg-primary/90 shadow-sm"
               >
-                <Download size={15} /> Baixar PDF Oficial
+                <Download size={15} /> Baixar PDF do certificado
               </a>
               )}
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

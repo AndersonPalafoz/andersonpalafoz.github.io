@@ -246,6 +246,8 @@
   /* Compatibilidade com páginas que usam classes de cinza/vermelho
      diretas: no dark mode elas passam a seguir os tokens. */
   .dark .bg-white { background-color: hsl(var(--card)) !important; }
+  .dark .bg-primary { background-color: #B5121B !important; }
+  .dark .text-primary { color: #EF9E9E !important; }
   .dark .bg-gray-50, .dark .bg-slate-50 { background-color: hsl(var(--background)) !important; }
   .dark .bg-gray-100, .dark .bg-gray-200, .dark .bg-slate-100 { background-color: hsl(var(--muted)) !important; }
   .dark .bg-red-50 { background-color: hsl(0 40% 19%) !important; }
@@ -277,7 +279,7 @@
   }
 
   .eyebrow {
-    @apply inline-flex items-center rounded-lg border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-brand-800 dark:border-brand-900 dark:bg-brand-950/60 dark:text-brand-300;
+    @apply inline-flex items-center rounded-lg border border-brand-100 bg-brand-50 px-3 py-1 text-base font-black uppercase tracking-[0.08em] text-brand-800 dark:border-brand-900 dark:bg-brand-950/60 dark:text-brand-300;
   }
 
   .section-kicker {
@@ -287,9 +289,9 @@
     border-left: 3px solid #B5121B;
     padding-left: 0.55rem;
     color: var(--brand-700);
-    font-size: 0.75rem;
+    font-size: 1rem;
     font-weight: 900;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
@@ -310,7 +312,7 @@
   }
 
   .muted-label {
-    @apply text-xs font-black uppercase tracking-[0.16em] text-muted-foreground;
+    @apply text-base font-black uppercase tracking-[0.08em] text-muted-foreground;
   }
 
   .card {
@@ -364,7 +366,7 @@
 
   /* Selo vermelho suave para informações secundárias. */
   .badge-red {
-    @apply inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-100;
+    @apply inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1 text-base font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-100;
   }
 
   /* Régua dupla vermelha da marca, para separar seções. */
@@ -376,8 +378,8 @@
   }
 
   .data-table { @apply w-full overflow-hidden rounded-2xl border border-border bg-card; }
-  .data-table th { @apply bg-muted/60 px-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.14em] text-muted-foreground; }
-  .data-table td { @apply border-t border-border/70 px-4 py-3 text-sm text-foreground; }
+  .data-table th { @apply bg-muted/60 px-4 py-3 text-left text-base font-black uppercase tracking-[0.08em] text-muted-foreground; }
+  .data-table td { @apply border-t border-border/70 px-4 py-3 text-base text-foreground; }
   .field-control { @apply h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground shadow-sm transition focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/10; }
 
   .empty-state {
@@ -530,7 +532,7 @@
   --foreground: 0 0% 100% !important;
   --card: 0 0% 5% !important;
   --card-foreground: 0 0% 100% !important;
-  --primary: 0 100% 50% !important;
+  --primary: 358 85% 39% !important;
   --primary-foreground: 0 0% 100% !important;
   --border: 0 0% 100% !important;
   --input: 0 0% 100% !important;

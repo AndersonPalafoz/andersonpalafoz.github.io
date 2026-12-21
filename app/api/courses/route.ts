@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { asc, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses } from "@/drizzle/schema";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
@@ -25,8 +26,43 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    const courseList = await db.select().from(courses).limit(100);
-    return NextResponse.json(courseList.filter(isLearnerVisibleCourse));
+    // Projeção pública: IDs do Stripe, links do Drive, redirecionamento externo
+    // e campos internos nunca saem nesta rota sem autenticação.
+    const courseList = await db
+      .select({
+        id: courses.id,
+        title: courses.title,
+        description: courses.description,
+        level: courses.level,
+        category: courses.category,
+        modules: courses.modules,
+        instructor: courses.instructor,
+        modality: courses.modality,
+        isFree: courses.isFree,
+        price: courses.price,
+        imageUrl: courses.imageUrl,
+        classDays: courses.classDays,
+        classTime: courses.classTime,
+        workloadHours: courses.workloadHours,
+        startDate: courses.startDate,
+        endDate: courses.endDate,
+        durationType: courses.durationType,
+        durationValue: courses.durationValue,
+        durationUnit: courses.durationUnit,
+        hasUnits: courses.hasUnits,
+        unitCount: courses.unitCount,
+        courseType: courses.courseType,
+        createdAt: courses.createdAt,
+        updatedAt: courses.updatedAt,
+      })
+      .from(courses)
+      .where(isNull(courses.deletedAt))
+      .orderBy(asc(courses.id))
+      .limit(100);
+    return NextResponse.json(
+      { courses: courseList.filter(isLearnerVisibleCourse) },
+      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+    );
   } catch (error) {
     console.error("Error fetching courses:", error);
     return NextResponse.json(

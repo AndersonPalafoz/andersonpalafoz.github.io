@@ -56,7 +56,7 @@ export default function CadastroPage() {
   };
 
   return (
-    <main className="site-shell min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-12 lg:px-8">
+    <div className="site-shell min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-8">
         <section className="min-w-0">
           <p className="section-kicker">Primeiro acesso</p>
@@ -104,6 +104,6 @@ export default function CadastroPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

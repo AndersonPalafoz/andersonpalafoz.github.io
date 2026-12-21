@@ -8,7 +8,8 @@ describe("Blog API Contract", () => {
     const pageSource = readFileSync(join(process.cwd(), "app/blog/[slug]/page.tsx"), "utf8");
 
     expect(routeSource).toContain("getPublicArticles(100)");
-    expect(routeSource).toContain("return NextResponse.json({ articles })");
-    expect(pageSource).toContain("data.articles");
+    expect(routeSource).toContain("{ articles }");
+    expect(routeSource).toContain("getPublicArticleBySlug(slug)");
+    expect(pageSource).toContain("data.article");
   });
 });

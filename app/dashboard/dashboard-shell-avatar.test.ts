@@ -20,6 +20,6 @@ describe("avatar da barra lateral", () => {
   });
 
   it("permite cache somente privado da resposta autenticada de perfil", () => {
-    expect(profileRoute).toContain('"Cache-Control": "private, max-age=300, stale-while-revalidate=86400"');
+    expect(profileRoute).toContain('"Cache-Control": "private, no-store"');
   });
 });

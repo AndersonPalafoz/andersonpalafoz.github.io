@@ -381,7 +381,7 @@ export async function buildCertificatePdf(input: CertificatePdfInput) {
     thickness: 1,
     color: graphite,
   });
-  page.drawText("Documento digital assinado", {
+  page.drawText(input.signatureImageBytes?.length ? "Documento digital assinado" : "Documento digital verificável pelo código", {
     x: 560,
     y: 98,
     size: 10,

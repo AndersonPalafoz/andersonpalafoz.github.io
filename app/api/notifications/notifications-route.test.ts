@@ -8,6 +8,9 @@ describe("notifications route contract", () => {
     expect(source).toContain("getServerSession");
     expect(source).toContain("eq(notifications.userId, user.id)");
     expect(source).toContain("limit(50)");
+    expect(source).toContain('searchParams.get("count") === "1"');
+    expect(source).toContain("isNull(notifications.readAt)");
+    expect(source).toContain('"Cache-Control": "private, no-store"');
     expect(source).toContain("export async function PATCH");
     expect(source).toContain("readAt: new Date()");
   });

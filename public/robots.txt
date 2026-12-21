@@ -1,14 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin/
-Disallow: /professor/
-Disallow: /dashboard/
-Disallow: /cadastro/
-Disallow: /login/
-Disallow: /primeiro-acesso/
-Disallow: /redefinir-senha/
-Disallow: /acesso-pendente/
-Disallow: /acesso-negado/
-Disallow: /verificar/
 Sitemap: https://andersonpalafoz.vercel.app/sitemap.xml
