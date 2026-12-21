@@ -166,6 +166,7 @@ describe("API de Speaking — autorização por curso e turma", () => {
     expect(sql).toContain('"approvalStatus"');
     expect(sql).toContain('"deletedAt" is null');
     expect(sql).not.toContain('"course_offer_teacher_assignments"');
-    expect(params).toEqual(expect.arrayContaining([3, "admin", "approved"]));
+    expect(sql).toContain("'super_admin'");
+    expect(params).toEqual(expect.arrayContaining([3, "approved"]));
   });
 });

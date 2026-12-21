@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -90,7 +91,7 @@ export const authOptions: NextAuthOptions = {
               googleAccountId: account.providerAccountId,
               googleEmail: user.email,
               account,
-              authorizedRole: existingUser?.role === "admin" ? "admin" : existingUser?.role === "professor" ? "teacher" : "student",
+              authorizedRole: isAdminRole(existingUser?.role) ? "admin" : existingUser?.role === "professor" ? "teacher" : "student",
             });
           }
         }

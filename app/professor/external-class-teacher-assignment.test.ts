@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
 const route = readFileSync(resolve(root, "app/api/professor/external-classes/route.ts"), "utf8");
-const page = readFileSync(resolve(root, "app/professor/turmas-externas/page.tsx"), "utf8");
+const manager = readFileSync(resolve(root, "components/external-classes-manager.tsx"), "utf8");
 
 describe("atribuição de professores em turmas externas", () => {
   it("mantém o vínculo persistente e a autorização por turma própria ou atribuída", () => {
@@ -19,9 +19,10 @@ describe("atribuição de professores em turmas externas", () => {
     expect(route).toContain("Somente administradores podem atribuir professores");
   });
 
-  it("oferece controle visual de atribuições apenas para administração", () => {
-    expect(page).toContain("canAccessAdminPortal");
-    expect(page).toContain("Professores atribuídos");
-    expect(page).toContain("Salvar atribuições");
+  it("não expõe controle de atribuições na UI viva (só a API administrativa)", () => {
+    // O controle visual vivia no código morto da antiga página; a
+    // atribuição continua disponível pela ação administrativa da API.
+    expect(manager).not.toContain("setTeacherAssignments");
+    expect(route).toContain("isAdminRole(userRole)");
   });
 });

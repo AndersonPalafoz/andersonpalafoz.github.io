@@ -33,7 +33,7 @@ import {
   Users,
   Layers3,
 } from "lucide-react";
-import { getEffectiveRole, roleLabel } from "@/lib/role-capabilities";
+import { getEffectiveRole, roleLabel, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { RolePreviewToolbar, useRolePreview } from "@/components/role-preview";
 import { NotificationBell } from "@/components/notification-bell";
 
@@ -190,7 +190,7 @@ export default function DashboardLayout({
 
     // Verificar se é o primeiro acesso para o tour guiado
     const hasSeenTour = localStorage.getItem("dashboard_tour_seen");
-    const tourTimer = !hasSeenTour && (session?.user?.role === "admin" || session?.user?.role === "professor")
+    const tourTimer = !hasSeenTour && isTeacherOrAdminRole(session?.user?.role)
       ? window.setTimeout(() => setShowTour(true), 0)
       : undefined;
 

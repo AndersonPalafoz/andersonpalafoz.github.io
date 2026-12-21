@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Plus, Users, Settings2 } from "lucide-react";
 
 const items = [
-  { href: "/professor/turmas-externas/gerenciar", label: "Turmas", description: "Consultar e administrar turmas", icon: Settings2 },
+  { href: "/professor/turmas-externas", label: "Turmas", description: "Consultar e administrar turmas", icon: Settings2 },
   { href: "/professor/turmas-externas/criar", label: "Nova turma", description: "Cadastrar uma turma externa", icon: Plus },
   { href: "/professor/turmas-externas/alunos", label: "Alunos", description: "Cadastrar e acompanhar alunos", icon: Users },
 ];

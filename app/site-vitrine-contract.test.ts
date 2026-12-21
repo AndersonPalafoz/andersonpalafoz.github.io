@@ -65,4 +65,38 @@ describe("vitrine pública sem promessa vazia", () => {
     expect(termos).toContain("em até 1 dia útil");
     expect(read("app/faq/page.tsx")).toContain("em até 1 dia útil");
   });
+
+  it("home enxuta em 5 blocos, com capas reais sem base64 no cliente", () => {
+    const experience = read("components/homepage-experience.tsx");
+    const hero = read("components/homepage-hero.tsx");
+    const highlights = read("components/homepage-content-highlights.tsx");
+    const page = read("app/page.tsx");
+    // Bloco 1: hero com experimental + planos + teste de nível (sem "Ver cursos").
+    expect(hero).toContain("Agende uma aula experimental gratuita");
+    expect(hero).toContain("Ver planos e preços");
+    expect(hero).toContain("Faça o teste gratuito de nível");
+    expect(hero).not.toContain("Ver cursos");
+    expect(hero).toContain("<HomepageCredibilityStrip />");
+    // Bloco 3 fundido e bloco 5 sem repetir a duração da experimental.
+    expect(experience).toContain("Como é a aula");
+    expect(experience.match(/30 minutos/g)).toHaveLength(1);
+    expect(experience).not.toContain("rounded-[2rem]");
+    // Bloco 4: capas reais importadas só no servidor e passadas como props;
+    // o componente cliente nunca importa os base64.
+    expect(page).toContain("capaGuia");
+    expect(page).toContain("covers={covers}");
+    expect(highlights).not.toContain("materiais-capas");
+    expect(highlights).not.toContain("data:image");
+  });
+
+  it("login sem monograma inventado nem main aninhado; globals no raio curto", () => {
+    const login = read("app/login/page.tsx");
+    expect(login).toContain("Anderson Palafoz");
+    expect(login).toContain("<h1");
+    expect(login).not.toContain("<main");
+    const globals = read("app/globals.css");
+    expect(globals).not.toContain(".public-hero::after");
+    expect(globals).toContain("font-size: 0.75rem");
+    expect(globals).toContain("--shadow-soft: 6px 6px 0 rgba(0, 0, 0, 0.45)");
+  });
 });

@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -5,7 +6,6 @@ import { courses, enrollments, users } from "@/drizzle/schema";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { requireSuperAdmin } from "@/lib/admin-auth";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
 function parsePositiveInteger(value: unknown) {
   const parsed = typeof value === "number" ? value : Number(value);

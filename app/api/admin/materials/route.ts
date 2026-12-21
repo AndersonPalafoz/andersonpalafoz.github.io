@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -16,7 +17,7 @@ import { requireAdmin, canManageMaterial, type AdminAuthSession } from "@/lib/ad
 
 const isGlobalAdmin = (session: AdminAuthSession) => {
   const email = session.user.email?.toLowerCase();
-  return email === "palafozanderson@gmail.com" || session.user.role === "admin" || session.user.role === "super_admin";
+  return email === SUPER_ADMIN_EMAIL || isAdminRole(session.user.role);
 };
 
 function getScopeId(session: AdminAuthSession) {

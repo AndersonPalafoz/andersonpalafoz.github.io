@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -34,9 +35,7 @@ export async function PUT(
 
     // Preço avulso é decisão comercial: só administradores globais definem.
     const isGlobalAdmin =
-      session.user.email?.toLowerCase() === "palafozanderson@gmail.com" ||
-      session.user.role === "admin" ||
-      session.user.role === "super_admin";
+      session.user.email?.toLowerCase() === SUPER_ADMIN_EMAIL || isAdminRole(session.user.role);
     let price: string | null | undefined;
     if ("price" in body && isGlobalAdmin) {
       const parsed = parseMaterialPrice(body.price);

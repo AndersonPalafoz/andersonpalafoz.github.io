@@ -3,6 +3,9 @@ import { eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users } from "@/drizzle/schema";
+import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
+
+export { isTeacherOrAdminRole };
 
 export async function getTeacherSession() {
   const session = await getServerSession(authOptions);
@@ -14,7 +17,7 @@ export async function getTeacherSession() {
     user &&
     !user.deletedAt &&
     user.approvalStatus === "approved" &&
-    (user.role === "professor" || user.role === "admin"),
+    isTeacherOrAdminRole(user.role),
   );
 
   return {
@@ -23,6 +26,3 @@ export async function getTeacherSession() {
   };
 }
 
-export function isTeacherOrAdminRole(role: string | undefined) {
-  return role === "professor" || role === "admin";
-}

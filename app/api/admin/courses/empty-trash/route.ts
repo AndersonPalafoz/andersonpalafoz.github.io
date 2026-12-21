@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db, getTrashCourses, deleteCourse } from "@/lib/db";
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
     }
 
     const email = admin.user.email?.toLowerCase();
-    const isGlobal = email === "palafozanderson@gmail.com" || admin.user.role === "admin" || admin.user.role === "super_admin";
+    const isGlobal = email === SUPER_ADMIN_EMAIL || isAdminRole(admin.user.role);
     const instructorFilter = !isGlobal ? admin.user.name || email : null;
 
     const trashCourses = await getTrashCourses(instructorFilter);
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
     try {
       await db.insert(adminActivityLogs).values({
         userId: admin.user.id || null,
-        userEmail: admin.user.email || "palafozanderson@gmail.com",
+        userEmail: admin.user.email || SUPER_ADMIN_EMAIL,
         userName: admin.user.name || "Administrador",
         action: "empty_trash",
         targetType: "course",

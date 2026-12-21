@@ -9,7 +9,7 @@ describe("external class authorization contract", () => {
     expect(source).toContain("extClass.teacherId === dbUser.id");
     // O papel de admin é reconhecido pelo papel no banco (helper isDbAdmin),
     // nunca pela comparação com o papel da sessão ou por e-mail.
-    expect(source).toContain("dbUser.role === \"admin\"");
+    expect(source).toContain("isAdminRole(dbUser.role)");
     expect(source).toContain("isDbAdmin");
   });
 

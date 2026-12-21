@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { deleteUserPermanently } from "@/lib/db";
@@ -6,7 +7,6 @@ import { and, desc, eq, ilike, isNull, ne, not, or } from "drizzle-orm";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/admin-auth";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 const VALID_ROLES = ["user", "professor", "admin"] as const;
 const VALID_APPROVAL_STATUSES = ["pending", "approved", "rejected"] as const;
 
@@ -46,7 +46,7 @@ export async function GET() {
     if (!session) {
       return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403 });
     }
-    const hasGlobalGovernance = session.user.email?.toLowerCase() === SUPER_ADMIN_EMAIL || session.user.role === "super_admin";
+    const hasGlobalGovernance = isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole });
 
     const allUsers = await db.query.users.findMany({
       where: and(
@@ -63,7 +63,7 @@ export async function GET() {
     }, new Map());
     const visibleUsers = hasGlobalGovernance
       ? allUsers
-      : allUsers.filter((user) => user.role !== "admin" && user.email?.toLowerCase() !== SUPER_ADMIN_EMAIL);
+      : allUsers.filter((user) => !isAdminRole(user.role) && user.email?.toLowerCase() !== SUPER_ADMIN_EMAIL);
     return NextResponse.json({ users: visibleUsers.map((user) => serializeUser(user, offerCounts.get(user.id) || 0)) });
   } catch (error) {
     console.error("Error fetching users:", error);
@@ -79,7 +79,7 @@ export async function PUT(request: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403 });
     }
-    const hasGlobalGovernance = session.user.email?.toLowerCase() === SUPER_ADMIN_EMAIL || session.user.role === "super_admin";
+    const hasGlobalGovernance = isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole });
 
     const body = await request.json();
     const userId = parseUserId(body.userId);
@@ -94,9 +94,9 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
     }
 
-    const isProtectedAccount = targetUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL;
+    const isProtectedAccount = targetUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL || isSuperAdminRole(targetUser.role);
 
-    if (!hasGlobalGovernance && (isProtectedAccount || targetUser.role === "admin")) {
+    if (!hasGlobalGovernance && (isProtectedAccount || isAdminRole(targetUser.role))) {
       return NextResponse.json({ error: "Administradores só podem gerenciar alunos e professores." }, { status: 403 });
     }
 
@@ -128,10 +128,10 @@ export async function PUT(request: NextRequest) {
       if (!VALID_ROLES.includes(body.role as Role)) {
         return NextResponse.json({ error: "Papel inválido." }, { status: 400 });
       }
-      if (!hasGlobalGovernance && body.role === "admin") {
+      if (!hasGlobalGovernance && isAdminRole(body.role)) {
         return NextResponse.json({ error: "Somente o superadministrador pode promover uma conta a administrador." }, { status: 403 });
       }
-      if (isProtectedAccount && body.role !== "admin") {
+      if (isProtectedAccount && body.role !== targetUser.role) {
         return NextResponse.json({ error: "O super-admin principal não pode perder esse papel." }, { status: 403 });
       }
       updates.role = body.role as Role;
@@ -204,7 +204,7 @@ export async function DELETE(request: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403 });
     }
-    const hasGlobalGovernance = session.user.email?.toLowerCase() === SUPER_ADMIN_EMAIL || session.user.role === "super_admin";
+    const hasGlobalGovernance = isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole });
 
     const url = new URL(request.url);
     const userId = parseUserId(url.searchParams.get("id"));
@@ -220,10 +220,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
     }
 
-    if (targetUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL) {
+    if (targetUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL || isSuperAdminRole(targetUser.role)) {
       return NextResponse.json({ error: "A conta principal não pode ser excluída." }, { status: 403 });
     }
-    if (!hasGlobalGovernance && targetUser.role === "admin") {
+    if (!hasGlobalGovernance && isAdminRole(targetUser.role)) {
       return NextResponse.json({ error: "Administradores não podem excluir outras contas administrativas." }, { status: 403 });
     }
 

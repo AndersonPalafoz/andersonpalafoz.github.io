@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessAdminPortal, canAccessProfessorPortal, getEffectiveRole, isSuperadmin } from "./role-capabilities";
+import { SUPER_ADMIN_EMAIL, canAccessAdminPortal, canAccessProfessorPortal, getEffectiveRole, isAdminRole, isSuperadmin, isTeacherOrAdminRole } from "./role-capabilities";
 
 describe("role capabilities", () => {
   it("não concede superadmin só pelo e-mail: o papel vem somente do banco", () => {
@@ -32,5 +32,21 @@ describe("role capabilities", () => {
     expect(canAccessProfessorPortal({ role: "admin" })).toBe(true);
     expect(canAccessProfessorPortal({ email: "palafozanderson@gmail.com", role: "admin" })).toBe(true);
     expect(canAccessProfessorPortal({ role: "user" })).toBe(false);
+  });
+
+  it("isAdminRole/isTeacherOrAdminRole toleram super_admin (migração futura do enum)", () => {
+    expect(SUPER_ADMIN_EMAIL).toBe("palafozanderson@gmail.com");
+    for (const role of ["admin", "super_admin", "superadmin"]) {
+      expect(isAdminRole(role)).toBe(true);
+      expect(isTeacherOrAdminRole(role)).toBe(true);
+    }
+    expect(isAdminRole("professor")).toBe(false);
+    expect(isTeacherOrAdminRole("professor")).toBe(true);
+    for (const role of ["user", "student", "", null, undefined]) {
+      expect(isAdminRole(role)).toBe(false);
+      expect(isTeacherOrAdminRole(role)).toBe(false);
+    }
+    // Sem e-mail: helper de papel não concede superadmin a ninguém.
+    expect(isSuperadmin({ email: SUPER_ADMIN_EMAIL, role: "professor" })).toBe(false);
   });
 });

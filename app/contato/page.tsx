@@ -99,7 +99,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 <>
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:bg-[#B5121B]"
                   >
                     <Mail size={18} aria-hidden="true" />
                     Enviar e-mail
@@ -108,7 +108,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                     href={CONTACT_WHATSAPP_HOMEPAGE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:text-brand-300"
                   >
                     <MessageCircle size={18} aria-hidden="true" />
                     Falar no WhatsApp
@@ -117,8 +117,8 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               }
             />
 
-            <div className="rounded-2xl border border-border dark:border-border bg-white p-6 shadow-[0_12px_35px_rgba(51,51,51,0.08)] sm:p-8 dark:border-border dark:bg-card/80 dark:shadow-black/20">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+            <div className="rounded-lg border border-border dark:border-border bg-white p-6 shadow-[6px_6px_0_rgba(181,18,27,0.14)] sm:p-8 dark:border-border dark:bg-card/80 dark:shadow-[6px_6px_0_rgba(0,0,0,0.45)]">
+              <p className="text-base font-semibold uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 Atendimento
               </p>
               <h2 className="mt-3 text-2xl font-bold text-foreground dark:text-foreground">
@@ -127,12 +127,12 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground">
                 Seja para começar a estudar inglês ou desenvolver um projeto educacional, sua mensagem chega direto para mim.
               </p>
-              <p className="mt-4 text-sm font-semibold text-foreground dark:text-foreground">— Anderson Palafoz</p>
+              <p className="mt-4 text-base font-semibold text-foreground dark:text-foreground">— Anderson Palafoz</p>
               <div className="mt-6 flex items-start gap-3 border-t border-border dark:border-border pt-6">
-                <Clock3 className="mt-0.5 shrink-0 text-primary" size={20} aria-hidden="true" />
+                <Clock3 className="mt-0.5 shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-foreground dark:text-foreground">Tempo de resposta</p>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Até 24 horas úteis, normalmente.</p>
+                  <p className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">Até 24 horas úteis, normalmente.</p>
                 </div>
               </div>
             </div>
@@ -157,14 +157,14 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <div className="mt-8 space-y-4">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="group flex items-start gap-4 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
                   <Mail size={20} aria-hidden="true" />
                 </span>
                 <span>
                   <span className="block font-semibold text-foreground dark:text-foreground">E-mail</span>
-                  <span className="mt-1 block break-all text-sm text-muted-foreground dark:text-muted-foreground group-hover:text-primary">{CONTACT_EMAIL}</span>
+                  <span className="mt-1 block break-all text-base text-muted-foreground dark:text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-300">{CONTACT_EMAIL}</span>
                 </span>
               </a>
 
@@ -172,14 +172,14 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 href={CONTACT_WHATSAPP_HOMEPAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-start gap-4 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
                   <Phone size={20} aria-hidden="true" />
                 </span>
                 <span>
                   <span className="block font-semibold text-foreground dark:text-foreground">WhatsApp</span>
-                  <span className="mt-1 block text-sm text-muted-foreground dark:text-muted-foreground group-hover:text-primary">{CONTACT_PHONE_DISPLAY}</span>
+                  <span className="mt-1 block text-base text-muted-foreground dark:text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-300">{CONTACT_PHONE_DISPLAY}</span>
                 </span>
               </a>
 
@@ -187,14 +187,14 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 href={CONTACT_LOCATION_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-start gap-4 rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
                   <MapPin size={20} aria-hidden="true" />
                 </span>
                 <span>
                   <span className="block font-semibold text-foreground dark:text-foreground">Localização</span>
-                  <span className="mt-1 block text-sm text-muted-foreground dark:text-muted-foreground group-hover:text-primary">{CONTACT_LOCATION}</span>
+                  <span className="mt-1 block text-base text-muted-foreground dark:text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-300">{CONTACT_LOCATION}</span>
                 </span>
               </a>
             </div>
@@ -213,7 +213,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             </div>
             <div className="space-y-3">
               {faqItems.map((item) => (
-                <details key={item.pergunta} className="group rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-card px-5 py-4 shadow-sm transition open:border-primary/25 sm:px-6">
+                <details key={item.pergunta} className="group rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card px-5 py-4 shadow-sm transition open:border-primary/25 sm:px-6">
                   <summary className="cursor-pointer list-none pr-8 font-semibold text-foreground dark:text-foreground outline-none transition marker:hidden focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
                     <span className="relative block after:absolute after:right-0 after:top-1/2 after:text-2xl after:font-normal after:text-primary after:content-['+'] after:-translate-y-1/2 group-open:after:content-['−']">
                       {item.pergunta}
@@ -227,7 +227,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
         </div>
       </section>
 
-      <section className="bg-primary px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-20">
+      <section className="bg-primary px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-20 dark:bg-[#B5121B]">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-3xl font-bold text-white sm:text-4xl">Pronto para começar?</h2>
@@ -239,14 +239,14 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <a
               href="#mensagem"
               aria-label="Ir ao formulário de contato"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98] dark:text-brand-300"
             >
               Ir ao formulário
               <ArrowRight size={18} aria-hidden="true" />
             </a>
             <Link
               href="/cursos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/80 px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/80 px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
             >
               Ver cursos
               <ArrowRight size={18} aria-hidden="true" />

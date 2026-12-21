@@ -93,7 +93,7 @@ export default async function CursosPage() {
               title={
                 <>
                   Cursos de
-                  <span className="text-primary"> inglês</span>
+                  <span className="text-primary dark:text-brand-300"> inglês</span>
                 </>
               }
               lede="Você fala inglês em toda aula, não só estuda regra. Trilhas do Básico ao Avançado (A1 ao B2), com aquecimento, estudo em contexto e prática real."
@@ -103,16 +103,16 @@ export default async function CursosPage() {
             {cursos.length > 0 && (
             <div className="grid max-w-2xl grid-cols-1 gap-3 pt-8 sm:grid-cols-3 sm:gap-6">
               <div className="surface-card p-4 sm:p-5">
-                <p className="text-3xl font-black text-primary">{cursos.length}</p>
-                <p className="text-muted-foreground dark:text-muted-foreground text-sm">Cursos Disponíveis</p>
+                <p className="text-3xl font-black text-primary dark:text-brand-300">{cursos.length}</p>
+                <p className="text-muted-foreground dark:text-muted-foreground text-base">Cursos Disponíveis</p>
               </div>
               <div className="surface-card p-4 sm:p-5">
-                <p className="text-3xl font-black text-primary">{totalModulos}</p>
-                <p className="text-muted-foreground dark:text-muted-foreground text-sm">Módulos ao Todo</p>
+                <p className="text-3xl font-black text-primary dark:text-brand-300">{totalModulos}</p>
+                <p className="text-muted-foreground dark:text-muted-foreground text-base">Módulos ao Todo</p>
               </div>
               <div className="surface-card p-4 sm:p-5">
-                <p className="text-3xl font-black text-primary">{totalNiveis}</p>
-                <p className="text-muted-foreground dark:text-muted-foreground text-sm">Níveis no catálogo</p>
+                <p className="text-3xl font-black text-primary dark:text-brand-300">{totalNiveis}</p>
+                <p className="text-muted-foreground dark:text-muted-foreground text-base">Níveis no catálogo</p>
               </div>
             </div>
             )}
@@ -124,7 +124,7 @@ export default async function CursosPage() {
       <section className="border-y border-border bg-muted/60 px-4 py-16 dark:border-border dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Comece pelo seu objetivo</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Comece pelo seu objetivo</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Qual é o próximo passo que você quer dar?</h2>
             <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Explore uma trilha organizada ou fale comigo para escolher o nível mais adequado para sua rotina.</p>
           </div>
@@ -136,12 +136,12 @@ export default async function CursosPage() {
               { title: "Começar do zero", text: "Organizar os fundamentos e avançar nível a nível, do A1 ao B2.", href: "#trilhas" },
             ].map(({ title, text, href }, index) => (
               <Link key={title} href={href} className="group flex items-start gap-5 py-5">
-                <span className="text-2xl font-semibold text-primary">0{index + 1}</span>
+                <span className="text-2xl font-semibold text-primary dark:text-brand-300">0{index + 1}</span>
                 <span>
-                  <span className="block font-black text-foreground group-hover:text-primary dark:text-foreground">{title}</span>
-                  <span className="mt-1 block text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
+                  <span className="block font-black text-foreground group-hover:text-primary dark:text-foreground dark:group-hover:text-brand-300">{title}</span>
+                  <span className="mt-1 block text-base leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
                 </span>
-                <ArrowRight size={16} aria-hidden="true" className="ml-auto mt-1.5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
+                <ArrowRight size={16} aria-hidden="true" className="ml-auto mt-1.5 shrink-0 text-primary transition-transform group-hover:translate-x-1 dark:text-brand-300" />
               </Link>
             ))}
           </div>
@@ -151,7 +151,7 @@ export default async function CursosPage() {
       <section className="bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="metodo-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Aprender fazendo</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Aprender fazendo</p>
             <h2 id="metodo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Um caminho claro da compreensão ao uso real</h2>
             <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Cada etapa da aula tem um papel: eu preparo, a gente estuda junto e você usa o inglês de verdade.</p>
           </div>
@@ -162,16 +162,16 @@ export default async function CursosPage() {
               { icon: Mic2, title: "Activate", text: "Você usa o inglês em tarefas de fala e escrita e em situações reais, no seu ritmo." },
             ].map(({ icon: Icon, title, text }, index) => (
               <li key={title} className="flex items-start gap-5 py-5">
-                <span className="text-2xl font-semibold text-primary">0{index + 1}</span>
+                <span className="text-2xl font-semibold text-primary dark:text-brand-300">0{index + 1}</span>
                 <span className="min-w-0">
-                  <span className="flex items-center gap-2 font-black text-foreground dark:text-foreground">{title}<Icon className="text-primary" size={18} aria-hidden="true" /></span>
-                  <span className="mt-1 block text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
+                  <span className="flex items-center gap-2 font-black text-foreground dark:text-foreground">{title}<Icon className="text-primary dark:text-brand-300" size={18} aria-hidden="true" /></span>
+                  <span className="mt-1 block text-base leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
                 </span>
               </li>
             ))}
           </ol>
-          <p className="mt-5 flex items-start gap-2 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
-            <RotateCcw className="mt-1 shrink-0 text-primary" size={16} aria-hidden="true" />
+          <p className="mt-5 flex items-start gap-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+            <RotateCcw className="mt-1 shrink-0 text-primary dark:text-brand-300" size={16} aria-hidden="true" />
             A reflexão sobre o aprendizado ajuda você a reconhecer avanços e planejar os próximos passos.
           </p>
         </div>
@@ -180,7 +180,7 @@ export default async function CursosPage() {
       <section id="trilhas" className="scroll-mt-24 border-y border-border bg-muted/60 px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Trilhas por nível</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Trilhas por nível</p>
             <h2 id="trilhas-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
             <p className="mt-4 leading-7 text-muted-foreground">As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito e confirme na experimental online de cerca de 30 minutos.</p>
           </div>
@@ -192,9 +192,9 @@ export default async function CursosPage() {
               { level: "B2", title: "Confiança", text: "Argumentação, entrevistas e comunicação profissional." },
             ].map((item) => (
               <article key={item.level} className="surface-card p-5">
-                <p className="text-3xl font-black text-primary">{item.level}</p>
+                <p className="text-3xl font-black text-primary dark:text-brand-300">{item.level}</p>
                 <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
+                <p className="mt-2 text-base leading-6 text-muted-foreground">{item.text}</p>
               </article>
             ))}
           </div>
@@ -260,7 +260,7 @@ export default async function CursosPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 md:px-8 lg:px-16 bg-primary">
+      <section className="py-20 px-4 md:px-8 lg:px-16 bg-primary dark:bg-[#B5121B]">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <h2 className="text-4xl md:text-5xl font-bold text-white">
             Não sabe por onde começar? Me chama no WhatsApp e a gente descobre seu nível juntos.
@@ -269,21 +269,16 @@ export default async function CursosPage() {
             Me chama no WhatsApp: a gente conversa sobre seu nível, seu objetivo e o melhor formato para você.
           </p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
+            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
               <MessageCircle size={20} aria-hidden="true" />
               Conversar sobre meu nível
             </a>
-            {cursos.length === 0 ? (
-              <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                <MessageCircle size={20} aria-hidden="true" />
-                Falar no WhatsApp
-              </a>
-            ) : (
-              <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            {cursos.length > 0 && (
+              <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 Ver cursos
               </Link>
             )}
-            <Link href="/planos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <Link href="/planos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               Ver planos e preços
             </Link>
           </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -41,7 +43,7 @@ export default function AdminChamadaPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && user && user.role !== "admin" && user.role !== "professor") router.replace("/");
+    if (!authLoading && user && !isTeacherOrAdminRole(user.role)) router.replace("/");
   }, [authLoading, router, user]);
 
   const loadRecords = async () => {
@@ -124,7 +126,7 @@ export default function AdminChamadaPage() {
   };
 
   if (authLoading || (loading && records.length === 0 && !loadError)) return <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3"><Loader2 className="animate-spin text-primary" size={36} /><p className="text-sm font-semibold text-muted-foreground">Carregando registros de chamada...</p></div>;
-  if (!user || (user.role !== "admin" && user.role !== "professor")) return null;
+  if (!user || (!isTeacherOrAdminRole(user.role))) return null;
 
   return (
     <div className="min-h-screen bg-background pb-12">

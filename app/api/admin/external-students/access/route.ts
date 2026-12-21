@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { externalClasses, externalStudents, users } from "@/drizzle/schema";
@@ -12,7 +13,7 @@ function temporaryPassword() {
 
 export async function POST(request: NextRequest) {
   const session = await requireTeacherOrAdmin();
-  const isAdmin = session?.user?.role === "admin";
+  const isAdmin = isAdminRole(session?.user?.role);
   if (!session) return NextResponse.json({ error: `Acesso restrito a ${isAdmin ? "administradores" : "professores e administradores"}.` }, { status: 403 });
   const body = await request.json().catch(() => ({}));
   const classId = Number(body.classId);

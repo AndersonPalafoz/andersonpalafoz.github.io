@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL as RESERVED_ADMIN_EMAIL } from "@/lib/role-capabilities";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
@@ -8,7 +9,6 @@ import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 
 // E-mail administrativo reservado: nunca pode ser cadastrado por aqui.
 // O cadastro com ele retorna 409, igual a e-mail já existente (sem revelar o motivo).
-const RESERVED_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
 export async function POST(request: Request) {
   try {

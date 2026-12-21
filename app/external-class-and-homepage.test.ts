@@ -6,18 +6,19 @@ const root = process.cwd();
 const read = (relativePath: string) => readFileSync(join(root, relativePath), "utf8");
 
 describe("external class deletion safeguards", () => {
-  const page = read("app/professor/turmas-externas/page.tsx");
+  const manager = read("components/external-classes-manager.tsx");
+  const confirmDialog = read("components/confirm-dialog.tsx");
   const route = read("app/api/professor/external-classes/route.ts");
 
   it("opens an accessible confirmation dialog before issuing the destructive request", () => {
-    expect(page).toContain("classPendingDeletion");
-    expect(page).toContain('role="dialog"');
-    expect(page).toContain('aria-modal="true"');
-    expect(page).toContain("aria-labelledby=\"delete-external-class-title\"");
-    expect(page).toContain("Excluir definitivamente");
-    expect(page).toContain("handleDeleteClass(cls.id)");
-    const deletionHandler = page.slice(page.indexOf("const handleDeleteClass"), page.indexOf("const resendExternalStudentPassword"));
-    expect(deletionHandler).not.toContain("window.confirm(");
+    expect(manager).toContain("pendingAction");
+    expect(manager).toContain("ConfirmDialog");
+    expect(manager).toContain("Excluir definitivamente");
+    expect(manager).toContain('requestAction(item.id, "permanentDeleteClass")');
+    expect(manager).not.toContain("window.confirm(");
+    expect(confirmDialog).toContain('role="alertdialog"');
+    expect(confirmDialog).toContain('aria-modal="true"');
+    expect(confirmDialog).toContain("aria-labelledby");
   });
 
   it("keeps server-side ownership and trash/permanent deletion for external classes", () => {

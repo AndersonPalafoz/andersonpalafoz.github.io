@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, gte, inArray, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -37,7 +37,7 @@ export async function GET() {
         inArray(enrollments.status, ["active", "completed"]),
         eq(users.approvalStatus, "approved"),
         isNull(users.deletedAt),
-        ne(users.role, "admin"),
+        sql`${users.role} not in ('admin', 'super_admin')`,
       ))
       .limit(100);
     const peerIds = peerRows.map((row) => row.id);

@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, canManageCourse } from "@/lib/admin-auth";
 import { db, restoreCourse, softDeleteCourse, deleteCourse } from "@/lib/db";
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
       const actionLabel = action === "restore" ? "batch_restore" : action === "permanent_delete" ? "batch_permanent_delete" : "batch_soft_delete";
       await db.insert(adminActivityLogs).values({
         userId: admin.user.id || null,
-        userEmail: admin.user.email || "palafozanderson@gmail.com",
+        userEmail: admin.user.email || SUPER_ADMIN_EMAIL,
         userName: admin.user.name || "Administrador",
         action: actionLabel,
         targetType: "course",

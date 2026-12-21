@@ -1,8 +1,9 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "@/drizzle/schema";
 import * as relations from "@/drizzle/relations";
-import { and, asc, desc, eq, inArray, isNull, isNotNull, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, isNotNull, ne, or, sql } from "drizzle-orm";
 import { parseGoogleDriveLinks } from "@/lib/google-drive-links";
 import {
   normalizeCourseType,
@@ -800,7 +801,7 @@ export async function getAdminStats() {
 
   const roleCounts = activeUsers.reduce(
     (counts, user) => {
-      if (user.role === "admin") counts.admin += 1;
+      if (isAdminRole(user.role)) counts.admin += 1;
       else if (user.role === "professor") counts.professor += 1;
       else counts.student += 1;
       return counts;
@@ -1017,7 +1018,7 @@ export async function fulfillMaterialPurchase(input: {
   // concessão automática. Nunca é o comprador: `grantedBy` alimenta o bloqueio
   // de exclusão de quem concedeu acessos manuais a outras contas.
   const ownerAdmin = await db.query.users.findFirst({
-    where: eq(schema.users.role, "admin"),
+    where: sql`${schema.users.role} in ('admin', 'super_admin')`,
     orderBy: asc(schema.users.id),
   });
   if (!ownerAdmin) {

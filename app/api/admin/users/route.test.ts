@@ -7,7 +7,8 @@ const createSource = readFileSync(new URL("./create/route.ts", import.meta.url),
 describe("gestão administrativa de pessoas", () => {
   it("permite operação administrativa com limites explícitos para contas administrativas", () => {
     expect(source).toContain('import { requireAdmin } from "@/lib/admin-auth"');
-    expect(source).toContain('user.role !== "admin"');
+    expect(source).toContain("!isAdminRole(user.role)");
+    expect(source).toContain("isSuperadmin({ email: session.user.email");
     expect(source).toContain("Administradores só podem gerenciar alunos e professores.");
     expect(source).toContain("Administradores não podem excluir outras contas administrativas.");
   });

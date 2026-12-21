@@ -1,10 +1,10 @@
+import { SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
 import { adminAuditLogs, manualAccessGrants, users, courses, materials, enrollments } from "@/drizzle/schema";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
 
 export async function GET() {
   try {

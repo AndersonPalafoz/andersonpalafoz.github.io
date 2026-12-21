@@ -25,10 +25,10 @@ const sections = [
 
 export default function TermosPage() {
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-16 text-foreground dark:bg-background sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-16 text-foreground dark:bg-background sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl space-y-10">
         <div>
-          <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><ArrowLeft size={16} /> Voltar para a página inicial</Link>
+          <Link href="/" className="mb-6 inline-flex items-center gap-2 text-base font-semibold text-primary hover:underline dark:text-brand-300"><ArrowLeft size={16} /> Voltar para a página inicial</Link>
           <PageHeader kicker="Transparência" title="Termos e condições" lede="Última atualização: 21 de dezembro de 2026. Em linguagem direta, sem letra miúda escondida." />
         </div>
         <div className="surface-card p-6 sm:p-10">
@@ -41,8 +41,8 @@ export default function TermosPage() {
             ))}
           </div>
         </div>
-        <p className="text-sm leading-6 text-muted-foreground">Veja também <Link href="/planos" className="font-bold text-primary hover:underline">planos e preços</Link>, <Link href="/faq" className="font-bold text-primary hover:underline">perguntas frequentes</Link> e <Link href="/politica-privacidade" className="font-bold text-primary hover:underline">política de privacidade</Link>.</p>
+        <p className="text-base leading-6 text-muted-foreground">Veja também <Link href="/planos" className="font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>, <Link href="/faq" className="font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e <Link href="/politica-privacidade" className="font-bold text-primary hover:underline dark:text-brand-300">política de privacidade</Link>.</p>
       </div>
-    </main>
+    </div>
   );
 }

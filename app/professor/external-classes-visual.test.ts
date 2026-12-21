@@ -2,36 +2,37 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-describe("contrato visual da página de cursos externos", () => {
-  const source = readFileSync(resolve(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
+const root = readFileSync(resolve(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
+const manager = readFileSync(resolve(process.cwd(), "components/external-classes-manager.tsx"), "utf8");
+const nav = readFileSync(resolve(process.cwd(), "components/external-classes-section-nav.tsx"), "utf8");
+const gerenciar = readFileSync(resolve(process.cwd(), "app/professor/turmas-externas/gerenciar/page.tsx"), "utf8");
 
-  it("mantém uma hierarquia visual responsiva e encaminha cada fluxo para sua rota", () => {
-    expect(source).toContain("ExternalClassesSectionNav");
-    expect(source).toContain("ExternalClassesSectionNav");
-    expect(source).toContain("external-classes-page");
-    expect(source).toContain("focus:ring-2 focus:ring-primary");
+describe("contrato visual da página de turmas externas", () => {
+  it("mantém hierarquia responsiva e encaminha cada fluxo para sua rota", () => {
+    expect(root).toContain("ExternalClassesPageHeader");
+    expect(root).toContain("ExternalClassesSectionNav");
+    expect(root).toContain("ExternalClassesManager");
+    expect(manager).toContain("external-class-grid");
+    expect(manager).toContain("lg:grid-cols-2");
   });
 
   it("mantém o foco da entrada na consulta das turmas", () => {
-    expect(source).toContain("Turmas externas");
-    expect(source).toContain("ExternalClassesSectionNav");
-    expect(source).not.toContain("Visão operacional");
+    expect(root).toContain('title="Turmas externas"');
+    expect(root).not.toContain("Visão operacional");
+    expect(manager).toContain("Turmas cadastradas");
   });
 
   it("preserva estados de carregamento e erro na entrada", () => {
-    expect(source).toContain("Atualizando dados");
-    expect(source).toContain("Fazer login");
-    expect(source).toContain("focus:ring-2 focus:ring-primary");
+    expect(manager).toContain("Carregando turmas...");
+    expect(manager).toContain('role="alert"');
+    expect(manager).toContain("min-h-11");
   });
 
-  it("mantém a navegação dedicada fora da entrada principal", () => {
-    expect(source).toContain("ExternalClassesSectionNav");
-  });
-
-  it("mantém foco visível e identificação acessível das ações rápidas", () => {
-    expect(source).toContain("aria-label=\"Resumo de sincronização\"");
-    expect(source).toContain("aria-label=\"Ações Rápidas\"");
-    expect(source).toContain("focus:ring-2 focus:ring-primary");
-    expect(source).toContain("placeholder:text-muted-foreground dark:placeholder:text-muted-foreground");
+  it("nav aponta para a raiz canônica e gerenciar só redireciona", () => {
+    expect(nav).toContain('href: "/professor/turmas-externas"');
+    expect(nav).toContain('href: "/professor/turmas-externas/criar"');
+    expect(nav).toContain('href: "/professor/turmas-externas/alunos"');
+    expect(nav).not.toContain("/professor/turmas-externas/gerenciar");
+    expect(gerenciar).toContain('redirect("/professor/turmas-externas")');
   });
 });

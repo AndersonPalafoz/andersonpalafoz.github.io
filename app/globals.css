@@ -88,8 +88,8 @@
     --surface: rgba(38, 38, 38, 0.92);
     --surface-strong: #262626;
     --line-soft: rgba(0, 0, 0, 0.2);
-    --shadow-soft: 0 20px 60px rgba(0, 0, 0, 0.2);
-    --shadow-hover: 0 24px 70px rgba(214, 40, 40, 0.15);
+    --shadow-soft: 6px 6px 0 rgba(0, 0, 0, 0.45);
+    --shadow-hover: 8px 8px 0 rgba(181, 18, 27, 0.35);
   }
 }
 
@@ -277,27 +277,23 @@
   }
 
   .eyebrow {
-    @apply inline-flex items-center rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-brand-800;
+    @apply inline-flex items-center rounded-lg border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-brand-800 dark:border-brand-900 dark:bg-brand-950/60 dark:text-brand-300;
   }
 
   .section-kicker {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    border: 1px solid rgba(214, 40, 40, 0.20);
-    border-radius: 999px;
-    background: rgba(253, 236, 236, 0.9);
-    padding: 0.38rem 0.72rem;
+    border-left: 3px solid #B5121B;
+    padding-left: 0.55rem;
     color: var(--brand-700);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 900;
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
   .dark .section-kicker {
-    border-color: rgba(214, 40, 40, 0.35);
-    background: rgba(214, 40, 40, 0.16);
     color: #EF9E9E;
   }
 
@@ -333,7 +329,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-medium text-white shadow-sm shadow-brand-700/20 transition-all hover:shadow-md hover:shadow-brand-700/25;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-medium text-white shadow-sm shadow-brand-700/20 transition-all hover:shadow-md hover:shadow-brand-700/25;
     background-color: #B5121B;
   }
 
@@ -342,24 +338,33 @@
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border bg-transparent px-6 py-3 font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border bg-transparent px-6 py-3 text-base font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
     border-color: #B5121B;
     color: #B5121B;
   }
 
-  /* Botão secundário cinza-escuro, em pílula, par do primário vermelho. */
+  /* Botão secundário cinza-escuro, raio curto, par do primário vermelho. */
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#333333] px-6 py-3 font-semibold text-white shadow-sm shadow-[#262626]/20 transition-all hover:bg-[#1F1F1F] hover:shadow-md;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#333333] px-6 py-3 text-base font-semibold text-white shadow-sm shadow-[#262626]/20 transition-all hover:bg-[#1F1F1F] hover:shadow-md dark:bg-[#404040] dark:hover:bg-[#525252];
+  }
+
+  .dark .btn-secondary {
+    border-color: #EF9E9E;
+    color: #EF9E9E;
+  }
+
+  .dark .btn-ghost {
+    color: #EF9E9E;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-transparent px-6 py-3 font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-transparent px-6 py-3 text-base font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
     color: #B5121B;
   }
 
   /* Selo vermelho suave para informações secundárias. */
   .badge-red {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-100;
+    @apply inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-100;
   }
 
   /* Régua dupla vermelha da marca, para separar seções. */
@@ -373,7 +378,7 @@
   .data-table { @apply w-full overflow-hidden rounded-2xl border border-border bg-card; }
   .data-table th { @apply bg-muted/60 px-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.14em] text-muted-foreground; }
   .data-table td { @apply border-t border-border/70 px-4 py-3 text-sm text-foreground; }
-  .field-control { @apply h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground shadow-sm transition focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/10; }
+  .field-control { @apply h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground shadow-sm transition focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/10; }
 
   .empty-state {
     @apply rounded-2xl border border-dashed border-border p-8 text-center shadow-sm;
@@ -400,19 +405,6 @@
 
 .dark .public-hero {
   background: hsl(var(--card));
-}
-
-.public-hero::after {
-  position: absolute;
-  right: -8rem;
-  top: 12%;
-  z-index: -1;
-  width: 22rem;
-  height: 22rem;
-  border: 1px solid rgba(214, 40, 40, 0.14);
-  border-radius: 999px;
-  content: "";
-  box-shadow: -3rem 3rem 0 -2.9rem rgba(214, 40, 40, 0.16), -6rem 6rem 0 -5.9rem rgba(51, 51, 51, 0.2);
 }
 
 .public-section {
@@ -633,18 +625,11 @@
   }
 
   .surface-card {
-    border-radius: 1.25rem;
+    border-radius: 0.5rem;
   }
 
   .dashboard-hero {
     border-radius: 1.5rem;
-  }
-
-  .public-hero::after {
-    right: -10rem;
-    top: 46%;
-    width: 18rem;
-    height: 18rem;
   }
 
   .dashboard-content > .site-shell,

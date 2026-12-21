@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { speakingAttempts, users, lessonProgress, userActivityProgress, courseOfferStudents } from "@/drizzle/schema";
@@ -66,7 +67,7 @@ export async function GET(request: NextRequest) {
     );
     const studentIds = assignedStudents.map(s => s.id);
 
-    const allLessonProgress = studentIds.length > 0 && session.user.role === "admin" ? await db.query.lessonProgress.findMany({
+    const allLessonProgress = studentIds.length > 0 && isAdminRole(session.user.role) ? await db.query.lessonProgress.findMany({
       where: inArray(lessonProgress.userId, studentIds),
     }) : [];
 

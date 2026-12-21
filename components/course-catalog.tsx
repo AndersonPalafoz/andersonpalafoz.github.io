@@ -97,7 +97,7 @@ export function CourseCatalog({
               type="button"
               onClick={() => setSelectedLevel(level)}
               aria-pressed={selectedLevel === level}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedLevel === level ? "bg-primary text-white" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary"}`}
+              className={`inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-base font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedLevel === level ? "bg-primary text-white dark:bg-[#B5121B]" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:text-brand-200 dark:text-brand-300"}`}
             >
               {level === "all" ? "Todos" : level}
             </button>
@@ -109,7 +109,7 @@ export function CourseCatalog({
                 value={selectedCategory}
                 onChange={(event) => setSelectedCategory(event.target.value)}
                 aria-label="Filtrar cursos por categoria"
-                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-base font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
               >
                 <option value="all">Todas</option>
                 {categories.map((category) => <option key={category} value={category}>{category}</option>)}
@@ -124,7 +124,7 @@ export function CourseCatalog({
                 type="button"
                 aria-pressed={selectedPrice === option.id}
                 onClick={() => setSelectedPrice(option.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedPrice === option.id ? "bg-primary text-white" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary"}`}
+                className={`inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-base font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedPrice === option.id ? "bg-primary text-white dark:bg-[#B5121B]" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:text-brand-200 dark:text-brand-300"}`}
               >
                 {option.label}
               </button>
@@ -138,14 +138,14 @@ export function CourseCatalog({
           <h3 aria-live="polite" className="text-xl font-black text-foreground">
             {filteredCourses.length === courses.length ? `${courses.length} cursos` : `${filteredCourses.length} de ${courses.length} cursos`}
           </h3>
-          <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+          <label className="flex items-center gap-2 text-base font-bold text-muted-foreground">
             <ArrowUpDown size={15} aria-hidden="true" />
             <span>Ordenar</span>
             <select
               value={sortOrder}
               onChange={(event) => setSortOrder(event.target.value)}
               aria-label="Ordenar cursos"
-              className="rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-base font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             >
               <option value="recommended">Recomendados</option>
               <option value="title">Ordem alfabética</option>
@@ -155,7 +155,7 @@ export function CourseCatalog({
           </label>
         </div>
         {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedPrice !== "all" || sortOrder !== "recommended") && (
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto">Limpar filtros</button>
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto dark:text-brand-300">Limpar filtros</button>
         )}
       </div>
 
@@ -165,7 +165,7 @@ export function CourseCatalog({
           title="Nenhum curso corresponde aos filtros atuais."
           description="Tente outro termo ou remova algum filtro."
           action={
-            <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="btn-primary inline-flex min-h-12 items-center justify-center text-sm">Ver todos os cursos</button>
+            <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="btn-primary inline-flex min-h-12 items-center justify-center text-base">Ver todos os cursos</button>
           }
           className="px-6 py-16 text-center"
         />
@@ -178,27 +178,27 @@ export function CourseCatalog({
             return (
               <article key={course.id} className="surface-card interactive-card group flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-6">
                 {course.imageUrl ? (
-                  <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" decoding="async" width={352} height={224} className="h-24 w-full shrink-0 rounded-2xl object-cover sm:h-28 sm:w-44" />
+                  <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" decoding="async" width={352} height={224} className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-28 sm:w-44" />
                 ) : (
-                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-2xl bg-primary text-3xl font-black text-white sm:h-28 sm:w-44" aria-hidden="true">
+                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-lg bg-primary text-3xl font-black text-white sm:h-28 sm:w-44 dark:bg-[#B5121B]" aria-hidden="true">
                     {course.level}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-primary">{course.level}</span>
-                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-black">{course.isFree ? "Gratuito" : "Pago"}</span>
+                    <span className="inline-flex items-center rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-primary dark:text-brand-300">{course.level}</span>
+                    <span className="rounded-lg bg-muted px-3 py-1 text-xs font-black">{course.isFree ? "Gratuito" : "Pago"}</span>
                     <span className="ml-auto"><WishlistToggle courseId={course.id} initialSaved={wishlist.has(course.id)} /></span>
                   </div>
-                  <h4 className="mt-3 text-2xl font-black text-foreground group-hover:text-primary">{course.title}</h4>
+                  <h4 className="mt-3 text-2xl font-black text-foreground group-hover:text-primary dark:group-hover:text-brand-300">{course.title}</h4>
                   {course.category && <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{course.category}</p>}
-                  {course.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{course.description}</p>}
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground">
-                    <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary" />{course.modules ?? 0} módulos</span>
-                    {course.syncModality && course.syncModality !== "none" && <span className="rounded-full border border-border px-2.5 py-1">{syncLabel}</span>}
+                  {course.description && <p className="mt-2 line-clamp-2 text-base leading-6 text-muted-foreground">{course.description}</p>}
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-base font-bold text-muted-foreground">
+                    <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary dark:text-brand-300" />{course.modules ?? 0} módulos</span>
+                    {course.syncModality && course.syncModality !== "none" && <span className="rounded-lg border border-border px-2.5 py-1">{syncLabel}</span>}
                   </div>
                   {course.publishedOffers && course.publishedOffers.length > 0 && (
-                    <div className="mt-3 rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
+                    <div className="mt-3 rounded-lg border border-primary/15 bg-primary/5 p-3 text-base text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
                       <div className="flex items-center gap-2 font-black">
                         <GraduationCap size={15} aria-hidden="true" />
                         {course.publishedOffers.length} {course.publishedOffers.length === 1 ? "oferta publicada" : "ofertas publicadas"}
@@ -215,9 +215,9 @@ export function CourseCatalog({
                   )}
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:w-52 sm:items-stretch">
-                  <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-sm font-black ${course.isFree ? "text-success-700" : "text-warn-700"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-full bg-success-100 px-2.5 py-1 text-[11px] font-black text-success-700">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
-                  <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
-                  {course.externalRedirectUrl && <p className="text-center text-[11px] font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
+                  <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-base font-black ${course.isFree ? "text-success-700 dark:text-success-300" : "text-warn-700 dark:text-warn-300"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-lg bg-success-100 px-2.5 py-1 text-xs font-black text-success-700 dark:text-success-300 dark:bg-success-950/60">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
+                  <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90 dark:bg-[#B5121B]">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
+                  {course.externalRedirectUrl && <p className="text-center text-base font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
                 </div>
               </article>
             );

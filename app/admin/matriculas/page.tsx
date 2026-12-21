@@ -1,5 +1,7 @@
 "use client";
 
+import { isAdminRole } from "@/lib/role-capabilities";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -66,7 +68,7 @@ export default function AdminEnrollmentsPage() {
   const [confirmingEnrollment, setConfirmingEnrollment] = useState<Enrollment | null>(null);
 
   useEffect(() => {
-    if (!authLoading && user && user.role !== "admin") {
+    if (!authLoading && user && !isAdminRole(user.role)) {
       router.replace("/");
     }
   }, [authLoading, router, user]);
@@ -86,7 +88,7 @@ export default function AdminEnrollmentsPage() {
   }, []);
 
   useEffect(() => {
-    if (authLoading || user?.role !== "admin") return;
+    if (authLoading || !isAdminRole(user?.role)) return;
 
     const timer = window.setTimeout(() => void loadData(), 0);
     return () => window.clearTimeout(timer);
@@ -156,7 +158,7 @@ export default function AdminEnrollmentsPage() {
     return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="animate-spin text-primary" size={32} /></div>;
   }
 
-  if (!user || user.role !== "admin") return null;
+  if (!user || !isAdminRole(user.role)) return null;
 
   return (
     <div className="min-h-screen bg-background">

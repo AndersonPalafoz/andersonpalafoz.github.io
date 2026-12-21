@@ -1,3 +1,4 @@
+import { isAdminRole, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
@@ -8,10 +9,10 @@ import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  if (!session?.user || (session.user.role !== "professor" && session.user.role !== "admin")) return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
+  if (!session?.user || !isTeacherOrAdminRole(session.user.role)) return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
   const rows = await db.query.courses.findMany({ orderBy: (table, { desc }) => desc(table.updatedAt) });
   const pedagogicalRows = rows.filter(isLearnerVisibleCourse);
-  if (session.user.role === "admin") return NextResponse.json(pedagogicalRows);
+  if (isAdminRole(session.user.role)) return NextResponse.json(pedagogicalRows);
   const teacher = session.user.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
   return NextResponse.json(pedagogicalRows.filter((course) => course.instructor === "Anderson Palafoz" || course.instructor === teacher?.name));
 }

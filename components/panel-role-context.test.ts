@@ -24,9 +24,8 @@ describe("contexto e acesso dos painéis", () => {
     expect(couponDelete).toContain("requireSuperAdminUser");
   });
 
-  it("reutiliza o escopo central de cursos no progresso docente", () => {
-    expect(teacherProgress).toContain("canAccessProfessorPortal");
-    expect(teacherProgress).toContain("getTeacherCourses(email)");
+  it("progresso docente órfão redireciona para progresso-aulas", () => {
+    expect(teacherProgress).toContain('redirect("/professor/progresso-aulas")');
     expect(teacherProgress).not.toContain('course.instructor === "Anderson Palafoz"');
   });
 });

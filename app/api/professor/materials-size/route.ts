@@ -1,3 +1,4 @@
+import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   const role = session?.user?.role;
-  if (!session?.user || (role !== "professor" && role !== "admin")) {
+  if (!session?.user || !isTeacherOrAdminRole(role)) {
     return NextResponse.json({ error: "Acesso restrito a professores e administradores." }, { status: 403 });
   }
 

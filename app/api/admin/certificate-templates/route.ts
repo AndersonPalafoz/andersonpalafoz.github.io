@@ -1,3 +1,4 @@
+import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { certificateTemplates, users } from "@/drizzle/schema";
@@ -15,9 +16,7 @@ function isElevated(
   const email = session?.user?.email?.toLowerCase();
   return Boolean(
     session &&
-      (email === "palafozanderson@gmail.com" ||
-        role === "admin" ||
-        role === "super_admin")
+      (email === SUPER_ADMIN_EMAIL || isAdminRole(role))
   );
 }
 

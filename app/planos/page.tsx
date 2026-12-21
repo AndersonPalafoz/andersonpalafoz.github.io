@@ -29,7 +29,7 @@ export default function PlanosPage() {
               title={
                 <>
                   Preços claros,
-                  <span className="text-primary"> sem surpresa</span>
+                  <span className="text-primary dark:text-brand-300"> sem surpresa</span>
                 </>
               }
               lede="Aulas de inglês online e presenciais em Salvador, com material digital incluído. Preço, formato e condições antes de fechar — sem surpresa."
@@ -54,7 +54,7 @@ export default function PlanosPage() {
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Individual online */}
             <article className="surface-card flex flex-col p-6 sm:p-8">
-              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary">
+              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 <MonitorSmartphone size={16} aria-hidden="true" />
                 Individual online
               </p>
@@ -62,15 +62,15 @@ export default function PlanosPage() {
                 <span className="text-4xl font-black text-foreground dark:text-foreground">R$ 75</span>
                 <span className="text-muted-foreground dark:text-muted-foreground"> /hora</span>
               </p>
-              <ul className="mt-6 space-y-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Aula de 1 hora, só você e eu</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Online, de onde você estiver</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Dias e horários a combinar</li>
+              <ul className="mt-6 space-y-3 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Aula de 1 hora, só você e eu</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Online, de onde você estiver</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Dias e horários a combinar</li>
                 {includedItems.map(({ icon: Icon, text }) => (
-                  <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />{text}</li>
+                  <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />{text}</li>
                 ))}
               </ul>
-              <div className="mt-6 space-y-2 border-t border-border pt-6 text-sm">
+              <div className="mb-8 mt-6 space-y-2 border-t border-border pt-6 text-base">
                 <p className="font-bold text-foreground dark:text-foreground">Pacotes — quanto mais aulas, menor o preço:</p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 280</strong> <span className="line-through">R$ 300</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 540</strong> <span className="line-through">R$ 600</span></p>
@@ -79,7 +79,7 @@ export default function PlanosPage() {
                 href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual online.")}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-primary mt-8 min-h-12 w-full"
+                className="btn-primary mt-auto min-h-12 w-full"
               >
                 <MessageCircle size={18} aria-hidden="true" />
                 Quero a individual online
@@ -88,7 +88,7 @@ export default function PlanosPage() {
 
             {/* Individual presencial */}
             <article className="surface-card flex flex-col p-6 sm:p-8">
-              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary">
+              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 <Home size={16} aria-hidden="true" />
                 Individual presencial
               </p>
@@ -96,15 +96,15 @@ export default function PlanosPage() {
                 <span className="text-4xl font-black text-foreground dark:text-foreground">R$ 100</span>
                 <span className="text-muted-foreground dark:text-muted-foreground"> /hora</span>
               </p>
-              <ul className="mt-6 space-y-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Aula de 1 hora, só você e eu</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Na sua casa, em Salvador — sempre na residência do aluno; bairro e deslocamento confirmados antes de fechar</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Dias e horários a combinar</li>
+              <ul className="mt-6 space-y-3 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Aula de 1 hora, só você e eu</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Na sua casa, em Salvador — sempre na residência do aluno; bairro e deslocamento confirmados antes de fechar</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Dias e horários a combinar</li>
                 {includedItems.map(({ icon: Icon, text }) => (
-                  <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />{text}</li>
+                  <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />{text}</li>
                 ))}
               </ul>
-              <div className="mt-6 space-y-2 border-t border-border pt-6 text-sm">
+              <div className="mb-8 mt-6 space-y-2 border-t border-border pt-6 text-base">
                 <p className="font-bold text-foreground dark:text-foreground">Pacotes — quanto mais aulas, menor o preço:</p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 370</strong> <span className="line-through">R$ 400</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 740</strong> <span className="line-through">R$ 800</span></p>
@@ -113,7 +113,7 @@ export default function PlanosPage() {
                 href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual presencial. Meu bairro é: ")}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-primary mt-8 min-h-12 w-full"
+                className="btn-primary mt-auto min-h-12 w-full"
               >
                 <MessageCircle size={18} aria-hidden="true" />
                 Quero a presencial
@@ -122,7 +122,7 @@ export default function PlanosPage() {
 
             {/* Turma online */}
             <article className="surface-card flex flex-col p-6 sm:p-8">
-              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary">
+              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 <Users size={16} aria-hidden="true" />
                 Turma online
               </p>
@@ -130,23 +130,23 @@ export default function PlanosPage() {
                 <span className="text-4xl font-black text-foreground dark:text-foreground">R$ 450</span>
                 <span className="text-muted-foreground dark:text-muted-foreground"> /mês</span>
               </p>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
+              <p className="mt-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
                 Turma só online, com 4 a 8 alunos, 2 aulas por semana de 1 hora. Dias e horário fixos de cada turma são confirmados antes da matrícula.
               </p>
-              <ul className="mt-6 space-y-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />Aula de 1 hora, em turma só online</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />2 aulas por semana, dias fixos — nos meus cursos próprios, não atendo terças e sábados</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />No máximo 8 alunos por turma</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />A turma só abre com no mínimo 4 alunos</li>
+              <ul className="mb-8 mt-6 space-y-3 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Aula de 1 hora, em turma só online</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />2 aulas por semana, dias fixos — nos meus cursos próprios, não atendo terças e sábados</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />No máximo 8 alunos por turma</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />A turma só abre com no mínimo 4 alunos</li>
                 {includedItems.map(({ icon: Icon, text }) => (
-                  <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary" />{text}</li>
+                  <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />{text}</li>
                 ))}
               </ul>
               <a
                 href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a turma online: dias, horários, frequência e próxima abertura.")}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-primary mt-8 min-h-12 w-full"
+                className="btn-primary mt-auto min-h-12 w-full"
               >
                 <MessageCircle size={18} aria-hidden="true" />
                 Quero entrar numa turma
@@ -160,7 +160,7 @@ export default function PlanosPage() {
       <section className="border-y border-border bg-muted/60 px-4 py-16 dark:border-border dark:bg-background md:px-8 lg:px-16" aria-labelledby="regras-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Antes de escolher</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Antes de escolher</p>
             <h2 id="regras-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Vale saber</h2>
           </div>
           <ul className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
@@ -175,12 +175,12 @@ export default function PlanosPage() {
               { icon: CalendarDays, text: "A aula experimental é gratuita, sempre online e dura cerca de 30 minutos — mesmo para quem quer o presencial." },
             ].map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-5 py-5">
-                <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
-                <span className="text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
+                <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />
+                <span className="text-base leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-6 max-w-3xl text-sm leading-6 text-muted-foreground">Veja também as <Link href="/faq" className="font-bold text-primary hover:underline">perguntas frequentes</Link> e os <Link href="/termos" className="font-bold text-primary hover:underline">termos e condições</Link>.</p>
+          <p className="mt-6 max-w-3xl text-base leading-6 text-muted-foreground">Veja também as <Link href="/faq" className="font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e os <Link href="/termos" className="font-bold text-primary hover:underline dark:text-brand-300">termos e condições</Link>.</p>
         </div>
       </section>
 
@@ -188,7 +188,7 @@ export default function PlanosPage() {
       <section className="bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="comecar-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Como começar</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Como começar</p>
             <h2 id="comecar-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Três passos e você já está estudando</h2>
           </div>
           <ol className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
@@ -198,11 +198,11 @@ export default function PlanosPage() {
               { title: "Agende a aula experimental", text: "Uma aula online gratuita de cerca de 30 minutos para conhecer o jeito de ensinar antes de decidir.", href: CONTACT_WHATSAPP_TRIAL_URL, linkLabel: "Agendar aula experimental" },
             ].map(({ title, text, href, linkLabel }, index) => (
               <li key={title} className="flex items-start gap-5 py-5">
-                <span className="text-2xl font-semibold text-primary">0{index + 1}</span>
+                <span className="text-2xl font-semibold text-primary dark:text-brand-300">0{index + 1}</span>
                 <span className="min-w-0">
                   <span className="block font-black text-foreground dark:text-foreground">{title}</span>
-                  <span className="mt-1 block text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
-                  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined} className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-brand-800 dark:text-white">
+                  <span className="mt-1 block text-base leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
+                  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined} className="mt-2 inline-flex items-center gap-1 text-base font-bold text-primary hover:text-brand-800 dark:text-white dark:hover:text-brand-200">
                     {linkLabel}
                     <ArrowRight size={14} aria-hidden="true" />
                   </a>
@@ -214,18 +214,18 @@ export default function PlanosPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-primary px-4 py-20 md:px-8 lg:px-16">
+      <section className="bg-primary px-4 py-20 md:px-8 lg:px-16 dark:bg-[#B5121B]">
         <div className="mx-auto max-w-4xl space-y-8 text-center">
           <h2 className="text-4xl font-bold text-white md:text-5xl">Ainda em dúvida? Fala comigo no WhatsApp.</h2>
           <p className="text-lg text-brand-100">
             Me diz seu objetivo e a sua rotina que a gente escolhe juntos o melhor formato para você.
           </p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
+            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
               <MessageCircle size={20} aria-hidden="true" />
               Falar no WhatsApp
             </a>
-            <a href={CONTACT_WHATSAPP_TRIAL_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <a href={CONTACT_WHATSAPP_TRIAL_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               Agendar aula experimental
             </a>
           </div>

@@ -83,31 +83,31 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="site-shell flex min-h-screen flex-col justify-center bg-muted/60 px-4 py-12 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="site-shell flex min-h-screen flex-col justify-center bg-muted/60 px-4 py-12 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <Link href="/" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center">
+        <Link href="/" className="text-base font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center dark:text-brand-300">
           <ArrowLeft size={16} /> Voltar para a Página Inicial
         </Link>
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white font-bold text-2xl shadow-lg mb-4">
-          AP
-        </div>
-        <h2 className="text-center text-3xl font-black tracking-tight text-foreground">
+        <p className="mb-4 text-center text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
+          Anderson Palafoz
+        </p>
+        <h1 className="text-center text-3xl font-black tracking-tight text-foreground">
           {authMode === "forgot" ? "Recuperar Acesso" : "Entre na sua área"}
-        </h2>
-        <p className="mt-2 text-center text-sm text-muted-foreground">
+        </h1>
+        <p className="mt-2 text-center text-base text-muted-foreground">
           Aulas de inglês com Anderson Palafoz — entre para ver seus cursos e materiais.
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="surface-card space-y-6 px-4 py-8 sm:rounded-2xl sm:px-10">
+        <div className="surface-card space-y-6 px-4 py-8 sm:px-10">
           {authMode === "forgot" ? (
             <form onSubmit={handleForgotPassword} className="space-y-4 animate-in fade-in">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Digite seu e-mail cadastrado para receber um link seguro de redefinição de senha.
               </p>
               <div>
-                <label htmlFor="login-forgot-email" className="block text-xs font-semibold uppercase text-muted-foreground mb-1">E-mail Cadastrado</label>
+                <label htmlFor="login-forgot-email" className="block text-base font-semibold uppercase text-muted-foreground mb-1">E-mail Cadastrado</label>
                 <input
                   id="login-forgot-email"
                   type="email"
@@ -119,12 +119,12 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-full">
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-lg dark:bg-[#B5121B]">
                 {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Enviando...</> : "Enviar Link de Recuperação"}
               </Button>
 
               <div className="text-center pt-2">
-                <button type="button" onClick={() => setAuthMode("login")} className="text-xs text-primary font-bold hover:underline">
+                <button type="button" onClick={() => setAuthMode("login")} className="text-base text-primary font-bold hover:underline dark:text-brand-300">
                   Voltar ao Login
                 </button>
               </div>
@@ -132,7 +132,7 @@ export default function LoginPage() {
           ) : authMode === "email" ? (
             <form onSubmit={handleCredentialsLogin} className="space-y-4 animate-in fade-in">
               <div>
-                <label htmlFor="login-email" className="block text-xs font-semibold uppercase text-muted-foreground mb-1">E-mail</label>
+                <label htmlFor="login-email" className="block text-base font-semibold uppercase text-muted-foreground mb-1">E-mail</label>
                 <input
                   id="login-email"
                   type="email"
@@ -146,8 +146,8 @@ export default function LoginPage() {
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label htmlFor="login-password" className="block text-xs font-semibold uppercase text-muted-foreground">Senha</label>
-                  <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs text-primary font-semibold hover:underline">
+                  <label htmlFor="login-password" className="block text-base font-semibold uppercase text-muted-foreground">Senha</label>
+                  <button type="button" onClick={() => setAuthMode("forgot")} className="text-base text-primary font-semibold hover:underline dark:text-brand-300">
                     Esqueceu a senha?
                   </button>
                 </div>
@@ -162,15 +162,15 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-full">
+              <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 h-12 rounded-lg dark:bg-[#B5121B]">
                 {loading ? <><Loader2 className="animate-spin mr-2" size={16} /> Autenticando...</> : "Entrar"}
               </Button>
 
-              <div className="pt-2 flex justify-between items-center text-xs">
+              <div className="pt-2 flex justify-between items-center text-base">
                 <button type="button" onClick={() => setAuthMode("login")} className="text-muted-foreground hover:underline">
                   Voltar às opções
                 </button>
-                <Link href="/cadastro" className="text-primary font-bold hover:underline">
+                <Link href="/cadastro" className="text-primary font-bold hover:underline dark:text-brand-300">
                   Criar uma conta
                 </Link>
               </div>
@@ -211,19 +211,19 @@ export default function LoginPage() {
               <Button
                 variant="outline"
                 onClick={() => setAuthMode("email")}
-                className="w-full h-12 rounded-full border-border font-semibold"
+                className="w-full h-12 rounded-lg border-border font-semibold"
               >
                 <Mail size={16} className="mr-2" /> Entrar com E-mail e Senha
               </Button>
             </div>
           )}
 
-          <div className="border-t border-border/70 pt-5 text-center text-xs leading-5 text-muted-foreground">
+          <div className="border-t border-border/70 pt-5 text-center text-base leading-6 text-muted-foreground">
             <p>Use um e-mail cadastrado ou entre com o Google para continuar.</p>
-            <Link href="/cadastro" className="mt-2 inline-block font-bold text-primary hover:underline">Ainda não tem conta? Cadastre-se</Link>
+            <Link href="/cadastro" className="mt-2 inline-block font-bold text-primary hover:underline dark:text-brand-300">Ainda não tem conta? Cadastre-se</Link>
           </div>
         </div>
       </div>
-  </main>
+  </div>
   );
 }

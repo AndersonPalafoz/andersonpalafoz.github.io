@@ -1,5 +1,7 @@
 "use client";
 
+import { isSuperadmin as isSuperadminAccount, isTeacherOrAdminRole } from "@/lib/role-capabilities";
+
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
@@ -19,9 +21,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
 
-const SUPER_ADMIN_EMAIL = "palafozanderson@gmail.com";
-
-type Role = "user" | "professor" | "admin";
+type Role = "user" | "professor" | "admin" | "super_admin";
 type ApprovalStatus = "pending" | "approved" | "rejected";
 type StatusFilter = "all" | ApprovalStatus | "deleted";
 
@@ -120,7 +120,7 @@ export default function UsuariosPage() {
     };
   }, [fetchUsers]);
 
-  const teachers = useMemo(() => users.filter((u) => (u.role === "professor" || u.role === "admin") && !u.deletedAt), [users]);
+  const teachers = useMemo(() => users.filter((u) => isTeacherOrAdminRole(u.role) && !u.deletedAt), [users]);
 
   const updateUser = async (userId: number, payload: Record<string, unknown>, successMessage: string) => {
     try {
@@ -177,7 +177,7 @@ export default function UsuariosPage() {
   };
 
   const handleDelete = async (user: User) => {
-    if (user.email?.toLowerCase() === SUPER_ADMIN_EMAIL) return;
+    if (isSuperadminAccount({ email: user.email, role: user.role })) return;
     if (!window.confirm(`Excluir logicamente a conta de ${user.name || user.email}?`)) return;
 
     try {
@@ -204,7 +204,7 @@ export default function UsuariosPage() {
   };
 
   const handlePermanentDelete = async (user: User) => {
-    if (user.email?.toLowerCase() === SUPER_ADMIN_EMAIL) return;
+    if (isSuperadminAccount({ email: user.email, role: user.role })) return;
 
     const confirmation = window.prompt(
       `Isso vai apagar PERMANENTEMENTE a conta e os dados pessoais de ${user.name || user.email} (progresso, notas, avaliações, mensagens, etc.). Essa ação não pode ser desfeita.\n\nDigite o e-mail da conta para confirmar:`,
@@ -332,7 +332,7 @@ export default function UsuariosPage() {
             <>
               <div className="divide-y divide-border dark:divide-border md:hidden">
                 {paginatedUsers.map((user) => {
-                  const isPrincipal = user.email?.toLowerCase() === SUPER_ADMIN_EMAIL;
+                  const isPrincipal = isSuperadminAccount({ email: user.email, role: user.role });
                   const isBusy = busyId === user.id;
                   return (
                     <article key={user.id} className={`space-y-4 p-4 ${user.deletedAt ? "bg-muted/60 dark:bg-card/40" : "bg-white dark:bg-card"}`}>
@@ -346,7 +346,7 @@ export default function UsuariosPage() {
                         <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${statusClasses(user.approvalStatus, user.deletedAt)}`}>{user.deletedAt ? "Excluído" : statusLabels[user.approvalStatus]}</span>
                       </div>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <label className="text-[10px] font-black uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">Papel<select value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="mt-1 h-10 w-full rounded-xl border border-border dark:border-border bg-white dark:bg-card px-2 text-xs font-semibold text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}</select></label>
+                        <label className="text-[10px] font-black uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">Papel<select value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="mt-1 h-10 w-full rounded-xl border border-border dark:border-border bg-white dark:bg-card px-2 text-xs font-semibold text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></label>
                         {user.role === "user" ? <label className="text-[10px] font-black uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">Professor responsável<select value={user.teacherId ?? ""} disabled={isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { teacherId: event.target.value ? Number(event.target.value) : null }, "Professor responsável atualizado.")} className="mt-1 h-10 w-full rounded-xl border border-border dark:border-border bg-white dark:bg-card px-2 text-xs font-semibold text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:bg-muted"><option value="">Nenhum</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name || teacher.email}</option>)}</select></label> : <div className="rounded-xl bg-muted/60 dark:bg-card/60 px-3 py-2 text-[11px] text-muted-foreground dark:text-muted-foreground">Sem professor responsável</div>}
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -380,11 +380,11 @@ export default function UsuariosPage() {
                 <thead className="bg-muted/60 dark:bg-card/60 text-xs uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><tr><th className="px-3 py-4 font-semibold">Usuário</th><th className="px-3 py-4 font-semibold">Papel</th><th className="px-3 py-4 font-semibold">Professor Responsável</th><th className="px-3 py-4 font-semibold">Ofertas</th><th className="px-3 py-4 font-semibold">Acesso</th><th className="px-3 py-4 font-semibold">Cadastro</th><th className="px-3 py-4 text-right font-semibold">Ações</th></tr></thead>
                 <tbody className="divide-y divide-border dark:divide-border">
                   {paginatedUsers.map((user) => {
-                    const isPrincipal = user.email?.toLowerCase() === SUPER_ADMIN_EMAIL;
+                    const isPrincipal = isSuperadminAccount({ email: user.email, role: user.role });
                     const isBusy = busyId === user.id;
                     return <tr key={user.id} className={user.deletedAt ? "bg-muted/60 dark:bg-card/40" : "hover:bg-muted/60 dark:hover:bg-stone-800/50"}>
                       <td data-label="Usuário" className="break-words px-3 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 font-semibold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div><div><p className="font-semibold text-foreground dark:text-foreground">{user.name || "Sem nome"}{isPrincipal && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="ml-2 rounded-full bg-warn-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}</p><p className="text-sm text-muted-foreground dark:text-muted-foreground">{user.email || "E-mail não informado"}</p></div></div></td>
-                      <td data-label="Papel" className="px-3 py-4"><select value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="h-10 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}</select></td>
+                      <td data-label="Papel" className="px-3 py-4"><select value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="h-10 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></td>
                       <td data-label="Professor Responsável" className="px-3 py-4">{user.role === "user" ? (<select value={user.teacherId ?? ""} disabled={isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { teacherId: event.target.value ? Number(event.target.value) : null }, "Professor responsável atualizado.")} className="h-10 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="">Nenhum</option>{teachers.map((t) => (<option key={t.id} value={t.id}>{t.name || t.email}</option>))}</select>) : (<span className="text-xs text-muted-foreground dark:text-muted-foreground">—</span>)}</td>
                       <td data-label="Ofertas" className="px-3 py-4"><span className="inline-flex rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">{user.offerCount || 0}</span></td>
                       <td data-label="Acesso" className="px-3 py-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses(user.approvalStatus, user.deletedAt)}`}>{user.deletedAt ? "Excluído" : statusLabels[user.approvalStatus]}</span></td>

@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { and, eq, gte, isNotNull } from "drizzle-orm";
 import { getServerSession } from "next-auth";
@@ -21,7 +22,7 @@ export async function GET() {
     if (!user || user.deletedAt) {
       return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404, headers: { "Cache-Control": "no-store" } });
     }
-    if (user.role !== "admin" && user.approvalStatus !== "approved") {
+    if (!isAdminRole(user.role) && user.approvalStatus !== "approved") {
       return NextResponse.json({ error: "Conta ainda não aprovada" }, { status: 403, headers: { "Cache-Control": "no-store" } });
     }
 

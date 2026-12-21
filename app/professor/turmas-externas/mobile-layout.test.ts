@@ -5,34 +5,29 @@ import { join } from "node:path";
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
 describe("Turmas Externas em smartphones", () => {
-  it("evita pressão horizontal e mantém filtros operáveis abaixo de 430px", () => {
-    const page = read("app/professor/turmas-externas/page.tsx");
-    const styles = read("app/globals.css");
+  it("lista de turmas em grade responsiva com alvos de toque operáveis", () => {
+    const manager = read("components/external-classes-manager.tsx");
 
-    expect(page).toContain("external-classes-page min-h-screen overflow-x-clip");
-    expect(page).toContain("external-class-filters mt-4 grid w-full");
-    expect(styles).toContain(".external-class-filters > div:not(:last-child) {");
-    expect(styles).toContain("grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);");
+    expect(manager).toContain("external-class-grid");
+    expect(manager).toContain("lg:grid-cols-2");
+    expect(manager).toContain("min-h-11");
+    expect(manager).toContain("min-w-0");
   });
 
-  it("oferece abas e chamada em formato compacto, sem tabela larga em 360px", () => {
-    const page = read("app/professor/turmas-externas/page.tsx");
-    const styles = read("app/globals.css");
+  it("oferece chamada com rolagem horizontal contida e aviso no mobile", () => {
+    const detail = read("components/external-class-detail.tsx");
 
-    expect(page).toContain('aria-label="Áreas de gestão da turma"');
-    expect(page).toContain("external-class-tabs grid grid-cols-2 gap-1.5");
-    expect(page).toContain("external-attendance-table overflow-x-auto");
-    expect(page).toContain('data-label="Presente"');
-    expect(styles).toContain(".external-attendance-table td:not(:first-child)::before");
+    expect(detail).toContain("overflow-x-auto");
+    expect(detail).toContain("Role para o lado para ver todas as colunas");
+    expect(detail).toContain("Frequência");
   });
 
-  it("oferece busca rápida com foco, limpeza e retorno de resultados", () => {
-    const page = read("app/professor/turmas-externas/page.tsx");
+  it("oferece busca de alunos com altura de toque e estado vazio", () => {
+    const students = read("components/external-students-manager.tsx");
 
-    expect(page).toContain('id="external-class-quick-search"');
-    expect(page).toContain("const focusQuickSearch = () =>");
-    expect(page).toContain("handleQuickSearchShortcut");
-    expect(page).toContain('aria-label="Limpar busca"');
-    expect(page).toContain('aria-live="polite"');
+    expect(students).toContain('placeholder="Buscar por nome ou e-mail"');
+    expect(students).toContain("h-11");
+    expect(students).toContain("md:hidden");
+    expect(students).toContain("Nenhum aluno encontrado");
   });
 });
