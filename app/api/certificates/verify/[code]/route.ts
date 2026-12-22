@@ -21,10 +21,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       level: certificates.level,
       issuedAt: certificates.issuedAt,
       certificateCode: certificates.certificateCode,
-      signatureType: certificates.signatureType,
-      signedPdfUrl: certificates.signedPdfUrl,
+        signedPdfUrl: certificates.signedPdfUrl,
       certificateUrl: certificates.certificateUrl,
       studentName: users.name,
+    recipientName: certificates.recipientName,
       courseTitle: courses.title,
     })
       .from(certificates)
@@ -56,12 +56,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       valid: true,
       certificate: {
         id: item.id,
-        studentName: item.studentName || "Aluno(a)",
-        courseTitle: item.courseTitle || "Curso de Inglês",
+        studentName: item.recipientName?.trim() || item.studentName?.trim() || "Nome não registrado",
+        courseTitle: item.courseTitle?.trim() || "Curso não registrado",
         level: item.level,
         issuedAt: item.issuedAt,
         certificateCode: item.certificateCode,
-        signatureType: item.signatureType,
         downloadUrl,
       },
     });

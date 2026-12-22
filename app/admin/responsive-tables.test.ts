@@ -16,16 +16,15 @@ describe("tabelas administrativas em smartphones", () => {
     expect(page).toContain('grid grid-cols-1 gap-2 text-center text-xs sm:grid-cols-3');
   });
 
-  it("preserva cartões de certificados e oferece ações em lote seguras no mobile", () => {
-    const certificates = read("components/certificate-standard-manager.tsx");
+  it("certificados emitidos são cartões de leitura responsivos, sem lote ou exclusão", () => {
+    const certificates = read("components/certificate-issued-list.tsx");
 
-    expect(certificates).toContain('grid gap-3 md:hidden');
-    expect(certificates).toContain('hidden overflow-x-auto md:block');
-    expect(certificates).toContain('sticky bottom-3 z-20');
-    expect(certificates).toContain('Selecionar página');
-    expect(certificates).toContain('Limpar seleção');
-    expect(certificates).toContain('/api/user/certificates/batch-download');
-    expect(certificates).toContain('role="dialog"');
-    expect(certificates).toContain('aria-labelledby="bulk-delete-title"');
+    expect(certificates).toContain("Certificados emitidos");
+    expect(certificates).toContain("somente para consulta e download");
+    expect(certificates).toContain("Buscar aluno, curso ou código");
+    expect(certificates).toContain("Baixar PDF");
+    expect(certificates).not.toContain("Selecionar página");
+    expect(certificates).not.toContain("bulk-delete");
+    expect(certificates).not.toContain("/api/user/certificates/batch-download");
   });
 });

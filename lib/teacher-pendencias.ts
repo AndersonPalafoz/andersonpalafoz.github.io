@@ -23,7 +23,7 @@ export function buildTeacherPendencias(input: TeacherPendenciasInput): TeacherPe
     { id: "solicitacoes", label: "Solicitações de alunos", count: input.pendingStudentRequests, href: "/professor/alunos", hint: "Aprovar ou recusar acesso" },
     { id: "speaking", label: "Speaking aguardando correção", count: input.speakingAwaitingFeedback, href: "/professor/progresso-aulas", hint: "Correção em texto ou áudio" },
     { id: "tarefas", label: "Tarefas aguardando correção", count: input.tasksAwaitingFeedback, href: "/professor/tarefas", hint: "Entregas sem feedback do professor" },
-    { id: "certificados", label: "Certificados de conclusão", count: input.certificatesAwaitingIssue, href: "/professor/certificados", hint: "Concluintes sem certificado emitido" },
+    { id: "certificados", label: "Certificados de conclusão", count: input.certificatesAwaitingIssue, href: "/professor/certificados", hint: "Concluintes aguardando emissão automática" },
   ];
   return all.filter((p) => p.count > 0);
 }

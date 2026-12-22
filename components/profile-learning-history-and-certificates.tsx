@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Download,
   GraduationCap,
-  ShieldCheck,
   Clock,
   ArrowRight,
 } from "lucide-react";
@@ -33,12 +32,7 @@ interface CertificateItem {
   level: string;
   certificateCode: string | null;
   certificateUrl: string | null;
-  signedPdfUrl: string | null;
-  hasSignedPdf: boolean;
-  includeSiteBranding: boolean;
-  certificateTemplateId: number | null;
-
-  signatureType: "none" | "manual" | "govbr" | null;
+  downloadUrl: string | null;
   course: {
     title: string;
   } | null;
@@ -183,7 +177,7 @@ export function ProfileLearningHistoryAndCertificates() {
                 Certificados e Conquistas
               </h3>
               <p className="text-xs text-muted-foreground">
-                Baixe certificados assinados (manual ou gov.br) ao concluir 100%
+                Seu certificado é gerado automaticamente ao concluir o curso
               </p>
             </div>
           </div>
@@ -205,21 +199,8 @@ export function ProfileLearningHistoryAndCertificates() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h4 className="font-bold text-foreground text-sm">
-                      {cert.course?.title || "Curso"}
+                      {cert.course?.title || "Curso não registrado"}
                     </h4>
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-                      {cert.includeSiteBranding
-                        ? "Logo da plataforma"
-                        : "Modelo institucional"}
-                    </span>
-                    {cert.hasSignedPdf && (
-                      <span className="inline-flex items-center gap-1 bg-success-50 text-success-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                        <ShieldCheck size={12} />{" "}
-                        {cert.signatureType === "govbr"
-                          ? "Assinado gov.br"
-                          : "Assinado"}
-                      </span>
-                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Concluído em{" "}
@@ -228,30 +209,19 @@ export function ProfileLearningHistoryAndCertificates() {
                 </div>
 
                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[220px]">
-                  {cert.hasSignedPdf ? (
+                  {cert.downloadUrl || cert.certificateUrl ? (
                     <a
-                      href={
-                        cert.signedPdfUrl ||
-                        `/api/certificates/${cert.id}/download`
-                      }
-                      download
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                    >
-                      <Download size={14} /> Baixar PDF Assinado
-                    </a>
-                  ) : cert.certificateUrl ? (
-                    <a
-                      href={cert.certificateUrl}
+                      href={cert.downloadUrl || cert.certificateUrl || undefined}
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-base font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
-                      <Download size={14} /> Baixar PDF
+                      <Download size={16} /> Baixar PDF
                     </a>
                   ) : (
                     <span className="text-center text-xs italic text-muted-foreground">
-                      Disponível em breve
+                      PDF não encontrado neste registro
                     </span>
                   )}
                   {/* Compartilhar aponta para a página pública de
@@ -259,7 +229,7 @@ export function ProfileLearningHistoryAndCertificates() {
                       e não serve como link público. */}
                   <CertificateShareButton
                     certificateUrl={cert.certificateCode ? `/verificar/${encodeURIComponent(cert.certificateCode)}` : null}
-                    courseTitle={cert.course?.title || "Curso"}
+                    courseTitle={cert.course?.title || "Curso não registrado"}
                   />
                 </div>
               </div>

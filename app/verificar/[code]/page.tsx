@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<any> {
   const { code } = await params;
   const cert = await db.select({
     studentName: users.name,
+    recipientName: certificates.recipientName,
     courseTitle: courses.title,
     level: certificates.level,
   })
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<any> {
     .where(eq(certificates.certificateCode, code))
     .limit(1);
 
-  const title = cert.length > 0 ? `Certificado de Conclusão — ${cert[0].studentName} (${cert[0].courseTitle})` : "Verificação de Certificado | Anderson Palafoz";
+  const title = cert.length > 0 ? `Certificado de Conclusão — ${cert[0].recipientName?.trim() || cert[0].studentName?.trim() || "Nome não registrado"} (${cert[0].courseTitle?.trim() || "Curso não registrado"})` : "Verificação de Certificado | Anderson Palafoz";
   const description = "Certificado de conclusão verificável pelo código de autenticidade.";
 
   return {
@@ -56,10 +57,10 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
     level: certificates.level,
     issuedAt: certificates.issuedAt,
     certificateCode: certificates.certificateCode,
-    signatureType: certificates.signatureType,
     signedPdfUrl: certificates.signedPdfUrl,
     certificateUrl: certificates.certificateUrl,
     studentName: users.name,
+    recipientName: certificates.recipientName,
     courseTitle: courses.title,
   })
     .from(certificates)
@@ -132,7 +133,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
           <div className="grid gap-4 sm:grid-cols-2 text-base bg-muted/30 p-5 rounded-2xl border border-border/50">
             <div>
               <p className="text-base font-bold text-muted-foreground dark:text-muted-foreground uppercase">Titular do Certificado</p>
-              <p className="mt-1 font-black text-foreground text-base">{item.studentName || "Aluno(a)"}</p>
+              <p className="mt-1 font-black text-foreground text-base">{item.recipientName?.trim() || item.studentName?.trim() || "Nome não registrado"}</p>
             </div>
             <div>
               <p className="text-base font-bold text-muted-foreground dark:text-muted-foreground uppercase">Código de Autenticidade</p>
@@ -149,7 +150,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
               </div>
             </div>
             <div className="flex flex-col items-start gap-3 sm:items-end">
-              <p className="text-base text-muted-foreground dark:text-muted-foreground">{item.signedPdfUrl ? "PDF assinado disponível para download." : "Documento digital verificável pelo código de autenticidade."}</p>
+              <p className="text-base text-muted-foreground dark:text-muted-foreground">Documento digital verificável pelo código de autenticidade.</p>
               {downloadUrl && (
               <a
                 href={downloadUrl}

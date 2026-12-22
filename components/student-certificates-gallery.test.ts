@@ -16,17 +16,13 @@ describe("student certificate gallery integration", () => {
     expect(routeSource).toContain("eq(certificates.userId, currentUser.id)");
   });
 
-  it("keeps signed download and verification sharing available per certificate", () => {
-    expect(componentSource).toContain("signedPdfUrl");
-    expect(componentSource).toContain("/verificar/");
-    expect(componentSource).toContain("includeSiteBranding");
-  });
-
-  it("apresenta a mesma jornada de validação e download usada pelas áreas de gestão", () => {
-    expect(componentSource).toContain("CertificateFlowSteps");
-    expect(componentSource).toContain("resolveCertificateFlowStep(cert)");
+  it("keeps protected download and verification sharing available per certificate", () => {
     expect(componentSource).toContain("downloadUrl");
+    expect(componentSource).toContain("/verificar/");
     expect(componentSource).toContain("Validar autenticidade");
-    expect(componentSource).toContain("Baixar PDF oficial");
+    expect(componentSource).toContain("Baixar PDF");
+    expect(componentSource).not.toContain("signedPdfUrl");
+    expect(componentSource).not.toContain("includeSiteBranding");
+    expect(componentSource).not.toContain("CertificateFlowSteps");
   });
 });
