@@ -76,22 +76,25 @@ const adminNavItems: NavigationItem[] = [
   { href: "/admin/cursos", label: "Cursos", icon: BookOpen },
   { href: "/professor/turmas-internas", label: "Turmas internas", icon: Layers3 },
   { href: "/admin/materiais", label: "Materiais", icon: Library },
-  { href: "/admin/atividades", label: "Atividades", icon: CheckSquare },
   { href: "/admin/blog", label: "Conteúdo e blog", mobileLabel: "Blog", icon: FileText },
   { href: "/admin/mensagens", label: "Mensagens", icon: MessageSquare },
   { href: "/admin/certificados", label: "Certificados", mobileLabel: "Certifs.", icon: FileSignature },
   { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
   { href: "/admin/medalhas", label: "Medalhas", mobileLabel: "Medalhas", icon: Award },
-  { href: "/admin/matriculas", label: "Matrículas", icon: ClipboardCheck },
-  { href: "/admin/liberacao-acesso", label: "Liberação de acesso", icon: Shield },
   { href: "/admin/chamada", label: "Chamada", icon: CheckSquare },
   { href: "/admin/avaliacoes", label: "Avaliações", icon: ClipboardCheck },
   { href: "/admin/anotacoes", label: "Anotações", icon: FileText },
 ];
 
+// Itens cujas APIs exigem requireSuperAdmin (cupons, auditoria, atividades,
+// matrículas e liberação de acesso) ficam só nesta seção: admin comum não
+// vê no menu o que o servidor barraria com 403.
 const superadminNavItems: NavigationItem[] = [
   { href: "/admin/cupons", label: "Stripe e cupons", mobileLabel: "Cupons", icon: WalletCards },
   { href: "/admin/auditoria", label: "Auditoria", mobileLabel: "Auditoria", icon: Shield },
+  { href: "/admin/atividades", label: "Atividades", icon: CheckSquare },
+  { href: "/admin/matriculas", label: "Matrículas", icon: ClipboardCheck },
+  { href: "/admin/liberacao-acesso", label: "Liberação de acesso", icon: Shield },
 ];
 
 const publicNavItems: NavigationItem[] = [
@@ -309,9 +312,9 @@ export default function DashboardLayout({
   const activeTitle = allNavItems.find(item => isActive(item.href, item.exact))?.label || "Minha Área";
   const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-500 text-white" : "bg-success-600 text-white";
   const mobileNavItems = visibleRole === "superadmin"
-    ? [adminNavItems[0], superadminNavItems[0], superadminNavItems[1], adminNavItems[6]]
+    ? [adminNavItems[0], superadminNavItems[0], superadminNavItems[1], adminNavItems[5]]
     : visibleRole === "admin"
-      ? [adminNavItems[0], adminNavItems[1], adminNavItems[7], adminNavItems[8]]
+      ? [adminNavItems[0], adminNavItems[1], adminNavItems[6], adminNavItems[7]]
     : visibleRole === "professor"
       ? [teacherNavItems[0], teacherNavItems[1], teacherNavItems[2], teacherNavItems[4]]
       : [studentNavItems[0], studentNavItems[1], studentNavItems[3], studentNavItems[8]];
