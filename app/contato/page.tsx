@@ -9,6 +9,7 @@ import {
   Phone,
 } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
+import { TrialRequestForm } from "@/components/trial-request-form";
 import { getCourseById } from "@/lib/db";
 import {
   CONTACT_EMAIL,
@@ -137,6 +138,12 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="experimental" className="scroll-mt-24 bg-background px-4 pt-16 sm:px-6 md:px-8 lg:px-16 lg:pt-24">
+        <div className="mx-auto max-w-5xl">
+          <TrialRequestForm />
         </div>
       </section>
 

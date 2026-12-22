@@ -5,7 +5,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState, useRef } from "react";
-import { Heart, Menu, X, LogIn, LayoutDashboard, LogOut, User, Receipt, Moon, Sun, Eye, Check, Palette, Laptop } from "lucide-react";
+import { Heart, Menu, X, LogIn, LayoutDashboard, LogOut, User, Receipt, Moon, Sun, Eye, Check, Palette, Laptop, CalendarCheck2 } from "lucide-react";
+import { track } from "@vercel/analytics";
 import { NotificationBell } from "@/components/notification-bell";
 import { StreakBadge } from "@/components/streak-badge";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
@@ -319,7 +320,10 @@ export function Navbar() {
                     </div>
                   )}
                 </div>
-              </> : <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>}
+              </> : <>
+                <Link href="/contato#experimental" onClick={() => track("trial_cta_click", { placement: "header" })} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-full border border-primary px-4 text-base font-black text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 min-[1440px]:inline-flex"><CalendarCheck2 size={16} /> Experimental gratuita</Link>
+                <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>
+              </>}
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden">
@@ -365,7 +369,10 @@ export function Navbar() {
                 <Link href="/dashboard/desejos" onClick={() => setIsOpen(false)} className="flex items-center justify-between min-h-12 rounded-xl px-3 py-3 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary"><span className="flex items-center gap-2"><Heart size={17} className={wishlistCount > 0 ? "fill-brand-600 text-primary" : ""} /> Meus cursos salvos</span>{wishlistCount > 0 && <span className="min-w-7 rounded-full bg-primary px-2 py-0.5 text-center text-base font-black text-white">{wishlistCount}</span>}</Link>
                 <Link href="/dashboard/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-xl px-3 py-3 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary"><User size={17} /> Meu Perfil e Faturamento</Link>
                 <button type="button" onClick={() => signOut()} className="flex items-center gap-2 min-h-12 rounded-xl px-3 py-3 text-left text-base font-bold text-primary dark:text-brand-300 hover:bg-primary/5 dark:hover:bg-primary/10"><LogOut size={17} /> Sair</button>
-              </> : <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-full bg-primary px-4 py-3 text-base font-black text-white"><LogIn size={17} /> Entrar</Link>}
+              </> : <>
+                <Link href="/contato#experimental" onClick={() => { track("trial_cta_click", { placement: "mobile-menu" }); setIsOpen(false); }} className="flex items-center gap-2 min-h-12 rounded-full bg-primary px-4 py-3 text-base font-black text-white"><CalendarCheck2 size={17} /> Aula experimental gratuita</Link>
+                <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-full border border-primary px-4 py-3 text-base font-black text-primary dark:border-brand-300 dark:text-brand-300"><LogIn size={17} /> Entrar</Link>
+              </>}
             </div>
           </div>}
         </div>

@@ -2,6 +2,7 @@
 
 import React, { FormEvent, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
+import { track } from "@vercel/analytics";
 import { CONTACT_WHATSAPP_URL } from "@/lib/contact";
 
 const SUBJECT_OPTIONS = [
@@ -66,6 +67,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Não foi possível enviar a mensagem.");
       form.reset();
+      track("contact_form_submit", { subject, course_context: Boolean(courseContext) });
       setStatus("success");
     } catch {
       setStatus("error");
@@ -187,6 +189,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             href={CONTACT_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("contact_whatsapp_click", { placement: "contact-form" })}
             className="text-center text-base font-semibold text-primary underline-offset-4 transition hover:text-[#B91C1C] hover:underline focus:outline-none focus:ring-2 focus:ring-primary/30 sm:text-left dark:text-brand-300"
           >
             Prefere WhatsApp? Fale diretamente
