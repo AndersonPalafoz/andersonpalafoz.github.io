@@ -40,12 +40,30 @@ function courseBelongsToTeacher(course: CourseRow, allowed: Set<number> | null) 
   return allowed === null || allowed.has(course.id);
 }
 
+/**
+ * Colunas de material que o painel do professor realmente exibe/usa.
+ * Consulta enxuta de propósito: a relação completa pede também
+ * price/stripeProductId/stripePriceId (migração de preço de materiais),
+ * e sem essas colunas no banco a página inteira caía no erro
+ * "Não foi possível carregar o conteúdo" (22/12/2026).
+ */
+const teacherMaterialColumns = {
+  id: true,
+  title: true,
+  category: true,
+  level: true,
+  fileUrl: true,
+  downloads: true,
+  courseId: true,
+  updatedAt: true,
+} as const;
+
 export async function getTeacherDashboardData(userEmail?: string) {
   const teacher = await getTeacherUser(userEmail);
   const allowed = await teacherCourseIds(teacher);
   const [allCourses, allMaterials, allActivities, activeStudents, allEnrollments] = await Promise.all([
     db.query.courses.findMany({ where: isNull(courses.deletedAt), orderBy: desc(courses.updatedAt) }),
-    db.query.materials.findMany({ orderBy: desc(materials.updatedAt) }),
+    db.query.materials.findMany({ columns: teacherMaterialColumns, orderBy: desc(materials.updatedAt) }),
     db.query.activities.findMany({ with: { course: true }, orderBy: desc(activities.createdAt) }),
     db.query.users.findMany({ where: and(eq(users.role, "user"), eq(users.approvalStatus, "approved"), isNull(users.deletedAt)), orderBy: desc(users.lastSignedIn) }),
     db.query.enrollments.findMany(),
@@ -91,7 +109,7 @@ export async function getTeacherStudents(userEmail?: string) {
 export async function getTeacherMaterials(userEmail?: string) {
   const teacher = await getTeacherUser(userEmail);
   const allowed = await teacherCourseIds(teacher);
-  const rows = await db.query.materials.findMany({ orderBy: desc(materials.updatedAt) });
+  const rows = await db.query.materials.findMany({ columns: teacherMaterialColumns, orderBy: desc(materials.updatedAt) });
   if (teacher?.role !== "professor") return rows;
   const visibleCourses = (await db.query.courses.findMany({ where: isNull(courses.deletedAt) })).filter((course) => courseBelongsToTeacher(course, allowed));
   const visibleCourseIds = new Set(visibleCourses.map((course) => course.id));
