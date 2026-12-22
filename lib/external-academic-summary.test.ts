@@ -3,7 +3,7 @@ import { calculateCourseGrade } from "@/lib/course-grading";
 import { getAcademicStatus, summarizeStudentAttendance } from "@/lib/external-academic-summary";
 
 describe("external academic summary", () => {
-  it("calcula frequência por período e não conta justificadas como falta", () => {
+  it("calcula frequência por período; justificado conta como falta", () => {
     const summary = summarizeStudentAttendance([
       { date: "2026-08-01", attendanceData: JSON.stringify({ "10": "present" }) },
       { date: "2026-08-08", attendanceData: JSON.stringify({ "10": "late" }) },

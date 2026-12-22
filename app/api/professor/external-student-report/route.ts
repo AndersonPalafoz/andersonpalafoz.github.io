@@ -17,7 +17,7 @@ import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
 import { countAttendanceStatuses } from "@/lib/attendance-rule";
 
 // Regra única de frequência (lib/attendance-rule): atrasado conta como
-// presença e justificada não entra no denominador.
+// presença e justificado conta como falta.
 const summarizeAttendance = (attendance: Array<{ date: string; status: string }>, maxAbsencePercent: number) => {
   const rates = countAttendanceStatuses(attendance.map((item) => item.status));
   const absencePercent = rates.absencePercent ?? 0;

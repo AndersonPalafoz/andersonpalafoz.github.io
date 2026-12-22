@@ -1,10 +1,10 @@
 /**
  * Fonte única da regra de frequência do site (22/12/2026).
  *
- * Regra congelada a partir do resumo de turmas externas, que já era a
- * referência: falta justificada NÃO conta como falta e NÃO entra no
- * denominador. Presente e atrasado contam como presença. O percentual é
- * (presentes + atrasados) / (presentes + atrasados + faltas).
+ * Decisão de Anderson em 22/12/2026: justificado conta como falta.
+ * Presente e atrasado contam como presença. O percentual de frequência é
+ * (presentes + atrasados) / total de chamadas; o percentual de faltas é
+ * (faltas + justificadas) / total de chamadas.
  *
  * Ficha única, boletim, portal do aluno externo e relatório do professor
  * devem calcular por aqui — nada de fórmula própria por tela.
@@ -20,7 +20,7 @@ export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
 };
 
 export const ATTENDANCE_RULE_LABEL =
-  "Frequência: presente e atrasado contam como presença; falta justificada não conta como falta nem entra no percentual.";
+  "Frequência: presente e atrasado contam como presença; justificado conta como falta.";
 
 function normalizeRaw(value: unknown): string {
   const raw = typeof value === "string" ? value : (value as { status?: unknown } | null)?.status;
@@ -49,11 +49,11 @@ export interface AttendanceCounts {
 export interface AttendanceRates extends AttendanceCounts {
   /** Chamadas registradas, incluindo justificadas. */
   total: number;
-  /** Denominador do percentual: total sem as justificadas. */
+  /** Denominador do percentual: todas as chamadas, incluindo justificadas. */
   countedTotal: number;
-  /** (presentes + atrasados) / countedTotal; null sem chamada contável. */
+  /** (presentes + atrasados) / countedTotal; null sem chamada. */
   attendancePercent: number | null;
-  /** faltas / countedTotal; null sem chamada contável. */
+  /** (faltas + justificadas) / countedTotal; null sem chamada. */
   absencePercent: number | null;
 }
 
@@ -69,16 +69,16 @@ export function attendanceRates(counts: Partial<AttendanceCounts> & { total?: nu
   const legacyPresent = counts.present === undefined && counts.late === undefined && counts.total !== undefined
     ? Math.max(0, counts.total - absent - excused)
     : present;
-  const countedTotal = legacyPresent + late + absent;
+  const countedTotal = legacyPresent + late + absent + excused;
   return {
     present: legacyPresent,
     absent,
     late,
     excused,
-    total: countedTotal + excused,
+    total: countedTotal,
     countedTotal,
     attendancePercent: countedTotal ? round1(((legacyPresent + late) / countedTotal) * 100) : null,
-    absencePercent: countedTotal ? round1((absent / countedTotal) * 100) : null,
+    absencePercent: countedTotal ? round1(((absent + excused) / countedTotal) * 100) : null,
   };
 }
 
