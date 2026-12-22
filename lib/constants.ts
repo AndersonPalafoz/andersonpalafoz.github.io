@@ -6,20 +6,20 @@ export const PROFESSOR_NAME = "Anderson Palafoz";
 
 export const NAVIGATION_LINKS = [
   { label: "Início", href: "/" },
-  { label: "Sobre", href: "/about" },
-  { label: "Aulas", href: "/courses" },
-  { label: "Materiais", href: "/materials" },
+  { label: "Sobre", href: "/sobre" },
+  { label: "Aulas", href: "/cursos" },
+  { label: "Materiais", href: "/materiais" },
   { label: "Blog", href: "/blog" },
-  { label: "Contato", href: "/contact" },
+  { label: "Contato", href: "/contato" },
 ];
 
 export const DASHBOARD_LINKS = [
-  { label: "Cursos", href: "/dashboard/courses", icon: "BookOpen" },
-  { label: "Atividades", href: "/dashboard/activities", icon: "CheckCircle2" },
-  { label: "Biblioteca", href: "/dashboard/library", icon: "Library" },
-  { label: "Calendário", href: "/dashboard/calendar", icon: "Calendar" },
-  { label: "Certificados", href: "/dashboard/certificates", icon: "Award" },
-  { label: "Perfil", href: "/dashboard/profile", icon: "User" },
+  { label: "Cursos", href: "/dashboard/cursos", icon: "BookOpen" },
+  { label: "Atividades", href: "/dashboard/atividades", icon: "CheckCircle2" },
+  { label: "Biblioteca", href: "/dashboard/biblioteca", icon: "Library" },
+  { label: "Calendário", href: "/dashboard/calendario", icon: "Calendar" },
+  { label: "Certificados", href: "/dashboard/certificados", icon: "Award" },
+  { label: "Perfil", href: "/dashboard/perfil", icon: "User" },
 ];
 
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
