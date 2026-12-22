@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
-import { db, getCoursePurchases } from "@/lib/db";
-import { users } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
+import { getCoursePurchases } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +16,12 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ error: "Não autenticado." }, { status: 401, headers: noStoreHeaders });
     }
 
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!user) {
-      return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404, headers: noStoreHeaders });
+    // Recibo é dado privado de compra: só conta aprovada e não excluída.
+    const auth = await requireApprovedUser();
+    if (!auth) {
+      return NextResponse.json({ error: "Acesso restrito a contas aprovadas." }, { status: 403, headers: noStoreHeaders });
     }
+    const { user } = auth;
 
     const { id } = await params;
     const purchases = await getCoursePurchases(user.id);

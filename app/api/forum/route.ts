@@ -4,6 +4,7 @@ import { and, count, desc, eq, or } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { forumPostLikes, forumPosts, forumReplies, users } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 const CATEGORIES = ["Gramática", "Pronúncia", "Dicas", "Vocabulário"] as const;
 const MAX_PAGE_SIZE = 50;
@@ -90,10 +91,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
-    const userId = Number(session?.user?.id);
-    if (!session?.user || !Number.isInteger(userId) || userId <= 0) {
+    if (!session?.user || !Number.isInteger(Number(session.user.id)) || Number(session.user.id) <= 0) {
       return NextResponse.json({ error: "É necessário estar autenticado para publicar." }, { status: 401 });
     }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const userId = auth.user.id;
 
     const body = await request.json();
     const title = typeof body.title === "string" ? body.title.trim() : "";

@@ -1,9 +1,9 @@
-import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
+import { requireApprovedUser, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { db, getUserByEmail } from "@/lib/db";
+import { db } from "@/lib/db";
 import { gradeReviewRequests, externalClassGrades } from "@/drizzle/schema";
 
 export async function POST(request: Request) {
@@ -11,8 +11,9 @@ export async function POST(request: Request) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
 
-    const user = await getUserByEmail(session.user.email);
-    if (!user) return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
 
     const body = await request.json();
     const { gradeId, reason } = body;
@@ -50,8 +51,8 @@ export async function PATCH(request: Request) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
 
-    const user = await getUserByEmail(session.user.email);
-    if (!user || !isTeacherOrAdminRole(user.role)) {
+    const teacherSession = await requireTeacherOrAdmin();
+    if (!teacherSession) {
       return NextResponse.json({ error: "Acesso restrito" }, { status: 403 });
     }
 

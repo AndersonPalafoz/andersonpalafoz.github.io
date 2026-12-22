@@ -4,8 +4,8 @@ import { authOptions } from "@/lib/auth";
 import {
   createArticleComment,
   getArticleComments,
-  getUserByEmail,
 } from "@/lib/db";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 
 export async function GET(
@@ -49,13 +49,9 @@ export async function POST(
         { status: 401 }
       );
     }
-    const user = await getUserByEmail(session.user.email);
-    if (!user) {
-      return NextResponse.json(
-        { error: "Usuário não encontrado." },
-        { status: 404 }
-      );
-    }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
 
     const ip = getRequestIp(request.headers);
     if (!(await allowLimitedRequest("article-comment-ip", ip, 20))) {

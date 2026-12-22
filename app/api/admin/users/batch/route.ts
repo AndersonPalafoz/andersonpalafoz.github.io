@@ -1,21 +1,76 @@
-import { SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
+import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db, restoreUser, softDeleteUser, deleteUserPermanently } from "@/lib/db";
-import { adminActivityLogs } from "@/drizzle/schema";
+import { adminActivityLogs, users } from "@/drizzle/schema";
+import { inArray } from "drizzle-orm";
+
+const VALID_ACTIONS = ["restore", "permanent_delete", "soft_delete"] as const;
+type BatchAction = (typeof VALID_ACTIONS)[number];
 
 export async function POST(request: NextRequest) {
   try {
     const admin = await requireAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403 });
+    }
+    const hasGlobalGovernance = isSuperadmin({ email: admin.user.email, role: admin.user.role as StoredRole });
+
+    const body = await request.json().catch(() => null);
+    const action = body?.action as BatchAction;
+    const rawIds = body?.ids;
+
+    if (!VALID_ACTIONS.includes(action)) {
+      return NextResponse.json({ error: "Ação inválida." }, { status: 400 });
+    }
+    if (!Array.isArray(rawIds) || rawIds.length === 0) {
+      return NextResponse.json({ error: "Nenhum ID de usuário fornecido." }, { status: 400 });
+    }
+    if (!rawIds.every((id) => typeof id === "number" && Number.isInteger(id) && id > 0)) {
+      return NextResponse.json({ error: "IDs de usuário inválidos." }, { status: 400 });
+    }
+    const ids = [...new Set(rawIds as number[])];
+
+    // Mesma proteção da rota individual (app/api/admin/users/route.ts):
+    // valida TODOS os alvos antes de executar qualquer um. Se qualquer
+    // alvo violar uma regra, o lote inteiro é recusado sem executar nada.
+    const targets = await db.query.users.findMany({ where: inArray(users.id, ids) });
+    if (targets.length !== ids.length) {
+      return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
     }
 
-    const body = await request.json();
-    const { action, ids } = body as { action: "restore" | "permanent_delete" | "soft_delete"; ids: number[] };
+    for (const targetUser of targets) {
+      const isProtectedAccount =
+        targetUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL || isSuperAdminRole(targetUser.role);
 
-    if (!Array.isArray(ids) || ids.length === 0) {
-      return NextResponse.json({ error: "Nenhum ID de usuário fornecido." }, { status: 400 });
+      if (action === "restore") {
+        if (!hasGlobalGovernance && (isProtectedAccount || isAdminRole(targetUser.role))) {
+          return NextResponse.json({ error: "Administradores só podem gerenciar alunos e professores." }, { status: 403 });
+        }
+        if (isProtectedAccount) {
+          return NextResponse.json({ error: "A conta principal não precisa de recuperação." }, { status: 400 });
+        }
+        continue;
+      }
+
+      // soft_delete e permanent_delete
+      if (isProtectedAccount) {
+        return NextResponse.json({ error: "A conta principal não pode ser excluída." }, { status: 403 });
+      }
+      if (!hasGlobalGovernance && isAdminRole(targetUser.role)) {
+        return NextResponse.json({ error: "Administradores não podem excluir outras contas administrativas." }, { status: 403 });
+      }
+      if (action === "permanent_delete") {
+        if (!hasGlobalGovernance) {
+          return NextResponse.json({ error: "A exclusão definitiva é exclusiva do superadministrador." }, { status: 403 });
+        }
+        if (!targetUser.deletedAt) {
+          return NextResponse.json(
+            { error: "Exclua o usuário logicamente primeiro (ele precisa estar na lixeira) antes de excluir definitivamente." },
+            { status: 400 },
+          );
+        }
+      }
     }
 
     const results = [];

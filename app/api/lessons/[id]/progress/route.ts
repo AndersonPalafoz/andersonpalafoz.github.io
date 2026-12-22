@@ -5,7 +5,8 @@ import { issueCertificateIfEligible } from "@/lib/certificate-service";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { awardLessonCompletionXp, checkAndAwardStreakBonus, LESSON_COMPLETION_XP } from "@/lib/gamification";
-import { courses, eventLogs, lessonProgress, lessons, modules, users } from "@/drizzle/schema";
+import { courses, eventLogs, lessonProgress, lessons, modules } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { awardMedalIfEligible } from "@/lib/medal-awards";
 
@@ -21,16 +22,16 @@ export async function POST(
     const lessonId = Number.parseInt(id, 10);
     const body = await request.json();
     const completed = Boolean(body.completed);
-    const userId = Number.parseInt(session.user.id ?? "", 10);
-    if (!Number.isInteger(lessonId) || lessonId <= 0 || !Number.isInteger(userId) || userId <= 0) {
+    if (!Number.isInteger(lessonId) || lessonId <= 0) {
       return NextResponse.json({ error: "Identificador inválido." }, { status: 400 });
     }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
+    const userId = user.id;
 
-    const [user, lesson] = await Promise.all([
-      db.query.users.findFirst({ where: eq(users.id, userId) }),
-      getLessonById(lessonId),
-    ]);
-    if (!user || !lesson) return NextResponse.json({ error: "Aula ou usuário não encontrado." }, { status: 404 });
+    const lesson = await getLessonById(lessonId);
+    if (!lesson) return NextResponse.json({ error: "Aula ou usuário não encontrado." }, { status: 404 });
     const lessonModuleForAccess = await getModuleById(lesson.moduleId);
     const course = lessonModuleForAccess
       ? await db.query.courses.findFirst({ where: eq(courses.id, lessonModuleForAccess.courseId) })
@@ -59,7 +60,7 @@ export async function POST(
       await checkAndAwardStreakBonus(userId);
       await db.insert(eventLogs).values({
         userId,
-        userEmail: session.user.email ?? null,
+        userEmail: user.email ?? null,
         eventType: "activity_complete",
         details: JSON.stringify({ source: "lesson", lessonId }),
       });

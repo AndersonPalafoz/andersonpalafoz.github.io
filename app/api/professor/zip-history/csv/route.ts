@@ -1,7 +1,5 @@
-import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { teacherZipExports, users } from "@/drizzle/schema";
 import { eq, and, isNull, desc } from "drizzle-orm";
@@ -11,9 +9,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    const role = session?.user?.role;
-    if (!session?.user || !isTeacherOrAdminRole(role)) {
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Acesso restrito a professores e administradores." }, { status: 403 });
     }
 

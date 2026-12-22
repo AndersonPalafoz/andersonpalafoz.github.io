@@ -11,7 +11,7 @@ vi.mock("@/lib/db", () => ({
   db: { query: { users: { findFirst: mocks.findFirst } } },
 }));
 
-import { requireAdmin, requireSuperAdmin } from "./admin-auth";
+import { requireAdmin, requireApprovedUser, requireSuperAdmin } from "./admin-auth";
 
 const session = { user: { email: "admin@example.com", role: "admin" } };
 
@@ -74,5 +74,45 @@ describe("guardas de autorização administrativa", () => {
     });
 
     await expect(requireSuperAdmin()).resolves.toBeNull();
+  });
+
+  it("requireApprovedUser permite aluno aprovado e devolve id/papel do banco", async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { email: "aluno@example.com", role: "admin" },
+    });
+    mocks.findFirst.mockResolvedValue({
+      id: 7,
+      email: "aluno@example.com",
+      role: "user",
+      approvalStatus: "approved",
+      deletedAt: null,
+    });
+
+    const result = await requireApprovedUser();
+
+    expect(result?.user.id).toBe(7);
+    expect(result?.session.user).toMatchObject({ id: 7, role: "user" });
+  });
+
+  it.each([
+    ["pendente", { approvalStatus: "pending", deletedAt: null }],
+    ["recusado", { approvalStatus: "rejected", deletedAt: null }],
+    ["excluído", { approvalStatus: "approved", deletedAt: new Date() }],
+  ])("requireApprovedUser nega conta %s", async (_label, accountState) => {
+    mocks.findFirst.mockResolvedValue({
+      id: 7,
+      email: "admin@example.com",
+      role: "user",
+      ...accountState,
+    });
+
+    await expect(requireApprovedUser()).resolves.toBeNull();
+  });
+
+  it("requireApprovedUser nega sem sessão", async () => {
+    mocks.getServerSession.mockResolvedValue(null);
+
+    await expect(requireApprovedUser()).resolves.toBeNull();
+    expect(mocks.findFirst).not.toHaveBeenCalled();
   });
 });
