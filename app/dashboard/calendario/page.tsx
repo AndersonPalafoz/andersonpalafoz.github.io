@@ -102,7 +102,7 @@ export default function CalendarioPage() {
               </button>
               {payload?.google.code === "INSUFFICIENT_SCOPE" && (
                 <a href="https://console.developers.google.com/apis/api/calendar-json.googleapis.com/overview?project=248382742983" target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-warn-600 px-3 py-2 text-xs font-black text-white transition hover:bg-warn-700">
-                  Ativar API no Google Cloud
+                  Configurar acesso no Google (opcional)
                 </a>
               )}
             </div>
@@ -126,7 +126,7 @@ export default function CalendarioPage() {
         <div className="space-y-3">
           {events.map((event) => (
             <article key={event.id} className="surface-card flex flex-col gap-4 p-5 transition hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-4"><div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${event.source === "google" ? "border border-border bg-muted text-brand-700 dark:border-border dark:bg-card dark:text-brand-200" : "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300"}`}>{event.source === "google" ? <Calendar size={22} /> : <Database size={22} />}</div><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="truncate text-base font-black text-foreground dark:text-foreground">{event.title}</h2><span className="rounded-full bg-muted px-2 py-1 text-[10px] font-black uppercase text-muted-foreground dark:text-muted-foreground">{event.source === "google" ? "Google Calendar" : "Banco"}</span></div><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground dark:text-muted-foreground"><Clock size={13} /> {new Date(event.start).toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p></div></div><span className="rounded-full bg-warn-100 px-3.5 py-1.5 text-xs font-black uppercase text-warn-700 dark:bg-warn-950/60 dark:text-warn-300">{event.status}</span>
+              <div className="flex min-w-0 items-start gap-4"><div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${event.source === "google" ? "border border-border bg-muted text-brand-700 dark:border-border dark:bg-card dark:text-brand-200" : "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300"}`}>{event.source === "google" ? <Calendar size={22} /> : <Database size={22} />}</div><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="truncate text-base font-black text-foreground dark:text-foreground">{event.title}</h2><span className="rounded-full bg-muted px-2 py-1 text-base font-black uppercase text-muted-foreground dark:text-muted-foreground">{event.source === "google" ? "Google Calendar" : "Banco"}</span></div><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground dark:text-muted-foreground"><Clock size={13} /> {new Date(event.start).toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p></div></div><span className="rounded-full bg-warn-100 px-3.5 py-1.5 text-xs font-black uppercase text-warn-700 dark:bg-warn-950/60 dark:text-warn-300">{event.status}</span>
             </article>
           ))}
         </div>

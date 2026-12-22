@@ -56,7 +56,9 @@ describe("admin sem cartões ovais, identidade e barra inferior legíveis", () =
     expect(shell).toContain('mobileLabel: "Blog"');
     expect(shell).not.toContain('mobileLabel: "CMS"');
     expect(shell).not.toContain("text-[9px]");
-    expect(shell).toContain("text-[15px] font-bold");
+    expect(shell).toContain("text-base font-bold");
+    expect(globalStyles).toContain(".dashboard-frame :where(.text-xs, .text-sm)");
+    expect(globalStyles).toContain("scroll-padding-bottom");
     expect(shell).toContain("Professor de Inglês");
     expect(globalStyles).toContain("width: min(20rem, calc(100vw - 3.5rem))");
   });
