@@ -156,6 +156,66 @@ export default function PlanosPage() {
         </div>
       </section>
 
+      {/* Comparativo de formatos */}
+      <section className="border-t border-border bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="comparativo-title">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Compare antes de escolher</p>
+            <h2 id="comparativo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Qual formato combina com você?</h2>
+            <p className="mt-4 leading-7 text-muted-foreground">Os três formatos têm o mesmo professor, material digital incluído e acompanhamento de perto. O que muda é onde a aula acontece, quantas pessoas participam e como a rotina se organiza.</p>
+          </div>
+          <div className="mt-8 overflow-x-auto rounded-lg border border-border">
+            <table className="w-full min-w-[720px] border-collapse text-left text-base leading-6">
+              <caption className="sr-only">Comparativo entre individual online, individual presencial e turma online</caption>
+              <thead>
+                <tr className="bg-muted/60 dark:bg-card">
+                  <th scope="col" className="p-4 font-black text-foreground">Critério</th>
+                  <th scope="col" className="p-4 font-black text-foreground">Individual online</th>
+                  <th scope="col" className="p-4 font-black text-foreground">Individual presencial</th>
+                  <th scope="col" className="p-4 font-black text-foreground">Turma online</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {[
+                  ["Preço", "R$ 75/hora; pacotes de 4 por R$ 280 e de 8 por R$ 540", "R$ 100/hora; pacotes de 4 por R$ 370 e de 8 por R$ 740", "R$ 450/mês"],
+                  ["Onde", "Online, de onde você estiver", "Na residência do aluno, em Salvador", "Online, em turma"],
+                  ["Quem participa", "Só você e eu", "Só você e eu", "De 4 a 8 alunos do mesmo nível"],
+                  ["Rotina", "Dias e horários a combinar", "Dias e horários a combinar", "2 aulas por semana de 1 hora, dias fixos"],
+                  ["Ideal para", "Objetivo específico e ritmo próprio", "Quem prefere aula presencial em casa", "Quem aprende bem em grupo e quer rotina fixa"],
+                ].map(([criterion, online, presencial, turma]) => (
+                  <tr key={criterion}>
+                    <th scope="row" className="p-4 font-black text-foreground">{criterion}</th>
+                    <td className="p-4 text-muted-foreground">{online}</td>
+                    <td className="p-4 text-muted-foreground">{presencial}</td>
+                    <td className="p-4 text-muted-foreground">{turma}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-8 max-w-3xl">
+            <h3 className="text-xl font-black text-foreground">Incluído em todos os formatos</h3>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {[
+                "Teste de nível gratuito e aula experimental online de cerca de 30 minutos",
+                "Material digital incluído (impresso: +R$ 5 por aula)",
+                "Área do aluno após matrícula e liberação do acesso",
+                "Certificado de conclusão ao concluir um nível, com verificação pública do código",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2 text-base leading-6 text-muted-foreground">
+                  <Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-base leading-6 text-muted-foreground">
+              O certificado é de conclusão do meu curso, não certificação oficial de proficiência.{" "}
+              <Link href="/verificar" className="font-bold text-primary hover:underline dark:text-brand-300">Verificar um certificado</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Regras */}
       <section className="border-y border-border bg-muted/60 px-4 py-16 dark:border-border dark:bg-background md:px-8 lg:px-16" aria-labelledby="regras-title">
         <div className="mx-auto max-w-7xl">

@@ -44,6 +44,22 @@ export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson P
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
+          <nav aria-label="Objetivos de estudo" className="mt-6">
+            <p className="text-base font-bold text-[#262626] dark:text-[#F3F4F6]">Para qual objetivo?</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {["Trabalho e entrevista", "Viagem e conversação", "Jovens e reforço escolar", "Começar do zero"].map((objective) => (
+                <li key={objective}>
+                  <Link
+                    href="/cursos"
+                    onClick={() => track("homepage_cta_click", { action: "objective", placement: objective })}
+                    className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-base font-bold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:border-brand-300 dark:hover:text-brand-300"
+                  >
+                    {objective}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p className="mt-4 text-base text-[#737373] dark:text-[#A3A3A3]">
             Não sabe seu nível?{" "}
             <Link

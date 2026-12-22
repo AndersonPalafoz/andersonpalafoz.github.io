@@ -24,6 +24,11 @@ const faqItems = [
   { question: "O certificado é oficial?", answer: "Não. Ao concluir um nível do meu curso, você recebe um certificado de conclusão com o nível alcançado. Ele não é certificação oficial de proficiência internacional." },
   { question: "Como recebo um material pago?", answer: "O pagamento dos materiais da vitrine é pelo Stripe e eu envio o PDF para o seu e-mail em até 1 dia útil após a confirmação. Se algo der errado na entrega, me chame no WhatsApp ou por e-mail." },
   { question: "Como falo com você?", answer: "Para aula e experimental, o WhatsApp é o caminho mais rápido. Para material comprado, parceria ou assunto detalhado, use o formulário de contato ou e-mail. Normalmente respondo em até 24 horas úteis." },
+  { question: "Sou iniciante do zero. Consigo acompanhar?", answer: "Consegue. As aulas começam do A1, com vocabulário e frases do dia a dia, e avançam nível a nível até o B2. Se você já estudou antes, o teste gratuito e a aula experimental mostram de onde retomar, sem repetir o que já sabe." },
+  { question: "Em quanto tempo fico fluente?", answer: "Não prometo fluência em prazo fechado: o tempo depende do seu nível inicial, da frequência das aulas e do estudo entre elas. Na aula experimental, a gente define uma meta realista para o seu objetivo e o caminho nível a nível, do A1 ao B2." },
+  { question: "Preciso comprar livro ou material?", answer: "O material digital das aulas está incluído em todos os planos. Se preferir material impresso, o adicional é de R$ 5 por aula. Materiais avulsos da vitrine são opcionais e têm preço próprio." },
+  { question: "A aula online precisa instalar algum programa?", answer: "Não precisa instalar aplicativo novo para baixar: a aula experimental é pelo WhatsApp ou Google Meet, e depois da matrícula sua área do aluno fica no próprio site." },
+  { question: "Adolescente pode estudar com você?", answer: "Pode. Para aluno menor de 18 anos, a matrícula e o pagamento são feitos ou autorizados pelo responsável legal, que acompanha horários, faltas e progresso, conforme os termos e condições." },
 ];
 
 const faqSchema = {
