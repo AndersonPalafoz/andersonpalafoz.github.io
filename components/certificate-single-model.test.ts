@@ -61,7 +61,7 @@ describe("certificado único e automático", () => {
     expect(service).toContain("getCertificateByUserCourse");
     expect(service).toContain("hasCourseProgressAccess");
     expect(service).toContain('completionSource');
-    expect(service).toContain("workloadHours: null");
+    expect(service).not.toContain("workloadHours");
     expect(service).not.toContain('student?.name || "Aluno(a)"');
     expect(service).not.toContain("workloadHours || 40");
     expect(service).not.toContain("templateId");
@@ -77,6 +77,6 @@ describe("certificado único e automático", () => {
     const batch = read("app/api/user/certificates/batch-download/route.ts");
     expect(batch).toContain("Preserva exatamente o PDF já emitido");
     expect(batch).toContain("createSignedCertificatePdfUrl");
-    expect(batch).not.toContain("workloadHours || 40");
+    expect(batch).not.toContain("workloadHours");
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Award, Download, Search, ShieldCheck } from "lucide-react";
+import { Award, Copy, Download, Eye, RotateCcw, Search, ShieldCheck } from "lucide-react";
 import { CertificateShareButton } from "@/components/certificate-share-button";
 import { CertificateVerificationQr } from "@/components/certificate-verification-qr";
 import { EmptyState } from "@/components/empty-state";
@@ -25,6 +25,7 @@ export function StudentCertificatesGallery() {
   const [levelFilter, setLevelFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [batchDownloading, setBatchDownloading] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,7 +53,16 @@ export function StudentCertificatesGallery() {
     }
     void fetchCertificates();
     return () => controller.abort();
-  }, []);
+  }, [reloadKey]);
+
+  async function handleCopyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      toast.success("Código do certificado copiado.");
+    } catch {
+      toast.error("Não foi possível copiar o código.");
+    }
+  }
 
   const levels = useMemo(
     () => Array.from(new Set(certificates.map(cert => cert.level).filter(Boolean))).sort(),
@@ -121,7 +131,14 @@ export function StudentCertificatesGallery() {
   if (error) {
     return (
       <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 text-base font-semibold text-destructive" role="alert">
-        {error}
+        <p>{error}</p>
+        <button
+          type="button"
+          onClick={() => { setLoading(true); setError(null); setReloadKey(key => key + 1); }}
+          className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-destructive/40 px-4 py-3 text-base font-bold text-destructive transition hover:bg-destructive/10"
+        >
+          <RotateCcw size={16} aria-hidden="true" /> Tentar novamente
+        </button>
       </div>
     );
   }
@@ -221,14 +238,34 @@ export function StudentCertificatesGallery() {
 
                 <div className="mt-6 space-y-4 border-t border-border/60 pt-4">
                   {downloadUrl ? (
-                    <a
-                      href={downloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-base font-bold text-white transition hover:bg-primary/90"
-                    >
-                      <Download size={16} aria-hidden="true" /> Baixar PDF
-                    </a>
+                    <div className="flex flex-wrap gap-3">
+                      <a
+                        href={downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/30 px-4 py-3 text-base font-bold text-primary transition hover:bg-primary/10"
+                      >
+                        <Eye size={16} aria-hidden="true" /> Visualizar PDF
+                      </a>
+                      <a
+                        href={downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-base font-bold text-white transition hover:bg-primary/90"
+                      >
+                        <Download size={16} aria-hidden="true" /> Baixar PDF
+                      </a>
+                      {cert.certificateCode ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyCode(cert.certificateCode!)}
+                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-base font-bold text-foreground transition hover:bg-muted"
+                        >
+                          <Copy size={16} aria-hidden="true" /> Copiar código
+                        </button>
+                      ) : null}
+                    </div>
                   ) : (
                     <p className="text-base font-semibold text-destructive">
                       PDF não encontrado neste registro.
