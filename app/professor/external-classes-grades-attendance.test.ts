@@ -26,7 +26,8 @@ describe("External Classes Grades and Attendance Feature Contract", () => {
   it("provides averages and private teacher notes in the alive UI", () => {
     const detail = fs.readFileSync(path.join(process.cwd(), "components/external-class-detail.tsx"), "utf8");
     const editor = fs.readFileSync(path.join(process.cwd(), "components/external-academic-editor.tsx"), "utf8");
-    expect(detail).toContain("Notas SIMAL");
+    expect(detail).toContain("gradesLabel");
+    expect(detail).not.toContain("Notas SIMAL");
     expect(detail).toContain("toFixed(1)");
     expect(editor).toContain("Anotações do professor");
   });
@@ -48,6 +49,7 @@ describe("External Classes Grades and Attendance Feature Contract", () => {
     expect(detail).toContain("saveAttendance");
     expect(detail).toContain("updateGrade");
     expect(detail).toContain("Frequência");
-    expect(detail).toContain("Notas SIMAL");
+    expect(detail).toContain("gradesLabel");
+    expect(detail).not.toContain("Notas SIMAL");
   });
 });

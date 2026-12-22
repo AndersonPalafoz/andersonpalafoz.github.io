@@ -96,6 +96,11 @@ export async function GET(request: NextRequest) {
     const teacher = await db.query.users.findFirst({ where: eq(users.email, email) });
     if (!teacher && !isGlobalAdmin) return NextResponse.json({ error: "Professor não encontrado na plataforma." }, { status: 404 });
     const mode = searchParams.get("mode");
+    const classIdParam = searchParams.get("classId");
+    const requestedClassId = classIdParam === null ? null : Number(classIdParam);
+    if (requestedClassId !== null && (!Number.isInteger(requestedClassId) || requestedClassId <= 0)) {
+      return NextResponse.json({ error: "Turma inválida." }, { status: 400 });
+    }
 
     const delegatedRows = !isGlobalAdmin
       ? await db.select({ externalClassId: externalClassTeacherAssignments.externalClassId })
@@ -107,9 +112,10 @@ export async function GET(request: NextRequest) {
       ? or(eq(externalClasses.teacherId, teacher!.id), inArray(externalClasses.id, delegatedClassIds))
       : eq(externalClasses.teacherId, teacher!.id);
     const lifecycleFilter = mode === "trash" ? isNotNull(externalClasses.deletedAt) : isNull(externalClasses.deletedAt);
+    const requestedFilter = requestedClassId === null ? undefined : eq(externalClasses.id, requestedClassId);
     const classes = isGlobalAdmin
-      ? await db.select().from(externalClasses).where(lifecycleFilter).orderBy(mode === "trash" ? desc(externalClasses.deletedAt) : desc(externalClasses.createdAt))
-      : await db.select().from(externalClasses).where(and(visibilityFilter, lifecycleFilter)).orderBy(mode === "trash" ? desc(externalClasses.deletedAt) : desc(externalClasses.createdAt));
+      ? await db.select().from(externalClasses).where(requestedFilter ? and(lifecycleFilter, requestedFilter) : lifecycleFilter).orderBy(mode === "trash" ? desc(externalClasses.deletedAt) : desc(externalClasses.createdAt))
+      : await db.select().from(externalClasses).where(requestedFilter ? and(visibilityFilter, lifecycleFilter, requestedFilter) : and(visibilityFilter, lifecycleFilter)).orderBy(mode === "trash" ? desc(externalClasses.deletedAt) : desc(externalClasses.createdAt));
 
     const classIds = classes.map((item) => item.id);
     const offersByExternalClassId = new Map<number, typeof courseOffers.$inferSelect>();
