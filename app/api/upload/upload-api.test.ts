@@ -6,9 +6,7 @@ const uploadRoute = readFileSync(new URL("./route.ts", import.meta.url), "utf8")
 
 describe("upload api route", () => {
   it("requires authentication and checks for admin or professor role", () => {
-    expect(uploadRoute).toContain("getServerSession");
-    expect(uploadRoute).toContain("authOptions");
-    expect(uploadRoute).toContain("session.user.role");
+    expect(uploadRoute).toContain("requireTeacherOrAdmin()");
   });
 
   it("uploads images through the persistent educational storage helper", () => {

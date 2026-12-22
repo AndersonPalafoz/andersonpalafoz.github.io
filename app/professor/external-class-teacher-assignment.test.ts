@@ -23,6 +23,6 @@ describe("atribuição de professores em turmas externas", () => {
     // O controle visual vivia no código morto da antiga página; a
     // atribuição continua disponível pela ação administrativa da API.
     expect(manager).not.toContain("setTeacherAssignments");
-    expect(route).toContain("isAdminRole(userRole)");
+    expect(route).toContain("isAdminRole(session.user.role)");
   });
 });
