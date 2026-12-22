@@ -1,61 +1,64 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import {
-  buildCertificatePdf,
-  hasRenderableCertificateTemplateBackground,
-} from "@/lib/certificate-pdf";
+import { readFileSync } from "node:fs";
+import { buildCertificatePdf } from "@/lib/certificate-pdf";
 
-describe("certificado PDF", () => {
+describe("certificado PDF de modelo único", () => {
   const baseInput = {
     studentName: "Ana Souza",
     courseTitle: "English Fundamentals",
     level: "B1",
-    issuedAt: new Date("2026-08-16T00:00:00Z"),
+    issuedAt: new Date("2026-08-16T03:00:00Z"),
     certificateCode: "AP-CERT-1-2-ABC12345",
   };
 
-  it("gera um PDF válido com os dados acadêmicos essenciais", async () => {
+  it("gera um PDF válido de uma página com os dados do aluno e do curso", async () => {
     const bytes = await buildCertificatePdf(baseInput);
     expect(bytes.length).toBeGreaterThan(500);
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
-  });
-
-  it("aceita a decisão explícita de não incluir branding em certificado externo", async () => {
-    const bytes = await buildCertificatePdf({
-      ...baseInput,
-      includeSiteBranding: false,
-      institutionName: "UFBA / IsF",
-    });
-    expect(bytes.length).toBeGreaterThan(500);
-    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
-  });
-
-  it("ignora bytes DOCX no fundo e gera uma composição PDF segura", async () => {
-    const docxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
-    expect(hasRenderableCertificateTemplateBackground(docxBytes)).toBe(false);
-    const bytes = await buildCertificatePdf({
-      ...baseInput,
-      templateBackgroundBytes: docxBytes,
-    });
-    expect(bytes.length).toBeGreaterThan(500);
-    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
-  });
-
-  it("preserva um template PDF de terceiros e aplica os campos configurados", async () => {
-    const template = await PDFDocument.create();
-    template.addPage([842, 595]);
-    const templateBytes = await template.save();
-    expect(hasRenderableCertificateTemplateBackground(templateBytes)).toBe(true);
-    const bytes = await buildCertificatePdf({
-      ...baseInput,
-      includeSiteBranding: true,
-      templateBackgroundBytes: templateBytes,
-      fieldMappings: {
-        studentName: { x: 120, y: 320, size: 24, maxWidth: 600 },
-        courseTitle: { x: 120, y: 260, size: 20 },
-      },
-    });
     const output = await PDFDocument.load(bytes);
     expect(output.getPageCount()).toBe(1);
+  });
+
+  it("não exige nível nem carga horária quando o curso não os informa", async () => {
+    const bytes = await buildCertificatePdf({
+      ...baseInput,
+      level: null,
+      workloadHours: null,
+    });
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+  });
+
+  it("recusa nome, curso ou código vazios em vez de inventar dados", async () => {
+    await expect(buildCertificatePdf({ ...baseInput, studentName: " " })).rejects.toThrow(
+      "Nome do aluno",
+    );
+    await expect(buildCertificatePdf({ ...baseInput, courseTitle: "" })).rejects.toThrow(
+      "Nome do curso",
+    );
+    await expect(buildCertificatePdf({ ...baseInput, certificateCode: "" })).rejects.toThrow(
+      "Código do certificado",
+    );
+  });
+
+  it("não aceita variantes, fundos, instituição, composição ou assinatura", () => {
+    const source = readFileSync(new URL("./certificate-pdf.ts", import.meta.url), "utf8");
+    for (const forbidden of [
+      "templateBackgroundBytes",
+      "institutionName",
+      "composition",
+      "fieldMappings",
+      "signatureImageBytes",
+      "includeSiteBranding",
+      "logoBytes",
+      "studentCpf",
+      "coordinatorName",
+    ]) {
+      expect(source).not.toContain(forbidden);
+    }
+    expect(source).toContain("ANDERSON PALAFOZ");
+    expect(source).toContain("Professor de Inglês");
+    expect(source).toContain("CERTIFICADO DE CONCLUSÃO");
+    expect(source).not.toContain("workloadHours || 40");
   });
 });

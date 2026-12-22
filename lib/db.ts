@@ -285,52 +285,12 @@ export async function getAllCertificatesForAdmin() {
   });
 }
 
-export async function getCertificateTemplates(category?: string) {
-  return await db.query.certificateTemplates.findMany({
-    where: category
-      ? eq(schema.certificateTemplates.category, category)
-      : undefined,
-    orderBy: [
-      desc(schema.certificateTemplates.isDefault),
-      asc(schema.certificateTemplates.name),
-    ],
-  });
-}
-
-export async function getCertificateTemplateById(id: number) {
-  return await db.query.certificateTemplates.findFirst({
-    where: eq(schema.certificateTemplates.id, id),
-  });
-}
-
-export async function updateCertificateSignature(data: {
-  certificateId: number;
-  signatureType: schema.CertificateSignatureType;
-  signedPdfUrl: string;
-  signedAt: Date;
-  signedBy: number;
-}) {
-  const [updated] = await db
-    .update(schema.certificates)
-    .set({
-      signatureType: data.signatureType,
-      signedPdfUrl: data.signedPdfUrl,
-      signedAt: data.signedAt,
-      signedBy: data.signedBy,
-    })
-    .where(eq(schema.certificates.id, data.certificateId))
-    .returning();
-  return updated;
-}
-
 export async function createCertificate(data: {
   userId: number;
   courseId: number;
   level: string;
   certificateCode: string;
   certificateUrl?: string;
-  certificateTemplateId?: number | null;
-  includeSiteBranding?: boolean;
 }) {
   const existing = await getCertificateByUserCourse(data.userId, data.courseId);
   if (existing) return existing;
