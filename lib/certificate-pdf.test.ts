@@ -20,6 +20,17 @@ describe("certificado PDF de modelo único", () => {
     expect(output.getPageCount()).toBe(1);
   });
 
+  it("embute a logo horizontal oficial existente além do QR", async () => {
+    const bytes = await buildCertificatePdf(baseInput);
+    const output = await PDFDocument.load(bytes);
+    const resources = output.getPage(0).node.Resources();
+    const xObjects = resources?.lookup(PDFName.of("XObject"));
+    const imageCount =
+      xObjects && "keys" in xObjects ? (xObjects as { keys(): unknown[] }).keys().length : 0;
+    // Logo oficial + QR de validação.
+    expect(imageCount).toBeGreaterThanOrEqual(2);
+  });
+
   it("não exige nível quando o curso não o informa", async () => {
     const bytes = await buildCertificatePdf({ ...baseInput, level: null });
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
@@ -87,6 +98,9 @@ describe("certificado PDF de modelo único", () => {
     ]) {
       expect(source).not.toContain(forbidden);
     }
+    // A logo do cabeçalho é a oficial fixa do site, não entrada configurável;
+    // a marca em texto fica só como fallback se a leitura da imagem falhar.
+    expect(source).toContain("loadOfficialHorizontalLogoBytes");
     expect(source).toContain("ANDERSON PALAFOZ");
     expect(source).toContain("Professor de Inglês");
     expect(source).toContain("CERTIFICADO DE CONCLUSÃO");
