@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { certificates, courses, users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
-import { Award, CheckCircle2, Download, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Award, CheckCircle2, Download, ShieldAlert, ShieldCheck, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { generateCertificateQrDataUrl } from "@/lib/certificate-qr";
@@ -10,6 +10,7 @@ import {
   createSignedCertificatePdfUrl,
   createSignedCertificateUrl,
 } from "@/lib/learning-storage";
+import { getCertificateRevocation } from "@/lib/certificate-revocation";
 
 interface Props {
   params: Promise<{ code: string }>;
@@ -18,6 +19,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<any> {
   const { code } = await params;
   const cert = await db.select({
+    id: certificates.id,
     studentName: users.name,
     recipientName: certificates.recipientName,
     courseTitle: courses.title,
@@ -29,7 +31,10 @@ export async function generateMetadata({ params }: Props): Promise<any> {
     .where(eq(certificates.certificateCode, code))
     .limit(1);
 
-  const title = cert.length > 0 ? `Certificado de Conclusão — ${cert[0].recipientName?.trim() || cert[0].studentName?.trim() || "Nome não registrado"} (${cert[0].courseTitle?.trim() || "Curso não registrado"})` : "Verificação de Certificado | Anderson Palafoz";
+  const revocation = cert.length > 0 ? await getCertificateRevocation(cert[0].id) : null;
+  const title = revocation
+    ? "Certificado revogado | Anderson Palafoz"
+    : cert.length > 0 ? `Certificado de Conclusão — ${cert[0].recipientName?.trim() || cert[0].studentName?.trim() || "Nome não registrado"} (${cert[0].courseTitle?.trim() || "Curso não registrado"})` : "Verificação de Certificado | Anderson Palafoz";
   const description = "Certificado de conclusão verificável pelo código de autenticidade.";
 
   return {
@@ -88,6 +93,26 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
   }
 
   const item = cert[0];
+  // Certificado revogado não é válido: a página do QR precisa dizer isso
+  // e não oferecer download (a API de verificação já fazia; a página, não).
+  const revocation = await getCertificateRevocation(item.id);
+  if (revocation) {
+    return (
+      <div className="site-shell flex min-h-screen items-center justify-center bg-muted/60 p-6 text-foreground dark:bg-background dark:text-foreground">
+        <EmptyState
+          icon={<ShieldAlert size={24} />}
+          title="Certificado Revogado"
+          description={<>Este certificado foi revogado em {new Date(revocation.revokedAt).toLocaleDateString("pt-BR")} e não é mais válido. Titular: {item.recipientName?.trim() || item.studentName?.trim() || "Nome não registrado"} • Curso: {item.courseTitle?.trim() || "Curso não registrado"} • Código: {item.certificateCode}</>}
+          action={
+            <Link href="/" className="btn-primary inline-flex min-h-11 items-center justify-center text-base">
+              Voltar ao Início
+            </Link>
+          }
+          className="w-full max-w-md p-8 text-center"
+        />
+      </div>
+    );
+  }
   // Página pública de verificação: o código é a credencial. O PDF está em
   // bucket privado, então gera URL assinada de curta duração (5 min) no
   // servidor em vez de expor o caminho/URL persistido. Sem PDF, null.
