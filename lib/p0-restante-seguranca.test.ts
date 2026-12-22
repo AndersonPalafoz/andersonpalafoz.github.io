@@ -54,6 +54,17 @@ describe("P0 restante — certificado forte e revogável", () => {
     expect(verify).toContain("certificate-verify-ip");
     expect(verify).toContain("getCertificateRevocation");
   });
+
+  it("página pública do QR e lote respeitam revogação, sem fail-open", () => {
+    const page = read("app/verificar/[code]/page.tsx");
+    expect(page).toContain("getCertificateRevocation");
+    expect(page).toContain("Certificado Revogado");
+    const batch = read("app/api/user/certificates/batch-download/route.ts");
+    expect(batch).toContain("getRevokedCertificateIds");
+    const revocation = read("lib/certificate-revocation.ts");
+    expect(revocation).toContain("fail-closed");
+    expect(revocation).not.toContain('console.error("Revogação de certificado indisponível:"');
+  });
 });
 
 describe("P0 restante — superadmin no banco e reembolso", () => {
