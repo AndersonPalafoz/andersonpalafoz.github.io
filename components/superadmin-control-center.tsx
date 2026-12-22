@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgePercent, FileText, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgePercent, CheckSquare, ClipboardCheck, FileText, Shield, ShieldCheck } from "lucide-react";
 
 const superadminTools = [
   { href: "/admin/cupons", label: "Stripe e cupons", detail: "Descontos, campanhas e controles financeiros.", icon: BadgePercent },
   { href: "/admin/auditoria", label: "Auditoria de acessos", detail: "Rastreabilidade de eventos e mudanças críticas.", icon: FileText },
+  { href: "/admin/atividades", label: "Atividades", detail: "Histórico de aprovações, papéis e exclusões de contas.", icon: CheckSquare },
+  { href: "/admin/matriculas", label: "Matrículas", detail: "Vínculo de alunos aos cursos internos.", icon: ClipboardCheck },
+  { href: "/admin/liberacao-acesso", label: "Liberação de acesso", detail: "Cortesia em curso ou material pago, com justificativa.", icon: Shield },
 ];
 
 export function SuperadminControlCenter() {
@@ -17,7 +20,7 @@ export function SuperadminControlCenter() {
           <div className="min-w-0">
             <p className="text-base font-black uppercase tracking-[0.18em] text-brand-700 dark:text-brand-200">Camada exclusiva</p>
             <h2 id="superadmin-control-center-title" className="mt-1 text-xl font-black text-foreground">Meu centro de controle</h2>
-            <p className="mt-1 max-w-2xl text-base leading-relaxed text-muted-foreground">Ferramentas de finanças e rastreabilidade. Essas ações não são disponibilizadas a administradores ou professores.</p>
+            <p className="mt-1 max-w-2xl text-base leading-relaxed text-muted-foreground">Ferramentas de finanças, rastreabilidade, matrículas e liberação de acesso. Essas ações não são disponibilizadas a administradores ou professores.</p>
           </div>
         </div>
         <span className="inline-flex shrink-0 rounded-lg border border-brand-100 bg-card/80 px-3 py-2 text-base font-black uppercase tracking-wide text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/40 dark:text-brand-100">Superadmin</span>

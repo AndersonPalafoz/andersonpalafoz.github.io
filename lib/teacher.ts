@@ -129,7 +129,7 @@ export async function getTeacherPendencias(userEmail?: string) {
   const inScope = (courseId: number | undefined) => allowed === null || (courseId !== undefined && allowed.has(courseId));
   const issued = new Set(issuedCertificates.map((c) => `${c.userId}:${c.courseId}`));
   return buildTeacherPendencias({
-    pendingStudentRequests: pendingUsers.length,
+    pendingStudentRequests: teacher?.role === "professor" ? 0 : pendingUsers.length,
     speakingAwaitingFeedback: speaking.filter((s) => inScope(activityCourse.get(s.activityId))).length,
     tasksAwaitingFeedback: taskProgress.filter((t) => inScope(activityCourse.get(t.activityId))).length,
     certificatesAwaitingIssue: completedEnrollments.filter((e) => inScope(e.courseId) && !issued.has(`${e.userId}:${e.courseId}`)).length,
