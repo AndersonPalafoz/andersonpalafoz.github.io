@@ -170,6 +170,7 @@ export default function AdminEnrollmentsPage() {
             </Link>
             <h1 className="text-2xl font-black text-foreground dark:text-foreground">Matrículas</h1>
             <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Eu vinculo os alunos aos cursos e guardo o histórico mesmo quando alguém desiste.</p>
+            <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Visão de matrículas do curso interno. O registro completo do aluno (turmas, frequência, notas e planilhas) fica no <Link href="/professor/alunos/diretorio" className="font-semibold text-primary hover:underline">diretório e ficha única</Link>.</p>
           </div>
           <div className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-primary/5 text-primary sm:flex"><GraduationCap size={26} /></div>
         </div>

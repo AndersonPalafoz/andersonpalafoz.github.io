@@ -82,6 +82,7 @@ const adminNavItems: NavigationItem[] = [
   { href: "/admin/certificados", label: "Certificados", mobileLabel: "Certifs.", icon: FileSignature },
   { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
   { href: "/admin/medalhas", label: "Medalhas", mobileLabel: "Medalhas", icon: Award },
+  { href: "/professor/alunos/diretorio", label: "Registros e ficha única", mobileLabel: "Registros", icon: Users },
   { href: "/admin/matriculas", label: "Matrículas", icon: ClipboardCheck },
   { href: "/admin/liberacao-acesso", label: "Liberação de acesso", icon: Shield },
   { href: "/admin/chamada", label: "Chamada", icon: CheckSquare },

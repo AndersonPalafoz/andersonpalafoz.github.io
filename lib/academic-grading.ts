@@ -1,5 +1,6 @@
 import { calculateCourseGrade, type CourseGradeSummary, type CourseGradingConfig, type GradeEntry } from "@/lib/course-grading";
 import { calculateSimalComposite, type SimalCompositeGrade, type SimalGradeInput } from "@/lib/simal-grading";
+import { attendanceRates } from "@/lib/attendance-rule";
 
 export type AcademicGradingPolicy = "standard" | "unit" | "simal";
 export type AcademicStatus = "approved" | "failed" | "pending";
@@ -27,10 +28,15 @@ function calculateAttendance(summary?: AttendanceSummaryInput | null) {
   if (!summary || summary.total === undefined || summary.total <= 0) {
     return { attendanceRate: null, absencePercent: null, belowLimit: false };
   }
-  const total = Math.max(0, summary.total);
-  const absent = Math.max(0, summary.absent ?? 0);
-  const attendanceRate = Math.round(((total - absent) / total) * 1000) / 10;
-  const absencePercent = Math.round((absent / total) * 1000) / 10;
+  const rates = attendanceRates({
+    present: summary.present,
+    late: summary.late,
+    absent: summary.absent,
+    excused: summary.excused,
+    total: summary.total,
+  });
+  const attendanceRate = rates.attendancePercent;
+  const absencePercent = rates.absencePercent ?? 0;
   const maxAbsencePercent = summary.maxAbsencePercent ?? 25;
   return { attendanceRate, absencePercent, belowLimit: absencePercent > maxAbsencePercent };
 }

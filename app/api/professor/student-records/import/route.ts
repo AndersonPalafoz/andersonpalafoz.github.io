@@ -136,147 +136,152 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let imported = 0;
-    let updated = 0;
-    let skipped = errors.length;
-    const attendanceByDate = new Map<string, Record<string, string>>();
+    // Gravação confirmada é transacional: ou entra a planilha inteira
+    // (alunos, presença e notas), ou nada — sem importação pela metade.
+    const { imported, updated, skipped } = await db.transaction(async (tx) => {
+      let imported = 0;
+      let updated = 0;
+      let skipped = errors.length;
+      const attendanceByDate = new Map<string, Record<string, string>>();
 
-    for (const row of valid) {
-      const matched = matchStudent(row, contextStudents);
+      for (const row of valid) {
+        const matched = matchStudent(row, contextStudents);
 
-      if (kind === "alunos") {
-        if (matched) {
-          updated++;
+        if (kind === "alunos") {
+          if (matched) {
+            updated++;
+            continue;
+          }
+          if (!row.name) {
+            skipped++;
+            continue;
+          }
+          const linkedUser = row.email
+            ? await tx.query.users.findFirst({ where: eq(users.email, row.email) })
+            : undefined;
+          if (offerId) {
+            const [inserted] = await tx
+              .insert(courseOfferStudents)
+              .values({
+                offerId,
+                userId: linkedUser?.id ?? null,
+                name: row.name,
+                email: row.email,
+                studentIdNumber: row.studentIdNumber,
+                status: "active",
+              })
+              .returning();
+            contextStudents.push({
+              courseOfferStudentId: inserted.id,
+              externalStudentId: null,
+              userId: inserted.userId,
+              name: inserted.name,
+              email: inserted.email,
+              studentIdNumber: inserted.studentIdNumber,
+            });
+          } else if (classId) {
+            const [inserted] = await tx
+              .insert(externalStudents)
+              .values({
+                externalClassId: classId,
+                userId: linkedUser?.id ?? null,
+                name: row.name,
+                email: row.email,
+                phone: row.phone,
+                studentIdNumber: row.studentIdNumber,
+                status: "active",
+              })
+              .returning();
+            contextStudents.push({
+              courseOfferStudentId: null,
+              externalStudentId: inserted.id,
+              userId: inserted.userId,
+              name: inserted.name,
+              email: inserted.email,
+              studentIdNumber: inserted.studentIdNumber,
+            });
+          }
+          imported++;
           continue;
         }
-        if (!row.name) {
+
+        if (!matched) {
           skipped++;
           continue;
         }
-        const linkedUser = row.email
-          ? await db.query.users.findFirst({ where: eq(users.email, row.email) })
-          : undefined;
+
+        if (kind === "presenca" && row.date && row.attendanceStatus) {
+          const studentKey = offerId ? matched.courseOfferStudentId : matched.externalStudentId;
+          if (!studentKey) {
+            skipped++;
+            continue;
+          }
+          const map = attendanceByDate.get(row.date) ?? {};
+          map[String(studentKey)] = row.attendanceStatus;
+          attendanceByDate.set(row.date, map);
+          imported++;
+          continue;
+        }
+
+        if (kind === "notas") {
+          const externalClassId = classId ?? access.context.classId;
+          if (!externalClassId || !matched.externalStudentId || !row.assessmentTitle || !row.score) {
+            skipped++;
+            continue;
+          }
+          await tx.insert(externalClassGrades).values({
+            externalClassId,
+            studentId: matched.externalStudentId,
+            offerId,
+            courseOfferStudentId: matched.courseOfferStudentId,
+            assessmentTitle: row.assessmentTitle,
+            assessmentType: "custom",
+            score: row.score,
+            maxScore: row.maxScore ?? "10",
+            assessmentDate: row.date,
+            feedback: row.feedback,
+          });
+          imported++;
+        }
+      }
+
+      for (const [date, map] of attendanceByDate.entries()) {
         if (offerId) {
-          const [inserted] = await db
-            .insert(courseOfferStudents)
-            .values({
-              offerId,
-              userId: linkedUser?.id ?? null,
-              name: row.name,
-              email: row.email,
-              studentIdNumber: row.studentIdNumber,
-              status: "active",
-            })
-            .returning();
-          contextStudents.push({
-            courseOfferStudentId: inserted.id,
-            externalStudentId: null,
-            userId: inserted.userId,
-            name: inserted.name,
-            email: inserted.email,
-            studentIdNumber: inserted.studentIdNumber,
+          const existing = await tx.query.courseOfferAttendance.findFirst({
+            where: and(eq(courseOfferAttendance.offerId, offerId), eq(courseOfferAttendance.date, date)),
           });
+          let current: Record<string, string> = {};
+          try {
+            current = existing ? (JSON.parse(existing.attendanceData) as Record<string, string>) : {};
+          } catch {
+            current = {};
+          }
+          const merged = { ...current, ...map };
+          if (existing) {
+            await tx.update(courseOfferAttendance).set({ attendanceData: JSON.stringify(merged), updatedAt: new Date() }).where(eq(courseOfferAttendance.id, existing.id));
+          } else {
+            await tx.insert(courseOfferAttendance).values({ offerId, date, attendanceData: JSON.stringify(merged) });
+          }
         } else if (classId) {
-          const [inserted] = await db
-            .insert(externalStudents)
-            .values({
-              externalClassId: classId,
-              userId: linkedUser?.id ?? null,
-              name: row.name,
-              email: row.email,
-              phone: row.phone,
-              studentIdNumber: row.studentIdNumber,
-              status: "active",
-            })
-            .returning();
-          contextStudents.push({
-            courseOfferStudentId: null,
-            externalStudentId: inserted.id,
-            userId: inserted.userId,
-            name: inserted.name,
-            email: inserted.email,
-            studentIdNumber: inserted.studentIdNumber,
+          const existing = await tx.query.externalClassAttendance.findFirst({
+            where: and(eq(externalClassAttendance.externalClassId, classId), eq(externalClassAttendance.date, date)),
           });
-        }
-        imported++;
-        continue;
-      }
-
-      if (!matched) {
-        skipped++;
-        continue;
-      }
-
-      if (kind === "presenca" && row.date && row.attendanceStatus) {
-        const studentKey = offerId ? matched.courseOfferStudentId : matched.externalStudentId;
-        if (!studentKey) {
-          skipped++;
-          continue;
-        }
-        const map = attendanceByDate.get(row.date) ?? {};
-        map[String(studentKey)] = row.attendanceStatus;
-        attendanceByDate.set(row.date, map);
-        imported++;
-        continue;
-      }
-
-      if (kind === "notas") {
-        const externalClassId = classId ?? access.context.classId;
-        if (!externalClassId || !matched.externalStudentId || !row.assessmentTitle || !row.score) {
-          skipped++;
-          continue;
-        }
-        await db.insert(externalClassGrades).values({
-          externalClassId,
-          studentId: matched.externalStudentId,
-          offerId,
-          courseOfferStudentId: matched.courseOfferStudentId,
-          assessmentTitle: row.assessmentTitle,
-          assessmentType: "custom",
-          score: row.score,
-          maxScore: row.maxScore ?? "10",
-          assessmentDate: row.date,
-          feedback: row.feedback,
-        });
-        imported++;
-      }
-    }
-
-    for (const [date, map] of attendanceByDate.entries()) {
-      if (offerId) {
-        const existing = await db.query.courseOfferAttendance.findFirst({
-          where: and(eq(courseOfferAttendance.offerId, offerId), eq(courseOfferAttendance.date, date)),
-        });
-        let current: Record<string, string> = {};
-        try {
-          current = existing ? (JSON.parse(existing.attendanceData) as Record<string, string>) : {};
-        } catch {
-          current = {};
-        }
-        const merged = { ...current, ...map };
-        if (existing) {
-          await db.update(courseOfferAttendance).set({ attendanceData: JSON.stringify(merged), updatedAt: new Date() }).where(eq(courseOfferAttendance.id, existing.id));
-        } else {
-          await db.insert(courseOfferAttendance).values({ offerId, date, attendanceData: JSON.stringify(merged) });
-        }
-      } else if (classId) {
-        const existing = await db.query.externalClassAttendance.findFirst({
-          where: and(eq(externalClassAttendance.externalClassId, classId), eq(externalClassAttendance.date, date)),
-        });
-        let current: Record<string, string> = {};
-        try {
-          current = existing ? (JSON.parse(existing.attendanceData) as Record<string, string>) : {};
-        } catch {
-          current = {};
-        }
-        const merged = { ...current, ...map };
-        if (existing) {
-          await db.update(externalClassAttendance).set({ attendanceData: JSON.stringify(merged) }).where(eq(externalClassAttendance.id, existing.id));
-        } else {
-          await db.insert(externalClassAttendance).values({ externalClassId: classId, date, attendanceData: JSON.stringify(merged) });
+          let current: Record<string, string> = {};
+          try {
+            current = existing ? (JSON.parse(existing.attendanceData) as Record<string, string>) : {};
+          } catch {
+            current = {};
+          }
+          const merged = { ...current, ...map };
+          if (existing) {
+            await tx.update(externalClassAttendance).set({ attendanceData: JSON.stringify(merged) }).where(eq(externalClassAttendance.id, existing.id));
+          } else {
+            await tx.insert(externalClassAttendance).values({ externalClassId: classId, date, attendanceData: JSON.stringify(merged) });
+          }
         }
       }
-    }
+      return { imported, updated, skipped };
+    });
 
     return NextResponse.json(
       {
@@ -292,6 +297,6 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Erro na importação de alunos:", error);
-    return NextResponse.json({ error: "Não foi possível importar. Nada foi gravado além do já confirmado." }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível importar. Nada foi gravado: a importação confirmada é transacional." }, { status: 500 });
   }
 }

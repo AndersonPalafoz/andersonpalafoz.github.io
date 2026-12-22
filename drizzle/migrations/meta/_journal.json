@@ -596,6 +596,13 @@
       "when": 1796911551344,
       "tag": "0084_material_pricing",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797920103363,
+      "tag": "0090_planilhas_registros_travas",
+      "breakpoints": true
     }
   ]
 }
