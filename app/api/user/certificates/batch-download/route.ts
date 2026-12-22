@@ -115,7 +115,6 @@ async function buildZip(rows: CertificateRow[]) {
         level: row.level,
         issuedAt: row.issuedAt || new Date(),
         certificateCode: row.certificateCode,
-        workloadHours: null,
       });
     }
     zip.file(fileName, Buffer.from(pdfBytes));
