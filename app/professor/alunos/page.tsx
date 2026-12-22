@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { ArrowLeft, Check, Clock3, Loader2, RefreshCw, Search, UserCheck, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
@@ -28,6 +29,11 @@ export default function ProfessorAlunosPage() {
   const offerId = searchParams.get("offerId");
   const classId = searchParams.get("classId");
   const contextual = Boolean(offerId || classId);
+  const { data: session, status: sessionStatus } = useSession();
+  const isAdmin = session?.user?.role === "admin" || session?.user?.role === "super_admin";
+  // Solicitação de cadastro é da administração; professor abre alunos
+  // pelo contexto das próprias turmas/ofertas ou pelo diretório.
+  const pendingRestricted = !contextual && sessionStatus === "authenticated" && !isAdmin;
   const [students, setStudents] = useState<AcademicStudent[]>([]);
   const [context, setContext] = useState<AcademicContext | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,13 +68,15 @@ export default function ProfessorAlunosPage() {
   };
 
   useEffect(() => {
+    if (sessionStatus === "loading") return;
+    if (pendingRestricted) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => { void loadStudents(controller.signal); }, 0);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [offerId, classId]);
+  }, [offerId, classId, pendingRestricted, sessionStatus]);
 
   const review = async (userId: number, action: "approve" | "reject") => {
     try {
@@ -89,16 +97,19 @@ export default function ProfessorAlunosPage() {
     }
   };
 
+  const showLoading = loading && !pendingRestricted;
   const filteredStudents = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return students;
     return students.filter((student) => `${student.name || ""} ${student.socialName || ""} ${student.email || ""} ${student.studentIdNumber || ""}`.toLowerCase().includes(normalizedQuery));
   }, [query, students]);
 
-  const title = contextual ? "Alunos da oferta" : "Solicitações de alunos";
+  const title = contextual ? "Alunos da oferta" : pendingRestricted ? "Alunos" : "Solicitações de alunos";
   const description = contextual
     ? "Gerencie a lista acadêmica desta oferta. A conta no site é opcional e não impede o controle de matrícula, frequência ou notas."
-    : "Revise solicitações de acesso de alunos com conta. Alunos externos sem conta são gerenciados dentro de uma oferta acadêmica.";
+    : pendingRestricted
+      ? "Solicitações de cadastro são revisadas pela administração. Para ver seus alunos, abra uma turma ou oferta sua, ou use o diretório e a ficha única."
+      : "Revise solicitações de acesso de alunos com conta. Alunos externos sem conta são gerenciados dentro de uma oferta acadêmica.";
 
   return (
     <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
@@ -114,7 +125,7 @@ export default function ProfessorAlunosPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link href="/professor/alunos/diretorio" className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 text-base font-bold text-white hover:opacity-90">Diretório e ficha única</Link>
-              <button type="button" onClick={() => void loadStudents()} disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/25 px-3 text-base font-bold text-primary hover:bg-primary/5 disabled:opacity-60" aria-label="Atualizar alunos"><RefreshCw size={15} aria-hidden="true" className={loading ? "animate-spin" : ""} /> Atualizar</button>
+              <button type="button" onClick={() => void loadStudents()} disabled={showLoading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/25 px-3 text-base font-bold text-primary hover:bg-primary/5 disabled:opacity-60" aria-label="Atualizar alunos"><RefreshCw size={15} aria-hidden="true" className={showLoading ? "animate-spin" : ""} /> Atualizar</button>
               <div className="flex items-center gap-2 rounded-xl bg-primary/5 px-4 py-3 text-base font-semibold text-primary"><Clock3 size={18} aria-hidden="true" /> {students.length}</div>
             </div>
           </div>
@@ -123,10 +134,10 @@ export default function ProfessorAlunosPage() {
         {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-base font-semibold text-primary">{error}</div>}
 
         <section className="rounded-2xl border border-border bg-white shadow-sm dark:border-border dark:bg-card">
-          {loading ? <div className="space-y-3 p-6" aria-busy="true"><div className="h-20 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><div className="h-20 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><p className="text-center text-base text-muted-foreground dark:text-muted-foreground">Carregando alunos…</p></div> : (
+          {showLoading ? <div className="space-y-3 p-6" aria-busy="true"><div className="h-20 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><div className="h-20 animate-pulse rounded-2xl bg-muted dark:bg-muted" /><p className="text-center text-base text-muted-foreground dark:text-muted-foreground">Carregando alunos…</p></div> : (
             <div className="divide-y divide-border dark:divide-border">
               {students.length > 0 && <div className="p-4 sm:px-6"><label className="relative block"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-muted/60 pl-9 pr-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-border dark:bg-background dark:text-foreground" placeholder="Buscar por nome, e-mail ou matrícula" aria-label="Buscar alunos" /></label></div>}
-              {filteredStudents.length === 0 && <EmptyState icon={<UserCheck size={24} aria-hidden="true" />} title={contextual ? "Nenhum aluno nesta oferta" : "Nenhuma solicitação pendente"} description={contextual ? "Alunos externos podem ser matriculados sem possuir conta no site." : "Novas solicitações aparecerão aqui para revisão."} className="p-12" />}
+              {filteredStudents.length === 0 && <EmptyState icon={<UserCheck size={24} aria-hidden="true" />} title={contextual ? "Nenhum aluno nesta oferta" : pendingRestricted ? "Abra seus alunos por uma turma" : "Nenhuma solicitação pendente"} description={contextual ? "Alunos externos podem ser matriculados sem possuir conta no site." : pendingRestricted ? "Use o diretório e a ficha única, ou entre pela turma/oferta para ver só os seus alunos." : "Novas solicitações aparecerão aqui para revisão."} className="p-12" />}
               {filteredStudents.map((student) => {
                 const pendingRequest = !contextual && student.approvalStatus === "pending" && student.userId;
                 return <article key={student.courseOfferStudentId ?? `request-${student.userId}`} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
