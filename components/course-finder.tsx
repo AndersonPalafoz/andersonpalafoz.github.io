@@ -96,6 +96,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
             </Link>
             <a
               href={buildWhatsAppUrl(trialMessage)}
+              onClick={() => track("whatsapp_click", { placement: "course-finder", action: "trial" })}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 text-base font-black text-foreground transition hover:bg-muted"
@@ -270,6 +271,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                   </Link>
                   <a
                     href={buildWhatsAppUrl(trialMessage)}
+              onClick={() => track("whatsapp_click", { placement: "course-finder", action: "trial" })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-base font-black text-foreground transition hover:bg-muted"

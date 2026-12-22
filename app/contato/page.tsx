@@ -1,4 +1,5 @@
 import React from "react";
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -19,15 +20,9 @@ import {
   CONTACT_WHATSAPP_HOMEPAGE_URL,
 } from "@/lib/contact";
 import { PageHeader } from "@/components/page-header";
+import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 
-export const metadata = {
-  title: "Contato | Anderson Palafoz",
-  description:
-    "Entre em contato com Anderson Palafoz para dúvidas, sugestões, aulas e parcerias educacionais.",
-  alternates: {
-    canonical: "/contato",
-  },
-};
+export const metadata = publicMetadata({ title: "Contato | Anderson Palafoz", description: "Entre em contato com Anderson Palafoz para dúvidas, sugestões, aulas e parcerias educacionais.", path: "/contato" });
 
 const faqItems = [
   {
@@ -105,15 +100,12 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                     <Mail size={18} aria-hidden="true" />
                     Enviar e-mail
                   </a>
-                  <a
-                    href={CONTACT_WHATSAPP_HOMEPAGE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="contato"
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:text-brand-300"
                   >
                     <MessageCircle size={18} aria-hidden="true" />
                     Falar no WhatsApp
-                  </a>
+                  </TrackedWhatsAppLink>
                 </>
               }
             />
@@ -175,10 +167,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 </span>
               </a>
 
-              <a
-                href={CONTACT_WHATSAPP_HOMEPAGE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="contato"
                 className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
@@ -188,7 +177,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                   <span className="block font-semibold text-foreground dark:text-foreground">WhatsApp</span>
                   <span className="mt-1 block text-base text-muted-foreground dark:text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-300">{CONTACT_PHONE_DISPLAY}</span>
                 </span>
-              </a>
+              </TrackedWhatsAppLink>
 
               <a
                 href={CONTACT_LOCATION_URL}

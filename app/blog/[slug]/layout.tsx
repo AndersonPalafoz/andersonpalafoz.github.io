@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { stripMarkdown } from "@/lib/blog-text";
 import { getPublicArticleBySlug } from "@/lib/public-content";
+import { breadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -43,6 +44,43 @@ export async function generateMetadata({
   };
 }
 
-export default function BlogArticleLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default async function BlogArticleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { article } = await getPublicArticleBySlug(slug).catch(() => ({ article: null }));
+  if (!article?.title) return <>{children}</>;
+  const canonical = `/blog/${encodeURIComponent(article.slug)}`;
+  const description = stripMarkdown(article.content).slice(0, 160) || "Artigo do blog de Anderson Palafoz.";
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: article.title,
+        description,
+        inLanguage: "pt-BR",
+        mainEntityOfPage: `${SITE_URL}${canonical}`,
+        author: { "@type": "Person", name: "Anderson Bacelar Palafoz", url: `${SITE_URL}/sobre` },
+        publisher: { "@type": "Person", name: "Anderson Bacelar Palafoz" },
+        ...(article.published ? { datePublished: new Date(article.published).toISOString() } : {}),
+        ...(article.updatedAt ? { dateModified: new Date(article.updatedAt).toISOString() } : {}),
+      },
+      breadcrumbSchema([
+        { name: "Início", path: "/" },
+        { name: "Blog", path: "/blog" },
+        { name: article.title, path: canonical },
+      ]),
+    ],
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      {children}
+    </>
+  );
 }

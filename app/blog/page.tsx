@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { publicMetadata } from "@/lib/seo";
 import { BookOpen } from "lucide-react";
 import { BlogBrowser } from "@/components/blog-browser";
 import { getPublicArticles } from "@/lib/public-content";
@@ -8,11 +9,7 @@ import { EmptyState } from "@/components/empty-state";
 
 export const revalidate = 300;
 
-export const metadata = {
-  title: "Blog | Anderson Palafoz",
-  description: "Artigos práticos de inglês e educação de Anderson Palafoz, ligados a materiais e planos para continuar estudando.",
-  alternates: { canonical: "/blog" },
-};
+export const metadata = publicMetadata({ title: "Blog | Anderson Palafoz", description: "Artigos práticos de inglês e educação de Anderson Palafoz, ligados a materiais e planos para continuar estudando.", path: "/blog" });
 
 export default async function BlogPage() {
   const { articles: allArticles, available } = await getPublicArticles();
