@@ -52,19 +52,26 @@ export async function getSessionVersion(userId: number): Promise<number> {
 
 /** Incrementa a versão, derrubando sessões emitidas antes da troca. */
 export async function bumpSessionVersion(userId: number): Promise<number> {
-  await ensureSessionVersionSchema();
-  const [row] = await db
-    .insert(userSecurityState)
-    .values({ userId, sessionVersion: 1 })
-    .onConflictDoUpdate({
-      target: userSecurityState.userId,
-      set: {
-        sessionVersion: sql`${userSecurityState.sessionVersion} + 1`,
-        updatedAt: new Date(),
-      },
-    })
-    .returning({ sessionVersion: userSecurityState.sessionVersion });
-  return row?.sessionVersion ?? 0;
+  try {
+    await ensureSessionVersionSchema();
+    const [row] = await db
+      .insert(userSecurityState)
+      .values({ userId, sessionVersion: 1 })
+      .onConflictDoUpdate({
+        target: userSecurityState.userId,
+        set: {
+          sessionVersion: sql`${userSecurityState.sessionVersion} + 1`,
+          updatedAt: new Date(),
+        },
+      })
+      .returning({ sessionVersion: userSecurityState.sessionVersion });
+    return row?.sessionVersion ?? 0;
+  } catch (error) {
+    // Senha já foi trocada quando isto roda: falhar aqui não pode virar
+    // erro para o usuário nem desfazer a troca. Registra e segue.
+    console.error("Não foi possível derrubar sessões anteriores:", error);
+    return 0;
+  }
 }
 
 /**
