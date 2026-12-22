@@ -1,7 +1,6 @@
-import { isAdminRole, isTeacherOrAdminRole } from "@/lib/role-capabilities";
-import { getServerSession } from "next-auth";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import {
   externalClasses,
@@ -16,7 +15,6 @@ import {
 import { and, eq, or, ilike, isNull } from "drizzle-orm";
 import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
 import { countAttendanceStatuses } from "@/lib/attendance-rule";
-import type { AdminAuthSession } from "@/lib/admin-auth";
 
 // Regra única de frequência (lib/attendance-rule): atrasado conta como
 // presença e justificada não entra no denominador.
@@ -37,8 +35,8 @@ const summarizeAttendance = (attendance: Array<{ date: string; status: string }>
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !isTeacherOrAdminRole(session.user.role)) {
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     }
     const { searchParams } = new URL(request.url);
@@ -58,7 +56,7 @@ export async function GET(request: NextRequest) {
 
     const contextInput = offerId || classId ? { offerId, classId } : null;
     const contextAccess = contextInput
-      ? await resolveAndAuthorizeAcademicContext(session as AdminAuthSession, contextInput, "read")
+      ? await resolveAndAuthorizeAcademicContext(session, contextInput, "read")
       : null;
     if (contextInput && (!contextAccess || !contextAccess.allowed)) {
       return NextResponse.json({ error: "Acesso negado a este contexto acadêmico." }, { status: 403 });
