@@ -20,7 +20,9 @@ async function getAuthorizedSession(allowedRoles: string[]): Promise<AdminAuthSe
   if (!email || !session?.user) return null;
 
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!user || user.deletedAt || user.approvalStatus !== "approved") return null;
+  // Senha temporária pendente não usa API administrativa/docente: primeiro
+  // define a senha pessoal em /primeiro-acesso.
+  if (!user || user.deletedAt || user.approvalStatus !== "approved" || user.mustChangePassword) return null;
 
   const isSuperAdmin = isSuperAdminRole(user.role);
   if (!isSuperAdmin && !allowedRoles.includes(user.role)) return null;
@@ -38,14 +40,10 @@ export async function requireAdmin(): Promise<AdminAuthSession | null> {
 export async function requireSuperAdmin(): Promise<AdminAuthSession | null> {
   const session = await getAuthorizedSession(["admin", "super_admin"]);
   if (!session) return null;
-  // Papel de superadmin vem do banco quando existir. PROVISÓRIO (ver
-  // relatório da Frente B): o enum `role` do banco hoje só aceita
-  // "user" | "professor" | "admin" — não existe "super_admin" persistível
-  // (drizzle/schema.ts, migration 0003). Até existir uma migração que
-  // adicione o valor ao enum e atribua o papel à conta do Anderson, a
-  // conta dele continua reconhecida pelo e-mail. NÃO remover esta
-  // comparação sem antes concluir essa migração, ou o Anderson perde o
-  // acesso a auditoria, cupons, logs e matrículas.
+  // Papel de superadmin vem do banco (migração 0091 + garantia idempotente
+  // em lib/super-admin-schema.ts). O provisório e-mail+admin de
+  // `isSuperadmin` fica só como rede de segurança da transição: se o banco
+  // recusar o DDL, o Anderson não perde auditoria, cupons e liberação.
   return isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole }) ? session : null;
 }
 
@@ -66,7 +64,7 @@ export async function requireApprovedUser() {
   if (!email || !session?.user) return null;
 
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!user || user.deletedAt || user.approvalStatus !== "approved") return null;
+  if (!user || user.deletedAt || user.approvalStatus !== "approved" || user.mustChangePassword) return null;
 
   return {
     session: {

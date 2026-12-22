@@ -14,15 +14,11 @@ const LEGACY_SUPERADMIN_EMAIL = SUPER_ADMIN_EMAIL;
  * papel que não seja "admin"/"super_admin"), o resultado é o papel do
  * banco. O JWT já resolve `role` exclusivamente do banco (lib/auth.ts).
  *
- * PROVISÓRIO: o enum `role` do banco hoje só aceita
- * "user" | "professor" | "admin" (drizzle/schema.ts + migration 0003).
- * Não existe valor "super_admin" persistível, então, até a migração
- * que adicionar "super_admin" ao enum e atribuir esse papel à conta
- * do Anderson, o superadmin é a conta dele (role "admin" no banco +
- * e-mail legado). Sem esse provisório, o Anderson perderia as funções
- * exclusivas de superadmin (criar admins, estatísticas comerciais,
- * portão de cupons/auditoria). Ver `requireSuperAdmin` (lib/admin-auth.ts), que
- * usa o mesmo provisório.
+ * A migração 0091 adiciona "super_admin" ao enum e atribui o papel à
+ * conta do Anderson; o runtime garante o mesmo de forma idempotente
+ * (lib/super-admin-schema.ts). O provisório e-mail+admin abaixo fica só
+ * como rede de segurança da transição: se o banco recusar o DDL, o
+ * Anderson não perde as funções exclusivas de superadmin.
  */
 export function getEffectiveRole(input: { email?: string | null; role?: StoredRole }): EffectiveRole {
   if (input.role === "super_admin") return "superadmin";
@@ -49,12 +45,8 @@ export function isSuperadmin(input: { email?: string | null; role?: StoredRole }
 /**
  * Checagem estrita de papel "super_admin" vindo do banco.
  *
- * O enum `role` do banco hoje não tem o valor "super_admin", então o
- * TypeScript (tipo Drizzle) recusa comparar `role === "super_admin"`
- * diretamente. A comparação é feita sobre `string` para o código
- * continuar válido quando a migração adicionar o valor ao enum.
- * Não confunde com o provisório de `getEffectiveRole`: aqui só o
- * papel persistido conta, sem e-mail.
+ * Aqui só o papel persistido conta, sem e-mail. A comparação é sobre
+ * `string` porque nem toda origem de papel passa pelo tipo do enum.
  */
 export function isSuperAdminRole(role: string | null | undefined): boolean {
   return role === "super_admin";
@@ -62,7 +54,7 @@ export function isSuperAdminRole(role: string | null | undefined): boolean {
 
 /**
  * Papel administrativo persistido (ou efetivo): "admin", "super_admin"
- * (valor futuro do enum) e "superadmin" (papel efetivo derivado).
+ * (enum do banco) e "superadmin" (papel efetivo derivado).
  * Usar em vez de comparações ad-hoc `role === "admin"`, que trancariam
  * o Anderson fora após a migração que atribuir "super_admin" à conta
  * dele. Não concede nada por e-mail: o provisório e-mail+admin vive

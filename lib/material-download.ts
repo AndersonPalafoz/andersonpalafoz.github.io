@@ -18,6 +18,8 @@ export function isAllowedMaterialRemoteUrl(rawUrl: string) {
     if (["localhost", "127.0.0.1", "::1"].includes(hostname)) return false;
     if (hostname === "drive.google.com" || hostname === "docs.google.com" || hostname === "storage.googleapis.com") return true;
     if (hostname.endsWith(".googleusercontent.com") || hostname.endsWith(".storage.googleapis.com")) return true;
+    // Uploads da plataforma ficam no Supabase Storage.
+    if (hostname.endsWith(".supabase.co")) return true;
     const configuredHost = process.env.GOOGLE_STORAGE_HOST?.toLowerCase();
     return Boolean(configuredHost && hostname === configuredHost);
   } catch {
