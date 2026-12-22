@@ -6,18 +6,18 @@ import { calculateAcademicOutcome } from "@/lib/academic-grading";
 
 // Fixtures fictícias — nenhum dado real de aluno.
 describe("regra única de frequência", () => {
-  it("justificada não conta como falta nem entra no denominador", () => {
+  it("justificado conta como falta (decisão de Anderson em 22/12/2026)", () => {
     const rates = countAttendanceStatuses(["present", "late", "absent", "excused", "justified"]);
     expect(rates.total).toBe(5);
-    expect(rates.countedTotal).toBe(3);
-    expect(rates.attendancePercent).toBe(66.7);
-    expect(rates.absencePercent).toBe(33.3);
+    expect(rates.countedTotal).toBe(5);
+    expect(rates.attendancePercent).toBe(40);
+    expect(rates.absencePercent).toBe(60);
   });
 
-  it("só justificadas: percentual null, nunca 0% nem reprovação", () => {
+  it("só justificadas: 0% de frequência e 100% de faltas", () => {
     const rates = countAttendanceStatuses(["excused", "justificado"]);
-    expect(rates.attendancePercent).toBeNull();
-    expect(rates.absencePercent).toBeNull();
+    expect(rates.attendancePercent).toBe(0);
+    expect(rates.absencePercent).toBe(100);
   });
 
   it("normaliza os status das três trilhas e pt-BR", () => {
@@ -41,19 +41,19 @@ describe("regra única de frequência", () => {
       { date: "2026-12-15", status: "late" as const },
       { date: "2026-12-22", status: "excused" as const },
     ];
-    expect(summarizeAttendance(entries).percent).toBe(66.7);
+    expect(summarizeAttendance(entries).percent).toBe(50);
     const external = summarizeStudentAttendance(
       entries.map((entry) => ({ date: entry.date, attendanceData: JSON.stringify({ "10": entry.status }) })),
       10,
     );
-    expect(external.attendanceRate).toBe(66.7);
-    expect(external.absenceRate).toBe(33.3);
+    expect(external.attendanceRate).toBe(50);
+    expect(external.absenceRate).toBe(50);
     const outcome = calculateAcademicOutcome({
       grades: [{ score: 9 }],
       attendance: { present: 1, late: 1, absent: 1, excused: 1, total: 4, maxAbsencePercent: 25 },
     });
-    expect(outcome.attendanceRate).toBe(66.7);
-    expect(outcome.absencePercent).toBe(33.3);
+    expect(outcome.attendanceRate).toBe(50);
+    expect(outcome.absencePercent).toBe(50);
     expect(outcome.status).toBe("failed");
   });
 });

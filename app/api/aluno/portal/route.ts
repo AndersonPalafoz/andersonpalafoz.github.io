@@ -88,8 +88,8 @@ export async function GET() {
         .from(externalClassAttendance)
         .where(eq(externalClassAttendance.externalClassId, cls.id));
 
-      // Frequência pela regra única (lib/attendance-rule): justificada
-      // não conta como falta nem entra no denominador.
+      // Frequência pela regra única (lib/attendance-rule): justificado
+      // conta como falta (decisão de Anderson em 22/12/2026).
       const statuses: unknown[] = [];
       attendanceRows.forEach(att => {
         try {

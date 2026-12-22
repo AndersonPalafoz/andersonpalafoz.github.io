@@ -105,7 +105,7 @@ export interface AttendanceSummary {
   absent: number;
   late: number;
   excused: number;
-  /** Regra única (lib/attendance-rule): justificada fora do denominador. */
+  /** Regra única (lib/attendance-rule): justificado conta como falta. */
   percent: number | null;
   entries: AttendanceEntry[];
 }
