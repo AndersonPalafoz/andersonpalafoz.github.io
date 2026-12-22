@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
+import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { AlertCircle, ArrowLeft, Loader2, Printer, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -126,7 +128,7 @@ export default function ReceiptDetailPage() {
       <article className="surface-card max-w-2xl w-full p-8 md:p-12 space-y-8 print:shadow-none print:border-none print:p-0">
         <header className="flex flex-col gap-4 border-b border-border dark:border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white shadow-md">AP</div>
+            <Image src={BRAND_ASSETS.iconPWhiteRed} alt="Anderson Palafoz — Professor de Inglês" width={657} height={612} sizes="48px" className="h-12 w-12 rounded-2xl object-cover shadow-md" />
             <div>
               <h1 className="text-lg font-extrabold">Anderson Palafoz — Ensino de Inglês</h1>
               <p className="text-xs text-muted-foreground dark:text-muted-foreground">Recibo de pagamento</p>

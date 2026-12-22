@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -88,9 +90,7 @@ export default function LoginPage() {
         <Link href="/" className="text-base font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center dark:text-brand-300">
           <ArrowLeft size={16} /> Voltar para a Página Inicial
         </Link>
-        <p className="mb-4 text-center text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
-          Anderson Palafoz
-        </p>
+        <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={1478} height={373} sizes="(max-width: 640px) 300px, 360px" priority className="mx-auto mb-4 h-auto w-full max-w-[360px] rounded-lg bg-white object-contain px-2 py-1" />
         <h1 className="text-center text-3xl font-black tracking-tight text-foreground">
           {authMode === "forgot" ? "Recuperar Acesso" : "Entre na sua área"}
         </h1>

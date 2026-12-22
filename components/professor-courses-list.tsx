@@ -6,6 +6,7 @@ import { MoreVertical, Edit2, Trash2, Eye, Loader2, AlertCircle, Search, Downloa
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { BRAND_ASSETS } from "@/lib/brand-assets";
 
 interface Course {
   id: number;
@@ -171,7 +172,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #1e293b; background: #fff; }
             .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #dc2626; padding-bottom: 20px; margin-bottom: 25px; }
             .brand { display: flex; align-items: center; gap: 15px; }
-            .logo-badge { background: #dc2626; color: #fff; font-weight: 900; font-size: 22px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+            .logo-badge { width: 48px; height: 48px; object-fit: cover; border-radius: 12px; }
             .title-group h1 { font-size: 20px; font-weight: 900; color: #0f172a; margin: 0; }
             .title-group p { font-size: 12px; color: #64748b; margin: 3px 0 0 0; }
             .meta { text-align: right; font-size: 12px; color: #475569; font-weight: 600; }
@@ -185,7 +186,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
         <body>
           <div class="header">
             <div class="brand">
-              <div class="logo-badge">AP</div>
+              <img class="logo-badge" src="${BRAND_ASSETS.iconPWhiteRed}" alt="Anderson Palafoz — Professor de Inglês" />
               <div class="title-group">
                 <h1>Anderson Palafoz</h1>
                 <p>Relatório do catálogo de cursos</p>

@@ -1,15 +1,28 @@
 /**
  * Ativos oficiais da marca Anderson Palafoz.
- * Usamos caminhos locais em / para garantir carregamento imediato e infalível
- * em qualquer ambiente (desenvolvimento, staging ou produção).
+ * As imagens aprovadas ficam codificadas em texto em lib/brand-data e são
+ * servidas como PNG/ICO por /api/brand, porque o conector GitHub usado nas
+ * publicações só aceita arquivos UTF-8. Os caminhos antigos são reescritos
+ * para a mesma rota em next.config.ts.
  */
 export const BRAND_ASSETS = {
-  horizontal: "/logo-horizontal.png",
-  vertical: "/logo-principal.png",
-  principal: "/logo-principal.png",
-  monochrome: "/logo-monocromatica.png",
-  faviconLight: "/favicon-v1.png",
-  faviconDark: "/favicon-v1.png",
+  horizontal: "/api/brand/logo-horizontal-v2.png",
+  vertical: "/api/brand/logo-principal-v2.png",
+  principal: "/api/brand/logo-principal-v2.png",
+  monochrome: "/api/brand/logo-monocromatica-v2.png",
+  faviconLight: "/api/brand/favicon-v2.png",
+  faviconDark: "/api/brand/favicon-v2.png",
+  compact: "/api/brand/logo-compacta-v2.png",
+  symbol: "/api/brand/logo-simbolo-v2.png",
+  redBackground: "/api/brand/logo-fundo-vermelho-v2.png",
+  symbolRedBackground: "/api/brand/logo-simbolo-fundo-vermelho-v2.png",
+  iconBlue: "/api/brand/logo-icone-azul-v2.png",
+  iconRed: "/api/brand/logo-icone-vermelho-v2.png",
+  iconPWhiteRed: "/api/brand/logo-icone-p-branco-vermelho-v2.png",
+  faviconPWhiteRed: "/api/brand/favicon-p-branco-vermelho-v2.png",
+  appleTouchIcon: "/api/brand/apple-touch-icon-v2.png",
+  faviconIco: "/api/brand/favicon.ico",
+  faviconPWhiteRedIco: "/api/brand/favicon-p-branco-vermelho.ico",
 } as const;
 
 export const BRAND_ASSET_URLS = BRAND_ASSETS;
@@ -32,5 +45,35 @@ export const BRAND_LOGO_OPTIONS = [
     description: "Versão oficial para documentos e impressos em escala de cinza",
     url: BRAND_ASSETS.monochrome,
     previewUrl: BRAND_ASSETS.monochrome,
+  },
+  {
+    name: "Logo compacta sem divisões",
+    description: "Cabeçalho do site e aplicações horizontais compactas",
+    url: BRAND_ASSETS.compact,
+    previewUrl: BRAND_ASSETS.compact,
+  },
+  {
+    name: "Símbolo sem texto",
+    description: "Celular, selo e avatar em fundo claro",
+    url: BRAND_ASSETS.symbol,
+    previewUrl: BRAND_ASSETS.symbol,
+  },
+  {
+    name: "Logo branca em fundo vermelho",
+    description: "Capa, banner e rodapé vermelho",
+    url: BRAND_ASSETS.redBackground,
+    previewUrl: BRAND_ASSETS.redBackground,
+  },
+  {
+    name: "Ícone A branco em fundo azul",
+    description: "Favicon, aplicativo e avatar",
+    url: BRAND_ASSETS.iconBlue,
+    previewUrl: BRAND_ASSETS.iconBlue,
+  },
+  {
+    name: "Ícone P branco em fundo vermelho",
+    description: "Favicon alternativo, aplicativo e avatar",
+    url: BRAND_ASSETS.iconPWhiteRed,
+    previewUrl: BRAND_ASSETS.iconPWhiteRed,
   },
 ];
