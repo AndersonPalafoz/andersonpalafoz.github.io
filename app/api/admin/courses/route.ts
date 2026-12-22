@@ -110,9 +110,9 @@ export async function POST(request: NextRequest) {
       ...(admin.user.role === "professor" ? { instructor: admin.user.name || admin.user.email || "Professor" } : {}),
     } as unknown as Parameters<typeof createCourse>[0]);
     if (contextId !== undefined) {
-      await setContextAssignment({ entityType: "course", entityId: course.id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
+      await setContextAssignment({ entityType: "course", entityId: course[0].id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
     }
-    return NextResponse.json({ ...course, contextId: contextId ?? null }, { status: 201 });
+    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }], { status: 201 });
   } catch (error) {
     console.error("Error creating course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível criar o curso.", code: "COURSE_CREATE_FAILED" }, { status: 500 });
@@ -151,7 +151,7 @@ export async function PUT(request: NextRequest) {
         );
       }
     }
-    return NextResponse.json({ ...course, contextId: contextId ?? null });
+    return NextResponse.json(Array.isArray(course) ? [{ ...course[0], contextId: contextId ?? null }] : { ...course, contextId: contextId ?? null });
   } catch (error) {
     console.error("Error updating course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível atualizar o curso.", code: "COURSE_UPDATE_FAILED" }, { status: 500 });
