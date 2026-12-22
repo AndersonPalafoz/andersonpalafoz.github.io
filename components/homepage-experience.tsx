@@ -116,7 +116,7 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
 
           <p className="mt-6 max-w-3xl text-base leading-7 text-muted-foreground">
             <strong className="font-black text-foreground">Seu progresso, sempre visível.</strong>{" "}
-            Depois da matrícula e da liberação do acesso, sua área do aluno mostra nível, andamento das atividades, áudios e tarefas da aula e a próxima aula — sem aplicativo novo para baixar. Ao concluir um nível do meu curso, você recebe um certificado de conclusão com horas e nível (não é certificação oficial de proficiência).{" "}
+            Depois da matrícula e da liberação do acesso, sua área do aluno mostra nível, andamento das atividades, áudios e tarefas da aula e a próxima aula — sem aplicativo novo para baixar. Ao concluir um nível do meu curso, você recebe um certificado de conclusão com o nível alcançado (não é certificação oficial de proficiência).{" "}
             <Link
               href="/sobre"
               onClick={() => track("homepage_cta_click", { action: "about", placement: "lesson" })}
