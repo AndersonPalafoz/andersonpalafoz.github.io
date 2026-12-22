@@ -1,7 +1,6 @@
-import { SUPER_ADMIN_EMAIL, isAdminRole, isTeacherOrAdminRole } from "@/lib/role-capabilities";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import {
   externalClasses,
@@ -83,18 +82,17 @@ const firstImportedText = (row: Record<string, unknown>, ...keys: string[]) => {
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const session = await getServerSession(authOptions);
-    const userRole = session?.user?.role;
-    const userEmail = session?.user?.email;
-    const isAdminOrTeacher = isTeacherOrAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL;
-    if (!session?.user || !isAdminOrTeacher) {
+    // Professor/admin aprovado e não excluído, relido do banco. Sem
+    // concessão por e-mail: admin só pelo papel gravado no banco.
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     }
 
-    const email = userEmail;
+    const email = session.user.email;
     if (!email) return NextResponse.json({ error: "E-mail não encontrado na sessão." }, { status: 400 });
 
-    const isGlobalAdmin = isAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL || email === SUPER_ADMIN_EMAIL;
+    const isGlobalAdmin = isAdminRole(session.user.role);
     const teacher = await db.query.users.findFirst({ where: eq(users.email, email) });
     if (!teacher && !isGlobalAdmin) return NextResponse.json({ error: "Professor não encontrado na plataforma." }, { status: 404 });
     const mode = searchParams.get("mode");
@@ -235,18 +233,17 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    const userRole = session?.user?.role;
-    const userEmail = session?.user?.email;
-    const isAdminOrTeacher = isTeacherOrAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL;
-    if (!session?.user || !isAdminOrTeacher) {
+    // Professor/admin aprovado e não excluído, relido do banco. Sem
+    // concessão por e-mail: admin só pelo papel gravado no banco.
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
     }
 
-    const email = userEmail;
+    const email = session.user.email;
     if (!email) return NextResponse.json({ error: "E-mail não encontrado na sessão." }, { status: 400 });
 
-    const isGlobalAdmin = isAdminRole(userRole) || userEmail === SUPER_ADMIN_EMAIL || email === SUPER_ADMIN_EMAIL;
+    const isGlobalAdmin = isAdminRole(session.user.role);
     const teacher = await db.query.users.findFirst({ where: eq(users.email, email) });
     if (!teacher) return NextResponse.json({ error: "Sua conta administrativa/profissional ainda não está registrada na plataforma." }, { status: 404 });
     const delegatedRows = !isGlobalAdmin

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, updateCourseProgress } from "@/lib/db";
-import { courses, users } from "@/drizzle/schema";
+import { courses } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { eq } from "drizzle-orm";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { getServerSession } from "next-auth/next";
@@ -25,20 +26,13 @@ export async function POST(
     const body = await request.json();
     const { lessonsCompleted, totalLessons } = body;
 
-    // Get userId from session (populated by the session callback in lib/auth.ts)
-    const userId = parseInt(session.user.id ?? "");
-    if (!session.user.id || isNaN(userId) || userId <= 0) {
-      return NextResponse.json(
-        { error: "User ID not found in session" },
-        { status: 400 }
-      );
-    }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
+    const userId = user.id;
 
-    const [user, course] = await Promise.all([
-      db.query.users.findFirst({ where: eq(users.id, userId) }),
-      db.query.courses.findFirst({ where: eq(courses.id, courseId) }),
-    ]);
-    if (!user || !course) return NextResponse.json({ error: "Curso ou usuário não encontrado." }, { status: 404 });
+    const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
+    if (!course) return NextResponse.json({ error: "Curso ou usuário não encontrado." }, { status: 404 });
     if (!(await hasCourseProgressAccess(user, course))) {
       return NextResponse.json({ error: "Matricule-se no curso para registrar progresso." }, { status: 403 });
     }

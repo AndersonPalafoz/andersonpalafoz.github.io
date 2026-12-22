@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import {
   externalStudents,
@@ -9,38 +8,92 @@ import {
   externalClassMaterials,
   externalClassAttendance,
 } from "@/drizzle/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Sessão não encontrada." }, { status: 401 });
+    const auth = await requireApprovedUser();
+    if (!auth) {
+      return NextResponse.json(
+        { error: "Acesso restrito a contas aprovadas." },
+        { status: 403 },
+      );
     }
+    const { user } = auth;
+    const email = user.email?.toLowerCase().trim();
 
-    const email = session.user.email.toLowerCase().trim();
+    // Só registros vinculados a esta conta: userId próprio ou, no legado
+    // ainda sem vínculo (userId nulo), e-mail igual ao da conta aprovada.
+    // Registro vinculado a outra conta nunca aparece, mesmo com e-mail igual.
+    const linkedToUser = email
+      ? or(
+          eq(externalStudents.userId, user.id),
+          and(isNull(externalStudents.userId), eq(externalStudents.email, email)),
+        )
+      : eq(externalStudents.userId, user.id);
 
-    // Buscar registros de aluno externo com este e-mail
-    const studentRecords = await db.select().from(externalStudents).where(eq(externalStudents.email, email));
+    const studentRecords = await db
+      .select({
+        id: externalStudents.id,
+        name: externalStudents.name,
+        socialName: externalStudents.socialName,
+        email: externalStudents.email,
+        studentIdNumber: externalStudents.studentIdNumber,
+        status: externalStudents.status,
+        // Uso interno para localizar a turma; não vai na resposta.
+        externalClassId: externalStudents.externalClassId,
+      })
+      .from(externalStudents)
+      .where(linkedToUser);
 
     const enrollments = [];
-    for (const st of studentRecords) {
-      const cls = await db.query.externalClasses.findFirst({
-        where: eq(externalClasses.id, st.externalClassId),
-      });
+    for (const { externalClassId, ...student } of studentRecords) {
+      const [cls] = await db
+        .select({
+          id: externalClasses.id,
+          institution: externalClasses.institution,
+          className: externalClasses.className,
+          courseName: externalClasses.courseName,
+          academicTerm: externalClasses.academicTerm,
+          description: externalClasses.description,
+        })
+        .from(externalClasses)
+        .where(eq(externalClasses.id, externalClassId))
+        .limit(1);
       if (!cls) continue;
 
-      const grades = await db.select().from(externalClassGrades).where(eq(externalClassGrades.studentId, st.id));
-      const materials = await db.select().from(externalClassMaterials).where(eq(externalClassMaterials.externalClassId, cls.id));
-      const attendanceRows = await db.select().from(externalClassAttendance).where(eq(externalClassAttendance.externalClassId, cls.id));
+      const grades = await db
+        .select({
+          id: externalClassGrades.id,
+          assessmentTitle: externalClassGrades.assessmentTitle,
+          score: externalClassGrades.score,
+          maxScore: externalClassGrades.maxScore,
+          feedback: externalClassGrades.feedback,
+          createdAt: externalClassGrades.createdAt,
+        })
+        .from(externalClassGrades)
+        .where(eq(externalClassGrades.studentId, student.id));
+      const materials = await db
+        .select({
+          id: externalClassMaterials.id,
+          title: externalClassMaterials.title,
+          fileUrl: externalClassMaterials.fileUrl,
+          description: externalClassMaterials.description,
+        })
+        .from(externalClassMaterials)
+        .where(eq(externalClassMaterials.externalClassId, cls.id));
+      const attendanceRows = await db
+        .select({ attendanceData: externalClassAttendance.attendanceData })
+        .from(externalClassAttendance)
+        .where(eq(externalClassAttendance.externalClassId, cls.id));
 
       // Calcular frequência do aluno
-      let totalClasses = attendanceRows.length;
+      const totalClasses = attendanceRows.length;
       let presentCount = 0;
       attendanceRows.forEach(att => {
         try {
           const parsed = JSON.parse(att.attendanceData);
-          if (parsed[st.id] === "present" || parsed[st.id] === "late") {
+          if (parsed[student.id] === "present" || parsed[student.id] === "late") {
             presentCount++;
           }
         } catch {
@@ -51,7 +104,7 @@ export async function GET() {
       const attendanceRate = totalClasses > 0 ? Math.round((presentCount / totalClasses) * 100) : null;
 
       enrollments.push({
-        student: st,
+        student,
         classItem: cls,
         grades,
         materials,

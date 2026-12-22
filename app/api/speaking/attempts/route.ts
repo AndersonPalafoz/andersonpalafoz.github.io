@@ -4,7 +4,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
 import { createSpeakingAttempt, db, getSpeakingAttempts } from "@/lib/db";
-import { activities, courses, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
+import { activities, courses, eventLogs, userActivityProgress } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
 
@@ -26,8 +27,9 @@ export async function GET(request: NextRequest) {
     const activityId = Number(request.nextUrl.searchParams.get("activityId"));
     if (!Number.isInteger(activityId) || activityId <= 0) return NextResponse.json({ error: "activityId inválido." }, { status: 400 });
 
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!user) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
     const attempts = await getSpeakingAttempts(user.id, activityId);
     return NextResponse.json({ attempts: await Promise.all(attempts.map(signedAttempt)) }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
@@ -48,9 +50,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Envie activityId e um arquivo de áudio válido." }, { status: 400 });
     }
 
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
     const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
-    if (!user || !activity) return NextResponse.json({ error: "Atividade ou usuário não encontrado." }, { status: 404 });
+    if (!activity) return NextResponse.json({ error: "Atividade ou usuário não encontrado." }, { status: 404 });
     if (activity.type !== "speaking") return NextResponse.json({ error: "A atividade informada não é de Speaking." }, { status: 400 });
     const course = await db.query.courses.findFirst({ where: eq(courses.id, activity.courseId) });
     if (!(await hasCourseProgressAccess(user, course))) {

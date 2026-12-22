@@ -1,7 +1,5 @@
-import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { validateAssessmentImage } from "@/lib/assessment-image";
 import { uploadEducationalImage } from "@/lib/media-image";
 import { uploadLearningAudio } from "@/lib/learning-storage";
@@ -9,8 +7,8 @@ import { UploadValidationError } from "@/lib/upload-content";
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !isTeacherOrAdminRole(session.user.role)) {
+    const session = await requireTeacherOrAdmin();
+    if (!session) {
       return NextResponse.json({ error: "Acesso não autorizado" }, { status: 403 });
     }
 
@@ -24,7 +22,8 @@ export async function POST(req: Request) {
       if (imageError) return NextResponse.json({ error: imageError }, { status: file.size > 5 * 1024 * 1024 ? 413 : 415 });
     }
 
-    const ownerId = Number.parseInt(session.user.id || "0", 10);
+    // id do banco (conta aprovada), não o id gravado na sessão.
+    const ownerId = session.user.id ?? 0;
     if (!Number.isInteger(ownerId) || ownerId <= 0) return NextResponse.json({ error: "Usuário inválido" }, { status: 401 });
     if (context === "lesson-audio") {
       const uploaded = await uploadLearningAudio(ownerId, file, "teacher-listening");

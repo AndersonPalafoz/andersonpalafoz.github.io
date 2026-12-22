@@ -5,11 +5,15 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { lessonNotes } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  const userId = Number(session?.user?.id);
-  if (!Number.isInteger(userId) || userId <= 0) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  const sessionUserId = Number(session?.user?.id);
+  if (!Number.isInteger(sessionUserId) || sessionUserId <= 0) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth.user.id;
   const notes = await db.query.lessonNotes.findMany({ where: eq(lessonNotes.userId, userId), with: { lesson: true }, orderBy: (table, { desc }) => desc(table.updatedAt) });
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);

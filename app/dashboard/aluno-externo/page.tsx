@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { externalClassAttendance, externalClassGrades, externalClasses, externalStudents, users } from "@/drizzle/schema";
 import { calculateCourseGrade } from "@/lib/course-grading";
 import { formatAcademicStatus, getAcademicStatus, normalizeExternalGrade, summarizeStudentAttendance } from "@/lib/external-academic-summary";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { BookOpen, CheckCircle2, LockKeyhole } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +25,19 @@ export default async function ExternalStudentArea() {
   let attendance: typeof externalClassAttendance.$inferSelect[] = [];
 
   try {
-    account = await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) || null;
-    if (account?.email) {
-      records = await db.query.externalStudents.findMany({ where: eq(externalStudents.email, account.email) });
+    account = await db.query.users.findFirst({ where: eq(users.email, session.user.email.trim().toLowerCase()) }) || null;
+    // Só conta aprovada e não excluída, e só registros vinculados a ela:
+    // userId próprio ou, no legado sem vínculo, e-mail igual ao da conta.
+    if (account && !account.deletedAt && account.approvalStatus === "approved") {
+      const accountEmail = account.email?.trim().toLowerCase();
+      records = await db.query.externalStudents.findMany({
+        where: accountEmail
+          ? or(
+              eq(externalStudents.userId, account.id),
+              and(isNull(externalStudents.userId), eq(externalStudents.email, accountEmail)),
+            )
+          : eq(externalStudents.userId, account.id),
+      });
       const classIds = [...new Set(records.map((student) => student.externalClassId))];
       if (classIds.length > 0) {
         classes = await db.query.externalClasses.findMany({ where: inArray(externalClasses.id, classIds) });

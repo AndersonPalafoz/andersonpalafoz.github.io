@@ -1,7 +1,5 @@
-import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { getTeacherMaterials } from "@/lib/teacher";
 import { createMaterialsZip, MAX_ZIP_ENTRIES, MAX_ZIP_INPUT_BYTES } from "@/lib/materials-zip";
 import { fetchMaterialBytes } from "@/lib/material-download";
@@ -15,9 +13,8 @@ export const dynamic = "force-dynamic";
 const MAX_DOWNLOAD_BYTES = MAX_ZIP_INPUT_BYTES;
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  const role = session?.user?.role;
-  if (!session?.user || !isTeacherOrAdminRole(role)) {
+  const session = await requireTeacherOrAdmin();
+  if (!session) {
     return NextResponse.json({ error: "Acesso restrito a professores e administradores." }, { status: 403 });
   }
 

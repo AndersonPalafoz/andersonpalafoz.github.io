@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { db, getUserByEmail } from "@/lib/db";
+import { db } from "@/lib/db";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { lessonProgress, userActivityProgress } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { calculateStreakDays } from "@/lib/gamification";
@@ -14,10 +15,9 @@ export async function GET() {
     if (!session?.user?.email) {
       return NextResponse.json({ streakDays: 0, recentDays: [] }, { headers: { "Cache-Control": "no-store" } });
     }
-    const user = await getUserByEmail(session.user.email);
-    if (!user) {
-      return NextResponse.json({ streakDays: 0, recentDays: [] }, { headers: { "Cache-Control": "no-store" } });
-    }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    const user = auth.user;
 
     const [lessons, activities] = await Promise.all([
       db.select({ updatedAt: lessonProgress.updatedAt }).from(lessonProgress).where(eq(lessonProgress.userId, user.id)),

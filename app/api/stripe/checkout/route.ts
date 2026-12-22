@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { courses, enrollments, materials, users, courseOffers, coupons } from "@/drizzle/schema";
+import { courses, enrollments, materials, courseOffers, coupons } from "@/drizzle/schema";
 import {
   ensureCoursePrice,
   ensureMaterialPrice,
@@ -88,17 +89,19 @@ async function validateCouponForCheckout(
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) return NextResponse.json({ error: "Faça login para realizar a compra." }, { status: 401 });
+    const rawSession = await getServerSession(authOptions);
+    if (!rawSession?.user?.email) return NextResponse.json({ error: "Faça login para realizar a compra." }, { status: 401 });
+    // Checkout bloqueado para conta pendente/recusada/excluída: exige
+    // aprovação relida do banco antes de criar qualquer sessão Stripe.
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Acesso restrito a contas aprovadas." }, { status: 403 });
+    const { session, user } = auth;
     const body = await request.json();
     const courseId = body.courseId ? Number(body.courseId) : null;
     const offerId = body.offerId ? Number(body.offerId) : null;
     const materialId = body.materialId ? Number(body.materialId) : null;
 
     if (!courseId && !materialId) return NextResponse.json({ error: "Item de compra inválido." }, { status: 400 });
-
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!user) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
 
     const stripe = getStripe();
     const origin = getStripeOrigin(request);

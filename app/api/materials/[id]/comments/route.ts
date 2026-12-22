@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { eq, desc } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { db, getUserByEmail } from "@/lib/db";
+import { db } from "@/lib/db";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { materialComments, users } from "@/drizzle/schema";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -41,8 +42,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
 
-    const user = await getUserByEmail(session.user.email);
-    if (!user) return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
 
     const resolvedParams = await params;
     const materialId = parseInt(resolvedParams.id);

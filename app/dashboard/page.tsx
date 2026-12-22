@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getUserEnrollments, getCertificates, getUserActivityProgress, getResumeLesson } from "@/lib/db";
 import { db } from "@/lib/db";
 import { externalClassAttendance, externalClassGrades, externalClasses, externalStudents, users } from "@/drizzle/schema";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { calculateCourseGrade } from "@/lib/course-grading";
 import { formatAcademicStatus, getAcademicStatus, normalizeExternalGrade, summarizeStudentAttendance } from "@/lib/external-academic-summary";
 import { BookOpen, Award, CheckSquare, ArrowRight, Sparkles } from "lucide-react";
@@ -47,9 +47,19 @@ export default async function DashboardPage() {
     });
 
     try {
-      const account = session?.user?.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
-      if (account?.email) {
-        const externalRecords = await db.query.externalStudents.findMany({ where: eq(externalStudents.email, account.email) });
+      const account = session?.user?.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email.trim().toLowerCase()) }) : null;
+      // Só conta aprovada e não excluída, e só registros vinculados a ela:
+      // userId próprio ou, no legado sem vínculo, e-mail igual ao da conta.
+      if (account && !account.deletedAt && account.approvalStatus === "approved") {
+        const accountEmail = account.email?.trim().toLowerCase();
+        const externalRecords = await db.query.externalStudents.findMany({
+          where: accountEmail
+            ? or(
+                eq(externalStudents.userId, account.id),
+                and(isNull(externalStudents.userId), eq(externalStudents.email, accountEmail)),
+              )
+            : eq(externalStudents.userId, account.id),
+        });
         const classIds = [...new Set(externalRecords.map((student) => student.externalClassId))];
         if (classIds.length > 0) {
           const classes = await db.query.externalClasses.findMany({ where: inArray(externalClasses.id, classIds) });
