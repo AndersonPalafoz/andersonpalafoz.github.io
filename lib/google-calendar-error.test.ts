@@ -14,7 +14,7 @@ describe("Google Calendar API status handling", () => {
 
   it("renders a direct activation button in the calendar page when insufficient scope or disabled error occurs", () => {
     const calendarPage = read("app/dashboard/calendario/page.tsx");
-    expect(calendarPage).toContain("Ativar API no Google Cloud");
+    expect(calendarPage).toContain("Configurar acesso no Google (opcional)");
     expect(calendarPage).toContain("calendar-json.googleapis.com/overview?project=248382742983");
   });
 });
