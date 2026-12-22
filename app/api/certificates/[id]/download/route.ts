@@ -7,6 +7,7 @@ import { canManageCourse, type AdminAuthSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { createSignedCertificatePdfUrl, createSignedCertificateUrl } from "@/lib/learning-storage";
 import { isSuperAdminRole } from "@/lib/role-capabilities";
+import { getCertificateRevocation } from "@/lib/certificate-revocation";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -49,6 +50,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
     if (!isOwner && !isGlobalAdmin && !canManage) {
       return NextResponse.json({ error: "Você não tem permissão para baixar este certificado." }, { status: 403 });
+    }
+    // Certificado revogado não baixa para aluno/professor; a administração
+    // mantém o acesso para auditoria.
+    if (!isGlobalAdmin && (await getCertificateRevocation(certificate.id))) {
+      return NextResponse.json({ error: "Este certificado foi revogado e não está mais disponível." }, { status: 403 });
     }
 
     // Os dois PDFs estão em buckets privados e recebem URL assinada com

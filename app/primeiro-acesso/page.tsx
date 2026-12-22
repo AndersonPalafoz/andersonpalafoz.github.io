@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
 import { Check, LockKeyhole, Loader2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,10 @@ export default function PrimeiroAcessoPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não foi possível atualizar a senha.");
       toast.success(data.message);
-      router.replace("/dashboard");
+      // A troca derruba sessões anteriores (inclusive esta): volta ao
+      // login para entrar com a senha pessoal recém-definida.
+      await signOut({ redirect: false });
+      router.replace("/login");
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível atualizar a senha.");

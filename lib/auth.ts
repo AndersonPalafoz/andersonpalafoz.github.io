@@ -9,6 +9,8 @@ import { eq } from "drizzle-orm";
 import { getAuthSecret } from "./auth-secret";
 import { allowLimitedRequest, getRequestIp } from "./contact-rate-limit";
 import { hasClassroomReadonlyScope, persistClassroomConnection } from "./google-classroom-oauth";
+import { ensureSuperAdminRole } from "./super-admin-schema";
+import { getSessionVersion, isSessionVersionCurrent } from "./session-version";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -148,10 +150,26 @@ export const authOptions: NextAuthOptions = {
 
       if (token.email) {
         try {
+          // Transição do superadmin: garante o papel no banco (idempotente)
+          // antes de ler o usuário, para o token já nascer com super_admin.
+          await ensureSuperAdminRole();
           const dbUser = await db.query.users.findFirst({
             where: eq(users.email, token.email as string),
           });
           if (dbUser) {
+            // Sessão emitida antes da última troca/reset de senha cai aqui:
+            // a versão do token precisa ser a atual do banco. Token legado
+            // sem versão adota a atual uma vez (não desloga todo mundo).
+            const currentSessionVersion = await getSessionVersion(dbUser.id);
+            if (!user && !isSessionVersionCurrent(token.sessionVersion, currentSessionVersion)) {
+              token.id = undefined;
+              token.role = undefined;
+              token.approvalStatus = undefined;
+              token.mustChangePassword = undefined;
+              token.deletedAt = new Date().toISOString();
+              return token;
+            }
+            token.sessionVersion = currentSessionVersion;
             token.role = dbUser.role;
             token.approvalStatus = dbUser.approvalStatus;
             token.mustChangePassword = dbUser.mustChangePassword;

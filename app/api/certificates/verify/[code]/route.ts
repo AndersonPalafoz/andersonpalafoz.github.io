@@ -6,12 +6,20 @@ import {
   createSignedCertificatePdfUrl,
   createSignedCertificateUrl,
 } from "@/lib/learning-storage";
+import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
+import { getCertificateRevocation } from "@/lib/certificate-revocation";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
+    // Verificação pública com limite por IP: código antigo tinha só 32 bits
+    // e a rota aceitava tentativas ilimitadas.
+    const ip = getRequestIp(request.headers);
+    if (!(await allowLimitedRequest("certificate-verify-ip", ip, 60))) {
+      return NextResponse.json({ valid: false, error: "Muitas tentativas. Tente novamente mais tarde." }, { status: 429 });
+    }
     if (!code) {
       return NextResponse.json({ valid: false, error: "Código de certificado não informado." }, { status: 400 });
     }
@@ -38,6 +46,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     const item = cert[0];
+    const revocation = await getCertificateRevocation(item.id);
+    if (revocation) {
+      return NextResponse.json({
+        valid: false,
+        revoked: true,
+        error: "Este certificado foi revogado e não é mais válido.",
+        certificate: {
+          studentName: item.recipientName?.trim() || item.studentName?.trim() || "Nome não registrado",
+          courseTitle: item.courseTitle?.trim() || "Curso não registrado",
+          issuedAt: item.issuedAt,
+          certificateCode: item.certificateCode,
+          revokedAt: revocation.revokedAt,
+        },
+      });
+    }
     // Verificação pública: o código é a credencial. O PDF oficial está em
     // bucket privado, então a rota devolve URL assinada de curta duração
     // (5 min) em vez do caminho/URL persistido. Sem PDF, null.

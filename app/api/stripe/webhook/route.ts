@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { users, courses, courseOffers, materials } from "@/drizzle/schema";
 import { and, eq } from "drizzle-orm";
 import { isSuperAdminRole } from "@/lib/role-capabilities";
+import { revokeStripePurchaseAccess } from "@/lib/stripe-refund";
 import {
   getStripe,
   getExpectedStripeLivemode,
@@ -301,6 +302,43 @@ export async function POST(request: Request) {
           stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
           stripeCustomerId,
         });
+      }
+    }
+
+    // Reembolso integral ou disputa (chargeback): revoga o acesso daquela
+    // compra. Reembolso parcial não revoga (o aluno pagou o restante).
+    if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
+      const object = event.data.object as Stripe.Charge | Stripe.Dispute;
+      const paymentIntentId =
+        typeof object.payment_intent === "string"
+          ? object.payment_intent
+          : object.payment_intent?.id ?? null;
+      const isFullRefund =
+        event.type === "charge.dispute.created" ||
+        ((object as Stripe.Charge).amount_refunded ?? 0) >= (object as Stripe.Charge).amount;
+      if (paymentIntentId && isFullRefund) {
+        const sessions = await stripe.checkout.sessions.list({
+          payment_intent: paymentIntentId,
+          limit: 10,
+        });
+        for (const checkoutSession of sessions.data) {
+          const offerId = checkoutSession.metadata?.offer_id
+            ? Number(checkoutSession.metadata.offer_id)
+            : null;
+          await revokeStripePurchaseAccess({
+            stripeCheckoutSessionId: checkoutSession.id,
+            stripePaymentIntentId: paymentIntentId,
+            offerId: offerId && Number.isInteger(offerId) && offerId > 0 ? offerId : null,
+            eventType: event.type,
+          });
+        }
+        if (sessions.data.length === 0) {
+          console.error("[Stripe Webhook] reembolso/disputa sem sessão de checkout localizada", {
+            eventId: event.id,
+            eventType: event.type,
+            paymentIntentId,
+          });
+        }
       }
     }
 

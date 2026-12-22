@@ -29,6 +29,7 @@ declare module "next-auth/jwt" {
     role?: "user" | "professor" | "admin" | "super_admin";
     approvalStatus?: "pending" | "approved" | "rejected";
     mustChangePassword?: boolean;
+    sessionVersion?: number;
     deletedAt?: string | null;
     picture?: string | null;
     avatarUrl?: string | null;

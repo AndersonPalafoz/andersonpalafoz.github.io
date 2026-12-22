@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { materials, users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { hasMaterialAccess } from "@/lib/material-access";
+import { materialDownloadPath } from "@/lib/material-download-token";
 
 export async function POST(
   _request: Request,
@@ -37,7 +38,12 @@ export async function POST(
       await db.update(materials)
         .set({ downloads: (material.downloads || 0) + 1 })
         .where(eq(materials.id, materialId));
-      return NextResponse.json({ success: true, fileUrl: material.fileUrl });
+      // Nunca devolve a URL crua do arquivo: token assinado de 5 minutos para
+      // o proxy desta mesma rota, que busca o arquivo na origem.
+      return NextResponse.json({
+        success: true,
+        fileUrl: materialDownloadPath(material.id, user?.id ?? null),
+      });
     }
 
     return NextResponse.json(
