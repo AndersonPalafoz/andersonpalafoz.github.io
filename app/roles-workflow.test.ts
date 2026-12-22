@@ -13,11 +13,13 @@ describe("role request and teacher moderation contract", () => {
     expect(requestRoleRoute).toContain('new Set(["student", "professor"])');
   });
 
-  it("limits student moderation to approved teachers or admins", () => {
-    expect(professorStudentsRoute).toContain('role === "professor" || role === "admin"');
-    expect(professorStudentsRoute).toContain('approvalStatus === "approved"');
+  it("limits pending student moderation to admins; teachers keep scoped class students", () => {
+    expect(professorStudentsRoute).toContain("requireTeacherOrAdmin");
+    expect(professorStudentsRoute).toContain("isAdminRole");
+    expect(professorStudentsRoute).toContain("Apenas a administração pode aprovar ou recusar");
     expect(professorStudentsRoute).toContain('requestedRole, "student"');
     expect(professorStudentsRoute).toContain('action === "reject"');
+    expect(professorPage).toContain("pendingRestricted");
   });
 
   it("exposes the request workflow in the UI", () => {

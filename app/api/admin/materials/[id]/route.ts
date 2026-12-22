@@ -1,6 +1,7 @@
 import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireTeacherOrAdmin, canManageMaterial } from "@/lib/admin-auth";
+import { softDeleteMaterial } from "@/lib/db";
 import { db } from "@/lib/db";
 import { parseMaterialPrice } from "@/lib/db";
 import { materials } from "@/drizzle/schema";
@@ -12,7 +13,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await requireAdmin();
+    const session = await requireTeacherOrAdmin();
 
     if (!session?.user) {
       return NextResponse.json(
@@ -55,6 +56,13 @@ export async function PUT(
       );
     }
 
+    if (!(await canManageMaterial(session, materialId))) {
+      return NextResponse.json(
+        { error: "Forbidden: professores só podem gerenciar seus próprios materiais." },
+        { status: 403 }
+      );
+    }
+
     const updatedMaterial = await db
       .update(materials)
       .set({
@@ -87,7 +95,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await requireAdmin();
+    const session = await requireTeacherOrAdmin();
 
     if (!session?.user) {
       return NextResponse.json(
@@ -109,6 +117,21 @@ export async function DELETE(
         { error: "Material not found" },
         { status: 404 }
       );
+    }
+
+    const isGlobalAdmin =
+      session.user.email?.toLowerCase() === SUPER_ADMIN_EMAIL || isAdminRole(session.user.role);
+    if (!isGlobalAdmin) {
+      if (!(await canManageMaterial(session, materialId))) {
+        return NextResponse.json(
+          { error: "Forbidden: professores só podem gerenciar seus próprios materiais." },
+          { status: 403 }
+        );
+      }
+      // Professor move o próprio material para a lixeira (restaurável);
+      // exclusão definitiva continua apenas da administração.
+      await softDeleteMaterial(materialId);
+      return NextResponse.json({ message: "Material movido para a lixeira." });
     }
 
     await db.delete(materials).where(eq(materials.id, materialId));
