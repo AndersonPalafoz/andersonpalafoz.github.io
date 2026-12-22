@@ -13,8 +13,8 @@ describe("painel administrativo em smartphones", () => {
     expect(page).toContain('site-shell admin-dashboard-page py-4 sm:py-8');
     expect(page).not.toContain('site-shell admin-dashboard-page px-3');
     expect(page).toContain('grid-cols-2 gap-2 sm:grid-cols-2');
-    expect(page).toContain('order-2 space-y-4 rounded-3xl p-4 surface-card sm:p-8 lg:order-1');
-    expect(page).toContain('order-1 space-y-4 rounded-3xl p-4 surface-card sm:p-8 lg:order-2');
+    expect(page).toContain('order-2 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-1');
+    expect(page).toContain('order-1 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-2');
   });
 
   it("mantém pendências densas e o mapa detalhado acessíveis sem excesso visual", () => {
@@ -23,7 +23,7 @@ describe("painel administrativo em smartphones", () => {
     const globalStyles = read("app/globals.css");
 
     expect(actionCenter).toContain('grid grid-cols-2 gap-2.5');
-    expect(actionCenter).toContain('min-h-40');
+    expect(actionCenter).toContain('min-h-44');
     expect(actionCenter).toContain('Filtros das pendências');
     expect(actionCenter).toContain('Maior prioridade');
     expect(actionCenter).toContain('const visibleItems');
@@ -32,5 +32,32 @@ describe("painel administrativo em smartphones", () => {
     expect(globalStyles).toContain('.admin-dashboard-page .admin-action-grid a');
     expect(globalStyles).toContain('.admin-dashboard-page .page-container');
     expect(globalStyles).not.toContain('.admin-dashboard-page {\n    padding: 0.75rem;');
+  });
+});
+
+describe("admin sem cartões ovais, identidade e barra inferior legíveis", () => {
+  it("usa raio curto nos cartões e ações do admin, sem CMS", () => {
+    const page = read("app/admin/page.tsx");
+    const superadmin = read("components/superadmin-control-center.tsx");
+    const actionCenter = read("components/admin-action-center.tsx");
+
+    expect(page).not.toContain("rounded-full");
+    expect(page).not.toContain("rounded-3xl");
+    expect(page).not.toContain("identidade, do conteúdo do site");
+    expect(superadmin).not.toContain("rounded-full");
+    expect(superadmin).not.toContain("rounded-3xl");
+    expect(actionCenter).not.toContain("rounded-3xl");
+  });
+
+  it("mantém identidade e barra inferior legíveis no celular", () => {
+    const shell = read("app/dashboard/dashboard-shell.tsx");
+    const globalStyles = read("app/globals.css");
+
+    expect(shell).toContain('mobileLabel: "Blog"');
+    expect(shell).not.toContain('mobileLabel: "CMS"');
+    expect(shell).not.toContain("text-[9px]");
+    expect(shell).toContain("text-[15px] font-bold");
+    expect(shell).toContain("Professor de Inglês");
+    expect(globalStyles).toContain("width: min(20rem, calc(100vw - 3.5rem))");
   });
 });

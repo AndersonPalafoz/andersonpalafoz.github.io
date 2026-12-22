@@ -22,10 +22,10 @@ describe("navegação em smartphones", () => {
 
     expect(shell).toContain('aria-controls="dashboard-mobile-navigation"');
     expect(shell).toContain('event.key === "Escape"');
-    expect(shell).toContain("min-h-12 min-w-0 flex-col");
+    expect(shell).toContain("min-h-[3.75rem] min-w-0 flex-col");
     expect(shell).toContain('id="dashboard-mobile-navigation"');
     expect(styles).toContain("bottom: max(0.75rem, env(safe-area-inset-bottom));");
-    expect(styles).toContain("padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));");
+    expect(styles).toContain("padding-bottom: calc(7.25rem + env(safe-area-inset-bottom));");
     expect(shell).toContain("overflow-visible md:overflow-hidden");
     expect(shell).toContain("min-h-0 flex-1 overflow-visible");
     expect(styles).toContain("overscroll-behavior-y: auto;");
