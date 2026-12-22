@@ -1,0 +1,232 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { track } from "@vercel/analytics";
+import { CalendarCheck2, MessageCircle } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/contact";
+
+const OBJECTIVES = [
+  "Trabalho e entrevista",
+  "Viagem e conversação",
+  "Jovens e reforço escolar",
+  "Começar do zero",
+  "Outro objetivo",
+] as const;
+
+const FORMATS = [
+  "Individual online",
+  "Individual presencial em Salvador",
+  "Turma online",
+  "Ainda não sei",
+] as const;
+
+const LEVELS = [
+  "Ainda não sei meu nível",
+  "Iniciante",
+  "Básico",
+  "Intermediário",
+  "Avançado",
+] as const;
+
+const DAYS = ["Segunda", "Quarta", "Quinta", "Sexta", "Domingo"] as const;
+const PERIODS = ["Manhã", "Tarde", "Noite"] as const;
+
+const fieldClassName =
+  "h-12 w-full rounded-lg border border-border bg-white px-4 text-base text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-border dark:bg-background dark:text-foreground";
+
+function toggleValue(values: string[], value: string) {
+  return values.includes(value)
+    ? values.filter((item) => item !== value)
+    : [...values, value];
+}
+
+export function TrialRequestForm() {
+  const [name, setName] = useState("");
+  const [objective, setObjective] = useState<(typeof OBJECTIVES)[number]>(OBJECTIVES[0]);
+  const [format, setFormat] = useState<(typeof FORMATS)[number]>(FORMATS[0]);
+  const [level, setLevel] = useState<(typeof LEVELS)[number]>(LEVELS[0]);
+  const [days, setDays] = useState<string[]>([]);
+  const [periods, setPeriods] = useState<string[]>([]);
+
+  const whatsappUrl = useMemo(() => {
+    const lines = [
+      "Olá, Anderson!",
+      "",
+      "Quero agendar uma aula experimental gratuita de inglês (online, cerca de 30 minutos).",
+      name.trim() ? `Nome: ${name.trim()}` : null,
+      `Objetivo: ${objective}`,
+      `Formato de interesse: ${format}`,
+      `Nível aproximado: ${level}`,
+      `Dias preferidos: ${days.length ? days.join(", ") : "a combinar"}`,
+      `Períodos preferidos: ${periods.length ? periods.join(", ") : "a combinar"}`,
+      "",
+      "Pode me dizer os próximos horários disponíveis?",
+    ].filter(Boolean);
+
+    return buildWhatsAppUrl(lines.join("\n"));
+  }, [days, format, level, name, objective, periods]);
+
+  return (
+    <div className="surface-card p-6 sm:p-8 lg:p-10">
+      <div className="mb-8">
+        <p className="section-kicker mb-2">Aula experimental gratuita</p>
+        <h2 className="text-3xl font-bold text-foreground dark:text-foreground">
+          Monte sua mensagem em menos de um minuto
+        </h2>
+        <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">
+          A experimental é online e dura cerca de 30 minutos. Escolha objetivo,
+          formato e preferências; o WhatsApp abre com a mensagem pronta para você
+          revisar antes de enviar. Os horários finais são confirmados na conversa.
+        </p>
+      </div>
+
+      <form className="space-y-6" onSubmit={(event) => event.preventDefault()}>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label htmlFor="trial-name" className="mb-2 block text-base font-semibold text-foreground dark:text-foreground">
+              Seu nome <span className="font-normal text-muted-foreground">(opcional)</span>
+            </label>
+            <input
+              id="trial-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Como posso te chamar?"
+              className={fieldClassName}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="trial-objective" className="mb-2 block text-base font-semibold text-foreground dark:text-foreground">
+              Objetivo
+            </label>
+            <select
+              id="trial-objective"
+              value={objective}
+              onChange={(event) => setObjective(event.target.value as (typeof OBJECTIVES)[number])}
+              className={fieldClassName}
+            >
+              {OBJECTIVES.map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="trial-format" className="mb-2 block text-base font-semibold text-foreground dark:text-foreground">
+              Formato de interesse
+            </label>
+            <select
+              id="trial-format"
+              value={format}
+              onChange={(event) => setFormat(event.target.value as (typeof FORMATS)[number])}
+              className={fieldClassName}
+            >
+              {FORMATS.map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="trial-level" className="mb-2 block text-base font-semibold text-foreground dark:text-foreground">
+              Nível aproximado
+            </label>
+            <select
+              id="trial-level"
+              value={level}
+              onChange={(event) => setLevel(event.target.value as (typeof LEVELS)[number])}
+              className={fieldClassName}
+            >
+              {LEVELS.map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend className="mb-3 text-base font-semibold text-foreground dark:text-foreground">
+            Dias preferidos
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {DAYS.map((day) => {
+              const selected = days.includes(day);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setDays((current) => toggleValue(current, day))}
+                  className={`min-h-11 rounded-full border px-4 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    selected
+                      ? "border-primary bg-primary text-white"
+                      : "border-border bg-white text-foreground hover:border-primary hover:text-primary dark:bg-background dark:text-foreground dark:hover:border-brand-300 dark:hover:text-brand-300"
+                  }`}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">
+            Terças e sábados não entram nas opções dos cursos próprios.
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-3 text-base font-semibold text-foreground dark:text-foreground">
+            Períodos preferidos
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {PERIODS.map((period) => {
+              const selected = periods.includes(period);
+              return (
+                <button
+                  key={period}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setPeriods((current) => toggleValue(current, period))}
+                  className={`min-h-11 rounded-full border px-4 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    selected
+                      ? "border-primary bg-primary text-white"
+                      : "border-border bg-white text-foreground hover:border-primary hover:text-primary dark:bg-background dark:text-foreground dark:hover:border-brand-300 dark:hover:text-brand-300"
+                  }`}
+                >
+                  {period}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="flex flex-col gap-3 border-t border-border pt-6 dark:border-border sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+            <CalendarCheck2 className="mt-0.5 shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" />
+            Nenhum horário é reservado automaticamente: Anderson confirma a disponibilidade no WhatsApp.
+          </p>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              track("trial_request_whatsapp", {
+                objective,
+                format,
+                level,
+                days: days.length,
+                periods: periods.length,
+              })
+            }
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-base font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:bg-[#B5121B]"
+          >
+            <MessageCircle size={18} aria-hidden="true" />
+            Enviar pelo WhatsApp
+          </a>
+        </div>
+      </form>
+    </div>
+  );
+}
