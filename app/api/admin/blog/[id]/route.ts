@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { articles } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
+import { isStaticBlogSlug } from "@/lib/blog-admin-posts";
 
 // PUT /api/admin/blog/[id] - Editar postagem
 export async function PUT(
@@ -14,7 +15,7 @@ export async function PUT(
 
     if (!session?.user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Não autorizado" },
         { status: 401 }
       );
     }
@@ -26,7 +27,7 @@ export async function PUT(
 
     if (!title || !slug || !content) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Preencha título, slug e conteúdo do artigo." },
         { status: 400 }
       );
     }
@@ -36,10 +37,17 @@ export async function PUT(
       where: eq(articles.id, postId),
     });
 
-    if (!existingPost) {
+    if (!existingPost || existingPost.deletedAt) {
       return NextResponse.json(
-        { error: "Post not found" },
+        { error: "Artigo não encontrado." },
         { status: 404 }
+      );
+    }
+
+    if (isStaticBlogSlug(slug) && existingPost.slug !== slug) {
+      return NextResponse.json(
+        { error: "Este slug já está publicado no código." },
+        { status: 409 }
       );
     }
 
@@ -50,7 +58,7 @@ export async function PUT(
 
     if (slugExists && slugExists.id !== postId) {
       return NextResponse.json(
-        { error: "Slug already exists" },
+        { error: "Já existe um artigo com este slug." },
         { status: 409 }
       );
     }
@@ -63,18 +71,19 @@ export async function PUT(
         content,
         category: category || null,
         readingTime: readingTime || 5,
+        updatedAt: new Date(),
       })
       .where(eq(articles.id, postId))
       .returning();
 
     return NextResponse.json({
-      message: "Post updated successfully",
+      message: "Artigo atualizado com sucesso.",
       post: updatedPost[0],
     });
   } catch (error) {
     console.error("Error updating blog post:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Não foi possível concluir a operação no blog." },
       { status: 500 }
     );
   }
@@ -90,7 +99,7 @@ export async function DELETE(
 
     if (!session?.user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Não autorizado" },
         { status: 401 }
       );
     }
@@ -103,22 +112,32 @@ export async function DELETE(
       where: eq(articles.id, postId),
     });
 
-    if (!existingPost) {
+    if (!existingPost || existingPost.deletedAt) {
       return NextResponse.json(
-        { error: "Post not found" },
+        { error: "Artigo não encontrado." },
         { status: 404 }
+      );
+    }
+
+    if (isStaticBlogSlug(existingPost.slug)) {
+      return NextResponse.json(
+        {
+          error:
+            "Este artigo também existe publicado no código; excluir a cópia do admin faria o original voltar. Remova-o do código para tirá-lo do blog.",
+        },
+        { status: 409 }
       );
     }
 
     await db.delete(articles).where(eq(articles.id, postId));
 
     return NextResponse.json({
-      message: "Post deleted successfully",
+      message: "Artigo excluído com sucesso.",
     });
   } catch (error) {
     console.error("Error deleting blog post:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Não foi possível concluir a operação no blog." },
       { status: 500 }
     );
   }
