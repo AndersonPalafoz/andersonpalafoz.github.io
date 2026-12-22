@@ -65,6 +65,7 @@ const teacherNavItems: NavigationItem[] = [
   { href: "/professor/turmas-internas", label: "Turmas internas", icon: Layers3 },
   { href: "/professor/turmas-externas", label: "Turmas externas", icon: FolderKanban },
   { href: "/professor/alunos", label: "Alunos", icon: Users },
+  { href: "/professor/materiais", label: "Meus materiais", icon: Library },
   { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
   { href: "/professor/progresso-aulas", label: "Progresso de aulas", icon: BarChart3 },
   { href: "/professor/certificados", label: "Certificados", icon: Award },

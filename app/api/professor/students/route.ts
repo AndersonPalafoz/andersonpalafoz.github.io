@@ -1,28 +1,31 @@
-import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { courseOfferStudents, externalStudents, users } from "@/drizzle/schema";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
 import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
-import { type AdminAuthSession } from "@/lib/admin-auth";
+import { requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { and, eq } from "drizzle-orm";
 
+/**
+ * Professor gerencia alunos dentro das próprias ofertas/turmas (contexto
+ * acadêmico autorizado). Solicitação de cadastro (conta pendente) é
+ * decisão administrativa global: só admin/superadmin lista, aprova ou
+ * recusa — professor não vê a fila nem vira responsável por aprovar.
+ * Autorização relida do banco (conta aprovada e não excluída).
+ */
 async function authorizeTeacher() {
-  const session = await getServerSession(authOptions);
-  const role = session?.user?.role;
-  const isAllowed = role === "professor" || role === "admin" || role === "super_admin";
-  const isApproved = session?.user?.approvalStatus === "approved";
-  return { session, isAllowed: isAllowed && isApproved };
+  const session = await requireTeacherOrAdmin();
+  return { session, isAllowed: Boolean(session), isAdmin: isAdminRole(session?.user.role) };
 }
 
-function academicSession(session: Awaited<ReturnType<typeof authorizeTeacher>>["session"]): AdminAuthSession {
-  return session as unknown as AdminAuthSession;
+function academicSession(session: AdminAuthSession | null): AdminAuthSession {
+  return session as AdminAuthSession;
 }
 
 export async function GET(request: NextRequest) {
   try {
-    const { session, isAllowed } = await authorizeTeacher();
+    const { session, isAllowed, isAdmin } = await authorizeTeacher();
     if (!isAllowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const offerId = request.nextUrl.searchParams.get("offerId");
@@ -60,6 +63,13 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    if (!isAdmin) {
+      return NextResponse.json(
+        { error: "Solicitações de cadastro são revisadas pela administração. Abra os alunos por uma turma ou oferta sua, ou use o diretório." },
+        { status: 403 }
+      );
+    }
+
     const pendingStudents = await db.query.users.findMany({
       where: and(eq(users.requestedRole, "student"), eq(users.approvalStatus, "pending")),
       columns: { id: true, name: true, email: true, requestedRole: true, approvalStatus: true, createdAt: true },
@@ -81,11 +91,17 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { session, isAllowed } = await authorizeTeacher();
+    const { session, isAllowed, isAdmin } = await authorizeTeacher();
     if (!isAllowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     const body = await request.json().catch(() => ({}));
 
     if (body.action === "approve" || body.action === "reject") {
+      if (!isAdmin) {
+        return NextResponse.json(
+          { error: "Apenas a administração pode aprovar ou recusar solicitações de cadastro." },
+          { status: 403 }
+        );
+      }
       const userId = Number(body.userId);
       if (!Number.isInteger(userId) || userId <= 0) return NextResponse.json({ error: "userId and action are required" }, { status: 400 });
       const target = await db.query.users.findFirst({ where: eq(users.id, userId) });
@@ -93,7 +109,8 @@ export async function POST(request: NextRequest) {
       const approvalStatus: "approved" | "rejected" = body.action === "approve" ? "approved" : "rejected";
       const updateData: { approvalStatus: "approved" | "rejected"; updatedAt: Date; teacherId?: number } = { approvalStatus, updatedAt: new Date() };
       if (approvalStatus === "approved" && session?.user?.id) updateData.teacherId = Number(session.user.id);
-      const [updated] = await db.update(users).set(updateData).where(and(eq(users.id, userId), eq(users.requestedRole, "student"))).returning({ id: users.id, approvalStatus: users.approvalStatus, teacherId: users.teacherId });
+      const [updated] = await db.update(users).set(updateData).where(and(eq(users.id, userId), eq(users.requestedRole, "student"), eq(users.approvalStatus, "pending"))).returning({ id: users.id, approvalStatus: users.approvalStatus, teacherId: users.teacherId });
+      if (!updated) return NextResponse.json({ error: "Esta solicitação já foi revisada." }, { status: 409 });
       return NextResponse.json({ user: updated, reviewedBy: session?.user?.email });
     }
 

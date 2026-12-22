@@ -13,7 +13,7 @@ import {
   restoreMaterial,
   deleteMaterial,
 } from "@/lib/db";
-import { requireAdmin, canManageMaterial, type AdminAuthSession } from "@/lib/admin-auth";
+import { requireTeacherOrAdmin, canManageMaterial, type AdminAuthSession } from "@/lib/admin-auth";
 
 const isGlobalAdmin = (session: AdminAuthSession) => {
   const email = session.user.email?.toLowerCase();
@@ -26,7 +26,7 @@ function getScopeId(session: AdminAuthSession) {
 
 export async function GET(request: NextRequest) {
   try {
-    const admin = await requireAdmin();
+    const admin = await requireTeacherOrAdmin();
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const scopeId = getScopeId(admin);
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const admin = await requireAdmin();
+    const admin = await requireTeacherOrAdmin();
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const data = await request.json();
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const admin = await requireAdmin();
+    const admin = await requireTeacherOrAdmin();
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { id, ...rawData } = await request.json();
@@ -111,7 +111,7 @@ export async function PUT(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const admin = await requireAdmin();
+    const admin = await requireTeacherOrAdmin();
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { searchParams } = new URL(request.url);
@@ -125,7 +125,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "ID de material inválido." }, { status: 400 });
     }
 
-    if (!(await canManageMaterial(admin, materialId))) {
+    if (permanent && !isGlobalAdmin(admin)) {
+      return NextResponse.json({ error: "Exclusão definitiva de material é apenas da administração. Mova para a lixeira ou restaure." }, { status: 403 });
+    }
+    if (!(await canManageMaterial(admin, materialId, { includeDeleted: restore || permanent }))) {
       return NextResponse.json({ error: "Forbidden: professores só podem gerenciar seus próprios materiais." }, { status: 403 });
     }
 
