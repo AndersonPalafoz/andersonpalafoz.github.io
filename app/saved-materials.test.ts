@@ -22,6 +22,23 @@ describe("Saved materials contract", () => {
     expect(api).toContain("eq(materials.isPublic, true)");
   });
 
+  it("lists saved materials without depending on price/Stripe columns", () => {
+    const api = read("app/api/materials/saved/route.ts");
+    // Regressão 22/12/2026: relação completa pedia materials.price, coluna
+    // ausente em produção, e a rota inteira quebrava.
+    expect(api).not.toContain("material: true");
+    expect(api).toContain("columns: { id: true, title: true, description: true, category: true, level: true }");
+    expect(api).toContain("columns: { id: true }");
+    expect(api).toContain("Não foi possível carregar os materiais salvos.");
+  });
+
+  it("shows inline load error with retry and a clear empty state", () => {
+    const section = read("components/saved-materials-section.tsx");
+    expect(section).toContain("Tentar novamente");
+    expect(section).toContain("Você ainda não tem materiais salvos.");
+    expect(section).not.toContain("if (items.length === 0) return null");
+  });
+
   it("renders an accessible save button with loading and success feedback", () => {
     const button = read("components/save-material-button.tsx");
     const page = read("app/materiais/[id]/page.tsx");

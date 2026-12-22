@@ -85,7 +85,7 @@ export default function WishlistPage() {
         <h1 className="mt-3 flex items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">
           <Heart className="fill-brand-600 text-primary" size={32} /> Meus cursos salvos
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Os cursos que eu quero fazer depois ficam guardados aqui.</p>
+        <p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">Cursos e materiais que você quer estudar depois ficam guardados aqui.</p>
       </header>
 
       <section aria-label="Filtros da lista de desejos" className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card md:flex-row">
@@ -103,7 +103,7 @@ export default function WishlistPage() {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`rounded-full px-4 py-2 text-xs font-bold transition ${
+              className={`min-h-11 rounded-full px-4 py-2 text-base font-bold transition ${
                 selectedCategory === category
                   ? "bg-primary text-white shadow-sm"
                   : "bg-muted text-muted-foreground dark:text-muted-foreground hover:bg-muted/80"
@@ -120,8 +120,8 @@ export default function WishlistPage() {
           <Loader2 className="animate-spin text-primary" size={32} />
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="empty-state p-12 text-muted-foreground dark:text-muted-foreground">
-          Você ainda não tem cursos salvos para estes filtros.
+        <div className="empty-state p-12 text-base text-muted-foreground dark:text-muted-foreground">
+          {items.length === 0 ? "Você ainda não tem cursos salvos." : "Nenhum curso salvo para estes filtros."}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -145,13 +145,13 @@ export default function WishlistPage() {
                   >
                     {removing === course.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} className="text-primary" />}
                   </button>
-                  <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">
+                  <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-base font-bold text-white">
                     {course.level}
                   </span>
                 </div>
                 <div className="space-y-3 p-6">
                   <h2 className="text-lg font-black leading-snug text-foreground">{course.title}</h2>
-                  <p className="line-clamp-2 text-sm text-muted-foreground dark:text-muted-foreground">{course.description || "Curso de inglês que eu preparo para você."}</p>
+                  <p className="line-clamp-2 text-base text-muted-foreground dark:text-muted-foreground">{course.description || "Curso de inglês que eu preparo para você."}</p>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-border p-6 pt-4">
@@ -162,12 +162,12 @@ export default function WishlistPage() {
                     variant="outline"
                     onClick={() => void remove(course.id, course.title)}
                     disabled={removing === course.id}
-                    className="rounded-full text-xs gap-1 border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15"
+                    className="min-h-11 rounded-full text-base gap-1 border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15"
                   >
                     {removing === course.id ? <Loader2 className="animate-spin" size={13} /> : <Trash2 size={13} />} Remover
                   </Button>
                   <Link href={`/cursos/${course.id}`}>
-                    <Button size="sm" className="gap-1 rounded-full bg-primary text-xs text-white hover:bg-primary/90">
+                    <Button size="sm" className="min-h-11 gap-1 rounded-full bg-primary text-base text-white hover:bg-primary/90">
                       {course.isFree ? "Ver curso" : "Comprar Agora"} <ShoppingCart size={14} />
                     </Button>
                   </Link>
