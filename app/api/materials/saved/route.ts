@@ -25,8 +25,18 @@ export async function GET(request: Request) {
   const idsParam = new URL(request.url).searchParams.get("ids");
   const ids = idsParam?.split(",").map(materialIdFrom).filter((id): id is number => id !== null).slice(0, 30);
   const where = ids?.length ? and(eq(savedMaterials.userId, userId), inArray(savedMaterials.materialId, ids)) : eq(savedMaterials.userId, userId);
-  const items = await db.query.savedMaterials.findMany({ where, with: { material: true } });
-  return NextResponse.json({ materialIds: items.map((item) => item.materialId), items }, { headers: { "Cache-Control": "private, no-store" } });
+  try {
+    // Só os campos exibidos: a lista de salvos não pode depender das colunas
+    // de preço/Stripe do material (migração de preço ainda não aplicada em
+    // produção derrubava a rota inteira com "column ...price does not exist").
+    const items = await db.query.savedMaterials.findMany({
+      where,
+      with: { material: { columns: { id: true, title: true, description: true, category: true, level: true } } },
+    });
+    return NextResponse.json({ materialIds: items.map((item) => item.materialId), items }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Não foi possível carregar os materiais salvos." }, { status: 500 });
+  }
 }
 
 export async function POST(request: Request) {
@@ -38,12 +48,21 @@ export async function POST(request: Request) {
   const materialId = materialIdFrom(body?.materialId);
   if (!materialId) return NextResponse.json({ error: "Material inválido." }, { status: 400 });
 
-  const material = await db.query.materials.findFirst({ where: and(eq(materials.id, materialId), eq(materials.isPublic, true)) });
-  if (!material) return NextResponse.json({ error: "Material não encontrado ou indisponível." }, { status: 404 });
-  const existing = await db.query.savedMaterials.findFirst({ where: and(eq(savedMaterials.userId, userId), eq(savedMaterials.materialId, materialId)) });
-  if (existing) return NextResponse.json({ saved: true, materialId });
-  await db.insert(savedMaterials).values({ userId, materialId });
-  return NextResponse.json({ saved: true, materialId }, { status: 201 });
+  try {
+    // Idem: salvar só precisa confirmar que o material existe e é público,
+    // sem ler preço/Stripe.
+    const material = await db.query.materials.findFirst({
+      where: and(eq(materials.id, materialId), eq(materials.isPublic, true)),
+      columns: { id: true },
+    });
+    if (!material) return NextResponse.json({ error: "Material não encontrado ou indisponível." }, { status: 404 });
+    const existing = await db.query.savedMaterials.findFirst({ where: and(eq(savedMaterials.userId, userId), eq(savedMaterials.materialId, materialId)) });
+    if (existing) return NextResponse.json({ saved: true, materialId });
+    await db.insert(savedMaterials).values({ userId, materialId });
+    return NextResponse.json({ saved: true, materialId }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Não foi possível salvar o material." }, { status: 500 });
+  }
 }
 
 export async function DELETE(request: Request) {
@@ -53,6 +72,10 @@ export async function DELETE(request: Request) {
   const userId = auth.user.id;
   const materialId = materialIdFrom(new URL(request.url).searchParams.get("materialId"));
   if (!materialId) return NextResponse.json({ error: "Material inválido." }, { status: 400 });
-  await db.delete(savedMaterials).where(and(eq(savedMaterials.userId, userId), eq(savedMaterials.materialId, materialId)));
-  return NextResponse.json({ saved: false, materialId });
+  try {
+    await db.delete(savedMaterials).where(and(eq(savedMaterials.userId, userId), eq(savedMaterials.materialId, materialId)));
+    return NextResponse.json({ saved: false, materialId });
+  } catch {
+    return NextResponse.json({ error: "Não foi possível remover o material salvo." }, { status: 500 });
+  }
 }

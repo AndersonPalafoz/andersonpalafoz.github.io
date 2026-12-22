@@ -20,7 +20,8 @@ describe("SIMAL external-class assessments", () => {
     for (const value of ["grammar", "reading", "writing", "listening", "speaking", "presentation"]) {
       expect(detail).toContain(value);
     }
-    expect(detail).toContain("Notas SIMAL");
+    expect(detail).toContain("gradesLabel");
+    expect(detail).not.toContain("Notas SIMAL");
     expect(detail).toContain("Lançamento em lote");
     expect(detail).toContain("assessmentType");
   });

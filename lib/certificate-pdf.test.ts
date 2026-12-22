@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName } from "pdf-lib";
 import { readFileSync } from "node:fs";
 import { buildCertificatePdf } from "@/lib/certificate-pdf";
 
@@ -20,13 +20,44 @@ describe("certificado PDF de modelo único", () => {
     expect(output.getPageCount()).toBe(1);
   });
 
-  it("não exige nível nem carga horária quando o curso não os informa", async () => {
+  it("não exige nível quando o curso não o informa", async () => {
+    const bytes = await buildCertificatePdf({ ...baseInput, level: null });
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+  });
+
+  it("nome e curso muito longos geram uma página sem invadir o rodapé", async () => {
     const bytes = await buildCertificatePdf({
       ...baseInput,
-      level: null,
-      workloadHours: null,
+      studentName: "Maria Fernanda Albuquerque Cavalcanti de Souza e Silva Neta",
+      courseTitle: "English for Academic and Professional Communication in International Contexts Advanced",
+      level: "C1 — Avançado",
     });
-    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+    const output = await PDFDocument.load(bytes);
+    expect(output.getPageCount()).toBe(1);
+  });
+
+  it("palavra única muito longa e código longo não quebram a geração", async () => {
+    const bytes = await buildCertificatePdf({
+      ...baseInput,
+      studentName: "A".repeat(90),
+      certificateCode: "AP-CERT-" + "X".repeat(48),
+    });
+    const output = await PDFDocument.load(bytes);
+    expect(output.getPageCount()).toBe(1);
+  });
+
+  it("recusa data de emissão inválida", async () => {
+    await expect(
+      buildCertificatePdf({ ...baseInput, issuedAt: new Date("inválida") }),
+    ).rejects.toThrow("Data de emissão");
+  });
+
+  it("grava metadados e idioma pt-BR no PDF", async () => {
+    const bytes = await buildCertificatePdf(baseInput);
+    const output = await PDFDocument.load(bytes);
+    expect(output.getTitle()).toContain("English Fundamentals");
+    expect(output.getAuthor()).toBe("Anderson Palafoz");
+    expect(output.catalog.lookup(PDFName.of("Lang"))?.toString()).toContain("pt-BR");
   });
 
   it("recusa nome, curso ou código vazios em vez de inventar dados", async () => {
@@ -59,6 +90,7 @@ describe("certificado PDF de modelo único", () => {
     expect(source).toContain("ANDERSON PALAFOZ");
     expect(source).toContain("Professor de Inglês");
     expect(source).toContain("CERTIFICADO DE CONCLUSÃO");
-    expect(source).not.toContain("workloadHours || 40");
+    expect(source).not.toContain("workloadHours");
+    expect(source).toContain("Emitido em");
   });
 });
