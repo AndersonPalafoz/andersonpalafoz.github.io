@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
-import { db, getUserByEmail } from "@/lib/db";
+import { db } from "@/lib/db";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { activities, classSessions, enrollments, userActivityProgress } from "@/drizzle/schema";
 import { fetchGoogleCalendarEvents, getGoogleCalendarAccess, GoogleCalendarError } from "@/lib/google-calendar-api";
 
@@ -10,8 +11,10 @@ export const dynamic = "force-dynamic";
 
 async function currentUser() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.email) return null;
-  return getUserByEmail(session.user.email);
+  if (!session?.user?.email) return { user: null, response: NextResponse.json({ error: "Não autorizado." }, { status: 401, headers: { "Cache-Control": "no-store" } }) };
+  const auth = await requireApprovedUser();
+  if (!auth) return { user: null, response: NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403, headers: { "Cache-Control": "no-store" } }) };
+  return { user: auth.user, response: null };
 }
 
 function parseWindow(request: NextRequest) {
@@ -110,8 +113,8 @@ async function buildCalendarPayload(request: NextRequest, userId: number) {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await currentUser();
-    if (!user) return NextResponse.json({ error: "Não autorizado." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    const { user, response } = await currentUser();
+    if (!user) return response!;
     return NextResponse.json(await buildCalendarPayload(request, user.id), { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Erro ao carregar eventos do calendário:", error);
@@ -121,8 +124,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await currentUser();
-    if (!user) return NextResponse.json({ error: "Não autorizado." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    const { user, response } = await currentUser();
+    if (!user) return response!;
     const payload = await buildCalendarPayload(request, user.id);
     return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

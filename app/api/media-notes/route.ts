@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
-import { db, getUserByEmail } from "@/lib/db";
+import { db } from "@/lib/db";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { lessonNotes } from "@/drizzle/schema";
 
 type StoredMediaNote = { id: string; time: number; timeFormatted: string; text: string };
@@ -26,8 +27,9 @@ function parseNotes(raw: string | null | undefined, fallbackId: number): StoredM
 
 async function getUser() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.email) return null;
-  return getUserByEmail(session.user.email);
+  if (!session?.user?.email) return { user: null, pending: false };
+  const auth = await requireApprovedUser();
+  return { user: auth?.user ?? null, pending: !auth };
 }
 
 function lessonIdFrom(request: Request, body?: { lessonId?: number }) {
@@ -36,19 +38,21 @@ function lessonIdFrom(request: Request, body?: { lessonId?: number }) {
 }
 
 export async function GET(request: Request) {
-  const user = await getUser();
+  const { user, pending } = await getUser();
   const lessonId = lessonIdFrom(request);
+  if (pending) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
   if (!user || !lessonId) return NextResponse.json({ error: "Autenticação e aula são obrigatórias." }, { status: 400 });
   const existing = await db.query.lessonNotes.findFirst({ where: and(eq(lessonNotes.userId, user.id), eq(lessonNotes.lessonId, lessonId)) });
   return NextResponse.json({ notes: parseNotes(existing?.note, existing?.id ?? lessonId) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
-  const user = await getUser();
+  const { user, pending } = await getUser();
   const body = await request.json().catch(() => ({})) as { lessonId?: number; time?: number; text?: string };
   const lessonId = lessonIdFrom(request, body);
   const text = String(body.text || "").trim();
   const time = Number(body.time);
+  if (pending) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
   if (!user || !lessonId || !text || !Number.isFinite(time) || time < 0) return NextResponse.json({ error: "Aula, texto e momento válido são obrigatórios." }, { status: 400 });
   if (text.length > 2000) return NextResponse.json({ error: "A anotação excede 2.000 caracteres." }, { status: 400 });
 
@@ -62,10 +66,11 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const user = await getUser();
+  const { user, pending } = await getUser();
   const body = await request.json().catch(() => ({})) as { lessonId?: number; id?: string };
   const lessonId = lessonIdFrom(request, body);
   const noteId = body.id || new URL(request.url).searchParams.get("id");
+  if (pending) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
   if (!user || !lessonId || !noteId) return NextResponse.json({ error: "Aula e anotação são obrigatórias." }, { status: 400 });
   const existing = await db.query.lessonNotes.findFirst({ where: and(eq(lessonNotes.userId, user.id), eq(lessonNotes.lessonId, lessonId)) });
   if (!existing) return NextResponse.json({ removed: false });

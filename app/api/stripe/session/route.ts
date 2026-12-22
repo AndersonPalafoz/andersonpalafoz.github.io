@@ -2,8 +2,9 @@ import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { courses, enrollments, users } from "@/drizzle/schema";
+import { courses, enrollments } from "@/drizzle/schema";
 import { getStripe } from "@/lib/stripe";
 
 export async function GET(request: NextRequest) {
@@ -13,8 +14,10 @@ export async function GET(request: NextRequest) {
     const sessionId = new URL(request.url).searchParams.get("session_id");
     if (!sessionId) return NextResponse.json({ error: "Sessão de pagamento ausente." }, { status: 400 });
 
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!user) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
+    // Dado privado de compra: só conta aprovada e não excluída.
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Acesso restrito a contas aprovadas." }, { status: 403 });
+    const { user } = auth;
     const stripeSession = await getStripe().checkout.sessions.retrieve(sessionId);
     if (stripeSession.metadata?.user_id !== String(user.id)) return NextResponse.json({ error: "Sessão não pertence a este usuário." }, { status: 403 });
 

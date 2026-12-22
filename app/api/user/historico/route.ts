@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db, getUserEnrollments } from "@/lib/db";
-import { attendances, classSessions, userActivityProgress, users } from "@/drizzle/schema";
+import { attendances, classSessions, userActivityProgress } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 export async function GET() {
   try {
@@ -12,13 +13,9 @@ export async function GET() {
       return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
     }
 
-    const dbUser = await db.query.users.findFirst({
-      where: eq(users.email, session.user.email),
-    });
-
-    if (!dbUser) {
-      return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
-    }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const dbUser = auth.user;
 
     const [enrollments, activitiesProgress] = await Promise.all([
       getUserEnrollments(dbUser.id),

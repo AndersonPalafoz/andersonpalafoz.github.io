@@ -4,6 +4,7 @@ import { and, count, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { forumPostLikes, forumPosts } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 export async function POST(
   _request: Request,
@@ -11,10 +12,12 @@ export async function POST(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    const userId = Number(session?.user?.id);
-    if (!session?.user || !Number.isInteger(userId) || userId <= 0) {
+    if (!session?.user || !Number.isInteger(Number(session.user.id)) || Number(session.user.id) <= 0) {
       return NextResponse.json({ error: "É necessário estar autenticado para curtir." }, { status: 401 });
     }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const userId = auth.user.id;
 
     const postId = Number((await context.params).id);
     if (!Number.isInteger(postId) || postId <= 0) {

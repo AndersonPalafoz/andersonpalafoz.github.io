@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { directMessages, users } from "@/drizzle/schema";
 import { eq, or, desc } from "drizzle-orm";
 import { sendEmailNotification } from "@/lib/email";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 export async function GET(_req: Request) {
   try {
@@ -13,7 +14,9 @@ export async function GET(_req: Request) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
 
-    const userId = Number(session.user.id);
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const userId = auth.user.id;
     const messages = await db.query.directMessages.findMany({
       where: or(
         eq(directMessages.senderId, userId),
@@ -36,7 +39,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
 
-    const senderId = Number(session.user.id);
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const senderId = auth.user.id;
     const bodyJson = await req.json();
     const { receiverId, subject, body } = bodyJson;
 
@@ -67,11 +72,11 @@ export async function POST(req: Request) {
     if (recipient.email) {
       await sendEmailNotification({
         to: recipient.email,
-        subject: `[Anderson Palafoz] Nova mensagem de ${session.user.name || "Usuário"}`,
+        subject: `[Anderson Palafoz] Nova mensagem de ${auth.user.name || "Usuário"}`,
         htmlContent: `
           <div style="font-family: Arial, sans-serif; color: #1f1f1f; padding: 20px; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px;">
             <h2 style="color: #dc2626; margin-top: 0;">Nova Mensagem Direta</h2>
-            <p><strong>De:</strong> ${session.user.name || "Usuário"} (${session.user.email})</p>
+            <p><strong>De:</strong> ${auth.user.name || "Usuário"} (${auth.user.email})</p>
             <p><strong>Assunto:</strong> ${subject}</p>
             <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
             <p style="white-space: pre-wrap; line-height: 1.6;">${body}</p>

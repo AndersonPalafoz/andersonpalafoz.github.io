@@ -1,27 +1,67 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { db } from "@/lib/db";
-import { externalClasses } from "@/drizzle/schema";
-import { desc } from "drizzle-orm";
+import { externalClasses, externalClassTeacherAssignments } from "@/drizzle/schema";
+import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user || !["admin", "super_admin", "professor"].includes(session.user.role || "")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    const session = await requireTeacherOrAdmin();
+    const teacherId = session?.user?.id;
+    if (!teacherId) {
+      return NextResponse.json({ error: "Acesso restrito a professores e administradores aprovados." }, { status: 403 });
     }
 
-    const classes = await db.select().from(externalClasses).orderBy(desc(externalClasses.createdAt));
+    const classColumns = {
+      id: externalClasses.id,
+      institution: externalClasses.institution,
+      className: externalClasses.className,
+      classDays: externalClasses.classDays,
+      classTime: externalClasses.classTime,
+      startDate: externalClasses.startDate,
+      endDate: externalClasses.endDate,
+      modality: externalClasses.modality,
+      meetingLink: externalClasses.meetingLink,
+      classroomLocation: externalClasses.classroomLocation,
+    };
+
+    let classes;
+    if (isAdminRole(session.user.role)) {
+      // Administrador vê todas as turmas não excluídas.
+      classes = await db
+        .select(classColumns)
+        .from(externalClasses)
+        .where(isNull(externalClasses.deletedAt))
+        .orderBy(desc(externalClasses.createdAt));
+    } else {
+      // Professor só vê as próprias turmas e aquelas em que foi atribuído.
+      const assignments = await db
+        .select({ externalClassId: externalClassTeacherAssignments.externalClassId })
+        .from(externalClassTeacherAssignments)
+        .where(eq(externalClassTeacherAssignments.teacherId, teacherId));
+      const assignedClassIds = assignments.map((assignment) => assignment.externalClassId);
+
+      classes = await db
+        .select(classColumns)
+        .from(externalClasses)
+        .where(
+          and(
+            isNull(externalClasses.deletedAt),
+            assignedClassIds.length > 0
+              ? or(eq(externalClasses.teacherId, teacherId), inArray(externalClasses.id, assignedClassIds))
+              : eq(externalClasses.teacherId, teacherId),
+          ),
+        )
+        .orderBy(desc(externalClasses.createdAt));
+    }
 
     let icsContent = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Anderson Palafoz Platform//External Classes//PT\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n";
 
     for (const item of classes) {
-      const summary = encodeURIComponent(`${item.className} (${item.institution})`);
       const location = item.classroomLocation || item.meetingLink || "Online";
-      const description = encodeURIComponent(`Modalidade: ${item.modality}. Dias: ${item.classDays}. Horário: ${item.classTime}. Local/Link: ${location}`);
       icsContent += "BEGIN:VEVENT\n";
       icsContent += `UID:external-class-${item.id}@andersonpalafoz.vercel.app\n`;
       icsContent += `SUMMARY:${item.className} - ${item.institution}\n`;

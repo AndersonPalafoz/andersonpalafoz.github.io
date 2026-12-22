@@ -1,10 +1,8 @@
-import { db } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { issueCertificateIfEligible } from "@/lib/certificate-service";
-import { users } from "@/drizzle/schema";
-import { eq } from "drizzle-orm";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 export async function GET(request: NextRequest) {
   try {
@@ -19,17 +17,9 @@ export async function GET(request: NextRequest) {
         { status: 400 }
       );
 
-    const user = session.user.email
-      ? await db.query.users.findFirst({
-          where: eq(users.email, session.user.email),
-        })
-      : null;
-    const userId = user?.id || Number((session.user as { id?: string }).id);
-    if (!Number.isInteger(userId) || userId <= 0)
-      return NextResponse.json(
-        { error: "Usuário não encontrado" },
-        { status: 404 }
-      );
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const userId = auth.user.id;
 
     const result = await issueCertificateIfEligible(userId, courseId);
     return NextResponse.json({

@@ -17,8 +17,8 @@ describe("contrato da API de turmas externas", () => {
   });
 
   it("mantém a mesma rota disponível aos três níveis de operação autorizados", () => {
-    expect(routeContent).toContain("isTeacherOrAdminRole(userRole)");
-    expect(routeContent).toContain("isAdminRole(userRole)");
+    expect(routeContent).toContain("requireTeacherOrAdmin()");
+    expect(routeContent).toContain("isAdminRole(session.user.role)");
     expect(routeContent).toContain("const isGlobalAdmin");
   });
 

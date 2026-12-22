@@ -1,9 +1,8 @@
 import { getServerSession } from "next-auth/next";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
-import { db, getCertificates } from "@/lib/db";
-import { users } from "@/drizzle/schema";
+import { getCertificates } from "@/lib/db";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 export async function GET() {
   try {
@@ -12,15 +11,9 @@ export async function GET() {
       return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
     }
 
-    const user = await db.query.users.findFirst({
-      where: eq(users.email, session.user.email),
-    });
-    if (!user) {
-      return NextResponse.json(
-        { error: "Usuário não encontrado." },
-        { status: 404 }
-      );
-    }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
 
     const certificates = await getCertificates(user.id);
     return NextResponse.json({

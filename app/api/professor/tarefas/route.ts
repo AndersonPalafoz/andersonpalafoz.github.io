@@ -1,10 +1,8 @@
-import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { activities, users } from "@/drizzle/schema";
-import { canManageCourse, type AdminAuthSession } from "@/lib/admin-auth";
+import { canManageCourse, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
 import {
   normalizeAcademicId,
@@ -39,9 +37,9 @@ function readContext(input: Record<string, unknown>): AcademicContextInput {
 }
 
 async function getSession(): Promise<AdminAuthSession | null> {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || (session.user.role !== "professor" && session.user.role !== "admin" && session.user.role !== "super_admin")) return null;
-  return session as AdminAuthSession;
+  // Papel/aprovação relidos do banco: pendente/recusado/excluído não opera,
+  // e o atalho de admin abaixo usa o papel do banco, não o da sessão.
+  return requireTeacherOrAdmin();
 }
 
 async function authorizeContext(session: NonNullable<Awaited<ReturnType<typeof getSession>>>, input: AcademicContextInput) {

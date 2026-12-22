@@ -54,6 +54,30 @@ export async function requireTeacherOrAdmin(): Promise<AdminAuthSession | null> 
 }
 
 /**
+ * Guarda único das APIs de aluno/professor/upload: exige sessão cuja
+ * conta exista no banco, não esteja excluída e esteja APROVADA.
+ * Conta pendente ou recusada não usa API privada, qualquer que seja o
+ * papel gravado na sessão. Retorna a sessão normalizada (id/papel do
+ * banco) e a linha do usuário para a rota não reler o banco.
+ */
+export async function requireApprovedUser() {
+  const session = await getServerSession(authOptions);
+  const email = session?.user?.email?.trim().toLowerCase();
+  if (!email || !session?.user) return null;
+
+  const user = await db.query.users.findFirst({ where: eq(users.email, email) });
+  if (!user || user.deletedAt || user.approvalStatus !== "approved") return null;
+
+  return {
+    session: {
+      ...session,
+      user: { ...session.user, id: user.id, role: user.role },
+    } as AdminAuthSession,
+    user,
+  };
+}
+
+/**
  * Usuário do banco com conta ativa e aprovada. Contas excluídas
  * (deletedAt) ou não aprovadas (approvalStatus !== "approved") nunca
  * recebem autorização, qualquer que seja o papel.

@@ -2,13 +2,16 @@ import { NextResponse } from "next/server";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { db, getUserByEmail } from "@/lib/db";
+import { db } from "@/lib/db";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { notifications } from "@/drizzle/schema";
 
 async function currentUser() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.email) return null;
-  return getUserByEmail(session.user.email);
+  if (!session?.user?.email) return { user: null, response: NextResponse.json({ error: "Não autorizado" }, { status: 401 }) };
+  const auth = await requireApprovedUser();
+  if (!auth) return { user: null, response: NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 }) };
+  return { user: auth.user, response: null };
 }
 
 async function unreadCount(userId: number) {
@@ -20,8 +23,8 @@ async function unreadCount(userId: number) {
 }
 
 export async function GET(request: Request) {
-  const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+  const { user, response } = await currentUser();
+  if (!user) return response!;
 
   const countOnly = new URL(request.url).searchParams.get("count") === "1";
   if (countOnly) {
@@ -42,8 +45,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+  const { user, response } = await currentUser();
+  if (!user) return response!;
   const body = await request.json().catch(() => ({}));
   const notificationId = Number(body.id);
   const where = body.all === true
@@ -55,8 +58,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE() {
-  const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+  const { user, response } = await currentUser();
+  if (!user) return response!;
   await db.delete(notifications).where(eq(notifications.userId, user.id));
   return NextResponse.json({ success: true });
 }
