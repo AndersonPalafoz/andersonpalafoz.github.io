@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { canManageCourseOffer, canReadCourseOffer, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { getCourseOfferById, restoreCourseOffer, softDeleteCourseOffer, updateCourseOffer } from "@/lib/course-offer-service";
 import { validateCourseOfferDuration } from "@/lib/course-offer-duration";
+import { isCourseContextId } from "@/lib/course-contexts";
+import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
 
 const GLOBAL_ROLES = new Set(["admin", "super_admin"]);
 type RouteContext = { params: Promise<{ id: string }> };
@@ -23,7 +25,10 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   if (!await canReadCourseOffer(session, offerId)) return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
   const offer = await getCourseOfferById(offerId);
   if (!offer || offer.deletedAt) return NextResponse.json({ error: "Oferta não encontrada." }, { status: 404 });
-  return NextResponse.json({ offer });
+  const assignments = await loadContextAssignments();
+  return NextResponse.json({
+    offer: { ...offer, contextId: explicitContextId(assignments, ["offer", offer.id], ["course", offer.courseId]) },
+  });
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
@@ -35,7 +40,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
   try {
     const body = await request.json();
-    const forbidden = ["id", "courseId", "ownerTeacherId", "sourceExternalClassId", "createdAt", "deletedAt"];
+    const forbidden = ["id", "courseId", "ownerTeacherId", "sourceExternalClassId", "createdAt", "deletedAt", "contextId"];
     const payload = Object.fromEntries(Object.entries(body).filter(([key]) => !forbidden.includes(key)));
     const durationKeys = ["durationType", "durationValue", "durationUnit", "workloadHours"];
     if (durationKeys.some((key) => key in body)) {
@@ -56,9 +61,26 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     if (payload.academicTerm !== undefined && !String(payload.academicTerm).trim()) {
       return NextResponse.json({ error: "O período acadêmico não pode ficar vazio." }, { status: 400 });
     }
+    if (body.contextId !== undefined && body.contextId !== null && !isCourseContextId(body.contextId)) {
+      return NextResponse.json({ error: "Contexto de curso inválido." }, { status: 400 });
+    }
     const offer = await updateCourseOffer(offerId, payload);
     if (!offer) return NextResponse.json({ error: "Oferta não encontrada." }, { status: 404 });
-    return NextResponse.json({ offer });
+    if (body.contextId !== undefined) {
+      const saved = await setContextAssignment({
+        entityType: "offer",
+        entityId: offerId,
+        contextId: body.contextId,
+        updatedBy: session.user.id ?? null,
+      });
+      if (!saved) {
+        return NextResponse.json(
+          { error: "Oferta salva, mas o contexto explícito não foi gravado. Tente salvar de novo." },
+          { status: 503 },
+        );
+      }
+    }
+    return NextResponse.json({ offer: { ...offer, contextId: body.contextId ?? null } });
   } catch (error) {
     console.error("Error updating course offer:", error);
     return NextResponse.json({ error: "Não foi possível atualizar a oferta." }, { status: 500 });

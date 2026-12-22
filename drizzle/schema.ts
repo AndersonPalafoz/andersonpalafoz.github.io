@@ -1619,3 +1619,65 @@ export const googleClassroomRosters = pgTable(
 
 export type GoogleClassroomRoster = typeof googleClassroomRosters.$inferSelect;
 export type InsertGoogleClassroomRoster = typeof googleClassroomRosters.$inferInsert;
+
+/**
+ * Contexto explícito de curso/oferta/turma externa (22/12/2026).
+ * Tabela separada de propósito: nenhuma consulta existente de
+ * courses/course_offers/external_classes passa a depender de coluna nova
+ * (migração não aplicada em produção já quebrou materiais salvos).
+ * Sem linha aqui, a classificação pelo nome continua como fallback de
+ * legado; com linha, renomear não muda preço/regra de cobrança.
+ */
+export const courseContextAssignments = pgTable(
+  "course_context_assignments",
+  {
+    id: serial("id").primaryKey(),
+    entityType: varchar("entity_type", { length: 24 }).notNull(), // course | offer | external_class
+    entityId: integer("entity_id").notNull(),
+    contextId: varchar("context_id", { length: 40 }).notNull(),
+    updatedBy: integer("updated_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  table => ({
+    entityUnique: uniqueIndex("course_context_assignments_entity_unique").on(table.entityType, table.entityId),
+  })
+);
+
+export type CourseContextAssignment = typeof courseContextAssignments.$inferSelect;
+export type InsertCourseContextAssignment = typeof courseContextAssignments.$inferInsert;
+
+/**
+ * Pagamento manual fora do Stripe (Pix) registrado pelo professor na
+ * ficha do aluno: data, valor e contexto. Sem este registro, quem pagou
+ * por Pix aparecia como "sem pagamento confirmado" e a pendência acusava
+ * atraso. Nunca inventa cobrança: só grava o que o professor confirmar.
+ */
+export const manualPayments = pgTable(
+  "manual_payments",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    courseOfferStudentId: integer("course_offer_student_id").references(() => courseOfferStudents.id, { onDelete: "set null" }),
+    externalStudentId: integer("external_student_id").references(() => externalStudents.id, { onDelete: "set null" }),
+    courseId: integer("course_id").references(() => courses.id, { onDelete: "set null" }),
+    offerId: integer("offer_id").references(() => courseOffers.id, { onDelete: "set null" }),
+    externalClassId: integer("external_class_id").references(() => externalClasses.id, { onDelete: "set null" }),
+    contextId: varchar("context_id", { length: 40 }).notNull(),
+    method: varchar("method", { length: 24 }).notNull().default("pix"),
+    amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+    paidAt: timestamp("paid_at").notNull(),
+    note: text("note"),
+    recordedBy: integer("recorded_by").references(() => users.id, { onDelete: "set null" }),
+    voidedAt: timestamp("voided_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  table => ({
+    userIdx: index("manual_payments_user_idx").on(table.userId),
+    offerIdx: index("manual_payments_offer_idx").on(table.offerId),
+    courseIdx: index("manual_payments_course_idx").on(table.courseId),
+  })
+);
+
+export type ManualPayment = typeof manualPayments.$inferSelect;
+export type InsertManualPayment = typeof manualPayments.$inferInsert;

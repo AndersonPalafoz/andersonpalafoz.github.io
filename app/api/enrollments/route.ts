@@ -6,6 +6,8 @@ import { enrollments, courses, users, courseOffers, courseOfferStudents, courseP
 import { eq, and } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { notifyStudentAndTeacher } from "@/lib/email";
+import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/course-contexts";
+import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
 
 export async function POST(request: Request) {
   try {
@@ -75,6 +77,26 @@ export async function POST(request: Request) {
       const isPrivileged = isAdminRole(user[0].role);
       if (offerRecord.sourceExternalClassId !== null && !isPrivileged) {
         return NextResponse.json({ error: "Turmas externas não aceitam autoinscrição. O aluno precisa ser cadastrado por um professor ou administrador." }, { status: 403 });
+      }
+    }
+    // Matrícula fechada de verdade: contexto institucional
+    // (enrollmentOpen=false) barra autoinscrição independente do formato
+    // 1–5 e de a oferta ter origem externa. Admin continua podendo
+    // matricular manualmente pelas rotas administrativas.
+    if (!isAdminRole(user[0].role)) {
+      const assignments = await loadContextAssignments();
+      const closed = closedSelfEnrollmentContext({
+        explicitContextId: offerRecord
+          ? explicitContextId(assignments, ["offer", offerRecord.id], ["course", courseRecord.id])
+          : explicitContextId(assignments, ["course", courseRecord.id]),
+        institution: offerRecord?.institution,
+        offerName: offerRecord?.offerName,
+        courseTitle: courseRecord.title,
+        category: courseRecord.category,
+        modality: offerRecord?.modality ?? courseRecord.modality,
+      });
+      if (closed || courseRecord.courseType === 4) {
+        return NextResponse.json({ error: CLOSED_ENROLLMENT_MESSAGE }, { status: 403 });
       }
     }
     const isCourseFree = courseRecord.isFree === true;
