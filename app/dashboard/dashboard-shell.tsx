@@ -334,7 +334,7 @@ export default function DashboardLayout({
                 <p className="text-base text-muted-foreground">Um tour rapidinho pela sua área</p>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-base text-muted-foreground leading-relaxed">
               Eu organizei tudo numa barra lateral só: o que é de aluno, de professor e de gestão aparece conforme o seu acesso.
             </p>
             <div className="flex justify-end gap-2 pt-2">
@@ -459,7 +459,7 @@ export default function DashboardLayout({
             </Link>
           </div>
         </header>
-        <header className="dashboard-topbar flex items-center justify-between border-b border-border/70 p-4 text-card-foreground shadow-sm md:hidden">
+        <header className="dashboard-topbar flex items-center justify-between border-b border-border/70 px-3 py-2.5 text-card-foreground shadow-sm md:hidden">
           <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p><p className="text-base font-bold uppercase tracking-wide text-muted-foreground">{roleLabel(visibleRole)}</p></div>
           <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
@@ -494,7 +494,7 @@ export default function DashboardLayout({
               href={item.href}
               onClick={() => setSidebarOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[15px] font-bold leading-tight tracking-tight transition ${active ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-base font-bold leading-tight tracking-tight transition ${active ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               <Icon size={20} />
               <span className="max-w-full truncate">{item.mobileLabel || item.label}</span>
@@ -507,7 +507,7 @@ export default function DashboardLayout({
           aria-label="Abrir todas as funções disponíveis"
           aria-expanded={sidebarOpen}
           aria-controls="dashboard-mobile-navigation"
-          className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[15px] font-bold leading-tight tracking-tight transition ${hasMobileOverflowActive || sidebarOpen ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+          className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-base font-bold leading-tight tracking-tight transition ${hasMobileOverflowActive || sidebarOpen ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
         >
           <Menu size={20} />
           <span className="max-w-full truncate">Mais</span>

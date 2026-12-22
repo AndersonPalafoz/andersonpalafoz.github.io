@@ -32,6 +32,7 @@ export function Navbar() {
   const { data: session } = useSession();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const themeDropdownRef = useRef<HTMLDivElement>(null);
+  const mobileThemeDropdownRef = useRef<HTMLDivElement>(null);
 
   const [themeMode, setThemeMode] = useState<"light" | "dark" | "system" | "contrast">("light");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export function Navbar() {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setUserDropdownOpen(false);
       }
-      if (themeDropdownRef.current && !themeDropdownRef.current.contains(e.target as Node)) {
+      if ((!themeDropdownRef.current || !themeDropdownRef.current.contains(e.target as Node)) && (!mobileThemeDropdownRef.current || !mobileThemeDropdownRef.current.contains(e.target as Node))) {
         setThemeDropdownOpen(false);
       }
     };
@@ -199,7 +200,7 @@ export function Navbar() {
                 sizes="(max-width: 640px) 180px, 220px"
                 quality={85}
                 priority
-                className="h-8 w-auto max-w-[42vw] object-contain min-[380px]:h-9 sm:h-10 sm:max-w-none"
+                className="h-8 w-auto max-w-[34vw] object-contain min-[380px]:h-9 sm:h-10 sm:max-w-none"
               />
             </Link>
 
@@ -322,22 +323,32 @@ export function Navbar() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden">
-              <button
-                type="button"
-                onClick={() => applyTheme(themeMode === "contrast" ? "system" : "contrast")}
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition ${themeMode === "contrast" ? "bg-brand-500 text-white border-brand-600" : "border-border dark:border-border text-foreground dark:text-muted-foreground"}`}
-                aria-label="Alto contraste"
-              >
-                <Eye size={17} />
-              </button>
-              <button
-                type="button"
-                onClick={() => applyTheme(themeMode === "dark" ? "light" : "dark")}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground"
-                aria-label="Alternar tema"
-              >
-                {themeMode === "dark" ? <Sun size={17} className="text-brand-400" /> : <Moon size={17} />}
-              </button>
+              <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
+                {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
+                <span className="hidden min-[380px]:inline">{session ? "Minha área" : "Entrar"}</span>
+                <span className="min-[380px]:hidden">{session ? "Área" : "Entrar"}</span>
+              </Link>
+              <div className="relative" ref={mobileThemeDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground"
+                  aria-expanded={themeDropdownOpen}
+                  aria-haspopup="menu"
+                  aria-label="Tema e contraste"
+                  title="Tema e contraste"
+                >
+                  <Palette size={17} className="text-primary dark:text-brand-300" />
+                </button>
+                {themeDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
+                    <button type="button" onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "light" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Sun size={15} /> Modo Claro</button>
+                    <button type="button" onClick={() => { applyTheme("dark"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "dark" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Moon size={15} /> Modo Escuro</button>
+                    <button type="button" onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "system" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Laptop size={15} /> Automático</button>
+                    <button type="button" onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "contrast" ? "bg-primary/10 dark:bg-brand-950/80 text-brand-900 dark:text-brand-200" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Eye size={15} /> Alto Contraste (Alt+C)</button>
+                  </div>
+                )}
+              </div>
               <button type="button" onClick={() => setIsOpen((open) => !open)} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary" aria-label={isOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={isOpen} aria-controls="mobile-navigation">
                 {isOpen ? <X size={21} /> : <Menu size={21} />}
               </button>

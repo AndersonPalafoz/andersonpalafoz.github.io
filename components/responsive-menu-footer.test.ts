@@ -17,9 +17,12 @@ describe("responsive menu and footer", () => {
 
   it("uses a two-column footer on small screens and large touch targets", () => {
     const footer = read("components/footer.tsx");
+    const navbar = read("components/navbar.tsx");
 
-    expect(footer).toContain("grid min-w-0 gap-8 sm:grid-cols-2");
-    expect(footer).toContain("sm:col-span-2 lg:col-span-1");
+    expect(footer).toContain("grid min-w-0 grid-cols-2 gap-4 sm:gap-8");
+    expect(footer).toContain("col-span-2 max-w-sm space-y-5 lg:col-span-1");
+    expect(navbar).toContain("Tema e contraste");
+    expect(navbar).toContain("Minha área");
     expect(footer).toContain("flex min-h-11 w-full items-center justify-between");
     expect(footer).toContain("env(safe-area-inset-bottom)");
     expect(footer).toContain("Colossenses 3:23");

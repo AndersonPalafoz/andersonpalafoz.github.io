@@ -22,6 +22,18 @@ const eventLabels: Record<string, string> = {
   role_change: "Alteração de papel",
 };
 
+function formatDetails(value: string | null) {
+  if (!value) return "Sem detalhes";
+  try {
+    const parsed = JSON.parse(value) as Record<string, unknown>;
+    if (parsed.provider === "google") return "Login com Google";
+    const parts = Object.entries(parsed).map(([key, item]) => `${key}: ${String(item)}`);
+    return parts.length ? parts.join(" · ") : "Sem detalhes";
+  } catch {
+    return value;
+  }
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "medium" }).format(new Date(value));
 }
@@ -73,7 +85,7 @@ export default function AdminAccessAuditPage() {
   function exportCSV() {
     if (events.length === 0) return;
     const escapeCell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-    const csv = ["Data,Usuario,Evento,IP,Detalhes", ...events.map((event) => [formatDate(event.createdAt), event.userEmail || "Usuário não identificado", eventLabels[event.eventType] || event.eventType, event.ipAddress || "Não registrado", event.details || "Sem detalhes"].map(escapeCell).join(","))].join("\\n");
+    const csv = ["Data,Usuario,Evento,IP,Detalhes", ...events.map((event) => [formatDate(event.createdAt), event.userEmail || "Usuário não identificado", eventLabels[event.eventType] || event.eventType, event.ipAddress || "Não registrado", formatDetails(event.details)].map(escapeCell).join(","))].join("\\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([`\\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
     link.download = `auditoria-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -86,8 +98,8 @@ export default function AdminAccessAuditPage() {
       <div className="min-w-0 rounded-3xl border border-brand-100 bg-brand-50/55 p-5 dark:border-stone-800/60 dark:bg-stone-900/20 sm:p-7">
         <Link href="/admin" className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:underline dark:text-brand-200"><ArrowLeft size={14} /> Centro de superadministração</Link>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0"><p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-700 dark:text-brand-200">Só superadmin</p><h1 className="mt-1 flex min-w-0 items-center gap-3 break-words text-3xl font-black text-foreground"><ShieldCheck className="shrink-0 text-brand-600" size={28} /> Auditoria de acessos</h1><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Eu vejo aqui quem entrou, o que mudou e quando — só eu tenho acesso a este registro.</p></div>
-          <span className="inline-flex shrink-0 rounded-full border border-brand-100 bg-card/80 px-3 py-2 text-[10px] font-black uppercase tracking-wide text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/40 dark:text-brand-100">Logs reais</span>
+          <div className="min-w-0"><p className="text-base font-black uppercase tracking-[0.18em] text-brand-700 dark:text-brand-200">Só superadmin</p><h1 className="mt-1 flex min-w-0 items-center gap-3 break-words text-3xl font-black text-foreground"><ShieldCheck className="shrink-0 text-brand-600" size={28} /> Auditoria de acessos</h1><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Eu vejo aqui quem entrou, o que mudou e quando — só eu tenho acesso a este registro.</p></div>
+          <span className="inline-flex shrink-0 rounded-full border border-brand-100 bg-card/80 px-3 py-2 text-base font-black uppercase tracking-wide text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/40 dark:text-brand-100">Logs reais</span>
         </div>
       </div>
 
@@ -104,8 +116,8 @@ export default function AdminAccessAuditPage() {
       {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-brand-800">{error}</div>}
       <div className="surface-card overflow-hidden">
         {loading ? <div className="p-12 flex justify-center gap-3 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={18} /> Consultando logs reais…</div> : events.length === 0 ? <div className="p-12 text-center text-sm text-muted-foreground">Nenhum evento persistido corresponde aos filtros.</div> : <>
-          <div className="space-y-3 p-3 md:hidden">{events.map((event) => <article key={event.id} className="rounded-2xl border border-border/70 bg-muted/20 p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-all text-sm font-black text-foreground">{event.userEmail || "Usuário não identificado"}</p><p className="mt-1 text-xs font-bold text-brand-700 dark:text-brand-200">{eventLabels[event.eventType] || event.eventType}</p></div><time className="shrink-0 text-right text-[10px] font-semibold text-muted-foreground">{formatDate(event.createdAt)}</time></div><dl className="mt-3 grid gap-2 border-t border-border/60 pt-3 text-xs"><div><dt className="font-bold text-muted-foreground">IP</dt><dd className="mt-0.5 text-foreground">{event.ipAddress || "Não registrado"}</dd></div><div><dt className="font-bold text-muted-foreground">Detalhes</dt><dd className="mt-0.5 break-words text-foreground">{event.details || "Sem detalhes"}</dd></div></dl></article>)}</div>
-          <div className="hidden overflow-x-auto md:block"><table className="data-table w-full text-left text-sm"><thead className="border-b border-border text-xs uppercase text-muted-foreground"><tr><th className="px-4 py-3">Data</th><th className="px-4 py-3">Usuário</th><th className="px-4 py-3">Evento</th><th className="px-4 py-3">IP</th><th className="px-4 py-3">Detalhes</th></tr></thead><tbody>{events.map((event) => <tr key={event.id} className="border-b border-border last:border-0"><td className="px-4 py-3 whitespace-nowrap text-foreground">{formatDate(event.createdAt)}</td><td className="px-4 py-3 text-foreground">{event.userEmail || "Usuário não identificado"}</td><td className="px-4 py-3 font-bold text-foreground">{eventLabels[event.eventType] || event.eventType}</td><td className="px-4 py-3 text-muted-foreground">{event.ipAddress || "Não registrado"}</td><td className="px-4 py-3 text-muted-foreground max-w-sm truncate">{event.details || "Sem detalhes"}</td></tr>)}</tbody></table></div>
+          <div className="space-y-3 p-3 md:hidden">{events.map((event) => <article key={event.id} className="rounded-2xl border border-border/70 bg-muted/20 p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-base font-black text-foreground">{event.userEmail || "Usuário não identificado"}</p><p className="mt-1 text-xs font-bold text-brand-700 dark:text-brand-200">{eventLabels[event.eventType] || event.eventType}</p></div><time className="shrink-0 text-right text-base font-semibold text-muted-foreground">{formatDate(event.createdAt)}</time></div><dl className="mt-3 grid gap-2 border-t border-border/60 pt-3 text-xs"><div><dt className="font-bold text-muted-foreground">IP</dt><dd className="mt-0.5 text-foreground">{event.ipAddress || "Não registrado"}</dd></div><div><dt className="font-bold text-muted-foreground">Detalhes</dt><dd className="mt-0.5 break-words text-foreground">{formatDetails(event.details)}</dd></div></dl></article>)}</div>
+          <div className="hidden overflow-x-auto md:block"><table className="data-table w-full text-left text-sm"><thead className="border-b border-border text-xs uppercase text-muted-foreground"><tr><th className="px-4 py-3">Data</th><th className="px-4 py-3">Usuário</th><th className="px-4 py-3">Evento</th><th className="px-4 py-3">IP</th><th className="px-4 py-3">Detalhes</th></tr></thead><tbody>{events.map((event) => <tr key={event.id} className="border-b border-border last:border-0"><td className="px-4 py-3 whitespace-nowrap text-foreground">{formatDate(event.createdAt)}</td><td className="px-4 py-3 text-foreground">{event.userEmail || "Usuário não identificado"}</td><td className="px-4 py-3 font-bold text-foreground">{eventLabels[event.eventType] || event.eventType}</td><td className="px-4 py-3 text-muted-foreground">{event.ipAddress || "Não registrado"}</td><td className="px-4 py-3 text-muted-foreground max-w-sm truncate">{formatDetails(event.details)}</td></tr>)}</tbody></table></div>
         </>}
       </div>
       <div className="flex justify-between gap-3"><button type="button" disabled={offset === 0 || loading} onClick={() => setOffset((current) => Math.max(0, current - 50))} className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground disabled:opacity-50">Anterior</button><span className="self-center text-xs text-muted-foreground">Página {Math.floor(offset / 50) + 1}</span><button type="button" disabled={!hasMore || loading} onClick={() => setOffset((current) => current + 50)} className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground disabled:opacity-50">Próxima</button></div>
