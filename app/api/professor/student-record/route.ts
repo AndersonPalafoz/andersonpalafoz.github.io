@@ -20,6 +20,8 @@ import {
 } from "@/lib/student-record";
 import { canManageCourse, canManageCourseOffer, canManageExternalClass } from "@/lib/admin-auth";
 import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
+import { recordManualPayment } from "@/lib/course-context-server";
+import { isAdminRole } from "@/lib/role-capabilities";
 
 export const dynamic = "force-dynamic";
 
@@ -335,6 +337,73 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Esta matrícula não guarda anotação própria." }, { status: 409 });
       }
       return NextResponse.json({ success: true, detail: "Anotação registrada na ficha." }, { headers: noStore });
+    }
+
+    if (action === "manual-payment") {
+      const record = recordFor(body.key);
+      if (!record) return NextResponse.json({ error: "Aluno fora do seu alcance." }, { status: 404 });
+      const offerId = Number(body.offerId) || null;
+      const classId = Number(body.classId) || null;
+      const courseId = Number(body.courseId) || null;
+      const enrollment = record.enrollments.find(
+        (candidate) =>
+          (offerId && candidate.offerId === offerId) ||
+          (classId && candidate.classId === classId && !candidate.offerId) ||
+          (courseId && candidate.courseId === courseId && !candidate.offerId && !candidate.classId),
+      );
+      if (!enrollment) return NextResponse.json({ error: "Matrícula não encontrada nesta ficha." }, { status: 404 });
+      if (enrollment.context.context === "institucional" || enrollment.context.id === "experimental") {
+        return NextResponse.json(
+          { error: "Este contexto não tem cobrança pelo site; nenhum pagamento foi registrado." },
+          { status: 409 },
+        );
+      }
+      const amountText = String(body.amount ?? "").trim();
+      const amount = Number(
+        amountText.includes(",") ? amountText.replace(/\./g, "").replace(",", ".") : amountText,
+      );
+      const paidDate = normalizeImportDate(cleanText(body.paidAt, 20));
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 100000 || !paidDate) {
+        return NextResponse.json({ error: "Informe valor do Pix maior que zero e data válida." }, { status: 400 });
+      }
+      const paidAt = new Date(`${paidDate}T12:00:00`);
+      if (paidAt.getTime() > Date.now() + 86_400_000) {
+        return NextResponse.json({ error: "A data do Pix não pode estar no futuro." }, { status: 400 });
+      }
+      // Permissão no mesmo alcance da matrícula.
+      let allowed = isAdminRole(session.user.role);
+      if (!allowed && enrollment.offerId) allowed = await canManageCourseOffer(session, enrollment.offerId);
+      if (!allowed && enrollment.classId) allowed = await canManageExternalClass(session, enrollment.classId);
+      if (!allowed && enrollment.courseId) allowed = await canManageCourse(session, enrollment.courseId);
+      if (!allowed) return NextResponse.json({ error: "Sem permissão nesta matrícula." }, { status: 403 });
+
+      const paymentId = await recordManualPayment({
+        userId: record.userId,
+        courseOfferStudentId: enrollment.courseOfferStudentId,
+        externalStudentId: enrollment.externalStudentId,
+        courseId: enrollment.courseId,
+        offerId: enrollment.offerId,
+        externalClassId: enrollment.offerId ? null : enrollment.classId,
+        contextId: enrollment.context.id,
+        amount,
+        paidAt,
+        note: cleanText(body.note, 500) || null,
+        recordedBy: actorId,
+      });
+      if (!paymentId) {
+        return NextResponse.json(
+          { error: "Não foi possível registrar o Pix agora. Nada foi gravado; tente de novo em instantes." },
+          { status: 503 },
+        );
+      }
+      return NextResponse.json(
+        {
+          success: true,
+          paymentId,
+          detail: `Pix de ${amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} registrado na ficha.`,
+        },
+        { headers: noStore },
+      );
     }
 
     return NextResponse.json({ error: "Ação desconhecida." }, { status: 400 });

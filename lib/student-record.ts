@@ -202,11 +202,19 @@ export function parsePackageSize(...texts: Array<string | null | undefined>): nu
   return null;
 }
 
+export interface ManualPaymentLike {
+  paidAt: Date | string;
+  amount?: string | number | null;
+  method?: string | null;
+}
+
 export function paymentSummary(input: {
   contextId: CourseContextId;
   enrollmentStatus?: string | null;
   /** Compras Stripe confirmadas (fulfilledAt) deste aluno neste curso. */
   fulfilledAt: Array<Date | string | null | undefined>;
+  /** Pagamentos manuais (Pix) registrados pelo professor na ficha. */
+  manualPayments?: ManualPaymentLike[];
   presenceCount: number;
   offerName?: string | null;
   courseTitle?: string | null;
@@ -214,9 +222,28 @@ export function paymentSummary(input: {
 }): PaymentSummary {
   const context = getCourseContext(input.contextId);
   const today = input.today ?? new Date();
-  const fulfilled = input.fulfilledAt
-    .map((value) => (value ? new Date(value) : null))
-    .filter((value): value is Date => Boolean(value && !Number.isNaN(value.getTime())));
+  const manual = (input.manualPayments ?? [])
+    .map((payment) => ({ ...payment, date: new Date(payment.paidAt) }))
+    .filter((payment) => !Number.isNaN(payment.date.getTime()))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+  const fulfilled = [
+    ...input.fulfilledAt
+      .map((value) => (value ? new Date(value) : null))
+      .filter((value): value is Date => Boolean(value && !Number.isNaN(value.getTime()))),
+    ...manual.map((payment) => payment.date),
+  ];
+  const manualDetail = manual.length
+    ? ` Pix manual registrado: ${manual
+        .slice(0, 3)
+        .map((payment) => {
+          const amount = Number(String(payment.amount ?? "").replace(",", "."));
+          const amountLabel = Number.isFinite(amount) && amount > 0
+            ? amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+            : "valor não informado";
+          return `${amountLabel} em ${payment.date.toLocaleDateString("pt-BR")}`;
+        })
+        .join("; ")}.`
+    : "";
   const active = !input.enrollmentStatus || ["active", "ativo", "ativa"].includes(normalizeIdentityText(input.enrollmentStatus));
   const base = { contextId: input.contextId, priceLabel: context.priceLabel, overdue: false, packageTotal: null, packageUsed: null, packageRemaining: null };
 
@@ -237,7 +264,7 @@ export function paymentSummary(input: {
       (date) => date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth(),
     );
     if (confirmedThisMonth) {
-      return { ...base, statusLabel: "Pagamento confirmado no mês", detail: "Mensalidade com vencimento dia 10 e 5 dias de carência; há compra confirmada registrada neste mês." };
+      return { ...base, statusLabel: "Pagamento confirmado no mês", detail: `Mensalidade com vencimento dia 10 e 5 dias de carência; há pagamento confirmado registrado neste mês.${manualDetail}` };
     }
     const overdue = active && today.getDate() > 15;
     return {
@@ -245,7 +272,7 @@ export function paymentSummary(input: {
       overdue,
       statusLabel: overdue ? "Sem pagamento confirmado após a carência" : "Sem pagamento confirmado registrado",
       detail: overdue
-        ? "Vencimento dia 10 com carência até o dia 15 e nenhum pagamento confirmado registrado no sistema. Confira antes de cobrar: pagamento fora do site não aparece aqui."
+        ? "Vencimento dia 10 com carência até o dia 15 e nenhum pagamento confirmado registrado no sistema. Confira antes de cobrar: Pix só aparece aqui depois de registrado na ficha."
         : "Mensalidade com vencimento dia 10 e 5 dias de carência. Nenhum pagamento confirmado registrado no sistema até agora.",
     };
   }
@@ -255,9 +282,9 @@ export function paymentSummary(input: {
     return {
       ...base,
       statusLabel: fulfilled.length ? "Pagamento confirmado registrado" : "Sem pagamento confirmado registrado",
-      detail: total
+      detail: (total
         ? `Saldo pelas presenças registradas nesta oferta: ${used} de ${total} aulas usadas. Validade de 6 meses.`
-        : "Tamanho do pacote não identificado no nome da oferta/curso (esperado 4 ou 8 aulas); saldo não calculado para não inventar número.",
+        : "Tamanho do pacote não identificado no nome da oferta/curso (esperado 4 ou 8 aulas); saldo não calculado para não inventar número.") + manualDetail,
       packageTotal: total,
       packageUsed: total ? used : null,
       packageRemaining: total ? Math.max(0, total - used) : null,
@@ -266,7 +293,7 @@ export function paymentSummary(input: {
   return {
     ...base,
     statusLabel: fulfilled.length ? "Pagamento confirmado registrado" : "Sem pagamento confirmado registrado",
-    detail: `${context.priceLabel ?? "Valor publicado"} por aula de 1h. Remarcação com 24h. Pagamento fora do site não aparece aqui.`,
+    detail: `${context.priceLabel ?? "Valor publicado"} por aula de 1h. Remarcação com 24h.${manualDetail || " Pix só aparece aqui depois de registrado na ficha."}`,
   };
 }
 

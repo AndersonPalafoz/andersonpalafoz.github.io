@@ -36,6 +36,12 @@ export const COURSE_CONTEXTS: CourseContext[] = [
   { id: "proemi", label: "PROEMI (preparação)", context: "institucional", modality: "online", priceLabel: null, scheduleLabel: "Monitoria de Inglês — inscrição em preparação", managementRules: ["Nada é enviado sem revisão e aprovação do Anderson"], enrollmentOpen: false },
 ];
 
+export const COURSE_CONTEXT_IDS = COURSE_CONTEXTS.map((c) => c.id) as CourseContextId[];
+
+export function isCourseContextId(value: unknown): value is CourseContextId {
+  return typeof value === "string" && (COURSE_CONTEXT_IDS as string[]).includes(value);
+}
+
 export function getCourseContext(id: CourseContextId): CourseContext {
   const found = COURSE_CONTEXTS.find((c) => c.id === id);
   if (!found) throw new Error(`Contexto de curso desconhecido: ${id}`);
@@ -47,6 +53,8 @@ function normalize(value: string | null | undefined): string {
 }
 
 export interface CourseContextSignals {
+  /** Contexto explícito gravado (course_context_assignments). Vence o nome. */
+  explicitContextId?: string | null;
   institution?: string | null;
   offerName?: string | null;
   courseTitle?: string | null;
@@ -54,8 +62,13 @@ export interface CourseContextSignals {
   modality?: string | null;
 }
 
-/** Institucional vence o próprio; sem sinal claro, individual pela modalidade. */
+/**
+ * Contexto explícito vence; sem ele, o nome é só fallback de legado
+ * (institucional vence o próprio; sem sinal claro, individual pela modalidade).
+ * Renomear uma oferta com contexto explícito NÃO muda a regra de cobrança.
+ */
 export function classifyCourseContext(signals: CourseContextSignals): CourseContext {
+  if (isCourseContextId(signals.explicitContextId)) return getCourseContext(signals.explicitContextId);
   const text = normalize([signals.institution, signals.offerName, signals.courseTitle, signals.category].filter(Boolean).join(" "));
   const presencial = /presencial|residencia/.test(normalize(signals.modality));
   if (/megaworks|mega works/.test(text)) return getCourseContext("megaworks");
@@ -78,3 +91,16 @@ export function groupByCourseContext<T>(items: T[], signalsOf: (item: T) => Cour
   }
   return COURSE_CONTEXTS.filter((c) => groups.has(c.id)).map((c) => groups.get(c.id)!);
 }
+
+/**
+ * Matrícula fechada de verdade: contexto com enrollmentOpen=false
+ * (institucional) não aceita autoinscrição, independente do formato 1–5.
+ * Retorna o contexto fechado ou null quando a autoinscrição é permitida.
+ */
+export function closedSelfEnrollmentContext(signals: CourseContextSignals): CourseContext | null {
+  const context = classifyCourseContext(signals);
+  return context.enrollmentOpen ? null : context;
+}
+
+export const CLOSED_ENROLLMENT_MESSAGE =
+  "Este curso não aceita autoinscrição. O aluno precisa ser cadastrado por um professor ou administrador.";

@@ -47,6 +47,7 @@ export default function FichaUnicaAlunoPage() {
   const [noteForms, setNoteForms] = useState<Record<string, string>>({});
   const [taskFeedback, setTaskFeedback] = useState<Record<number, { feedback: string; score: string }>>({});
   const [speakingFeedback, setSpeakingFeedback] = useState<Record<number, string>>({});
+  const [pixForms, setPixForms] = useState<Record<string, { amount: string; paidAt: string; note: string }>>({});
 
   const load = useCallback(async () => {
     if (!key) {
@@ -175,6 +176,7 @@ export default function FichaUnicaAlunoPage() {
               const enrollmentKey = `${enrollment.source}-${enrollment.offerId ?? enrollment.classId ?? enrollment.courseId}`;
               const attendanceForm = attendanceForms[enrollmentKey] ?? { date: new Date().toISOString().slice(0, 10), status: "present" };
               const gradeForm = gradeForms[enrollmentKey] ?? { title: "", score: "", maxScore: "10", feedback: "" };
+              const pixForm = pixForms[enrollmentKey] ?? { amount: "", paidAt: new Date().toISOString().slice(0, 10), note: "" };
               return (
                 <article key={enrollmentKey} className="rounded-2xl border border-border p-5 dark:border-border">
                   <h3 className="text-xl font-bold">{enrollment.title}</h3>
@@ -307,6 +309,66 @@ export default function FichaUnicaAlunoPage() {
                         <p className="mt-2 text-base font-bold">
                           Saldo do pacote: {enrollment.payment.packageRemaining} de {enrollment.payment.packageTotal} aulas restantes
                         </p>
+                      )}
+                      {enrollment.manualPayments.length > 0 && (
+                        <ul className="mt-2 space-y-1 text-base">
+                          {enrollment.manualPayments.map((payment) => (
+                            <li key={payment.id}>
+                              Pix registrado: {Number(payment.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                              {` em ${formatDate(payment.paidAt)}`}
+                              {payment.note ? ` · ${payment.note}` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {enrollment.context.context === "proprio" && enrollment.context.id !== "experimental" && (
+                        <form
+                          className="mt-3 space-y-2"
+                          onSubmit={async (event) => {
+                            event.preventDefault();
+                            const ok = await act(`pix-${enrollmentKey}`, {
+                              action: "manual-payment",
+                              key: record.key,
+                              offerId: enrollment.offerId,
+                              classId: enrollment.classId,
+                              courseId: enrollment.courseId,
+                              amount: pixForm.amount,
+                              paidAt: pixForm.paidAt,
+                              note: pixForm.note,
+                            });
+                            if (ok) setPixForms((current) => ({ ...current, [enrollmentKey]: { amount: "", paidAt: pixForm.paidAt, note: "" } }));
+                          }}
+                        >
+                          <label className="block text-base font-semibold">
+                            Registrar Pix recebido
+                            <input
+                              className={`${input} mt-1`}
+                              value={pixForm.amount}
+                              onChange={(event) => setPixForms((current) => ({ ...current, [enrollmentKey]: { ...pixForm, amount: event.target.value } }))}
+                              placeholder="Valor, ex.: 450,00"
+                              inputMode="decimal"
+                              required
+                            />
+                          </label>
+                          <input
+                            type="date"
+                            className={input}
+                            value={pixForm.paidAt}
+                            onChange={(event) => setPixForms((current) => ({ ...current, [enrollmentKey]: { ...pixForm, paidAt: event.target.value } }))}
+                            aria-label="Data do Pix"
+                            required
+                          />
+                          <input
+                            className={input}
+                            value={pixForm.note}
+                            onChange={(event) => setPixForms((current) => ({ ...current, [enrollmentKey]: { ...pixForm, note: event.target.value } }))}
+                            placeholder="Observação (opcional)"
+                            aria-label="Observação do Pix"
+                          />
+                          <button type="submit" className={ghostButton} disabled={busy === `pix-${enrollmentKey}`}>
+                            Registrar Pix
+                          </button>
+                        </form>
                       )}
                       <h4 className="mt-4 text-lg font-bold">Certificado de conclusão</h4>
                       <p className="text-base">

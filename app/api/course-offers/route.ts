@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { createCourseOffer, listCourseOffers } from "@/lib/course-offer-service";
 import { validateCourseOfferDuration } from "@/lib/course-offer-duration";
+import { classifyCourseContext, isCourseContextId } from "@/lib/course-contexts";
+import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
 
 const GLOBAL_ROLES = new Set(["admin", "super_admin"]);
 
@@ -21,7 +23,18 @@ export async function GET(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
   const includeDeleted = request.nextUrl.searchParams.get("includeDeleted") === "true" && GLOBAL_ROLES.has(user.role);
   const offers = await listCourseOffers({ userId: user.id, globalAdmin: GLOBAL_ROLES.has(user.role), includeDeleted });
-  return NextResponse.json({ offers });
+  const assignments = await loadContextAssignments();
+  return NextResponse.json({
+    offers: offers.map((offer) => ({
+      ...offer,
+      contextId: explicitContextId(assignments, ["offer", offer.id], ["course", offer.courseId]),
+      suggestedContextId: classifyCourseContext({
+        institution: offer.institution,
+        offerName: offer.offerName,
+        modality: offer.modality,
+      }).id,
+    })),
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -49,6 +62,9 @@ export async function POST(request: NextRequest) {
     if (!startDate || !endDate || Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return NextResponse.json({ error: "Datas de início e término são obrigatórias." }, { status: 400 });
     if (endDate < startDate) return NextResponse.json({ error: "A data de término deve ser posterior ao início." }, { status: 400 });
     if (!body.classDays || !body.classTime) return NextResponse.json({ error: "Dias e horário dos encontros são obrigatórios." }, { status: 400 });
+    if (body.contextId !== undefined && body.contextId !== null && !isCourseContextId(body.contextId)) {
+      return NextResponse.json({ error: "Contexto de curso inválido." }, { status: 400 });
+    }
     const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
     if (!course) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
 
@@ -86,7 +102,10 @@ export async function POST(request: NextRequest) {
       gradeStatus: "open",
       status: body.status === "published" ? "published" : "draft",
     });
-    return NextResponse.json({ offer }, { status: 201 });
+    if (body.contextId !== undefined) {
+      await setContextAssignment({ entityType: "offer", entityId: offer.id, contextId: body.contextId, updatedBy: user.id });
+    }
+    return NextResponse.json({ offer: { ...offer, contextId: body.contextId ?? null } }, { status: 201 });
   } catch (error) {
     console.error("Error creating course offer:", error);
     return NextResponse.json({ error: "Não foi possível criar a oferta." }, { status: 500 });

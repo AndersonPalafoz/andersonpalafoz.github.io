@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { describeHttpError, type HttpErrorDescription } from "@/lib/error-codes";
 import { COURSE_TYPE_OPTIONS, getCourseTypeDefinition, getSyncModalityLabel, validateCourseTypeFields, type SyncModality } from "@/lib/course-types";
 import { getCourseOffers } from "@/lib/course-offer-client";
+import { COURSE_CONTEXTS } from "@/lib/course-contexts";
 import type { CourseOffer } from "@/lib/course-offer-types";
 
 interface Course {
@@ -19,6 +20,20 @@ interface Course {
   description: string | null;
   googleDriveLinks?: string | null;
   courseType?: number;
+  contextId?: string | null;
+  suggestedContextId?: string | null;
+  modality?: string | null;
+  isFree?: boolean;
+  price?: number | string | null;
+  imageUrl?: string | null;
+  audioUrl?: string | null;
+  videoUrl?: string | null;
+  classDays?: string | null;
+  classTime?: string | null;
+  workloadHours?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  maxAbsencePercent?: number | null;
   externalRedirectUrl?: string | null;
   syncModality?: SyncModality;
   hasUnits?: boolean;
@@ -76,6 +91,7 @@ export default function AdminCursos() {
     passingAverage: 5,
     unitPassingAverages: null as string | null,
     courseType: 1,
+    contextId: "" as string,
     externalRedirectUrl: "",
     syncModality: "none" as SyncModality,
   });
@@ -300,6 +316,7 @@ export default function AdminCursos() {
       passingAverage: Number(course.passingAverage) || 5,
       unitPassingAverages: course.unitPassingAverages || null,
       courseType: course.courseType ?? 1,
+      contextId: course.contextId || "",
       externalRedirectUrl: course.externalRedirectUrl || "",
       syncModality: course.syncModality || "none",
     });
@@ -353,7 +370,7 @@ export default function AdminCursos() {
         const response = await fetch("/api/admin/courses", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editingId, ...formData }),
+          body: JSON.stringify({ id: editingId, ...formData, contextId: formData.contextId || null }),
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -392,6 +409,7 @@ export default function AdminCursos() {
           passingAverage: 5,
           unitPassingAverages: null,
           courseType: 1,
+          contextId: "",
           externalRedirectUrl: "",
           syncModality: "none" as SyncModality,
         });
@@ -399,7 +417,7 @@ export default function AdminCursos() {
         const response = await fetch("/api/admin/courses", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
+          body: JSON.stringify({ ...formData, contextId: formData.contextId || null }),
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -473,6 +491,7 @@ export default function AdminCursos() {
                 passingAverage: 5,
                 unitPassingAverages: null,
                 courseType: 1,
+                contextId: "",
                 externalRedirectUrl: "",
                 syncModality: "none" as SyncModality,
               });
@@ -567,6 +586,27 @@ export default function AdminCursos() {
                         {COURSE_TYPE_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.id}. {option.label}</option>)}
                       </select>
                       <p className="mt-2 text-xs leading-5 text-muted-foreground">{getCourseTypeDefinition(formData.courseType).description}</p>
+                    </div>
+
+                    <div>
+                      <label htmlFor="course-context" className="block text-sm font-semibold text-foreground mb-2">Contexto real (preço e regra)</label>
+                      <select
+                        id="course-context"
+                        value={formData.contextId}
+                        onChange={(event) => setFormData({ ...formData, contextId: event.target.value })}
+                        className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                      >
+                        <option value="">Automático pelo nome (sugestão revisável)</option>
+                        {COURSE_CONTEXTS.map((context) => (
+                          <option key={context.id} value={context.id}>
+                            {context.label}{context.priceLabel ? ` — ${context.priceLabel}` : " — sem cobrança pelo site"}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-2 text-base leading-6 text-muted-foreground">
+                        Com contexto explícito, renomear o curso não muda preço nem regra de cobrança.
+                        Contexto institucional não aceita autoinscrição.
+                      </p>
                     </div>
 
                     <div>

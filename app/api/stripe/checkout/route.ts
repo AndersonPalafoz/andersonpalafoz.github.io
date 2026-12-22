@@ -14,6 +14,8 @@ import {
   MAX_COUPON_REDEMPTIONS_PER_USER,
   StripeConfigurationError,
 } from "@/lib/stripe";
+import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/course-contexts";
+import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
 
 /**
  * Usuário com privilégio para turmas externas: mesma regra da matrícula
@@ -126,6 +128,24 @@ export async function POST(request: NextRequest) {
         if (!offer || offer.deletedAt || offer.status !== "published") return NextResponse.json({ error: "Oferta não encontrada ou indisponível." }, { status: 404 });
         if (offer.sourceExternalClassId !== null && !isPrivilegedForExternalClass(session.user.role, user.role)) {
           return NextResponse.json({ error: "Turmas externas não aceitam autoinscrição. O aluno precisa ser cadastrado por um professor ou administrador." }, { status: 403 });
+        }
+      }
+      // Contexto institucional (enrollmentOpen=false) não vende nem
+      // autoinscreve, independente do formato 1–5.
+      if (!isPrivilegedForExternalClass(session.user.role, user.role)) {
+        const assignments = await loadContextAssignments();
+        const closed = closedSelfEnrollmentContext({
+          explicitContextId: offer
+            ? explicitContextId(assignments, ["offer", offer.id], ["course", course.id])
+            : explicitContextId(assignments, ["course", course.id]),
+          institution: offer?.institution,
+          offerName: offer?.offerName,
+          courseTitle: course.title,
+          category: course.category,
+          modality: offer?.modality ?? course.modality,
+        });
+        if (closed || course.courseType === 4) {
+          return NextResponse.json({ error: CLOSED_ENROLLMENT_MESSAGE }, { status: 403 });
         }
       }
       if (course.isFree) return NextResponse.json({ error: "Este curso é gratuito." }, { status: 400 });
