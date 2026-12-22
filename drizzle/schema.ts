@@ -15,9 +15,11 @@ import {
 import { sql } from "drizzle-orm";
 
 // Enums
-// Nota: a migração 0003_skinny_vermin.sql adicionou 'professor' ao enum no banco.
-// Nenhuma rota/UI usa esse valor ainda -- apenas alinhando o schema TS à realidade do banco.
-export const roleEnum = pgEnum("role", ["user", "professor", "admin"]);
+// Migração 0003 adicionou 'professor'; a 0091 adiciona 'super_admin' e atribui
+// o papel à conta principal. O runtime também garante o valor de forma
+// idempotente (lib/super-admin-schema.ts) porque migração de arquivo já ficou
+// sem aplicar em produção.
+export const roleEnum = pgEnum("role", ["user", "professor", "admin", "super_admin"]);
 export const approvalStatusEnum = pgEnum("approval_status", [
   "pending",
   "approved",
@@ -109,6 +111,22 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
 });
 
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+
+/**
+ * Estado de segurança por usuário, em tabela separada de propósito: coluna
+ * nova em `users` quebraria toda consulta completa antes da migração aplicar
+ * em produção (foi o que aconteceu com materials.price). `sessionVersion`
+ * sobe a cada troca/reset de senha; o JWT carrega a versão do login e o
+ * callback `jwt` invalida token com versão antiga.
+ */
+export const userSecurityState = pgTable("user_security_state", {
+  userId: integer("userId")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  sessionVersion: integer("session_version").notNull().default(0),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+export type UserSecurityState = typeof userSecurityState.$inferSelect;
 
 /**
  * Courses table - Cursos disponíveis na plataforma
@@ -345,6 +363,22 @@ export const certificateSignatureTypes = ["none", "manual", "govbr"] as const;
 export type CertificateSignatureType =
   (typeof certificateSignatureTypes)[number];
 export type Certificate = typeof certificates.$inferSelect;
+
+/**
+ * Revogação de certificado em tabela separada (mesmo motivo de
+ * user_security_state: nenhuma coluna nova em `certificates`). Certificado
+ * revogado continua existindo para auditoria, mas a verificação pública
+ * responde inválido e não entrega o PDF.
+ */
+export const certificateRevocations = pgTable("certificate_revocations", {
+  certificateId: integer("certificate_id")
+    .primaryKey()
+    .references(() => certificates.id, { onDelete: "cascade" }),
+  revokedAt: timestamp("revoked_at").defaultNow().notNull(),
+  revokedBy: integer("revoked_by").references(() => users.id, { onDelete: "set null" }),
+  reason: text("reason"),
+});
+export type CertificateRevocation = typeof certificateRevocations.$inferSelect;
 export type InsertCertificate = typeof certificates.$inferInsert;
 
 /**

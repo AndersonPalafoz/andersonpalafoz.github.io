@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { isTechnicalCourse } from "@/lib/course-visibility";
 import { getAllCertificatesForAdmin } from "@/lib/db";
+import { getRevokedCertificateIds } from "@/lib/certificate-revocation";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const revokedIds = await getRevokedCertificateIds(items.map(c => c.id));
     return NextResponse.json(
       {
         success: true,
@@ -53,7 +55,8 @@ export async function GET(request: NextRequest) {
             certificateCode: certificate.certificateCode || null,
             issuedAt: certificate.issuedAt?.toISOString() || null,
             hasPdf,
-            status: hasPdf ? "available" : "pdf-missing",
+            revoked: revokedIds.has(certificate.id),
+            status: revokedIds.has(certificate.id) ? "revoked" : hasPdf ? "available" : "pdf-missing",
             downloadUrl: hasPdf
               ? `/api/certificates/${certificate.id}/download`
               : null,

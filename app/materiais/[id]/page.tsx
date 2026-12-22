@@ -11,7 +11,7 @@ import { MaterialProgressButton } from "@/components/material-progress-button";
 import { MaterialCommentsSection } from "@/components/material-comments-section";
 import { Download, FileText, Image as ImageIcon } from "lucide-react";
 import { SaveMaterialButton } from "@/components/save-material-button";
-import { extractGoogleDriveFileId } from "@/lib/google-drive";
+import { materialDownloadPath } from "@/lib/material-download-token";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { EmptyState } from "@/components/empty-state";
 
@@ -52,11 +52,12 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
   const material = await getMaterialById(materialId);
   const user = session?.user?.email ? await getUserByEmail(session.user.email) : null;
   const canAccessMaterial = await hasMaterialAccess(user ?? null, material ?? null);
-  const accessibleFileUrl = canAccessMaterial ? material?.fileUrl : null;
-  const driveFileId = accessibleFileUrl ? extractGoogleDriveFileId(accessibleFileUrl) : null;
-  const previewUrl = driveFileId
-    ? `https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/preview`
-    : accessibleFileUrl;
+  // Prévia também pelo proxy assinado: a URL crua (Drive/Supabase) de
+  // material pago não aparece no HTML de quem tem acesso.
+  const accessibleFileUrl = canAccessMaterial && material?.fileUrl ? material.fileUrl : null;
+  const previewUrl = accessibleFileUrl && material
+    ? materialDownloadPath(material.id, user?.id ?? null)
+    : null;
   const userId = Number(session?.user?.id);
   const savedMaterialIds = material && Number.isInteger(userId) && userId > 0
     ? await getSavedMaterialIds(userId, [material.id])
@@ -115,7 +116,7 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
           </div>
 
           <div className="space-y-5 pt-4">
-            {previewUrl && (driveFileId || /\.pdf(?:$|[?#])/i.test(previewUrl)) && (
+            {previewUrl && accessibleFileUrl && (/\.pdf(?:$|[?#])/i.test(accessibleFileUrl) || accessibleFileUrl.includes('drive.google.com')) && (
               <section className="surface-card overflow-hidden" aria-label="Visualizador do PDF">
                 <div className="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-3 text-base font-bold text-foreground dark:border-border dark:bg-background dark:text-muted-foreground">
                   <FileText size={18} aria-hidden="true" className="text-primary dark:text-brand-300" />
@@ -132,7 +133,7 @@ src={previewUrl}
             {accessibleFileUrl && /\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(accessibleFileUrl) && (
               <section className="overflow-hidden rounded-lg border border-border bg-muted/60 p-4 shadow-sm" aria-label="Visualizador da imagem">
                 <div className="mb-3 flex items-center gap-2 text-base font-bold text-foreground"><ImageIcon size={18} aria-hidden="true" className="text-primary dark:text-brand-300" />Pré-visualização da imagem</div>
-                <img src={accessibleFileUrl} alt={`Pré-visualização de ${material.title}`} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-lg object-contain" />
+                <img src={previewUrl ?? undefined} alt={`Pré-visualização de ${material.title}`} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-lg object-contain" />
               </section>
             )}
             <div className="flex flex-wrap items-center gap-3">

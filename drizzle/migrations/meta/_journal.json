@@ -610,6 +610,13 @@
       "when": 1797923419616,
       "tag": "0091_planilhas_registros_travas",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797923898771,
+      "tag": "0092_p0_restante_seguranca",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { passwordResetTokens, users } from "@/drizzle/schema";
 import { sendEmailNotification } from "@/lib/email";
 import { isPasswordAcceptable, hashPassword } from "@/lib/password";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
+import { bumpSessionVersion } from "@/lib/session-version";
 
 function hashToken(token: string) { return createHash("sha256").update(token).digest("hex"); }
 
@@ -107,10 +108,12 @@ export async function PUT(request: Request) {
           isNull(users.deletedAt),
         ))
         .returning({ id: users.id });
-      return updatedUser ? "reset" as const : "ineligible" as const;
+      return updatedUser ? ({ status: "reset", userId: reset.userId } as const) : ({ status: "ineligible" } as const);
     });
     if (result === "invalid") return NextResponse.json({ error: "Token inválido ou expirado." }, { status: 400 });
-    if (result === "ineligible") return NextResponse.json({ error: "Esta conta não pode usar este fluxo de recuperação." }, { status: 403 });
+    if (result.status === "ineligible") return NextResponse.json({ error: "Esta conta não pode usar este fluxo de recuperação." }, { status: 403 });
+    // Reset derruba sessões abertas antes da troca de senha.
+    await bumpSessionVersion(result.userId);
     return NextResponse.json({ reset: true });
   } catch (error) {
     console.error("Reset password error:", error);
