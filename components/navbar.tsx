@@ -32,6 +32,7 @@ export function Navbar() {
   const { data: session } = useSession();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const themeDropdownRef = useRef<HTMLDivElement>(null);
+  const mobileThemeDropdownRef = useRef<HTMLDivElement>(null);
 
   const [themeMode, setThemeMode] = useState<"light" | "dark" | "system" | "contrast">("light");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export function Navbar() {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setUserDropdownOpen(false);
       }
-      if (themeDropdownRef.current && !themeDropdownRef.current.contains(e.target as Node)) {
+      if ((!themeDropdownRef.current || !themeDropdownRef.current.contains(e.target as Node)) && (!mobileThemeDropdownRef.current || !mobileThemeDropdownRef.current.contains(e.target as Node))) {
         setThemeDropdownOpen(false);
       }
     };
@@ -327,7 +328,7 @@ export function Navbar() {
                 <span className="hidden min-[380px]:inline">{session ? "Minha área" : "Entrar"}</span>
                 <span className="min-[380px]:hidden">{session ? "Área" : "Entrar"}</span>
               </Link>
-              <div className="relative" ref={themeDropdownRef}>
+              <div className="relative" ref={mobileThemeDropdownRef}>
                 <button
                   type="button"
                   onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
