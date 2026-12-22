@@ -9,6 +9,7 @@ import {
   externalClassAttendance,
 } from "@/drizzle/schema";
 import { and, eq, isNull, or } from "drizzle-orm";
+import { countAttendanceStatuses } from "@/lib/attendance-rule";
 
 export async function GET() {
   try {
@@ -87,21 +88,21 @@ export async function GET() {
         .from(externalClassAttendance)
         .where(eq(externalClassAttendance.externalClassId, cls.id));
 
-      // Calcular frequência do aluno
-      const totalClasses = attendanceRows.length;
-      let presentCount = 0;
+      // Frequência pela regra única (lib/attendance-rule): justificada
+      // não conta como falta nem entra no denominador.
+      const statuses: unknown[] = [];
       attendanceRows.forEach(att => {
         try {
           const parsed = JSON.parse(att.attendanceData);
-          if (parsed[student.id] === "present" || parsed[student.id] === "late") {
-            presentCount++;
-          }
+          if (parsed[student.id] !== undefined) statuses.push(parsed[student.id]);
         } catch {
           // ignora falha de parse
         }
       });
-
-      const attendanceRate = totalClasses > 0 ? Math.round((presentCount / totalClasses) * 100) : null;
+      const rates = countAttendanceStatuses(statuses);
+      const totalClasses = rates.total;
+      const presentCount = rates.present + rates.late;
+      const attendanceRate = rates.attendancePercent;
 
       enrollments.push({
         student,

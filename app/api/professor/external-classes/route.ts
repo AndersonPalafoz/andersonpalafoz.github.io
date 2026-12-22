@@ -656,8 +656,55 @@ export async function POST(request: NextRequest) {
       const importedWorkload = Number(metadata.workloadHours);
       const hasClassMetadata = Boolean(importedClassDays || importedClassTime || importedLevel || importedInstructor || importedMonitors || (Number.isFinite(importedWorkload) && importedWorkload > 0));
 
+
+      // Importação unificada com o diretório: sem `confirm`, só preview —
+      // nada grava (nem metadados da turma). Com `confirm`, revalida e
+      // grava tudo numa transação só.
+      if (body.confirm !== true) {
+        const existingStudents = await db.query.externalStudents.findMany({
+          where: eq(externalStudents.externalClassId, externalClassId),
+          columns: { email: true, cpf: true, studentIdNumber: true },
+        });
+        const knownEmails = new Set(existingStudents.map((student) => student.email?.toLowerCase()).filter(Boolean));
+        const knownCpfs = new Set(existingStudents.map((student) => (student.cpf ?? "").replace(/\D/g, "")).filter(Boolean));
+        const seenInFile = new Set<string>();
+        let wouldImport = 0;
+        let wouldUpdate = 0;
+        let wouldSkip = 0;
+        let duplicateInFile = 0;
+        let attendanceRecords = 0;
+        for (const row of importedRows) {
+          const name = firstImportedText(row, "name", "nome", "nome completo");
+          if (!name) { wouldSkip++; continue; }
+          const email = firstImportedText(row, "email", "e_mail", "e-mail").toLowerCase();
+          const cpf = firstImportedText(row, "cpf").replace(/\D/g, "");
+          const identity = email || cpf;
+          if (identity && seenInFile.has(identity)) duplicateInFile++;
+          if (identity) seenInFile.add(identity);
+          if ((email && knownEmails.has(email)) || (cpf && knownCpfs.has(cpf))) wouldUpdate++;
+          else wouldImport++;
+          const records = Array.isArray(row.attendanceRecords) ? row.attendanceRecords : [];
+          attendanceRecords += records.filter((record) => {
+            const item = record as { date?: unknown; status?: unknown };
+            return /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || "").trim())
+              && ["present", "absent", "late", "excused"].includes(String(item.status || "").trim());
+          }).length;
+        }
+        return NextResponse.json({
+          preview: true,
+          wouldImport,
+          wouldUpdate,
+          wouldSkip,
+          duplicateInFile,
+          attendanceRecords,
+          hasClassMetadata,
+          detail: "Preview: nada foi gravado ainda. Confira e confirme para importar.",
+        }, { headers: { "Cache-Control": "private, no-store" } });
+      }
+
+      const importResult = await db.transaction(async (tx) => {
       if (hasClassMetadata) {
-        await db.update(externalClasses).set({
+        await tx.update(externalClasses).set({
           classDays: importedClassDays || existingClass.classDays,
           classTime: importedClassTime || existingClass.classTime,
           level: importedLevel || existingClass.level,
@@ -691,12 +738,14 @@ export async function POST(request: NextRequest) {
           ? and(eq(externalStudents.externalClassId, externalClassId), eq(externalStudents.email, normalizedEmail))
           : normalizedCpf
             ? and(eq(externalStudents.externalClassId, externalClassId), eq(externalStudents.cpf, normalizedCpf))
-            : null;
-        const existingStudent = duplicateWhere ? await db.query.externalStudents.findFirst({ where: duplicateWhere }) : null;
+            : normalizedId
+              ? and(eq(externalStudents.externalClassId, externalClassId), eq(externalStudents.studentIdNumber, normalizedId))
+              : null;
+        const existingStudent = duplicateWhere ? await tx.query.externalStudents.findFirst({ where: duplicateWhere }) : null;
         let studentRecord;
 
         if (existingStudent) {
-          const updated = await db.update(externalStudents).set({
+          const updated = await tx.update(externalStudents).set({
             name,
             email: normalizedEmail || existingStudent.email,
             studentIdNumber: normalizedId || existingStudent.studentIdNumber,
@@ -709,7 +758,7 @@ export async function POST(request: NextRequest) {
           studentRecord = updated[0];
           updatedCount++;
         } else {
-          const inserted = await db.insert(externalStudents).values({
+          const inserted = await tx.insert(externalStudents).values({
             externalClassId,
             name,
             email: normalizedEmail || null,
@@ -737,7 +786,7 @@ export async function POST(request: NextRequest) {
       }
 
       for (const [attendanceDate, attendanceData] of attendanceByDate.entries()) {
-        const existingAttendance = await db.query.externalClassAttendance.findFirst({
+        const existingAttendance = await tx.query.externalClassAttendance.findFirst({
           where: and(eq(externalClassAttendance.externalClassId, externalClassId), eq(externalClassAttendance.date, attendanceDate)),
         });
         let currentData: Record<string, string> = {};
@@ -751,14 +800,16 @@ export async function POST(request: NextRequest) {
         }
         const mergedAttendance = { ...currentData, ...attendanceData };
         if (existingAttendance) {
-          await db.update(externalClassAttendance).set({ attendanceData: JSON.stringify(mergedAttendance) }).where(eq(externalClassAttendance.id, existingAttendance.id));
+          await tx.update(externalClassAttendance).set({ attendanceData: JSON.stringify(mergedAttendance) }).where(eq(externalClassAttendance.id, existingAttendance.id));
         } else {
-          await db.insert(externalClassAttendance).values({ externalClassId, date: attendanceDate, attendanceData: JSON.stringify(mergedAttendance) });
+          await tx.insert(externalClassAttendance).values({ externalClassId, date: attendanceDate, attendanceData: JSON.stringify(mergedAttendance) });
         }
         attendanceImportedCount += Object.keys(attendanceData).length;
       }
 
-      return NextResponse.json({ success: true, importedCount, updatedCount, skippedCount, attendanceImportedCount });
+      return { importedCount, updatedCount, skippedCount, attendanceImportedCount };
+      });
+      return NextResponse.json({ success: true, ...importResult });
     }
 
     if (action === "setManualAverage") {

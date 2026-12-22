@@ -159,6 +159,7 @@ export default function AdminDashboardPage() {
   const quickActions = [
     { href: "/admin/usuarios", label: "Pessoas e acessos", mobile: true, tone: "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300" },
     { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
+    { href: "/professor/alunos/diretorio", label: "Registros e ficha única", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
     { href: "/admin/certificados", label: "Certificados", mobile: true, tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-300" },
     { href: "/professor/turmas-internas", label: "Turmas internas", mobile: true, tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300" },
     ...(superadmin ? [

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
-import { courseOfferStudents, externalStudents, users } from "@/drizzle/schema";
+import { and, eq } from "drizzle-orm";
+import { courseOffers, courseOfferStudents, externalStudents, users } from "@/drizzle/schema";
+import { mirrorEnrollmentStatus, normalizeEnrollmentStatus } from "@/lib/enrollment-sync";
 import { db } from "@/lib/db";
 import { canManageCourseOffer, requireTeacherOrAdmin } from "@/lib/admin-auth";
 
@@ -71,8 +72,23 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const studentId = Number(body.studentId);
   if (!Number.isInteger(studentId) || studentId <= 0) return NextResponse.json({ error: "studentId inválido." }, { status: 400 });
   const payload = Object.fromEntries(Object.entries(body).filter(([key]) => ["status", "notes", "name", "socialName", "email", "studentIdNumber"].includes(key)));
-  const [student] = await db.update(courseOfferStudents).set({ ...payload, updatedAt: new Date() }).where(eq(courseOfferStudents.id, studentId)).returning();
-  if (!student || student.offerId !== offerId) return NextResponse.json({ error: "Matrícula não encontrada." }, { status: 404 });
+  const syncStatus = normalizeEnrollmentStatus(payload.status);
+  const student = await db.transaction(async (tx) => {
+    const [updated] = await tx.update(courseOfferStudents)
+      .set({
+        ...payload,
+        ...(syncStatus ? { completedAt: syncStatus === "completed" ? new Date() : null } : {}),
+        updatedAt: new Date(),
+      })
+      .where(and(eq(courseOfferStudents.id, studentId), eq(courseOfferStudents.offerId, offerId)))
+      .returning();
+    if (updated && syncStatus && updated.userId) {
+      const offer = await tx.query.courseOffers.findFirst({ where: eq(courseOffers.id, offerId) });
+      if (offer) await mirrorEnrollmentStatus(tx, { userId: updated.userId, courseId: offer.courseId, status: syncStatus });
+    }
+    return updated;
+  });
+  if (!student) return NextResponse.json({ error: "Matrícula não encontrada." }, { status: 404 });
   return NextResponse.json({ student });
 }
 
@@ -85,7 +101,9 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   const body = await request.json().catch(() => ({}));
   const studentId = Number(body.studentId);
   if (!Number.isInteger(studentId) || studentId <= 0) return NextResponse.json({ error: "studentId inválido." }, { status: 400 });
-  const [student] = await db.delete(courseOfferStudents).where(eq(courseOfferStudents.id, studentId)).returning();
-  if (!student || student.offerId !== offerId) return NextResponse.json({ error: "Matrícula não encontrada." }, { status: 404 });
+  const [student] = await db.delete(courseOfferStudents)
+    .where(and(eq(courseOfferStudents.id, studentId), eq(courseOfferStudents.offerId, offerId)))
+    .returning();
+  if (!student) return NextResponse.json({ error: "Matrícula não encontrada." }, { status: 404 });
   return NextResponse.json({ student });
 }

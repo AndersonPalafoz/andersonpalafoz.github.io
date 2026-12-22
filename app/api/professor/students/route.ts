@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { courseOfferStudents, externalStudents, users } from "@/drizzle/schema";
+import { courseOffers, courseOfferStudents, externalStudents, users } from "@/drizzle/schema";
+import { mirrorEnrollmentStatus, normalizeEnrollmentStatus } from "@/lib/enrollment-sync";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
 import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
 import { requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
@@ -118,10 +119,23 @@ export async function POST(request: NextRequest) {
     if (!access.allowed || !access.context.offerId) return NextResponse.json({ error: "Uma oferta válida é necessária para matricular o aluno." }, { status: 400 });
     const courseOfferStudentId = Number(body.courseOfferStudentId ?? body.studentId);
     if (!Number.isInteger(courseOfferStudentId) || courseOfferStudentId <= 0) return NextResponse.json({ error: "courseOfferStudentId é obrigatório." }, { status: 400 });
-    const [student] = await db.update(courseOfferStudents)
-      .set({ status: body.status ? String(body.status) : undefined, notes: body.notes !== undefined ? String(body.notes) : undefined, updatedAt: new Date() })
-      .where(and(eq(courseOfferStudents.id, courseOfferStudentId), eq(courseOfferStudents.offerId, access.context.offerId)))
-      .returning();
+    const syncStatus = normalizeEnrollmentStatus(body.status);
+    const student = await db.transaction(async (tx) => {
+      const [updated] = await tx.update(courseOfferStudents)
+        .set({
+          status: body.status ? String(body.status) : undefined,
+          notes: body.notes !== undefined ? String(body.notes) : undefined,
+          ...(syncStatus ? { completedAt: syncStatus === "completed" ? new Date() : null } : {}),
+          updatedAt: new Date(),
+        })
+        .where(and(eq(courseOfferStudents.id, courseOfferStudentId), eq(courseOfferStudents.offerId, access.context.offerId!)))
+        .returning();
+      if (updated && syncStatus && updated.userId) {
+        const offer = await tx.query.courseOffers.findFirst({ where: eq(courseOffers.id, access.context.offerId!) });
+        if (offer) await mirrorEnrollmentStatus(tx, { userId: updated.userId, courseId: offer.courseId, status: syncStatus });
+      }
+      return updated;
+    });
     if (!student) return NextResponse.json({ error: "Aluno não encontrado nesta oferta." }, { status: 404 });
     return NextResponse.json({ student });
   } catch (error) {

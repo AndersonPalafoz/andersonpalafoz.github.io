@@ -14,21 +14,22 @@ import {
 } from "@/drizzle/schema";
 import { and, eq, or, ilike, isNull } from "drizzle-orm";
 import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
+import { countAttendanceStatuses } from "@/lib/attendance-rule";
 
+// Regra única de frequência (lib/attendance-rule): atrasado conta como
+// presença e justificada não entra no denominador.
 const summarizeAttendance = (attendance: Array<{ date: string; status: string }>, maxAbsencePercent: number) => {
-  const present = attendance.filter((item) => item.status === "present").length;
-  const absent = attendance.filter((item) => item.status === "absent").length;
-  const late = attendance.filter((item) => item.status === "late").length;
-  const totalSessions = attendance.length;
-  const absencePercent = totalSessions > 0 ? Number(((absent / totalSessions) * 100).toFixed(1)) : 0;
+  const rates = countAttendanceStatuses(attendance.map((item) => item.status));
+  const absencePercent = rates.absencePercent ?? 0;
   return {
-    totalSessions,
-    present,
-    absent,
-    late,
-    attendanceRate: totalSessions ? Number(((present / totalSessions) * 100).toFixed(1)) : null,
+    totalSessions: rates.total,
+    present: rates.present,
+    absent: rates.absent,
+    late: rates.late,
+    excused: rates.excused,
+    attendanceRate: rates.attendancePercent,
     absencePercent,
-    isAboveAbsenceLimit: totalSessions > 0 && absencePercent > maxAbsencePercent,
+    isAboveAbsenceLimit: rates.countedTotal > 0 && absencePercent > maxAbsencePercent,
   };
 };
 
