@@ -151,7 +151,7 @@ export async function PUT(request: NextRequest) {
         );
       }
     }
-    return NextResponse.json(Array.isArray(course) ? [{ ...course[0], contextId: contextId ?? null }] : { ...course, contextId: contextId ?? null });
+    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }]);
   } catch (error) {
     console.error("Error updating course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível atualizar o curso.", code: "COURSE_UPDATE_FAILED" }, { status: 500 });
