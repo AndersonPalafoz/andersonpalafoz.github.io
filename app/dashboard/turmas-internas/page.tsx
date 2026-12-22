@@ -37,7 +37,7 @@ export default async function StudentInternalClassesPage() {
     const activityIds = courseActivities.map((activity) => activity.id);
     const completedActivities = activityIds.length ? await db.query.userActivityProgress.findMany({ where: and(eq(userActivityProgress.userId, user.id), inArray(userActivityProgress.activityId, activityIds), eq(userActivityProgress.status, "completed")), columns: { id: true } }) : [];
     const progress = calculateInternalClassProgress({ totalLessons: lessonIds.length, completedLessons: completedLessons.length, totalActivities: activityIds.length, completedActivities: completedActivities.length });
-    classes.push({ id: offer.id, offerName: offer.offerName, academicTerm: offer.academicTerm, courseTitle: course.title, courseLevel: course.level, institution: offer.institution, status: offer.status, modality: offer.modality, classDays: offer.classDays, classTime: offer.classTime, progress: progress.percentage, progressHasEvidence: progress.hasEvidence, totalLessons: progress.totalLessons, completedLessons: progress.completedLessons, totalActivities: progress.totalActivities, completedActivities: progress.completedActivities });
+    classes.push({ id: offer.id, courseId: course.id, offerName: offer.offerName, academicTerm: offer.academicTerm, courseTitle: course.title, courseLevel: course.level, institution: offer.institution, status: offer.status, modality: offer.modality, classDays: offer.classDays, classTime: offer.classTime, progress: progress.percentage, progressHasEvidence: progress.hasEvidence, totalLessons: progress.totalLessons, completedLessons: progress.completedLessons, totalActivities: progress.totalActivities, completedActivities: progress.completedActivities });
   }
 
   return (

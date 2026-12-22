@@ -63,6 +63,21 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      { source: "/about", destination: "/sobre", permanent: false },
+      { source: "/courses", destination: "/cursos", permanent: false },
+      { source: "/materials", destination: "/materiais", permanent: false },
+      { source: "/contact", destination: "/contato", permanent: false },
+      { source: "/dashboard/courses", destination: "/dashboard/cursos", permanent: false },
+      { source: "/dashboard/activities", destination: "/dashboard/atividades", permanent: false },
+      { source: "/dashboard/library", destination: "/dashboard/biblioteca", permanent: false },
+      { source: "/dashboard/calendar", destination: "/dashboard/calendario", permanent: false },
+      { source: "/dashboard/certificates", destination: "/dashboard/certificados", permanent: false },
+      { source: "/dashboard/profile", destination: "/dashboard/perfil", permanent: false },
+      { source: "/dashboard/materiais", destination: "/dashboard/biblioteca", permanent: false },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [
