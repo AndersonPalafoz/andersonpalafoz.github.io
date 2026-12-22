@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
         findFirst: vi.fn(),
       },
     },
+    insert: vi.fn(),
+    update: vi.fn(),
     select: vi.fn().mockReturnValue({
       from: vi.fn().mockReturnValue({
         where: vi.fn().mockReturnValue({
@@ -100,7 +102,7 @@ describe("Admin content API contracts", () => {
       const response = await getBlog();
 
       expect(response.status).toBe(401);
-      expect(await response.json()).toEqual({ error: "Unauthorized" });
+      expect(await response.json()).toEqual({ error: "Não autorizado" });
     });
 
     it("rejects non-admin list requests", async () => {
@@ -109,7 +111,7 @@ describe("Admin content API contracts", () => {
       const response = await getBlog();
 
       expect(response.status).toBe(401);
-      expect(await response.json()).toEqual({ error: "Unauthorized" });
+      expect(await response.json()).toEqual({ error: "Não autorizado" });
     });
 
     it("returns the posts envelope for an administrator", async () => {
@@ -130,12 +132,17 @@ describe("Admin content API contracts", () => {
       const body = await response.json();
 
       expect(response.status).toBe(200);
-      expect(body.posts).toHaveLength(1);
-      expect(body.posts[0]).toMatchObject({
-        id: 1,
-        slug: "post-de-teste",
-        category: "Gramática",
-      });
+      expect(body.posts).toHaveLength(2);
+      expect(body.posts).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ slug: "post-de-teste", source: "database" }),
+          expect.objectContaining({
+            slug: "past-simple-conte-sua-historia",
+            source: "static",
+            status: "published",
+          }),
+        ]),
+      );
     });
 
     it("validates required fields when creating a post", async () => {
@@ -150,8 +157,94 @@ describe("Admin content API contracts", () => {
       );
 
       expect(response.status).toBe(400);
-      expect(await response.json()).toEqual({ error: "Missing required fields" });
+      expect(await response.json()).toEqual({
+        error: "Preencha título, slug e conteúdo do artigo.",
+      });
       expect(mocks.db.query.articles.findFirst).not.toHaveBeenCalled();
+  });
+
+    it("shows the public static article when the database is empty", async () => {
+      mocks.getServerSession.mockResolvedValue(adminSession);
+      mocks.db.query.articles.findMany.mockResolvedValue([]);
+
+      const response = await getBlog();
+      const body = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(body.posts).toHaveLength(1);
+      expect(body.posts[0]).toMatchObject({
+        title: "Past simple: conte sua história em inglês em 10 verbos",
+        slug: "past-simple-conte-sua-historia",
+        source: "static",
+        isStaticSlug: true,
+      });
+    });
+
+    it("does not duplicate a static article already imported to the database", async () => {
+      mocks.getServerSession.mockResolvedValue(adminSession);
+      mocks.db.query.articles.findMany.mockResolvedValue([
+        {
+          id: 7,
+          title: "Past simple editado",
+          slug: "past-simple-conte-sua-historia",
+          category: "Gramática prática",
+          content: "Texto editado",
+          published: new Date("2026-12-14T12:33:00.000Z"),
+          readingTime: 4,
+          createdAt: new Date("2026-12-14T12:33:00.000Z"),
+          deletedAt: null,
+        },
+      ]);
+
+      const body = await (await getBlog()).json();
+
+      expect(body.posts).toHaveLength(1);
+      expect(body.posts[0]).toMatchObject({ id: 7, source: "database", isStaticSlug: true });
+    });
+
+    it("imports a static article preserving its publication date", async () => {
+      mocks.getServerSession.mockResolvedValue(adminSession);
+      mocks.db.query.articles.findFirst.mockResolvedValue(null);
+      const returning = vi.fn().mockResolvedValue([
+        {
+          id: 8,
+          title: "Past simple: conte sua história em inglês em 10 verbos",
+          slug: "past-simple-conte-sua-historia",
+          category: "Gramática prática",
+          content: "Texto",
+          published: new Date("2026-12-14T12:33:00.000Z"),
+          readingTime: 4,
+          createdAt: new Date("2026-12-22T00:00:00.000Z"),
+        },
+      ]);
+      const values = vi.fn().mockReturnValue({ returning });
+      mocks.db.insert.mockReturnValue({ values });
+
+      const response = await postBlog(
+        new Request("http://localhost/api/admin/blog", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: "Past simple: conte sua história em inglês em 10 verbos",
+            slug: "past-simple-conte-sua-historia",
+            content: "Texto",
+            category: "Gramática prática",
+            readingTime: 4,
+            published: "2026-12-14T12:33:00.000Z",
+            importStaticSlug: "past-simple-conte-sua-historia",
+          }),
+        }) as never,
+      );
+      const body = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(values).toHaveBeenCalledWith(
+        expect.objectContaining({
+          slug: "past-simple-conte-sua-historia",
+          published: new Date("2026-12-14T12:33:00.000Z"),
+        }),
+      );
+      expect(body.post).toMatchObject({ id: 8, source: "database", isStaticSlug: true });
     });
   });
 

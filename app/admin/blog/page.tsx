@@ -16,6 +16,9 @@ interface BlogPost {
   readingTime: number | null;
   content?: string | null;
   createdAt: string;
+  source?: "database" | "static";
+  status?: "published" | "draft" | "scheduled";
+  isStaticSlug?: boolean;
 }
 
 export default function BlogPage() {
@@ -24,6 +27,8 @@ export default function BlogPage() {
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [importingStaticSlug, setImportingStaticSlug] = useState<string | null>(null);
+  const [importingPublished, setImportingPublished] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     title: "",
     slug: "",
@@ -49,6 +54,8 @@ export default function BlogPage() {
   const openNewPostForm = () => {
     setShowForm(true);
     setEditingId(null);
+    setImportingStaticSlug(null);
+    setImportingPublished(null);
     setFormData({ title: "", slug: "", content: "", category: "Linguística & Ensino", readingTime: 5 });
   };
 
@@ -96,6 +103,11 @@ export default function BlogPage() {
     try {
       setSaving(true);
       const method = editingId ? "PUT" : "POST";
+      const payload = importingStaticSlug
+        ? { ...formData, importStaticSlug: importingStaticSlug, published: importingPublished }
+        : editingId
+          ? { id: editingId, ...formData }
+          : formData;
       const url = editingId
         ? `/api/admin/blog/${editingId}`
         : "/api/admin/blog";
@@ -103,7 +115,7 @@ export default function BlogPage() {
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingId ? { id: editingId, ...formData } : formData),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -116,14 +128,18 @@ export default function BlogPage() {
 
       if (editingId) {
         setPosts(posts.map((p) => (p.id === editingId ? savedPost : p)));
+      } else if (importingStaticSlug) {
+        setPosts(posts.map((p) => (p.slug === importingStaticSlug ? savedPost : p)));
       } else {
-        setPosts([...posts, savedPost]);
+        setPosts([savedPost, ...posts]);
       }
 
       setFormData({ title: "", slug: "", content: "", category: "Linguística & Ensino", readingTime: 5 });
       setEditingId(null);
+      setImportingStaticSlug(null);
+      setImportingPublished(null);
       setShowForm(false);
-      toast.success("Artigo salvo com sucesso.");
+      toast.success(importingStaticSlug ? "Artigo importado e salvo no admin." : "Artigo salvo com sucesso.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar postagem.");
     } finally {
@@ -139,7 +155,9 @@ export default function BlogPage() {
       category: post.category || "Linguística & Ensino",
       readingTime: post.readingTime || 5,
     });
-    setEditingId(post.id);
+    setEditingId(post.source === "static" ? null : post.id);
+    setImportingStaticSlug(post.source === "static" ? post.slug : null);
+    setImportingPublished(post.source === "static" ? post.published : null);
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -178,7 +196,7 @@ export default function BlogPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-2xl shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Link href="/admin" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
+              <Link href="/admin" className="text-base font-semibold text-primary hover:underline flex items-center gap-1">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
             </div>
@@ -210,14 +228,19 @@ export default function BlogPage() {
           <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-lg p-8 transition-all animate-fadeIn">
             <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
               <FileText size={20} className="text-primary" />
-              {editingId ? "Editar Artigo" : "Criar Novo Artigo"}
+              {importingStaticSlug ? "Importar e editar artigo publicado no código" : editingId ? "Editar Artigo" : "Criar Novo Artigo"}
             </h2>
 
+            {importingStaticSlug && (
+              <p className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4 text-base text-foreground">
+                Este artigo já está visível no blog, publicado junto ao código pela rotina semanal. Ao salvar, ele é importado para o banco e passa a ser editável aqui, sem duplicar no blog.
+              </p>
+            )}
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(22rem,0.9fr)]">
             <form onSubmit={handleSavePost} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-foreground mb-2">Título do Artigo *</label>
+                  <label className="block text-base font-semibold text-foreground mb-2">Título do Artigo *</label>
                   <input
                     type="text"
                     required
@@ -229,19 +252,19 @@ export default function BlogPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-foreground mb-2">Slug (URL amigável) *</label>
+                  <label className="block text-base font-semibold text-foreground mb-2">Slug (URL amigável) *</label>
                   <input
                     type="text"
                     required
                     value={formData.slug}
                     onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                     placeholder="morfologia-e-aquisicao-ingles"
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition font-mono text-sm bg-background"
+                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition font-mono text-base bg-background"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-foreground mb-2">Categoria</label>
+                  <label className="block text-base font-semibold text-foreground mb-2">Categoria</label>
                   <div className="relative">
                     <Tag className="absolute left-3 top-3.5 text-muted-foreground" size={18} />
                     <input
@@ -255,7 +278,7 @@ export default function BlogPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-foreground mb-2">Tempo de Leitura (minutos)</label>
+                  <label className="block text-base font-semibold text-foreground mb-2">Tempo de Leitura (minutos)</label>
                   <div className="relative">
                     <Clock className="absolute left-3 top-3.5 text-muted-foreground" size={18} />
                     <input
@@ -271,14 +294,14 @@ export default function BlogPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-foreground mb-2">Conteúdo do Artigo (Markdown) *</label>
+                <label className="block text-base font-semibold text-foreground mb-2">Conteúdo do Artigo (Markdown) *</label>
                 <textarea
                   rows={10}
                   required
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="Escreva seu artigo utilizando formatação Markdown (títulos ##, listas, negrito, etc.)..."
-                  className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition font-mono text-sm"
+                  className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition font-mono text-base"
                 />
               </div>
 
@@ -296,7 +319,7 @@ export default function BlogPage() {
                   className="px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
-                  {editingId ? "Salvar Alterações" : "Publicar Artigo"}
+                  {importingStaticSlug ? "Salvar no admin" : editingId ? "Salvar Alterações" : "Publicar Artigo"}
                 </button>
               </div>
             </form>
@@ -315,14 +338,14 @@ export default function BlogPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por título..."
               aria-label="Buscar artigo por título"
-              className="w-full rounded-xl border border-border bg-card py-3 pl-10 pr-4 text-sm text-foreground outline-none transition focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border border-border bg-card py-3 pl-10 pr-4 text-base text-foreground outline-none transition focus:ring-2 focus:ring-primary"
             />
           </div>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filtrar por categoria"
-            className="h-12 max-w-full rounded-xl border border-border bg-card px-3 text-sm font-bold text-foreground"
+            className="h-12 max-w-full rounded-xl border border-border bg-card px-3 text-base font-bold text-foreground"
           >
             <option value="todas">Todas as categorias</option>
             {categories.map((category) => (
@@ -334,8 +357,8 @@ export default function BlogPage() {
         {/* Listagem de Artigos */}
         <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-sm overflow-hidden">
           <div className="p-6 border-b border-border flex items-center justify-between">
-            <h2 className="text-xl font-bold text-foreground">Artigos Publicados</h2>
-            <span className="text-sm text-muted-foreground dark:text-muted-foreground font-medium">{filteredPosts.length === posts.length ? `${posts.length} artigos no blog` : `${filteredPosts.length} de ${posts.length} artigos`}</span>
+            <h2 className="text-xl font-bold text-foreground">Artigos do blog</h2>
+            <span className="text-base text-muted-foreground dark:text-muted-foreground font-medium">{filteredPosts.length === posts.length ? `${posts.length} artigos no blog` : `${filteredPosts.length} de ${posts.length} artigos`}</span>
           </div>
 
           {loading ? (
@@ -375,37 +398,47 @@ export default function BlogPage() {
                 <div key={post.id} className="p-6 hover:bg-background transition flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-primary/10 text-primary">
+                      <span className="px-3 py-1 rounded-full text-base font-bold uppercase bg-primary/10 text-primary">
                         {post.category || "Geral"}
                       </span>
-                      <span className="text-xs text-muted-foreground dark:text-muted-foreground font-semibold flex items-center gap-1">
+                      <span className="px-3 py-1 rounded-full text-base font-bold bg-muted text-foreground">
+                        {post.status === "draft" ? "Rascunho" : post.status === "scheduled" ? "Agendado" : "Publicado"}
+                      </span>
+                      {post.source === "static" && (
+                        <span className="px-3 py-1 rounded-full text-base font-bold bg-primary/10 text-primary">
+                          Publicado no código
+                        </span>
+                      )}
+                      <span className="text-base text-muted-foreground dark:text-muted-foreground font-semibold flex items-center gap-1">
                         <Clock size={14} /> {post.readingTime || 5} min de leitura
                       </span>
                     </div>
                     <h3 className="text-lg font-bold text-foreground">{post.title}</h3>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground font-mono">/{post.slug}</p>
+                    <p className="text-base text-muted-foreground dark:text-muted-foreground font-mono">/{post.slug}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
                     <Link
                       href={`/blog/${post.slug}`}
                       target="_blank"
-                      className="px-4 py-2 rounded-full bg-muted dark:bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
+                      className="min-h-11 px-4 py-2 rounded-full bg-muted dark:bg-muted hover:bg-muted text-foreground font-semibold text-base transition flex items-center gap-1.5"
                     >
                       Ver Artigo
                     </Link>
                     <button
                       onClick={() => handleEditPost(post)}
-                      className="px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
+                      className="min-h-11 px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-base transition flex items-center gap-1.5"
                     >
-                      <Edit2 size={14} /> Editar
+                      <Edit2 size={14} /> {post.source === "static" ? "Importar e editar" : "Editar"}
                     </button>
+                    {post.source !== "static" && !post.isStaticSlug && (
                     <button
                       onClick={() => handleDeletePost(post)}
-                      className="px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-xs transition flex items-center gap-1.5"
+                      className="min-h-11 px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-base transition flex items-center gap-1.5"
                     >
                       <Trash2 size={14} /> Excluir
                     </button>
+                    )}
                   </div>
                 </div>
               ))}
