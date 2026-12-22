@@ -46,7 +46,7 @@ export function AdminActionCenter() {
       const messages = messagesResult.status === "fulfilled" && Array.isArray(messagesResult.value?.messages) ? messagesResult.value.messages : [];
       setCounts({
         users: users.filter((item: { approvalStatus?: string; deletedAt?: string | null }) => item.approvalStatus === "pending" && !item.deletedAt).length,
-        certificates: certificates.filter((item: { hasSignedPdf?: boolean; signedAt?: string | null }) => !item.hasSignedPdf && !item.signedAt).length,
+        certificates: certificates.filter((item: { hasPdf?: boolean }) => !item.hasPdf).length,
         forum: Array.isArray(forum) ? forum.length : 0,
         messages: messages.filter((item: { isRead?: boolean }) => !item.isRead).length,
       });
@@ -59,7 +59,7 @@ export function AdminActionCenter() {
   const total = useMemo(() => Object.values(counts).reduce((sum, value) => sum + value, 0), [counts]);
   const items = [
     { key: "users", category: "records" as const, label: "Aprovações de usuários", description: "Cadastros aguardando análise", count: counts.users, href: "/admin/usuarios", icon: Users, tone: "amber" },
-    { key: "certificates", category: "records" as const, label: "Certificados", description: "Documentos sem assinatura final", count: counts.certificates, href: "/admin/certificados", icon: FileSignature, tone: "red" },
+    { key: "certificates", category: "records" as const, label: "Certificados", description: "Registros sem PDF disponível", count: counts.certificates, href: "/admin/certificados", icon: FileSignature, tone: "red" },
     { key: "forum", category: "communication" as const, label: "Moderação do fórum", description: "Tópicos aguardando revisão", count: counts.forum, href: "/admin/forum", icon: MessageSquare, tone: "violet" },
     { key: "messages", category: "communication" as const, label: "Mensagens recebidas", description: "Contatos ainda não lidos", count: counts.messages, href: "/admin/mensagens", icon: AlertCircle, tone: "blue" },
     { key: "external-classes", category: "academic" as const, label: "Turmas externas", description: "Calendário, alunos, notas e frequência", count: null, href: "/professor/turmas-externas", icon: CalendarDays, tone: "emerald" },

@@ -14,10 +14,13 @@ describe("certificate batch download integration contract", () => {
     expect(source).toContain("Selecione ao menos um certificado.");
   });
 
-  it("keeps signed files and regenerates only unsigned certificates", () => {
+  it("preserves stored PDFs and regenerates only records without a file", () => {
     expect(source).toContain("createSignedCertificateUrl");
-    expect(source).toContain("if (row.signedPdfUrl)");
+    expect(source).toContain("createSignedCertificatePdfUrl");
+    expect(source).toContain("const storedPdf = row.signedPdfUrl || row.certificateUrl");
+    expect(source).toContain("Preserva exatamente o PDF já emitido");
     expect(source).toContain("buildCertificatePdf");
+    expect(source).not.toContain("workloadHours || 40");
   });
 
   it("enforces ownership or course-management permission before building the zip", () => {

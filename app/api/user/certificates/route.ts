@@ -38,12 +38,8 @@ export async function GET() {
           certificate.signedPdfUrl || certificate.certificateUrl
             ? `/api/certificates/${certificate.id}/download`
             : null,
-        courseTitle: certificate.course?.title || "Curso",
+        courseTitle: certificate.course?.title?.trim() || "Curso não registrado",
 
-        signatureType: certificate.signatureType,
-        hasSignedPdf: Boolean(certificate.signedPdfUrl),
-        certificateTemplateId: certificate.certificateTemplateId ?? null,
-        includeSiteBranding: certificate.includeSiteBranding ?? true,
         course: certificate.course
           ? {
               title: certificate.course.title,

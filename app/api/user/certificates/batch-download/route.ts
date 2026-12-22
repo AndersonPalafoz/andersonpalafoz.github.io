@@ -6,7 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { canManageCourse, type AdminAuthSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { buildCertificatePdf } from "@/lib/certificate-pdf";
-import { createSignedCertificateUrl } from "@/lib/learning-storage";
+import { createSignedCertificatePdfUrl, createSignedCertificateUrl } from "@/lib/learning-storage";
 import { certificates, courses, users } from "@/drizzle/schema";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +23,7 @@ type CertificateRow = {
   certificateUrl: string | null;
   studentName: string | null;
   recipientName: string | null;
-  recipientEmail: string | null;
-  recipientCpf: string | null;
   courseTitle: string | null;
-  workloadHours: number | null;
   courseId: number;
 };
 
@@ -58,10 +55,7 @@ async function readCertificates(ids: number[]): Promise<CertificateRow[]> {
       certificateUrl: certificates.certificateUrl,
       studentName: users.name,
       recipientName: certificates.recipientName,
-      recipientEmail: certificates.recipientEmail,
-      recipientCpf: certificates.recipientCpf,
       courseTitle: courses.title,
-      workloadHours: courses.workloadHours,
       courseId: certificates.courseId,
     })
     .from(certificates)
@@ -86,13 +80,16 @@ async function authorizeBatch(
   return true;
 }
 
-async function buildZip(rows: CertificateRow[], fallbackStudentName: string) {
+async function buildZip(rows: CertificateRow[]) {
   const zip = new JSZip();
   const usedNames = new Set<string>();
 
   for (const row of rows) {
-    const title = row.courseTitle || "Curso";
-    const studentName = row.studentName || row.recipientName || fallbackStudentName;
+    const title = row.courseTitle?.trim();
+    const studentName = row.studentName?.trim() || row.recipientName?.trim();
+    if (!title || !studentName || !row.level?.trim() || !row.certificateCode?.trim()) {
+      throw new Error(`O certificado ${row.id} não tem dados completos para download.`);
+    }
     const baseName = `Certificado_${title.replace(/[^a-zA-Z0-9À-ÿ]+/g, "_").replace(/^_+|_+$/g, "") || "Curso"}`;
     let fileName = `${baseName}_${row.id}.pdf`;
     let suffix = 2;
@@ -100,19 +97,25 @@ async function buildZip(rows: CertificateRow[], fallbackStudentName: string) {
     usedNames.add(fileName);
 
     let pdfBytes: Uint8Array;
-    if (row.signedPdfUrl) {
-      const signedUrl = await createSignedCertificateUrl(row.signedPdfUrl);
+    const storedPdf = row.signedPdfUrl || row.certificateUrl;
+    if (storedPdf) {
+      // Preserva exatamente o PDF já emitido, inclusive certificados antigos.
+      const signedUrl = row.signedPdfUrl
+        ? await createSignedCertificateUrl(row.signedPdfUrl)
+        : await createSignedCertificatePdfUrl(row.certificateUrl!);
       const response = await fetch(signedUrl, { cache: "no-store" });
-      if (!response.ok) throw new Error(`Não foi possível obter o PDF assinado do certificado ${row.id}.`);
+      if (!response.ok) throw new Error(`Não foi possível obter o PDF do certificado ${row.id}.`);
       pdfBytes = new Uint8Array(await response.arrayBuffer());
     } else {
+      // Registro antigo sem arquivo: regenera somente no modelo único e
+      // somente com dados reais já gravados, sem carga horária inventada.
       pdfBytes = await buildCertificatePdf({
-        studentName: studentName || "Aluno",
+        studentName,
         courseTitle: title,
-        level: row.level || "Geral",
+        level: row.level,
         issuedAt: row.issuedAt || new Date(),
-        certificateCode: row.certificateCode || "VERIFICADO",
-        workloadHours: row.workloadHours || 40,
+        certificateCode: row.certificateCode,
+        workloadHours: null,
       });
     }
     zip.file(fileName, Buffer.from(pdfBytes));
@@ -132,7 +135,7 @@ async function handleBatch(request: NextRequest, ids: number[]) {
   if (rows.length !== ids.length) return NextResponse.json({ error: "Um ou mais certificados não foram encontrados." }, { status: 404 });
   if (!(await authorizeBatch(rows, currentUser))) return NextResponse.json({ error: "Você não tem permissão para exportar um ou mais certificados selecionados." }, { status: 403 });
 
-  const zipContent = await buildZip(rows, session.user.name || session.user.email);
+  const zipContent = await buildZip(rows);
   const rolePrefix = isElevatedUser(currentUser) || currentUser.role === "professor" ? "certificados-gestao" : "meus-certificados";
   return new NextResponse(new Uint8Array(zipContent), {
     headers: {

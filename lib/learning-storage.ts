@@ -5,13 +5,6 @@ export const LEARNING_AUDIO_BUCKET = "learning-audio";
 export const CERTIFICATE_BUCKET = "certificates";
 export const SIGNED_CERTIFICATE_BUCKET = "signed-certificates";
 export const SIGNED_CERTIFICATE_MAX_BYTES = 5 * 1024 * 1024;
-export const CERTIFICATE_TEMPLATE_BUCKET = "certificate-templates";
-export const CERTIFICATE_TEMPLATE_MAX_BYTES = 10 * 1024 * 1024;
-export const CERTIFICATE_TEMPLATE_MIME_TYPES = [
-  "application/pdf",
-  "image/png",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-] as const;
 export const LEARNING_AUDIO_MAX_BYTES = 15 * 1024 * 1024;
 export const LEARNING_AUDIO_MIME_TYPES = [
   "audio/webm",
@@ -160,8 +153,8 @@ export async function uploadLearningAudio(
  * `url` é o caminho do objeto (ex.: `users/7/courses/3/<uuid>.pdf`) e deve ser
  * persistido em certificates.certificateUrl — nunca uma URL pública. O acesso
  * legítimo é feito pela rota de download, que gera URL assinada com expiração
- * (createSignedCertificatePdfUrl), no mesmo padrão do PDF assinado, cujo
- * caminho é persistido em certificates.signedPdfUrl.
+ * (createSignedCertificatePdfUrl). PDFs assinados antigos continuam
+ * legíveis pelo caminho persistido em certificates.signedPdfUrl.
  */
 export async function uploadCertificatePdf(
   userId: number | null,
@@ -322,173 +315,6 @@ export async function deleteCertificatePdfFiles(
     removed,
     failed,
   };
-}
-
-export function validateCertificateTemplate(input: {
-  mimeType: string;
-  size: number;
-  fileName?: string;
-}) {
-  const fileName = input.fileName?.toLowerCase() ?? "";
-  const isPdf =
-    input.mimeType === "application/pdf" ||
-    (input.mimeType === "application/octet-stream" &&
-      fileName.endsWith(".pdf"));
-  const isPng =
-    input.mimeType === "image/png" ||
-    (input.mimeType === "application/octet-stream" &&
-      fileName.endsWith(".png"));
-  const isDocx =
-    input.mimeType ===
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-    (input.mimeType === "application/octet-stream" &&
-      fileName.endsWith(".docx"));
-  if (!isPdf && !isPng && !isDocx)
-    return {
-      valid: false as const,
-      error: "Envie um modelo de certificado em PDF, PNG ou DOCX.",
-    };
-  if (
-    !Number.isFinite(input.size) ||
-    input.size <= 0 ||
-    input.size > CERTIFICATE_TEMPLATE_MAX_BYTES
-  ) {
-    return {
-      valid: false as const,
-      error: "O modelo de certificado deve ter no máximo 10 MB.",
-    };
-  }
-  return { valid: true as const };
-}
-
-export async function uploadCertificateTemplate(adminId: number, file: File) {
-  const validation = validateCertificateTemplate({
-    mimeType: file.type,
-    size: file.size,
-    fileName: file.name,
-  });
-  if (!validation.valid) throw new UploadValidationError(validation.error, file.size > CERTIFICATE_TEMPLATE_MAX_BYTES ? 413 : 400);
-  const mimeType = file.type === "application/octet-stream"
-    ? file.name.toLowerCase().endsWith(".png") ? "image/png"
-      : file.name.toLowerCase().endsWith(".docx") ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        : "application/pdf"
-    : file.type;
-  const bytes = await readValidatedUpload(file, mimeType);
-  const supabase = await ensureBucket(CERTIFICATE_TEMPLATE_BUCKET, {
-    public: false,
-    mimeTypes: CERTIFICATE_TEMPLATE_MIME_TYPES,
-    fileSizeLimit: CERTIFICATE_TEMPLATE_MAX_BYTES,
-  });
-  const extension = mimeType === "image/png" ? "png"
-    : mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ? "docx" : "pdf";
-  const objectPath = `admin/${adminId}/templates/${crypto.randomUUID()}.${extension}`;
-  const { error } = await supabase.storage
-    .from(CERTIFICATE_TEMPLATE_BUCKET)
-    .upload(objectPath, bytes, {
-      contentType: mimeType,
-      cacheControl: "31536000",
-      upsert: false,
-    });
-  if (error) throw error;
-  return {
-    objectPath,
-    mimeType:
-      extension === "png"
-        ? "image/png"
-        : extension === "docx"
-          ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          : "application/pdf",
-  };
-}
-
-export async function downloadCertificateTemplate(objectPath: string) {
-  if (objectPath.startsWith("/manus-storage/") || /^https?:\/\//i.test(objectPath)) {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
-    const url = objectPath.startsWith("http") ? objectPath : `${baseUrl}${objectPath}`;
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`Não foi possível carregar o modelo de certificado (${response.status}).`);
-    }
-    return new Uint8Array(await response.arrayBuffer());
-  }
-  const supabase = await ensureBucket(CERTIFICATE_TEMPLATE_BUCKET, {
-    public: false,
-    mimeTypes: CERTIFICATE_TEMPLATE_MIME_TYPES,
-    fileSizeLimit: CERTIFICATE_TEMPLATE_MAX_BYTES,
-  });
-  const { data, error } = await supabase.storage
-    .from(CERTIFICATE_TEMPLATE_BUCKET)
-    .download(objectPath);
-  if (error || !data)
-    throw (
-      error ?? new Error("Não foi possível carregar o modelo de certificado.")
-    );
-  return new Uint8Array(await data.arrayBuffer());
-}
-
-export function validateSignedCertificate(input: {
-  mimeType: string;
-  size: number;
-  fileName?: string;
-}) {
-  const fileName = input.fileName?.toLowerCase() ?? "";
-  const isPdf =
-    input.mimeType === "application/pdf" ||
-    (input.mimeType === "application/octet-stream" &&
-      fileName.endsWith(".pdf"));
-  if (!isPdf)
-    return {
-      valid: false as const,
-      error:
-        "Envie um arquivo PDF assinado pelo gov.br ou assinado manualmente.",
-    };
-  if (
-    !Number.isFinite(input.size) ||
-    input.size <= 0 ||
-    input.size > SIGNED_CERTIFICATE_MAX_BYTES
-  ) {
-    return {
-      valid: false as const,
-      error: "O certificado assinado deve ter no máximo 5 MB.",
-    };
-  }
-  return { valid: true as const };
-}
-
-/**
- * Guarda o PDF assinado em bucket privado. O valor retornado em `objectPath`
- * deve ser persistido em certificates.signedPdfUrl; uma URL pública nunca é
- * criada para o documento assinado.
- */
-export async function uploadSignedCertificatePdf(
-  adminId: number,
-  certificateId: number,
-  file: File
-) {
-  const validation = validateSignedCertificate({
-    mimeType: file.type,
-    size: file.size,
-    fileName: file.name,
-  });
-  if (!validation.valid) throw new UploadValidationError(validation.error, file.size > SIGNED_CERTIFICATE_MAX_BYTES ? 413 : 400);
-  const bytes = await readValidatedUpload(file, "application/pdf");
-  const supabase = await ensureBucket(SIGNED_CERTIFICATE_BUCKET, {
-    public: false,
-    mimeTypes: ["application/pdf"],
-    fileSizeLimit: SIGNED_CERTIFICATE_MAX_BYTES,
-  });
-  const objectPath = `admin/${adminId}/certificates/${certificateId}/${crypto.randomUUID()}.pdf`;
-  const { error } = await supabase.storage
-    .from(SIGNED_CERTIFICATE_BUCKET)
-    .upload(objectPath, bytes, {
-      contentType: "application/pdf",
-      cacheControl: "31536000",
-      upsert: false,
-    });
-  if (error) throw error;
-  return { objectPath };
 }
 
 export async function createSignedCertificateUrl(

@@ -25,8 +25,9 @@ const certificatesRouteSource = readFileSync(new URL("../app/api/user/certificat
   it("lista apenas certificados do próprio usuário e não expõe o caminho privado do PDF", () => {
     expect(certificatesRouteSource).toContain("getServerSession");
     expect(certificatesRouteSource).toContain("getCertificates(user.id)");
-    expect(certificatesRouteSource).toContain("hasSignedPdf: Boolean(certificate.signedPdfUrl)");
     expect(certificatesRouteSource).toMatch(/downloadUrl:\s*\n\s*certificate\.signedPdfUrl\s*\|\|\s*certificate\.certificateUrl\s*\n\s*\?\s*`\/api\/certificates\/\$\{certificate\.id\}\/download`\s*\n\s*:\s*null/);
     expect(certificatesRouteSource).not.toContain("signedPdfUrl: certificate.signedPdfUrl,");
+    expect(certificatesRouteSource).not.toContain("certificateTemplateId");
+    expect(certificatesRouteSource).not.toContain("includeSiteBranding");
   });
 });

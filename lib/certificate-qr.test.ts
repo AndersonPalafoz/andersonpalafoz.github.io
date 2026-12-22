@@ -15,13 +15,11 @@ describe("certificate verification QR contract", () => {
     expect(isCertificateCode(null)).toBe(false);
   });
 
-  it("uses the QR contract in both official PDF generators and the completion endpoint", () => {
+  it("uses the QR contract in the single PDF model and the completion endpoint", () => {
     const pdf = readFileSync(new URL("./certificate-pdf.ts", import.meta.url), "utf8");
-    const jsPdf = readFileSync(new URL("./certificate-pdf-generator.ts", import.meta.url), "utf8");
     const completion = readFileSync(new URL("../app/api/lessons/[id]/progress/route.ts", import.meta.url), "utf8");
     expect(pdf).toContain("generateCertificateQrDataUrl");
     expect(pdf).toContain("pdf.embedPng(qrDataUrl)");
-    expect(jsPdf).toContain("QRCode.toDataURL");
     expect(completion).toContain("issueCertificateIfEligible");
   });
 });
