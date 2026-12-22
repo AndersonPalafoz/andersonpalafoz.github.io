@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COURSE_CONTEXTS, classifyCourseContext, groupByCourseContext } from "./course-contexts";
+import { COURSE_CONTEXTS, classifyCourseContext, closedSelfEnrollmentContext, groupByCourseContext, isCourseContextId } from "./course-contexts";
 import { buildTeacherPendencias, totalPendencias } from "./teacher-pendencias";
 
 describe("course contexts", () => {
@@ -36,6 +36,21 @@ describe("course contexts", () => {
     expect(classifyCourseContext({ offerName: "Turma online A2" }).id).toBe("turma-online");
     expect(classifyCourseContext({ modality: "Presencial" }).id).toBe("presencial-residencia");
     expect(classifyCourseContext({}).id).toBe("individual-online");
+  });
+
+  it("explicit context wins over the name, so renaming never changes the rule", () => {
+    expect(classifyCourseContext({ explicitContextId: "turma-online", offerName: "Pacote presencial MegaWorks" }).id).toBe("turma-online");
+    expect(classifyCourseContext({ explicitContextId: "megaworks", offerName: "Turma online" }).id).toBe("megaworks");
+    expect(classifyCourseContext({ explicitContextId: "invalido", offerName: "Turma online" }).id).toBe("turma-online");
+    expect(isCourseContextId("pacote-online")).toBe(true);
+    expect(isCourseContextId("pacote")).toBe(false);
+  });
+
+  it("closed enrollment contexts block self-enrollment regardless of format", () => {
+    expect(closedSelfEnrollmentContext({ explicitContextId: "simal-estudantes", offerName: "Turma online" })?.id).toBe("simal-estudantes");
+    expect(closedSelfEnrollmentContext({ institution: "MegaWorks" })?.enrollmentOpen).toBe(false);
+    expect(closedSelfEnrollmentContext({ explicitContextId: "turma-online", institution: "MegaWorks" })).toBeNull();
+    expect(closedSelfEnrollmentContext({ offerName: "Individual online" })).toBeNull();
   });
 
   it("groups a student enrolled in several contexts without duplicating taxonomy order", () => {

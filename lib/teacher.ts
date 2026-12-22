@@ -3,6 +3,7 @@ import { activities, certificates, courseOffers, courseOfferTeacherAssignments, 
 import { and, desc, eq, inArray, isNull, isNotNull } from "drizzle-orm";
 import { buildTeacherPendencias } from "@/lib/teacher-pendencias";
 import { groupByCourseContext } from "@/lib/course-contexts";
+import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 
 type TeacherUser = typeof users.$inferSelect;
@@ -145,8 +146,10 @@ export async function getTeacherCourseContexts(userEmail?: string) {
     db.query.courses.findMany({ where: isNull(courses.deletedAt), columns: { id: true, title: true, category: true } }),
   ]);
   const courseById = new Map(allCourses.map((c) => [c.id, c]));
+  const contextAssignments = await loadContextAssignments();
   const visible = offers.filter((offer) => allowed === null || allowed.has(offer.courseId));
   return groupByCourseContext(visible, (offer) => ({
+    explicitContextId: explicitContextId(contextAssignments, ["offer", offer.id], ["course", offer.courseId]),
     institution: offer.institution,
     offerName: offer.offerName,
     courseTitle: courseById.get(offer.courseId)?.title,

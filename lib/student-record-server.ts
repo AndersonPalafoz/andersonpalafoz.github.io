@@ -25,6 +25,12 @@ import { db } from "@/lib/db";
 import { requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 import { isAdminRole } from "@/lib/role-capabilities";
 import { classifyCourseContext, type CourseContext } from "@/lib/course-contexts";
+import {
+  explicitContextId,
+  loadContextAssignments,
+  loadManualPayments,
+  type ManualPaymentRecord,
+} from "@/lib/course-context-server";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
 import {
   attendanceEntryFromMap,
@@ -76,6 +82,7 @@ export interface StudentEnrollmentRecord {
   }>;
   gradesAverage: number | null;
   payment: PaymentSummary;
+  manualPayments: Array<{ id: number; amount: string; paidAt: string; method: string; note: string | null }>;
   certificatePending: boolean;
 }
 
@@ -179,6 +186,23 @@ export async function loadStudentRecords(): Promise<{
     db.query.externalClassTeacherAssignments.findMany(),
     db.query.courses.findMany({ where: isNull(courses.deletedAt) }),
   ]);
+  const [contextAssignments, manualPaymentRows] = await Promise.all([
+    loadContextAssignments(),
+    loadManualPayments(),
+  ]);
+  const manualFor = (match: (payment: ManualPaymentRecord) => boolean) =>
+    manualPaymentRows.filter(match);
+  const serializeManual = (rows: ManualPaymentRecord[]) =>
+    rows
+      .slice()
+      .sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime())
+      .map((row) => ({
+        id: row.id,
+        amount: row.amount,
+        paidAt: row.paidAt.toISOString(),
+        method: row.method,
+        note: row.note,
+      }));
 
   const scopedOfferIds = new Set(
     allOffers
@@ -368,12 +392,18 @@ export async function loadStudentRecords(): Promise<{
       seenOfferIds.add(offer.id);
       const course = courseById.get(offer.courseId);
       const context = classifyCourseContext({
+        explicitContextId: explicitContextId(contextAssignments, ["offer", offer.id], ["course", offer.courseId]),
         institution: offer.institution,
         offerName: offer.offerName,
         courseTitle: course?.title,
         category: course?.category,
         modality: offer.modality,
       });
+      const offerManualPayments = manualFor(
+        (payment) =>
+          payment.courseOfferStudentId === student.id ||
+          (payment.offerId === offer.id && payment.userId !== null && payment.userId === userId),
+      );
       const entries: AttendanceEntry[] = [];
       for (const row of offerAttendance.filter((a) => a.offerId === offer.id)) {
         const entry = attendanceEntryFromMap(row.attendanceData, row.date, [student.id]);
@@ -426,10 +456,12 @@ export async function loadStudentRecords(): Promise<{
           contextId: context.id,
           enrollmentStatus: student.status,
           fulfilledAt: purchaseRows.filter((p) => p.userId === userId && p.courseId === offer.courseId).map((p) => p.fulfilledAt),
+          manualPayments: offerManualPayments,
           presenceCount: attendance.present + attendance.late,
           offerName: offer.offerName,
           courseTitle: course?.title,
         }),
+        manualPayments: serializeManual(offerManualPayments),
         certificatePending: completed && !certificateCourseIds.has(offer.courseId),
       });
     }
@@ -440,11 +472,17 @@ export async function loadStudentRecords(): Promise<{
       // Se já existe oferta ligada a esta turma na ficha, não duplicar.
       if (offers.some((offer) => offer.sourceExternalClassId === cls.id && seenOfferIds.has(offer.id))) continue;
       const context = classifyCourseContext({
+        explicitContextId: explicitContextId(contextAssignments, ["external_class", cls.id]),
         institution: cls.institution,
         offerName: cls.className,
         courseTitle: cls.courseName,
         modality: cls.modality,
       });
+      const classManualPayments = manualFor(
+        (payment) =>
+          payment.externalStudentId === student.id ||
+          (payment.externalClassId === cls.id && payment.userId !== null && payment.userId === userId),
+      );
       const entries: AttendanceEntry[] = [];
       for (const row of externalAttendance.filter((a) => a.externalClassId === cls.id)) {
         const entry = attendanceEntryFromMap(row.attendanceData, row.date, [student.id]);
@@ -487,10 +525,12 @@ export async function loadStudentRecords(): Promise<{
           contextId: context.id,
           enrollmentStatus: student.status,
           fulfilledAt: [],
+          manualPayments: classManualPayments,
           presenceCount: attendance.present + attendance.late,
           offerName: cls.className,
           courseTitle: cls.courseName,
         }),
+        manualPayments: serializeManual(classManualPayments),
         certificatePending: completed && myCertificates.length === 0,
       });
     }
@@ -499,10 +539,18 @@ export async function loadStudentRecords(): Promise<{
       if (enrollmentRecords.some((record) => record.courseId === enrollment.courseId)) continue;
       const course = courseById.get(enrollment.courseId);
       const context = classifyCourseContext({
+        explicitContextId: explicitContextId(contextAssignments, ["course", enrollment.courseId]),
         courseTitle: course?.title,
         category: course?.category,
         modality: course?.modality,
       });
+      const courseManualPayments = manualFor(
+        (payment) =>
+          payment.courseId === enrollment.courseId &&
+          payment.offerId === null &&
+          payment.userId !== null &&
+          payment.userId === userId,
+      );
       const entries: AttendanceEntry[] = [];
       if (userId) {
         for (const attendance of attendanceRows.filter((a) => a.studentId === userId)) {
@@ -538,9 +586,11 @@ export async function loadStudentRecords(): Promise<{
           contextId: context.id,
           enrollmentStatus: enrollment.status,
           fulfilledAt: purchaseRows.filter((p) => p.userId === userId && p.courseId === enrollment.courseId).map((p) => p.fulfilledAt),
+          manualPayments: courseManualPayments,
           presenceCount: attendance.present + attendance.late,
           courseTitle: course?.title,
         }),
+        manualPayments: serializeManual(courseManualPayments),
         certificatePending: Boolean(enrollment.completedAt) && !certificateCourseIds.has(enrollment.courseId),
       });
     }
@@ -628,6 +678,15 @@ export async function loadStudentRecords(): Promise<{
     for (const cert of myCertificates) {
       history.push({ at: iso(cert.issuedAt) ?? "", label: "Certificado de conclusão emitido", detail: courseById.get(cert.courseId)?.title ?? cert.level });
     }
+    for (const enrollment of enrollmentRecords) {
+      for (const payment of enrollment.manualPayments) {
+        history.push({
+          at: payment.paidAt,
+          label: `Pagamento manual (Pix) registrado: ${enrollment.title}`,
+          detail: `${Number(payment.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}${payment.note ? ` · ${payment.note}` : ""}`,
+        });
+      }
+    }
     for (const message of messages) {
       history.push({ at: message.createdAt, label: message.direction === "sent" ? "Mensagem interna enviada ao aluno" : "Mensagem interna recebida do aluno", detail: message.subject });
     }
@@ -692,6 +751,7 @@ export async function loadStudentRecords(): Promise<{
       offerId: offer.id,
       classId: offer.sourceExternalClassId ?? null,
       contextId: classifyCourseContext({
+        explicitContextId: explicitContextId(contextAssignments, ["offer", offer.id], ["course", offer.courseId]),
         institution: offer.institution,
         offerName: offer.offerName,
         courseTitle: courseById.get(offer.courseId)?.title,
@@ -708,6 +768,7 @@ export async function loadStudentRecords(): Promise<{
         offerId: null,
         classId: cls.id,
         contextId: classifyCourseContext({
+          explicitContextId: explicitContextId(contextAssignments, ["external_class", cls.id]),
           institution: cls.institution,
           offerName: cls.className,
           courseTitle: cls.courseName,

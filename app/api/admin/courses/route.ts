@@ -4,6 +4,8 @@ import { z } from "zod";
 import { getCourses, getTrashCourses, createCourse, updateCourse, softDeleteCourse, restoreCourse, deleteCourse } from "@/lib/db";
 import { requireTeacherOrAdmin, canManageCourse } from "@/lib/admin-auth";
 import { validateCourseTypeFields } from "@/lib/course-types";
+import { classifyCourseContext, COURSE_CONTEXT_IDS, type CourseContextId } from "@/lib/course-contexts";
+import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
 
 const coursePayloadSchema = z.object({
   title: z.string().trim().min(1, "O título do curso é obrigatório.").max(255),
@@ -36,6 +38,8 @@ const coursePayloadSchema = z.object({
   courseType: z.number().int().min(1).max(5).optional(),
   externalRedirectUrl: z.string().trim().max(1000).optional().nullable(),
   syncModality: z.enum(["none", "online_individual", "online_group", "presencial"]).optional(),
+  // Contexto real explícito (preço/regra). null/vazio = sugestão pelo nome.
+  contextId: z.enum(COURSE_CONTEXT_IDS as [CourseContextId, ...CourseContextId[]]).nullable().optional(),
 });
 
 const createCourseSchema = coursePayloadSchema.extend({
@@ -74,7 +78,16 @@ export async function GET(request: NextRequest) {
     }
 
     const courses = await getCourses(instructorFilter);
-    return NextResponse.json(courses);
+    const assignments = await loadContextAssignments();
+    return NextResponse.json(courses.map((course) => ({
+      ...course,
+      contextId: explicitContextId(assignments, ["course", course.id]),
+      suggestedContextId: classifyCourseContext({
+        courseTitle: course.title,
+        category: course.category,
+        modality: course.modality,
+      }).id,
+    })));
   } catch (error) {
     console.error("Error fetching courses:", error);
     return NextResponse.json({ error: "Não foi possível carregar os cursos.", code: "COURSES_FETCH_FAILED" }, { status: 500 });
@@ -91,11 +104,15 @@ export async function POST(request: NextRequest) {
     const payload = parsePayload(await request.json());
     if (payload.error || !payload.data) return NextResponse.json({ error: payload.error || "Os dados do curso são inválidos.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
 
+    const { contextId, ...courseData } = payload.data;
     const course = await createCourse({
-      ...payload.data,
+      ...courseData,
       ...(admin.user.role === "professor" ? { instructor: admin.user.name || admin.user.email || "Professor" } : {}),
     } as unknown as Parameters<typeof createCourse>[0]);
-    return NextResponse.json(course, { status: 201 });
+    if (contextId !== undefined) {
+      await setContextAssignment({ entityType: "course", entityId: course[0].id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
+    }
+    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }], { status: 201 });
   } catch (error) {
     console.error("Error creating course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível criar o curso.", code: "COURSE_CREATE_FAILED" }, { status: 500 });
@@ -123,8 +140,18 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Professores só podem gerenciar seus próprios cursos.", code: "COURSE_FORBIDDEN" }, { status: 403 });
     }
 
-    const course = await updateCourse(id, payload.data as unknown as Parameters<typeof updateCourse>[1]);
-    return NextResponse.json(course);
+    const { contextId, ...courseData } = payload.data;
+    const course = await updateCourse(id, courseData as unknown as Parameters<typeof updateCourse>[1]);
+    if (contextId !== undefined) {
+      const saved = await setContextAssignment({ entityType: "course", entityId: id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
+      if (!saved) {
+        return NextResponse.json(
+          { error: "Curso salvo, mas o contexto explícito não foi gravado. Tente salvar de novo.", code: "COURSE_CONTEXT_SAVE_FAILED" },
+          { status: 503 },
+        );
+      }
+    }
+    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }]);
   } catch (error) {
     console.error("Error updating course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível atualizar o curso.", code: "COURSE_UPDATE_FAILED" }, { status: 500 });

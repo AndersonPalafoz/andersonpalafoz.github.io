@@ -67,6 +67,30 @@ describe("ficha única: pagamento por tipo de curso", () => {
     expect(withinGrace.overdue).toBe(false);
   });
 
+  it("Pix manual registrado confirma o mês e não acusa atraso", () => {
+    const pix = paymentSummary({
+      contextId: "turma-online",
+      enrollmentStatus: "active",
+      fulfilledAt: [],
+      manualPayments: [{ paidAt: new Date(2026, 11, 10, 12), amount: "450.00", method: "pix" }],
+      presenceCount: 0,
+      today: afterGrace,
+    });
+    expect(pix.overdue).toBe(false);
+    expect(pix.statusLabel).toContain("confirmado");
+    expect(pix.detail).toContain("Pix manual registrado");
+    expect(pix.detail).toContain("450");
+    const lastMonth = paymentSummary({
+      contextId: "turma-online",
+      enrollmentStatus: "active",
+      fulfilledAt: [],
+      manualPayments: [{ paidAt: new Date(2026, 10, 10, 12), amount: "450.00" }],
+      presenceCount: 0,
+      today: afterGrace,
+    });
+    expect(lastMonth.overdue).toBe(true);
+  });
+
   it("pacote 4/8 com saldo pelas presenças, sem inventar tamanho", () => {
     const pack = paymentSummary({ contextId: "pacote-online", fulfilledAt: [], presenceCount: 3, offerName: "Pacote 8 aulas online" });
     expect(pack.packageTotal).toBe(8);
