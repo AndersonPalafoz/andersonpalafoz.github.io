@@ -14,7 +14,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
 import { matchesUploadContent, UploadValidationError } from "@/lib/upload-content";
 import { uploadAvatar, AVATAR_MAX_BYTES } from "@/lib/avatar";
 import { uploadEducationalImage } from "@/lib/media-image";
-import { getLearningAudioObjectPath, uploadCertificateTemplate, uploadLearningAudio, uploadSignedCertificatePdf } from "@/lib/learning-storage";
+import { getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
 
 const signatures: [string, number[]][] = [
   ["image/jpeg", [0xff, 0xd8, 0xff, 0xe0]],
@@ -64,9 +64,6 @@ describe("verificação de conteúdo em uploads", () => {
     ["avatar", (f: File) => uploadAvatar(1, f), "image/png", "foto.png"],
     ["imagem", (f: File) => uploadEducationalImage(1, f, "assessment"), "image/png", "imagem.png"],
     ["áudio", (f: File) => uploadLearningAudio(1, f, "student-attempt"), "audio/webm", "audio.webm"],
-    ["PDF assinado", (f: File) => uploadSignedCertificatePdf(1, 2, f), "application/pdf", "certificado.pdf"],
-    ["modelo PDF", (f: File) => uploadCertificateTemplate(1, f), "application/pdf", "modelo.pdf"],
-    ["modelo DOCX", (f: File) => uploadCertificateTemplate(1, f), docxMime, "modelo.docx"],
   ] as const)("rejeita %s disfarçado antes de acessar o armazenamento", async (_label, upload, type, name) => {
     await expect(upload(file(strToU8("conteúdo inválido"), name, type))).rejects.toBeInstanceOf(UploadValidationError);
     expect(mocks.createClient).not.toHaveBeenCalled();
@@ -76,9 +73,6 @@ describe("verificação de conteúdo em uploads", () => {
     ["avatar", (f: File) => uploadAvatar(1, f), signatures[1][0], signatures[1][1], "foto.png"],
     ["imagem", (f: File) => uploadEducationalImage(1, f, "assessment"), signatures[1][0], signatures[1][1], "imagem.png"],
     ["áudio", (f: File) => uploadLearningAudio(1, f, "student-attempt"), signatures[4][0], signatures[4][1], "audio.webm"],
-    ["PDF assinado", (f: File) => uploadSignedCertificatePdf(1, 2, f), signatures[9][0], signatures[9][1], "certificado.pdf"],
-    ["modelo DOCX", (f: File) => uploadCertificateTemplate(1, f), docxMime, docx, "modelo.docx"],
-    ["modelo PDF genérico", (f: File) => uploadCertificateTemplate(1, f), "application/octet-stream", signatures[9][1], "modelo.pdf"],
   ] as const)("armazena os bytes verificados de %s", async (_label, upload, type, content, name) => {
     const bytes = new Uint8Array(content);
     await upload(file(bytes, name, type));
@@ -115,11 +109,6 @@ describe("verificação de conteúdo em uploads", () => {
     expect(mocks.upload).not.toHaveBeenCalled();
   });
 
-  it("não confunde a extensão do nome com o MIME verificado", async () => {
-    await uploadCertificateTemplate(1, file(signatures[9][1], "modelo.png", "application/pdf"));
-    expect(mocks.upload.mock.calls[0][0]).toMatch(/\.pdf$/);
-    expect(mocks.upload.mock.calls[0][2].contentType).toBe("application/pdf");
-  });
 
   it("rejeita arquivo acima do limite antes de ler os bytes ou acessar armazenamento", async () => {
     const oversized = file(new Uint8Array(AVATAR_MAX_BYTES + 1), "foto.png", "image/png");

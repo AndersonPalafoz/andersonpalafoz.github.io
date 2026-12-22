@@ -1,61 +1,52 @@
 import Link from "next/link";
-import { ArrowLeft, FileSignature, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, Award, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { AdminCertificateWorkflow } from "@/components/admin-certificate-workflow";
-import { CertificateWorkspaceProvider } from "@/components/certificate-workspace-context";
+import { CertificateIssuedList } from "@/components/certificate-issued-list";
 
 export const metadata = {
   title: "Certificados | Administração",
-  description: "Emita, revise, assine e gerencie modelos de certificados em um fluxo operacional seguro.",
+  description: "Consulte os certificados gerados automaticamente na conclusão dos cursos.",
 };
 
 export default async function AdminCertificatesPage() {
   const session = await getServerSession(authOptions);
   if (
     !session?.user ||
-    (session.user.role !== "admin" && session.user.role !== "super_admin" && session.user.role !== "professor")
+    (session.user.role !== "admin" &&
+      session.user.role !== "super_admin" &&
+      session.user.role !== "professor")
   ) {
     redirect("/login?callbackUrl=/admin/certificados");
   }
 
   return (
     <div className="site-shell min-h-screen px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-      <CertificateWorkspaceProvider>
-      <div className="container space-y-10 py-0">
+      <div className="container space-y-8 py-0">
         <header className="dashboard-hero flex flex-col gap-5 rounded-3xl p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
             <div className="section-kicker">
-              <ShieldCheck size={16} /> Certificados
+              <ShieldCheck size={16} aria-hidden="true" /> Certificados
             </div>
             <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
-              <FileSignature className="text-primary" /> Certificados
+              <Award className="text-primary" aria-hidden="true" /> Certificados
             </h1>
-            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Eu emito, reviso e assino os certificados por aqui — pelo gerador oficial, com modelos e pendências. O laboratório com Fabric, Konva e GrapesJS fica separado, só para experimentação, e não participa da emissão oficial.
+            <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+              Um único modelo, preenchido com os dados do aluno e do curso, gerado automaticamente
+              quando o aluno conclui o curso.
             </p>
           </div>
           <Link
             href="/admin"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-3 text-sm font-bold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted sm:w-fit"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-3 text-base font-bold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-muted sm:w-fit"
           >
-            <ArrowLeft size={16} /> Voltar ao painel
+            <ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel
           </Link>
         </header>
 
-        <section className="space-y-4">
-          <div className="flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="text-primary" size={20} />
-              <h2 className="text-xl font-black text-foreground">Fluxo de produção do certificado</h2>
-            </div>
-            <span className="w-fit rounded-full border border-border/70 bg-card px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">3 etapas oficiais · laboratório experimental separado</span>
-          </div>
-          <AdminCertificateWorkflow />
-        </section>
+        <CertificateIssuedList />
       </div>
-      </CertificateWorkspaceProvider>
     </div>
   );
 }

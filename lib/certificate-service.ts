@@ -1,23 +1,29 @@
-import { and, eq } from "drizzle-orm";
-import { lessonProgress, users } from "@/drizzle/schema";
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import crypto from "node:crypto";
+import {
+  courseOffers,
+  courseOfferStudents,
+  enrollments,
+  lessonProgress,
+  users,
+} from "@/drizzle/schema";
 import { buildCertificatePdf } from "@/lib/certificate-pdf";
+import { hasCourseProgressAccess } from "@/lib/course-access";
 import {
   createCertificate,
   db,
   getCertificateByUserCourse,
-  getCertificateTemplateById,
   getCourseById,
   getLessonsByModule,
   getModulesByCourse,
 } from "@/lib/db";
-import {
-  downloadCertificateTemplate,
-  uploadCertificatePdf,
-} from "@/lib/learning-storage";
-import crypto from "node:crypto";
-import { loadOfficialPrincipalLogoBytes } from "@/lib/brand-assets-server";
-import { parseCertificateComposition } from "@/lib/certificate-composition";
-import { hasCourseProgressAccess } from "@/lib/course-access";
+import { uploadCertificatePdf } from "@/lib/learning-storage";
+
+export type CertificateCompletionSource =
+  | "lessons"
+  | "enrollment"
+  | "course-offer"
+  | null;
 
 export async function getCourseCompletion(userId: number, courseId: number) {
   const modules = await getModulesByCourse(courseId);
@@ -26,17 +32,19 @@ export async function getCourseCompletion(userId: number, courseId: number) {
     const lessons = await getLessonsByModule(courseModule.id);
     lessonIds.push(...lessons.map(lesson => lesson.id));
   }
-  if (lessonIds.length === 0)
+  if (lessonIds.length === 0) {
     return { percentage: 0, completedCount: 0, totalLessons: 0 };
+  }
+
   const progressRows = await db.query.lessonProgress.findMany({
     where: and(
       eq(lessonProgress.userId, userId),
-      eq(lessonProgress.completed, 1)
+      eq(lessonProgress.completed, 1),
+      inArray(lessonProgress.lessonId, lessonIds),
     ),
+    columns: { lessonId: true },
   });
-  const completedCount = progressRows.filter(row =>
-    lessonIds.includes(row.lessonId)
-  ).length;
+  const completedCount = new Set(progressRows.map(row => row.lessonId)).size;
   return {
     percentage: Math.round((completedCount / lessonIds.length) * 100),
     completedCount,
@@ -44,132 +52,141 @@ export async function getCourseCompletion(userId: number, courseId: number) {
   };
 }
 
-export async function issueCertificateIfEligible(
+async function getRecordedCompletionSource(
   userId: number,
   courseId: number,
-  options?: { includeSiteBranding?: boolean; templateId?: number | null }
-) {
+): Promise<CertificateCompletionSource> {
+  const enrollment = await db.query.enrollments.findFirst({
+    where: and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId)),
+    columns: { status: true, completedAt: true },
+  });
+  if (enrollment?.status === "completed" || enrollment?.completedAt) {
+    return "enrollment";
+  }
+
+  const offers = await db.query.courseOffers.findMany({
+    where: and(eq(courseOffers.courseId, courseId), isNull(courseOffers.deletedAt)),
+    columns: { id: true },
+  });
+  if (!offers.length) return null;
+
+  const offerStudent = await db.query.courseOfferStudents.findFirst({
+    where: and(
+      inArray(courseOfferStudents.offerId, offers.map(offer => offer.id)),
+      eq(courseOfferStudents.userId, userId),
+    ),
+    columns: { status: true, completedAt: true },
+  });
+  return offerStudent?.status === "completed" || offerStudent?.completedAt
+    ? "course-offer"
+    : null;
+}
+
+/**
+ * Emissão automática e idempotente do certificado único.
+ *
+ * A conclusão pode vir de 100% das aulas do curso interno ou do estado de
+ * conclusão já registrado na matrícula/oferta. Cursos externos/corporativos
+ * (tipo 4) não recebem certificado do site automaticamente, porque a regra
+ * institucional deles não deve ser misturada com a dos cursos próprios.
+ */
+export async function issueCertificateIfEligible(userId: number, courseId: number) {
   const course = await getCourseById(courseId);
   if (!course) throw new Error("Curso não encontrado.");
-  const completion = await getCourseCompletion(userId, courseId);
-  const student = await db.query.users.findFirst({
-    where: eq(users.id, userId),
-  });
-  const existing = await getCertificateByUserCourse(userId, courseId);
-  const isExternalCourse = course.courseType === 4;
 
-  // Emissão automática (sem decisão administrativa explícita) exige conta
-  // aprovada e vínculo real com o curso. A emissão manual do admin passa
-  // opções e continua sendo uma decisão registrada do administrador.
-  if (!options && !(await hasCourseProgressAccess(student ?? null, course))) {
-    return {
-      eligible: false,
-      percentage: completion.percentage,
-      certificate: null,
-      course,
-      student,
-    };
-  }
+  const [completion, student, existing] = await Promise.all([
+    getCourseCompletion(userId, courseId),
+    db.query.users.findFirst({ where: eq(users.id, userId) }),
+    getCertificateByUserCourse(userId, courseId),
+  ]);
 
-  // A emissão externa exige decisão do administrador; o endpoint administrativo é o lugar adequado para registrá-la.
-  if (
-    isExternalCourse &&
-    options?.includeSiteBranding === undefined &&
-    !existing
-  ) {
-    return {
-      eligible: completion.percentage >= 100,
-      requiresBrandingDecision: true,
-      percentage: completion.percentage,
-      certificate: null,
-      course,
-      student,
-    };
-  }
-  if (completion.percentage < 100) {
-    return {
-      eligible: false,
-      percentage: completion.percentage,
-      certificate: existing || null,
-      course,
-      student,
-    };
-  }
   if (existing) {
     return {
       eligible: true,
-      percentage: completion.percentage,
+      percentage: 100,
+      completionSource: null as CertificateCompletionSource,
       certificate: existing,
       course,
       student,
     };
   }
 
-  const template = options?.templateId
-    ? await getCertificateTemplateById(options.templateId)
-    : null;
-  if (options?.templateId && !template)
-    throw new Error("Modelo de certificado não encontrado.");
-  const includeSiteBranding =
-    options?.includeSiteBranding ?? template?.includeSiteBranding ?? true;
-  let templateBackgroundBytes: Uint8Array | undefined = undefined;
-  if (template?.templateUrl) {
-    const rawBytes = await downloadCertificateTemplate(template.templateUrl);
-    // Se o arquivo for DOCX (identificado pela extensão .docx no URL ou pelos bytes mágicos PK),
-    // geramos um fundo PDF compatível para que o gerador de PDF não corrompa o stream binário.
-    const isDocx =
-      template.templateUrl.toLowerCase().endsWith(".docx") ||
-      (rawBytes.length > 4 &&
-        rawBytes[0] === 0x50 &&
-        rawBytes[1] === 0x4b &&
-        rawBytes[2] === 0x03 &&
-        rawBytes[3] === 0x04);
-    if (isDocx) {
-      // Como o PDF-lib não interpreta DOCX diretamente, criamos uma folha padrão limpa
-      // e aplicamos o layout institucional com base no nome do template e da instituição.
-      templateBackgroundBytes = undefined;
-    } else {
-      templateBackgroundBytes = rawBytes;
-    }
+  if (!(await hasCourseProgressAccess(student ?? null, course))) {
+    return {
+      eligible: false,
+      percentage: completion.percentage,
+      completionSource: null as CertificateCompletionSource,
+      certificate: null,
+      course,
+      student,
+    };
   }
 
-  const [logoBytes] = await Promise.all([
-    includeSiteBranding
-      ? loadOfficialPrincipalLogoBytes().catch(() => undefined)
-      : Promise.resolve(undefined),
-  ]);
-  // A emissão automática usa o mesmo contrato da prévia e da emissão manual.
-  // A normalização também mantém compatibilidade com os mapeamentos legados.
-  const composition = parseCertificateComposition(template?.fieldMappings || null);
+  if (course.courseType === 4) {
+    return {
+      eligible: false,
+      percentage: completion.percentage,
+      completionSource: null as CertificateCompletionSource,
+      certificate: null,
+      course,
+      student,
+    };
+  }
+
+  const completionSource: CertificateCompletionSource =
+    completion.totalLessons > 0 && completion.percentage >= 100
+      ? "lessons"
+      : await getRecordedCompletionSource(userId, courseId);
+
+  if (!completionSource) {
+    return {
+      eligible: false,
+      percentage: completion.percentage,
+      completionSource,
+      certificate: null,
+      course,
+      student,
+    };
+  }
+
+  const studentName = student?.name?.trim();
+  const courseTitle = course.title?.trim();
+  const level = course.level?.trim();
+  if (!studentName || !courseTitle || !level) {
+    return {
+      eligible: false,
+      percentage: 100,
+      completionSource,
+      certificate: null,
+      course,
+      student,
+    };
+  }
 
   const certificateCode = `AP-CERT-${courseId}-${userId}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   const bytes = await buildCertificatePdf({
-    studentName: student?.name || "Aluno(a)",
-    courseTitle: course.title,
-    level: course.level,
+    studentName,
+    courseTitle,
+    level,
     issuedAt: new Date(),
     certificateCode,
-    workloadHours: course.workloadHours || 40,
-    includeSiteBranding,
-    logoBytes,
-    institutionName: template?.institution || undefined,
-    templateBackgroundBytes,
-    composition,
+    // A coluna de carga horária tem padrão histórico de 40h no banco; sem
+    // distinguir valor informado de padrão, ela não entra no documento.
+    workloadHours: null,
   });
   const uploaded = await uploadCertificatePdf(userId, courseId, bytes);
   const certificate = await createCertificate({
     userId,
     courseId,
-    level: course.level,
+    level,
     certificateCode,
     certificateUrl: uploaded.url,
-    certificateTemplateId: template?.id ?? null,
-    includeSiteBranding,
   });
+
   return {
     eligible: true,
-    requiresBrandingDecision: false,
-    percentage: completion.percentage,
+    percentage: 100,
+    completionSource,
     certificate,
     course,
     student,

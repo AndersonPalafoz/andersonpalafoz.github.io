@@ -10,7 +10,7 @@ describe("Profile Learning History & Certificates Component", () => {
     expect(componentSource).toContain("Certificados e Conquistas");
     expect(componentSource).toContain("/api/user/historico");
     expect(componentSource).toContain("/api/user/certificates");
-    expect(componentSource).toContain("Baixar PDF Assinado");
+    expect(componentSource).toContain("Baixar PDF");
     expect(componentSource).toContain("CertificateShareButton");
     expect(historyRouteSource).toContain("getUserEnrollments(dbUser.id)");
     expect(historyRouteSource).toContain("enrollments,");
