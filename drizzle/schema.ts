@@ -51,9 +51,7 @@ export const lessonProgressApprovalStatusEnum = pgEnum(
  * Extend this file with additional tables as your product grows.
  * Columns use camelCase to match both database fields and generated types.
  */
-export const users = pgTable(
-  "users",
-  {
+export const users = pgTable("users", {
   /**
    * Surrogate primary key. Auto-incremented numeric value managed by the database.
    * Use this for relations between tables.
@@ -995,9 +993,7 @@ export const externalClassTeacherAssignments = pgTable(
 export type ExternalClassTeacherAssignment = typeof externalClassTeacherAssignments.$inferSelect;
 export type InsertExternalClassTeacherAssignment = typeof externalClassTeacherAssignments.$inferInsert;
 
-export const externalStudents = pgTable(
-  "external_students",
-  {
+export const externalStudents = pgTable("external_students", {
   id: serial("id").primaryKey(),
   externalClassId: integer("externalClassId")
     .notNull()
@@ -1055,9 +1051,7 @@ export type InsertMediaAsset = typeof mediaAssets.$inferInsert;
 /**
  * External Classes Attendance, Grades & Materials
  */
-export const externalClassAttendance = pgTable(
-  "external_class_attendance",
-  {
+export const externalClassAttendance = pgTable("external_class_attendance", {
   id: serial("id").primaryKey(),
   externalClassId: integer("externalClassId")
     .notNull()
