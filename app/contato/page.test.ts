@@ -10,7 +10,8 @@ const formSource = readFileSync(
 describe("contact page contract", () => {
   it("keeps the public metadata and primary navigation destinations", () => {
     expect(pageSource).toContain('title: "Contato | Anderson Palafoz"');
-    expect(pageSource).toContain('canonical: "/contato"');
+    expect(pageSource).toContain('publicMetadata({');
+    expect(pageSource).toContain('path: "/contato"');
     expect(pageSource).toContain('href="#mensagem"');
     expect(pageSource).toContain('href="/cursos"');
     expect(pageSource).toContain('id="faq"');
