@@ -11,7 +11,8 @@ type IssuedCertificate = {
   certificateCode: string | null;
   issuedAt: string | null;
   hasPdf: boolean;
-  status: "available" | "pdf-missing";
+  status: "available" | "pdf-missing" | "revoked";
+  revoked?: boolean;
   downloadUrl: string | null;
 };
 
@@ -28,6 +29,31 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  async function toggleRevoked(certificate: IssuedCertificate) {
+    const action = certificate.revoked ? "reativar" : "revogar";
+    if (!window.confirm(`Deseja ${action} o certificado de ${certificate.studentName}?`)) return;
+    setBusyId(certificate.id);
+    try {
+      const response = await fetch(`/api/admin/certificates/${certificate.id}/revoke`, {
+        method: certificate.revoked ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: certificate.revoked ? undefined : JSON.stringify({}),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "Não foi possível concluir a ação.");
+      setCertificates(current => current.map(item =>
+        item.id === certificate.id
+          ? { ...item, revoked: !certificate.revoked, status: !certificate.revoked ? "revoked" : item.hasPdf ? "available" : "pdf-missing" }
+          : item,
+      ));
+    } catch (actionError) {
+      window.alert(actionError instanceof Error ? actionError.message : "Não foi possível concluir a ação.");
+    } finally {
+      setBusyId(null);
+    }
+  }
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -141,7 +167,11 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
                     Emitido em {formatDate(certificate.issuedAt)}
                     {certificate.certificateCode ? ` · Código ${certificate.certificateCode}` : " · Código não registrado"}
                   </p>
-                  {certificate.hasPdf ? (
+                  {certificate.revoked ? (
+                    <p className="inline-flex items-center gap-2 text-base font-bold text-destructive">
+                      <TriangleAlert size={18} aria-hidden="true" /> Certificado revogado
+                    </p>
+                  ) : certificate.hasPdf ? (
                     <p className="inline-flex items-center gap-2 text-base font-bold text-success-700 dark:text-success-300">
                       <ShieldCheck size={18} aria-hidden="true" /> PDF disponível
                     </p>
@@ -151,6 +181,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
                     </p>
                   )}
                 </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-3">
                 {certificate.downloadUrl ? (
                   <a
                     href={certificate.downloadUrl}
@@ -161,6 +192,17 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
                     <Download size={18} aria-hidden="true" /> Baixar PDF
                   </a>
                 ) : null}
+                {!teacherView ? (
+                  <button
+                    type="button"
+                    disabled={busyId === certificate.id}
+                    onClick={() => void toggleRevoked(certificate)}
+                    className="inline-flex min-h-12 items-center justify-center rounded-full border border-destructive/40 px-5 py-3 text-base font-black text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
+                  >
+                    {busyId === certificate.id ? "Aguarde…" : certificate.revoked ? "Reativar" : "Revogar"}
+                  </button>
+                ) : null}
+                </div>
               </div>
             </article>
           ))}

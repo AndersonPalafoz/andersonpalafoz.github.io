@@ -163,7 +163,10 @@ export async function issueCertificateIfEligible(userId: number, courseId: numbe
     };
   }
 
-  const certificateCode = `AP-CERT-${courseId}-${userId}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  // Código com 128 bits aleatórios e sem IDs embutidos: o código é a
+  // credencial da verificação pública, então não pode ser enumerável
+  // (antes eram 32 bits + curso/usuário no próprio código).
+  const certificateCode = `AP-CERT-${crypto.randomBytes(16).toString("hex").toUpperCase()}`;
   const bytes = await buildCertificatePdf({
     studentName,
     courseTitle,
