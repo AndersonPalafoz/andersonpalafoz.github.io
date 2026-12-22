@@ -54,6 +54,8 @@ const structuredData = {
       url: "https://andersonpalafoz.vercel.app/sobre",
       sameAs: [
         "https://instagram.com/andersonpalafoz",
+        "https://www.threads.net/@andersonpalafoz",
+        "https://lattes.cnpq.br/9659285158215541",
         "https://www.linkedin.com/in/andersonpalafoz/",
         "https://www.facebook.com/APalafoz/",
       ],

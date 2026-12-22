@@ -17,22 +17,52 @@ export const metadata = publicMetadata({ title: "Sobre Anderson Bacelar Palafoz 
 
 const timelineEvents = [
   {
+    period: "2019–2021 — UFBA/CNPq",
+    titulo: "Iniciação científica em linguística",
+    descricao:
+      "Pesquisa em morfossintaxe na UFBA, com apresentações acadêmicas sobre a estrutura da língua — base que hoje aparece nas minhas explicações de gramática em aula.",
+  },
+  {
+    period: "2021–2022 — Salvador",
+    titulo: "Professor de inglês na Prepara Cursos",
+    descricao:
+      "Atuei como professor freelancer de inglês em duas unidades da Prepara Cursos em Salvador, com turmas de jovens e adultos.",
+  },
+  {
+    period: "2021–2023 — NUPEL/UFBA",
+    titulo: "Professor de inglês no NUPEL/UFBA",
+    descricao:
+      "Lecionei inglês no Núcleo Permanente de Extensão em Letras (NUPEL) da UFBA, programa de extensão que oferece cursos de línguas à comunidade.",
+  },
+  {
     period: "Licenciatura em Letras — UFBA",
     titulo: "Licenciatura em Letras com Inglês pela UFBA",
     descricao:
       "Sou licenciado em Letras com Inglês pela UFBA, com formação em linguística aplicada, morfossintaxe e metodologias de ensino de segunda língua.",
   },
   {
+    period: "Desde 2025 — SIMAL",
+    titulo: "Professor de inglês no SIMAL",
+    descricao:
+      "Dou aula no SIMAL, projeto que atua dentro de uma escola da rede municipal de Salvador, com turmas do básico ao intermediário.",
+  },
+  {
+    period: "2025–2026 — PROFICI/UFBA",
+    titulo: "Professor no PROFICI/UFBA",
+    descricao:
+      "Já lecionei no Programa de Proficiência em Língua Estrangeira (PROFICI) da UFBA, no âmbito do Idiomas sem Fronteiras (IsF).",
+  },
+  {
+    period: "MegaWorks — aos sábados",
+    titulo: "Aulas de inglês na MegaWorks",
+    descricao:
+      "Aos sábados, dou aula na MegaWorks para turmas de jovens e adolescentes, do básico ao intermediário.",
+  },
+  {
     period: "Bacharelado em Inglês — UFBA, em curso",
     titulo: "Bacharelado em Inglês na UFBA",
     descricao:
       "Estou cursando o bacharelado em Inglês na UFBA, com conclusão prevista para 2027, aprofundando literatura, sintaxe e produção acadêmica.",
-  },
-  {
-    period: "Sala de aula — SIMAL e MegaWorks",
-    titulo: "Ensino de inglês em sala de aula",
-    descricao:
-      "Dou aula no SIMAL e na MegaWorks — do básico ao intermediário, com turmas de jovens e adultos. O SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2026).",
   },
   {
     period: "Plataforma própria",
@@ -114,7 +144,7 @@ export default function SobrePage() {
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Resumo Profissional</p>
                 <h2 className="mt-3 text-2xl font-black text-foreground dark:text-foreground">O que eu faço, na prática</h2>
                 <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
-                  Sou licenciado em Letras com Inglês pela UFBA e dou aula no SIMAL e na MegaWorks — o SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2026). Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
+                  Sou licenciado em Letras com Inglês pela UFBA e dou aula no SIMAL e na MegaWorks — o SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2025–2026) e, antes, no NUPEL/UFBA e na Prepara Cursos em Salvador. Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
                 </p>
                 <div className="mt-8 grid grid-cols-2 gap-6 border-t border-border dark:border-border pt-6">
                   <div>
@@ -125,6 +155,11 @@ export default function SobrePage() {
                     <p className="text-3xl font-black text-primary dark:text-brand-300">ESA</p>
                     <p className="mt-1 text-base font-semibold text-muted-foreground dark:text-muted-foreground">Modelo Metodológico</p>
                   </div>
+                </div>
+                <div className="mt-8 flex flex-wrap gap-3 border-t border-border dark:border-border pt-6">
+                  <a href="https://lattes.cnpq.br/9659285158215541" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Currículo Lattes</a>
+                  <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Instagram</a>
+                  <a href="https://www.threads.net/@andersonpalafoz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Threads</a>
                 </div>
               </div>
             </div>
@@ -166,6 +201,25 @@ export default function SobrePage() {
                 <p className="mt-1 text-xs font-black text-primary dark:text-brand-300 uppercase">Universidade Federal da Bahia (UFBA)</p>
                 <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
                   Aprofundamento na literatura, na estrutura formal da língua e em pesquisas acadêmicas voltadas para a análise morfossintática e o uso de recursos textuais autênticos.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-5 py-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
+                <Languages size={24} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-xl font-black text-foreground dark:text-foreground">Formação complementar selecionada</h3>
+                <p className="mt-1 text-xs font-black text-primary dark:text-brand-300 uppercase">UFRB · IFBA · UFBA</p>
+                <ul className="mt-3 space-y-2 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
+                  <li>Practical Teaching Course — UFRB (48h)</li>
+                  <li>Capacitação de Professores de Língua Inglesa — IFBA (40h)</li>
+                  <li>Curso de Língua Inglesa — IFBA (400h)</li>
+                  <li>Extensão em Língua Francesa — UFBA (180h)</li>
+                </ul>
+                <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
+                  O percurso completo está no meu <a href="https://lattes.cnpq.br/9659285158215541" target="_blank" rel="noopener noreferrer" className="font-bold text-primary dark:text-brand-300 underline underline-offset-4">Currículo Lattes</a>.
                 </p>
               </div>
             </div>
