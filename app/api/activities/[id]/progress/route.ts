@@ -4,7 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";
 import { db } from "@/lib/db";
-import { activities, courses, eventLogs, userActivityProgress, users } from "@/drizzle/schema";
+import { activities, courses, eventLogs, userActivityProgress } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 
 function activityIdFrom(params: { id: string }) {
@@ -14,13 +15,16 @@ function activityIdFrom(params: { id: string }) {
 
 async function getCurrentUser() {
   const session = await getServerSession(authOptions);
-  return session?.user?.email ? db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
+  if (!session?.user?.email) return { user: null, pending: false };
+  const auth = await requireApprovedUser();
+  return { user: auth?.user ?? null, pending: !auth };
 }
 
 export async function GET(_request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const activityId = activityIdFrom(await context.params);
   if (!activityId) return NextResponse.json({ error: "Atividade inválida." }, { status: 400 });
-  const user = await getCurrentUser();
+  const { user, pending } = await getCurrentUser();
+  if (pending) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
   if (!user) return NextResponse.json({ completed: false, authenticated: false });
 
   const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
@@ -34,7 +38,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const activityId = activityIdFrom(await context.params);
   if (!activityId) return NextResponse.json({ error: "Atividade inválida." }, { status: 400 });
-  const user = await getCurrentUser();
+  const { user, pending } = await getCurrentUser();
+  if (pending) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
   if (!user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
 
   const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });

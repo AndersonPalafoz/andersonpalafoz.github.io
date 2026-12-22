@@ -15,7 +15,7 @@ describe("Teacher ZIP Export History Feature Contract", () => {
     expect(fs.existsSync(routePath)).toBe(true);
     const content = fs.readFileSync(routePath, "utf8");
     expect(content).toContain("teacherZipExports");
-    expect(content).toContain("session?.user?.role");
+    expect(content).toContain("requireTeacherOrAdmin()");
   });
 
   it("renders the TeacherZipHistory component with table layout and refresh control", () => {

@@ -1,20 +1,21 @@
-import { isAdminRole, isTeacherOrAdminRole } from "@/lib/role-capabilities";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { desc, eq, sql } from "drizzle-orm";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db, getUserByEmail } from "@/lib/db";
 import { materialComments, materials, users, externalClasses, externalClassGrades, courses } from "@/drizzle/schema";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
+    // Exige professor/admin aprovado e não excluído (relido do banco);
+    // antes bastava o papel gravado, sem checar aprovação/exclusão.
+    const session = await requireTeacherOrAdmin();
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+      return NextResponse.json({ error: "Acesso restrito a professores" }, { status: 403 });
     }
-    
+
     const user = await getUserByEmail(session.user.email);
-    if (!user || !isTeacherOrAdminRole(user.role)) {
+    if (!user) {
       return NextResponse.json({ error: "Acesso restrito a professores" }, { status: 403 });
     }
 

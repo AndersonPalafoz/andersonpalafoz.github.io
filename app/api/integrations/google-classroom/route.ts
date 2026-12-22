@@ -5,6 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { googleClassroomConnections, googleClassroomCourses } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,10 @@ function sessionUserId(session: Session | null) {
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  const userId = sessionUserId(session);
-  if (!userId) return NextResponse.json({ connected: false, code: "NOT_AUTHENTICATED" }, { status: 401 });
+  if (!sessionUserId(session)) return NextResponse.json({ connected: false, code: "NOT_AUTHENTICATED" }, { status: 401 });
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth.user.id;
 
   const connection = await db.query.googleClassroomConnections.findFirst({
     where: eq(googleClassroomConnections.userId, userId),
@@ -59,8 +62,10 @@ export async function GET() {
 
 export async function DELETE() {
   const session = await getServerSession(authOptions);
-  const userId = sessionUserId(session);
-  if (!userId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+  if (!sessionUserId(session)) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth.user.id;
 
   await db
     .update(googleClassroomConnections)

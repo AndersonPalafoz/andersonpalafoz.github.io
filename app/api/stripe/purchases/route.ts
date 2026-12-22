@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { users, coursePurchases, courses, enrollments } from "@/drizzle/schema";
+import { coursePurchases, courses, enrollments } from "@/drizzle/schema";
 import { getStripe } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
@@ -83,15 +84,15 @@ export async function GET() {
       );
     }
 
-    const user = await db.query.users.findFirst({
-      where: eq(users.email, session.user.email),
-    });
-    if (!user) {
+    // Dados privados de compra: só conta aprovada e não excluída.
+    const auth = await requireApprovedUser();
+    if (!auth) {
       return NextResponse.json(
-        { purchases: [], error: "Usuário não encontrado." },
-        { status: 404, headers: noStoreHeaders },
+        { purchases: [], error: "Acesso restrito a contas aprovadas." },
+        { status: 403, headers: noStoreHeaders },
       );
     }
+    const { user } = auth;
 
     const rawPurchases = await db
       .select({

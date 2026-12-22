@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth/next";
 import { asc, and, eq, inArray } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { activities, attendances, classSessions, courses, enrollments, userActivityProgress, users } from "@/drizzle/schema";
+import { activities, attendances, classSessions, courses, enrollments, userActivityProgress } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { buildAcademicTimeline } from "@/lib/academic-analytics";
 
 export async function GET() {
@@ -11,8 +12,9 @@ export async function GET() {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
-    const student = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!student) return NextResponse.json({ error: "Aluno não encontrado." }, { status: 404 });
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const student = auth.user;
 
     const grades = await db.select({
       score: userActivityProgress.score,

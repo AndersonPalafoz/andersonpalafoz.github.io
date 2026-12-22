@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { users } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 import { getStripe } from "@/lib/stripe";
 
 export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
-    const user = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!user?.stripeCustomerId) return NextResponse.json({ error: "Nenhuma conta Stripe vinculada." }, { status: 404 });
+    // Dado privado de compra: só conta aprovada e não excluída.
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Acesso restrito a contas aprovadas." }, { status: 403 });
+    const { user } = auth;
+    if (!user.stripeCustomerId) return NextResponse.json({ error: "Nenhuma conta Stripe vinculada." }, { status: 404 });
     const subscriptionId = (await context.params).id;
     const stripe = getStripe();
     const subscription = await stripe.subscriptions.retrieve(subscriptionId);

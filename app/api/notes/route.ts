@@ -4,12 +4,16 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { lessonNotes } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 function userIdFromSession(session: { user?: { id?: string | null } } | null) { const value = Number(session?.user?.id); return Number.isInteger(value) && value > 0 ? value : null; }
 function lessonIdFrom(request: Request, body?: { lessonId?: number }) { const raw = body?.lessonId ?? new URL(request.url).searchParams.get("lessonId"); const value = Number(raw); return Number.isInteger(value) && value > 0 ? value : null; }
 
 export async function GET(request: Request) {
-  const userId = userIdFromSession(await getServerSession(authOptions));
+  const sessionUserId = userIdFromSession(await getServerSession(authOptions));
+  const auth = sessionUserId ? await requireApprovedUser() : null;
+  if (sessionUserId && !auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth?.user.id ?? null;
   const lessonId = lessonIdFrom(request);
   if (!userId) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
   if (lessonId) {
@@ -21,7 +25,10 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const userId = userIdFromSession(await getServerSession(authOptions));
+  const sessionUserId = userIdFromSession(await getServerSession(authOptions));
+  const auth = sessionUserId ? await requireApprovedUser() : null;
+  if (sessionUserId && !auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth?.user.id ?? null;
   const body = await request.json();
   const lessonId = lessonIdFrom(request, body);
   const noteText = String(body.note || "").trim();
@@ -35,7 +42,10 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const userId = userIdFromSession(await getServerSession(authOptions));
+  const sessionUserId = userIdFromSession(await getServerSession(authOptions));
+  const auth = sessionUserId ? await requireApprovedUser() : null;
+  if (sessionUserId && !auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth?.user.id ?? null;
   const lessonId = lessonIdFrom(request);
   if (!userId || !lessonId) return NextResponse.json({ error: "Parâmetros inválidos." }, { status: 400 });
   const existing = await db.query.lessonNotes.findFirst({ where: and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId)) });

@@ -4,6 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { materials, savedMaterials } from "@/drizzle/schema";
+import { requireApprovedUser } from "@/lib/admin-auth";
 
 function currentUserId(session: { user?: { id?: string | null } } | null) {
   const value = Number(session?.user?.id);
@@ -16,8 +17,10 @@ function materialIdFrom(value: unknown) {
 }
 
 export async function GET(request: Request) {
-  const userId = currentUserId(await getServerSession(authOptions));
-  if (!userId) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  if (!currentUserId(await getServerSession(authOptions))) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth.user.id;
 
   const idsParam = new URL(request.url).searchParams.get("ids");
   const ids = idsParam?.split(",").map(materialIdFrom).filter((id): id is number => id !== null).slice(0, 30);
@@ -27,8 +30,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const userId = currentUserId(await getServerSession(authOptions));
-  if (!userId) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  if (!currentUserId(await getServerSession(authOptions))) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth.user.id;
   const body = await request.json().catch(() => null);
   const materialId = materialIdFrom(body?.materialId);
   if (!materialId) return NextResponse.json({ error: "Material inválido." }, { status: 400 });
@@ -42,8 +47,10 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const userId = currentUserId(await getServerSession(authOptions));
-  if (!userId) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  if (!currentUserId(await getServerSession(authOptions))) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const userId = auth.user.id;
   const materialId = materialIdFrom(new URL(request.url).searchParams.get("materialId"));
   if (!materialId) return NextResponse.json({ error: "Material inválido." }, { status: 400 });
   await db.delete(savedMaterials).where(and(eq(savedMaterials.userId, userId), eq(savedMaterials.materialId, materialId)));

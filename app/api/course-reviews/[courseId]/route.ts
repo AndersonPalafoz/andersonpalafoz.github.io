@@ -1,4 +1,4 @@
-import { isTeacherOrAdminRole } from "@/lib/role-capabilities";
+import { requireApprovedUser, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
@@ -22,8 +22,10 @@ export async function GET(_request: Request, context: { params: Promise<{ course
 
 export async function POST(request: Request, context: { params: Promise<{ courseId: string }> }) {
   const courseId = courseIdFrom(await context.params);
-  const currentUserId = userId(await getServerSession(authOptions));
-  if (!currentUserId || !courseId) return NextResponse.json({ error: "Autenticação e curso válidos são necessários." }, { status: 400 });
+  if (!userId(await getServerSession(authOptions)) || !courseId) return NextResponse.json({ error: "Autenticação e curso válidos são necessários." }, { status: 400 });
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+  const currentUserId = auth.user.id;
   const enrollment = await db.query.enrollments.findFirst({ where: and(eq(enrollments.userId, currentUserId), eq(enrollments.courseId, courseId)) });
   if (!enrollment || (enrollment.status !== "completed" && Number(enrollment.progress) < 100)) return NextResponse.json({ error: "Conclua o curso antes de avaliá-lo." }, { status: 403 });
   const body = await request.json();
@@ -38,10 +40,10 @@ export async function POST(request: Request, context: { params: Promise<{ course
 
 export async function PATCH(request: Request, context: { params: Promise<{ courseId: string }> }) {
   const courseId = courseIdFrom(await context.params);
-  const session = await getServerSession(authOptions);
-  const authorId = userId(session);
-  if (!authorId || !courseId) return NextResponse.json({ error: "Autenticação e curso válidos são necessários." }, { status: 400 });
-  if (!isTeacherOrAdminRole(session?.user?.role)) return NextResponse.json({ error: "Apenas professores podem responder reviews." }, { status: 403 });
+  if (!userId(await getServerSession(authOptions)) || !courseId) return NextResponse.json({ error: "Autenticação e curso válidos são necessários." }, { status: 400 });
+  const session = await requireTeacherOrAdmin();
+  if (!session?.user?.id) return NextResponse.json({ error: "Apenas professores podem responder reviews." }, { status: 403 });
+  const authorId = session.user.id;
   const body = await request.json();
   const reviewId = Number(body.reviewId);
   const message = String(body.message || "").trim();

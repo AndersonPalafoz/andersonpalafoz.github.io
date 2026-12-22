@@ -3,6 +3,7 @@ import { and, count, desc, eq, ilike, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { mediaAssets, users } from "@/drizzle/schema";
 import { requireAdmin, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { uploadEducationalImage, MEDIA_IMAGE_BUCKET } from "@/lib/media-image";
 import { createClient } from "@supabase/supabase-js";
 import { getMediaPaginationMeta, parseMediaListQuery } from "@/lib/media-pagination";
@@ -24,6 +25,14 @@ export async function GET(request: NextRequest) {
 
     const query = parseMediaListQuery(new URL(request.url).searchParams);
     const filters = [];
+    // Professor só lista os próprios arquivos; administrador lista todos.
+    if (!isAdminRole(session.user.role)) {
+      const teacherId = session.user.id;
+      if (!teacherId) {
+        return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
+      }
+      filters.push(eq(mediaAssets.uploaderId, teacherId));
+    }
     if (query.search) {
       filters.push(or(ilike(mediaAssets.name, `%${query.search}%`), ilike(mediaAssets.tag, `%${query.search}%`)));
     }
