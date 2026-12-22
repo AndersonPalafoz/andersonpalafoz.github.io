@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Download, Loader2, ShieldCheck } from "lucide-react";
+import { useAuth } from "@/lib/hooks/useAuth";
+import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
 type AccessEvent = {
   id: number;
@@ -39,6 +41,7 @@ function formatDate(value: string) {
 }
 
 export default function AdminAccessAuditPage() {
+  const { user, isLoading: authLoading, isSuperadmin } = useAuth();
   const [events, setEvents] = useState<AccessEvent[]>([]);
   const [eventType, setEventType] = useState("");
   const [userSearch, setUserSearch] = useState("");
@@ -73,9 +76,15 @@ export default function AdminAccessAuditPage() {
   }, [eventType, from, offset, to, userSearch]);
 
   useEffect(() => {
+    if (authLoading || !isSuperadmin) return;
     const timer = window.setTimeout(() => void loadEvents(), 0);
     return () => window.clearTimeout(timer);
-  }, [loadEvents]);
+  }, [authLoading, isSuperadmin, loadEvents]);
+
+  if (authLoading) {
+    return <div className="site-shell flex min-h-[60vh] items-center justify-center"><p className="text-base font-semibold text-muted-foreground">Carregando…</p></div>;
+  }
+  if (!user || !isSuperadmin) return <SuperadminOnlyNotice area="A auditoria de acessos" />;
 
   function applyFilters(event: React.FormEvent) {
     event.preventDefault();

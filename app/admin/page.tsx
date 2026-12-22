@@ -164,9 +164,9 @@ export default function AdminDashboardPage() {
     ...(superadmin ? [
       { href: "/admin/cupons", label: "Stripe e cupons", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
       { href: "/admin/auditoria", label: "Auditoria", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
+      { href: "/admin/matriculas", label: "Matrículas", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
+      { href: "/admin/liberacao-acesso", label: "Liberação de acesso", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
     ] : []),
-    { href: "/admin/matriculas", label: "Matrículas", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
-    { href: "/admin/liberacao-acesso", label: "Liberação de acesso", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
     { href: "/admin/cursos", label: "Gerenciar cursos", mobile: true, wideMobile: true, tone: "border-transparent bg-primary text-primary-foreground shadow-sm shadow-primary/20" },
   ];
 
@@ -204,7 +204,7 @@ export default function AdminDashboardPage() {
             </div>
             <h1 className="max-w-full break-words text-[clamp(1.85rem,8.4vw,2.5rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-4xl">Painel do {roleLabel(visibleRole)}</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {superadmin ? "Eu cuido dos pagamentos, das pessoas, do blog, dos materiais e de todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados, moderação e auditoria."}
+              {superadmin ? "Eu cuido dos pagamentos, das pessoas, do blog, dos materiais e de todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados e moderação."}
             </p>
           </div>
           <div className="relative z-[1] min-w-0 rounded-lg border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">

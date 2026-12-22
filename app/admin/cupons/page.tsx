@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
 interface CouponRecord {
   id: number;
@@ -57,7 +58,6 @@ export default function AdminCouponsPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user || !isSuperadmin) {
-      window.location.href = "/";
       return;
     }
     const timer = window.setTimeout(() => void loadCoupons(), 0);
@@ -110,10 +110,10 @@ export default function AdminCouponsPage() {
     }
   };
 
+  if (!authLoading && (!user || !isSuperadmin)) return <SuperadminOnlyNotice area="Stripe e cupons" />;
   if (authLoading || loading) {
     return <div className="site-shell flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" size={34} /></div>;
   }
-  if (!user || !isSuperadmin) return null;
 
   return (
     <div className="site-shell min-h-screen bg-background pb-16 text-foreground">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgePercent, BookOpenCheck, CalendarDays, ClipboardCheck, FileSignature, Globe2, Mic2, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BadgePercent, BookOpenCheck, CalendarDays, CheckSquare, ClipboardCheck, FileSignature, Globe2, Mic2, Shield, ShieldCheck, Users } from "lucide-react";
 
 const teachingOperations = [
   { label: "Turmas externas", detail: "Calendário, alunos, frequência, notas e exportações.", href: "/professor/turmas-externas", icon: CalendarDays, tone: "emerald" },
@@ -20,6 +20,9 @@ const globalOperations = [
 const superadminOperations = [
   { label: "Stripe e cupons", detail: "Administra descontos, campanhas e dados financeiros sensíveis.", href: "/admin/cupons", icon: BadgePercent },
   { label: "Auditoria", detail: "Consulta eventos persistidos para rastrear acessos e mudanças críticas.", href: "/admin/auditoria", icon: ShieldCheck },
+  { label: "Atividades", detail: "Histórico de aprovações, papéis e exclusões de contas.", href: "/admin/atividades", icon: CheckSquare },
+  { label: "Matrículas", detail: "Vincula e desvincula alunos dos cursos internos.", href: "/admin/matriculas", icon: ClipboardCheck },
+  { label: "Liberação de acesso", detail: "Libera curso ou material pago como cortesia, com justificativa.", href: "/admin/liberacao-acesso", icon: Shield },
 ];
 
 function CapabilityCard({ item, global = false, superadmin = false }: { item: (typeof teachingOperations)[number] | (typeof globalOperations)[number] | (typeof superadminOperations)[number]; global?: boolean; superadmin?: boolean }) {
