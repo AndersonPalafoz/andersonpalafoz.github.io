@@ -1,10 +1,9 @@
 "use client";
 
-import { isAdminRole } from "@/lib/role-capabilities";
+import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronLeft, GraduationCap, Loader2, Search, UserPlus, UserRound, XCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -53,8 +52,7 @@ function formatDate(value: string) {
 }
 
 export default function AdminEnrollmentsPage() {
-  const { user, isLoading: authLoading } = useAuth(true);
-  const router = useRouter();
+  const { user, isLoading: authLoading, isSuperadmin } = useAuth(true);
   const [data, setData] = useState<EnrollmentData | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -66,12 +64,6 @@ export default function AdminEnrollmentsPage() {
 
   // Estado para o Modal de Confirmação de Desvinculação
   const [confirmingEnrollment, setConfirmingEnrollment] = useState<Enrollment | null>(null);
-
-  useEffect(() => {
-    if (!authLoading && user && !isAdminRole(user.role)) {
-      router.replace("/");
-    }
-  }, [authLoading, router, user]);
 
   const loadData = useCallback(async () => {
     try {
@@ -88,11 +80,11 @@ export default function AdminEnrollmentsPage() {
   }, []);
 
   useEffect(() => {
-    if (authLoading || !isAdminRole(user?.role)) return;
+    if (authLoading || !isSuperadmin) return;
 
     const timer = window.setTimeout(() => void loadData(), 0);
     return () => window.clearTimeout(timer);
-  }, [authLoading, loadData, user]);
+  }, [authLoading, loadData, isSuperadmin]);
 
   const filteredEnrollments = useMemo(() => {
     if (!data) return [];
@@ -154,11 +146,11 @@ export default function AdminEnrollmentsPage() {
     }
   };
 
+  if (!authLoading && (!user || !isSuperadmin)) return <SuperadminOnlyNotice area="A gestão de matrículas" />;
   if (authLoading || loading) {
     return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="animate-spin text-primary" size={32} /></div>;
   }
 
-  if (!user || !isAdminRole(user.role)) return null;
 
   return (
     <div className="min-h-screen bg-background">
