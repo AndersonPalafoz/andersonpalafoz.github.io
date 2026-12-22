@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Award, Download, Search, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Award, Download, RotateCcw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
 
 type IssuedCertificate = {
   id: number;
@@ -54,13 +54,12 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
       setBusyId(null);
     }
   }
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
       try {
-        setLoading(true);
-        setError(null);
         const response = await fetch(
           `/api/admin/certificates${teacherView ? "?view=teacher" : ""}`,
           { cache: "no-store", signal: controller.signal },
@@ -83,7 +82,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
     }
     void load();
     return () => controller.abort();
-  }, [teacherView]);
+  }, [teacherView, reloadKey]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("pt-BR");
@@ -129,7 +128,14 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
         </div>
       ) : error ? (
         <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 text-base font-semibold text-destructive" role="alert">
-          {error}
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => { setLoading(true); setError(null); setReloadKey(key => key + 1); }}
+            className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-destructive/40 px-4 py-3 text-base font-bold text-destructive transition hover:bg-destructive/10"
+          >
+            <RotateCcw size={16} aria-hidden="true" /> Tentar novamente
+          </button>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border bg-card p-8 text-center">

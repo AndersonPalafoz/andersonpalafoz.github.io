@@ -173,9 +173,6 @@ export async function issueCertificateIfEligible(userId: number, courseId: numbe
     level,
     issuedAt: new Date(),
     certificateCode,
-    // A coluna de carga horária tem padrão histórico de 40h no banco; sem
-    // distinguir valor informado de padrão, ela não entra no documento.
-    workloadHours: null,
   });
   const uploaded = await uploadCertificatePdf(userId, courseId, bytes);
   const certificate = await createCertificate({
