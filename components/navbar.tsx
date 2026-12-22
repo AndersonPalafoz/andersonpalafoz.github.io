@@ -193,10 +193,10 @@ export function Navbar() {
           <div className="flex min-h-[4.75rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
             <Link href="/" className="group min-w-0 shrink rounded-lg bg-white px-1 py-1 transition-colors focus-visible:outline-brand-700 dark:border-[#404040] dark:bg-[#FFFFFF]" aria-label="Anderson Palafoz — página inicial">
               <Image
-                src={BRAND_ASSETS.horizontal}
+                src={BRAND_ASSETS.compact}
                 alt="Anderson Palafoz — Professor de Inglês"
-                width={1809}
-                height={555}
+                width={1478}
+                height={373}
                 sizes="(max-width: 640px) 180px, 220px"
                 quality={85}
                 priority

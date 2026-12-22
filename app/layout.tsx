@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     url: "https://andersonpalafoz.vercel.app",
     siteName: "Anderson Palafoz",
-    images: [{ url: BRAND_ASSETS.horizontal, width: 1809, height: 555, alt: "Anderson Palafoz — Professor de Inglês" }],
+    images: [{ url: BRAND_ASSETS.horizontal, width: 1511, height: 506, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
   twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do A1 ao B2: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.horizontal] },
   icons: {
@@ -37,7 +37,8 @@ export const metadata: Metadata = {
       { url: BRAND_ASSETS.faviconLight, type: "image/png", sizes: "512x512" },
       { url: BRAND_ASSETS.faviconDark, type: "image/png", sizes: "512x512", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: [{ url: BRAND_ASSETS.faviconLight, type: "image/png" }],
+    shortcut: [{ url: BRAND_ASSETS.faviconIco, type: "image/x-icon" }],
+    apple: [{ url: BRAND_ASSETS.appleTouchIcon, type: "image/png", sizes: "180x180" }],
   },
 };
 

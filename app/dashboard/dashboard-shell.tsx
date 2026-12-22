@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -360,7 +362,7 @@ export default function DashboardLayout({
             className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-lg md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
-          <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-lg font-black text-white shadow-lg shadow-primary/25">A</span>
+          <Image src={BRAND_ASSETS.iconPWhiteRed} alt="" width={657} height={612} sizes="44px" className="h-11 w-11 shrink-0 rounded-lg object-cover shadow-lg shadow-primary/25" />
           <span className="min-w-0">
             <span className="block truncate text-base font-black leading-tight tracking-tight text-foreground">Anderson Palafoz</span>
             <span className="block text-base font-bold uppercase tracking-[0.04em] text-muted-foreground">Professor de Inglês</span>

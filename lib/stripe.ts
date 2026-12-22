@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses, materials, type Course, type Material } from "@/drizzle/schema";
+import { BRAND_ASSETS } from "@/lib/brand-assets";
 
 let stripeClient: Stripe | null = null;
 
@@ -161,15 +162,38 @@ export async function countUserCouponRedemptions(
   return count;
 }
 
+export function stripeBrandImageUrls() {
+  const origin = getStripeOrigin();
+  // Stripe só aceita URL pública; em localhost a imagem é omitida.
+  if (!origin.startsWith("https://")) return [];
+  return [`${origin}${BRAND_ASSETS.horizontal}`];
+}
+
+async function refreshStripeProductBrand(stripe: Stripe, productId?: string | null) {
+  if (!productId) return;
+  const images = stripeBrandImageUrls();
+  if (!images.length) return;
+  try {
+    await stripe.products.update(productId, { images });
+  } catch (error) {
+    // Marca no checkout nunca pode impedir a compra.
+    console.error("Stripe product brand update error:", error instanceof Error ? error.message : "unknown_error");
+  }
+}
+
 export async function ensureCoursePrice(course: Course) {
   const stripe = getStripe();
-  if (course.stripePriceId) return course.stripePriceId;
+  if (course.stripePriceId) {
+    await refreshStripeProductBrand(stripe, course.stripeProductId);
+    return course.stripePriceId;
+  }
   const amountInCents = Math.round(Number(course.price || 0) * 100);
   if (!Number.isFinite(amountInCents) || amountInCents < 50) throw new Error("O preço do curso deve ser de pelo menos R$ 0,50.");
 
   const product = await stripe.products.create({
     name: course.title,
     description: course.description || `Curso de inglês ${course.level}`,
+    images: stripeBrandImageUrls(),
     metadata: { course_id: String(course.id), level: course.level },
   });
   const price = await stripe.prices.create({
@@ -202,13 +226,17 @@ export function materialPriceInCents(material: Pick<Material, "price">): number 
  */
 export async function ensureMaterialPrice(material: Material) {
   const stripe = getStripe();
-  if (material.stripePriceId) return material.stripePriceId;
+  if (material.stripePriceId) {
+    await refreshStripeProductBrand(stripe, material.stripeProductId);
+    return material.stripePriceId;
+  }
   const amountInCents = materialPriceInCents(material);
   if (!Number.isFinite(amountInCents) || amountInCents < 50) throw new Error("O material ainda não tem preço definido para venda avulsa.");
 
   const product = await stripe.products.create({
     name: `Material: ${material.title}`,
     description: material.description || `Material de inglês ${material.level}`,
+    images: stripeBrandImageUrls(),
     metadata: { material_id: String(material.id), level: material.level },
   });
   const price = await stripe.prices.create({

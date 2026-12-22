@@ -1,0 +1,38 @@
+const loaders = {
+  "logo-horizontal-v2.png": () => import("@/lib/brand-data/logo-horizontal-v2"),
+  "logo-compacta-v2.png": () => import("@/lib/brand-data/logo-compacta-v2"),
+  "logo-principal-v2.png": () => import("@/lib/brand-data/logo-principal-v2"),
+  "logo-simbolo-v2.png": () => import("@/lib/brand-data/logo-principal-v2"),
+  "logo-monocromatica-v2.png": () => import("@/lib/brand-data/logo-monocromatica-v2"),
+  "logo-fundo-vermelho-v2.png": () => import("@/lib/brand-data/logo-fundo-vermelho-v2"),
+  "logo-simbolo-fundo-vermelho-v2.png": () => import("@/lib/brand-data/logo-simbolo-fundo-vermelho-v2"),
+  "logo-icone-azul-v2.png": () => import("@/lib/brand-data/logo-icone-azul-v2"),
+  "logo-icone-vermelho-v2.png": () => import("@/lib/brand-data/logo-icone-vermelho-v2"),
+  "logo-icone-p-branco-vermelho-v2.png": () => import("@/lib/brand-data/logo-icone-p-branco-vermelho-v2"),
+  "favicon-v2.png": () => import("@/lib/brand-data/favicon-v2"),
+  "favicon-v1.png": () => import("@/lib/brand-data/favicon-v2"),
+  "favicon-p-branco-vermelho-v2.png": () => import("@/lib/brand-data/favicon-p-branco-vermelho-v2"),
+  "apple-touch-icon-v2.png": () => import("@/lib/brand-data/apple-touch-icon-v2"),
+  "favicon.ico": () => import("@/lib/brand-data/favicon"),
+  "favicon-p-branco-vermelho.ico": () => import("@/lib/brand-data/favicon-p-branco-vermelho"),
+} as const;
+
+type BrandAsset = keyof typeof loaders;
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ asset: string }> },
+) {
+  const { asset } = await context.params;
+  const loader = loaders[asset as BrandAsset];
+  if (!loader) return new Response("Not found", { status: 404 });
+  const { base64 } = await loader();
+  const bytes = Buffer.from(base64, "base64");
+  return new Response(bytes, {
+    headers: {
+      "Content-Type": asset.endsWith(".ico") ? "image/x-icon" : "image/png",
+      "Content-Length": String(bytes.length),
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
+}

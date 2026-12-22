@@ -63,6 +63,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/favicon.ico", destination: "/api/brand/favicon.ico" },
+        { source: "/favicon-v1.png", destination: "/api/brand/favicon-v2.png" },
+        { source: "/logo-horizontal.png", destination: "/api/brand/logo-horizontal-v2.png" },
+        { source: "/logo-principal.png", destination: "/api/brand/logo-principal-v2.png" },
+        { source: "/logo-monocromatica.png", destination: "/api/brand/logo-monocromatica-v2.png" },
+      ],
+    };
+  },
   skipTrailingSlashRedirect: true,
   onDemandEntries: {
     maxInactiveAge: 60 * 1000,
