@@ -1,14 +1,18 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { loadOfficialHorizontalLogoBytes } from "@/lib/brand-assets-server";
 import { generateCertificateQrDataUrl, getCertificateVerificationUrl } from "@/lib/certificate-qr";
 
 /**
  * Modelo único de certificado do site.
  *
  * Sem variantes, fundos, instituições, composição, coordenadas ou
- * assinatura configuráveis. A marca textual existente (ANDERSON PALAFOZ /
- * Professor de Inglês) é mantida como está; nenhuma logo nova é inventada. O PDF usa somente dados reais do aluno e do
- * curso concluído. Carga horária não entra: a coluna histórica tem padrão
- * de 40h e não permite distinguir valor informado de padrão.
+ * assinatura configuráveis. O cabeçalho usa a logo horizontal oficial já
+ * existente no site (public/logo-horizontal.png); se a leitura dela falhar,
+ * a marca textual (ANDERSON PALAFOZ / Professor de Inglês) entra como
+ * fallback para nunca travar a emissão. Nenhuma logo nova é inventada. O PDF
+ * usa somente dados reais do aluno e do curso concluído. Carga horária não
+ * entra: a coluna histórica tem padrão de 40h e não permite distinguir
+ * valor informado de padrão.
  */
 export interface CertificatePdfInput {
   studentName: string;
@@ -185,8 +189,28 @@ export async function buildCertificatePdf(input: CertificatePdfInput) {
     page.drawLine({ start: { x, y }, end: { x, y: y + dy * 34 }, thickness: 3, color: RED });
   }
 
-  drawCentered(page, boldItalic, "ANDERSON PALAFOZ", 502, 19, RED);
-  drawCentered(page, regular, "Professor de Inglês", 479, 14, MUTED);
+  // Cabeçalho: logo horizontal oficial existente, centrada. A imagem já traz
+  // nome e título; sem ela, a marca em texto mantém o certificado emitível.
+  let drewOfficialLogo = false;
+  try {
+    const officialLogo = await loadOfficialHorizontalLogoBytes();
+    const logoImage = await pdf.embedPng(officialLogo);
+    const logoHeight = 68;
+    const logoWidth = logoHeight * (logoImage.width / logoImage.height);
+    page.drawImage(logoImage, {
+      x: (PAGE_WIDTH - logoWidth) / 2,
+      y: 478,
+      width: logoWidth,
+      height: logoHeight,
+    });
+    drewOfficialLogo = true;
+  } catch {
+    drewOfficialLogo = false;
+  }
+  if (!drewOfficialLogo) {
+    drawCentered(page, boldItalic, "ANDERSON PALAFOZ", 502, 19, RED);
+    drawCentered(page, regular, "Professor de Inglês", 479, 14, MUTED);
+  }
   page.drawLine({ start: { x: PAGE_WIDTH / 2 - 92, y: 462 }, end: { x: PAGE_WIDTH / 2 - 14, y: 462 }, thickness: 1, color: LIGHT_LINE });
   page.drawLine({ start: { x: PAGE_WIDTH / 2 + 14, y: 462 }, end: { x: PAGE_WIDTH / 2 + 92, y: 462 }, thickness: 1, color: LIGHT_LINE });
   drawDiamond(page, PAGE_WIDTH / 2, 462, 6);
