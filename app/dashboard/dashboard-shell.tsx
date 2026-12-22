@@ -83,6 +83,7 @@ const adminNavItems: NavigationItem[] = [
   { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
   { href: "/admin/medalhas", label: "Medalhas", mobileLabel: "Medalhas", icon: Award },
   { href: "/admin/chamada", label: "Chamada", icon: CheckSquare },
+  { href: "/professor/alunos/diretorio", label: "Registros e ficha única", mobileLabel: "Registros", icon: Users },
   { href: "/admin/avaliacoes", label: "Avaliações", icon: ClipboardCheck },
   { href: "/admin/anotacoes", label: "Anotações", icon: FileText },
 ];
@@ -94,7 +95,6 @@ const superadminNavItems: NavigationItem[] = [
   { href: "/admin/cupons", label: "Stripe e cupons", mobileLabel: "Cupons", icon: WalletCards },
   { href: "/admin/auditoria", label: "Auditoria", mobileLabel: "Auditoria", icon: Shield },
   { href: "/admin/atividades", label: "Atividades", icon: CheckSquare },
-  { href: "/professor/alunos/diretorio", label: "Registros e ficha única", mobileLabel: "Registros", icon: Users },
   { href: "/admin/matriculas", label: "Matrículas", icon: ClipboardCheck },
   { href: "/admin/liberacao-acesso", label: "Liberação de acesso", icon: Shield },
 ];
