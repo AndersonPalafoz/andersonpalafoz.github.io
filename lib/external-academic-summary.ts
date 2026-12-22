@@ -1,4 +1,5 @@
 import { parseGradeNumber, type CourseGradeSummary } from "@/lib/course-grading";
+import { attendanceRates, normalizeAttendanceStatus } from "@/lib/attendance-rule";
 
 export type AttendanceRecord = {
   date: string;
@@ -30,25 +31,24 @@ export function summarizeStudentAttendance(records: readonly AttendanceRecord[],
   for (const record of filtered) {
     try {
       const payload = JSON.parse(record.attendanceData) as Record<string, string>;
-      const status = payload[String(studentId)];
+      const status = normalizeAttendanceStatus(payload[String(studentId)]);
       if (status === "present") present += 1;
       else if (status === "late") late += 1;
       else if (status === "absent") absent += 1;
-      else if (status === "excused" || status === "justified") excused += 1;
+      else if (status === "excused") excused += 1;
     } catch {
       // Registros legados inválidos não entram no denominador para não distorcer a frequência.
     }
   }
-  const totalClasses = present + late + absent + excused;
-  const countedForPresence = present + late + absent;
+  const rates = attendanceRates({ present, late, absent, excused });
   return {
-    totalClasses,
+    totalClasses: rates.total,
     present,
     late,
     absent,
     excused,
-    attendanceRate: countedForPresence ? Math.round(((present + late) / countedForPresence) * 1000) / 10 : null,
-    absenceRate: countedForPresence ? Math.round((absent / countedForPresence) * 1000) / 10 : null,
+    attendanceRate: rates.attendancePercent,
+    absenceRate: rates.absencePercent,
     periodStart: filtered[0]?.date ?? null,
     periodEnd: filtered.length ? filtered[filtered.length - 1].date : null,
   };
