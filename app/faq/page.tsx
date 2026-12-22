@@ -1,15 +1,10 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { publicMetadata } from "@/lib/seo";
 import Script from "next/script";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata = {
-  title: "Perguntas Frequentes | Anderson Palafoz",
-  description: "Respostas para as principais dúvidas sobre aulas, cursos, materiais e acesso ao site.",
-  alternates: {
-    canonical: "/faq",
-  },
-};
+export const metadata = publicMetadata({ title: "Perguntas Frequentes | Anderson Palafoz", description: "Respostas para as principais dúvidas sobre aulas, cursos, materiais e acesso ao site.", path: "/faq" });
 
 const faqItems = [
   { question: "Quanto custa estudar com você?", answer: "Individual online: R$ 75/hora (4 aulas por R$ 280; 8 por R$ 540). Individual presencial na residência do aluno, em Salvador: R$ 100/hora (4 por R$ 370; 8 por R$ 740). Turma online: R$ 450/mês, de 4 a 8 alunos. A aula padrão dura 1 hora e o material digital está incluído; impresso, +R$ 5 por aula. Veja a página de planos para o detalhe." },

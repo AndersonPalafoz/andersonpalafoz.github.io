@@ -65,10 +65,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/about", destination: "/sobre", permanent: false },
-      { source: "/courses", destination: "/cursos", permanent: false },
-      { source: "/materials", destination: "/materiais", permanent: false },
-      { source: "/contact", destination: "/contato", permanent: false },
+      { source: "/about", destination: "/sobre", permanent: true },
+      { source: "/aulas", destination: "/cursos", permanent: true },
+      { source: "/privacidade", destination: "/politica-privacidade", permanent: true },
+      { source: "/courses", destination: "/cursos", permanent: true },
+      { source: "/materials", destination: "/materiais", permanent: true },
+      { source: "/contact", destination: "/contato", permanent: true },
       { source: "/dashboard/courses", destination: "/dashboard/cursos", permanent: false },
       { source: "/dashboard/activities", destination: "/dashboard/atividades", permanent: false },
       { source: "/dashboard/library", destination: "/dashboard/biblioteca", permanent: false },

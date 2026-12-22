@@ -90,7 +90,7 @@ export function LevelTestQuiz() {
                   {level}
                 </span>
                 {index === resultIndex && (
-                  <span className="text-xs font-black uppercase tracking-wide text-primary dark:text-brand-300">
+                  <span className="text-base font-black uppercase tracking-wide text-primary dark:text-brand-300">
                     Você está aqui
                   </span>
                 )}
@@ -124,11 +124,17 @@ export function LevelTestQuiz() {
             de cerca de 30 minutos, eu confirmo seu nível em conversa e indico o
             curso ideal para você.
           </p>
+          <p className="mx-auto mt-6 max-w-xl text-base leading-6 text-muted-foreground">
+            Enquanto decide, baixe um guia gratuito do seu nível em{" "}
+            <Link href="/materiais" onClick={() => track("level_test_next_step", { level: result.level, action: "materials" })} className="font-bold text-primary hover:underline dark:text-brand-300">materiais</Link>
+            {" "}ou veja os{" "}
+            <Link href="/planos" onClick={() => track("level_test_next_step", { level: result.level, action: "plans" })} className="font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>.
+          </p>
           <p className="mt-4 text-base text-muted-foreground">Quer ver valores antes? <Link href="/planos" className="font-bold text-primary hover:underline dark:text-brand-300">Planos e preços</Link></p>
           <button
             type="button"
             onClick={restart}
-            className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide text-primary hover:text-primary/80 dark:text-brand-300 dark:hover:text-brand-200"
+            className="mt-4 inline-flex items-center gap-2 text-base font-black uppercase tracking-wide text-primary hover:text-primary/80 dark:text-brand-300 dark:hover:text-brand-200"
           >
             <RotateCcw size={14} aria-hidden="true" /> Refazer o teste
           </button>

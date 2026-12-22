@@ -1,16 +1,11 @@
 import Link from "next/link";
+import { publicMetadata } from "@/lib/seo";
 import { ArrowRight, CalendarDays, Check, Clock, FileText, GraduationCap, Home, MessageCircle, MonitorSmartphone, Users } from "lucide-react";
 import { buildWhatsAppUrl, CONTACT_WHATSAPP_HOMEPAGE_URL, CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
 import { PageHeader } from "@/components/page-header";
+import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 
-export const metadata = {
-  title: "Planos e preços | Anderson Palafoz",
-  description:
-    "Preços das aulas de inglês de Anderson Palafoz: individual online e presencial, turma online, pacotes e aula experimental.",
-  alternates: {
-    canonical: "/planos",
-  },
-};
+export const metadata = publicMetadata({ title: "Planos e preços | Anderson Palafoz", description: "Preços das aulas de inglês de Anderson Palafoz: individual online e presencial, turma online, pacotes e aula experimental.", path: "/planos" });
 
 const includedItems = [
   { icon: FileText, text: "Material digital incluído" },
@@ -75,15 +70,10 @@ export default function PlanosPage() {
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 280</strong> <span className="line-through">R$ 300</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 540</strong> <span className="line-through">R$ 600</span></p>
               </div>
-              <a
-                href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual online.")}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary mt-auto min-h-12 w-full"
-              >
+              <TrackedWhatsAppLink href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual online.")} placement="planos-card" action="individual-online" className="btn-primary mt-auto min-h-12 w-full">
                 <MessageCircle size={18} aria-hidden="true" />
                 Quero a individual online
-              </a>
+              </TrackedWhatsAppLink>
             </article>
 
             {/* Individual presencial */}
@@ -109,15 +99,10 @@ export default function PlanosPage() {
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 370</strong> <span className="line-through">R$ 400</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 740</strong> <span className="line-through">R$ 800</span></p>
               </div>
-              <a
-                href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual presencial. Meu bairro é: ")}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary mt-auto min-h-12 w-full"
-              >
+              <TrackedWhatsAppLink href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual presencial. Meu bairro é: ")} placement="planos-card" action="individual-presencial" className="btn-primary mt-auto min-h-12 w-full">
                 <MessageCircle size={18} aria-hidden="true" />
                 Quero a presencial
-              </a>
+              </TrackedWhatsAppLink>
             </article>
 
             {/* Turma online */}
@@ -142,15 +127,10 @@ export default function PlanosPage() {
                   <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />{text}</li>
                 ))}
               </ul>
-              <a
-                href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a turma online: dias, horários, frequência e próxima abertura.")}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary mt-auto min-h-12 w-full"
-              >
+              <TrackedWhatsAppLink href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a turma online: dias, horários, frequência e próxima abertura.")} placement="planos-card" action="turma-online" className="btn-primary mt-auto min-h-12 w-full">
                 <MessageCircle size={18} aria-hidden="true" />
                 Quero entrar numa turma
-              </a>
+              </TrackedWhatsAppLink>
             </article>
           </div>
         </div>
@@ -273,6 +253,27 @@ export default function PlanosPage() {
         </div>
       </section>
 
+      {/* Dúvidas rápidas — respostas reais do FAQ, sem sair dos planos */}
+      <section className="border-t border-border bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="planos-faq-title">
+        <div className="mx-auto max-w-3xl">
+          <h2 id="planos-faq-title" className="text-3xl font-black tracking-tight text-foreground md:text-4xl">Dúvidas rápidas</h2>
+          <div className="mt-8 space-y-3">
+            {[
+              { q: "Sou iniciante do zero. Consigo acompanhar?", a: "Consegue. As aulas começam do A1, com vocabulário e frases do dia a dia, e avançam nível a nível até o B2. Se você já estudou antes, o teste gratuito e a aula experimental mostram de onde retomar." },
+              { q: "Em quanto tempo fico fluente?", a: "Não prometo fluência em prazo fechado: o tempo depende do seu nível inicial, da frequência das aulas e do estudo entre elas. Na aula experimental, a gente define uma meta realista para o seu objetivo." },
+              { q: "Preciso comprar livro ou material?", a: "O material digital das aulas está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula." },
+              { q: "Como pago? E se eu faltar?", a: "Pix ou cartão de crédito. Pacotes são pagos antes de começar; na turma, a mensalidade vence no dia 10, com 5 dias de carência. Para remarcar, avise com pelo menos 24 horas." },
+            ].map((item) => (
+              <details key={item.q} className="rounded-lg border border-border bg-muted/60 px-5 py-4 dark:bg-card">
+                <summary className="cursor-pointer list-none font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">{item.q}</summary>
+                <p className="mt-3 leading-7 text-muted-foreground">{item.a}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-6 leading-6 text-muted-foreground">Todas as respostas em <Link href="/faq" className="font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link>.</p>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="bg-primary px-4 py-20 md:px-8 lg:px-16 dark:bg-[#B5121B]">
         <div className="mx-auto max-w-4xl space-y-8 text-center">
@@ -281,13 +282,13 @@ export default function PlanosPage() {
             Me diz seu objetivo e a sua rotina que a gente escolhe juntos o melhor formato para você.
           </p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
+            <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="planos-cta" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
               <MessageCircle size={20} aria-hidden="true" />
               Falar no WhatsApp
-            </a>
-            <a href={CONTACT_WHATSAPP_TRIAL_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            </TrackedWhatsAppLink>
+            <TrackedWhatsAppLink href={CONTACT_WHATSAPP_TRIAL_URL} placement="planos-cta" action="trial" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               Agendar aula experimental
-            </a>
+            </TrackedWhatsAppLink>
           </div>
         </div>
       </section>

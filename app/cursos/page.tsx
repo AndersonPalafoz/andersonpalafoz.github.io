@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+import { publicMetadata } from "@/lib/seo";
 
 import Link from "next/link";
 import { BookOpen, MessageCircle, ArrowRight, Lightbulb, Mic2, RotateCcw } from "lucide-react";
@@ -13,13 +14,10 @@ import { coursePurchases, enrollments, users, wishlistItems, courseOffers } from
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 import { PageHeader } from "@/components/page-header";
+import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { unstable_cache } from "next/cache";
 
-export const metadata = {
-  title: "Cursos de Inglês | Anderson Palafoz",
-  description: "Trilhas de inglês do A1 ao B2 com Anderson Palafoz: conversação, trabalho, viagem e reforço, online ou presencial em Salvador.",
-  alternates: { canonical: "/cursos" },
-};
+export const metadata = publicMetadata({ title: "Cursos de Inglês | Anderson Palafoz", description: "Trilhas de inglês do A1 ao B2 com Anderson Palafoz: conversação, trabalho, viagem e reforço, online ou presencial em Salvador.", path: "/cursos" });
 
 const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2", "Básico", "Intermediário", "Avançado"];
 
@@ -269,10 +267,10 @@ export default async function CursosPage() {
             Me chama no WhatsApp: a gente conversa sobre seu nível, seu objetivo e o melhor formato para você.
           </p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={CONTACT_WHATSAPP_HOMEPAGE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
+            <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="cursos-cta" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
               <MessageCircle size={20} aria-hidden="true" />
               Conversar sobre meu nível
-            </a>
+            </TrackedWhatsAppLink>
             {cursos.length > 0 && (
               <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 Ver cursos

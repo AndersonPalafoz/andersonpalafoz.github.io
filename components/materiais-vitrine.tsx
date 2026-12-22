@@ -1,5 +1,6 @@
 import { Download, MessageCircle, ShoppingCart } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/contact";
+import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { capaEntrevistas, capaFrases, capaGuia, capaWorkbook } from "./materiais-capas";
 import { capaPastSimple20261214, capaTrabalho20261214 } from "./materiais-capas-20261214";
 import {
@@ -151,7 +152,7 @@ export function MateriaisVitrine() {
                   href={m.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90"
                 >
                   <ShoppingCart size={16} aria-hidden="true" /> Comprar agora
                 </a>
@@ -159,15 +160,15 @@ export function MateriaisVitrine() {
                 <a
                   href={m.href}
                   download
-                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90"
                 >
                   <Download size={16} aria-hidden="true" /> Baixar grátis
                 </a>
               )}
               {m.preco ? (
-                <a href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</a>
+                <TrackedWhatsAppLink placement="materiais-vitrine" action="amostra" href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-base font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</TrackedWhatsAppLink>
               ) : (
-                <a href={buildWhatsAppUrl(`Olá, Anderson!\n\nBaixei "${m.titulo}" e quero receber dicas e próximos materiais.`)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Receber próximos materiais</a>
+                <TrackedWhatsAppLink placement="materiais-vitrine" action="proximos-materiais" href={buildWhatsAppUrl(`Olá, Anderson!\n\nBaixei "${m.titulo}" e quero receber dicas e próximos materiais.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-base font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Receber próximos materiais</TrackedWhatsAppLink>
               )}
               </div>
             </article>
