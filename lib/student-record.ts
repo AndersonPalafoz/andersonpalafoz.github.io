@@ -1,4 +1,7 @@
 import { getCourseContext, type CourseContextId } from "@/lib/course-contexts";
+import { attendanceRates, normalizeAttendanceStatus, type AttendanceStatus } from "@/lib/attendance-rule";
+
+export { ATTENDANCE_RULE_LABEL, ATTENDANCE_STATUS_LABELS, normalizeAttendanceStatus, type AttendanceStatus } from "@/lib/attendance-rule";
 
 /**
  * Ficha única do aluno — lógica pura (sem banco).
@@ -90,23 +93,6 @@ export class IdentityUnion {
 
 // ---------------------------------------------------------------- presença
 
-export type AttendanceStatus = "present" | "absent" | "late" | "excused";
-
-export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
-  present: "Presente",
-  absent: "Falta",
-  late: "Atrasado",
-  excused: "Justificado",
-};
-
-export function normalizeAttendanceStatus(value: unknown): AttendanceStatus | null {
-  const raw = normalizeIdentityText(typeof value === "string" ? value : (value as { status?: unknown })?.status as string);
-  if (["present", "presente", "p"].includes(raw)) return "present";
-  if (["absent", "ausente", "falta", "faltou", "f"].includes(raw)) return "absent";
-  if (["late", "atrasado", "atraso"].includes(raw)) return "late";
-  if (["excused", "justified", "justificado", "justificada"].includes(raw)) return "excused";
-  return null;
-}
 
 export interface AttendanceEntry {
   date: string;
@@ -119,7 +105,7 @@ export interface AttendanceSummary {
   absent: number;
   late: number;
   excused: number;
-  /** Presenças + atrasos sobre o total; null sem chamada registrada. */
+  /** Regra única (lib/attendance-rule): justificada fora do denominador. */
   percent: number | null;
   entries: AttendanceEntry[];
 }
@@ -127,15 +113,19 @@ export interface AttendanceSummary {
 export function summarizeAttendance(entries: AttendanceEntry[]): AttendanceSummary {
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
   const count = (status: AttendanceStatus) => sorted.filter((e) => e.status === status).length;
-  const present = count("present");
-  const late = count("late");
-  return {
-    total: sorted.length,
-    present,
+  const rates = attendanceRates({
+    present: count("present"),
     absent: count("absent"),
-    late,
+    late: count("late"),
     excused: count("excused"),
-    percent: sorted.length ? Math.round(((present + late) / sorted.length) * 1000) / 10 : null,
+  });
+  return {
+    total: rates.total,
+    present: rates.present,
+    absent: rates.absent,
+    late: rates.late,
+    excused: rates.excused,
+    percent: rates.attendancePercent,
     entries: sorted,
   };
 }

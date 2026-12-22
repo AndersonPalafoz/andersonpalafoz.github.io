@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { courses, enrollments, users } from "@/drizzle/schema";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { requireSuperAdmin } from "@/lib/admin-auth";
+import { mirrorOfferStudentStatus } from "@/lib/enrollment-sync";
 
 
 function parsePositiveInteger(value: unknown) {
@@ -127,17 +128,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Este aluno já está matriculado neste curso." }, { status: 409 });
     }
 
-    if (existing) {
-      enrollment = await db.update(enrollments)
-        .set({ status: "active", progress: 0, completedAt: null, enrolledAt: new Date() })
-        .where(eq(enrollments.id, existing.id))
-        .returning();
-      action = ADMIN_AUDIT_ACTIONS.RESTORE;
-    } else {
-      enrollment = await db.insert(enrollments)
-        .values({ userId, courseId, status: "active", progress: 0, enrolledAt: new Date() })
-        .returning();
-    }
+    enrollment = await db.transaction(async (tx) => {
+      const rows = existing
+        ? await tx.update(enrollments)
+            .set({ status: "active", progress: 0, completedAt: null, enrolledAt: new Date() })
+            .where(eq(enrollments.id, existing.id))
+            .returning()
+        : await tx.insert(enrollments)
+            .values({ userId, courseId, status: "active", progress: 0, enrolledAt: new Date() })
+            .returning();
+      await mirrorOfferStudentStatus(tx, { userId, courseId, status: "active" });
+      return rows;
+    });
+    if (existing) action = ADMIN_AUDIT_ACTIONS.RESTORE;
 
     await logAdminActivity({
       adminEmail: session.user?.email || SUPER_ADMIN_EMAIL,
@@ -183,10 +186,18 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Esta matrícula já está desvinculada." }, { status: 409 });
     }
 
-    const cancelled = await db.update(enrollments)
-      .set({ status: "cancelled", progress: 0, completedAt: null })
-      .where(eq(enrollments.id, enrollmentId))
-      .returning();
+    const cancelled = await db.transaction(async (tx) => {
+      const rows = await tx.update(enrollments)
+        .set({ status: "cancelled", progress: 0, completedAt: null })
+        .where(eq(enrollments.id, enrollmentId))
+        .returning();
+      await mirrorOfferStudentStatus(tx, {
+        userId: row[0].enrollment.userId,
+        courseId: row[0].enrollment.courseId,
+        status: "cancelled",
+      });
+      return rows;
+    });
 
     await logAdminActivity({
       adminEmail: session.user?.email || SUPER_ADMIN_EMAIL,

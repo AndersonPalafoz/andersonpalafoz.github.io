@@ -4,7 +4,8 @@ import { join } from "node:path";
 
 // A UI de importação de planilha vivia só no código inalcançável da antiga
 // página de turmas externas e foi removida com ele. O contrato vivo é a
-// ação importCsvStudents da API; nenhuma tela promete importação hoje.
+// ação importCsvStudents da API, unificada com o diretório em 22/12/2026:
+// sem `confirm` é só preview (nada grava); com `confirm`, transação única.
 describe("importação de turmas externas IsF e PROFICI (API)", () => {
   const route = readFileSync(join(process.cwd(), "app/api/professor/external-classes/route.ts"), "utf8");
   const schema = readFileSync(join(process.cwd(), "drizzle/schema.ts"), "utf8");
@@ -31,6 +32,13 @@ describe("importação de turmas externas IsF e PROFICI (API)", () => {
     expect(schema).toContain('category: varchar("category"');
     expect(schema).toContain('university: varchar("university"');
     expect(schema).toContain('component: varchar("component"');
+  });
+
+  it("sem confirm é preview e com confirm grava em transação", () => {
+    expect(route).toContain("body.confirm !== true");
+    expect(route).toContain("preview: true");
+    expect(route).toContain("wouldImport");
+    expect(route).toContain("const importResult = await db.transaction");
   });
 
   it("mescla presenças por data sem apagar lançamentos existentes", () => {

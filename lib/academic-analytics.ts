@@ -1,3 +1,5 @@
+import { countAttendanceStatuses } from "@/lib/attendance-rule";
+
 export interface AcademicGradePoint {
   score: number | null;
   occurredAt: Date | string | null;
@@ -34,30 +36,32 @@ function monthLabel(key: string) {
 }
 
 export function buildAcademicTimeline(grades: AcademicGradePoint[], attendance: AcademicAttendancePoint[]): AcademicTimelinePoint[] {
-  const seriesMap = new Map<string, { grades: number[]; present: number; total: number }>();
+  const seriesMap = new Map<string, { grades: number[]; statuses: string[] }>();
   for (const row of grades) {
     const key = monthKey(row.occurredAt);
     if (!key || row.score === null) continue;
-    const current = seriesMap.get(key) || { grades: [], present: 0, total: 0 };
+    const current = seriesMap.get(key) || { grades: [], statuses: [] };
     current.grades.push(Number(row.score));
     seriesMap.set(key, current);
   }
   for (const row of attendance) {
     const key = monthKey(row.occurredAt);
     if (!key) continue;
-    const current = seriesMap.get(key) || { grades: [], present: 0, total: 0 };
-    current.total += 1;
-    if (row.status === "present") current.present += 1;
+    const current = seriesMap.get(key) || { grades: [], statuses: [] };
+    current.statuses.push(row.status);
     seriesMap.set(key, current);
   }
 
-  return Array.from(seriesMap.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => ({
-    month: monthLabel(key),
-    monthKey: key,
-    averageGrade: value.grades.length ? Math.round((value.grades.reduce((sum, score) => sum + score, 0) / value.grades.length) * 10) / 10 : null,
-    gradeCount: value.grades.length,
-    attendanceRate: value.total ? Math.round((value.present / value.total) * 100) : null,
-    attendancePresent: value.present,
-    attendanceTotal: value.total,
-  }));
+  return Array.from(seriesMap.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => {
+    const rates = countAttendanceStatuses(value.statuses);
+    return {
+      month: monthLabel(key),
+      monthKey: key,
+      averageGrade: value.grades.length ? Math.round((value.grades.reduce((sum, score) => sum + score, 0) / value.grades.length) * 10) / 10 : null,
+      gradeCount: value.grades.length,
+      attendanceRate: rates.attendancePercent === null ? null : Math.round(rates.attendancePercent),
+      attendancePresent: rates.present + rates.late,
+      attendanceTotal: rates.total,
+    };
+  });
 }
