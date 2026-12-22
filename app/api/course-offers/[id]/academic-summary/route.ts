@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { canManageCourseOffer, type AdminAuthSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { activities, attendances, classSessions, courseOfferStudents, courseOffers, progress, userActivityProgress } from "@/drizzle/schema";
+import { countAttendanceStatuses } from "@/lib/attendance-rule";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -32,8 +33,7 @@ export async function GET(_request: Request, { params }: Params) {
   ]);
 
   const averageProgress = progressRows.length ? Math.round(progressRows.reduce((sum, row) => sum + (row.percentageCompleted ?? 0), 0) / progressRows.length) : 0;
-  const present = attendanceRows.filter((row) => row.status === "present").length;
-  const attendanceRate = attendanceRows.length ? Math.round((present / attendanceRows.length) * 100) : 0;
+  const attendanceRate = countAttendanceStatuses(attendanceRows.map((row) => row.status)).attendancePercent ?? 0;
   const completedActivities = activityProgressRows.filter((row) => row.status === "completed").length;
   const studentMetrics = students.map((student) => {
     const studentProgress = progressRows.filter((row) => row.userId === student.userId);

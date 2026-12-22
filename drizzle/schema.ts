@@ -12,6 +12,7 @@ import {
   jsonb,
   numeric,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 // Enums
 // Nota: a migração 0003_skinny_vermin.sql adicionou 'professor' ao enum no banco.
@@ -50,7 +51,9 @@ export const lessonProgressApprovalStatusEnum = pgEnum(
  * Extend this file with additional tables as your product grows.
  * Columns use camelCase to match both database fields and generated types.
  */
-export const users = pgTable("users", {
+export const users = pgTable(
+  "users",
+  {
   /**
    * Surrogate primary key. Auto-incremented numeric value managed by the database.
    * Use this for relations between tables.
@@ -82,7 +85,16 @@ export const users = pgTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
   /** Soft delete: mantém o histórico do usuário e permite recuperação pelo super-admin. */
   deletedAt: timestamp("deletedAt"),
-});
+  },
+  table => ({
+    // Uma conta viva por e-mail (sem diferenciar maiúsculas): identidade
+    // duplicável era a raiz de ficha duplicada. Migração 0090 só cria a
+    // trava se não houver duplicado em produção.
+    usersEmailUnique: uniqueIndex("users_email_unique_idx")
+      .on(sql`lower(${table.email})`)
+      .where(sql`${table.email} IS NOT NULL AND ${table.deletedAt} IS NULL`),
+  })
+);
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
@@ -178,8 +190,12 @@ export const enrollments = pgTable(
   "enrollments",
   {
     id: serial("id").primaryKey(),
-    userId: serial("userId").notNull(),
-    courseId: serial("courseId").notNull(),
+    userId: integer("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: integer("courseId")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
     progress: integer("progress").default(0).notNull(), // 0-100
     currentModule: integer("currentModule").default(0).notNull(),
     status: enrollmentStatusEnum("status").notNull().default("active"),
@@ -979,7 +995,9 @@ export const externalClassTeacherAssignments = pgTable(
 export type ExternalClassTeacherAssignment = typeof externalClassTeacherAssignments.$inferSelect;
 export type InsertExternalClassTeacherAssignment = typeof externalClassTeacherAssignments.$inferInsert;
 
-export const externalStudents = pgTable("external_students", {
+export const externalStudents = pgTable(
+  "external_students",
+  {
   id: serial("id").primaryKey(),
   externalClassId: integer("externalClassId")
     .notNull()
@@ -1002,7 +1020,16 @@ export const externalStudents = pgTable("external_students", {
   manualAverageUpdatedBy: integer("manual_average_updated_by").references(() => users.id, { onDelete: "set null" }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+  },
+  table => ({
+    externalStudentsClassEmailUnique: uniqueIndex("external_students_class_email_unique_idx")
+      .on(table.externalClassId, sql`lower(${table.email})`)
+      .where(sql`${table.email} IS NOT NULL`),
+    externalStudentsClassStudentIdUnique: uniqueIndex("external_students_class_student_id_unique_idx")
+      .on(table.externalClassId, table.studentIdNumber)
+      .where(sql`${table.studentIdNumber} IS NOT NULL`),
+  })
+);
 
 export type ExternalStudent = typeof externalStudents.$inferSelect;
 export type InsertExternalStudent = typeof externalStudents.$inferInsert;
@@ -1028,7 +1055,9 @@ export type InsertMediaAsset = typeof mediaAssets.$inferInsert;
 /**
  * External Classes Attendance, Grades & Materials
  */
-export const externalClassAttendance = pgTable("external_class_attendance", {
+export const externalClassAttendance = pgTable(
+  "external_class_attendance",
+  {
   id: serial("id").primaryKey(),
   externalClassId: integer("externalClassId")
     .notNull()
@@ -1037,7 +1066,14 @@ export const externalClassAttendance = pgTable("external_class_attendance", {
   date: varchar("date", { length: 32 }).notNull(), // ex: "2026-08-17"
   attendanceData: text("attendanceData").notNull(), // JSON string map of studentId -> status ("present", "absent", "late")
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+  },
+  table => ({
+    externalClassAttendanceDateUnique: uniqueIndex("external_class_attendance_class_date_unique_idx").on(
+      table.externalClassId,
+      table.date
+    ),
+  })
+);
 
 export const externalClassGrades = pgTable("external_class_grades", {
   id: serial("id").primaryKey(),

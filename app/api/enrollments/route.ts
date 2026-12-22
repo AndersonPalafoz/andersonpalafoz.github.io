@@ -122,37 +122,38 @@ export async function POST(request: Request) {
       );
     }
 
-    if (existingEnrollment.length > 0 && offerRecord) {
-      const [contextualEnrollment] = await db.insert(courseOfferStudents).values({
-        offerId: offerRecord.id,
-        userId,
-        name: user[0].name || user[0].email || "Aluno",
-        email: user[0].email,
-        status: "active",
-      }).onConflictDoNothing().returning();
-      return NextResponse.json({ ...existingEnrollment[0], offerId: offerRecord.id, contextualEnrollment }, { status: 200 });
-    }
+    // Matrícula dupla é transacional: legado (acesso) + oferta (fonte do
+    // status) entram juntos ou não entra nenhum.
+    const enrollment = await db.transaction(async (tx) => {
+      if (existingEnrollment.length > 0 && offerRecord) {
+        const [contextualEnrollment] = await tx.insert(courseOfferStudents).values({
+          offerId: offerRecord.id,
+          userId,
+          name: user[0].name || user[0].email || "Aluno",
+          email: user[0].email,
+          status: "active",
+        }).onConflictDoNothing().returning();
+        return { legacy: existingEnrollment[0], contextualEnrollment, created: false };
+      }
+      const [legacy] = await tx
+        .insert(enrollments)
+        .values({ userId, courseId, status: "active", enrolledAt: new Date() })
+        .returning();
+      let contextualEnrollment;
+      if (offerRecord) {
+        [contextualEnrollment] = await tx.insert(courseOfferStudents).values({
+          offerId: offerRecord.id,
+          userId,
+          name: user[0].name || user[0].email || "Aluno",
+          email: user[0].email,
+          status: "active",
+        }).onConflictDoNothing().returning();
+      }
+      return { legacy, contextualEnrollment, created: true };
+    });
 
-    // Criar inscrição legada e, quando informado, o contexto da oferta
-
-    const enrollment = await db
-      .insert(enrollments)
-      .values({
-        userId,
-        courseId,
-        status: "active",
-        enrolledAt: new Date(),
-      })
-      .returning();
-
-    if (offerRecord) {
-      await db.insert(courseOfferStudents).values({
-        offerId: offerRecord.id,
-        userId,
-        name: user[0].name || user[0].email || "Aluno",
-        email: user[0].email,
-        status: "active",
-      }).onConflictDoNothing();
+    if (!enrollment.created && offerRecord) {
+      return NextResponse.json({ ...enrollment.legacy, offerId: offerRecord.id, contextualEnrollment: enrollment.contextualEnrollment }, { status: 200 });
     }
 
     // Disparar e-mail para aluno e professor
@@ -182,7 +183,7 @@ export async function POST(request: Request) {
       console.error("Erro ao enviar e-mail de matrícula:", mailErr);
     }
 
-    return NextResponse.json(enrollment[0], { status: 201 });
+    return NextResponse.json(enrollment.legacy, { status: 201 });
   } catch (error) {
     console.error("Erro ao inscrever:", error);
     return NextResponse.json(
