@@ -6,8 +6,8 @@ import { certificateRevocations } from "@/drizzle/schema";
  * Revogação de certificado (tabela separada, ver drizzle/schema.ts).
  * A migração 0092 cria a tabela; o runtime repete o DDL idempotente porque
  * migração de arquivo já ficou sem aplicar em produção. Se a tabela estiver
- * indisponível, a verificação pública degrada para o comportamento anterior
- * (válido) em vez de derrubar a rota — e o erro fica no log.
+ * indisponível, a consulta FALHA (fail-closed): autenticidade não pode
+ * responder "válido" sem conseguir conferir a revogação.
  */
 const DDL = `CREATE TABLE IF NOT EXISTS "certificate_revocations" (
   "certificate_id" integer PRIMARY KEY REFERENCES "certificates"("id") ON DELETE CASCADE,
@@ -35,33 +35,25 @@ export function ensureCertificateRevocationSchema(): Promise<boolean> {
 }
 
 export async function getCertificateRevocation(certificateId: number) {
-  try {
-    await ensureCertificateRevocationSchema();
-    return (
-      (await db.query.certificateRevocations.findFirst({
-        where: eq(certificateRevocations.certificateId, certificateId),
-      })) ?? null
-    );
-  } catch (error) {
-    console.error("Revogação de certificado indisponível:", error);
-    return null;
-  }
+  const ready = await ensureCertificateRevocationSchema();
+  if (!ready) throw new Error("Tabela de revogação de certificados indisponível.");
+  return (
+    (await db.query.certificateRevocations.findFirst({
+      where: eq(certificateRevocations.certificateId, certificateId),
+    })) ?? null
+  );
 }
 
 /** IDs revogados entre os informados, para a lista administrativa. */
 export async function getRevokedCertificateIds(certificateIds: number[]): Promise<Set<number>> {
   if (certificateIds.length === 0) return new Set();
-  try {
-    await ensureCertificateRevocationSchema();
-    const rows = await db
-      .select({ certificateId: certificateRevocations.certificateId })
-      .from(certificateRevocations)
-      .where(inArray(certificateRevocations.certificateId, certificateIds));
-    return new Set(rows.map((row) => row.certificateId));
-  } catch (error) {
-    console.error("Lista de certificados revogados indisponível:", error);
-    return new Set();
-  }
+  const ready = await ensureCertificateRevocationSchema();
+  if (!ready) throw new Error("Tabela de revogação de certificados indisponível.");
+  const rows = await db
+    .select({ certificateId: certificateRevocations.certificateId })
+    .from(certificateRevocations)
+    .where(inArray(certificateRevocations.certificateId, certificateIds));
+  return new Set(rows.map((row) => row.certificateId));
 }
 
 export async function revokeCertificate(input: {

@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { buildCertificatePdf } from "@/lib/certificate-pdf";
 import { createSignedCertificatePdfUrl, createSignedCertificateUrl } from "@/lib/learning-storage";
 import { certificates, courses, users } from "@/drizzle/schema";
+import { getRevokedCertificateIds } from "@/lib/certificate-revocation";
 
 export const dynamic = "force-dynamic";
 
@@ -134,7 +135,16 @@ async function handleBatch(request: NextRequest, ids: number[]) {
   if (rows.length !== ids.length) return NextResponse.json({ error: "Um ou mais certificados não foram encontrados." }, { status: 404 });
   if (!(await authorizeBatch(rows, currentUser))) return NextResponse.json({ error: "Você não tem permissão para exportar um ou mais certificados selecionados." }, { status: 403 });
 
-  const zipContent = await buildZip(rows);
+  // Revogado não baixa em lote para aluno/professor (admin mantém auditoria),
+  // igual ao download individual.
+  let downloadable = rows;
+  if (!isElevatedUser(currentUser)) {
+    const revokedIds = await getRevokedCertificateIds(rows.map(row => row.id));
+    downloadable = rows.filter(row => !revokedIds.has(row.id));
+    if (downloadable.length === 0) return NextResponse.json({ error: "Este certificado foi revogado e não está mais disponível." }, { status: 403 });
+  }
+
+  const zipContent = await buildZip(downloadable);
   const rolePrefix = isElevatedUser(currentUser) || currentUser.role === "professor" ? "certificados-gestao" : "meus-certificados";
   return new NextResponse(new Uint8Array(zipContent), {
     headers: {
