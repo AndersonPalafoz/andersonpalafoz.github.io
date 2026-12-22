@@ -1,6 +1,7 @@
 "use client";
 
 import { isSuperadmin } from "@/lib/role-capabilities";
+import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -16,7 +17,10 @@ interface GrantRecord {
   userName: string | null;
   userEmail: string | null;
   courseId: number | null;
+  courseTitle: string | null;
   materialId: number | null;
+  materialTitle: string | null;
+  source: "cortesia" | "compra";
   reason: string;
   createdAt: string;
 }
@@ -63,10 +67,11 @@ export default function AdminManualAccessPage() {
 
   const [successModalData, setSuccessModalData] = useState<{ userName: string; itemTitle: string; reason: string } | null>(null);
 
-  const loadData = async () => {
+  const loadData = async (studentQuery = "", quiet = false) => {
     try {
-      setLoading(true);
-      const res = await fetch("/api/admin/manual-access", { cache: "no-store" });
+      if (!quiet) setLoading(true);
+      const query = studentQuery.trim() ? `?userQuery=${encodeURIComponent(studentQuery.trim())}` : "";
+      const res = await fetch(`/api/admin/manual-access${query}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Não foi possível carregar os dados de liberação.");
       setGrants(data.grants || []);
@@ -83,20 +88,22 @@ export default function AdminManualAccessPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user || !isSuperadmin({ email: user.email, role: user.role })) {
-      window.location.href = "/";
       return;
     }
-    const timer = window.setTimeout(() => {
-      void loadData();
-    }, 0);
-    return () => window.clearTimeout(timer);
   }, [authLoading, user]);
 
-  const filteredUsers = useMemo(() => {
-    if (!userSearchQuery.trim()) return usersList;
-    const q = userSearchQuery.toLowerCase();
-    return usersList.filter((u) => (u.name && u.name.toLowerCase().includes(q)) || (u.email && u.email.toLowerCase().includes(q)));
-  }, [usersList, userSearchQuery]);
+  // A busca de aluno é no servidor (só aluno aprovado), para ninguém sumir
+  // de uma lista cortada. Debounce curto para não disparar a cada tecla.
+  useEffect(() => {
+    if (authLoading || !user || !isSuperadmin({ email: user.email, role: user.role })) return;
+    const timer = window.setTimeout(() => {
+      void loadData(userSearchQuery, true);
+    }, 350);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userSearchQuery, authLoading, user]);
+
+  const filteredUsers = usersList;
 
   const filteredGrants = useMemo(() => {
     let list = [...grants];
@@ -117,16 +124,17 @@ export default function AdminManualAccessPage() {
   }, [grants, historySearchQuery, typeFilter, sortBy]);
 
   const handleRevoke = async (grant: GrantRecord) => {
-    if (!window.confirm(`Deseja realmente revogar a liberação de acesso para ${grant.userName || grant.userEmail || "este usuário"}?`)) return;
+    if (grant.source === "compra") return;
+    if (!window.confirm(`Revogar a cortesia de ${grant.userName || grant.userEmail || "este aluno"}? Se nenhuma compra ou turma sustentar o acesso, a matrícula da cortesia é cancelada e o acesso sai na hora.`)) return;
     try {
       setRevokingId(grant.id);
       const res = await fetch(`/api/admin/manual-access/${grant.id}`, { method: "DELETE" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erro ao revogar acesso.");
-      toast.success("Acesso revogado com sucesso.");
-      await loadData();
+      toast.success(data.message || "Cortesia revogada.");
+      await loadData(userSearchQuery);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Falha ao revogar acesso.");
+      toast.error(error instanceof Error ? error.message : "Falha ao revogar a cortesia.");
     } finally {
       setRevokingId(null);
     }
@@ -182,63 +190,63 @@ export default function AdminManualAccessPage() {
       setSelectedMaterialId("");
       setReason("");
       setUserSearchQuery("");
-      await loadData();
+      await loadData(userSearchQuery);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Falha ao registrar liberação.");
+      toast.error(error instanceof Error ? error.message : "Falha ao registrar a cortesia.");
     } finally {
       setSaving(false);
     }
   };
 
+  if (!authLoading && (!user || !isSuperadmin({ email: user.email, role: user.role }))) return <SuperadminOnlyNotice area="A liberação manual de acesso" />;
   if (authLoading || loading) {
     return <div className="site-shell flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" size={34} /></div>;
   }
-  if (!user || !isSuperadmin({ email: user.email, role: user.role })) return null;
 
   return (
     <div className="site-shell min-h-screen bg-background pb-16 text-foreground">
       <header className="border-b border-border bg-card">
         <div className="page-container py-8">
-          <Link href="/admin" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
+          <Link href="/admin" className="mb-4 inline-flex items-center gap-1 text-base font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div><p className="section-kicker">Liberação manual</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Eu libero acesso a qualquer curso ou material pago por aqui.</p></div>
+            <div><p className="section-kicker">Liberação manual</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-base text-muted-foreground">Só eu, superadministrador, libero cortesia por aqui. A cortesia é permanente até eu revogar nesta tela. Compra paga não se revoga aqui.</p></div>
           </div>
         </div>
       </header>
 
       <main className="page-container grid gap-6 py-8 lg:grid-cols-[420px_1fr]">
         <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-          <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/5 text-primary"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-xs text-muted-foreground">Atribuição direta</p></div></div>
+          <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/5 text-primary"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-base text-muted-foreground">Atribuição direta</p></div></div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted-foreground">Buscar Usuário por Nome ou E-mail</label>
+              <label className="mb-1 block text-base font-bold text-muted-foreground">Buscar aluno aprovado por nome ou e-mail</label>
               <div className="relative mb-2">
                 <Search className="absolute left-3 top-3 text-muted-foreground" size={15} />
-                <Input value={userSearchQuery} onChange={(e) => setUserSearchQuery(e.target.value)} placeholder="Digite para filtrar alunos..." className="pl-9 text-xs" />
+                <Input value={userSearchQuery} onChange={(e) => setUserSearchQuery(e.target.value)} placeholder="Digite para buscar aluno aprovado..." className="pl-9 text-base" />
               </div>
-              <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-xl border border-border bg-background px-3 text-xs font-semibold" required>
-                <option value="">{filteredUsers.length === 0 ? "Nenhum usuário encontrado..." : "Selecione o aluno na lista..."}</option>
+              <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-xl border border-border bg-background px-3 text-base font-semibold" required>
+                <option value="">{filteredUsers.length === 0 ? "Nenhum aluno aprovado encontrado..." : "Selecione o aluno na lista..."}</option>
                 {filteredUsers.map((u) => <option key={u.id} value={u.id}>{u.name || "Sem nome"} ({u.email})</option>)}
               </select>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setItemType("course")} className={`rounded-full py-2.5 text-xs font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
-              <button type="button" onClick={() => setItemType("material")} className={`rounded-full py-2.5 text-xs font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
+              <button type="button" onClick={() => setItemType("course")} className={`rounded-full py-2.5 text-base font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
+              <button type="button" onClick={() => setItemType("material")} className={`rounded-full py-2.5 text-base font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
             </div>
 
             {itemType === "course" ? (
               <div>
-                <label className="mb-1 block text-xs font-bold text-muted-foreground">Curso Pago</label>
-                <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold" required>
+                <label className="mb-1 block text-base font-bold text-muted-foreground">Curso Pago</label>
+                <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o curso...</option>
                   {coursesList.map((c) => <option key={c.id} value={c.id}>{c.title} {c.price ? `(R$ ${c.price})` : ""}</option>)}
                 </select>
               </div>
             ) : (
               <div>
-                <label className="mb-1 block text-xs font-bold text-muted-foreground">Material Exclusivo</label>
-                <select value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold" required>
+                <label className="mb-1 block text-base font-bold text-muted-foreground">Material Exclusivo</label>
+                <select value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o material...</option>
                   {materialsList.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
                 </select>
@@ -246,35 +254,35 @@ export default function AdminManualAccessPage() {
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted-foreground">Justificativa / Motivo (Obrigatório para Auditoria)</label>
+              <label className="mb-1 block text-base font-bold text-muted-foreground">Justificativa / Motivo (Obrigatório para Auditoria)</label>
               <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex: Cortesia institucional, bolsa de estudos..." required />
             </div>
 
-            <div className="rounded-2xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-success-600" size={16} /> O acesso será concedido imediatamente na conta do usuário, registrando a operação em trilha segura.</div>
-            <Button type="submit" disabled={saving} className="w-full gap-2 bg-primary font-bold text-white hover:bg-primary/90">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar Acesso Pago"}</Button>
+            <div className="rounded-2xl bg-muted/50 p-3 text-base leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-success-600" size={16} /> O acesso entra na hora na conta do aluno e vale até revogar. A operação fica registrada na auditoria.</div>
+            <Button type="submit" disabled={saving} className="w-full gap-2 bg-primary font-bold text-white hover:bg-primary/90">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar cortesia"}</Button>
           </form>
         </section>
 
         <section className="rounded-3xl border border-border bg-card p-6 shadow-sm space-y-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 className="font-black">Histórico de concessões manuais</h2><p className="text-xs text-muted-foreground">Filtre e ordene os registros persistidos</p></div>
-            <span className="rounded-full bg-primary/5 px-3 py-1 text-xs font-black text-primary">{filteredGrants.length} de {grants.length}</span>
+            <div><h2 className="font-black">Histórico de cortesias e compras</h2><p className="text-base text-muted-foreground">Cortesia pode revogar. Compra paga fica — reembolso é outro fluxo.</p></div>
+            <span className="rounded-full bg-primary/5 px-3 py-1 text-base font-black text-primary">{filteredGrants.length} de {grants.length}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="relative">
               <Search className="absolute left-3 top-3 text-muted-foreground" size={14} />
-              <Input value={historySearchQuery} onChange={(e) => setHistorySearchQuery(e.target.value)} placeholder="Buscar no histórico..." className="pl-8 text-xs h-10" />
+              <Input value={historySearchQuery} onChange={(e) => setHistorySearchQuery(e.target.value)} placeholder="Buscar no histórico..." className="pl-8 text-base h-10" />
             </div>
             <div>
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold">
+              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold">
                 <option value="all">Todos os tipos</option>
                 <option value="course">Apenas Cursos</option>
                 <option value="material">Apenas Materiais</option>
               </select>
             </div>
             <div>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold">
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold">
                 <option value="newest">Mais recentes primeiro</option>
                 <option value="oldest">Mais antigos primeiro</option>
               </select>
@@ -290,17 +298,22 @@ export default function AdminManualAccessPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <UserCheck size={15} className="text-primary" />
-                        <span className="text-sm font-black text-foreground">{g.userName || "Usuário"} ({g.userEmail})</span>
-                        <span className="rounded-md bg-primary/10 dark:bg-brand-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-brand-300">{g.courseId ? "Curso" : "Material"}</span>
+                        <span className="text-base font-black text-foreground">{g.userName || "Usuário"} ({g.userEmail})</span>
+                        <span className="rounded-md bg-primary/10 dark:bg-brand-950/60 px-2 py-0.5 text-base font-black text-primary dark:text-brand-300">{g.courseId ? "Curso" : "Material"}</span>
+                        <span className="rounded-md bg-muted px-2 py-0.5 text-base font-black text-foreground">{g.source === "compra" ? "Compra paga" : "Cortesia"}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1.5"><BookOpen size={13} /> {g.courseId ? `Curso ID #${g.courseId}` : `Material ID #${g.materialId}`}</p>
-                      <p className="text-xs font-medium text-muted-foreground dark:text-muted-foreground italic">&quot;{g.reason}&quot;</p>
-                      <p className="text-[10px] text-muted-foreground">Concedido em: {new Date(g.createdAt).toLocaleString("pt-BR")}</p>
+                      <p className="text-base text-muted-foreground flex items-center gap-1.5"><BookOpen size={13} /> {g.courseId ? (g.courseTitle || "Curso") : (g.materialTitle || "Material")}</p>
+                      <p className="text-base font-medium text-muted-foreground dark:text-muted-foreground italic">&quot;{g.reason}&quot;</p>
+                      <p className="text-base text-muted-foreground">Registrado em: {new Date(g.createdAt).toLocaleString("pt-BR")}</p>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => void handleRevoke(g)} disabled={revokingId === g.id} className="gap-1.5 border-primary/25 text-primary hover:bg-primary/5 text-xs font-bold shrink-0">
-                      {revokingId === g.id ? <Loader2 className="animate-spin" size={13} /> : null}
-                      Revogar Acesso
-                    </Button>
+                    {g.source === "compra" ? (
+                      <span className="shrink-0 text-base font-semibold text-muted-foreground">Compra não se revoga aqui</span>
+                    ) : (
+                      <Button variant="outline" onClick={() => void handleRevoke(g)} disabled={revokingId === g.id} className="gap-1.5 border-primary/25 text-primary hover:bg-primary/5 text-base font-bold shrink-0">
+                        {revokingId === g.id ? <Loader2 className="animate-spin" size={16} /> : null}
+                        Revogar cortesia
+                      </Button>
+                    )}
                   </article>
               ))}
             </div>
@@ -317,9 +330,9 @@ export default function AdminManualAccessPage() {
             </div>
             <div>
               <h3 className="text-xl font-black">Acesso Liberado com Sucesso!</h3>
-              <p className="mt-1 text-sm text-muted-foreground">O conteúdo foi atribuído à conta do aluno instantaneamente.</p>
+              <p className="mt-1 text-base text-muted-foreground">O conteúdo entrou na conta do aluno e vale até você revogar.</p>
             </div>
-            <div className="rounded-2xl bg-muted/50 p-4 space-y-2 text-xs">
+            <div className="rounded-2xl bg-muted/50 p-4 space-y-2 text-base">
               <p><strong className="text-foreground">Aluno:</strong> {successModalData.userName}</p>
               <p><strong className="text-foreground">Conteúdo:</strong> {successModalData.itemTitle}</p>
               <p><strong className="text-foreground">Justificativa:</strong> {successModalData.reason}</p>

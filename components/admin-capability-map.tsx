@@ -1,25 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgePercent, BookOpenCheck, CalendarDays, ClipboardCheck, FileSignature, Globe2, Mic2, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BadgePercent, BookOpenCheck, CalendarDays, CheckSquare, ClipboardCheck, FileSignature, Globe2, Mic2, Shield, ShieldCheck, Users } from "lucide-react";
 
 const teachingOperations = [
   { label: "Turmas externas", detail: "Calendário, alunos, frequência, notas e exportações.", href: "/professor/turmas-externas", icon: CalendarDays, tone: "emerald" },
   { label: "Tarefas e prazos", detail: "Criar, editar, duplicar, corrigir e acompanhar atividades.", href: "/professor/tarefas", icon: ClipboardCheck, tone: "indigo" },
   { label: "Aulas e speaking", detail: "Progresso de aulas, gravações, rubricas e feedback.", href: "/professor/progresso-aulas", icon: Mic2, tone: "cyan" },
-  { label: "Alunos e certificados", detail: "Aprovação, histórico acadêmico, emissão e assinaturas.", href: "/professor/alunos", icon: Users, tone: "orange" },
+  { label: "Alunos e certificados", detail: "Aprovação, histórico acadêmico e certificados.", href: "/professor/alunos", icon: Users, tone: "orange" },
 ];
 
 const globalOperations = [
   { label: "Escopo global", detail: "Visualiza e opera registros de todos os professores, turmas e cursos.", href: "/admin/relatorios-academicos", icon: Globe2 },
   { label: "Permissões e acessos", detail: "Quem pode ver, editar e aprovar o quê.", href: "/admin/usuarios", icon: ShieldCheck },
   { label: "Conteúdo acadêmico", detail: "Edita cursos, módulos, materiais, avaliações e modelos reutilizáveis.", href: "/admin/cursos", icon: BookOpenCheck },
-  { label: "Certificação oficial", detail: "Revisa pendências, modelos, assinaturas e validações públicas.", href: "/admin/certificados", icon: FileSignature },
+  { label: "Certificação oficial", detail: "Consulta certificados emitidos automaticamente e validações públicas.", href: "/admin/certificados", icon: FileSignature },
 ];
 
 const superadminOperations = [
   { label: "Stripe e cupons", detail: "Administra descontos, campanhas e dados financeiros sensíveis.", href: "/admin/cupons", icon: BadgePercent },
   { label: "Auditoria", detail: "Consulta eventos persistidos para rastrear acessos e mudanças críticas.", href: "/admin/auditoria", icon: ShieldCheck },
+  { label: "Atividades", detail: "Histórico de aprovações, papéis e exclusões de contas.", href: "/admin/atividades", icon: CheckSquare },
+  { label: "Matrículas", detail: "Vincula e desvincula alunos dos cursos internos.", href: "/admin/matriculas", icon: ClipboardCheck },
+  { label: "Liberação de acesso", detail: "Libera curso ou material pago como cortesia, com justificativa.", href: "/admin/liberacao-acesso", icon: Shield },
 ];
 
 function CapabilityCard({ item, global = false, superadmin = false }: { item: (typeof teachingOperations)[number] | (typeof globalOperations)[number] | (typeof superadminOperations)[number]; global?: boolean; superadmin?: boolean }) {

@@ -179,7 +179,7 @@ export async function canReadCourseOffer(session: AdminAuthSession, offerId: num
   return Boolean(enrollment && enrollment.status !== "cancelled");
 }
 
-export async function canManageMaterial(session: AdminAuthSession, materialId: number): Promise<boolean> {
+export async function canManageMaterial(session: AdminAuthSession, materialId: number, options?: { includeDeleted?: boolean }): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
 
@@ -189,7 +189,7 @@ export async function canManageMaterial(session: AdminAuthSession, materialId: n
   if (dbUser.role !== "professor") return false;
 
   const material = await db.query.materials.findFirst({ where: eq(materials.id, materialId) });
-  if (!material || material.deletedAt) return false;
+  if (!material || (material.deletedAt && !options?.includeDeleted)) return false;
 
   // FAIL CLOSED: sem instructorId explícito, ninguém além de admin gerencia.
   // Antes, instructorId nulo liberava qualquer professor.

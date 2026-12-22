@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { StudentCertificatesGallery } from "@/components/student-certificates-gallery";
 import Link from "next/link";
-import { ArrowLeft, Award, Bell } from "lucide-react";
+import { ArrowLeft, Award, ShieldCheck } from "lucide-react";
 
 export const metadata = {
   title: "Meus Certificados | Área do Aluno",
@@ -29,11 +29,11 @@ export default async function DashboardCertificatesPage() {
                 <Award size={15} aria-hidden="true" /> Certificados
               </span>
               <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Meus certificados</h1>
-              <p className="mt-1.5 text-sm text-muted-foreground dark:text-muted-foreground">Seus certificados assinados ficam disponíveis aqui assim que você conclui 100% das aulas.</p>
+              <p className="mt-1.5 text-base text-muted-foreground dark:text-muted-foreground">Seu certificado é gerado automaticamente, em um único modelo, quando você conclui o curso.</p>
             </div>
-            <div className="flex items-center gap-2 rounded-2xl border border-success-500/30 bg-success-500/10 px-4 py-3 text-xs font-bold text-success-800 dark:text-success-200">
-              <Bell size={16} aria-hidden="true" className="shrink-0 text-success-600" />
-              <span>Notificações ativadas para novos certificados assinados.</span>
+            <div className="flex items-center gap-2 rounded-2xl border border-success-500/30 bg-success-500/10 px-4 py-3 text-base font-bold text-success-800 dark:text-success-200">
+              <ShieldCheck size={16} aria-hidden="true" className="shrink-0 text-success-600" />
+              <span>Documento digital verificável pelo código ou QR.</span>
             </div>
           </div>
         </div>
