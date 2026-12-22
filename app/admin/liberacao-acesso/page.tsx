@@ -1,6 +1,7 @@
 "use client";
 
 import { isSuperadmin } from "@/lib/role-capabilities";
+import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -83,7 +84,6 @@ export default function AdminManualAccessPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user || !isSuperadmin({ email: user.email, role: user.role })) {
-      window.location.href = "/";
       return;
     }
     const timer = window.setTimeout(() => {
@@ -190,10 +190,10 @@ export default function AdminManualAccessPage() {
     }
   };
 
+  if (!authLoading && (!user || !isSuperadmin({ email: user.email, role: user.role }))) return <SuperadminOnlyNotice area="A liberação manual de acesso" />;
   if (authLoading || loading) {
     return <div className="site-shell flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" size={34} /></div>;
   }
-  if (!user || !isSuperadmin({ email: user.email, role: user.role })) return null;
 
   return (
     <div className="site-shell min-h-screen bg-background pb-16 text-foreground">

@@ -15,6 +15,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/hooks/useAuth";
+import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
 type ActivityAction = "approve" | "reject" | "role_change" | "soft_delete" | "restore" | "create";
 type ActivityFilter = "all" | ActivityAction;
@@ -63,6 +65,7 @@ function formatDate(value: string) {
 }
 
 export default function AdminActivitiesPage() {
+  const { user, isLoading: authLoading, isSuperadmin } = useAuth();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [filter, setFilter] = useState<ActivityFilter>("all");
   const [loading, setLoading] = useState(true);
@@ -89,11 +92,17 @@ export default function AdminActivitiesPage() {
   }, [filter, offset]);
 
   useEffect(() => {
+    if (authLoading || !isSuperadmin) return;
     const timer = window.setTimeout(() => void fetchActivities(), 0);
     return () => window.clearTimeout(timer);
-  }, [fetchActivities]);
+  }, [authLoading, isSuperadmin, fetchActivities]);
 
   const filteredActivities = useMemo(() => activities, [activities]);
+
+  if (authLoading) {
+    return <div className="site-shell flex min-h-[60vh] items-center justify-center"><p className="text-base font-semibold text-muted-foreground">Carregando…</p></div>;
+  }
+  if (!user || !isSuperadmin) return <SuperadminOnlyNotice area="O histórico de atividades administrativas" />;
 
   return (
     <div className="site-shell min-h-screen">
