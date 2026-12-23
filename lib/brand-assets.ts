@@ -21,9 +21,10 @@ export const BRAND_ASSETS = {
   faviconDark: "/api/brand/favicon-v4.png",
   compact: "/api/brand/logo-compacta-v5.png",
   // Centros das letras vazados (v5); contorno branco seguindo o desenho
-  // por fora, só fundo escuro/vermelho/marinho, centro continua vazado.
-  compactOutline: "/api/brand/logo-compacta-contorno-v2.png",
-  horizontalOutline: "/api/brand/logo-horizontal-contorno-v2.png",
+  // por fora E por dentro dos centros O/A/P/D/R, só fundo
+  // escuro/vermelho/marinho, miolo do centro continua vazado (menor).
+  compactOutline: "/api/brand/logo-compacta-contorno-v3.png",
+  horizontalOutline: "/api/brand/logo-horizontal-contorno-v3.png",
   iconOutline: "/api/brand/logo-icone-contorno-v1.png",
   symbol: "/api/brand/logo-icone-azul-v4.png",
   redBackground: "/api/brand/logo-fundo-vermelho-v2.png",
