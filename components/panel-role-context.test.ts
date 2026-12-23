@@ -7,7 +7,7 @@ const adminLayout = readFileSync(resolve(root, "app/admin/layout.tsx"), "utf8");
 const professorLayout = readFileSync(resolve(root, "app/professor/layout.tsx"), "utf8");
 const coupons = readFileSync(resolve(root, "app/admin/cupons/page.tsx"), "utf8");
 const couponDelete = readFileSync(resolve(root, "app/api/admin/coupons/[id]/route.ts"), "utf8");
-const teacherProgress = readFileSync(resolve(root, "app/professor/progresso/page.tsx"), "utf8");
+const nextConfig = readFileSync(resolve(root, "next.config.ts"), "utf8");
 
 describe("contexto e acesso dos painéis", () => {
   it("aplica contexto de papel e guardas nas áreas administrativa e docente", () => {
@@ -22,7 +22,6 @@ describe("contexto e acesso dos painéis", () => {
   });
 
   it("progresso docente órfão redireciona para progresso-aulas", () => {
-    expect(teacherProgress).toContain('redirect("/professor/progresso-aulas")');
-    expect(teacherProgress).not.toContain('course.instructor === "Anderson Palafoz"');
+    expect(nextConfig).toContain('{ source: "/professor/progresso", destination: "/professor/progresso-aulas", permanent: true }');
   });
 });

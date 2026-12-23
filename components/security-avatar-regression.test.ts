@@ -20,7 +20,7 @@ describe("security inactivity and dashboard avatar contracts", () => {
     expect(source).toContain('new CustomEvent("ap:inactivity-changed")');
   });
 
-  it("renders the server-provided avatar eagerly before hydration and keeps a per-user cache fallback", () => {
+  it("renders the server-provided avatar lazily without blocking hydration and keeps a per-user cache fallback", () => {
     const source = read("app/dashboard/dashboard-shell.tsx");
     const dashboardLayout = read("app/dashboard/layout.tsx");
     const adminLayout = read("app/admin/layout.tsx");
@@ -31,8 +31,8 @@ describe("security inactivity and dashboard avatar contracts", () => {
     expect(source).toContain("session.user?.avatarUrl || session.user?.image");
     expect(source).toContain("avatarLoading");
     expect(source).toContain("animate-pulse bg-border");
-    expect(source).toContain('fetchPriority="high"');
-    expect(source).toContain('loading="eager"');
+    expect(source).toContain('fetchPriority="low"');
+    expect(source).toContain('loading="lazy"');
     expect(source).toContain("onLoad={() => setAvatarLoading(false)}");
     expect(source).toContain("getInitials(session?.user?.name)");
     for (const layout of [dashboardLayout, adminLayout, teacherLayout]) {

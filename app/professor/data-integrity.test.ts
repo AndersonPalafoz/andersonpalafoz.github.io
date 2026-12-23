@@ -5,14 +5,13 @@ const teacherHelpers = readFileSync(new URL("../../lib/teacher.ts", import.meta.
 const tasksPage = readFileSync(new URL("./tarefas/page.tsx", import.meta.url), "utf8");
 const speakingPage = readFileSync(new URL("./progresso-aulas/page.tsx", import.meta.url), "utf8");
 const speakingRoute = readFileSync(new URL("../api/professor/progress-speaking/route.ts", import.meta.url), "utf8");
-const progressPage = readFileSync(new URL("./progresso/page.tsx", import.meta.url), "utf8");
+const nextConfig = readFileSync(new URL("../../next.config.ts", import.meta.url), "utf8");
 const summaryRoute = readFileSync(new URL("../api/professor/resumo/route.ts", import.meta.url), "utf8");
 
  describe("Painel do professor: contrato de dados reais", () => {
   it("não contém condições permissivas que expõem dados globais", () => {
     expect(teacherHelpers).not.toContain("|| true");
-    expect(progressPage).toContain('redirect("/professor/progresso-aulas")');
-    expect(progressPage).not.toContain("db.select()");
+    expect(nextConfig).toContain('{ source: "/professor/progresso", destination: "/professor/progresso-aulas", permanent: true }');
   });
 
   it("carrega o seletor de cursos por endpoint autenticado do professor", () => {
