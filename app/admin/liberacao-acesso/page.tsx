@@ -103,7 +103,6 @@ export default function AdminManualAccessPage() {
       void loadData(userSearchQuery, true);
     }, 350);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userSearchQuery, authLoading, user]);
 
   const filteredUsers = usersList;
