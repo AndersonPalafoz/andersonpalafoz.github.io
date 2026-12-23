@@ -2,13 +2,14 @@ import { Skeleton } from "@/app/components/ui/skeleton";
 
 export default function ProfessorLoading() {
   return (
-    <div className="min-h-screen bg-muted/60 px-4 py-8 dark:bg-background sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 dark:bg-background sm:px-6 lg:px-8" aria-busy="true">
+      <p className="sr-only" role="status">Carregando painel do professor…</p>
       <div className="page-container space-y-8">
         <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card p-6 sm:p-8 rounded-lg border border-border/70 space-y-4">
           <Skeleton className="h-6 w-48 rounded-lg" />
-          <Skeleton className="h-10 w-72 rounded-lg" />
+          <Skeleton className="h-10 w-56 max-w-full rounded-lg sm:w-72" />
           <Skeleton className="h-4 w-full max-w-xl rounded-lg" />
-          <div className="flex gap-3 pt-4">
+          <div className="flex flex-wrap gap-3 pt-4">
             <Skeleton className="h-11 w-36 rounded-lg" />
             <Skeleton className="h-11 w-36 rounded-lg" />
             <Skeleton className="h-11 w-36 rounded-lg" />

@@ -165,7 +165,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
     <section className="surface-card space-y-5 p-6 sm:p-8" aria-labelledby="teacher-materials-zip-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-primary/5 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:bg-primary/15 dark:text-brand-300">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-primary/5 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:bg-brand-950/60 dark:text-brand-200">
             <FileArchive size={15} aria-hidden="true" /> Exportação organizada
           </div>
           <h2 id="teacher-materials-zip-title" className="text-xl font-black text-foreground sm:text-2xl">Compactar materiais em ZIP</h2>
@@ -219,7 +219,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
                   className="min-h-11 w-full rounded-xl border border-border bg-background py-2.5 pl-10 pr-10 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-brand-500 focus:ring-2 focus:ring-primary/25"
                 />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Limpar pesquisa de materiais" className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Limpar pesquisa de materiais" className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <X size={16} aria-hidden="true" />
                   </button>
                 )}
@@ -263,8 +263,8 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
                     className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold text-foreground">{material.title}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{material.category} · {material.level}</span>
+                    <span className="block break-words font-bold text-foreground">{material.title}</span>
+                    <span className="mt-1 block break-words text-base text-muted-foreground">{material.category} · {material.level}</span>
                   </span>
                   <SquareMousePointer size={16} className={checked ? "text-primary" : "text-muted-foreground/60"} aria-hidden="true" />
                 </label>
@@ -289,7 +289,7 @@ export function TeacherMaterialsZipExport({ materials }: { materials: TeacherMat
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10" aria-hidden="true">
                 <div className={`h-full rounded-full transition-[width] duration-200 ${currentSizeEstimate.exceedsLimit ? "bg-primary" : "bg-success-600"}`} style={{ width: `${Math.min((currentSizeEstimate.totalBytes / ZIP_LIMIT_BYTES) * 100, 100)}%` }} />
               </div>
-              <p className="mt-2 text-xs leading-5 opacity-80">
+              <p className="mt-2 text-base leading-6">
                 {currentSizeEstimate.exceedsLimit
                   ? "A seleção ultrapassa o limite de 40 MB. Remova materiais antes de gerar o ZIP."
                   : currentSizeEstimate.unknownCount > 0

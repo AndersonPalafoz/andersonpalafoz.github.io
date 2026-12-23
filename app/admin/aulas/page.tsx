@@ -203,10 +203,10 @@ export default function AdminAulasPage() {
     <div className="min-h-screen bg-muted/60 dark:bg-card/60 py-12 px-4 md:px-8 lg:px-12">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Breadcrumbs Hierárquicos */}
-        <nav className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground dark:text-muted-foreground bg-white dark:bg-card px-6 py-3 rounded-lg border border-border dark:border-border shadow-sm">
-          <Link href="/admin" className="hover:text-primary font-medium">Painel Admin</Link>
+        <nav aria-label="Trilha de navegação" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground dark:text-muted-foreground bg-white dark:bg-card px-6 py-3 rounded-lg border border-border dark:border-border shadow-sm">
+          <Link href="/admin" className="inline-flex min-h-11 items-center hover:text-primary font-medium">Painel Admin</Link>
           <span>/</span>
-          <Link href="/admin/cursos" className="hover:text-primary font-medium">Cursos</Link>
+          <Link href="/admin/cursos" className="inline-flex min-h-11 items-center hover:text-primary font-medium">Cursos</Link>
           <span>/</span>
           <span className="text-foreground dark:text-foreground font-bold">Gerenciamento de Aulas & Materiais</span>
         </nav>
@@ -233,7 +233,7 @@ export default function AdminAulasPage() {
 
         {/* Seletor de Curso */}
         <div className="bg-white dark:bg-card p-6 rounded-lg border border-border dark:border-border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <label htmlFor="aulas-curso-ativo" className="block text-xs font-bold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Selecionar Curso Ativo</label>
             {loadingCourses ? (
               <p className="text-sm text-muted-foreground dark:text-muted-foreground">Carregando cursos...</p>
@@ -501,7 +501,7 @@ export default function AdminAulasPage() {
                           {lesson.moduleTitle || "Módulo Geral"}
                         </span>
                         {lesson.materialUrl && (
-                          <span className="text-xs font-semibold text-success-600 bg-success-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                          <span className="text-xs font-semibold text-success-700 bg-success-50 dark:bg-success-950/40 dark:text-success-300 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                             <FileText size={12} /> Material Anexado
                           </span>
                         )}

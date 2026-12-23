@@ -58,10 +58,10 @@ export default async function BibliotecaPage() {
                   <h3 className="break-words font-black text-foreground dark:text-foreground">
                     {material.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                  <p className="break-words text-sm text-muted-foreground dark:text-muted-foreground">
                     {material.category} • Nível {material.level} • {material.downloads} downloads
                   </p>
-                  {completedMaterialIds.has(material.id) && <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-success-700"><CheckCircle2 size={14} /> Material concluído</span>}
+                  {completedMaterialIds.has(material.id) && <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-success-700 dark:text-success-300"><CheckCircle2 size={14} /> Material concluído</span>}
                 </div>
               </div>
 

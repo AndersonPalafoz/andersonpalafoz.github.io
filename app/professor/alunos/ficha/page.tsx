@@ -15,7 +15,8 @@ import type { StudentRecord } from "@/lib/student-record-server";
 
 const card = "rounded-lg border border-border bg-white p-5 shadow-sm dark:border-border dark:bg-card sm:p-6";
 const input =
-  "min-h-11 w-full rounded-lg border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary dark:border-border dark:bg-background dark:text-foreground";
+  "min-h-11 w-full rounded-lg border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 dark:border-border dark:bg-background dark:text-foreground";
+const statusLabels: Record<string, string> = { pending: "solicitação pendente", approved: "aprovado", rejected: "recusado", active: "ativo", completed: "concluído", inactive: "inativo", cancelled: "cancelado", submitted: "entregue", in_progress: "em andamento", reviewed: "corrigido" };
 const primaryButton =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-4 text-base font-bold text-white shadow-[3px_3px_0_rgba(11,31,58,0.22)] transition-colors hover:bg-[#8F0E15] active:bg-[#7F1D1D] disabled:cursor-not-allowed disabled:opacity-60";
 const ghostButton =
@@ -49,13 +50,13 @@ export default function FichaUnicaAlunoPage() {
   const [speakingFeedback, setSpeakingFeedback] = useState<Record<number, string>>({});
   const [pixForms, setPixForms] = useState<Record<string, { amount: string; paidAt: string; note: string }>>({});
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (showLoading = true) => {
     if (!key) {
       setError("Abra a ficha a partir da lista de alunos.");
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (showLoading) setLoading(true);
     try {
       const response = await fetch(`/api/professor/student-record?key=${encodeURIComponent(key)}`, { cache: "no-store" });
       const data = await response.json();
@@ -85,7 +86,7 @@ export default function FichaUnicaAlunoPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Falha na ação");
       toast.success(data.detail || "Registrado na ficha.");
-      await load();
+      await load(false);
       return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Falha na ação");
@@ -98,7 +99,7 @@ export default function FichaUnicaAlunoPage() {
   if (loading) {
     return (
       <main className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground">
-        <p className="mx-auto flex max-w-5xl items-center gap-2 text-base">
+        <p className="mx-auto flex max-w-5xl items-center gap-2 text-base" role="status" aria-busy="true">
           <Loader2 className="animate-spin" size={20} aria-hidden="true" /> Carregando ficha única do aluno…
         </p>
       </main>
@@ -145,7 +146,7 @@ export default function FichaUnicaAlunoPage() {
             <div className="min-w-0"><dt className="font-bold">E-mail</dt><dd className="break-all">{record.email || "Sem conta/e-mail vinculado"}</dd></div>
             <div><dt className="font-bold">Telefone</dt><dd>{record.phone || "Não registrado"}</dd></div>
             <div><dt className="font-bold">Matrícula/registro</dt><dd>{record.studentIdNumber || "Não registrado"}</dd></div>
-            <div><dt className="font-bold">Solicitação/conta</dt><dd>{record.approvalStatus ? `Status: ${record.approvalStatus}` : "Aluno externo sem conta"}</dd></div>
+            <div><dt className="font-bold">Solicitação/conta</dt><dd>{record.approvalStatus ? `Status: ${statusLabels[record.approvalStatus] ?? record.approvalStatus}` : "Aluno externo sem conta"}</dd></div>
             <div><dt className="font-bold">Última atividade</dt><dd>{formatDateTime(record.lastActivityAt)}</dd></div>
             <div><dt className="font-bold">Certificado pendente</dt><dd>{record.certificatePending ? "Sim — conclusão sem certificado emitido" : "Não"}</dd></div>
           </dl>
@@ -187,7 +188,7 @@ export default function FichaUnicaAlunoPage() {
                     {enrollment.classDays || enrollment.classTime
                       ? ` · ${[enrollment.classDays, enrollment.classTime].filter(Boolean).join(" ")}`
                       : ` · ${enrollment.context.scheduleLabel}`}
-                    {` · status: ${enrollment.status}`}
+                    {` · status: ${statusLabels[enrollment.status] ?? enrollment.status}`}
                   </p>
                   <p className="mt-1 text-base">{enrollment.context.managementRules.join(" · ")}</p>
 
@@ -304,7 +305,7 @@ export default function FichaUnicaAlunoPage() {
                         <strong>{enrollment.payment.statusLabel}</strong>
                         {enrollment.payment.priceLabel ? ` · ${enrollment.payment.priceLabel}` : ""}
                       </p>
-                      <p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">{enrollment.payment.detail}</p>
+                      <p className="mt-1 break-words text-base text-muted-foreground dark:text-muted-foreground">{enrollment.payment.detail}</p>
                       {enrollment.payment.packageRemaining !== null && (
                         <p className="mt-2 text-base font-bold">
                           Saldo do pacote: {enrollment.payment.packageRemaining} de {enrollment.payment.packageTotal} aulas restantes
@@ -457,7 +458,7 @@ export default function FichaUnicaAlunoPage() {
               return (
                 <article key={task.progressId} className="rounded-lg border border-border p-5 dark:border-border">
                   <p className="text-base break-words">
-                    <strong>{task.title}</strong> · {task.status}
+                    <strong>{task.title}</strong> · {statusLabels[task.status] ?? task.status}
                     {task.submittedAt ? ` · entregue em ${formatDateTime(task.submittedAt)}` : " · ainda não entregue"}
                     {task.score !== null ? ` · nota registrada: ${task.score}` : " · sem nota registrada"}
                     {task.hasAudioResponse ? " · com resposta em áudio (ouvir em Progresso e speaking)" : ""}
@@ -514,7 +515,7 @@ export default function FichaUnicaAlunoPage() {
                   <strong>{attempt.title}</strong> · tentativa {attempt.attemptNumber} · {formatDateTime(attempt.submittedAt)}
                   {attempt.hasTeacherAudioFeedback ? " · com feedback em áudio do professor" : ""}
                 </p>
-                {attempt.transcript && <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Transcrição: {attempt.transcript}</p>}
+                {attempt.transcript && <p className="mt-2 break-words text-base text-muted-foreground dark:text-muted-foreground">Transcrição: {attempt.transcript}</p>}
                 <form
                   className="mt-3 space-y-2"
                   onSubmit={(event) => {
@@ -555,7 +556,7 @@ export default function FichaUnicaAlunoPage() {
           ) : (
             <ul className="mt-3 space-y-2 text-base">
               {record.certificates.map((cert) => (
-                <li key={cert.id}>
+                <li key={cert.id} className="break-words">
                   <strong>{cert.courseTitle || cert.level}</strong> · emitido em {formatDate(cert.issuedAt)}
                   {cert.certificateCode ? ` · código ${cert.certificateCode}` : ""}
                 </li>
@@ -603,7 +604,7 @@ export default function FichaUnicaAlunoPage() {
               <h3 className="text-xl font-bold">Mensagens internas</h3>
               {record.messages.slice(0, 20).map((item) => (
                 <article key={item.id} className="rounded-lg border border-border p-4 dark:border-border">
-                  <p className="text-base">
+                  <p className="break-words text-base">
                     <strong>{item.direction === "sent" ? "Enviada ao aluno" : "Recebida do aluno"}</strong> · {formatDateTime(item.createdAt)} · {item.subject}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap break-words text-base">{item.body}</p>

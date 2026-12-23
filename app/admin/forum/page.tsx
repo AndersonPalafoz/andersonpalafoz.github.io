@@ -115,7 +115,7 @@ export default function AdminForumModerationPage() {
     <div className="page-container py-8 sm:py-10 space-y-8">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline mb-3">
+          <Link href="/admin" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary hover:underline">
             <ArrowLeft size={14} /> Voltar ao Painel Administrativo
           </Link>
           <h1 className="text-3xl font-black text-foreground flex items-center gap-3"><Shield className="text-primary" size={28} /> Moderação do Fórum</h1>
@@ -124,8 +124,8 @@ export default function AdminForumModerationPage() {
         <div className="surface-card px-4 py-3 text-xs font-bold text-foreground">{pendingCount} pendente(s) nesta consulta</div>
       </div>
 
-      {notice && <div role="status" className="rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-xs font-bold text-success-800">{notice}</div>}
-      {error && <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-brand-800">{error}</div>}
+      {notice && <div role="status" className="rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-xs font-bold text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200">{notice}</div>}
+      {error && <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-brand-800 dark:bg-primary/15 dark:text-brand-300">{error}</div>}
 
       <div className="surface-card p-4 flex flex-col sm:flex-row gap-3">
         <label className="relative flex-1">
@@ -133,7 +133,7 @@ export default function AdminForumModerationPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar por título ou conteúdo" className="w-full rounded-lg border border-border bg-background pl-9 pr-3 py-2.5 text-sm text-foreground" />
         </label>
-        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | ForumStatus)} className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground">
+        <select aria-label="Filtrar tópicos por status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | ForumStatus)} className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground">
           <option value="all">Todos os status</option>
           {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
@@ -155,19 +155,19 @@ export default function AdminForumModerationPage() {
                     <span className="rounded-lg bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{statusLabels[post.status]}</span>
                   </div>
                   {editingId === post.id ? (
-                    <input value={editDraft.title} onChange={(event) => setEditDraft((draft) => ({ ...draft, title: event.target.value }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-lg font-black text-foreground" />
-                  ) : <h2 className="text-lg font-black text-foreground">{post.title}</h2>}
-                  <p className="text-xs text-muted-foreground mt-1">{post.authorName || "Usuário sem nome"} · {post.authorEmail || "e-mail não informado"} · {formatDate(post.createdAt)}</p>
+                    <input aria-label="Título do tópico" value={editDraft.title} onChange={(event) => setEditDraft((draft) => ({ ...draft, title: event.target.value }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-lg font-black text-foreground" />
+                  ) : <h2 className="break-words text-lg font-black text-foreground">{post.title}</h2>}
+                  <p className="mt-1 break-all text-xs text-muted-foreground">{post.authorName || "Usuário sem nome"} · {post.authorEmail || "e-mail não informado"} · {formatDate(post.createdAt)}</p>
                 </div>
                 <span className="text-xs text-muted-foreground">{post.replies} resposta(s)</span>
               </div>
 
               {editingId === post.id ? (
                 <div className="space-y-3">
-                  <textarea value={editDraft.content} onChange={(event) => setEditDraft((draft) => ({ ...draft, content: event.target.value }))} rows={5} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
-                  <input value={editDraft.category} onChange={(event) => setEditDraft((draft) => ({ ...draft, category: event.target.value }))} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
+                  <textarea aria-label="Conteúdo do tópico" value={editDraft.content} onChange={(event) => setEditDraft((draft) => ({ ...draft, content: event.target.value }))} rows={5} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
+                  <input aria-label="Categoria do tópico" value={editDraft.category} onChange={(event) => setEditDraft((draft) => ({ ...draft, category: event.target.value }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
                 </div>
-              ) : <p className="text-sm leading-6 text-foreground/80 whitespace-pre-wrap">{post.content}</p>}
+              ) : <p className="whitespace-pre-wrap break-words text-sm leading-6 text-foreground/80">{post.content}</p>}
 
               {post.audioUrl && <audio controls preload="none" src={post.audioUrl} className="w-full" aria-label={`Áudio do tópico ${post.title}`} />}
               {post.moderationNote && <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Nota de moderação: {post.moderationNote}</p>}

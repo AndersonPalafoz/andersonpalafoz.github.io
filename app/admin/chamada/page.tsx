@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { CheckCheck, ChevronLeft, Download, FileText, Loader2, Users, Filter, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { attendanceStatusLabel, buildAttendanceCsv } from "@/lib/attendance-export";
 import { filterAttendanceRecords } from "@/lib/attendance-filters";
@@ -42,6 +43,7 @@ export default function AdminChamadaPage() {
   const [endDate, setEndDate] = useState("");
   const [batchSaving, setBatchSaving] = useState<"present" | "absent" | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [pendingBulkStatus, setPendingBulkStatus] = useState<"present" | "absent" | null>(null);
 
   useEffect(() => {
     if (!authLoading && user && !isTeacherOrAdminRole(user.role)) router.replace("/");
@@ -132,16 +134,16 @@ export default function AdminChamadaPage() {
 
   return (
     <div className="min-h-screen bg-background pb-12">
-      <header className="border-b border-border bg-card text-card-foreground"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Link href="/admin" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} /> Painel administrativo</Link><h1 className="text-3xl font-black tracking-tight text-foreground">Chamada e frequência</h1><p className="mt-2 text-sm text-muted-foreground">Filtre por turma, status e período antes de exportar o relatório oficial. {ATTENDANCE_RULE_LABEL}</p></div></header>
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+      <header className="border-b border-border bg-card text-card-foreground"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Link href="/admin" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} /> Painel administrativo</Link><h1 className="text-3xl font-black tracking-tight text-foreground">Chamada e frequência</h1><p className="mt-2 text-sm text-muted-foreground">Filtre por turma, status e período antes de exportar o relatório oficial. {ATTENDANCE_RULE_LABEL}</p></div></header>
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3"><div className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm"><p className="text-xs font-bold uppercase text-muted-foreground">Registros no recorte</p><p className="mt-2 text-3xl font-black">{visibleRecords.length}</p></div><div className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm"><p className="text-xs font-bold uppercase text-muted-foreground">Presentes</p><p className="mt-2 text-3xl font-black text-success-700">{presentCount}</p></div><div className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm"><p className="text-xs font-bold uppercase text-muted-foreground">Taxa no recorte</p><p className="mt-2 text-3xl font-black text-primary">{attendanceRate}%</p></div></section>
 
         <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6 space-y-4">
           <div className="flex items-center gap-2 text-sm font-bold text-foreground"><Filter size={18} className="text-primary" /> Filtros Avançados de Exportação</div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label className="block text-xs font-bold text-muted-foreground mb-1">Status de Presença</label>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm">
+              <label htmlFor="chamada-status" className="block text-xs font-bold text-muted-foreground mb-1">Status de Presença</label>
+              <select id="chamada-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm">
                 <option value="all">Todos os status</option>
                 <option value="present">Presentes</option>
                 <option value="absent">Ausentes</option>
@@ -149,36 +151,45 @@ export default function AdminChamadaPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-muted-foreground mb-1">Turma / Curso</label>
-              <select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm">
+              <label htmlFor="chamada-curso" className="block text-xs font-bold text-muted-foreground mb-1">Turma / Curso</label>
+              <select id="chamada-curso" value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm">
                 <option value="all">Todas as turmas</option>
                 {availableCourses.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-muted-foreground mb-1">Data Inicial</label>
-              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm" />
+              <label htmlFor="chamada-inicio" className="block text-xs font-bold text-muted-foreground mb-1">Data Inicial</label>
+              <input id="chamada-inicio" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-muted-foreground mb-1">Data Final</label>
-              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm" />
+              <label htmlFor="chamada-fim" className="block text-xs font-bold text-muted-foreground mb-1">Data Final</label>
+              <input id="chamada-fim" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-card text-card-foreground px-3 text-sm" />
             </div>
           </div>
           {(statusFilter !== "all" || courseFilter !== "all" || startDate || endDate) && (
-            <div className="flex justify-end"><button onClick={() => { setStatusFilter("all"); setCourseFilter("all"); setStartDate(""); setEndDate(""); }} className="text-xs font-bold text-primary hover:underline">Limpar filtros</button></div>
+            <div className="flex justify-end"><button onClick={() => { setStatusFilter("all"); setCourseFilter("all"); setStartDate(""); setEndDate(""); }} className="inline-flex min-h-11 items-center text-xs font-bold text-primary hover:underline">Limpar filtros</button></div>
           )}
         </section>
 
         {loadError ? (
           <section className="rounded-lg border border-primary/25 bg-primary/5 p-8 text-center space-y-4">
-            <p className="text-base font-bold text-brand-900">Falha ao carregar dados de chamada</p>
+            <p className="text-base font-bold text-brand-900 dark:text-brand-100">Falha ao carregar dados de chamada</p>
             <p className="text-sm text-primary max-w-md mx-auto">{loadError}</p>
             <Button onClick={() => void loadRecords()} className="bg-primary text-white hover:bg-[#8F0E15]">Tentar novamente</Button>
           </section>
         ) : (
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/5 text-primary"><Users size={22} /></div><div><h2 className="text-lg font-black">Registros de presença filtrados</h2><p className="text-xs text-muted-foreground">Ações em massa aplicam-se aos alunos do recorte atual.</p></div></div><div className="flex flex-wrap gap-2"><Button onClick={() => void handleBulkStatus("present")} disabled={batchSaving !== null} variant="outline" className="h-11 gap-2 border-success-200 text-success-700 hover:bg-success-50"><CheckCheck size={16} /> {batchSaving === "present" ? "Salvando..." : "Selecionar Todos: Presentes"}</Button><Button onClick={() => void handleBulkStatus("absent")} disabled={batchSaving !== null} variant="destructive" className="h-11 gap-2 font-bold"><UserX size={16} /> {batchSaving === "absent" ? "Salvando..." : "Selecionar Todos: Ausentes"}</Button><Button onClick={exportCSV} variant="outline" className="h-11 gap-2"><Download size={16} className="text-primary" /> Exportar CSV</Button><Button onClick={exportPDF} className="h-11 gap-2 bg-primary text-white hover:bg-[#8F0E15]"><FileText size={16} /> Exportar PDF</Button></div></div>{visibleRecords.length === 0 ? <div className="empty-state mt-6 p-6 sm:p-8"><h3 className="text-lg font-black text-foreground">Nenhum registro para estes filtros</h3><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">Nenhum registro de presença corresponde ao status, curso e período selecionados. Limpe os filtros para ver todos os registros carregados.</p><button type="button" onClick={() => { setStatusFilter("all"); setCourseFilter("all"); setStartDate(""); setEndDate(""); }} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar filtros</button></div> : <div className="mt-6 overflow-x-auto"><table className="dashboard-history-table w-full text-left text-sm"><thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="pb-3 pr-4">Sessão</th><th className="pb-3 pr-4">Data</th><th className="pb-3 pr-4">Curso</th><th className="pb-3 pr-4">Aluno</th><th className="pb-3">Status</th></tr></thead><tbody className="divide-y divide-border/70">{visibleRecords.map((record, index) => <tr key={`${record.sessionId}-${record.studentEmail}-${index}`}><td data-label="Sessão" className="py-4 pr-4 font-bold text-foreground">{record.sessionTitle}</td><td data-label="Data" className="py-4 pr-4 text-muted-foreground">{new Date(record.scheduledAt).toLocaleString("pt-BR")}</td><td data-label="Curso" className="py-4 pr-4 text-muted-foreground">{record.courseTitle || "Sem curso"}</td><td data-label="Aluno" className="py-4 pr-4"><p className="font-semibold text-foreground">{record.studentName || "Sem nome"}</p><p className="text-xs text-muted-foreground">{record.studentEmail}</p></td><td data-label="Status" className="py-4"><span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${record.status === "present" ? "bg-success-50 text-success-700" : record.status === "absent" ? "bg-primary/5 text-primary" : "bg-warn-50 text-warn-700"}`}>{attendanceStatusLabel(record.status)}</span></td></tr>)}</tbody></table></div>}</section>
+          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/5 text-primary"><Users size={22} /></div><div><h2 className="text-lg font-black">Registros de presença filtrados</h2><p className="text-xs text-muted-foreground">Ações em massa aplicam-se aos alunos do recorte atual.</p></div></div><div className="flex flex-wrap gap-2"><Button onClick={() => setPendingBulkStatus("present")} disabled={batchSaving !== null} variant="outline" className="h-11 gap-2 border-success-200 text-success-700 hover:bg-success-50"><CheckCheck size={16} /> {batchSaving === "present" ? "Salvando..." : "Selecionar Todos: Presentes"}</Button><Button onClick={() => setPendingBulkStatus("absent")} disabled={batchSaving !== null} variant="destructive" className="h-11 gap-2 font-bold"><UserX size={16} /> {batchSaving === "absent" ? "Salvando..." : "Selecionar Todos: Ausentes"}</Button><Button onClick={exportCSV} variant="outline" className="h-11 gap-2"><Download size={16} className="text-primary" /> Exportar CSV</Button><Button onClick={exportPDF} className="h-11 gap-2 bg-primary text-white hover:bg-[#8F0E15]"><FileText size={16} /> Exportar PDF</Button></div></div>{visibleRecords.length === 0 ? <div className="empty-state mt-6 p-6 sm:p-8"><h3 className="text-lg font-black text-foreground">Nenhum registro para estes filtros</h3><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">Nenhum registro de presença corresponde ao status, curso e período selecionados. Limpe os filtros para ver todos os registros carregados.</p><button type="button" onClick={() => { setStatusFilter("all"); setCourseFilter("all"); setStartDate(""); setEndDate(""); }} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar filtros</button></div> : <div className="mt-6 overflow-x-auto"><table className="dashboard-history-table w-full text-left text-sm"><thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="pb-3 pr-4">Sessão</th><th className="pb-3 pr-4">Data</th><th className="pb-3 pr-4">Curso</th><th className="pb-3 pr-4">Aluno</th><th className="pb-3">Status</th></tr></thead><tbody className="divide-y divide-border/70">{visibleRecords.map((record, index) => <tr key={`${record.sessionId}-${record.studentEmail}-${index}`}><td data-label="Sessão" className="py-4 pr-4 font-bold text-foreground">{record.sessionTitle}</td><td data-label="Data" className="py-4 pr-4 text-muted-foreground">{new Date(record.scheduledAt).toLocaleString("pt-BR")}</td><td data-label="Curso" className="py-4 pr-4 text-muted-foreground">{record.courseTitle || "Sem curso"}</td><td data-label="Aluno" className="py-4 pr-4"><p className="font-semibold text-foreground">{record.studentName || "Sem nome"}</p><p className="text-xs text-muted-foreground">{record.studentEmail}</p></td><td data-label="Status" className="py-4"><span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${record.status === "present" ? "bg-success-50 text-success-700" : record.status === "absent" ? "bg-primary/5 text-primary" : "bg-warn-50 text-warn-700"}`}>{attendanceStatusLabel(record.status)}</span></td></tr>)}</tbody></table></div>}</section>
         )}
-      </main>
+      </div>
+      <ConfirmDialog
+        open={pendingBulkStatus !== null}
+        title={pendingBulkStatus === "present" ? "Marcar todos como presentes?" : "Marcar todos como ausentes?"}
+        description={`Isso altera o status de ${visibleRecords.length} registro(s) do recorte atual (filtros aplicados). Confira o recorte antes de confirmar.`}
+        confirmLabel={pendingBulkStatus === "present" ? "Marcar presentes" : "Marcar ausentes"}
+        busy={batchSaving !== null}
+        onCancel={() => { if (!batchSaving) setPendingBulkStatus(null); }}
+        onConfirm={() => { if (pendingBulkStatus) { const status = pendingBulkStatus; setPendingBulkStatus(null); void handleBulkStatus(status); } }}
+      />
     </div>
   );
 }

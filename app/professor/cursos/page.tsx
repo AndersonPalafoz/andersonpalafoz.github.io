@@ -24,12 +24,12 @@ export default async function ProfessorCoursesPage() {
     <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
         <header className="dashboard-hero rounded-lg p-5 sm:p-8">
-          <Link href="/professor" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
+          <Link href="/professor" className="mb-3 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <p className="section-kicker">Seus cursos</p>
-              <h1 className="mt-2 flex flex-wrap items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl"><BookOpen className="text-primary" size={32} aria-hidden="true" /> Meus cursos</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground sm:text-base">Crie e acompanhe cursos sob sua responsabilidade. O status, a lixeira e as ações permanecem restritos aos seus próprios cursos.</p>
+              <h1 className="mt-2 flex flex-wrap items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl"><BookOpen className="shrink-0 text-primary" size={32} aria-hidden="true" /> Meus cursos</h1>
+              <p className="mt-2 max-w-2xl text-base leading-6 text-muted-foreground dark:text-muted-foreground">Crie e acompanhe cursos sob sua responsabilidade. O status, a lixeira e as ações permanecem restritos aos seus próprios cursos.</p>
             </div>
             <span className="self-start rounded-lg border border-border bg-muted px-3 py-2 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300 sm:self-auto">{courses.length} curso(s) no seu escopo</span>
           </div>

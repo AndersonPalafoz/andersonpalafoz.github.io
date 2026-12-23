@@ -50,16 +50,18 @@ export function DownloadMaterialButton({ materialId }: { materialId: number }) {
   return (
     <div className="space-y-2">
       <button
+        type="button"
+        aria-busy={loading}
         onClick={handleDownload}
         disabled={loading}
-        className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-8 py-3 font-semibold text-white transition hover:bg-primary/90 disabled:opacity-50 shadow-md shadow-primary/20"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] disabled:opacity-60 shadow-md shadow-primary/20 sm:w-auto"
       >
         <Download size={20} />
         {loading ? "Verificando Acesso..." : "Fazer Download Protegido"}
       </button>
 
       {errorMessage && (
-        <div className="flex items-center gap-2 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-brand-900 text-primary dark:text-brand-300 px-4 py-2.5 rounded-xl text-xs font-semibold">
+        <div role="alert" className="flex items-center gap-2 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-brand-900 text-primary dark:text-brand-300 px-4 py-2.5 rounded-lg text-base font-semibold">
           <Lock size={15} className="shrink-0 text-primary" />
           <span>{errorMessage}</span>
         </div>

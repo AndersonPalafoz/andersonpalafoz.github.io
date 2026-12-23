@@ -197,7 +197,7 @@ export default function BlogPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-5 sm:p-8 rounded-lg shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Link href="/admin" className="text-base font-semibold text-primary hover:underline flex items-center gap-1">
+              <Link href="/admin" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary hover:underline">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
             </div>
@@ -373,7 +373,7 @@ export default function BlogPage() {
               <p className="text-muted-foreground font-medium">Carregando artigos...</p>
             </div>
           ) : error ? (
-            <div className="p-12 text-center text-primary font-medium">{error}</div>
+            <div className="p-12 text-center text-primary font-medium" role="alert"><p>{error}</p><button type="button" onClick={() => void fetchPosts()} className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-primary/40 px-4 py-2 font-bold text-primary hover:bg-primary/5">Tentar novamente</button></div>
           ) : posts.length === 0 ? (
             <div className="empty-state p-12 space-y-3">
               <FileText size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground" />
@@ -458,7 +458,7 @@ export default function BlogPage() {
       <ConfirmDialog
         open={postToDelete !== null}
         title="Excluir artigo?"
-        description="Esta ação remove o artigo do blog."
+        description={postToDelete ? `Esta ação remove o artigo “${postToDelete.title}” do blog.` : "Esta ação remove o artigo do blog."}
         confirmLabel="Excluir"
         busy={deleting}
         onConfirm={() => void confirmDeletePost()}

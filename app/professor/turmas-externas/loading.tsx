@@ -7,7 +7,7 @@ export default function ExternalClassesLoading() {
         <div className="flex items-center gap-3 border-b border-border pb-6 dark:border-border">
           <div className="h-10 w-10 animate-pulse rounded-lg bg-muted dark:bg-muted" />
           <div className="space-y-2">
-            <div className="h-6 w-72 animate-pulse rounded-lg bg-muted dark:bg-muted" />
+            <div className="h-6 w-56 max-w-[70vw] animate-pulse rounded-lg bg-muted dark:bg-muted sm:w-72" />
             <div className="h-3 w-96 max-w-[80vw] animate-pulse rounded bg-muted dark:bg-muted" />
           </div>
         </div>

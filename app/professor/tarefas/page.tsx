@@ -7,6 +7,7 @@ import { ArrowLeft, CheckSquare, Loader2, Filter, Trash2, AlertTriangle, Edit3, 
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { createTablePdf, downloadPdf } from "@/lib/pdf-export";
+import { useModalA11y } from "@/components/use-modal-a11y";
 import { buildTasksCsv, getTasksExportFilename, TASK_EXPORT_HEADERS, type TaskExportRow } from "@/lib/task-export";
 
 interface SubTask {
@@ -55,10 +56,10 @@ interface CourseOffer {
 
 const AVAILABLE_TAGS = [
   { name: "Urgente", color: "border-border bg-muted text-primary hover:bg-border dark:border-border dark:bg-card dark:text-brand-300" },
-  { name: "Gramática", color: "bg-brand-50 text-brand-700 border-brand-200 hover:bg-brand-100" },
+  { name: "Gramática", color: "bg-brand-50 text-brand-700 border-brand-200 hover:bg-brand-100 dark:bg-stone-900 dark:text-brand-200 dark:border-stone-700" },
   { name: "Conversação", color: "border-border bg-muted text-success-700 hover:bg-border dark:border-border dark:bg-card dark:text-success-300" },
   { name: "Vocabulário", color: "border-border bg-muted text-brand-700 hover:bg-border dark:border-border dark:bg-card dark:text-brand-200" },
-  { name: "Avaliação", color: "bg-warn-100 text-warn-700 border-warn-300 hover:bg-warn-200" },
+  { name: "Avaliação", color: "bg-warn-100 text-warn-800 border-warn-300 hover:bg-warn-200 dark:bg-warn-950 dark:text-warn-200 dark:border-warn-800" },
 ];
 
 export default function TeacherTasksPage() {
@@ -87,6 +88,8 @@ export default function TeacherTasksPage() {
   const [selectedTagFilter, setSelectedTagFilter] = useState("all");
   const [sortBy, setSortBy] = useState<"dueDate" | "title" | "recent">("dueDate");
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const deletePanelRef = useModalA11y(deleteModalOpen, () => { if (!deleting) setDeleteModalOpen(false); });
   const [activityToDelete, setActivityToDelete] = useState<Activity | null>(null);
   
   const [expandedCards, setExpandedCards] = useState<Record<number, boolean>>({});
@@ -304,17 +307,19 @@ export default function TeacherTasksPage() {
   };
 
   const executeDelete = async () => {
-    if (!activityToDelete) return;
+    if (!activityToDelete || deleting) return;
+    setDeleting(true);
     try {
       const res = await fetch(`${taskMutationEndpoint}id=${activityToDelete.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Falha ao excluir tarefa");
       toast.success("Tarefa excluída com sucesso.");
       setActivitiesList((current) => current.filter((a) => a.id !== activityToDelete.id));
-    } catch {
-      toast.error("Erro ao excluir tarefa.");
-    } finally {
       setDeleteModalOpen(false);
       setActivityToDelete(null);
+    } catch {
+      toast.error("Erro ao excluir tarefa. A tarefa continua na lista.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -345,7 +350,8 @@ export default function TeacherTasksPage() {
   const handleDragEnd = async () => {
     setDraggedIndex(null);
     try {
-      await Promise.all(activitiesList.map((activity, index) => fetch(taskEndpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: activity.id, ...taskContextPayload, order: index }) })));
+      const results = await Promise.all(activitiesList.map((activity, index) => fetch(taskEndpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: activity.id, ...taskContextPayload, order: index }) })));
+      if (results.some((res) => !res.ok)) throw new Error("Falha ao salvar ordem");
       toast.success("Ordem das tarefas atualizada e salva!");
     } catch {
       toast.error("Não foi possível salvar a nova ordem.");
@@ -355,10 +361,11 @@ export default function TeacherTasksPage() {
 
   const highlightText = (text: string, query: string) => {
     if (!query.trim()) return text;
-    const parts = text.split(new RegExp(`(${query})`, "gi"));
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const parts = text.split(new RegExp(`(${escaped})`, "gi"));
     return parts.map((part, i) =>
       part.toLowerCase() === query.toLowerCase() ? (
-        <mark key={i} className="bg-warn-200 text-foreground px-0.5 rounded font-bold">
+        <mark key={i} className="bg-warn-200 text-stone-900 dark:bg-warn-800 dark:text-warn-50 px-0.5 rounded font-bold">
           {part}
         </mark>
       ) : (
@@ -440,13 +447,13 @@ export default function TeacherTasksPage() {
 
   return (
     <main className="min-h-screen bg-muted/60 text-foreground transition-colors duration-300 dark:bg-stone-900">
-      <div className="max-w-7xl mx-auto py-12 px-4 md:px-8 lg:px-12 space-y-8">
-        <header className="dashboard-hero rounded-lg p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors dark:border-border dark:bg-stone-800">
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:py-12 md:px-8 lg:px-12 space-y-8">
+        <header className="dashboard-hero rounded-lg p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors dark:border-border dark:bg-stone-800">
           <div>
-            <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
+            <Link href="/professor" className="text-base font-semibold text-primary hover:underline inline-flex min-h-11 items-center gap-1 mb-2">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
             </Link>
-            <h1 className="text-3xl font-bold flex items-center gap-3">
+            <h1 className="text-3xl font-bold flex flex-wrap items-center gap-3 break-words">
               <CheckSquare className="text-primary" size={32} aria-hidden="true" />
               Tarefas, checklists e anexos
             </h1>
@@ -463,42 +470,43 @@ export default function TeacherTasksPage() {
             <button
               onClick={exportToCSV}
               disabled={exportingFormat !== null}
-              className="px-4 py-2 rounded-lg bg-success-600 hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
+              className="inline-flex min-h-11 items-center px-4 py-2 rounded-lg bg-success-600 hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <Download size={14} aria-hidden="true" /> Exportar CSV
             </button>
             <button
               onClick={exportToPDF}
               disabled={exportingFormat !== null}
-              className="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
+              className="inline-flex min-h-11 items-center px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <FileText size={14} aria-hidden="true" /> {exportingFormat === "pdf" ? "Gerando PDF…" : "Exportar PDF"}
             </button>
-            <Button onClick={() => setShowForm(!showForm)} className="bg-primary hover:bg-[#8F0E15] text-white font-bold h-11 px-6 rounded-lg shadow-sm">
+            <Button onClick={() => setShowForm(!showForm)} aria-expanded={showForm} className="bg-primary hover:bg-[#8F0E15] text-white font-bold min-h-11 px-6 rounded-lg shadow-sm">
               {showForm ? "Fechar Formulário" : "+ Nova Tarefa"}
             </Button>
           </div>
         </header>
 
         {/* Barra de Progresso Geral */}
-        <div className={`p-6 rounded-lg border shadow-sm space-y-3 bg-white border-border dark:bg-muted`}>
-          <div className="flex justify-between items-center text-sm font-bold">
+        <div className={`p-5 sm:p-6 rounded-lg border shadow-sm space-y-3 bg-white border-border dark:bg-muted`}>
+          <div className="flex flex-wrap justify-between items-center gap-2 text-base font-bold">
             <span>Progresso Geral da Conclusão de Tarefas</span>
             <span className="text-primary">{completedCount} de {totalCount} concluídas ({progressPercentage}%)</span>
           </div>
-          <div className="w-full bg-muted dark:bg-muted h-3 rounded-full overflow-hidden">
+          <div className="w-full bg-muted dark:bg-muted h-3 rounded-full overflow-hidden" role="progressbar" aria-valuenow={progressPercentage} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso geral de conclusão de tarefas">
             <div className="bg-primary h-full transition-all duration-500" style={{ width: `${progressPercentage}%` }} />
           </div>
         </div>
 
         {/* Formulário de Criação Completo */}
         {showForm && (
-          <form onSubmit={handleCreateActivity} className={`p-8 rounded-lg border shadow-sm space-y-6 animate-in fade-in bg-white border-border dark:bg-muted`}>
+          <form onSubmit={handleCreateActivity} className={`p-5 sm:p-8 rounded-lg border shadow-sm space-y-6 animate-in fade-in bg-white border-border dark:bg-muted`}>
             <h2 className="text-xl font-bold">Criar Nova Tarefa / Deadline</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Título da Tarefa *</label>
+                <label htmlFor="task-title" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Título da Tarefa *</label>
                 <input
+                  id="task-title"
                   type="text"
                   required
                   value={formData.title}
@@ -509,8 +517,9 @@ export default function TeacherTasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Oferta / Coorte</label>
+                <label htmlFor="task-offer" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Oferta / Coorte</label>
                 <select
+                  id="task-offer"
                   value={offerId || ""}
                   disabled={Boolean(offerId || classId)}
                   onChange={(e) => {
@@ -528,8 +537,9 @@ export default function TeacherTasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Curso Vinculado *</label>
+                <label htmlFor="task-course" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Curso Vinculado *</label>
                   <select
+                    id="task-course"
                     required
                     disabled={Boolean(offerId || classId)}
                     value={formData.courseId}
@@ -544,8 +554,9 @@ export default function TeacherTasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Data e Hora de Vencimento *</label>
+                <label htmlFor="task-due" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Data e Hora de Vencimento *</label>
                 <input
+                  id="task-due"
                   type="datetime-local"
                   required
                   value={formData.dueDate}
@@ -555,8 +566,9 @@ export default function TeacherTasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Etiqueta / Categoria</label>
+                <label htmlFor="task-tag" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Etiqueta / Categoria</label>
                 <select
+                  id="task-tag"
                   value={formData.tag}
                   onChange={(e) => setFormData({ ...formData, tag: e.target.value })}
                   className={`w-full h-11 px-4 rounded-lg border text-sm outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
@@ -568,8 +580,9 @@ export default function TeacherTasksPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">Descrição / Instruções</label>
+                <label htmlFor="task-description" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Descrição / Instruções</label>
                 <textarea
+                  id="task-description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Orientações detalhadas para os alunos realizarem a atividade..."
@@ -581,25 +594,25 @@ export default function TeacherTasksPage() {
 
             {/* Subtarefas / Checklists no Form */}
             <details open className="border-t pt-4">
-              <summary className="cursor-pointer list-none font-bold text-sm">Subtarefas / Checklist Inicial <span className="ml-1 text-[10px] font-normal text-muted-foreground">Toque para recolher</span></summary>
+              <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center font-bold text-base">Subtarefas / Checklist Inicial <span className="ml-1 text-[10px] font-normal text-muted-foreground">Toque para recolher</span></summary>
               <div className="mt-3 space-y-3">
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   value={newSubtaskText}
                   onChange={(e) => setNewSubtaskText(e.target.value)}
-                  placeholder="Adicionar item ao checklist..."
-                  className={`flex-1 h-10 px-3 rounded-lg border text-xs outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
+                  placeholder="Adicionar item ao checklist..." aria-label="Novo item do checklist"
+                  className={`min-w-0 flex-1 h-11 px-3 rounded-lg border text-base outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
                 />
-                <Button type="button" onClick={handleAddFormSubtask} size="sm" className="h-11 px-4">
+                <Button type="button" onClick={handleAddFormSubtask} size="sm" className="min-h-11 px-4">
                   Adicionar Item
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {formSubtasks.map((st) => (
-                  <span key={st.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-muted dark:bg-muted text-xs font-semibold">
+                  <span key={st.id} className="inline-flex max-w-full items-center gap-2 break-words px-3 py-1 rounded-lg bg-muted dark:bg-muted text-base font-semibold">
                     {st.title}
-                    <button type="button" onClick={() => handleRemoveFormSubtask(st.id)} className="text-brand-500 hover:text-primary font-bold">×</button>
+                    <button type="button" onClick={() => handleRemoveFormSubtask(st.id)} aria-label={`Remover item ${st.title}`} className="inline-flex min-h-11 min-w-11 items-center justify-center text-brand-500 hover:text-primary font-bold">×</button>
                   </span>
                 ))}
               </div>
@@ -608,23 +621,23 @@ export default function TeacherTasksPage() {
 
             {/* Anexos no Form */}
             <details open className="border-t pt-4">
-              <summary className="cursor-pointer list-none font-bold text-sm">Anexos e Links de Referência <span className="ml-1 text-[10px] font-normal text-muted-foreground">Toque para recolher</span></summary>
+              <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center font-bold text-base">Anexos e Links de Referência <span className="ml-1 text-[10px] font-normal text-muted-foreground">Toque para recolher</span></summary>
               <div className="mt-3 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   type="text"
                   value={newAttachmentName}
                   onChange={(e) => setNewAttachmentName(e.target.value)}
-                  placeholder="Nome do Material (Ex: PDF Aula)"
-                  className={`h-10 px-3 rounded-lg border text-xs outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
+                  placeholder="Nome do Material (Ex: PDF Aula)" aria-label="Nome do anexo"
+                  className={`h-11 px-3 rounded-lg border text-xs outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
                 />
                 <div className="flex gap-2">
                   <input
                     type="url"
                     value={newAttachmentUrl}
                     onChange={(e) => setNewAttachmentUrl(e.target.value)}
-                    placeholder="URL (https://...)"
-                    className={`flex-1 h-10 px-3 rounded-lg border text-xs outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
+                    placeholder="URL (https://...)" aria-label="URL do anexo"
+                    className={`flex-1 h-11 px-3 rounded-lg border text-xs outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
                   />
                   <Button type="button" onClick={handleAddFormAttachment} size="sm" className="h-11 px-4">
                     Anexar
@@ -633,9 +646,9 @@ export default function TeacherTasksPage() {
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {formAttachments.map((att) => (
-                  <span key={att.id} className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-muted dark:bg-muted text-xs font-semibold">
+                  <span key={att.id} className="inline-flex max-w-full items-center gap-2 break-words px-3 py-1 rounded-lg bg-muted dark:bg-muted text-base font-semibold">
                     <Paperclip size={12} /> {att.name}
-                    <button type="button" onClick={() => handleRemoveFormAttachment(att.id)} className="text-brand-500 hover:text-primary font-bold">×</button>
+                    <button type="button" onClick={() => handleRemoveFormAttachment(att.id)} aria-label={`Remover anexo ${att.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center text-brand-500 hover:text-primary font-bold">×</button>
                   </span>
                 ))}
               </div>
@@ -659,10 +672,10 @@ export default function TeacherTasksPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
             <input
               type="text"
-              placeholder="Pesquisar tarefas..."
+              placeholder="Pesquisar tarefas..." aria-label="Pesquisar tarefas"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full h-10 pl-9 pr-4 rounded-lg border text-xs font-medium outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
+              className={`w-full h-11 pl-9 pr-4 rounded-lg border text-xs font-medium outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
             />
           </div>
 
@@ -671,9 +684,10 @@ export default function TeacherTasksPage() {
               <Filter size={14} /> Filtros:
             </div>
             <select
+              aria-label="Filtrar por prazo"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className={`h-10 px-3 rounded-lg border text-xs font-semibold bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
+              className={`h-11 px-3 rounded-lg border text-xs font-semibold bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
             >
               <option value="all">Todos os Prazos</option>
               <option value="pending">No Prazo</option>
@@ -682,9 +696,10 @@ export default function TeacherTasksPage() {
             </select>
 
             <select
+              aria-label="Filtrar por etiqueta"
               value={selectedTagFilter}
               onChange={(e) => setSelectedTagFilter(e.target.value)}
-              className={`h-10 px-3 rounded-lg border text-xs font-semibold bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
+              className={`h-11 px-3 rounded-lg border text-xs font-semibold bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
             >
               <option value="all">Todas as Tags</option>
               {AVAILABLE_TAGS.map((t) => (
@@ -693,9 +708,10 @@ export default function TeacherTasksPage() {
             </select>
 
             <select
+              aria-label="Ordenar tarefas"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className={`h-10 px-3 rounded-lg border text-xs font-semibold bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
+              className={`h-11 px-3 rounded-lg border text-xs font-semibold bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
             >
               <option value="dueDate">Ordenar por Prazo</option>
               <option value="title">Ordenar por Título</option>
@@ -712,8 +728,10 @@ export default function TeacherTasksPage() {
               <AlertTriangle className="mx-auto mb-3 text-primary" size={28} /><p className="font-bold">Não foi possível carregar as tarefas</p><p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">{loadError}</p><Button onClick={() => void fetchData()} className="mt-4 bg-primary text-white hover:bg-[#8F0E15]">Tentar novamente</Button>
             </div>
           ) : filteredActivities.length === 0 ? (
-            <div className="empty-state bg-white border-border p-12 text-muted-foreground dark:bg-muted">
-              Nenhuma tarefa encontrada.
+            <div className="empty-state bg-white border-border px-4 py-8 sm:p-12 text-muted-foreground dark:bg-muted">
+              <p className="font-bold text-foreground">Nenhuma tarefa encontrada.</p>
+              <p className="mt-1">{activitiesList.length ? "Ajuste a pesquisa ou limpe os filtros para ver as outras tarefas." : "Crie a primeira tarefa no botão Nova Tarefa acima."}</p>
+              {activitiesList.length > 0 && <Button type="button" variant="outline" className="mt-4 min-h-11" onClick={() => { setSearchQuery(""); setFilterStatus("all"); setSelectedTagFilter("all"); }}>Limpar filtros</Button>}
             </div>
           ) : (
             filteredActivities.map((act, index) => {
@@ -732,11 +750,11 @@ export default function TeacherTasksPage() {
               return (
                 <div
                   key={act.id}
-                  draggable
+                  draggable={editingId !== act.id && !searchQuery.trim() && filterStatus === "all" && selectedTagFilter === "all"}
                   onDragStart={() => handleDragStart(index)}
                   onDragOver={(e) => handleDragOver(e, index)}
                   onDragEnd={handleDragEnd}
-                  className={`p-6 rounded-lg border shadow-sm transition space-y-4 cursor-grab active:cursor-grabbing ${
+                  className={`p-5 sm:p-6 rounded-lg border shadow-sm transition space-y-4 cursor-grab active:cursor-grabbing ${
                     isExpired
                       ? "bg-primary/5 border-primary/25 dark:bg-brand-950/20 dark:border-brand-900"
                       : "bg-white border-border dark:bg-muted"
@@ -747,13 +765,13 @@ export default function TeacherTasksPage() {
                       <div className="text-muted-foreground hover:text-muted-foreground mt-1">
                         <GripVertical size={18} />
                       </div>
-                      <div className="space-y-1">
+                      <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`px-3 py-1 rounded-lg text-xs font-bold border ${tagObj.color}`}>
+                          <span className={`break-words px-3 py-1 rounded-lg text-base font-bold border ${tagObj.color}`}>
                             {act.tag}
                           </span>
                           {act.course && (
-                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-muted dark:bg-muted text-foreground dark:text-muted-foreground">
+                            <span className="break-words px-2.5 py-1 rounded-lg text-base font-bold bg-muted dark:bg-muted text-foreground dark:text-muted-foreground">
                               {act.course.title}
                             </span>
                           )}
@@ -774,39 +792,39 @@ export default function TeacherTasksPage() {
                               type="text"
                               value={editTitle}
                               onChange={(e) => setEditTitle(e.target.value)}
-                              className="px-3 py-1 rounded-lg border text-sm font-bold bg-white text-foreground w-full sm:w-64"
+                              aria-label="Título da tarefa" className="min-h-11 px-3 py-1 rounded-lg border text-base font-bold bg-white text-foreground dark:bg-stone-800 dark:text-white w-full sm:w-64"
                             />
                             <input
                               type="datetime-local"
                               value={editDueDate}
                               onChange={(e) => setEditDueDate(e.target.value)}
-                              className="px-3 py-1 rounded-lg border text-xs bg-white text-foreground w-full sm:w-auto"
+                              aria-label="Data e hora de vencimento" className="min-h-11 px-3 py-1 rounded-lg border text-base bg-white text-foreground dark:bg-stone-800 dark:text-white w-full sm:w-auto"
                             />
                             <select
                               value={editTag}
                               onChange={(e) => setEditTag(e.target.value)}
-                              className="px-2 py-1 rounded-lg border text-xs bg-white text-foreground w-full sm:w-auto"
+                              aria-label="Etiqueta da tarefa" className="min-h-11 px-2 py-1 rounded-lg border text-base bg-white text-foreground dark:bg-stone-800 dark:text-white w-full sm:w-auto"
                             >
                               {AVAILABLE_TAGS.map((t) => (
                                 <option key={t.name} value={t.name}>{t.name}</option>
                               ))}
                             </select>
-                            <select value={editStatus} onChange={(e) => setEditStatus(e.target.value as "pending" | "completed")} className="px-2 py-1 rounded-lg border text-xs bg-white text-foreground w-full sm:w-auto">
+                            <select aria-label="Status da tarefa" value={editStatus} onChange={(e) => setEditStatus(e.target.value as "pending" | "completed")} className="min-h-11 px-2 py-1 rounded-lg border text-base bg-white text-foreground dark:bg-stone-800 dark:text-white w-full sm:w-auto">
                               <option value="pending">Pendente</option>
                               <option value="completed">Concluída</option>
                             </select>
-                            <Button size="sm" onClick={() => saveEdit(act.id)} className="bg-success-600 hover:bg-success-700 text-white h-8">
-                              <Save size={14} />
+                            <Button size="sm" onClick={() => saveEdit(act.id)} aria-label={`Salvar alterações de ${act.title}`} className="bg-success-600 hover:bg-success-700 text-white min-h-11 min-w-11">
+                              <Save size={14} aria-hidden="true" /> Salvar
                             </Button>
                           </div>
                         ) : (
-                          <h3 className="text-base font-extrabold tracking-tight mt-1">
+                          <h3 className="break-words text-base font-extrabold tracking-tight mt-1">
                             {highlightText(act.title, searchQuery)}
                           </h3>
                         )}
 
                         {act.description && (
-                          <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+                          <p className="break-words text-base text-muted-foreground dark:text-muted-foreground">
                             {highlightText(act.description, searchQuery)}
                           </p>
                         )}
@@ -823,8 +841,8 @@ export default function TeacherTasksPage() {
 
                       {editingId !== act.id && (
                         <>
-                          <Button variant="outline" size="sm" onClick={() => startEdit(act)} className="border-border dark:border-border text-xs font-semibold h-11"><Edit3 size={14} /></Button>
-                          <Button variant="outline" size="sm" onClick={() => void duplicateActivity(act)} className="border-brand-100 text-brand-600 hover:bg-brand-50 text-xs font-semibold h-11" title="Duplicar tarefa"><Copy size={14} /></Button>
+                          <Button variant="outline" size="sm" onClick={() => startEdit(act)} aria-label={`Editar ${act.title}`} className="border-border dark:border-border text-base font-semibold min-h-11 min-w-11"><Edit3 size={14} aria-hidden="true" /></Button>
+                          <Button variant="outline" size="sm" onClick={() => void duplicateActivity(act)} className="border-brand-100 text-brand-600 hover:bg-brand-50 dark:text-brand-300 text-base font-semibold min-h-11 min-w-11" title="Duplicar tarefa" aria-label={`Duplicar ${act.title}`}><Copy size={14} aria-hidden="true" /></Button>
                         </>
                       )}
 
@@ -832,18 +850,21 @@ export default function TeacherTasksPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => confirmDelete(act)}
-                        className="border-primary/25 text-primary hover:bg-primary/5 text-xs font-semibold h-9"
+                        aria-label={`Excluir ${act.title}`}
+                        className="border-primary/25 text-primary hover:bg-primary/5 text-base font-semibold min-h-11 min-w-11"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={14} aria-hidden="true" />
                       </Button>
 
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleCardExpand(act.id)}
-                        className="h-9 w-9 p-0"
+                        aria-expanded={isExpanded}
+                        aria-label={`${isExpanded ? "Recolher" : "Expandir"} ${act.title}`}
+                        className="min-h-11 min-w-11 p-0"
                       >
-                        {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        {isExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                       </Button>
                     </div>
                   </div>
@@ -869,14 +890,14 @@ export default function TeacherTasksPage() {
                             <button
                               key={st.id}
                               onClick={() => toggleSubtask(act.id, st.id)}
-                              className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-semibold text-left transition ${
+                              aria-pressed={st.completed} className={`flex min-h-11 items-center gap-2 p-2 rounded-lg border text-base font-semibold text-left transition ${
                                 st.completed
-                                  ? "bg-success-50 border-success-200 text-success-800 line-through"
-                                  : "bg-muted/60 border-border text-foreground dark:bg-stone-800 dark:text-border"
+                                  ? "bg-success-50 border-success-200 text-success-800 line-through dark:bg-success-950/40 dark:border-success-900 dark:text-success-200"
+                                  : "bg-muted/60 border-border text-foreground dark:bg-stone-800 dark:text-foreground"
                               }`}
                             >
                               {st.completed ? <CheckCircle2 size={14} className="text-success-600 shrink-0" /> : <Circle size={14} className="text-muted-foreground shrink-0" />}
-                              <span className="truncate">{st.title}</span>
+                              <span className="min-w-0 break-words">{st.title}</span>
                             </button>
                           ))}
                         </div>
@@ -893,7 +914,7 @@ export default function TeacherTasksPage() {
                                 href={att.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted dark:bg-stone-800 border border-border dark:border-border text-xs font-bold text-primary hover:underline"
+                                className="inline-flex min-h-11 max-w-full items-center gap-1.5 break-words px-3 py-1.5 rounded-lg bg-muted dark:bg-stone-800 border border-border dark:border-border text-base font-bold text-primary hover:underline"
                               >
                                 <Paperclip size={12} /> {att.name} <Link2 size={12} className="text-muted-foreground ml-1" />
                               </a>
@@ -911,23 +932,23 @@ export default function TeacherTasksPage() {
 
         {/* Modal de Confirmação de Exclusão */}
         {deleteModalOpen && activityToDelete && (
-          <div className="modal-overlay" role="dialog" aria-modal="true">
-            <div className="modal-panel max-w-md w-full rounded-lg p-6 shadow-lg border border-border bg-white space-y-4 animate-in fade-in zoom-in-95 text-foreground dark:bg-muted dark:text-white">
+          <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setDeleteModalOpen(false); }}>
+            <div ref={deletePanelRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="delete-task-title" aria-describedby="delete-task-description" className="modal-panel outline-none max-w-md w-full rounded-lg p-6 shadow-lg border border-border bg-white space-y-4 animate-in fade-in zoom-in-95 text-foreground dark:bg-muted dark:text-white">
               <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mx-auto">
                 <AlertTriangle size={24} />
               </div>
               <div className="text-center space-y-1">
-                <h3 className="font-extrabold text-lg">Confirmar Exclusão de Tarefa</h3>
-                <p className="break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+                <h3 id="delete-task-title" className="font-extrabold text-lg">Confirmar Exclusão de Tarefa</h3>
+                <p id="delete-task-description" className="break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">
                   Tem certeza que deseja excluir <b>{activityToDelete.title}</b>? Esta ação não pode ser desfeita.
                 </p>
               </div>
               <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
-                <Button variant="outline" onClick={() => setDeleteModalOpen(false)} className="min-h-11 flex-1 font-semibold border-border dark:border-border">
+                <Button variant="outline" disabled={deleting} onClick={() => setDeleteModalOpen(false)} className="min-h-11 flex-1 font-semibold border-border dark:border-border">
                   Cancelar
                 </Button>
-                <Button variant="destructive" onClick={executeDelete} className="min-h-11 flex-1 font-bold">
-                  Sim, Excluir
+                <Button variant="destructive" disabled={deleting} aria-busy={deleting} onClick={() => void executeDelete()} className="min-h-11 flex-1 font-bold">
+                  {deleting ? "Excluindo…" : "Sim, Excluir"}
                 </Button>
               </div>
             </div>

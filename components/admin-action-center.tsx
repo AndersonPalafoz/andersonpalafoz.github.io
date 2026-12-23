@@ -26,6 +26,7 @@ const pendingFilters: Array<{ value: PendingFilter; label: string }> = [
 export function AdminActionCenter() {
   const [counts, setCounts] = useState<PendingCounts>(initialCounts);
   const [loading, setLoading] = useState(true);
+  const [partialError, setPartialError] = useState(false);
   const [filter, setFilter] = useState<PendingFilter>("all");
   const [sort, setSort] = useState<PendingSort>("priority");
 
@@ -44,6 +45,7 @@ export function AdminActionCenter() {
       const certificates = certificatesResult.status === "fulfilled" && Array.isArray(certificatesResult.value?.certificates) ? certificatesResult.value.certificates : [];
       const forum = forumResult.status === "fulfilled" ? forumResult.value?.posts || forumResult.value?.topics || [] : [];
       const messages = messagesResult.status === "fulfilled" && Array.isArray(messagesResult.value?.messages) ? messagesResult.value.messages : [];
+      setPartialError(requests.some((result) => result.status === "rejected" || result.value === null));
       setCounts({
         users: users.filter((item: { approvalStatus?: string; deletedAt?: string | null }) => item.approvalStatus === "pending" && !item.deletedAt).length,
         certificates: certificates.filter((item: { hasPdf?: boolean }) => !item.hasPdf).length,
@@ -87,9 +89,10 @@ export function AdminActionCenter() {
         </div>
         <div className="flex min-h-11 items-center gap-2 rounded-lg border border-border/70 bg-background/80 px-3 py-2 text-base font-black text-foreground">
           {loading ? <Loader2 size={14} className="animate-spin text-primary" /> : total > 0 ? <span className="flex h-2 w-2 rounded-full bg-warn-500" /> : <CheckCircle2 size={15} className="text-success-600" />}
-          {loading ? "Atualizando" : total > 0 ? `${total} pendência(s)` : "Tudo em dia"}
+          {loading ? "Atualizando" : partialError ? "Consulta parcial" : total > 0 ? `${total} pendência(s)` : "Tudo em dia"}
         </div>
       </div>
+      {partialError && !loading && <p role="alert" className="border-b border-border/70 bg-warn-50 px-5 py-3 text-base font-semibold text-warn-900 dark:bg-warn-950/30 dark:text-warn-100">Algumas filas não puderam ser consultadas agora; os números podem estar incompletos.</p>}
       <div className="flex flex-col gap-3 border-b border-border/70 bg-background/35 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5" aria-label="Filtros das pendências">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {pendingFilters.map((option) => <button key={option.value} type="button" onClick={() => setFilter(option.value)} aria-pressed={filter === option.value} className={`min-h-11 rounded-lg px-3 text-base font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${filter === option.value ? "bg-primary text-white shadow-sm shadow-primary/20" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-primary dark:hover:text-brand-300"}`}>{option.label}</button>)}

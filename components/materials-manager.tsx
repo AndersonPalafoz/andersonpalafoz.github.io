@@ -263,7 +263,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
     <div className="min-h-screen bg-background py-12 px-4 md:px-8 lg:px-12">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-2xl shadow-sm border border-border">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-5 sm:p-8 rounded-lg shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Link href={isProfessor ? "/professor" : "/admin"} className="text-base font-semibold text-primary hover:underline flex items-center gap-1">
@@ -293,7 +293,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
         {error && <div role="alert" className="p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold">{error}</div>}
 
         {showForm && (
-          <div className="bg-card text-card-foreground p-8 rounded-2xl border border-border shadow-sm">
+          <div className="bg-card text-card-foreground p-5 sm:p-8 rounded-lg border border-border shadow-sm">
             <h2 className="text-xl font-bold mb-3">{editingId ? "Editar Material" : "Cadastrar Novo Material"}</h2>
             <div className="mb-6 grid grid-cols-1 gap-2 rounded-2xl border border-border bg-muted/30 p-3 sm:grid-cols-3">
               <div className="rounded-xl bg-card px-3 py-2 text-xs font-black text-foreground shadow-sm"><span className="mr-2 text-brand-600">01</span>Identificação</div>
@@ -426,7 +426,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
               <p className="text-xs text-muted-foreground mt-1">{activeTab === "materials" ? "Gerencie os recursos de apoio para os alunos." : isProfessor ? "Seus materiais arquivados podem ser restaurados. Exclusão definitiva é apenas da administração." : "Materiais arquivados que podem ser restaurados ou excluídos permanentemente."}</p>
             </div>
             <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground" htmlFor="materials-offer-filter">Oferta / Coorte
-              <select id="materials-offer-filter" value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} className="h-10 max-w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground">
+              <select id="materials-offer-filter" value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} className="min-h-11 max-w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground">
                 <option value="all">Todos os contextos</option>
                 {offers.filter((offer) => !offer.deletedAt).map((offer) => <option key={offer.id} value={offer.id}>{offer.offerName} · {offer.academicTerm}</option>)}
               </select>
@@ -533,7 +533,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                         if (e.target.checked) setSelectedTrashIds(trashMaterials.map((m) => m.id));
                         else setSelectedTrashIds([]);
                       }}
-                      className="h-4 w-4 rounded border-border text-brand-600 focus:ring-brand-600"
+                      className="h-6 w-6 shrink-0 rounded border-border text-brand-600 focus:ring-brand-600"
                     />
                     <button
                       type="button"
@@ -541,7 +541,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                         if (selectedTrashIds.length === trashMaterials.length) setSelectedTrashIds([]);
                         else setSelectedTrashIds(trashMaterials.map((m) => m.id));
                       }}
-                      className="px-3 py-1.5 rounded-full border border-border bg-background text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="px-3 py-1.5 rounded-lg border border-border bg-background text-base font-bold text-foreground hover:bg-muted transition"
                     >
                       {selectedTrashIds.length === trashMaterials.length ? "Desmarcar Todos" : "Selecionar Todos"}
                     </button>
@@ -553,14 +553,14 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("restore")}
-                      className="px-3.5 py-2 rounded-full bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="px-3.5 py-2 rounded-lg bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Restaurar Selecionados
                     </button>
                     {!isProfessor && (<button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("permanent_delete")}
-                      className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="px-3.5 py-2 rounded-lg bg-primary hover:bg-[#8F0E15] text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Excluir Selecionados (Definitivo)
                     </button>)}
@@ -581,7 +581,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                               if (e.target.checked) setSelectedTrashIds([...selectedTrashIds, mat.id]);
                               else setSelectedTrashIds(selectedTrashIds.filter((id) => id !== mat.id));
                             }}
-                            className="mt-1 h-4 w-4 rounded border-border text-brand-600 focus:ring-brand-600"
+                            className="mt-1 h-6 w-6 shrink-0 rounded border-border text-brand-600 focus:ring-brand-600"
                           />
                           <div className="space-y-1">
                             <div className="flex items-center gap-3">
@@ -604,7 +604,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                           </button>
                           {!isProfessor && (<button
                             onClick={() => setTrashMaterialToPermanentDelete(mat)}
-                            className="px-4 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition shadow-sm"
+                            className="px-4 py-2 rounded-lg bg-primary hover:bg-[#8F0E15] text-white font-bold text-xs transition shadow-sm"
                           >
                             Excluir Permanentemente
                           </button>)}

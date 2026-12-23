@@ -33,6 +33,7 @@ export default function AdminRelatoriosPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [detailsLoading, setDetailsLoading] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && user && !canAccessAdmin) {
@@ -50,9 +51,9 @@ export default function AdminRelatoriosPage() {
           const res = await fetch("/api/admin/stats", { cache: "no-store", signal: controller.signal });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Não foi possível carregar as estatísticas administrativas.");
-          if (!controller.signal.aborted) setStats(data);
+          if (!controller.signal.aborted) { setStats(data); setStatsError(null); }
         } catch {
-          if (!controller.signal.aborted) toast.error("Não foi possível carregar os relatórios administrativos.");
+          if (!controller.signal.aborted) { setStatsError("Não foi possível carregar as estatísticas. Os valores abaixo podem estar incompletos."); toast.error("Não foi possível carregar os relatórios administrativos."); }
         } finally {
           if (!controller.signal.aborted) setLoading(false);
         }
@@ -169,7 +170,7 @@ export default function AdminRelatoriosPage() {
 
   if (authLoading || loading) {
     return (
-      <main className="site-shell min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+      <div className="site-shell min-h-screen px-4 py-8 sm:px-6 lg:px-8">
         <div className="page-container space-y-6" aria-busy="true" aria-label="Carregando relatórios administrativos">
           <div className="surface-card h-32 animate-pulse" />
           <div className="grid gap-6 md:grid-cols-3">
@@ -180,7 +181,7 @@ export default function AdminRelatoriosPage() {
           <div className="surface-card h-72 animate-pulse" />
           <p className="text-center text-sm text-muted-foreground">Carregando relatórios administrativos…</p>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -191,7 +192,7 @@ export default function AdminRelatoriosPage() {
       <header className="border-b border-border/70 bg-card">
         <div className="page-container flex items-center justify-between gap-4 py-5">
           <div>
-            <Link href="/admin" className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary">
+            <Link href="/admin" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary">
               <ChevronLeft size={16} /> Voltar ao painel
             </Link>
             <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Relatórios e Estatísticas</h1><p className="mt-2 text-base text-muted-foreground">Visão geral de alunos, professores e cursos. Para notas e frequência por turma, abra <a href="/admin/relatorios-academicos" className="font-bold text-primary hover:underline">Relatórios acadêmicos</a>.</p>
@@ -200,7 +201,8 @@ export default function AdminRelatoriosPage() {
         </div>
       </header>
 
-      <main className="page-container space-y-8 py-8">
+      <div className="page-container space-y-8 py-8">
+        {statsError && <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 font-semibold text-brand-800 dark:bg-primary/15 dark:text-brand-300">{statsError}</div>}
         {stats && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="surface-card p-5 sm:p-6 transition-shadow hover:shadow-[0_8px_20px_rgba(0,0,0,0.10)]">
@@ -246,7 +248,8 @@ export default function AdminRelatoriosPage() {
           </div>
           {detailsLoading ? <div className="space-y-3" aria-busy="true"><div className="h-10 animate-pulse rounded-lg bg-muted" /><div className="h-10 animate-pulse rounded-lg bg-muted" /><div className="h-10 animate-pulse rounded-lg bg-muted" /></div> : !detailedReports ? <div className="empty-state"><p>Não foi possível carregar os dados detalhados.</p></div> : reportTab === "students" ? (
             <>
-              <div className="space-y-3 md:hidden" aria-live="polite">
+              <p className="mb-3 text-base font-semibold text-muted-foreground" aria-live="polite">Mostrando {Math.min(20, detailedReports.studentReports.length)} de {detailedReports.studentReports.length} aluno(s){detailedReports.studentReports.length > 20 ? " — refine a busca ou exporte a aba para ver todos." : "."}</p>
+              <div className="space-y-3 md:hidden">
                 {detailedReports.studentReports.slice(0, 20).length === 0 ? <div className="empty-state">Nenhum aluno encontrado para os filtros atuais.</div> : detailedReports.studentReports.slice(0, 20).map((item) => <article key={item.id} className="rounded-lg border border-border/70 bg-background p-4 shadow-sm"><div className="min-w-0"><p className="truncate font-black text-foreground">{item.name}</p><p className="truncate text-xs text-muted-foreground" title={item.email || undefined}>{item.email || "E-mail não informado"}</p></div><dl className="mt-4 grid grid-cols-1 gap-2 text-center text-xs sm:grid-cols-3"><div className="rounded-lg bg-muted/60 p-2"><dt className="text-[10px] font-bold uppercase text-muted-foreground">Matrículas</dt><dd className="mt-1 font-black text-foreground">{item.enrollments}</dd></div><div className="rounded-lg bg-muted/60 p-2"><dt className="text-[10px] font-bold uppercase text-muted-foreground">Concluídos</dt><dd className="mt-1 font-black text-foreground">{item.completed}</dd></div><div className="rounded-lg bg-primary/5 p-2 dark:bg-brand-950/25"><dt className="text-[10px] font-bold uppercase text-primary dark:text-brand-300">Progresso</dt><dd className="mt-1 font-black text-primary dark:text-brand-300">{item.averageProgress}%</dd></div></dl></article>)}
               </div>
               <div className="hidden overflow-x-auto md:block"><table className="data-table w-full text-left text-sm"><thead><tr className="border-b text-xs uppercase text-muted-foreground"><th className="pb-3">Aluno</th><th className="pb-3">Matrículas</th><th className="pb-3">Concluídos</th><th className="pb-3">Progresso médio</th></tr></thead><tbody>{detailedReports.studentReports.slice(0, 20).map((item) => <tr key={item.id} className="border-b border-border/70 last:border-0"><td data-label="Aluno" className="py-3"><p className="font-semibold text-foreground">{item.name}</p><p className="text-xs text-muted-foreground">{item.email}</p></td><td data-label="Matrículas" className="py-3">{item.enrollments}</td><td data-label="Concluídos" className="py-3">{item.completed}</td><td data-label="Progresso médio" className="py-3 font-bold text-primary">{item.averageProgress}%</td></tr>)}</tbody></table></div>
@@ -277,16 +280,16 @@ export default function AdminRelatoriosPage() {
           <div className="surface-card p-5 sm:p-6 transition-shadow hover:shadow-[0_8px_20px_rgba(0,0,0,0.10)]">
             <h2 className="text-lg font-bold text-foreground mb-4">Exportar Dados Oficiais</h2>
             <div className="space-y-3">
-              <Button onClick={exportCSV} variant="outline" className="w-full justify-start gap-2 font-semibold">
+              <Button onClick={exportCSV} disabled={!stats} variant="outline" className="w-full justify-start gap-2 font-semibold">
                 <Download size={16} className="text-primary" /> Exportar Dados como CSV
               </Button>
-              <Button onClick={exportPDF} variant="outline" className="w-full justify-start gap-2 font-semibold">
+              <Button onClick={exportPDF} disabled={!stats} variant="outline" className="w-full justify-start gap-2 font-semibold">
                 <FileText size={16} className="text-primary" /> Exportar Relatório em PDF / Impressão
               </Button>
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

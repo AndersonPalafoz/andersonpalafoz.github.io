@@ -25,7 +25,10 @@ export default async function TeacherDashboardPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user || !canAccessProfessorPortal({ email: session.user.email, role: session.user.role as StoredRole })) redirect("/login?callbackUrl=/professor");
   const teacherEmail = session.user.email ?? undefined;
-  const [data, allCourses, allStudents, allMaterials, pendencias, courseContexts] = await Promise.all([
+  // Resiliência igual à do dashboard do aluno: falha de uma consulta não
+  // derruba a página inteira nem deixa o skeleton infinito; o que falhou
+  // cai para estado vazio honesto, com aviso visível abaixo.
+  const resultados = await Promise.allSettled([
     getTeacherDashboardData(teacherEmail),
     getTeacherCourses(teacherEmail),
     getTeacherStudents(teacherEmail),
@@ -33,6 +36,14 @@ export default async function TeacherDashboardPage() {
     getTeacherPendencias(teacherEmail),
     getTeacherCourseContexts(teacherEmail),
   ]);
+  const dadosFalharam = resultados.some((r) => r.status === "rejected");
+  resultados.forEach((r, i) => { if (r.status === "rejected") console.error(`[Professor] Falha na consulta ${i + 1}:`, r.reason); });
+  const data: Awaited<ReturnType<typeof getTeacherDashboardData>> = resultados[0].status === "fulfilled" ? resultados[0].value : { stats: { totalCourses: 0, totalStudents: 0, totalMaterials: 0, totalActivities: 0, totalEnrollments: 0 }, recentCourses: [], recentMaterials: [], recentActivities: [], recentStudents: [] };
+  const allCourses = resultados[1].status === "fulfilled" ? resultados[1].value : [];
+  const allStudents = resultados[2].status === "fulfilled" ? resultados[2].value : [];
+  const allMaterials = resultados[3].status === "fulfilled" ? resultados[3].value : [];
+  const pendencias = resultados[4].status === "fulfilled" ? resultados[4].value : [];
+  const courseContexts = resultados[5].status === "fulfilled" ? resultados[5].value : [];
 
   const primeiroNome = session.user.name?.split(" ")[0] || "professor(a)";
   const totalPend = totalPendencias(pendencias);
@@ -46,6 +57,11 @@ export default async function TeacherDashboardPage() {
   return (
     <main className="min-h-screen bg-muted/60 px-4 py-6 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-6">
+        {dadosFalharam && (
+          <p role="alert" className="rounded-lg border border-warn-300 bg-warn-50 px-4 py-3 text-base font-semibold text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/40 dark:text-warn-200">
+            Alguns dados não carregaram agora. O que aparece abaixo pode estar incompleto — atualize a página em instantes.
+          </p>
+        )}
         {/* Header */}
         <section className="dashboard-hero grid gap-6 rounded-lg p-6 sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(23rem,0.86fr)] xl:items-center">
           <div className="space-y-2">
@@ -59,7 +75,7 @@ export default async function TeacherDashboardPage() {
                 ? `Painel do Professor — você tem ${totalPend} ${totalPend === 1 ? "item aguardando" : "itens aguardando"} sua atenção hoje.`
                 : "Painel do Professor — nada aguardando você agora. Seus cursos, alunos e materiais ficam aqui."}
             </p>
-            <Link href={proximoPasso.href} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">
+            <Link href={proximoPasso.href} className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 break-words rounded-lg bg-[#B5121B] px-5 py-3 text-center text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">
               {proximoPasso.cta} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
@@ -196,26 +212,27 @@ export default async function TeacherDashboardPage() {
           {data.recentStudents.length > 0 && <div className="space-y-3 md:hidden">
             {data.recentStudents.map((student) => (
               <article key={student.id} className="rounded-lg border border-border dark:border-border bg-background p-4 shadow-sm">
-                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="break-all text-base text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="shrink-0 rounded-lg bg-primary/5 px-2 py-1 text-base font-black text-primary">{roleLabel(student.role)}</span></div>
+                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="break-all text-base text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="shrink-0 rounded-lg bg-primary/5 px-2 py-1 text-base font-black text-primary">{roleLabel(student.role)}</span></div>
                 <p className="mt-3 text-base text-muted-foreground dark:text-muted-foreground">Último acesso: {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</p>
               </article>
             ))}
           </div>}
           {data.recentStudents.length > 0 && <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm text-muted-foreground dark:text-muted-foreground">
+              <caption className="sr-only">Alunos ativos recentes: nome, e-mail, função e último acesso</caption>
               <thead className="border-b border-border dark:border-border text-xs uppercase text-muted-foreground dark:text-muted-foreground font-semibold">
                 <tr>
-                  <th className="pb-3">Nome</th>
-                  <th className="pb-3">E-mail</th>
-                  <th className="pb-3">Função</th>
-                  <th className="pb-3">Último Acesso</th>
+                  <th scope="col" className="pb-3">Nome</th>
+                  <th scope="col" className="pb-3">E-mail</th>
+                  <th scope="col" className="pb-3">Função</th>
+                  <th scope="col" className="pb-3">Último Acesso</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
                 {data.recentStudents.map((student) => (
                     <tr key={student.id}>
-                      <td className="py-4 font-medium text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</td>
-                      <td className="py-4">{student.email}</td>
+                      <td className="break-words py-4 pr-3 font-medium text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</td>
+                      <td className="break-all py-4 pr-3">{student.email}</td>
                       <td className="py-4 text-xs font-bold text-primary">{roleLabel(student.role)}</td>
                       <td className="py-4">
                         {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", {
