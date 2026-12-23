@@ -250,10 +250,11 @@ export default function UsuariosPage() {
   }, [query, roleFilter, statusFilter, users]);
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
   const paginatedUsers = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (safePage - 1) * pageSize;
     return filteredUsers.slice(start, start + pageSize);
-  }, [filteredUsers, currentPage, pageSize]);
+  }, [filteredUsers, safePage, pageSize]);
 
   const pendingCount = users.filter((user) => !user.deletedAt && user.approvalStatus === "pending").length;
   const approvedCount = users.filter((user) => !user.deletedAt && user.approvalStatus === "approved").length;
@@ -274,8 +275,8 @@ export default function UsuariosPage() {
           </Button>
         </div>
 
-        {feedback && <div className="mb-5 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-800">{feedback}</div>}
-        {error && <div className="mb-5 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-sm font-medium text-brand-800">{error}</div>}
+        {feedback && <div role="status" className="mb-5 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200">{feedback}</div>}
+        {error && <div role="alert" className="mb-5 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-sm font-medium text-brand-800 dark:bg-primary/15 dark:text-brand-300">{error}</div>}
 
         {showCreateForm && (
           <form onSubmit={handleCreateUser} className="mb-8 rounded-lg border border-border dark:border-border bg-white dark:bg-card p-6 shadow-sm">
@@ -284,7 +285,7 @@ export default function UsuariosPage() {
                 <h2 className="text-xl font-semibold text-foreground dark:text-foreground">Criar conta administrativamente</h2>
                 <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Contas criadas por você entram aprovadas; alunos começam com 0% de progresso.</p>
               </div>
-              <button type="button" onClick={() => setShowCreateForm(false)} className="rounded-lg p-2 text-muted-foreground dark:text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar formulário">
+              <button type="button" onClick={() => setShowCreateForm(false)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar formulário">
                 <X size={18} />
               </button>
             </div>
@@ -298,27 +299,27 @@ export default function UsuariosPage() {
         )}
 
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-warn-200 bg-warn-50 p-5"><div className="flex items-center justify-between"><span className="text-sm font-medium text-warn-800">Aguardando análise</span><Clock3 size={19} className="text-warn-700" /></div><p className="mt-2 text-3xl font-bold text-warn-900">{pendingCount}</p></div>
-          <div className="rounded-lg border border-success-200 bg-success-50 p-5"><div className="flex items-center justify-between"><span className="text-sm font-medium text-success-800">Contas aprovadas</span><ShieldCheck size={19} className="text-success-700" /></div><p className="mt-2 text-3xl font-bold text-success-900">{approvedCount}</p></div>
+          <div className="rounded-lg border border-warn-200 bg-warn-50 p-5 dark:border-warn-900/50 dark:bg-warn-950/30"><div className="flex items-center justify-between"><span className="text-sm font-medium text-warn-800 dark:text-warn-200">Aguardando análise</span><Clock3 size={19} className="text-warn-700 dark:text-warn-300" /></div><p className="mt-2 text-3xl font-bold text-warn-900 dark:text-warn-100">{pendingCount}</p></div>
+          <div className="rounded-lg border border-success-200 bg-success-50 p-5 dark:border-success-900/50 dark:bg-success-950/30"><div className="flex items-center justify-between"><span className="text-sm font-medium text-success-800 dark:text-success-200">Contas aprovadas</span><ShieldCheck size={19} className="text-success-700 dark:text-success-300" /></div><p className="mt-2 text-3xl font-bold text-success-900 dark:text-success-100">{approvedCount}</p></div>
           <div className="rounded-lg border border-border dark:border-border bg-white dark:bg-card p-5"><div className="flex items-center justify-between"><span className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">Excluídas logicamente</span><Trash2 size={19} className="text-muted-foreground dark:text-muted-foreground" /></div><p className="mt-2 text-3xl font-bold text-foreground dark:text-foreground">{deletedCount}</p></div>
         </div>
 
         <section className="overflow-hidden rounded-lg border border-border dark:border-border bg-white dark:bg-card shadow-sm">
           <div className="flex flex-col gap-4 border-b border-border dark:border-border p-5 lg:flex-row lg:items-center lg:justify-between">
-            <label className="relative block flex-1 lg:max-w-sm"><span className="sr-only">Pesquisar usuários</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nome, CPF, email ou telefone" className="h-11 w-full rounded-lg border border-border dark:border-border pl-10 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
+            <label className="relative block flex-1 lg:max-w-sm"><span className="sr-only">Pesquisar usuários</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" /><input value={query} onChange={(event) => { setQuery(event.target.value); setCurrentPage(1); }} placeholder="Buscar por nome, CPF, email ou telefone" className="h-11 w-full rounded-lg border border-border dark:border-border pl-10 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
             <div className="w-full md:hidden">
               <details className="group rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card/60 p-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-black text-foreground dark:text-border">Filtros e ferramentas <span className="rounded-lg bg-white dark:bg-card px-2 py-1 text-[10px] text-muted-foreground dark:text-muted-foreground">{[roleFilter !== "all", statusFilter !== "all"].filter(Boolean).length} ativo(s)</span></summary>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-black text-foreground">Filtros e ferramentas <span className="rounded-lg bg-white dark:bg-card px-2 py-1 text-[10px] text-muted-foreground dark:text-muted-foreground">{[roleFilter !== "all", statusFilter !== "all"].filter(Boolean).length} ativo(s)</span></summary>
                 <div className="mt-3 grid gap-2">
-                  <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | Role)} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os papéis</option><option value="user">Alunos</option><option value="professor">Professores</option>{isSuperadmin && <option value="admin">Administradores</option>}</select>
-                  <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="approved">Aprovados</option><option value="rejected">Recusados</option><option value="deleted">Excluídos</option></select>
+                  <select aria-label="Filtrar usuários por papel" value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value as "all" | Role); setCurrentPage(1); }} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os papéis</option><option value="user">Alunos</option><option value="professor">Professores</option>{isSuperadmin && <option value="admin">Administradores</option>}</select>
+                  <select aria-label="Filtrar usuários por status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as StatusFilter); setCurrentPage(1); }} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="approved">Aprovados</option><option value="rejected">Recusados</option><option value="deleted">Excluídos</option></select>
                   <div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => void fetchUsers()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border dark:border-border px-3 text-sm font-semibold text-foreground dark:text-muted-foreground transition hover:border-primary hover:text-primary" aria-label="Atualizar lista"><RefreshCw size={16} />Atualizar</button>{isSuperadmin && <a href="/api/admin/export-users" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-[#8F0E15] shadow-sm" download><Download size={16} />CSV</a>}</div>
                 </div>
               </details>
             </div>
             <div className="hidden flex-wrap gap-2 md:flex">
-              <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | Role)} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os papéis</option><option value="user">Alunos</option><option value="professor">Professores</option>{isSuperadmin && <option value="admin">Administradores</option>}</select>
-              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="approved">Aprovados</option><option value="rejected">Recusados</option><option value="deleted">Excluídos</option></select>
+              <select aria-label="Filtrar usuários por papel" value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value as "all" | Role); setCurrentPage(1); }} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os papéis</option><option value="user">Alunos</option><option value="professor">Professores</option>{isSuperadmin && <option value="admin">Administradores</option>}</select>
+              <select aria-label="Filtrar usuários por status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as StatusFilter); setCurrentPage(1); }} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="approved">Aprovados</option><option value="rejected">Recusados</option><option value="deleted">Excluídos</option></select>
               <button type="button" onClick={() => void fetchUsers()} className="inline-flex h-11 items-center gap-2 rounded-lg border border-border dark:border-border px-3 text-sm font-semibold text-foreground dark:text-muted-foreground transition hover:border-primary hover:text-primary" aria-label="Atualizar lista"><RefreshCw size={16} />Atualizar</button>
               {isSuperadmin && <a href="/api/admin/export-users" className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-[#8F0E15] shadow-sm" download><Download size={16} />Exportar CSV</a>}
             </div>
@@ -383,9 +384,9 @@ export default function UsuariosPage() {
                     const isPrincipal = isSuperadminAccount({ email: user.email, role: user.role });
                     const isBusy = busyId === user.id;
                     return <tr key={user.id} className={user.deletedAt ? "bg-muted/60 dark:bg-card/40" : "hover:bg-muted/60 dark:hover:bg-stone-800/50"}>
-                      <td data-label="Usuário" className="break-words px-3 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 font-semibold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div><div><p className="font-semibold text-foreground dark:text-foreground">{user.name || "Sem nome"}{isPrincipal && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="ml-2 rounded-full bg-warn-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}</p><p className="text-sm text-muted-foreground dark:text-muted-foreground">{user.email || "E-mail não informado"}</p></div></div></td>
-                      <td data-label="Papel" className="px-3 py-4"><select value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></td>
-                      <td data-label="Professor Responsável" className="px-3 py-4">{user.role === "user" ? (<select value={user.teacherId ?? ""} disabled={isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { teacherId: event.target.value ? Number(event.target.value) : null }, "Professor responsável atualizado.")} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="">Nenhum</option>{teachers.map((t) => (<option key={t.id} value={t.id}>{t.name || t.email}</option>))}</select>) : (<span className="text-xs text-muted-foreground dark:text-muted-foreground">—</span>)}</td>
+                      <td data-label="Usuário" className="break-words px-3 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 font-semibold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div><div><p className="font-semibold text-foreground dark:text-foreground">{user.name || "Sem nome"}{isPrincipal && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="ml-2 rounded-full bg-warn-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}</p><p className="break-all text-sm text-muted-foreground dark:text-muted-foreground">{user.email || "E-mail não informado"}</p></div></div></td>
+                      <td data-label="Papel" className="px-3 py-4"><select aria-label={`Papel de ${user.name || user.email || "usuário"}`} value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="h-11 w-full min-w-0 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></td>
+                      <td data-label="Professor Responsável" className="px-3 py-4">{user.role === "user" ? (<select aria-label={`Professor responsável por ${user.name || user.email || "usuário"}`} value={user.teacherId ?? ""} disabled={isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { teacherId: event.target.value ? Number(event.target.value) : null }, "Professor responsável atualizado.")} className="h-11 w-full min-w-0 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="">Nenhum</option>{teachers.map((t) => (<option key={t.id} value={t.id}>{t.name || t.email}</option>))}</select>) : (<span className="text-xs text-muted-foreground dark:text-muted-foreground">—</span>)}</td>
                       <td data-label="Ofertas" className="px-3 py-4"><span className="inline-flex rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">{user.offerCount || 0}</span></td>
                       <td data-label="Acesso" className="px-3 py-4"><span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold ${statusClasses(user.approvalStatus, user.deletedAt)}`}>{user.deletedAt ? "Excluído" : statusLabels[user.approvalStatus]}</span></td>
                       <td data-label="Cadastro" className="px-3 py-4 text-sm text-muted-foreground dark:text-muted-foreground">{formatDate(user.createdAt)}</td>
@@ -399,35 +400,33 @@ export default function UsuariosPage() {
           )}
         </section>
 
-        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-            Mostrando {(currentPage - 1) * pageSize + 1} a {Math.min(filteredUsers.length, currentPage * pageSize)} de {filteredUsers.length} usuários (Total: {users.length})
+            Mostrando {filteredUsers.length === 0 ? 0 : (safePage - 1) * pageSize + 1} a {Math.min(filteredUsers.length, safePage * pageSize)} de {filteredUsers.length} usuários (Total: {users.length})
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
-              disabled={currentPage <= 1}
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
             >
               Anterior
             </Button>
             <span className="text-sm font-medium text-foreground dark:text-muted-foreground">
-              Página {currentPage} de {totalPages}
+              Página {safePage} de {totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
-              disabled={currentPage >= totalPages}
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
             >
               Próxima
             </Button>
-            <Link href="/admin">
-              <Button variant="outline" className="gap-2 ml-2">
-                <ChevronDown size={16} className="rotate-90" />
-                Voltar para o painel
-              </Button>
+            <Link href="/admin" className="ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-5 text-base font-semibold text-card-foreground shadow-sm transition hover:border-primary/25 hover:bg-accent">
+              <ChevronDown size={16} className="rotate-90" aria-hidden="true" />
+              Voltar para o painel
             </Link>
           </div>
         </div>

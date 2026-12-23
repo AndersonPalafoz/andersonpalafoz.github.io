@@ -115,7 +115,7 @@ export default function ProfessorAlunosPage() {
     <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="rounded-lg border border-border bg-white p-6 shadow-sm dark:border-border dark:bg-card sm:p-8">
-          <Link href="/professor" className="mb-4 inline-flex items-center gap-2 text-base font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
+          <Link href="/professor" className="mb-4 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="section-kicker">Seus alunos</p>
@@ -125,7 +125,7 @@ export default function ProfessorAlunosPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link href="/professor/alunos/diretorio" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-base font-bold text-white hover:bg-[#8F0E15]">Diretório e ficha única</Link>
-              <button type="button" onClick={() => void loadStudents()} disabled={showLoading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-primary/25 px-3 text-base font-bold text-primary hover:bg-primary/5 disabled:opacity-60" aria-label="Atualizar alunos"><RefreshCw size={15} aria-hidden="true" className={showLoading ? "animate-spin" : ""} /> Atualizar</button>
+              <button type="button" onClick={() => void loadStudents()} disabled={showLoading || pendingRestricted} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-primary/25 px-3 text-base font-bold text-primary hover:bg-primary/5 disabled:opacity-60" aria-label="Atualizar alunos"><RefreshCw size={15} aria-hidden="true" className={showLoading ? "animate-spin" : ""} /> Atualizar</button>
               <div className="flex items-center gap-2 rounded-lg bg-primary/5 px-4 py-3 text-base font-semibold text-primary"><Clock3 size={18} aria-hidden="true" /> {students.length}</div>
             </div>
           </div>
@@ -137,14 +137,14 @@ export default function ProfessorAlunosPage() {
           {showLoading ? <div className="space-y-3 p-6" aria-busy="true"><div className="h-20 animate-pulse rounded-lg bg-muted dark:bg-muted" /><div className="h-20 animate-pulse rounded-lg bg-muted dark:bg-muted" /><p className="text-center text-base text-muted-foreground dark:text-muted-foreground">Carregando alunos…</p></div> : (
             <div className="divide-y divide-border dark:divide-border">
               {students.length > 0 && <div className="p-4 sm:px-6"><label className="relative block"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-muted/60 pl-9 pr-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 dark:border-border dark:bg-background dark:text-foreground" placeholder="Buscar por nome, e-mail ou matrícula" aria-label="Buscar alunos" /></label></div>}
-              {filteredStudents.length === 0 && <EmptyState icon={<UserCheck size={24} aria-hidden="true" />} title={contextual ? "Nenhum aluno nesta oferta" : pendingRestricted ? "Abra seus alunos por uma turma" : "Nenhuma solicitação pendente"} description={contextual ? "Alunos externos podem ser matriculados sem possuir conta no site." : pendingRestricted ? "Use o diretório e a ficha única, ou entre pela turma/oferta para ver só os seus alunos." : "Novas solicitações aparecerão aqui para revisão."} className="p-12" />}
+              {filteredStudents.length === 0 && <EmptyState icon={<UserCheck size={24} aria-hidden="true" />} title={contextual ? "Nenhum aluno nesta oferta" : pendingRestricted ? "Abra seus alunos por uma turma" : "Nenhuma solicitação pendente"} description={contextual ? "Alunos externos podem ser matriculados sem possuir conta no site." : pendingRestricted ? "Use o diretório e a ficha única, ou entre pela turma/oferta para ver só os seus alunos." : "Novas solicitações aparecerão aqui para revisão."} className="px-4 py-8 sm:p-12" />}
               {filteredStudents.map((student) => {
                 const pendingRequest = !contextual && student.approvalStatus === "pending" && student.userId;
                 return <article key={student.courseOfferStudentId ?? `request-${student.userId}`} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                   <div>
-                    <h2 className="font-bold text-foreground dark:text-foreground">{student.socialName || student.name || "Aluno sem nome"}</h2>
-                    <p className="text-base text-muted-foreground dark:text-muted-foreground">{student.email || "Sem conta vinculada"}</p>
-                    <div className="mt-2 flex flex-wrap gap-2 text-base">
+                    <h2 className="break-words font-bold text-foreground dark:text-foreground">{student.socialName || student.name || "Aluno sem nome"}</h2>
+                    <p className="break-all text-base text-muted-foreground dark:text-muted-foreground">{student.email || "Sem conta vinculada"}</p>
+                    <p className="sr-only" aria-live="polite">{filteredStudents.length} aluno(s) na lista</p><div className="mt-2 flex flex-wrap gap-2 text-base">
                       <span className="rounded-lg bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">{student.courseOfferStudentId ? `Matrícula acadêmica: ${student.courseOfferStudentId}` : "Sem matrícula registrada"}</span>
                       <span className={`rounded-lg px-2 py-1 font-semibold ${student.userId ? "border border-border bg-muted text-success-700 dark:border-border dark:bg-card dark:text-success-300" : "border border-border bg-muted text-warn-700 dark:border-border dark:bg-card dark:text-warn-300"}`}>{student.userId ? "Conta vinculada" : "Sem conta no site"}</span>
                       {student.studentIdNumber && <span className="rounded-lg bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">Registro: {student.studentIdNumber}</span>}

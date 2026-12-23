@@ -36,7 +36,7 @@ export function BlogMarkdownPreview({ markdown, title, category, readingTime }: 
         <span className="rounded-full bg-primary/10 px-3 py-1 text-primary">{category.trim() || "Sem categoria"}</span>
       </div>
 
-      <div className="prose prose-sm max-w-none leading-7 text-foreground prose-headings:text-foreground prose-a:text-primary prose-blockquote:border-primary prose-blockquote:text-muted-foreground prose-code:rounded prose-code:bg-card prose-code:px-1 prose-code:text-foreground prose-img:rounded-xl">
+      <div className="prose prose-base max-w-none break-words leading-7 [&_img]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto text-foreground prose-headings:text-foreground prose-a:text-primary prose-blockquote:border-primary prose-blockquote:text-muted-foreground prose-code:rounded prose-code:bg-card prose-code:px-1 prose-code:text-foreground prose-img:rounded-xl">
         <div dangerouslySetInnerHTML={{ __html: safeHtml }} />
       </div>
     </aside>

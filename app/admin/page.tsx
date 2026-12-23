@@ -41,8 +41,8 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
   const groupWidth = data.length > 0 ? chartWidth / data.length : chartWidth;
 
   return (
-    <div className="w-full min-w-0 overflow-hidden py-2">
-      <div className="w-full min-w-0">
+    <div className="w-full min-w-0 overflow-x-auto py-2" tabIndex={0} role="img" aria-label={`Gráfico de matrículas e cursos criados por mês: ${data.map((item) => `${item.month}, ${item.enrollments} matrícula(s), ${item.coursesCreated || 0} curso(s)`).join("; ")}`}>
+      <div className="min-w-[45rem]">
         <svg viewBox={`0 0 ${chartWidth} ${chartHeight + 40}`} className="block w-full max-w-full h-auto">
           <line x1="0" y1={chartHeight} x2={chartWidth} y2={chartHeight} stroke="currentColor" className="text-border" strokeWidth="1" />
           {data.map((item, index) => {
@@ -136,8 +136,9 @@ export default function AdminDashboardPage() {
 
   if (authLoading || (loading && !stats)) {
     return (
-      <div className="site-shell flex items-center justify-center px-4 py-24">
-        <Loader className="animate-spin text-primary" size={36} />
+      <div role="status" aria-label="Carregando dados administrativos" className="site-shell flex flex-col items-center justify-center gap-3 px-4 py-24">
+        <Loader className="animate-spin text-primary" size={36} aria-hidden="true" />
+        <p className="text-base font-semibold text-muted-foreground">Carregando dados administrativos…</p>
       </div>
     );
   }
@@ -145,7 +146,7 @@ export default function AdminDashboardPage() {
   if (error && !stats) {
     return (
       <div className="site-shell page-container py-12">
-        <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 rounded-lg">
+        <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 dark:text-brand-100 rounded-lg">
           <h1 className="text-lg font-black">Não foi possível carregar os dados administrativos</h1>
           <p className="mt-2 break-words text-base">{error}</p>
           <button type="button" onClick={() => window.location.reload()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-bold text-white hover:bg-[#8F0E15]">Tentar novamente</button>
@@ -293,7 +294,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {superadmin && <div className="surface-card p-6 sm:p-8 rounded-lg space-y-4">
+        {superadmin && <div className="surface-card p-4 sm:p-8 rounded-lg space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Award className="text-brand-600" size={22} /> Monitor de Comércio e Faturamento</h2>
             <span className="rounded-lg bg-brand-50 px-3 py-1 text-base font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/40 dark:text-brand-100">Exclusivo</span>

@@ -201,12 +201,13 @@ export default function HistoricoAcademicoPage() {
 
   if (loading) {
     return (
-      <div className="space-y-8 rounded-lg bg-muted/60 pb-12 font-sans animate-pulse dark:bg-background">
+      <div role="status" aria-live="polite" aria-busy="true" className="space-y-8 rounded-lg bg-muted/60 pb-12 font-sans animate-pulse dark:bg-background">
+        <p className="sr-only">Carregando seu histórico acadêmico…</p>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="h-4 w-48 bg-muted dark:bg-muted rounded-lg"></div>
-            <div className="h-8 w-80 bg-muted dark:bg-muted rounded-xl"></div>
-            <div className="h-4 w-96 bg-muted dark:bg-muted/60 rounded-lg"></div>
+            <div className="h-4 w-48 max-w-full bg-muted dark:bg-muted rounded-lg"></div>
+            <div className="h-8 w-80 max-w-full bg-muted dark:bg-muted rounded-xl"></div>
+            <div className="h-4 w-96 max-w-full bg-muted dark:bg-muted/60 rounded-lg"></div>
           </div>
           <div className="flex items-center gap-3">
             <div className="h-10 w-40 bg-muted dark:bg-muted rounded-lg"></div>
@@ -275,13 +276,13 @@ export default function HistoricoAcademicoPage() {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2 bg-white dark:bg-card border border-border dark:border-border p-2.5 rounded-lg shadow-xs">
+          <div className="flex max-w-full items-center gap-2 bg-white dark:bg-card border border-border dark:border-border p-2.5 rounded-lg shadow-xs">
             <Filter size={15} className="text-primary shrink-0" />
             <select
               value={selectedSemester}
               onChange={(e) => setSelectedSemester(e.target.value)}
               aria-label="Filtrar histórico por semestre"
-              className="min-h-11 max-w-full bg-transparent text-base font-bold text-foreground dark:text-foreground focus:outline-none"
+              className="min-h-11 max-w-full rounded-md bg-transparent text-base font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 dark:text-foreground"
             >
               <option value="all">Todos os semestres registrados</option>
               {semesterOptions.map((semester) => <option key={semester} value={semester}>{semester}</option>)}
@@ -328,7 +329,7 @@ export default function HistoricoAcademicoPage() {
           <span className="text-xs font-bold text-muted-foreground">{gradesByCourse.length} disciplina(s) ativa(s)</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {gradesByCourse.length === 0 ? <p className="rounded-lg bg-muted/50 px-4 py-6 text-center text-base leading-6 text-muted-foreground dark:bg-muted/20">Nenhuma avaliação registrada no período selecionado. Quando uma nota for lançada, o desempenho por disciplina aparece aqui.</p> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {gradesByCourse.map((item, idx) => (
             <div key={idx} className="p-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-muted/60 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -341,25 +342,25 @@ export default function HistoricoAcademicoPage() {
               </div>
             </div>
           ))}
-        </div>
+        </div>}
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <div className="rounded-lg border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-start justify-between gap-3"><div><h2 className="text-lg font-black text-foreground dark:text-foreground flex items-center gap-2"><Calendar size={18} className="text-primary" /> Evolução Gráfica das Notas</h2><p className="mt-1 text-xs text-muted-foreground">Comparativo temporal entre seu desempenho e a média da turma.</p></div><BarChart3 size={20} className="text-primary" /></div>
-          <div className="h-72 w-full pt-2">
+          {chartTimeline.length === 0 ? <p className="rounded-lg bg-muted/50 px-4 py-10 text-center text-base leading-6 text-muted-foreground dark:bg-muted/20">Ainda não há notas registradas para montar a evolução. O gráfico aparece depois da primeira avaliação com nota.</p> : <div className="h-72 w-full pt-2 text-foreground">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartTimeline} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
-                <XAxis dataKey="month" stroke="#0B1F3A" fontSize={16} tickLine={false} interval="preserveStartEnd" />
-                <YAxis stroke="#0B1F3A" fontSize={16} domain={[0, 100]} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.18} />
+                <XAxis dataKey="month" stroke="currentColor" tick={{ fill: "currentColor" }} fontSize={16} tickLine={false} interval="preserveStartEnd" />
+                <YAxis stroke="currentColor" tick={{ fill: "currentColor" }} fontSize={16} domain={[0, 100]} tickLine={false} width={44} />
                 <Tooltip content={<AcademicTooltip metric="grade" />} />
                 <Legend wrapperStyle={{ fontSize: "16px", paddingTop: "10px" }} />
                 <Line type="monotone" dataKey="averageGrade" name="Sua Média" stroke="#B5121B" strokeWidth={3} dot={{ r: 5, fill: "#B5121B" }} activeDot={{ r: 7 }} />
-                <Line type="monotone" dataKey="classAverageGrade" name="Média da Turma" stroke="#0B1F3A" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                <Line type="monotone" dataKey="classAverageGrade" name="Média da Turma" stroke="#5B7BA5" strokeWidth={2} strokeDasharray="4 4" dot={false} />
               </LineChart>
             </ResponsiveContainer>
-          </div>
+          </div>}
         </div>
 
         <div className="rounded-lg border border-border dark:border-border bg-white dark:bg-card p-5 shadow-sm sm:p-6">
@@ -374,7 +375,7 @@ export default function HistoricoAcademicoPage() {
                 <div key={idx} className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-lg border border-border dark:border-border bg-muted/50 dark:bg-muted/40">
                   <div className="min-w-0">
                     <p className="text-xs font-black text-foreground dark:text-foreground break-words">{g.activityTitle}</p>
-                    <p className="text-[10px] text-muted-foreground">{g.courseTitle} · {g.submittedAt ? new Date(g.submittedAt).toLocaleDateString("pt-BR") : "Data não informada"}</p>
+                    <p className="break-words text-[10px] text-muted-foreground">{g.courseTitle} · {g.submittedAt ? new Date(g.submittedAt).toLocaleDateString("pt-BR") : "Data não informada"}</p>
                   </div>
                   <span className="shrink-0 bg-primary/5 dark:bg-brand-950 text-primary dark:text-brand-300 font-black text-xs px-3 py-1 rounded-full border border-primary/25 dark:border-brand-900/40">
                     {g.score !== null ? `${g.score} pts` : "Pendente"}

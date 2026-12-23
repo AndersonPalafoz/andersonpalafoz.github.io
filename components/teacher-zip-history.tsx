@@ -71,7 +71,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
   };
 
   return (
-    <div className="mt-8 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
+    <div className="mt-8 rounded-xl border border-border bg-card p-4 sm:p-6 text-card-foreground shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
         <div className="flex items-center gap-2">
           <Clock className="h-5 w-5 text-primary" />
@@ -83,7 +83,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
               onClick={exportCsv}
               disabled={csvLoading}
               aria-busy={csvLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors px-2.5 py-1.5 rounded-lg border border-primary/30 hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-primary hover:text-primary/80 transition-colors px-2.5 py-1.5 rounded-lg border border-primary/30 hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
               title={csvLoading ? "Gerando relatório CSV" : "Baixar relatório completo em CSV"}
             >
               {csvLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Download className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -93,7 +93,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
           <button
             onClick={loadHistory}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded-lg hover:bg-muted"
+            className="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-lg hover:bg-muted"
             title="Atualizar histórico"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -114,19 +114,20 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
       )}
 
       {loading && items.length === 0 ? (
-        <div className="space-y-3 py-4">
+        <div className="space-y-3 py-4" role="status" aria-busy="true"><p className="text-base text-muted-foreground">Carregando histórico de exportações…</p>
           <div className="h-10 w-full bg-muted/60 animate-pulse rounded-lg" />
           <div className="h-10 w-full bg-muted/60 animate-pulse rounded-lg" />
         </div>
       ) : error ? (
-        <p className="text-sm text-destructive py-3">{error}</p>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 py-3"><p className="break-words text-base font-semibold text-destructive">{error}</p><button type="button" onClick={() => void loadHistory()} className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-base font-bold hover:bg-muted">Tentar novamente</button></div>
       ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground py-4 text-center">
           Nenhuma exportação de ZIP realizada recentemente. Os arquivos gerados aparecerão aqui.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-base text-left"><caption className="sr-only">Histórico de arquivos gerados: arquivo, itens, tamanho e data</caption>
+        <><p className="pb-2 text-base font-semibold text-muted-foreground md:hidden">Deslize a tabela para o lado para ver todas as colunas.</p>
+        <div className="overflow-x-auto" tabIndex={0} aria-label="Histórico de exportações ZIP, tabela com rolagem">
+          <table className="w-full min-w-[36rem] text-base text-left"><caption className="sr-only">Histórico de arquivos gerados: arquivo, itens, tamanho e data</caption>
             <thead className="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wider">
               <tr>
                 <th scope="col" className="py-2.5 px-3 rounded-l-lg">Arquivo</th>
@@ -138,10 +139,9 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
             <tbody className="divide-y divide-border/60">
               {items.map((item) => (
                 <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                  <td className="py-3 px-3 font-medium flex items-center gap-2">
+                  <td className="py-3 px-3 font-medium"><span className="flex items-center gap-2">
                     <FileArchive className="h-4 w-4 text-primary shrink-0" />
-                    <span className="truncate max-w-[240px] md:max-w-xs">{item.filename}</span>
-                  </td>
+                    <span className="break-all">{item.filename}</span></span></td>
                   <td className="py-3 px-3 text-muted-foreground">{item.materialCount} material(is)</td>
                   <td className="py-3 px-3 text-muted-foreground">{formatBytes(item.totalBytes)}</td>
                   <td className="py-3 px-3 text-muted-foreground text-xs">
@@ -154,7 +154,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
               ))}
             </tbody>
           </table>
-        </div>
+        </div></>
       )}
     </div>
   );

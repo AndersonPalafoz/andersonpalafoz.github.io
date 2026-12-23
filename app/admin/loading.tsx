@@ -2,7 +2,7 @@ import { Skeleton } from "@/app/components/ui/skeleton";
 
 export default function AdminLoading() {
   return (
-    <main className="site-shell min-h-screen px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-live="polite">
+    <div className="site-shell min-h-screen px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-live="polite">
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex flex-col gap-4 rounded-lg border border-border/70 bg-card p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-3">
@@ -23,6 +23,6 @@ export default function AdminLoading() {
         </div>
         <p className="sr-only">Carregando painel administrativo.</p>
       </div>
-    </main>
+    </div>
   );
 }

@@ -25,6 +25,8 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | "all" | "clear" | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,13 +37,13 @@ export default function NotificationsPage() {
         if (!response.ok) throw new Error(payload.error || "Não foi possível carregar as notificações.");
         if (!cancelled) setItems(payload.notifications || []);
       } catch (error) {
-        if (!cancelled) toast.error(error instanceof Error ? error.message : "Erro ao carregar notificações.");
+        if (!cancelled) { const message = error instanceof Error ? error.message : "Erro ao carregar notificações."; setLoadError(message); toast.error(message); }
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadCount]);
 
   const markRead = async (id?: number) => {
     setBusyId(id ?? "all");
@@ -84,7 +86,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => void markRead()}
               disabled={busyId === "all"}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:text-primary disabled:opacity-60 shadow-xs"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-xs font-bold text-foreground transition hover:border-primary/25 hover:text-primary disabled:opacity-60 shadow-xs dark:border-border dark:bg-card dark:text-muted-foreground"
             >
               <CheckCheck size={15} aria-hidden="true" /> Marcar todas como lidas
             </button>
@@ -94,7 +96,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => setConfirmClearOpen(true)}
               disabled={busyId === "clear"}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-muted px-4 py-2 text-xs font-bold text-primary transition hover:bg-primary/10 disabled:opacity-60 shadow-xs dark:border-border dark:bg-card dark:text-brand-300"
             >
               <Trash2 size={15} aria-hidden="true" /> Limpar todas
             </button>
@@ -103,9 +105,11 @@ export default function NotificationsPage() {
       </header>
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-lg border border-border bg-white dark:border-border dark:bg-card py-16 text-primary">
-          <Loader2 className="animate-spin" size={28} aria-label="Carregando notificações" />
+        <div role="status" aria-live="polite" className="flex items-center justify-center gap-2 rounded-lg border border-border bg-white py-16 text-base font-semibold text-muted-foreground dark:border-border dark:bg-card">
+          <Loader2 className="animate-spin text-primary" size={24} aria-hidden="true" /> Carregando notificações…
         </div>
+      ) : loadError ? (
+        <div role="alert" className="empty-state p-6 sm:p-10"><Bell className="mx-auto text-primary" size={36} aria-hidden="true" /><h2 className="mt-4 text-lg font-black text-foreground">Não foi possível consultar suas notificações</h2><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">{loadError} Isso não quer dizer que esteja tudo em dia.</p><button type="button" onClick={() => { setLoading(true); setLoadError(null); setReloadCount((count) => count + 1); }} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Tentar novamente</button></div>
       ) : items.length === 0 ? (
         <div className="empty-state p-12">
           <Bell className="mx-auto text-muted-foreground dark:text-muted-foreground" size={42} aria-hidden="true" />
@@ -132,21 +136,21 @@ export default function NotificationsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h2 className="font-black text-sm">{item.title}</h2>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground dark:text-muted-foreground">{item.message}</p>
+                        <h2 className="break-words font-black text-sm">{item.title}{!item.readAt && <span className="ml-2 inline-flex rounded-full bg-primary px-2.5 py-0.5 align-middle text-base font-black uppercase tracking-wide text-white">Nova</span>}</h2>
+                        <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground dark:text-muted-foreground">{item.message}</p>
                       </div>
-                      <time className="shrink-0 text-[11px] font-semibold text-muted-foreground">
+                      <time dateTime={item.createdAt} className="shrink-0 text-[11px] font-semibold text-muted-foreground">
                         {new Date(item.createdAt).toLocaleString("pt-BR")}
                       </time>
                     </div>
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       {data.courseId && (
-                        <Link href={`/cursos/${data.courseId}`} className="text-xs font-bold text-primary dark:text-brand-300 hover:underline">
+                        <Link href={`/cursos/${data.courseId}`} className="inline-flex min-h-11 items-center text-xs font-bold text-primary hover:underline dark:text-brand-300">
                           Ver curso
                         </Link>
                       )}
                       {data.classId && (
-                        <Link href="/dashboard/meus-cursos" className="text-xs font-bold text-primary dark:text-brand-300 hover:underline">
+                        <Link href="/dashboard/meus-cursos" className="inline-flex min-h-11 items-center text-xs font-bold text-primary hover:underline dark:text-brand-300">
                           Ver turma externa
                         </Link>
                       )}
@@ -155,7 +159,7 @@ export default function NotificationsPage() {
                           type="button"
                           onClick={() => void markRead(item.id)}
                           disabled={busyId === item.id}
-                          className="text-xs font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary dark:hover:text-brand-300 disabled:opacity-60"
+                          className="inline-flex min-h-11 items-center text-xs font-bold text-muted-foreground transition hover:text-primary disabled:opacity-60 dark:text-muted-foreground dark:hover:text-brand-300"
                         >
                           Marcar como lida
                         </button>

@@ -30,7 +30,7 @@ export default async function PerfilPage() {
         <p className="text-muted-foreground dark:text-muted-foreground">Gerencie suas informações pessoais e visualize suas conquistas</p>
       </header>
 
-      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-border bg-muted px-4 py-3 text-sm font-black text-primary transition hover:border-primary/25 hover:bg-border dark:border-border dark:bg-card dark:text-brand-300 md:hidden">
+      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-border bg-muted px-4 py-3 text-sm font-black text-primary transition hover:border-primary/25 hover:bg-muted dark:border-border dark:hover:bg-muted dark:bg-card dark:text-brand-300 md:hidden">
         <span className="inline-flex min-w-0 items-center gap-2"><Award size={18} aria-hidden="true" className="shrink-0" /> <span>Ver minhas medalhas e emblemas</span></span>
         <span aria-hidden="true">→</span>
       </Link>
@@ -52,7 +52,7 @@ export default async function PerfilPage() {
               </div>
             )}
             <div>
-              <h2 className="font-bold text-foreground dark:text-foreground text-lg">
+              <h2 className="break-words font-bold text-foreground dark:text-foreground text-lg">
                 {dbUser?.name ?? session?.user?.name ?? "Aluno"}
               </h2>
               <p className="text-sm text-muted-foreground dark:text-muted-foreground">
@@ -60,7 +60,7 @@ export default async function PerfilPage() {
               </p>
             </div>
             {dbUser?.location && (
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground">{dbUser.location}</p>
+              <p className="break-words text-sm text-muted-foreground dark:text-muted-foreground">{dbUser.location}</p>
             )}
           </div>
 
@@ -68,7 +68,7 @@ export default async function PerfilPage() {
             <h3 className="font-bold text-foreground dark:text-foreground text-sm">Conta</h3>
             <div className="flex items-center gap-3">
               <Mail size={16} aria-hidden="true" className="text-primary flex-shrink-0" />
-              <p className="text-sm text-foreground dark:text-muted-foreground truncate">{session?.user?.email}</p>
+              <p className="min-w-0 break-all text-sm text-foreground dark:text-muted-foreground">{session?.user?.email}</p>
             </div>
             <div className="flex items-center gap-3">
               <ShieldCheck size={16} aria-hidden="true" className="text-primary flex-shrink-0" />

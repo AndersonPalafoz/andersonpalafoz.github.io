@@ -9,6 +9,7 @@ type ModerationCounts = { forum: number; messages: number };
 export function AdminModerationHub() {
   const [counts, setCounts] = useState<ModerationCounts>({ forum: 0, messages: 0 });
   const [loading, setLoading] = useState(true);
+  const [partialError, setPartialError] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -21,6 +22,7 @@ export function AdminModerationHub() {
       const messageData = messagesResult.status === "fulfilled" ? messagesResult.value : null;
       const posts = Array.isArray(forumData?.posts) ? forumData.posts : [];
       const messages = Array.isArray(messageData?.messages) ? messageData.messages : [];
+      setPartialError(forumData === null || messageData === null);
       setCounts({ forum: posts.length, messages: messages.filter((item: { isRead?: boolean }) => !item.isRead).length });
       setLoading(false);
     });
@@ -41,6 +43,7 @@ export function AdminModerationHub() {
         <div><p className="text-base font-black uppercase tracking-[0.18em] text-muted-foreground">Moderação e comunicação</p><h2 className="mt-1 text-xl font-black text-foreground">Caixa de entrada editorial</h2><p className="mt-1 text-base leading-relaxed text-muted-foreground">Concentre respostas, revisão e acompanhamento das conversas do site.</p></div>
         {loading && <Loader2 size={16} className="ml-auto mt-1 animate-spin text-primary" />}
       </div>
+      {partialError && !loading && <p role="alert" className="border-b border-border/70 bg-warn-50 px-5 py-3 text-base font-semibold text-warn-900 dark:bg-warn-950/30 dark:text-warn-100">Fórum ou mensagens não puderam ser consultados agora; os números podem estar incompletos.</p>}
       <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
         {items.map((item) => {
           const Icon = item.icon;

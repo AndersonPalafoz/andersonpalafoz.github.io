@@ -36,6 +36,8 @@ export default function WishlistPage() {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [removing, setRemoving] = useState<number | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     fetch("/api/wishlist")
@@ -45,9 +47,9 @@ export default function WishlistPage() {
         return data;
       })
       .then((data) => setItems(data.items || []))
-      .catch((error) => toast.error(error.message))
+      .catch((error) => { const message = error instanceof Error ? error.message : "Não foi possível carregar a lista."; setLoadError(message); toast.error(message); })
       .finally(() => setLoading(false));
-  }, []);
+  }, [reloadCount]);
 
   const categories = useMemo(() => {
     return ["all", ...Array.from(new Set(items.map((item) => item.course?.category || "Sem categoria")))];
@@ -92,6 +94,8 @@ export default function WishlistPage() {
         <div className="relative w-full md:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
           <Input
+            type="search"
+            aria-label="Buscar cursos salvos por título"
             placeholder="Buscar por título..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -101,6 +105,8 @@ export default function WishlistPage() {
         <div className="flex w-full flex-wrap gap-2 md:w-auto">
           {categories.map((category) => (
             <button
+              type="button"
+              aria-pressed={selectedCategory === category}
               key={category}
               onClick={() => setSelectedCategory(category)}
               className={`min-h-11 rounded-lg px-4 py-2 text-base font-bold transition ${
@@ -116,13 +122,13 @@ export default function WishlistPage() {
       </section>
 
       {loading ? (
-        <div className="flex justify-center rounded-lg border border-border bg-white dark:border-border dark:bg-card p-12">
-          <Loader2 className="animate-spin text-primary" size={32} />
+        <div role="status" aria-live="polite" className="flex items-center justify-center gap-2 rounded-lg border border-border bg-white p-12 text-base font-semibold text-muted-foreground dark:border-border dark:bg-card">
+          <Loader2 className="animate-spin text-primary" size={24} aria-hidden="true" /> Carregando seus cursos salvos…
         </div>
+      ) : loadError ? (
+        <div role="alert" className="empty-state p-6 sm:p-10"><h2 className="text-lg font-black text-foreground">Não foi possível carregar seus cursos salvos</h2><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">{loadError} Isso não quer dizer que a lista esteja vazia.</p><button type="button" onClick={() => { setLoading(true); setLoadError(null); setReloadCount((count) => count + 1); }} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Tentar novamente</button></div>
       ) : filteredItems.length === 0 ? (
-        <div className="empty-state p-12 text-base text-muted-foreground dark:text-muted-foreground">
-          {items.length === 0 ? "Você ainda não tem cursos salvos." : "Nenhum curso salvo para estes filtros."}
-        </div>
+        <div className="empty-state p-6 sm:p-10"><h2 className="text-lg font-black text-foreground">{items.length === 0 ? "Você ainda não tem cursos salvos" : "Nenhum curso salvo para estes filtros"}</h2><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">{items.length === 0 ? "Salve um curso do catálogo para estudar depois; ele aparece aqui." : "Tente outro título ou volte para todas as categorias."}</p>{items.length === 0 ? <Link href="/cursos" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Explorar cursos</Link> : <button type="button" onClick={() => { setSearchTerm(""); setSelectedCategory("all"); }} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar filtros</button>}</div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map(({ id, course }) => course && (
@@ -143,18 +149,18 @@ export default function WishlistPage() {
                     aria-label={`Remover ${course.title}`}
                     className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg border-2 border-[#8F0E15] bg-background/95 text-[#8F0E15] shadow-sm transition hover:bg-[#8F0E15] hover:text-white disabled:opacity-50"
                   >
-                    {removing === course.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} className="text-primary" />}
+                    {removing === course.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} aria-hidden="true" />}
                   </button>
                   <span className="absolute bottom-3 left-3 rounded-lg bg-black/70 px-3 py-1 text-base font-bold text-white">
                     {course.level}
                   </span>
                 </div>
                 <div className="space-y-3 p-6">
-                  <h2 className="text-lg font-black leading-snug text-foreground">{course.title}</h2>
+                  <h2 className="break-words text-lg font-black leading-snug text-foreground">{course.title}</h2>
                   <p className="line-clamp-2 text-base text-muted-foreground dark:text-muted-foreground">{course.description || "Curso de inglês que eu preparo para você."}</p>
                 </div>
               </div>
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-border p-6 pt-4">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border p-6 pt-4">
                 <span className="font-black text-foreground">{formatPrice(course)}</span>
                 <div className="flex items-center gap-2">
                   <Button
@@ -166,11 +172,11 @@ export default function WishlistPage() {
                   >
                     {removing === course.id ? <Loader2 className="animate-spin" size={13} /> : <Trash2 size={13} />} Remover
                   </Button>
-                  <Link href={`/cursos/${course.id}`}>
-                    <Button size="sm" className="min-h-11 gap-1 rounded-lg bg-primary text-base text-white hover:bg-[#8F0E15]">
-                      {course.isFree ? "Ver curso" : "Comprar Agora"} <ShoppingCart size={14} />
-                    </Button>
-                  </Link>
+                  <Button asChild size="sm" className="min-h-11 gap-1 rounded-lg bg-primary text-base text-white hover:bg-[#8F0E15]">
+                    <Link href={`/cursos/${course.id}`}>
+                      {course.isFree ? "Ver curso" : "Comprar Agora"} <ShoppingCart size={14} aria-hidden="true" />
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </article>

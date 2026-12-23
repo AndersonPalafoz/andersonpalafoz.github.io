@@ -126,7 +126,7 @@ export default function AdminMessagesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-lg shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Link href="/admin" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
+              <Link href="/admin" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
             </div>
@@ -150,7 +150,8 @@ export default function AdminMessagesPage() {
           <div className="relative w-full md:max-w-md">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
-              type="text"
+              type="search"
+              aria-label="Buscar mensagens por nome, e-mail, assunto ou termo"
               placeholder="Buscar por nome, email, assunto ou termo..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -160,19 +161,19 @@ export default function AdminMessagesPage() {
           <div className="flex items-center gap-2 w-full md:w-auto">
             <Filter size={16} className="text-muted-foreground" />
             <button
-              onClick={() => setFilterStatus("all")}
+              aria-pressed={filterStatus === "all"} onClick={() => setFilterStatus("all")}
               className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Todas ({messages.length})
             </button>
             <button
-              onClick={() => setFilterStatus("unread")}
+              aria-pressed={filterStatus === "unread"} onClick={() => setFilterStatus("unread")}
               className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Não lidas ({unreadCount})
             </button>
             <button
-              onClick={() => setFilterStatus("read")}
+              aria-pressed={filterStatus === "read"} onClick={() => setFilterStatus("read")}
               className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Lidas ({messages.length - unreadCount})
@@ -200,16 +201,18 @@ export default function AdminMessagesPage() {
             ) : (
               <div className="divide-y divide-border max-h-[600px] overflow-y-auto">
                 {filteredMessages.map((msg) => (
-                  <div
+                  <button
+                    type="button"
                     key={msg.id}
+                    aria-pressed={selectedMessage?.id === msg.id}
                     onClick={() => {
                       setSelectedMessage(msg);
                       if (!msg.isRead) handleToggleRead(msg.id, false);
                     }}
-                    className={`p-4 cursor-pointer transition hover:bg-muted/50 ${selectedMessage?.id === msg.id ? "bg-primary/5 dark:bg-brand-950/30 border-l-4 border-primary" : ""} ${!msg.isRead ? "font-semibold bg-accent/20" : ""}`}
+                    className={`block w-full p-4 text-left transition hover:bg-muted/50 ${selectedMessage?.id === msg.id ? "bg-primary/5 dark:bg-brand-950/30 border-l-4 border-primary" : ""} ${!msg.isRead ? "font-semibold bg-accent/20" : ""}`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm text-foreground truncate max-w-[180px]">{msg.name}</span>
+                      <span className="min-w-0 truncate text-sm text-foreground">{msg.name}</span>
                       <span className="text-xs text-muted-foreground">
                         {new Date(msg.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                       </span>
@@ -220,9 +223,9 @@ export default function AdminMessagesPage() {
                       <span className={`text-[10px] px-2 py-0.5 rounded-lg font-bold ${msg.isRead ? "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" : "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300"}`}>
                         {msg.isRead ? "Lida" : "Nova"}
                       </span>
-                      <span className="text-xs text-muted-foreground truncate">{msg.email}</span>
+                      <span className="min-w-0 truncate text-xs text-muted-foreground">{msg.email}</span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -232,13 +235,13 @@ export default function AdminMessagesPage() {
           <div className="lg:col-span-7 bg-card border border-border rounded-lg shadow-sm p-6 md:p-8">
             {selectedMessage ? (
               <div className="space-y-6">
-                <div className="flex items-start justify-between border-b border-border pb-6">
-                  <div>
+                <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
                     <span className="text-xs font-semibold uppercase tracking-wider text-primary">Detalhes da Mensagem</span>
-                    <h2 className="text-2xl font-bold text-foreground mt-1">{selectedMessage.subject}</h2>
-                    <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                    <h2 className="mt-1 break-words text-2xl font-bold text-foreground">{selectedMessage.subject}</h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1.5 font-medium text-foreground"><User size={16} className="text-primary" /> {selectedMessage.name}</span>
-                      <span className="flex items-center gap-1.5"><Mail size={16} className="text-primary" /> <a href={`mailto:${selectedMessage.email}`} className="hover:underline text-primary">{selectedMessage.email}</a></span>
+                      <span className="flex items-center gap-1.5"><Mail size={16} className="text-primary" /> <a href={`mailto:${selectedMessage.email}`} className="break-all text-primary hover:underline">{selectedMessage.email}</a></span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -250,21 +253,21 @@ export default function AdminMessagesPage() {
                     </button>
                     <button
                       onClick={() => setSelectedMessage(null)}
-                      className="text-muted-foreground hover:text-foreground text-sm font-bold px-2 py-1"
+                      aria-label="Fechar mensagem selecionada" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-sm font-bold text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
-                      <X size={16} />
+                      <X size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
                 <div className="bg-muted/40 p-6 rounded-lg border border-border/60 space-y-3">
                   <span className="text-xs font-semibold text-muted-foreground block">Mensagem enviada em {new Date(selectedMessage.createdAt).toLocaleString("pt-BR")}:</span>
-                  <p className="text-foreground whitespace-pre-wrap leading-relaxed text-sm">{selectedMessage.message}</p>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">{selectedMessage.message}</p>
                 </div>
                 {selectedMessage.adminReply && (
                   <div className="rounded-lg border border-success-200 bg-success-50 p-6 dark:border-success-900/60 dark:bg-success-950/20">
                     <span className="text-xs font-semibold text-success-800 dark:text-success-300 block">Resposta interna registrada{selectedMessage.repliedAt ? ` em ${new Date(selectedMessage.repliedAt).toLocaleString("pt-BR")}` : ""}:</span>
-                    <p className="mt-2 text-sm leading-relaxed text-success-950 whitespace-pre-wrap dark:text-success-100">{selectedMessage.adminReply}</p>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-success-950 dark:text-success-100">{selectedMessage.adminReply}</p>
                   </div>
                 )}
 

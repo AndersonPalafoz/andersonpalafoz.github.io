@@ -122,7 +122,7 @@ export default function AdminReviewsPage() {
     <div className="min-h-screen bg-background pb-12 text-foreground">
       <header className="border-b border-border bg-card text-card-foreground">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          <Link href="/admin" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary">
+          <Link href="/admin" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary">
             <ChevronLeft size={16} /> Painel administrativo
           </Link>
           <p className="mt-4 section-kicker">Relacionamento e Moderação</p>
@@ -134,7 +134,7 @@ export default function AdminReviewsPage() {
           <div className="mt-6 flex gap-3 border-b border-border pb-px">
             <button
               type="button"
-              onClick={() => { setMode("courses"); setCourseId(""); setReviews([]); }}
+              aria-pressed={mode === "courses"} onClick={() => { setMode("courses"); setCourseId(""); setReviews([]); }}
               className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
                 mode === "courses" ? "border-primary text-primary dark:text-brand-300" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
@@ -143,7 +143,7 @@ export default function AdminReviewsPage() {
             </button>
             <button
               type="button"
-              onClick={() => { setMode("articles"); setArticleId(""); setReviews([]); }}
+              aria-pressed={mode === "articles"} onClick={() => { setMode("articles"); setArticleId(""); setReviews([]); }}
               className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
                 mode === "articles" ? "border-primary text-primary dark:text-brand-300" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
@@ -154,7 +154,7 @@ export default function AdminReviewsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <section className="rounded-lg border border-border bg-card p-5 shadow-sm text-card-foreground">
           {mode === "courses" ? (
             <div>
@@ -236,7 +236,7 @@ export default function AdminReviewsPage() {
               <article key={review.id} className="rounded-lg border border-border bg-card p-5 shadow-sm text-card-foreground">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <h2 className="font-black text-foreground">{review.authorName}</h2>
+                    <h2 className="break-words font-black text-foreground">{review.authorName}</h2>
                     <time className="text-xs text-muted-foreground">{new Date(review.createdAt).toLocaleDateString("pt-BR")}</time>
                   </div>
                   {mode === "courses" && review.rating && (
@@ -254,7 +254,7 @@ export default function AdminReviewsPage() {
                   {review.moderationStatus === "deleted" ? <button type="button" onClick={() => void moderateComment(review.id, "restore")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-success-200 px-2.5 py-1.5 text-xs font-bold text-success-700 hover:bg-success-50 disabled:opacity-60"><RotateCcw size={14} /> Restaurar</button> : <button type="button" onClick={() => void moderateComment(review.id, "delete")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-primary/25 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Excluir</button>}
                 </div>}
                 {review.comment && (
-                  <p className={`mt-4 rounded-lg p-4 text-sm leading-6 border ${review.moderationStatus === "deleted" ? "border-primary/25 bg-primary/5 text-brand-900 line-through dark:bg-brand-950/20 dark:text-brand-300" : review.moderationStatus === "hidden" ? "border-warn-200 bg-warn-50/60 text-warn-900 dark:bg-warn-950/20 dark:text-warn-300" : "border-border/60 bg-background text-foreground"}`}>
+                  <p className={`mt-4 break-words rounded-lg border p-4 text-sm leading-6 ${review.moderationStatus === "deleted" ? "border-primary/25 bg-primary/5 text-brand-900 line-through dark:bg-brand-950/20 dark:text-brand-300" : review.moderationStatus === "hidden" ? "border-warn-200 bg-warn-50/60 text-warn-900 dark:bg-warn-950/20 dark:text-warn-300" : "border-border/60 bg-background text-foreground"}`}>
                     {review.comment}
                   </p>
                 )}
@@ -268,13 +268,14 @@ export default function AdminReviewsPage() {
                           <CheckCircle2 size={11} /> Resposta do Professor
                         </span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-6 text-foreground">{reply.message}</p>
+                      <p className="mt-1.5 break-words text-sm leading-6 text-foreground">{reply.message}</p>
                     </div>
                   ))}
                 </div>
 
                 <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                   <textarea
+                    aria-label={`Resposta oficial para ${review.authorName}`}
                     value={replyDrafts[review.id] || ""}
                     onChange={(event) => setReplyDrafts((current) => ({ ...current, [review.id]: event.target.value }))}
                     rows={2}
@@ -296,7 +297,7 @@ export default function AdminReviewsPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

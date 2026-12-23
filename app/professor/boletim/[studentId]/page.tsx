@@ -81,7 +81,7 @@ export default function StudentReportPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-muted/60 dark:bg-background flex flex-col items-center justify-center p-6 text-muted-foreground text-xs font-semibold gap-3">
+      <div className="min-h-screen bg-muted/60 dark:bg-background flex flex-col items-center justify-center p-6 text-muted-foreground text-base font-semibold gap-3" role="status" aria-busy="true">
         <Loader2 size={24} className="animate-spin text-primary" /> Gerando boletim acadêmico consolidado...
       </div>
     );
@@ -91,11 +91,11 @@ export default function StudentReportPage() {
     return (
       <div className="min-h-screen bg-muted/60 dark:bg-background flex flex-col items-center justify-center p-6 text-center space-y-4">
         <ShieldAlert size={40} className="text-primary mx-auto" />
-        <h2 className="text-lg font-bold text-foreground dark:text-foreground">Não foi possível carregar o boletim</h2>
-        <p className="text-xs text-muted-foreground max-w-md">{errorMsg || "Aluno não encontrado ou sem permissão de acesso."}</p>
+        <h1 className="text-lg font-bold text-foreground dark:text-foreground">Não foi possível carregar o boletim</h1>
+        <p className="break-words text-base text-muted-foreground max-w-md">{errorMsg || "Aluno não encontrado ou sem permissão de acesso."}</p>
         <Link
           href="/professor/turmas-externas"
-          className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold hover:bg-[#8F0E15] transition"
+          className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg bg-primary text-white text-base font-bold hover:bg-[#8F0E15] transition"
         >
           Voltar para Turmas Externas
         </Link>
@@ -104,7 +104,7 @@ export default function StudentReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/60 py-2 text-foreground dark:bg-background dark:text-foreground sm:p-4 md:p-10 font-sans">
+    <div className="min-h-screen bg-muted/60 py-2 text-foreground px-4 dark:bg-background dark:text-foreground sm:p-4 md:p-10 font-sans print:bg-white print:text-black">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Cabeçalho de Navegação */}
         <header className="flex flex-col items-stretch gap-3 border-b border-border pb-5 print:hidden dark:border-border sm:flex-row sm:items-center sm:justify-between sm:pb-6">
@@ -127,7 +127,7 @@ export default function StudentReportPage() {
         <section className="space-y-4 rounded-lg border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300">
+              <span className="inline-block break-words text-base font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300">
                 Boletim Acadêmico Consolidado
               </span>
               <h1 className="mt-1 break-words text-2xl font-black text-foreground dark:text-foreground">{report.studentInfo.name}</h1>
@@ -137,15 +137,15 @@ export default function StudentReportPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border dark:border-border text-xs">
-            <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-2 text-muted-foreground dark:text-muted-foreground">
               <Mail size={14} className="text-primary" />
-              <span>E-mail: <strong className="text-foreground dark:text-foreground">{report.studentInfo.email || "Não informado"}</strong></span>
+              <span className="min-w-0 break-all">E-mail: <strong className="text-foreground dark:text-foreground">{report.studentInfo.email || "Não informado"}</strong></span>
             </div>
-            <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-2 text-muted-foreground dark:text-muted-foreground">
               <Award size={14} className="text-primary" />
               <span>Matrícula / ID: <strong className="text-foreground dark:text-foreground">{report.studentInfo.studentIdNumber || "Não informada"}</strong></span>
             </div>
-            <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-2 text-muted-foreground dark:text-muted-foreground">
               <Building2 size={14} className="text-primary" />
               <span>Oferta: <strong className="text-foreground dark:text-foreground">{report.context?.offerId ? `#${report.context.offerId}` : "Sem oferta registrada"}</strong> · Matrícula acadêmica: <strong className="text-foreground dark:text-foreground">{report.studentInfo.courseOfferStudentId ?? "Sem matrícula registrada"}</strong></span>
             </div>
@@ -176,8 +176,8 @@ export default function StudentReportPage() {
                           <Calendar size={12} /> Período: {enrol.academicTerm}
                         </span>
                       </div>
-                      <h3 className="text-base font-black text-foreground dark:text-foreground">{enrol.courseName}</h3>
-                      <p className="text-xs font-semibold text-primary dark:text-brand-300">Turma: {enrol.className}</p>
+                      <h3 className="break-words text-base font-black text-foreground dark:text-foreground">{enrol.courseName}</h3>
+                      <p className="break-words text-base font-semibold text-primary dark:text-brand-300">Turma: {enrol.className}</p>
                     </div>
                     <div>
                       <span className={`text-xs font-bold px-3 py-1 rounded-lg ${

@@ -109,7 +109,7 @@ export default function AdminActivitiesPage() {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary"><ArrowLeft size={16} />Voltar ao painel</Link>
+            <Link href="/admin" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:text-primary"><ArrowLeft size={16} />Voltar ao painel</Link>
             <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-primary">Histórico</p>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Atividades do super-admin</h1>
             <p className="mt-2 max-w-2xl text-muted-foreground">Histórico de aprovações, recusas, alterações de papel, exclusões lógicas e recuperações de contas.</p>
@@ -117,10 +117,10 @@ export default function AdminActivitiesPage() {
           <Button type="button" variant="outline" onClick={() => void fetchActivities()} className="gap-2"><RefreshCw size={16} />Atualizar histórico</Button>
         </div>
 
-        <div className="mb-6 rounded-lg border border-brand-500/30 bg-stone-900/20 text-brand-100"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Eu deixo este registro só para consulta. Cada entrada mostra a conta afetada, quem fez a ação e quando.</p></div></div>
+        <div className="mb-6 rounded-lg border border-brand-500/30 bg-brand-50 p-4 text-stone-900 dark:bg-stone-900/40 dark:text-brand-100"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Eu deixo este registro só para consulta. Cada entrada mostra a conta afetada, quem fez a ação e quando.</p></div></div>
 
         <div className="mb-6 flex flex-wrap gap-2">
-          <select value={filter} onChange={(event) => { setFilter(event.target.value as ActivityFilter); setOffset(0); }} className="field-control h-11 max-w-xs font-medium">
+          <select aria-label="Filtrar atividades por tipo" value={filter} onChange={(event) => { setFilter(event.target.value as ActivityFilter); setOffset(0); }} className="field-control h-11 max-w-xs font-medium">
             <option value="all">Todas as atividades</option>
             <option value="approve">Aprovações</option>
             <option value="reject">Recusas</option>
@@ -136,7 +136,7 @@ export default function AdminActivitiesPage() {
           {loading ? (
             <div className="space-y-4 p-6"><div className="h-20 animate-pulse rounded-lg bg-muted" /><div className="h-20 animate-pulse rounded-lg bg-muted" /><div className="h-20 animate-pulse rounded-lg bg-muted" /></div>
           ) : error ? (
-            <div className="p-10 text-center"><p className="font-semibold text-primary">{error}</p><button type="button" onClick={() => void fetchActivities()} className="mt-4 text-sm font-semibold text-primary hover:underline">Tentar novamente</button></div>
+            <div className="p-10 text-center"><p className="font-semibold text-primary">{error}</p><button type="button" onClick={() => void fetchActivities()} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">Tentar novamente</button></div>
           ) : filteredActivities.length === 0 ? (
             <div className="p-12 text-center"><Clock3 size={32} className="mx-auto text-muted-foreground" /><p className="mt-3 font-semibold text-foreground">Nenhuma atividade registrada</p><p className="mt-1 text-sm text-muted-foreground">As próximas ações administrativas aparecerão aqui.</p></div>
           ) : (
@@ -145,10 +145,10 @@ export default function AdminActivitiesPage() {
                 <li key={activity.id} className="flex gap-4 p-5 sm:p-6">
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${actionStyles[activity.action]}`}><ActionIcon action={activity.action} /></div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div><p className="font-semibold text-foreground">{actionLabels[activity.action]}</p><p className="mt-1 text-sm text-muted-foreground">{activity.targetName || "Usuário sem nome"}{activity.targetEmail ? ` · ${activity.targetEmail}` : ""}</p></div><time className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground" dateTime={activity.createdAt}><Clock3 size={13} />{formatDate(activity.createdAt)}</time></div>
-                    {activity.details && <p className="mt-3 rounded-lg border border-border/70 bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{activity.details}</p>}
-                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-50 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">Oferta #{activity.offerId}</Link>}
-                    <p className="mt-3 text-xs text-muted-foreground">Executado por {activity.adminEmail}</p>
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div><p className="font-semibold text-foreground">{actionLabels[activity.action]}</p><p className="mt-1 break-all text-sm text-muted-foreground">{activity.targetName || "Usuário sem nome"}{activity.targetEmail ? ` · ${activity.targetEmail}` : ""}</p></div><time className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground" dateTime={activity.createdAt}><Clock3 size={13} />{formatDate(activity.createdAt)}</time></div>
+                    {activity.details && <p className="mt-3 break-words rounded-lg border border-border/70 bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{activity.details}</p>}
+                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-[11px] font-bold text-brand-700 hover:bg-brand-50 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">Oferta #{activity.offerId}</Link>}
+                    <p className="mt-3 break-all text-xs text-muted-foreground">Executado por {activity.adminEmail}</p>
                   </div>
                 </li>
               ))}

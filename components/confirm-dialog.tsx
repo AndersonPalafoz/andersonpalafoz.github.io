@@ -8,6 +8,7 @@ interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel?: string;
+  busyLabel?: string;
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -18,6 +19,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Confirmar exclusão",
+  busyLabel = "Processando...",
   busy = false,
   onConfirm,
   onCancel,
@@ -40,7 +42,7 @@ export function ConfirmDialog({
         </div>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={onCancel} disabled={busy} className="min-h-11 rounded-lg border-2 border-[#0B1F3A] px-4 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white disabled:opacity-60 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Cancelar</button>
-          <button type="button" onClick={onConfirm} disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-4 text-base font-bold text-white transition hover:bg-[#8F0E15] disabled:cursor-wait disabled:opacity-60" aria-busy={busy}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}{busy ? "Excluindo..." : confirmLabel}</button>
+          <button type="button" onClick={onConfirm} disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-4 text-base font-bold text-white transition hover:bg-[#8F0E15] disabled:cursor-wait disabled:opacity-60" aria-busy={busy}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}{busy ? busyLabel : confirmLabel}</button>
         </div>
       </div>
     </div>

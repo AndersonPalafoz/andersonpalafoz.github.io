@@ -7,6 +7,7 @@ import Link from "next/link";
 import { CheckCircle2, ChevronLeft, GraduationCap, Loader2, Search, UserPlus, UserRound, XCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useModalA11y } from "@/components/use-modal-a11y";
 import { useAuth } from "@/lib/hooks/useAuth";
 
 interface StudentOption {
@@ -64,10 +65,11 @@ export default function AdminEnrollmentsPage() {
 
   // Estado para o Modal de Confirmação de Desvinculação
   const [confirmingEnrollment, setConfirmingEnrollment] = useState<Enrollment | null>(null);
+  const unenrollModalRef = useModalA11y(confirmingEnrollment !== null, () => { if (!busyEnrollmentId) setConfirmingEnrollment(null); });
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       const response = await fetch("/api/admin/enrollments", { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Não foi possível carregar as matrículas.");
@@ -115,7 +117,7 @@ export default function AdminEnrollmentsPage() {
       toast.success(payload.message || "Aluno matriculado com sucesso.");
       setStudentId("");
       setCourseId("");
-      await loadData();
+      await loadData(true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível criar a matrícula.");
     } finally {
@@ -138,7 +140,7 @@ export default function AdminEnrollmentsPage() {
       if (!response.ok) throw new Error(payload.error || "Não foi possível desvincular a matrícula.");
       toast.success(payload.message || "Aluno desvinculado do curso.");
       setConfirmingEnrollment(null);
-      await loadData();
+      await loadData(true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível desvincular a matrícula.");
     } finally {
@@ -148,7 +150,7 @@ export default function AdminEnrollmentsPage() {
 
   if (!authLoading && (!user || !isSuperadmin)) return <SuperadminOnlyNotice area="A gestão de matrículas" />;
   if (authLoading || loading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="animate-spin text-primary" size={32} /></div>;
+    return <div className="min-h-screen bg-background flex items-center justify-center gap-3" role="status" aria-label="Carregando matrículas"><Loader2 className="animate-spin text-primary" size={32} aria-hidden="true" /><p className="text-base font-semibold text-muted-foreground">Carregando matrículas…</p></div>;
   }
 
 
@@ -157,7 +159,7 @@ export default function AdminEnrollmentsPage() {
       <header className="border-b border-border bg-card text-card-foreground">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
           <div>
-            <Link href="/admin" className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground dark:text-muted-foreground hover:text-primary">
+            <Link href="/admin" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground dark:text-muted-foreground hover:text-primary">
               <ChevronLeft size={16} /> Voltar ao painel
             </Link>
             <h1 className="text-2xl font-black text-foreground dark:text-foreground">Matrículas</h1>
@@ -168,20 +170,20 @@ export default function AdminEnrollmentsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
         {/* Modal de Confirmação de Desvinculação com Progresso Atual */}
         {confirmingEnrollment && (
-          <div className="modal-overlay animate-fadeIn" role="dialog" aria-modal="true">
-            <div className="modal-panel w-full max-w-md rounded-lg bg-card text-card-foreground p-6 shadow-lg space-y-4">
+          <div className="modal-overlay animate-fadeIn" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busyEnrollmentId) setConfirmingEnrollment(null); }}>
+            <div ref={unenrollModalRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="desvincular-title" className="modal-panel w-full max-w-md rounded-lg bg-card text-card-foreground p-6 shadow-lg space-y-4 outline-none">
               <div className="flex items-center gap-3 text-primary">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/5"><AlertTriangle size={24} /></div>
                 <div>
-                  <h3 className="text-lg font-bold text-foreground dark:text-foreground">Confirmar Desvinculação</h3>
+                  <h3 id="desvincular-title" className="text-lg font-bold text-foreground dark:text-foreground">Confirmar Desvinculação</h3>
                   <p className="text-base leading-6 text-muted-foreground dark:text-muted-foreground">Esta ação suspenderá o acesso do aluno ao curso selecionado.</p>
                 </div>
               </div>
 
-              <div className="rounded-lg bg-background p-4 border border-border space-y-2 text-sm">
+              <div className="space-y-2 break-words rounded-lg border border-border bg-background p-4 text-sm">
                 <p><strong className="text-foreground dark:text-foreground">Aluno:</strong> {confirmingEnrollment.student.name || confirmingEnrollment.student.email}</p>
                 <p><strong className="text-foreground dark:text-foreground">Curso:</strong> {confirmingEnrollment.course.title}</p>
                 <div className="pt-2 border-t border-border">
@@ -246,9 +248,9 @@ export default function AdminEnrollmentsPage() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <label className="relative block">
                 <Search size={16} className="absolute left-3 top-3 text-muted-foreground dark:text-muted-foreground" />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar aluno ou curso" className="h-11 w-full rounded-lg border border-border dark:border-border pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-primary/15 sm:w-64" />
+                <input aria-label="Buscar matrícula por aluno ou curso" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar aluno ou curso" className="h-11 w-full rounded-lg border border-border dark:border-border pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-primary/15 sm:w-64" />
               </label>
-              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | Enrollment["status"])} className="h-11 rounded-lg border border-border dark:border-border bg-card text-card-foreground px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-brand-500">
+              <select aria-label="Filtrar matrículas por status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | Enrollment["status"])} className="h-11 rounded-lg border border-border dark:border-border bg-card text-card-foreground px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-brand-500">
                 <option value="active">Ativas</option>
                 <option value="all">Todas</option>
                 <option value="completed">Concluídas</option>
@@ -275,7 +277,7 @@ export default function AdminEnrollmentsPage() {
                         <h3 className="font-bold text-foreground dark:text-foreground">{enrollment.student.name || "Aluno sem nome"}</h3>
                         <span className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-success-100 dark:bg-success-950/40 text-success-700 dark:text-success-300" : "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200"}`}>{statusLabels[enrollment.status]}</span>
                       </div>
-                      <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{enrollment.student.email || "E-mail não informado"}</p>
+                      <p className="mt-1 break-all text-xs text-muted-foreground dark:text-muted-foreground">{enrollment.student.email || "E-mail não informado"}</p>
                       <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-foreground dark:text-muted-foreground"><GraduationCap size={15} className="text-primary" /> {enrollment.course.title} <span className="font-normal text-muted-foreground dark:text-muted-foreground">· {enrollment.course.level}</span></p>
                     </div>
                     <div className="flex items-center gap-4 sm:justify-end">
@@ -285,7 +287,7 @@ export default function AdminEnrollmentsPage() {
                         <p className="text-[11px] text-muted-foreground dark:text-muted-foreground">Desde {formatDate(enrollment.enrolledAt)}</p>
                       </div>
                       {!isCancelled ? (
-                        <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(enrollment)} disabled={busyEnrollmentId === enrollment.id} className="h-11 rounded-lg border-primary/25 px-3 text-primary hover:bg-primary/5 hover:text-primary">
+                        <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(enrollment)} disabled={busyEnrollmentId === enrollment.id} aria-label={`Desvincular ${enrollment.student.name || enrollment.student.email || "aluno"} do curso ${enrollment.course.title}`} className="h-11 rounded-lg border-primary/25 px-3 text-primary hover:bg-primary/5 hover:text-primary">
                           {busyEnrollmentId === enrollment.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />}
                           <span className="hidden sm:inline">Desvincular</span>
                         </Button>
@@ -299,7 +301,7 @@ export default function AdminEnrollmentsPage() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

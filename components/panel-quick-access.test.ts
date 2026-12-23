@@ -26,6 +26,6 @@ describe("atalhos diretos entre áreas", () => {
     // A navegação mobile administrativa vive no DashboardShell
     // (components/admin-mobile-nav.tsx foi removido — ADM-12);
     // o href "/professor" já é assertado acima neste mesmo teste.
-    expect(dashboardShell).toContain('label: "Docência"');
+    expect(dashboardShell).toContain('label: "Docência — hoje"');
   });
 });
