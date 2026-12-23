@@ -8,5 +8,9 @@ describe("menu com Início visível", () => {
     expect(navbar.match(/label: "Início"/g)).toHaveLength(1);
     expect(navbar).toContain('aria-label="Anderson Palafoz — página inicial"');
     expect(navbar).toContain('aria-current={isActive(link.href) ? "page" : undefined}');
+    // Ícone de casa nos dois menus (desktop e mobile), logado ou não:
+    // o botão Início não pode depender de clicar na logo.
+    expect(navbar.match(/link\.href === "\/" && <Home/g)).toHaveLength(2);
+    expect(navbar).toContain('if (href === "/") return pathname === "/";');
   });
 });
