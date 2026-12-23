@@ -128,10 +128,10 @@ export default async function CursosPage() {
           </div>
           <div className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
-              { title: "Trabalho e entrevista", text: "Apresentação, reuniões, mensagens e entrevista em inglês, no seu nível.", href: "/planos" },
-              { title: "Viagem e conversação", text: "Situações reais para viajar e conversar sem travar.", href: "/teste-de-nivel" },
-              { title: "Jovens e reforço escolar", text: "Base sólida com histórias, jogos e acompanhamento de perto.", href: "/contato" },
-              { title: "Começar do zero", text: "Organizar os fundamentos e avançar nível a nível, do A1 ao B2.", href: "#trilhas" },
+              { title: "Trabalho e entrevista", text: "Apresentação, reuniões, mensagens e entrevista em inglês, no seu nível.", href: "/objetivos/trabalho-e-entrevista" },
+              { title: "Viagem e conversação", text: "Situações reais para viajar e conversar sem travar.", href: "/objetivos/viagem-e-conversacao" },
+              { title: "Jovens e reforço escolar", text: "Base sólida e acompanhamento de perto para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
+              { title: "Começar do zero", text: "Organizar os fundamentos e avançar nível a nível, do A1 ao B2.", href: "/objetivos/comecar-do-zero" },
             ].map(({ title, text, href }, index) => (
               <Link key={title} href={href} className="group flex items-start gap-5 py-5">
                 <span className="text-2xl font-semibold text-primary dark:text-brand-300">0{index + 1}</span>
