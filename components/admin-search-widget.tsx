@@ -39,9 +39,12 @@ export function AdminSearchWidget() {
   const [coursePage, setCoursePage] = useState(1);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch("/api/admin/search");
+        const params = new URLSearchParams({ page: "1" });
+        if (query.trim()) params.set("q", query.trim());
+        const res = await fetch(`/api/admin/search?${params.toString()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         setCourses(data.courses || []);
@@ -52,8 +55,10 @@ export function AdminSearchWidget() {
         setLoading(false);
       }
     };
-    fetchData();
-  }, []);
+    void fetchData();
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   const teachers = useMemo(() => {
     return usersList.filter((u) => isTeacherOrAdminRole(u.role) || u.email === SUPER_ADMIN_EMAIL);

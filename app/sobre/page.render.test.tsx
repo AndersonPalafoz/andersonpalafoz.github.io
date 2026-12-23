@@ -27,7 +27,15 @@ describe("SobrePage server rendering", () => {
     expect(markup).toContain("Linha do Tempo Profissional");
     expect(markup).toContain("Áreas de Pesquisa e Interesse");
     expect(markup).toContain("Como eu ensino");
-    expect(markup).toContain("Valores e Princípios");
+    expect(markup).toContain("Compromissos com quem estuda comigo");
+    expect(markup).toContain("http://lattes.cnpq.br/9659285158215541");
+    expect(markup).toContain("https://www.linkedin.com/in/andersonpalafoz/");
+    expect(markup).toContain("PROFICI/UFBA (encerrado em 2026)");
+    expect(markup).toContain("não dou mais aula no PROFICI");
+    expect(markup).toContain("SIMAL");
+    expect(markup).toContain("MegaWorks");
+    expect(markup).not.toContain("text-xs");
+    expect(markup).not.toContain("aggregateRating");
   });
 
   it("exports correct runtime metadata", () => {

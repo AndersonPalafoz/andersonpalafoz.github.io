@@ -5,6 +5,7 @@ import { Trash2, Edit2, Plus, Download, ArrowLeft, Loader2, FileText } from "luc
 import Link from "next/link";
 import { toast } from "sonner";
 import { describeHttpError, type HttpErrorDescription } from "@/lib/error-codes";
+import { useModalA11y } from "@/components/use-modal-a11y";
 import { getCourseOffers } from "@/lib/course-offer-client";
 import type { CourseOffer } from "@/lib/course-offer-types";
 
@@ -50,7 +51,9 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
   const [uploadingFile, setUploadingFile] = useState(false);
   const [materialToDelete, setMaterialToDelete] = useState<Material | null>(null);
   const [trashMaterialToPermanentDelete, setTrashMaterialToPermanentDelete] = useState<Material | null>(null);
+  const deletePanelRef = useModalA11y(Boolean(materialToDelete), () => setMaterialToDelete(null));
   const [deletingPermanent, setDeletingPermanent] = useState(false);
+  const permDeletePanelRef = useModalA11y(Boolean(trashMaterialToPermanentDelete), () => { if (!deletingPermanent) setTrashMaterialToPermanentDelete(null); });
 
   useEffect(() => {
     void getCourseOffers().then(setOffers).catch((error) => console.warn("Não foi possível carregar as ofertas para filtrar materiais.", error));
@@ -405,7 +408,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold transition flex items-center gap-2 shadow-md shadow-brand-600/20 disabled:opacity-50"
+                  className="px-6 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold transition flex items-center gap-2 shadow-md shadow-brand-600/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   {editingId ? "Salvar Alterações" : "Cadastrar Material"}
@@ -617,28 +620,28 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
       </div>
 
       {materialToDelete && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-material-title">
-          <div className="modal-panel w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
+        <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMaterialToDelete(null); }}>
+          <div ref={deletePanelRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="delete-material-title" aria-describedby="delete-material-description" className="modal-panel outline-none w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <h2 id="delete-material-title" className="text-xl font-black text-foreground">Mover material para a lixeira?</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">O material <strong>{materialToDelete.title}</strong> será arquivado e poderá ser restaurado posteriormente na aba da lixeira.</p>
-            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setMaterialToDelete(null)} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-background">Cancelar</button><button type="button" onClick={() => void confirmDelete()} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Mover para lixeira</button></div>
+            <p id="delete-material-description" className="mt-2 text-base leading-6 text-muted-foreground">O material <strong>{materialToDelete.title}</strong> será arquivado e poderá ser restaurado posteriormente na aba da lixeira.</p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3"><button type="button" onClick={() => setMaterialToDelete(null)} className="min-h-11 rounded-lg border-2 border-[#0B1F3A] px-4 py-2 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Cancelar</button><button type="button" onClick={() => void confirmDelete()} className="min-h-11 rounded-lg bg-[#B5121B] px-4 py-2 text-base font-bold text-white transition hover:bg-[#8F0E15]">Mover para lixeira</button></div>
           </div>
         </div>
       )}
 
       {trashMaterialToPermanentDelete && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="perm-delete-material-title">
-          <div className="modal-panel w-full max-w-lg rounded-2xl bg-card text-card-foreground p-6 shadow-2xl space-y-4">
+        <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingPermanent) setTrashMaterialToPermanentDelete(null); }}>
+          <div ref={permDeletePanelRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="perm-delete-material-title" aria-describedby="perm-delete-material-description" className="modal-panel outline-none w-full max-w-lg rounded-2xl bg-card text-card-foreground p-6 shadow-2xl space-y-4">
             <h2 id="perm-delete-material-title" className="text-xl font-black text-primary">Excluir permanentemente do sistema?</h2>
-            <div className="p-4 rounded-xl bg-muted/60 border border-border text-xs space-y-2">
+            <div className="p-4 rounded-lg bg-muted/60 border border-border text-base space-y-2">
               <p><strong>Título:</strong> {trashMaterialToPermanentDelete.title}</p>
               <p><strong>Categoria:</strong> {trashMaterialToPermanentDelete.category} · <strong>Nível:</strong> {trashMaterialToPermanentDelete.level}</p>
               <p className="text-muted-foreground">{trashMaterialToPermanentDelete.description || "Sem descrição."}</p>
             </div>
-            <p className="text-xs text-muted-foreground">Esta ação é irreversível e removerá permanentemente o material e seus vínculos de progresso.</p>
+            <p id="perm-delete-material-description" className="text-base text-muted-foreground">Esta ação é irreversível e removerá permanentemente o material e seus vínculos de progresso.</p>
             <div className="flex justify-end gap-3 pt-2">
-              <button type="button" onClick={() => setTrashMaterialToPermanentDelete(null)} className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground hover:bg-background">Cancelar</button>
-              <button type="button" disabled={deletingPermanent} onClick={() => void handlePermanentDelete(trashMaterialToPermanentDelete.id)} className="rounded-full bg-primary hover:bg-primary/90 text-white px-4 py-2 text-xs font-bold transition disabled:opacity-50">
+              <button type="button" onClick={() => setTrashMaterialToPermanentDelete(null)} disabled={deletingPermanent} className="min-h-11 rounded-lg border-2 border-[#0B1F3A] px-4 py-2 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white disabled:opacity-60 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Cancelar</button>
+              <button type="button" disabled={deletingPermanent} onClick={() => void handlePermanentDelete(trashMaterialToPermanentDelete.id)} aria-busy={deletingPermanent} className="inline-flex min-h-11 items-center rounded-lg bg-[#B5121B] hover:bg-[#8F0E15] text-white px-4 py-2 text-base font-bold transition disabled:opacity-60">
                 {deletingPermanent && <Loader2 className="animate-spin inline mr-1.5" size={14} />} Excluir Definitivamente
               </button>
             </div>

@@ -30,7 +30,7 @@ describe("Sobre com informações profissionais seguras", () => {
       "Capacitação de Professores de Língua Inglesa — IFBA (40h)",
       "Curso de Língua Inglesa — IFBA (400h)",
       "Extensão em Língua Francesa — UFBA (180h)",
-      "https://lattes.cnpq.br/9659285158215541",
+      "LATTES_URL",
       "Currículo Lattes",
     ]) {
       expect(sobre).toContain(trecho);
@@ -40,12 +40,12 @@ describe("Sobre com informações profissionais seguras", () => {
 
   it("redes profissionais ligadas e sameAs só com URLs confirmadas", () => {
     const sobre = read("app/sobre/page.tsx");
-    const layout = read("app/layout.tsx");
+    const layout = read("app/layout.tsx") + read("lib/seo.ts");
     const footer = read("components/footer.tsx");
     for (const url of [
       "https://instagram.com/andersonpalafoz",
       "https://www.threads.net/@andersonpalafoz",
-      "https://lattes.cnpq.br/9659285158215541",
+      "http://lattes.cnpq.br/9659285158215541",
     ]) {
       expect(layout).toContain(url);
     }

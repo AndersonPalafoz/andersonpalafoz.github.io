@@ -162,9 +162,9 @@ export default function AdminEnrollmentsPage() {
             </Link>
             <h1 className="text-2xl font-black text-foreground dark:text-foreground">Matrículas</h1>
             <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Eu vinculo os alunos aos cursos e guardo o histórico mesmo quando alguém desiste.</p>
-            <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Visão de matrículas do curso interno. O registro completo do aluno (turmas, frequência, notas e planilhas) fica no <Link href="/professor/alunos/diretorio" className="font-semibold text-primary hover:underline">diretório e ficha única</Link>.</p>
+            <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Visão de matrículas do curso interno. O registro completo do aluno (turmas, frequência, notas e planilhas) fica no <Link href="/professor/alunos/diretorio" className="inline-flex min-h-11 items-center font-semibold text-primary hover:text-[#8F0E15] hover:underline">diretório e ficha única</Link>.</p>
           </div>
-          <div className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-primary/5 text-primary sm:flex"><GraduationCap size={26} /></div>
+          <div className="hidden h-12 w-12 items-center justify-center rounded-lg bg-primary/5 text-primary sm:flex"><GraduationCap size={26} /></div>
         </div>
       </header>
 
@@ -172,16 +172,16 @@ export default function AdminEnrollmentsPage() {
         {/* Modal de Confirmação de Desvinculação com Progresso Atual */}
         {confirmingEnrollment && (
           <div className="modal-overlay animate-fadeIn" role="dialog" aria-modal="true">
-            <div className="modal-panel w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-xl space-y-4">
+            <div className="modal-panel w-full max-w-md rounded-lg bg-card text-card-foreground p-6 shadow-lg space-y-4">
               <div className="flex items-center gap-3 text-primary">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/5"><AlertTriangle size={24} /></div>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/5"><AlertTriangle size={24} /></div>
                 <div>
                   <h3 className="text-lg font-bold text-foreground dark:text-foreground">Confirmar Desvinculação</h3>
-                  <p className="text-xs text-muted-foreground dark:text-muted-foreground">Esta ação suspenderá o acesso do aluno ao curso selecionado.</p>
+                  <p className="text-base leading-6 text-muted-foreground dark:text-muted-foreground">Esta ação suspenderá o acesso do aluno ao curso selecionado.</p>
                 </div>
               </div>
 
-              <div className="rounded-xl bg-background p-4 border border-border space-y-2 text-sm">
+              <div className="rounded-lg bg-background p-4 border border-border space-y-2 text-sm">
                 <p><strong className="text-foreground dark:text-foreground">Aluno:</strong> {confirmingEnrollment.student.name || confirmingEnrollment.student.email}</p>
                 <p><strong className="text-foreground dark:text-foreground">Curso:</strong> {confirmingEnrollment.course.title}</p>
                 <div className="pt-2 border-t border-border">
@@ -190,16 +190,16 @@ export default function AdminEnrollmentsPage() {
                     <span className="text-primary font-bold">{confirmingEnrollment.progress}% concluído</span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-muted dark:bg-muted overflow-hidden">
-                    <div className="h-full bg-primary rounded-full" style={{ width: `${Math.min(100, Math.max(0, confirmingEnrollment.progress))}%` }} />
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.max(0, confirmingEnrollment.progress))}%` }} />
                   </div>
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground dark:text-muted-foreground">O histórico acadêmico e as notas serão mantidos no banco de dados, mas o aluno perderá o acesso ativo ao curso.</p>
+              <p className="text-base leading-6 text-muted-foreground dark:text-muted-foreground">O histórico acadêmico e as notas serão mantidos no banco de dados, mas o aluno perderá o acesso ativo ao curso.</p>
 
-              <div className="flex justify-end gap-3 pt-2">
-                <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(null)}>Cancelar</Button>
-                <Button type="button" onClick={() => void confirmUnenroll()} disabled={busyEnrollmentId === confirmingEnrollment.id} className="bg-primary hover:bg-primary/90 text-white font-bold">
+              <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(null)} className="min-h-11">Cancelar</Button>
+                <Button type="button" variant="destructive" onClick={() => void confirmUnenroll()} disabled={busyEnrollmentId === confirmingEnrollment.id} className="min-h-11 font-bold">
                   {busyEnrollmentId === confirmingEnrollment.id ? <Loader2 size={16} className="animate-spin mr-2" /> : null} Sim, Desvincular Aluno
                 </Button>
               </div>
@@ -207,9 +207,9 @@ export default function AdminEnrollmentsPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6">
+        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary"><UserPlus size={20} /></div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-primary"><UserPlus size={20} /></div>
             <div>
               <h2 className="text-lg font-bold text-foreground dark:text-foreground">Matricular aluno em um curso</h2>
               <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">A nova matrícula começa com progresso de 0%. Matrículas desvinculadas podem ser reativadas.</p>
@@ -218,26 +218,26 @@ export default function AdminEnrollmentsPage() {
           <form onSubmit={handleEnroll} className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
             <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">
               Aluno
-              <select value={studentId} onChange={(event) => setStudentId(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
+              <select value={studentId} onChange={(event) => setStudentId(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
                 <option value="">Selecione um aluno</option>
                 {data?.students.map((student) => <option key={student.id} value={student.id}>{student.name || student.email || `Usuário #${student.id}`} — {student.approvalStatus === "approved" ? "Aprovado" : "Acesso pendente"}</option>)}
               </select>
             </label>
             <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">
               Curso
-              <select value={courseId} onChange={(event) => setCourseId(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
+              <select value={courseId} onChange={(event) => setCourseId(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
                 <option value="">Selecione um curso</option>
                 {data?.courses.map((course) => <option key={course.id} value={course.id}>{course.title} — {course.level}</option>)}
               </select>
             </label>
-            <Button type="submit" disabled={submitting} className="h-11 rounded-full bg-primary px-5 font-bold text-white hover:bg-primary/90">
+            <Button type="submit" disabled={submitting} className="h-11 rounded-lg bg-primary px-5 font-bold text-white hover:bg-[#8F0E15]">
               {submitting ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
               {submitting ? "Salvando..." : "Matricular"}
             </Button>
           </form>
         </section>
 
-        <section className="rounded-2xl border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6">
+        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="text-lg font-bold text-foreground dark:text-foreground">Matrículas registradas</h2>
@@ -246,9 +246,9 @@ export default function AdminEnrollmentsPage() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <label className="relative block">
                 <Search size={16} className="absolute left-3 top-3 text-muted-foreground dark:text-muted-foreground" />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar aluno ou curso" className="h-10 w-full rounded-xl border border-border dark:border-border pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-primary/15 sm:w-64" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar aluno ou curso" className="h-11 w-full rounded-lg border border-border dark:border-border pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-primary/15 sm:w-64" />
               </label>
-              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | Enrollment["status"])} className="h-10 rounded-xl border border-border dark:border-border bg-card text-card-foreground px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-brand-500">
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | Enrollment["status"])} className="h-11 rounded-lg border border-border dark:border-border bg-card text-card-foreground px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-brand-500">
                 <option value="active">Ativas</option>
                 <option value="all">Todas</option>
                 <option value="completed">Concluídas</option>
@@ -269,11 +269,11 @@ export default function AdminEnrollmentsPage() {
               {filteredEnrollments.map((enrollment) => {
                 const isCancelled = enrollment.status === "cancelled";
                 return (
-                  <div key={enrollment.id} className={`flex flex-col gap-4 rounded-xl border p-4 transition sm:flex-row sm:items-center sm:justify-between ${isCancelled ? "border-border bg-background opacity-75" : "border-border bg-card text-card-foreground hover:border-primary/25"}`}>
+                  <div key={enrollment.id} className={`flex flex-col gap-4 rounded-lg border p-4 transition sm:flex-row sm:items-center sm:justify-between ${isCancelled ? "border-border bg-background opacity-75" : "border-border bg-card text-card-foreground hover:border-primary/25"}`}>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-bold text-foreground dark:text-foreground">{enrollment.student.name || "Aluno sem nome"}</h3>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-success-100 dark:bg-success-950/40 text-success-700 dark:text-success-300" : "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200"}`}>{statusLabels[enrollment.status]}</span>
+                        <span className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${isCancelled ? "bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground" : enrollment.status === "completed" ? "bg-success-100 dark:bg-success-950/40 text-success-700 dark:text-success-300" : "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200"}`}>{statusLabels[enrollment.status]}</span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{enrollment.student.email || "E-mail não informado"}</p>
                       <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-foreground dark:text-muted-foreground"><GraduationCap size={15} className="text-primary" /> {enrollment.course.title} <span className="font-normal text-muted-foreground dark:text-muted-foreground">· {enrollment.course.level}</span></p>
@@ -285,7 +285,7 @@ export default function AdminEnrollmentsPage() {
                         <p className="text-[11px] text-muted-foreground dark:text-muted-foreground">Desde {formatDate(enrollment.enrolledAt)}</p>
                       </div>
                       {!isCancelled ? (
-                        <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(enrollment)} disabled={busyEnrollmentId === enrollment.id} className="h-10 rounded-full border-primary/25 px-3 text-primary hover:bg-primary/5 hover:text-primary">
+                        <Button type="button" variant="outline" onClick={() => setConfirmingEnrollment(enrollment)} disabled={busyEnrollmentId === enrollment.id} className="h-11 rounded-lg border-primary/25 px-3 text-primary hover:bg-primary/5 hover:text-primary">
                           {busyEnrollmentId === enrollment.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />}
                           <span className="hidden sm:inline">Desvincular</span>
                         </Button>

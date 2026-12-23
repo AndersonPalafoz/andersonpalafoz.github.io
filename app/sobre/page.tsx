@@ -1,5 +1,8 @@
 import React from "react";
-import { publicMetadata } from "@/lib/seo";
+import { andersonPersonSchema, breadcrumbSchema, LATTES_URL, LINKEDIN_URL, publicMetadata, SITE_URL } from "@/lib/seo";
+import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
+import { buildWhatsAppUrl } from "@/lib/contact";
+import { safeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,7 +16,12 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata = publicMetadata({ title: "Sobre Anderson Bacelar Palafoz | Professor de Inglês e Pesquisador", description: "Conheça a trajetória, formação acadêmica na UFBA e a proposta de aulas de inglês do A1 ao B2, com materiais que podem avançar até os níveis C1 e C2.", path: "/sobre" });
+export const metadata = publicMetadata({
+  title: "Sobre Anderson Bacelar Palafoz | Professor de Inglês em Salvador",
+  description:
+    "Anderson Bacelar Palafoz, professor de inglês licenciado em Letras com Inglês pela UFBA, em Salvador: SIMAL, MegaWorks, aulas próprias do A1 ao B2, Lattes e LinkedIn.",
+  path: "/sobre",
+});
 
 const timelineEvents = [
   {
@@ -35,7 +43,7 @@ const timelineEvents = [
       "Lecionei inglês no Núcleo Permanente de Extensão em Letras (NUPEL) da UFBA, programa de extensão que oferece cursos de línguas à comunidade.",
   },
   {
-    period: "Licenciatura em Letras — UFBA",
+    period: "2019–2025 — Licenciatura em Letras, UFBA",
     titulo: "Licenciatura em Letras com Inglês pela UFBA",
     descricao:
       "Sou licenciado em Letras com Inglês pela UFBA, com formação em linguística aplicada, morfossintaxe e metodologias de ensino de segunda língua.",
@@ -48,9 +56,9 @@ const timelineEvents = [
   },
   {
     period: "2025–2026 — PROFICI/UFBA",
-    titulo: "Professor no PROFICI/UFBA",
+    titulo: "Professor no PROFICI/UFBA (encerrado em 2026)",
     descricao:
-      "Já lecionei no Programa de Proficiência em Língua Estrangeira (PROFICI) da UFBA, no âmbito do Idiomas sem Fronteiras (IsF).",
+      "Lecionei no Programa de Proficiência em Língua Estrangeira (PROFICI) da UFBA, no âmbito do Idiomas sem Fronteiras (IsF), até 2026. Esse vínculo já se encerrou: não dou mais aula no PROFICI.",
   },
   {
     period: "MegaWorks — aos sábados",
@@ -85,8 +93,8 @@ const researchInterests = [
   },
   {
     icon: MonitorSmartphone,
-    titulo: "Tecnologia e Ferramentas Digitais na Educação",
-    descricao: "Ferramentas digitais para personalizar o estudo de cada aluno.",
+    titulo: "Materiais autorais e plataforma própria",
+    descricao: "Escrevo os worksheets, trilhas e leituras das minhas aulas e organizo tudo neste site, para o aluno estudar entre uma aula e outra sem depender de material solto.",
   },
   {
     icon: BookOpen,
@@ -96,8 +104,25 @@ const researchInterests = [
 ];
 
 export default function SobrePage() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbSchema([
+        { name: "Início", path: "/" },
+        { name: "Sobre Anderson Palafoz", path: "/sobre" },
+      ]),
+      {
+        "@type": "ProfilePage",
+        url: `${SITE_URL}/sobre`,
+        name: "Sobre Anderson Bacelar Palafoz — Professor de Inglês em Salvador",
+        mainEntity: andersonPersonSchema(),
+      },
+    ],
+  };
+
   return (
     <div className="w-full bg-background text-foreground transition-colors duration-300">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
       {/* Hero Section */}
       <section className="public-hero relative px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
@@ -113,23 +138,22 @@ export default function SobrePage() {
                 }
                 lede={
                   <>
-                    Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador em Linguística Aplicada, com interesse em autoetnografia da experiência docente no Idiomas sem Fronteiras (IsF) e no ensino de inglês para objetivos específicos. Inglês se aprende com histórias, envolvimento e comunicação de verdade — com estrutura e rigor.
+                    Professor de inglês licenciado em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Estou cursando o bacharelado em Inglês na UFBA e pesquiso Linguística Aplicada, com interesse em autoetnografia da experiência docente no Idiomas sem Fronteiras (IsF) e no ensino de inglês para objetivos específicos. Nas minhas aulas, você fala inglês desde a primeira — com estrutura, correção na hora e sem promessa de fluência em prazo fechado.
                   </>
                 }
                 actions={
                   <>
-                    <Link
-                      href="/cursos"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/90 px-6 py-3 font-bold text-white transition-all shadow-[4px_4px_0_rgba(181,18,27,0.25)] active:scale-[0.98] dark:bg-[#B5121B]"
+                    <TrackedWhatsAppLink
+                      href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero agendar uma aula experimental online gratuita e descobrir meu nível de inglês.")}
+                      placement="sobre"
+                      action="experimental"
+                      className="btn-primary min-h-12 w-full sm:w-auto"
                     >
-                      Conhecer cursos
+                      Agendar experimental gratuita
                       <ArrowRight size={18} aria-hidden="true" />
-                    </Link>
-                    <Link
-                      href="/materiais"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border dark:border-border bg-white dark:bg-muted px-6 py-3 font-bold text-foreground dark:text-foreground transition-all hover:bg-muted dark:hover:bg-muted active:scale-[0.98]"
-                    >
-                      Explorar Materiais
+                    </TrackedWhatsAppLink>
+                    <Link href="/cursos" className="btn-secondary min-h-12 w-full sm:w-auto">
+                      Conhecer cursos e níveis A1–B2
                     </Link>
                   </>
                 }
@@ -144,7 +168,7 @@ export default function SobrePage() {
                 <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Resumo Profissional</p>
                 <h2 className="mt-3 text-2xl font-black text-foreground dark:text-foreground">O que eu faço, na prática</h2>
                 <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
-                  Sou licenciado em Letras com Inglês pela UFBA e dou aula no SIMAL e na MegaWorks — o SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2025–2026) e, antes, no NUPEL/UFBA e na Prepara Cursos em Salvador. Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
+                  Sou licenciado em Letras com Inglês pela UFBA e dou aula no SIMAL e na MegaWorks — o SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2025–2026, vínculo encerrado) e, antes, no NUPEL/UFBA e na Prepara Cursos em Salvador. Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
                 </p>
                 <div className="mt-8 grid grid-cols-2 gap-6 border-t border-border dark:border-border pt-6">
                   <div>
@@ -152,15 +176,15 @@ export default function SobrePage() {
                     <p className="mt-1 text-base font-semibold text-muted-foreground dark:text-muted-foreground">Letras com Inglês</p>
                   </div>
                   <div>
-                    <p className="text-3xl font-black text-primary dark:text-brand-300">ESA</p>
-                    <p className="mt-1 text-base font-semibold text-muted-foreground dark:text-muted-foreground">Modelo Metodológico</p>
+                    <p className="text-3xl font-black text-primary dark:text-brand-300">A1–B2</p>
+                    <p className="mt-1 text-base font-semibold text-muted-foreground dark:text-muted-foreground">Aulas organizadas por nível</p>
                   </div>
                 </div>
                 <div className="mt-8 flex flex-wrap gap-3 border-t border-border dark:border-border pt-6">
-                  <a href="https://lattes.cnpq.br/9659285158215541" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Currículo Lattes</a>
-                  <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Instagram</a>
-                  <a href="https://www.threads.net/@andersonpalafoz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Threads</a>
-                  <a href="https://www.linkedin.com/in/andersonpalafoz/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">LinkedIn</a>
+                  <a href={LATTES_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">Currículo Lattes</a>
+                  <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">Instagram</a>
+                  <a href="https://www.threads.net/@andersonpalafoz" target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">Threads</a>
+                  <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">LinkedIn</a>
                 </div>
               </div>
             </div>
@@ -186,7 +210,7 @@ export default function SobrePage() {
               </span>
               <div>
                 <h3 className="text-xl font-black text-foreground dark:text-foreground">Licenciatura em Letras com Inglês</h3>
-                <p className="mt-1 text-xs font-black text-primary dark:text-brand-300 uppercase">Universidade Federal da Bahia (UFBA)</p>
+                <p className="mt-1 text-base font-black text-primary dark:text-brand-300 uppercase">Universidade Federal da Bahia (UFBA)</p>
                 <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
                   Formação com habilitação específica no ensino da língua inglesa, englobando fonética, fonologia, morfologia, sintaxe, pragmática e teorias contemporâneas de aquisição de linguagem.
                 </p>
@@ -199,7 +223,7 @@ export default function SobrePage() {
               </span>
               <div>
                 <h3 className="text-xl font-black text-foreground dark:text-foreground">Bacharelado em Inglês</h3>
-                <p className="mt-1 text-xs font-black text-primary dark:text-brand-300 uppercase">Universidade Federal da Bahia (UFBA)</p>
+                <p className="mt-1 text-base font-black text-primary dark:text-brand-300 uppercase">Universidade Federal da Bahia (UFBA)</p>
                 <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
                   Aprofundamento na literatura, na estrutura formal da língua e em pesquisas acadêmicas voltadas para a análise morfossintática e o uso de recursos textuais autênticos.
                 </p>
@@ -212,7 +236,7 @@ export default function SobrePage() {
               </span>
               <div>
                 <h3 className="text-xl font-black text-foreground dark:text-foreground">Formação complementar selecionada</h3>
-                <p className="mt-1 text-xs font-black text-primary dark:text-brand-300 uppercase">UFRB · IFBA · UFBA</p>
+                <p className="mt-1 text-base font-black text-primary dark:text-brand-300 uppercase">UFRB · IFBA · UFBA</p>
                 <ul className="mt-3 space-y-2 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
                   <li>Practical Teaching Course — UFRB (48h)</li>
                   <li>Capacitação de Professores de Língua Inglesa — IFBA (40h)</li>
@@ -220,7 +244,7 @@ export default function SobrePage() {
                   <li>Extensão em Língua Francesa — UFBA (180h)</li>
                 </ul>
                 <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
-                  O percurso completo está no meu <a href="https://lattes.cnpq.br/9659285158215541" target="_blank" rel="noopener noreferrer" className="font-bold text-primary dark:text-brand-300 underline underline-offset-4">Currículo Lattes</a>.
+                  O percurso completo está no meu <a href={LATTES_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-primary dark:text-brand-300 underline underline-offset-4">Currículo Lattes</a>.
                 </p>
               </div>
             </div>
@@ -314,15 +338,15 @@ export default function SobrePage() {
             </div>
 
             <div className="surface-card p-8 sm:p-10 space-y-6">
-              <h3 className="text-2xl font-black text-foreground dark:text-foreground">Valores e Princípios</h3>
+              <h3 className="text-2xl font-black text-foreground dark:text-foreground">Compromissos com quem estuda comigo</h3>
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
                     <Lightbulb size={20} aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="font-bold text-foreground dark:text-foreground text-base">Clareza e Transparência</h4>
-                    <p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">Explicações diretas e objetivas, sem complexidade desnecessária.</p>
+                    <h4 className="font-bold text-foreground dark:text-foreground text-base">Preço e condição antes de fechar</h4>
+                    <p className="mt-1 text-base leading-6 text-muted-foreground">Formato, bairro e deslocamento do presencial em Salvador, dias e preço são confirmados antes de qualquer pagamento — sem letra miúda depois.</p>
                   </div>
                 </div>
 
@@ -331,8 +355,8 @@ export default function SobrePage() {
                     <Users size={20} aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="font-bold text-foreground dark:text-foreground text-base">Respeito à Diversidade</h4>
-                    <p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">Respeito a cada aluno, à sua história, às suas crenças e ao seu ritmo de aprendizagem.</p>
+                    <h4 className="font-bold text-foreground dark:text-foreground text-base">Sem promessa de prazo ou de nota</h4>
+                    <p className="mt-1 text-base leading-6 text-muted-foreground">Não prometo fluência em prazo fechado nem nota na escola. Na experimental, definimos uma meta realista para o seu objetivo e o caminho nível a nível.</p>
                   </div>
                 </div>
 
@@ -341,8 +365,8 @@ export default function SobrePage() {
                     <Heart size={20} aria-hidden="true" />
                   </span>
                   <div>
-                    <h4 className="font-bold text-foreground dark:text-foreground text-base">Dedicação ao Aluno</h4>
-                    <p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">Acompanhamento contínuo do progresso para garantir autonomia.</p>
+                    <h4 className="font-bold text-foreground dark:text-foreground text-base">Certificado sem exagero</h4>
+                    <p className="mt-1 text-base leading-6 text-muted-foreground">Ao concluir um nível, você recebe certificado de conclusão do meu curso, com verificação pública do código. Ele não é certificação oficial de proficiência — e eu digo isso antes, não depois.</p>
                   </div>
                 </div>
               </div>
@@ -357,11 +381,11 @@ export default function SobrePage() {
           <div className="max-w-2xl">
             <p className="text-base font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Quer começar? Me chama e a gente descobre seu nível.</h2>
-            <p className="mt-3 leading-7 text-white/85">Conheça as aulas ou me chama no WhatsApp — a gente descobre seu nível juntos.</p>
+            <p className="mt-3 text-base leading-7 text-white/90">A experimental é online, gratuita e dura cerca de 30 minutos: confirmo seu nível em conversa e indico o formato — individual online, presencial em Salvador ou turma online.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href="/cursos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Conhecer cursos <ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link href="/contato" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-6 py-3 font-bold text-white transition hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo</Link>
+            <Link href="/cursos" className="btn-on-brand btn-secondary min-h-12 w-full border-white bg-white sm:w-auto">Conhecer cursos <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/contato" className="btn-secondary min-h-12 w-full border-white text-white hover:bg-white hover:text-[#0B1F3A] dark:hover:bg-white/10 dark:hover:text-white sm:w-auto">Falar comigo</Link>
           </div>
         </div>
       </section>

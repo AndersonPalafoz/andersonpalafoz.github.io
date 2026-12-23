@@ -84,7 +84,7 @@ export function ExpandedMedalsGallery({ medals, totalXp }: ExpandedMedalsGallery
         {filteredMedals.map((medal) => (
           <div
             key={medal.code}
-            className={`rounded-3xl border p-6 transition flex flex-col justify-between space-y-4 shadow-xs relative overflow-hidden ${
+            className={`rounded-lg border p-6 transition flex flex-col justify-between space-y-4 shadow-xs relative overflow-hidden ${
               medal.unlocked
                 ? "border-primary/25 dark:border-primary/30 bg-card"
                 : "border-border/60 bg-muted/30 opacity-75"

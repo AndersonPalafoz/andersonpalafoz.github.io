@@ -117,7 +117,7 @@ export default function AdminActivitiesPage() {
           <Button type="button" variant="outline" onClick={() => void fetchActivities()} className="gap-2"><RefreshCw size={16} />Atualizar histórico</Button>
         </div>
 
-        <div className="mb-6 rounded-2xl border border-brand-500/30 bg-stone-900/20 text-brand-100"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Eu deixo este registro só para consulta. Cada entrada mostra a conta afetada, quem fez a ação e quando.</p></div></div>
+        <div className="mb-6 rounded-lg border border-brand-500/30 bg-stone-900/20 text-brand-100"><div className="flex items-start gap-3"><ShieldAlert size={19} className="mt-0.5 shrink-0" /><p>Eu deixo este registro só para consulta. Cada entrada mostra a conta afetada, quem fez a ação e quando.</p></div></div>
 
         <div className="mb-6 flex flex-wrap gap-2">
           <select value={filter} onChange={(event) => { setFilter(event.target.value as ActivityFilter); setOffset(0); }} className="field-control h-11 max-w-xs font-medium">
@@ -129,12 +129,12 @@ export default function AdminActivitiesPage() {
             <option value="restore">Recuperações</option>
             <option value="create">Criações</option>
           </select>
-          <span className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm text-muted-foreground shadow-sm">{filteredActivities.length} registro(s)</span>
+          <span className="inline-flex h-11 items-center rounded-lg border border-border bg-card px-4 text-sm text-muted-foreground shadow-sm">{filteredActivities.length} registro(s)</span>
         </div>
 
         <section className="surface-card">
           {loading ? (
-            <div className="space-y-4 p-6"><div className="h-20 animate-pulse rounded-xl bg-muted" /><div className="h-20 animate-pulse rounded-xl bg-muted" /><div className="h-20 animate-pulse rounded-xl bg-muted" /></div>
+            <div className="space-y-4 p-6"><div className="h-20 animate-pulse rounded-lg bg-muted" /><div className="h-20 animate-pulse rounded-lg bg-muted" /><div className="h-20 animate-pulse rounded-lg bg-muted" /></div>
           ) : error ? (
             <div className="p-10 text-center"><p className="font-semibold text-primary">{error}</p><button type="button" onClick={() => void fetchActivities()} className="mt-4 text-sm font-semibold text-primary hover:underline">Tentar novamente</button></div>
           ) : filteredActivities.length === 0 ? (
@@ -143,11 +143,11 @@ export default function AdminActivitiesPage() {
             <ol className="divide-y divide-border/70">
               {filteredActivities.map((activity) => (
                 <li key={activity.id} className="flex gap-4 p-5 sm:p-6">
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${actionStyles[activity.action]}`}><ActionIcon action={activity.action} /></div>
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${actionStyles[activity.action]}`}><ActionIcon action={activity.action} /></div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div><p className="font-semibold text-foreground">{actionLabels[activity.action]}</p><p className="mt-1 text-sm text-muted-foreground">{activity.targetName || "Usuário sem nome"}{activity.targetEmail ? ` · ${activity.targetEmail}` : ""}</p></div><time className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground" dateTime={activity.createdAt}><Clock3 size={13} />{formatDate(activity.createdAt)}</time></div>
-                    {activity.details && <p className="mt-3 rounded-xl border border-border/70 bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{activity.details}</p>}
-                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-50 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">Oferta #{activity.offerId}</Link>}
+                    {activity.details && <p className="mt-3 rounded-lg border border-border/70 bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{activity.details}</p>}
+                    {activity.offerId && <Link href={`/admin/relatorios-academicos?offerId=${activity.offerId}`} className="mt-3 inline-flex rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-50 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">Oferta #{activity.offerId}</Link>}
                     <p className="mt-3 text-xs text-muted-foreground">Executado por {activity.adminEmail}</p>
                   </div>
                 </li>
@@ -155,7 +155,7 @@ export default function AdminActivitiesPage() {
             </ol>
           )}
         </section>
-        <div className="mt-4 flex items-center justify-between gap-3"><button type="button" disabled={offset === 0 || loading} onClick={() => setOffset((current) => Math.max(0, current - 25))} className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground disabled:opacity-50">Anterior</button><span className="text-xs text-muted-foreground">Página {Math.floor(offset / 25) + 1}</span><button type="button" disabled={!hasMore || loading} onClick={() => setOffset((current) => current + 25)} className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground disabled:opacity-50">Próxima</button></div>
+        <div className="mt-4 flex items-center justify-between gap-3"><button type="button" disabled={offset === 0 || loading} onClick={() => setOffset((current) => Math.max(0, current - 25))} className="rounded-lg border border-border min-h-11 px-4 py-2 text-base font-semibold text-foreground disabled:opacity-50">Anterior</button><span className="text-xs text-muted-foreground">Página {Math.floor(offset / 25) + 1}</span><button type="button" disabled={!hasMore || loading} onClick={() => setOffset((current) => current + 25)} className="rounded-lg border border-border min-h-11 px-4 py-2 text-base font-semibold text-foreground disabled:opacity-50">Próxima</button></div>
       </div>
     </div>
   );

@@ -46,13 +46,13 @@ interface ImportPreview {
   }>;
 }
 
-const card = "rounded-2xl border border-border bg-white p-6 shadow-sm dark:border-border dark:bg-card";
+const card = "rounded-lg border border-border bg-white p-6 shadow-sm dark:border-border dark:bg-card";
 const input =
-  "min-h-11 w-full rounded-xl border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary dark:border-border dark:bg-background dark:text-foreground";
+  "min-h-11 w-full rounded-lg border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary dark:border-border dark:bg-background dark:text-foreground";
 const primaryButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-base font-bold text-white hover:opacity-90 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-base font-bold text-white hover:bg-[#8F0E15] disabled:opacity-60";
 const ghostButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 text-base font-semibold text-primary hover:border-primary/40 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-4 text-base font-semibold text-primary hover:border-primary/40 disabled:opacity-60";
 
 export default function DiretorioAlunosPage() {
   const [students, setStudents] = useState<StudentSummary[]>([]);
@@ -208,7 +208,7 @@ export default function DiretorioAlunosPage() {
         </header>
 
         {error && (
-          <p role="alert" className="rounded-xl border border-primary/25 bg-white px-4 py-3 text-base font-semibold text-primary dark:bg-card">
+          <p role="alert" className="rounded-lg border border-primary/25 bg-white px-4 py-3 text-base font-semibold text-primary dark:bg-card">
             {error}
           </p>
         )}
@@ -406,7 +406,8 @@ export default function DiretorioAlunosPage() {
                   ))}
                 </ul>
               )}
-              <div className="max-h-96 overflow-x-auto overflow-y-auto rounded-xl border border-border dark:border-border">
+              <p className="text-base font-semibold text-muted-foreground md:hidden">Deslize a tabela para o lado para ver todas as colunas.</p>
+              <div className="max-h-96 overflow-x-auto overflow-y-auto rounded-lg border border-border dark:border-border" tabIndex={0} aria-label="Pré-visualização da importação, tabela com rolagem">
                 <table className="w-full min-w-[36rem] text-left text-base">
                   <thead>
                     <tr className="border-b border-border dark:border-border">

@@ -7,7 +7,7 @@ const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url)
 
 describe("public legal and support routes", () => {
   it("provides an FAQ page with questions and a contact CTA", () => {
-    expect(faqPage).toContain('title: "Perguntas Frequentes | Anderson Palafoz"');
+    expect(faqPage).toContain('title: "Perguntas frequentes sobre aulas de inglês | Anderson Palafoz"');
     expect(faqPage).toContain("Perguntas frequentes");
     expect(faqPage).toContain('href="/contato"');
     expect(faqPage).toContain("<details");

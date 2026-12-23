@@ -215,8 +215,8 @@ export default function AdminManualAccessPage() {
       </header>
 
       <main className="page-container grid gap-6 py-8 lg:grid-cols-[420px_1fr]">
-        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-          <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/5 text-primary"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-base text-muted-foreground">Atribuição direta</p></div></div>
+        <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
+          <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/5 text-primary"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-base text-muted-foreground">Atribuição direta</p></div></div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="mb-1 block text-base font-bold text-muted-foreground">Buscar aluno aprovado por nome ou e-mail</label>
@@ -224,21 +224,21 @@ export default function AdminManualAccessPage() {
                 <Search className="absolute left-3 top-3 text-muted-foreground" size={15} />
                 <Input value={userSearchQuery} onChange={(e) => setUserSearchQuery(e.target.value)} placeholder="Digite para buscar aluno aprovado..." className="pl-9 text-base" />
               </div>
-              <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-xl border border-border bg-background px-3 text-base font-semibold" required>
+              <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                 <option value="">{filteredUsers.length === 0 ? "Nenhum aluno aprovado encontrado..." : "Selecione o aluno na lista..."}</option>
                 {filteredUsers.map((u) => <option key={u.id} value={u.id}>{u.name || "Sem nome"} ({u.email})</option>)}
               </select>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setItemType("course")} className={`rounded-full py-2.5 text-base font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
-              <button type="button" onClick={() => setItemType("material")} className={`rounded-full py-2.5 text-base font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
+              <button type="button" onClick={() => setItemType("course")} className={`rounded-lg py-2.5 text-base font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
+              <button type="button" onClick={() => setItemType("material")} className={`rounded-lg py-2.5 text-base font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
             </div>
 
             {itemType === "course" ? (
               <div>
                 <label className="mb-1 block text-base font-bold text-muted-foreground">Curso Pago</label>
-                <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold" required>
+                <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o curso...</option>
                   {coursesList.map((c) => <option key={c.id} value={c.id}>{c.title} {c.price ? `(R$ ${c.price})` : ""}</option>)}
                 </select>
@@ -246,7 +246,7 @@ export default function AdminManualAccessPage() {
             ) : (
               <div>
                 <label className="mb-1 block text-base font-bold text-muted-foreground">Material Exclusivo</label>
-                <select value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold" required>
+                <select value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o material...</option>
                   {materialsList.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
                 </select>
@@ -258,31 +258,31 @@ export default function AdminManualAccessPage() {
               <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex: Cortesia institucional, bolsa de estudos..." required />
             </div>
 
-            <div className="rounded-2xl bg-muted/50 p-3 text-base leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-success-600" size={16} /> O acesso entra na hora na conta do aluno e vale até revogar. A operação fica registrada na auditoria.</div>
-            <Button type="submit" disabled={saving} className="w-full gap-2 bg-primary font-bold text-white hover:bg-primary/90">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar cortesia"}</Button>
+            <div className="rounded-lg bg-muted/50 p-3 text-base leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-success-600" size={16} /> O acesso entra na hora na conta do aluno e vale até revogar. A operação fica registrada na auditoria.</div>
+            <Button type="submit" disabled={saving} className="w-full gap-2 bg-primary font-bold text-white hover:bg-[#8F0E15]">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar cortesia"}</Button>
           </form>
         </section>
 
-        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm space-y-4">
+        <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="font-black">Histórico de cortesias e compras</h2><p className="text-base text-muted-foreground">Cortesia pode revogar. Compra paga fica — reembolso é outro fluxo.</p></div>
-            <span className="rounded-full bg-primary/5 px-3 py-1 text-base font-black text-primary">{filteredGrants.length} de {grants.length}</span>
+            <span className="rounded-lg bg-primary/5 px-3 py-1 text-base font-black text-primary">{filteredGrants.length} de {grants.length}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="relative">
               <Search className="absolute left-3 top-3 text-muted-foreground" size={14} />
-              <Input value={historySearchQuery} onChange={(e) => setHistorySearchQuery(e.target.value)} placeholder="Buscar no histórico..." className="pl-8 text-base h-10" />
+              <Input value={historySearchQuery} onChange={(e) => setHistorySearchQuery(e.target.value)} placeholder="Buscar no histórico..." className="pl-8 text-base h-11" />
             </div>
             <div>
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold">
+              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold">
                 <option value="all">Todos os tipos</option>
                 <option value="course">Apenas Cursos</option>
                 <option value="material">Apenas Materiais</option>
               </select>
             </div>
             <div>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="w-full h-10 rounded-xl border border-border bg-background px-3 text-base font-semibold">
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold">
                 <option value="newest">Mais recentes primeiro</option>
                 <option value="oldest">Mais antigos primeiro</option>
               </select>
@@ -294,7 +294,7 @@ export default function AdminManualAccessPage() {
           ) : (
             <div className="space-y-3 pt-2">
               {filteredGrants.map((g) => (
-                  <article key={g.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <article key={g.id} className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <UserCheck size={15} className="text-primary" />
@@ -309,7 +309,7 @@ export default function AdminManualAccessPage() {
                     {g.source === "compra" ? (
                       <span className="shrink-0 text-base font-semibold text-muted-foreground">Compra não se revoga aqui</span>
                     ) : (
-                      <Button variant="outline" onClick={() => void handleRevoke(g)} disabled={revokingId === g.id} className="gap-1.5 border-primary/25 text-primary hover:bg-primary/5 text-base font-bold shrink-0">
+                      <Button variant="destructive" onClick={() => void handleRevoke(g)} disabled={revokingId === g.id} className="min-h-11 w-full shrink-0 gap-1.5 text-base font-bold sm:w-auto">
                         {revokingId === g.id ? <Loader2 className="animate-spin" size={16} /> : null}
                         Revogar cortesia
                       </Button>
@@ -323,21 +323,21 @@ export default function AdminManualAccessPage() {
 
       {successModalData && (
         <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-panel w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="modal-panel w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success-50 text-success-600"><Sparkles size={24} /></div>
-              <button onClick={() => setSuccessModalData(null)} className="rounded-full p-2 text-muted-foreground hover:bg-muted"><X size={18} /></button>
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-success-50 text-success-600"><Sparkles size={24} /></div>
+              <button onClick={() => setSuccessModalData(null)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted"><X size={18} /></button>
             </div>
             <div>
               <h3 className="text-xl font-black">Acesso Liberado com Sucesso!</h3>
               <p className="mt-1 text-base text-muted-foreground">O conteúdo entrou na conta do aluno e vale até você revogar.</p>
             </div>
-            <div className="rounded-2xl bg-muted/50 p-4 space-y-2 text-base">
+            <div className="rounded-lg bg-muted/50 p-4 space-y-2 text-base">
               <p><strong className="text-foreground">Aluno:</strong> {successModalData.userName}</p>
               <p><strong className="text-foreground">Conteúdo:</strong> {successModalData.itemTitle}</p>
               <p><strong className="text-foreground">Justificativa:</strong> {successModalData.reason}</p>
             </div>
-            <Button onClick={() => setSuccessModalData(null)} className="w-full bg-primary font-bold text-white hover:bg-primary/90">Entendido</Button>
+            <Button onClick={() => setSuccessModalData(null)} className="w-full bg-primary font-bold text-white hover:bg-[#8F0E15]">Entendido</Button>
           </div>
         </div>
       )}

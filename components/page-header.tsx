@@ -26,7 +26,7 @@ export function PageHeader({ kicker, title, lede, actions, className }: PageHead
         <h1 className={cn(kicker && "mt-4")}>{title}</h1>
         {lede ? <p className="mt-3 max-w-2xl text-base leading-7 sm:text-lg">{lede}</p> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div> : null}
+      {actions ? <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">{actions}</div> : null}
     </header>
   );
 }

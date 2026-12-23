@@ -90,8 +90,9 @@ export default function LoginPage() {
         <Link href="/" className="text-base font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center dark:text-brand-300">
           <ArrowLeft size={16} /> Voltar para a Página Inicial
         </Link>
-        <span className="mx-auto mb-4 block w-fit max-w-full rounded-lg bg-white px-2 py-1">
-          <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={820} height={200} sizes="(max-width: 640px) 300px, 360px" priority className="h-auto w-full max-w-[360px] object-contain" />
+        <span className="brand-logo mx-auto mb-5 block w-fit max-w-full px-3 py-2.5">
+          <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={100} priority className="h-auto w-[min(78vw,340px)] max-w-full object-contain dark:hidden" />
+          <Image src={BRAND_ASSETS.compactOutline} alt="" aria-hidden="true" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={100} priority className="hidden h-auto w-[min(78vw,340px)] max-w-full object-contain dark:block" />
         </span>
         <h1 className="text-center text-3xl font-black tracking-tight text-foreground">
           {authMode === "forgot" ? "Recuperar Acesso" : "Entre na sua área"}
@@ -181,7 +182,7 @@ export default function LoginPage() {
             <div className="space-y-4 animate-in fade-in">
               <Button
                 onClick={handleGoogleSignIn}
-                className="field-control flex min-h-12 items-center justify-center gap-3 border-border bg-card font-semibold text-foreground shadow-sm hover:border-primary/30 hover:bg-muted"
+                className="flex min-h-12 w-full items-center justify-center gap-3 font-semibold shadow-sm"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                   <path

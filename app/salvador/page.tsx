@@ -3,7 +3,7 @@ import { ArrowRight, Check, Home, MessageCircle, MonitorSmartphone, Users } from
 import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { buildWhatsAppUrl, CONTACT_PHONE_DISPLAY } from "@/lib/contact";
-import { breadcrumbSchema, publicMetadata, SITE_URL } from "@/lib/seo";
+import { breadcrumbSchema, englishLessonsServiceSchema, faqPageSchema, publicMetadata } from "@/lib/seo";
 import { safeJsonLd } from "@/lib/json-ld";
 
 export const metadata = publicMetadata({
@@ -56,34 +56,13 @@ export default function SalvadorPage() {
         { name: "Cursos", path: "/cursos" },
         { name: "Salvador e online", path: "/salvador" },
       ]),
-      {
-        "@type": "Service",
+      englishLessonsServiceSchema({
         name: "Aulas de inglês em Salvador e online — Anderson Palafoz / Professor de Inglês",
         description:
           "Aulas de inglês do A1 ao B2 em Salvador e online: individual presencial na residência do aluno, individual online e turma online.",
-        url: `${SITE_URL}/salvador`,
-        provider: {
-          "@type": "Person",
-          name: "Anderson Palafoz",
-          jobTitle: "Professor de inglês",
-          telephone: "+55-71-99122-2257",
-          url: `${SITE_URL}/sobre`,
-        },
-        areaServed: ["Salvador", "Brasil (online)"],
-        makesOffer: [
-          { "@type": "Offer", name: "Aula individual online de inglês (1 hora)", price: "75.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-          { "@type": "Offer", name: "Aula individual presencial de inglês em Salvador (1 hora)", price: "100.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-          { "@type": "Offer", name: "Turma online de inglês (mensalidade, máximo 8 alunos)", price: "450.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      },
+        path: "/salvador",
+      }),
+      faqPageSchema(faq),
     ],
   };
 
@@ -106,16 +85,20 @@ export default function SalvadorPage() {
             lede="Estude do A1 ao B2 com acompanhamento de perto: presencial individual na sua residência em Salvador, individual online de onde você estiver ou turma online com alunos do mesmo nível."
           />
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <TrackedWhatsAppLink href={experimentalUrl} placement="salvador" action="experimental" className="btn-primary min-h-12">
+            <TrackedWhatsAppLink href={experimentalUrl} placement="salvador" action="experimental" className="btn-primary min-h-12 w-full sm:w-auto">
               <MessageCircle size={18} aria-hidden="true" />
               Agendar experimental online gratuita
             </TrackedWhatsAppLink>
-            <Link href="/teste-de-nivel" className="btn-secondary min-h-12">
+            <Link href="/teste-de-nivel" className="btn-secondary min-h-12 w-full sm:w-auto">
               Fazer o teste de nível gratuito
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
-          <p className="mt-4 text-base leading-6 text-muted-foreground">
+          <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
+            Sou Anderson Palafoz, professor licenciado em Letras com Inglês pela UFBA. Além das aulas próprias, leciono no SIMAL — projeto dentro de uma escola municipal de Salvador — e na MegaWorks, aos sábados.{" "}
+            <Link href="/sobre" className="font-bold text-primary hover:underline dark:text-brand-300">Veja minha trajetória, Lattes e LinkedIn</Link>.
+          </p>
+          <p className="mt-3 text-base leading-6 text-muted-foreground">
             A experimental é online, gratuita e dura cerca de 30 minutos — mesmo para quem quer aula presencial. WhatsApp: {CONTACT_PHONE_DISPLAY}.
           </p>
         </div>
@@ -240,7 +223,7 @@ export default function SalvadorPage() {
           <div className="mt-8 space-y-3">
             {faq.map((item) => (
               <details key={item.question} className="group rounded-lg border border-border bg-muted/60 px-5 py-4 shadow-sm transition open:border-primary/25 dark:bg-card sm:px-6">
-                <summary className="cursor-pointer list-none pr-10 text-base font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center pr-10 text-base font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
                   <span className="relative block after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:text-2xl after:font-normal after:text-primary after:content-['+'] group-open:after:content-['−']">
                     {item.question}
                   </span>
@@ -256,11 +239,11 @@ export default function SalvadorPage() {
               Me chame no WhatsApp informando seu bairro. Confirmamos deslocamento e condições antes de fechar — e a experimental continua online e gratuita.
             </p>
             <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <TrackedWhatsAppLink href={presencialUrl} placement="salvador" action="whatsapp" className="btn-primary min-h-12">
+              <TrackedWhatsAppLink href={presencialUrl} placement="salvador" action="whatsapp" className="btn-primary min-h-12 w-full sm:w-auto">
                 <MessageCircle size={18} aria-hidden="true" />
                 Chamar no WhatsApp {CONTACT_PHONE_DISPLAY}
               </TrackedWhatsAppLink>
-              <Link href="/planos" className="btn-secondary min-h-12">Ver planos e condições</Link>
+              <Link href="/planos" className="btn-secondary min-h-12 w-full sm:w-auto">Ver planos e condições</Link>
             </div>
           </div>
         </div>

@@ -103,17 +103,17 @@ export default function AdminNotesPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="surface-card flex items-center gap-3 rounded-2xl p-4">
-              <span className="rounded-xl bg-primary/5 p-2.5 text-primary dark:bg-brand-950/30 dark:text-brand-300"><Users size={18} /></span>
+            <div className="surface-card flex items-center gap-3 rounded-lg p-4">
+              <span className="rounded-lg bg-primary/5 p-2.5 text-primary dark:bg-brand-950/30 dark:text-brand-300"><Users size={18} /></span>
               <div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Alunos disponíveis</p><p className="text-xl font-black text-foreground">{students.length}</p></div>
             </div>
-            <div className="surface-card flex items-center gap-3 rounded-2xl p-4">
-              <span className="rounded-xl bg-warn-50 p-2.5 text-warn-700 dark:bg-warn-950/30 dark:text-warn-400"><ShieldAlert size={18} /></span>
+            <div className="surface-card flex items-center gap-3 rounded-lg p-4">
+              <span className="rounded-lg bg-warn-50 p-2.5 text-warn-700 dark:bg-warn-950/30 dark:text-warn-400"><ShieldAlert size={18} /></span>
               <div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Área de auditoria</p><p className="text-sm font-bold text-foreground">Exclusões preservadas</p></div>
             </div>
           </div>
 
-          <div className="surface-card space-y-4 rounded-3xl p-6 sm:p-8">
+          <div className="surface-card space-y-4 rounded-lg p-6 sm:p-8">
           <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">Buscar aluno</label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
@@ -122,17 +122,17 @@ export default function AdminNotesPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Nome ou e-mail do aluno..."
               disabled={loadingStudents}
-              className="w-full rounded-2xl border border-border bg-background px-10 py-3 text-sm outline-none focus:border-brand-500"
+              className="w-full rounded-lg border border-border bg-background px-10 py-3 text-sm outline-none focus:border-brand-500"
             />
           </div>
           {studentsError && (
-            <div className="rounded-2xl border border-primary/25 bg-primary/5 p-3 text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível consultar os alunos agora. Atualize a página e tente novamente.</div>
+            <div className="rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível consultar os alunos agora. Atualize a página e tente novamente.</div>
           )}
           {!loadingStudents && !studentsError && query.trim() && filteredStudents.length === 0 && (
-            <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">Nenhum aluno encontrado para “{query}”.</p>
+            <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Nenhum aluno encontrado para “{query}”.</p>
           )}
           {filteredStudents.length > 0 && (
-            <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
+            <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
               {filteredStudents.map((s) => (
                 <button
                   key={s.id}
@@ -151,12 +151,12 @@ export default function AdminNotesPage() {
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Aluno selecionado</p><h2 className="text-lg font-black text-foreground">Anotações de {studentLabel}</h2></div>
-              <button type="button" onClick={() => { setSelectedStudentId(null); setNotes([]); setStudentLabel(""); }} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-muted"><X size={14} /> Limpar seleção</button>
+              <button type="button" onClick={() => { setSelectedStudentId(null); setNotes([]); setStudentLabel(""); }} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-muted"><X size={14} /> Limpar seleção</button>
             </div>
             {loadingNotes ? (
-              <div className="grid gap-3 sm:grid-cols-2"><div className="h-36 animate-pulse rounded-2xl bg-muted" /><div className="h-36 animate-pulse rounded-2xl bg-muted" /></div>
+              <div className="grid gap-3 sm:grid-cols-2"><div className="h-36 animate-pulse rounded-lg bg-muted" /><div className="h-36 animate-pulse rounded-lg bg-muted" /></div>
             ) : notesError ? (
-              <div className="rounded-2xl border border-primary/25 bg-primary/5 p-6 text-center text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível carregar as anotações. Selecione o aluno novamente ou atualize a página.</div>
+              <div className="rounded-lg border border-primary/25 bg-primary/5 p-6 text-center text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível carregar as anotações. Selecione o aluno novamente ou atualize a página.</div>
             ) : notes.length === 0 ? (
               <div className="empty-state p-12">
                 <FileText className="mx-auto mb-3 text-muted-foreground" />
@@ -165,7 +165,7 @@ export default function AdminNotesPage() {
             ) : (
               <div className="space-y-4">
                 {notes.map((note) => (
-                  <article key={note.id} className="surface-card space-y-3 rounded-2xl p-5">
+                  <article key={note.id} className="surface-card space-y-3 rounded-lg p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <h3 className="font-bold text-foreground">{note.lesson?.title || `Aula #${note.lessonId}`}</h3>
@@ -178,7 +178,7 @@ export default function AdminNotesPage() {
                           onClick={() => setPendingDelete(note)}
                           disabled={deletingId === note.id}
                           aria-label="Excluir anotação"
-                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-300 dark:hover:bg-primary/15"
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-300 dark:hover:bg-primary/15"
                         >
                           {deletingId === note.id ? <Loader className="animate-spin" size={14} /> : <Trash2 size={14} />}
                           Excluir
@@ -186,7 +186,7 @@ export default function AdminNotesPage() {
                       )}
                     </div>
                     {note.deletedByAdminAt ? (
-                      <div className="flex items-start gap-2 rounded-xl border border-warn-200 bg-warn-50 p-3 text-xs text-warn-800 dark:border-warn-900/50 dark:bg-warn-950/30 dark:text-warn-300">
+                      <div className="flex items-start gap-2 rounded-lg border border-warn-200 bg-warn-50 p-3 text-xs text-warn-800 dark:border-warn-900/50 dark:bg-warn-950/30 dark:text-warn-300">
                         <ShieldAlert size={16} className="mt-0.5 shrink-0" />
                         <span>
                           Excluída por um administrador ({note.deletedByAdminEmail}) em{" "}
@@ -194,7 +194,7 @@ export default function AdminNotesPage() {
                         </span>
                       </div>
                     ) : (
-                      <p className="whitespace-pre-wrap rounded-xl bg-muted/50 p-3 text-sm text-foreground">{note.note}</p>
+                      <p className="whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm text-foreground">{note.note}</p>
                     )}
                   </article>
                 ))}

@@ -97,7 +97,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
 
   return (
     <section className="space-y-5" aria-labelledby="certificados-emitidos">
-      <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <div className="rounded-lg border border-border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-2">
             <h2 id="certificados-emitidos" className="flex items-center gap-2 text-2xl font-black text-foreground">
@@ -123,11 +123,11 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
       </div>
 
       {loading ? (
-        <div className="rounded-3xl border border-border bg-card p-8 text-center text-base font-semibold text-muted-foreground">
+        <div className="rounded-lg border border-border bg-card p-8 text-center text-base font-semibold text-muted-foreground">
           Carregando certificados emitidos…
         </div>
       ) : error ? (
-        <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 text-base font-semibold text-destructive" role="alert">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-base font-semibold text-destructive" role="alert">
           <p>{error}</p>
           <button
             type="button"
@@ -138,7 +138,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border bg-card p-8 text-center">
+        <div className="rounded-lg border border-dashed border-border bg-card p-8 text-center">
           <Award className="mx-auto text-primary" size={32} aria-hidden="true" />
           <h3 className="mt-3 text-xl font-black text-foreground">Nenhum certificado encontrado</h3>
           <p className="mt-2 text-base text-muted-foreground">
@@ -152,7 +152,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
           {filtered.map(certificate => (
             <article
               key={certificate.id}
-              className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6"
+              className="rounded-lg border border-border bg-card p-5 shadow-sm sm:p-6"
             >
               <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 space-y-2">

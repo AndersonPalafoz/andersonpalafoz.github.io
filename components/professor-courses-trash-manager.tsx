@@ -5,6 +5,7 @@ import { Trash2, RotateCcw, AlertCircle, Loader2, Search, CheckSquare, Square, X
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { useModalA11y } from "@/components/use-modal-a11y";
 
 interface Course {
   id: number;
@@ -30,6 +31,9 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
     type: "single",
     permanent: false,
   });
+  const confirmPanelRef = useModalA11y(confirmModal.isOpen, () =>
+    setConfirmModal({ isOpen: false, type: "single", permanent: false }),
+  );
 
   const loadTrash = async () => {
     try {
@@ -140,7 +144,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
   };
 
   return (
-    <div className="surface-card p-6 sm:p-8 rounded-3xl border border-border/70 bg-card space-y-6">
+    <div className="surface-card p-6 sm:p-8 rounded-lg border border-border/70 bg-card space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <h2 className="text-xl font-black text-foreground">Gestão e Lixeira de Cursos</h2>
@@ -299,13 +303,13 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
 
       {/* Modal de Confirmação de Segurança */}
       {confirmModal.isOpen && (
-        <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-panel w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
+        <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmModal({ isOpen: false, type: "single", permanent: false }); }}>
+          <div ref={confirmPanelRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="confirm-delete-course-title" aria-describedby="confirm-delete-course-description" className="modal-panel outline-none w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 text-primary">
               <AlertCircle size={28} />
-              <h3 className="text-lg font-black text-foreground">Confirmação de Exclusão Permanente</h3>
+              <h3 id="confirm-delete-course-title" className="text-lg font-black text-foreground">Confirmação de Exclusão Permanente</h3>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p id="confirm-delete-course-description" className="text-base text-muted-foreground leading-relaxed">
               {confirmModal.type === "single"
                 ? `Tem certeza absoluta que deseja excluir permanentemente o curso "${confirmModal.title}"? Esta ação removerá todos os registros do banco de dados e não poderá ser desfeita.`
                 : `Tem certeza absoluta que deseja excluir permanentemente os ${selectedIds.length} cursos selecionados? Esta ação não poderá ser desfeita.`}

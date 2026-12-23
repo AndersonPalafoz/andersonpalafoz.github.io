@@ -65,9 +65,9 @@ describe("segurança P1 das áreas internas", () => {
 describe("logo antiga fora das telas", () => {
   it("rewrites públicos apontam para a v3 transparente e favicon v3", () => {
     const config = read("next.config.ts");
-    expect(config).toContain('destination: "/api/brand/logo-horizontal-v3.png"');
-    expect(config).toContain('destination: "/api/brand/logo-principal-v3.png"');
-    expect(config).toContain('destination: "/api/brand/favicon-v3.png"');
+    expect(config).toContain('destination: "/api/brand/logo-horizontal-v4.png"');
+    expect(config).toContain('destination: "/api/brand/logo-principal-v4.png"');
+    expect(config).toContain('destination: "/api/brand/favicon-v4.png"');
     expect(config).not.toContain("logo-horizontal-v2");
     expect(config).not.toContain("logo-principal-v2");
   });
@@ -80,10 +80,18 @@ describe("logo antiga fora das telas", () => {
     expect(brandRoute).toContain('"logo-icone-p-branco-vermelho-v2.png": () => import("@/lib/brand-data/logo-icone-p-branco-vermelho-v2")');
   });
 
-  it("login sem caixa branca e ícone azul v3 no shell, recibo e impressão", () => {
-    expect(read("app/login/page.tsx")).not.toContain("bg-white object-contain");
+  it("logo sem selo-caixa: contorno branco seguindo o desenho só no escuro", () => {
+    // Header, rodapé e login: solta no claro, variante com contorno no escuro.
+    expect(read("components/navbar.tsx")).toContain("BRAND_ASSETS.compactOutline");
+    expect(read("components/footer.tsx")).toContain("BRAND_ASSETS.horizontalOutline");
+    expect(read("app/login/page.tsx")).toContain("BRAND_ASSETS.compactOutline");
+    for (const path of ["components/navbar.tsx", "components/footer.tsx", "app/login/page.tsx", "app/dashboard/dashboard-shell.tsx", "app/globals.css"]) {
+      expect(read(path)).not.toContain("brand-logo-badge");
+    }
+    // Sidebar azul-marinho sempre: ícone com contorno. Recibo/impressão
+    // em fundo claro mantêm o ícone azul v3.
+    expect(read("app/dashboard/dashboard-shell.tsx")).toContain("BRAND_ASSETS.iconOutline");
     for (const path of [
-      "app/dashboard/dashboard-shell.tsx",
       "app/pagamento/recibo/[id]/page.tsx",
       "components/professor-courses-list.tsx",
     ]) {
@@ -91,12 +99,12 @@ describe("logo antiga fora das telas", () => {
       expect(source).toContain("BRAND_ASSETS.iconBlue");
       expect(source).not.toContain("iconPWhiteRed");
     }
-    expect(read("lib/certificate-pdf.ts")).toContain("logo-horizontal-v3.png");
+    expect(read("lib/certificate-pdf.ts")).toContain("logo-horizontal-v4.png");
   });
 
-  it("OG, Twitter e Stripe usam a horizontal v3", () => {
-    expect(read("lib/brand-assets.ts")).toContain('horizontal: "/api/brand/logo-horizontal-v3.png"');
-    expect(read("app/layout.tsx")).toContain("BRAND_ASSETS.horizontal");
+  it("OG/Twitter usam OG 1200x630 e Stripe a horizontal v3", () => {
+    expect(read("lib/brand-assets.ts")).toContain('horizontal: "/api/brand/logo-horizontal-v4.png"');
+    expect(read("app/layout.tsx")).toContain("BRAND_ASSETS.og");
     expect(read("lib/stripe.ts")).toContain("BRAND_ASSETS.horizontal");
   });
 });

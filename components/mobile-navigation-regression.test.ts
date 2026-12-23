@@ -9,7 +9,7 @@ describe("navegação em smartphones", () => {
     const source = read("components/navbar.tsx");
 
     expect(source).toContain('document.body.style.overflow = "hidden"');
-    expect(source).toContain('event.key === "Escape"');
+    expect(source).toContain('event.key !== "Escape"');
     expect(source).toContain('aria-controls="mobile-navigation"');
     expect(source).toContain('aria-label="Menu de navegação"');
     expect(source).toContain("max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain");

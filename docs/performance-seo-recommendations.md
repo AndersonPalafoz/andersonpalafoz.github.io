@@ -1,5 +1,11 @@
 # Recomendações de Performance e SEO
 
+> Nota (23/12/2026): documento de auditoria antiga — cita Next.js 15 e
+> fonte Poppins, que não são mais o estado do site (Next 16; tipografia
+> da marca é Arial do sistema, sem download de fonte — ver
+> `docs/marca-anderson-palafoz.md`). Vale como registro histórico das
+> recomendações, não como descrição atual.
+
 ## Contexto e leitura do estado atual
 
 A plataforma foi auditada com foco em autenticação, gestão de usuários, turmas externas, experiência do aluno, CMS e qualidade de build. O projeto utiliza Next.js 15, App Router, TypeScript, Neon PostgreSQL com Drizzle, NextAuth e integrações com Google Workspace e Stripe. A suíte atual registra **192 testes Vitest aprovados** e o build de produção foi concluído sem erros.

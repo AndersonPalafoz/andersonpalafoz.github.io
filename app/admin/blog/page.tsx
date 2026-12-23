@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import BlogMarkdownPreview from "@/components/blog-markdown-preview";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Button } from "@/components/ui/button";
 
 interface BlogPost {
   id: number;
@@ -193,7 +194,7 @@ export default function BlogPage() {
     <div className="min-h-screen bg-background py-12 px-4 md:px-8 lg:px-12">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-2xl shadow-sm border border-border">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-5 sm:p-8 rounded-lg shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Link href="/admin" className="text-base font-semibold text-primary hover:underline flex items-center gap-1">
@@ -216,7 +217,7 @@ export default function BlogPage() {
                 openNewPostForm();
               }
             }}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition-all shadow-md shadow-primary/20"
+            className="flex min-h-11 shrink-0 items-center justify-center gap-2 bg-[#B5121B] hover:bg-[#8F0E15] text-white px-6 py-3 rounded-lg font-bold transition-all shadow-md shadow-primary/20"
           >
             <Plus size={20} />
             {showForm ? "Fechar Formulário" : "Novo Artigo Completo"}
@@ -225,7 +226,7 @@ export default function BlogPage() {
 
         {/* Formulário Completo de Blog */}
         {showForm && (
-          <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-lg p-8 transition-all animate-fadeIn">
+          <div className="bg-card text-card-foreground rounded-lg border border-border shadow-lg p-5 sm:p-8 transition-all animate-fadeIn">
             <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
               <FileText size={20} className="text-primary" />
               {importingStaticSlug ? "Importar e editar artigo publicado no código" : editingId ? "Editar Artigo" : "Criar Novo Artigo"}
@@ -240,8 +241,9 @@ export default function BlogPage() {
             <form onSubmit={handleSavePost} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-base font-semibold text-foreground mb-2">Título do Artigo *</label>
+                  <label htmlFor="blog-titulo" className="block text-base font-semibold text-foreground mb-2">Título do Artigo *</label>
                   <input
+                    id="blog-titulo"
                     type="text"
                     required
                     value={formData.title}
@@ -252,8 +254,9 @@ export default function BlogPage() {
                 </div>
 
                 <div>
-                  <label className="block text-base font-semibold text-foreground mb-2">Slug (URL amigável) *</label>
+                  <label htmlFor="blog-slug" className="block text-base font-semibold text-foreground mb-2">Slug (URL amigável) *</label>
                   <input
+                    id="blog-slug"
                     type="text"
                     required
                     value={formData.slug}
@@ -264,10 +267,11 @@ export default function BlogPage() {
                 </div>
 
                 <div>
-                  <label className="block text-base font-semibold text-foreground mb-2">Categoria</label>
+                  <label htmlFor="blog-categoria" className="block text-base font-semibold text-foreground mb-2">Categoria</label>
                   <div className="relative">
                     <Tag className="absolute left-3 top-3.5 text-muted-foreground" size={18} />
                     <input
+                      id="blog-categoria"
                       type="text"
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -278,10 +282,11 @@ export default function BlogPage() {
                 </div>
 
                 <div>
-                  <label className="block text-base font-semibold text-foreground mb-2">Tempo de Leitura (minutos)</label>
+                  <label htmlFor="blog-tempo-leitura" className="block text-base font-semibold text-foreground mb-2">Tempo de Leitura (minutos)</label>
                   <div className="relative">
                     <Clock className="absolute left-3 top-3.5 text-muted-foreground" size={18} />
                     <input
+                      id="blog-tempo-leitura"
                       type="number"
                       min={1}
                       max={60}
@@ -294,8 +299,9 @@ export default function BlogPage() {
               </div>
 
               <div>
-                <label className="block text-base font-semibold text-foreground mb-2">Conteúdo do Artigo (Markdown) *</label>
+                <label htmlFor="blog-conteudo" className="block text-base font-semibold text-foreground mb-2">Conteúdo do Artigo (Markdown) *</label>
                 <textarea
+                  id="blog-conteudo"
                   rows={10}
                   required
                   value={formData.content}
@@ -305,18 +311,18 @@ export default function BlogPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-4 pt-4 border-t border-border">
+              <div className="flex flex-wrap items-center justify-end gap-4 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-6 py-3 rounded-full border border-border text-foreground font-semibold hover:bg-background transition"
+                  className="min-h-11 px-6 py-3 rounded-lg border border-border text-foreground font-semibold hover:bg-muted transition"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                  className="min-h-11 px-6 py-3 rounded-lg bg-[#B5121B] hover:bg-[#8F0E15] text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   {importingStaticSlug ? "Salvar no admin" : editingId ? "Salvar Alterações" : "Publicar Artigo"}
@@ -355,8 +361,8 @@ export default function BlogPage() {
         </div>
 
         {/* Listagem de Artigos */}
-        <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-border flex items-center justify-between">
+        <div className="bg-card text-card-foreground rounded-lg border border-border shadow-sm overflow-hidden">
+          <div className="p-6 border-b border-border flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-bold text-foreground">Artigos do blog</h2>
             <span className="text-base text-muted-foreground dark:text-muted-foreground font-medium">{filteredPosts.length === posts.length ? `${posts.length} artigos no blog` : `${filteredPosts.length} de ${posts.length} artigos`}</span>
           </div>
@@ -375,7 +381,7 @@ export default function BlogPage() {
               <button
                 type="button"
                 onClick={openNewPostForm}
-                className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition shadow-md shadow-primary/20"
+                className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#B5121B] hover:bg-[#8F0E15] text-white px-6 py-3 rounded-lg font-bold transition shadow-md shadow-primary/20"
               >
                 <Plus size={18} /> Criar o primeiro artigo
               </button>
@@ -387,7 +393,7 @@ export default function BlogPage() {
               <button
                 type="button"
                 onClick={() => { setSearchQuery(""); setCategoryFilter("todas"); }}
-                className="px-6 py-3 rounded-full border border-border text-foreground font-semibold hover:bg-background transition"
+                className="min-h-11 px-6 py-3 rounded-lg border border-border text-foreground font-semibold hover:bg-muted transition"
               >
                 Limpar filtros
               </button>
@@ -413,31 +419,33 @@ export default function BlogPage() {
                         <Clock size={14} /> {post.readingTime || 5} min de leitura
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground">{post.title}</h3>
-                    <p className="text-base text-muted-foreground dark:text-muted-foreground font-mono">/{post.slug}</p>
+                    <h3 className="text-lg font-bold text-foreground break-words">{post.title}</h3>
+                    <p className="text-base text-muted-foreground dark:text-muted-foreground font-mono break-all">/{post.slug}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
                     <Link
                       href={`/blog/${post.slug}`}
                       target="_blank"
-                      className="min-h-11 px-4 py-2 rounded-full bg-muted dark:bg-muted hover:bg-muted text-foreground font-semibold text-base transition flex items-center gap-1.5"
+                      className="min-h-11 px-4 py-2 rounded-lg bg-muted dark:bg-muted hover:bg-border/60 text-foreground font-semibold text-base transition flex items-center gap-1.5"
                     >
                       Ver Artigo
                     </Link>
                     <button
                       onClick={() => handleEditPost(post)}
-                      className="min-h-11 px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-base transition flex items-center gap-1.5"
+                      className="min-h-11 px-4 py-2 rounded-lg bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-base transition flex items-center gap-1.5"
                     >
                       <Edit2 size={14} /> {post.source === "static" ? "Importar e editar" : "Editar"}
                     </button>
                     {post.source !== "static" && !post.isStaticSlug && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="destructive"
                       onClick={() => handleDeletePost(post)}
-                      className="min-h-11 px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-base transition flex items-center gap-1.5"
+                      aria-label={`Excluir artigo ${post.title}`}
                     >
-                      <Trash2 size={14} /> Excluir
-                    </button>
+                      <Trash2 size={16} aria-hidden="true" /> Excluir
+                    </Button>
                     )}
                   </div>
                 </div>

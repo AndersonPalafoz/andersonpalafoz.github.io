@@ -197,6 +197,13 @@
     font-family: Arial, Helvetica, sans-serif;
     border-radius: 8px;
     transition: all 200ms ease-out;
+    /* Toque mínimo 44px em qualquer botão, mesmo os nativos com
+       padding pequeno das áreas internas. */
+    min-height: 2.75rem;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 
   button,
@@ -221,9 +228,50 @@
   input:focus,
   textarea:focus,
   select:focus {
-    outline: none;
     border-color: #B5121B;
-    box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.12);
+    box-shadow: 0 0 0 3px rgba(181, 18, 27, 0.28);
+  }
+
+  /* Foco de teclado nunca some: o outline global vence o outline-none
+     utilitário dos campos (especificidade maior que a classe). */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="menuitem"]:focus-visible,
+  [role="menuitemradio"]:focus-visible {
+    outline: 3px solid #7F1D1D;
+    outline-offset: 2px;
+  }
+  .dark input:focus-visible,
+  .dark textarea:focus-visible,
+  .dark select:focus-visible,
+  .dark summary:focus-visible {
+    outline-color: #FCA5A5;
+  }
+
+  /* Erro não é só cor de texto: campo inválido ganha borda e anel. */
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"],
+  select[aria-invalid="true"] {
+    border-color: #B5121B;
+    box-shadow: 0 0 0 3px rgba(181, 18, 27, 0.22);
+  }
+
+  /* Alvo de toque mínimo também fora de <button>. */
+  summary,
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemradio"] {
+    min-height: 2.75rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.375rem;
+    height: 1.375rem;
+    accent-color: #B5121B;
+    flex-shrink: 0;
   }
 
   :focus-visible {
@@ -370,39 +418,77 @@
     border-color: #B5121B;
   }
 
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-medium text-white shadow-sm shadow-brand-700/20 transition-all hover:shadow-md hover:shadow-brand-700/25;
-    background-color: #B5121B;
+  /* Botões no visual de antes (Anderson preferiu o antes em 23/12/2026),
+     mesmo desenho do componente Button; destrutivo contornado, toque
+     mínimo 44px, foco da regra global, disabled legível. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-dark,
+  .btn-ghost,
+  .btn-destructive {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold leading-snug transition-colors duration-200;
+  }
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-dark:active,
+  .btn-ghost:active,
+  .btn-destructive:active { transform: scale(0.98); }
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-dark:disabled,
+  .btn-ghost:disabled,
+  .btn-destructive:disabled,
+  .btn-primary[aria-disabled="true"],
+  .btn-secondary[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
   }
 
-  .btn-primary:hover {
-    background-color: #A81E1E;
+  .btn-primary {
+    background-color: #B5121B;
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(143, 14, 21, 0.2);
   }
+  .btn-primary:hover { background-color: #A81E1E; box-shadow: 0 4px 6px rgba(143, 14, 21, 0.25); }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border bg-transparent px-6 py-3 text-base font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
-    border-color: #B5121B;
+    border: 1px solid #B5121B;
+    background-color: transparent;
     color: #B5121B;
   }
+  .btn-secondary:hover { background-color: #F3F4F6; }
+  .dark .btn-secondary { border-color: #EF9E9E; color: #EF9E9E; }
+  .dark .btn-secondary:hover { background-color: rgba(255, 255, 255, 0.1); }
 
-  /* Botão secundário cinza-escuro, raio curto, par do primário vermelho. */
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#333333] px-6 py-3 text-base font-semibold text-white shadow-sm shadow-[#262626]/20 transition-all hover:bg-[#1F1F1F] hover:shadow-md dark:bg-[#404040] dark:hover:bg-[#525252];
+    background-color: #333333;
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(38, 38, 38, 0.2);
   }
-
-  .dark .btn-secondary {
-    border-color: #EF9E9E;
-    color: #EF9E9E;
-  }
-
-  .dark .btn-ghost {
-    color: #EF9E9E;
-  }
+  .btn-dark:hover { background-color: #1F1F1F; }
+  .dark .btn-dark { background-color: #404040; }
+  .dark .btn-dark:hover { background-color: #525252; }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-transparent px-6 py-3 text-base font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
+    background-color: transparent;
     color: #B5121B;
   }
+  .btn-ghost:hover { background-color: #F3F4F6; }
+  .dark .btn-ghost { color: #EF9E9E; }
+  .dark .btn-ghost:hover { background-color: rgba(255, 255, 255, 0.1); }
+
+  /* Excluir/remover: contornado, só preenche no hover — nunca parece
+     o CTA principal vermelho cheio. */
+  .btn-destructive {
+    border: 2px solid #8F0E15;
+    background-color: transparent;
+    color: #8F0E15;
+  }
+  .btn-destructive:hover { background-color: #8F0E15; color: #FFFFFF; }
+  .btn-destructive:active { background-color: #7F1D1D; }
+  .dark .btn-destructive { border-color: #EF9E9E; color: #EF9E9E; }
+  .dark .btn-destructive:hover { background-color: #8F0E15; color: #FFFFFF; }
 
   /* Selo vermelho suave para informações secundárias. */
   .badge-red {
@@ -420,7 +506,8 @@
   .data-table { @apply w-full overflow-hidden rounded-2xl border border-border bg-card; }
   .data-table th { @apply bg-muted/60 px-4 py-3 text-left text-base font-black uppercase tracking-[0.08em] text-muted-foreground; }
   .data-table td { @apply border-t border-border/70 px-4 py-3 text-base text-foreground; }
-  .field-control { @apply h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground shadow-sm transition focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/10; }
+  .field-control { @apply min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground shadow-sm transition focus:border-brand-700 focus:ring-2 focus:ring-brand-700/30; }
+  .data-table caption { @apply px-4 py-3 text-left text-base font-black text-foreground; }
 
   .empty-state {
     @apply rounded-2xl border border-dashed border-border p-8 text-center shadow-sm;
@@ -534,27 +621,45 @@
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
 }
 
-/* Piso de legibilidade em todo o site: nenhum texto funcional abaixo
-   de 16px, nem selo miúdo (text-[9px]/[10px]/[11px] legados). */
-:where([class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
+/* Piso de legibilidade em todo o site (regra do Anderson: nunca abaixo
+   de 16px): text-xs/text-sm legados e tamanhos arbitrários miúdos sobem
+   para 16px em qualquer área, pública ou logada. */
+:where(.text-xs, .text-sm) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+:where([class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"],
+       [class*="text-[12px]"], [class*="text-[13px]"], [class*="text-[14px]"],
+       [class*="text-[15px]"]) {
   font-size: 1rem;
   line-height: 1.4;
 }
 .dashboard-content { overflow-x: clip; }
 
-/* Áreas logadas: nenhum texto funcional abaixo de 16px. */
-.dashboard-frame :where(.text-xs, .text-sm) {
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
 .dashboard-content {
   scroll-padding-bottom: calc(7.25rem + env(safe-area-inset-bottom));
 }
 
-/* A marca do rodapé e o CTA do hero precisam manter superfícies claras no dark mode. */
-.dark .footer-logo-badge {
+/* Logo aprovada sem selo-caixa: no claro vai solta; no escuro entra a
+   variante com contorno branco seguindo o desenho (compactOutline/
+   horizontalOutline/iconOutline), sem redesenhar nem clarear a logo. */
+.brand-logo img {
+  image-rendering: auto;
+}
+.high-contrast .brand-logo {
+  text-decoration: none !important;
+}
+/* CTA branco sobre seção vermelha: texto vermelho nos dois temas. */
+.btn-on-brand,
+.dark .btn-on-brand {
   background-color: #ffffff !important;
+  color: #B5121B !important;
+  border-color: #ffffff !important;
+}
+.btn-on-brand:hover,
+.dark .btn-on-brand:hover {
+  background-color: #FDECEC !important;
+  color: #8F0E15 !important;
 }
 
 .dark .homepage .homepage-hero-primary-cta {

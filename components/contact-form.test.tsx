@@ -15,7 +15,11 @@ describe("ContactForm interaction", () => {
     render(<ContactForm />);
     fireEvent.submit(screen.getByRole("button", { name: "Enviar mensagem" }).closest("form")!);
 
-    expect(screen.getByRole("alert").textContent).toContain("Confira os campos obrigatórios");
+    expect(screen.getByRole("alert").textContent).toContain("Falta conferir alguns campos marcados abaixo");
+    const nameInput = screen.getByLabelText(/Nome completo/);
+    expect(nameInput.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(nameInput.getAttribute("aria-describedby")!)?.textContent).toContain("Escreva seu nome completo");
+    expect(document.activeElement).toBe(nameInput);
   });
 
   it("prefills the subject and message for a contextual course request", () => {

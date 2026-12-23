@@ -122,12 +122,12 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
           <div key={mod.id} className="surface-card p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-brand-300">Módulo {mod.order}</span>
-                <h3 className="text-xl font-bold text-foreground mt-1">{mod.title}</h3>
+                <span className="text-base font-bold uppercase tracking-wider text-primary dark:text-brand-300">Módulo {mod.order}</span>
+                <h3 className="text-xl font-bold text-foreground mt-1 break-words">{mod.title}</h3>
                 {mod.description && <p className="text-foreground dark:text-muted-foreground text-base mt-1">{mod.description}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className="text-xs font-semibold bg-muted px-3 py-1 rounded-lg text-foreground dark:text-muted-foreground">
+                <span className="text-base font-semibold bg-muted px-3 py-1 rounded-lg text-foreground dark:text-muted-foreground">
                   {completedInMod}/{lessons.length} concluídas
                 </span>
               </div>
@@ -160,7 +160,7 @@ async function CourseModulesList({ courseId, userId, offerId }: { courseId: numb
                               Aula #{lesson.order}: {lesson.title}
                             </p>
                             {isDone && (
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-success-50 px-2 py-0.5 text-xs font-bold text-success-700 dark:text-success-300 dark:bg-success-950/60">
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-success-50 px-2 py-0.5 text-base font-bold text-success-700 dark:text-success-300 dark:bg-success-950/60">
                                 <CheckCircle size={12} aria-hidden="true" /> Concluída
                               </span>
                             )}
@@ -236,12 +236,12 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
   if (isExternalCourse && !hasExternalCourseAccess) {
     return (
       <div className="min-h-screen bg-white dark:bg-background px-4 py-20">
-        <div className="mx-auto max-w-xl rounded-lg border border-warn-200 bg-warn-50 p-8 text-center shadow-sm dark:border-warn-800 dark:bg-warn-950/30">
+        <div className="mx-auto max-w-xl rounded-lg border border-warn-200 bg-warn-50 p-5 sm:p-8 text-center shadow-sm dark:border-warn-800 dark:bg-warn-950/30">
           <h1 className="text-2xl font-black text-warn-950 dark:text-warn-100">Curso externo com acesso restrito</h1>
           <p className="mt-3 text-base leading-6 text-warn-900 dark:text-warn-200">Este curso é administrado para uma turma ou organização específica. Entre na sua conta autorizada ou fale com o professor para solicitar acesso.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href={`/login?callbackUrl=${encodeURIComponent(`/cursos/${course.id}`)}`} className="rounded-lg bg-primary px-5 py-3 text-base font-bold text-white hover:bg-primary/90 dark:bg-[#B5121B]">Entrar para continuar</Link>
-            <Link href="/contato" className="rounded-lg border border-warn-700 px-5 py-3 text-base font-bold text-warn-950 hover:bg-warn-100 dark:text-warn-100 dark:hover:bg-warn-900/40">Falar com o professor</Link>
+            <Link href={`/login?callbackUrl=${encodeURIComponent(`/cursos/${course.id}`)}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-bold text-white transition-colors hover:bg-[#8F0E15]">Entrar para continuar</Link>
+            <Link href="/contato" className="inline-flex min-h-11 items-center rounded-lg border border-warn-700 px-5 py-3 text-base font-bold text-warn-950 transition-colors hover:bg-warn-100 dark:text-warn-100 dark:hover:bg-warn-900/40">Falar com o professor</Link>
           </div>
         </div>
       </div>
@@ -305,7 +305,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
 
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex shrink-0 rounded-lg border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
+            <span className="inline-flex shrink-0 rounded-lg border border-border bg-muted px-3 py-1.5 text-base font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
               {formatLevel(course.level)}
             </span>
             {user && (
@@ -315,16 +315,16 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
             )}
           </div>
 
-          <h1 className="text-4xl font-black tracking-tight text-foreground dark:text-foreground">{course.title}</h1>
+          <h1 className="text-4xl font-black tracking-tight text-foreground dark:text-foreground break-words">{course.title}</h1>
 
           <section className={`rounded-lg border p-5 shadow-sm sm:p-6 ${courseType.className}`} aria-labelledby="course-type-title">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.16em]">Modalidade do curso</p>
+                <p className="text-base font-black uppercase tracking-[0.16em]">Modalidade do curso</p>
                 <h2 id="course-type-title" className="mt-1 text-xl font-black">{courseType.label}</h2>
                 <p className="mt-2 max-w-2xl text-base leading-6">{courseType.description}</p>
               </div>
-              <span className="w-fit rounded-lg bg-card/80 dark:bg-black/20 px-3 py-1.5 text-xs font-black shadow-sm">{courseType.tag}</span>
+              <span className="w-fit rounded-lg bg-card/80 dark:bg-black/20 px-3 py-1.5 text-base font-black shadow-sm">{courseType.tag}</span>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-base font-bold">
               <span className="rounded-lg bg-white/75 dark:bg-black/20 px-3 py-1.5">{syncLabel}</span>
@@ -335,7 +335,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
               <ExternalCourseCta href={course.externalRedirectUrl} />
             )}
             {(courseType.id === 3 || courseType.id === 5) && (
-              <Link href={`/contato?curso=${course.id}`} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white dark:bg-black/20 px-4 py-3 text-base font-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2">
+              <Link href={`/contato?curso=${course.id}`} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white dark:bg-black/20 px-4 py-3 text-base font-black shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2">
                 {courseType.id === 5 ? "Entrar em contato para agendar" : "Solicitar um percurso personalizado"} <ExternalLink size={16} aria-hidden="true" />
               </Link>
             )}
@@ -344,7 +344,15 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
           {/* Barra de Progresso Visual */}
           {user && (
             <div className="space-y-3">
-              <div className="w-full bg-muted dark:bg-muted rounded-lg h-3 overflow-hidden">
+              <div
+                className="w-full bg-muted dark:bg-muted rounded-lg h-3 overflow-hidden"
+                role="progressbar"
+                aria-label={`Progresso no curso ${course.title}`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progressPercentage}
+                aria-valuetext={`${progressPercentage}% concluído`}
+              >
                 <div
                   className="bg-primary h-3 rounded-lg transition-all duration-500"
                   style={{ width: `${progressPercentage}%` }}
@@ -377,8 +385,8 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                 <span>{course.instructor}</span>
               </div>
             )}
-            <div className={`rounded-lg px-3 py-1.5 text-xs font-bold ${course.isFree ? "bg-success-50 text-success-700 dark:text-success-300 dark:bg-success-950/60" : "bg-warn-50 text-warn-700 dark:text-warn-300 dark:bg-warn-950/60"}`}>
-              {course.isFree ? "Curso gratuito" : `Curso pago • R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}
+            <div className={`rounded-lg px-3 py-1.5 text-base font-bold ${course.isFree ? "bg-success-50 text-success-700 dark:text-success-300 dark:bg-success-950/60" : "bg-warn-50 text-warn-700 dark:text-warn-300 dark:bg-warn-950/60"}`}>
+              {course.isFree ? "Curso gratuito" : `Curso pago · R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}
             </div>
           </div>
 
@@ -392,14 +400,14 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                   <HardDrive size={22} strokeWidth={2.2} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">Materiais complementares</p>
+                  <p className="mb-1 text-base font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">Materiais complementares</p>
                   <h2 id="google-drive-materials-title" className="text-xl font-bold text-foreground dark:text-foreground">Materiais no Google Drive</h2>
                   <p className="mt-1 max-w-2xl text-base leading-relaxed text-muted-foreground dark:text-muted-foreground">
                     Acesse os arquivos disponibilizados para este curso em uma nova aba, diretamente no Google Drive.
                   </p>
                 </div>
               </div>
-              <span className="w-fit shrink-0 rounded-lg bg-white dark:bg-card/60 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-100 shadow-sm ring-1 ring-brand-50 dark:ring-border">
+              <span className="w-fit shrink-0 rounded-lg bg-white dark:bg-card/60 px-3 py-1 text-base font-semibold text-brand-700 dark:text-brand-100 shadow-sm ring-1 ring-brand-50 dark:ring-border">
                 {driveLinks.length} {driveLinks.length === 1 ? "link disponível" : "links disponíveis"}
               </span>
             </div>
@@ -412,7 +420,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                       href={link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex min-h-16 items-center justify-between gap-4 rounded-lg border border-brand-50 dark:border-border bg-card/90 dark:bg-card/40 px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                      className="group flex min-h-16 items-center justify-between gap-4 rounded-lg border border-brand-50 dark:border-border bg-card/90 dark:bg-card/40 px-4 py-3 text-left shadow-sm transition hover:border-brand-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
                       aria-label={`Abrir material ${index + 1} no Google Drive em nova aba`}
                     >
                       <span className="flex min-w-0 items-center gap-3">

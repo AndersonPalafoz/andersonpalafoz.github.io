@@ -33,15 +33,25 @@ export function Footer() {
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="grid min-w-0 grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-[1.35fr_0.8fr_0.9fr_1.2fr] lg:gap-10 xl:gap-14">
           <div className="col-span-2 max-w-sm space-y-5 lg:col-span-1">
-            <Link href="/" className="footer-logo-badge inline-flex rounded-lg bg-white px-1 py-1 transition" aria-label="Anderson Palafoz — início">
+            <Link href="/" className="brand-logo inline-flex px-2.5 py-2" aria-label="Anderson Palafoz — início">
               <Image
                 src={BRAND_ASSETS.horizontal}
-                alt="Anderson Palafoz — Professor de Inglês"
+                alt=""
                 width={1024}
                 height={335}
-                sizes="129px"
-                quality={80}
-                className="h-10 w-auto max-w-full object-contain"
+                sizes="(max-width: 639px) 168px, 196px"
+                quality={100}
+                className="h-auto w-[168px] max-w-full object-contain sm:w-[196px] dark:hidden"
+              />
+              <Image
+                src={BRAND_ASSETS.horizontalOutline}
+                alt=""
+                aria-hidden="true"
+                width={1024}
+                height={335}
+                sizes="(max-width: 639px) 168px, 196px"
+                quality={100}
+                className="hidden h-auto w-[168px] max-w-full object-contain sm:w-[196px] dark:block"
               />
             </Link>
             <p className="text-base leading-7 text-neutral-700 dark:text-neutral-300">Sou professor de inglês em Salvador. Escrevo meus próprios materiais e dou aula do A1 ao B2, com acompanhamento de perto.</p>

@@ -10,6 +10,7 @@ import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
 import { safeJsonLd } from "@/lib/json-ld";
+import { andersonPersonSchema, LATTES_URL, LINKEDIN_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://andersonpalafoz.vercel.app"),
@@ -30,9 +31,9 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     url: "https://andersonpalafoz.vercel.app",
     siteName: "Anderson Palafoz",
-    images: [{ url: BRAND_ASSETS.horizontal, width: 1024, height: 335, alt: "Anderson Palafoz — Professor de Inglês" }],
+    images: [{ url: BRAND_ASSETS.og, width: 1200, height: 630, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
-  twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do A1 ao B2: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.horizontal] },
+  twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do A1 ao B2: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.og] },
   icons: {
     icon: [
       { url: BRAND_ASSETS.faviconLight, type: "image/png", sizes: "512x512" },
@@ -46,29 +47,19 @@ export const metadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "Person",
-      name: "Anderson Bacelar Palafoz",
-      jobTitle: "Professor de inglês",
-      alumniOf: { "@type": "CollegeOrUniversity", name: "Universidade Federal da Bahia (UFBA)" },
-      knowsLanguage: ["pt-BR", "en"],
-      url: "https://andersonpalafoz.vercel.app/sobre",
-      sameAs: [
-        "https://instagram.com/andersonpalafoz",
-        "https://www.threads.net/@andersonpalafoz",
-        "https://lattes.cnpq.br/9659285158215541",
-        "https://www.linkedin.com/in/andersonpalafoz/",
-        "https://www.facebook.com/APalafoz/",
-      ],
-    },
+    andersonPersonSchema(),
     {
       "@type": "LocalBusiness",
       name: "Anderson Palafoz — Professor de Inglês",
+      description:
+        "Aulas de inglês do A1 ao B2 com Anderson Palafoz, professor licenciado pela UFBA: individual online, individual presencial na residência do aluno em Salvador e turma online.",
       url: "https://andersonpalafoz.vercel.app",
       telephone: "+55-71-99122-2257",
       email: "palafozanderson@gmail.com",
+      founder: { "@id": "https://andersonpalafoz.vercel.app/sobre#anderson-palafoz" },
       address: { "@type": "PostalAddress", addressLocality: "Salvador", addressRegion: "BA", addressCountry: "BR" },
       areaServed: ["Salvador", "Brasil (online)"],
+      sameAs: [LATTES_URL, LINKEDIN_URL],
     },
   ],
 };

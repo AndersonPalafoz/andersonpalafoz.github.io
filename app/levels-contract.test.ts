@@ -16,8 +16,8 @@ describe("CEFR communication contract", () => {
   });
 
   it("communicates the CEFR distinction on the About page and metadata", () => {
-    expect(aboutPage).toContain("aulas de inglês do A1 ao B2");
-    expect(aboutPage).toContain("materiais que podem avançar até os níveis C1 e C2");
+    expect(aboutPage).toContain("aulas próprias do A1 ao B2");
+    expect(aboutPage).toContain("biblioteca de materiais pode avançar até os níveis");
     expect(aboutPage).toContain("As aulas são organizadas do");
     expect(aboutPage).toContain("A1 ao B2");
     expect(aboutPage).toContain("C1 e C2");

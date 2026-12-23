@@ -26,7 +26,7 @@ describe("melhorias inspiradas em benchmark (professores e cursos de inglês)", 
     const faq = read("./faq/page.tsx");
     expect(faq).toContain("Em quanto tempo fico fluente?");
     expect(faq).toContain("Não prometo fluência em prazo fechado");
-    expect(faq).toContain("Preciso comprar livro ou material?");
+    expect(faq).toContain("Preciso comprar um livro didático para acompanhar?");
     expect(faq).toContain("A aula online precisa instalar algum programa?");
     expect(faq).toContain("Adolescente pode estudar com você?");
     expect(faq).toContain("Sou iniciante do zero. Consigo acompanhar?");
@@ -34,9 +34,10 @@ describe("melhorias inspiradas em benchmark (professores e cursos de inglês)", 
 
   it("schema publica credencial já real, sem valores na home nem avaliação inventada", () => {
     const layout = read("./layout.tsx");
+    const seo = read("../lib/seo.ts");
     expect(layout).not.toContain("makesOffer");
     expect(layout).not.toContain("R$");
-    expect(layout).toContain("Universidade Federal da Bahia (UFBA)");
+    expect(seo).toContain("Universidade Federal da Bahia (UFBA)");
     expect(layout).not.toContain("aggregateRating");
   });
 });

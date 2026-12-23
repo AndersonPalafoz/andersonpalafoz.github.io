@@ -97,10 +97,10 @@ export default function NotesPage() {
             <p className="mt-2 text-muted-foreground dark:text-muted-foreground">Pesquise e organize observações feitas nas aulas.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={exportNotes} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-bold text-foreground hover:border-brand-500 hover:text-primary dark:border-border dark:text-muted-foreground">
+            <button onClick={exportNotes} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-bold text-foreground hover:border-brand-500 hover:text-primary dark:border-border dark:text-muted-foreground">
               <Download size={16} aria-hidden="true" /> Exportar texto
             </button>
-            <a href="/api/notes/export" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-white hover:bg-primary/90">
+            <a href="/api/notes/export" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-[#8F0E15]">
               <Download size={16} aria-hidden="true" /> Exportar PDF
             </a>
           </div>
@@ -108,30 +108,30 @@ export default function NotesPage() {
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar por aula ou conteúdo..." className="w-full rounded-2xl border border-border bg-white dark:border-border px-10 py-3 outline-none focus:border-brand-500 dark:border-border dark:bg-card" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar por aula ou conteúdo..." className="w-full rounded-lg border border-border bg-white dark:border-border px-10 py-3 outline-none focus:border-brand-500 dark:border-border dark:bg-card" />
         </div>
 
         {loading ? (
-          <div className="flex justify-center rounded-2xl border bg-white p-12 dark:bg-card"><Loader2 className="animate-spin text-primary" /></div>
+          <div className="flex justify-center rounded-lg border bg-white p-12 dark:bg-card"><Loader2 className="animate-spin text-primary" /></div>
         ) : filtered.length === 0 ? (
-          <div className="empty-state p-12"><FileText className="mx-auto mb-3 text-muted-foreground dark:text-muted-foreground" />Você ainda não possui anotações salvas.</div>
+          <div className="empty-state p-6 sm:p-10"><FileText className="mx-auto mb-3 text-muted-foreground dark:text-muted-foreground" aria-hidden="true" /><h2 className="text-lg font-black text-foreground">{notes.length === 0 ? "Você ainda não possui anotações salvas" : "Nenhuma anotação para esta busca"}</h2><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">{notes.length === 0 ? "As anotações que você fizer nas aulas aparecem aqui para pesquisar e exportar." : "Tente outro termo ou limpe a busca para ver todas as anotações."}</p>{notes.length > 0 && <button type="button" onClick={() => setQuery("")} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar busca</button>}</div>
         ) : (
           <div className="space-y-4">
             {filtered.map((note) => (
-              <article key={note.id} className="rounded-2xl border border-border bg-white p-5 shadow-sm dark:border-border dark:bg-card">
+              <article key={note.id} className="rounded-lg border border-border bg-white p-5 shadow-sm dark:border-border dark:bg-card">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div>
                     <h2 className="font-bold text-foreground dark:text-foreground">{note.lesson?.title || "Aula sem título"}</h2>
                     <p className="text-xs text-muted-foreground dark:text-muted-foreground">Atualizada em {new Date(note.updatedAt).toLocaleString("pt-BR")}</p>
                   </div>
-                  {!note.deletedByAdminAt && <button onClick={() => setPendingDelete(note)} disabled={deletingId === note.id} aria-label="Excluir anotação" className="rounded-full p-2 text-muted-foreground hover:bg-primary/5 hover:text-primary disabled:opacity-50 dark:text-muted-foreground"><Trash2 size={16} aria-hidden="true" /></button>}
+                  {!note.deletedByAdminAt && <button onClick={() => setPendingDelete(note)} disabled={deletingId === note.id} aria-label="Excluir anotação" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border-2 border-[#8F0E15] text-[#8F0E15] transition hover:bg-[#8F0E15] hover:text-white disabled:opacity-50 dark:border-[#EF9E9E] dark:text-[#EF9E9E] dark:hover:bg-[#8F0E15] dark:hover:text-white"><Trash2 size={16} aria-hidden="true" /></button>}
                 </div>
                 {note.deletedByAdminAt ? (
-                  <div className="flex items-start gap-2 rounded-xl border border-border bg-muted p-3 text-xs text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground"><ShieldAlert size={16} className="mt-0.5 shrink-0" /><span>Esta anotação foi excluída por um administrador em {new Date(note.deletedByAdminAt).toLocaleString("pt-BR")}.</span></div>
+                  <div className="flex items-start gap-2 rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground"><ShieldAlert size={16} className="mt-0.5 shrink-0" /><span>Esta anotação foi excluída por um administrador em {new Date(note.deletedByAdminAt).toLocaleString("pt-BR")}.</span></div>
                 ) : (
                   <>
-                    <textarea value={note.note} onChange={(event) => setNotes((current) => current.map((item) => item.id === note.id ? { ...item, note: event.target.value } : item))} className="min-h-28 w-full rounded-xl border border-border bg-muted/60 p-3 text-sm text-foreground outline-none focus:border-brand-500 dark:border-border dark:bg-card/60 dark:text-border" />
-                    <button onClick={() => void save(note)} disabled={savingId === note.id} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-60">{savingId === note.id && <Loader2 className="animate-spin" size={14} />} Salvar alteração</button>
+                    <textarea value={note.note} onChange={(event) => setNotes((current) => current.map((item) => item.id === note.id ? { ...item, note: event.target.value } : item))} className="min-h-28 w-full rounded-lg border border-border bg-muted/60 p-3 text-sm text-foreground outline-none focus:border-brand-500 dark:border-border dark:bg-card/60 dark:text-border" />
+                    <button onClick={() => void save(note)} disabled={savingId === note.id} className="mt-3 w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 disabled:opacity-60">{savingId === note.id && <Loader2 className="animate-spin" size={14} />} Salvar alteração</button>
                   </>
                 )}
               </article>

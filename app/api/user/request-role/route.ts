@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { readLimitedJsonObject, stringField } from "@/lib/api-body";
 
 const ALLOWED_REQUESTS = new Set(["student", "professor"]);
 
@@ -20,8 +21,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Administrators do not need to request a role" }, { status: 400 });
     }
 
-    const body = await request.json();
-    const requestedRole = typeof body.requestedRole === "string" ? body.requestedRole : "";
+    const parsed = await readLimitedJsonObject(request, 2048);
+    if (!parsed.ok && parsed.status === 413) {
+      return NextResponse.json({ error: parsed.error }, { status: 413 });
+    }
+    const requestedRole = parsed.ok ? stringField(parsed.value, "requestedRole") : "";
     if (!ALLOWED_REQUESTS.has(requestedRole)) {
       return NextResponse.json({ error: "requestedRole must be student or professor" }, { status: 400 });
     }

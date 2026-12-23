@@ -83,7 +83,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
               onClick={exportCsv}
               disabled={csvLoading}
               aria-busy={csvLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors px-2.5 py-1.5 rounded-full border border-primary/30 hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors px-2.5 py-1.5 rounded-lg border border-primary/30 hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
               title={csvLoading ? "Gerando relatório CSV" : "Baixar relatório completo em CSV"}
             >
               {csvLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Download className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -93,7 +93,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
           <button
             onClick={loadHistory}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded-full hover:bg-muted"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded-lg hover:bg-muted"
             title="Atualizar histórico"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -126,13 +126,13 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-base text-left"><caption className="sr-only">Histórico de arquivos gerados: arquivo, itens, tamanho e data</caption>
             <thead className="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wider">
               <tr>
-                <th className="py-2.5 px-3 rounded-l-lg">Arquivo</th>
-                <th className="py-2.5 px-3">Itens</th>
-                <th className="py-2.5 px-3">Tamanho</th>
-                <th className="py-2.5 px-3 rounded-r-lg">Data e Hora</th>
+                <th scope="col" className="py-2.5 px-3 rounded-l-lg">Arquivo</th>
+                <th scope="col" className="py-2.5 px-3">Itens</th>
+                <th scope="col" className="py-2.5 px-3">Tamanho</th>
+                <th scope="col" className="py-2.5 px-3 rounded-r-lg">Data e Hora</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">

@@ -333,7 +333,8 @@ Outras regras de cor:
    logo; acrescentar filete, divisão, moldura, sombra, brilho ou elemento.
 3. Esticar, achatar, girar, recortar pedaço ou mudar a proporção da logo.
 4. Trocar as cores da logo (A azul-marinho, P vermelho) ou aplicar filtro.
-5. Usar principal/compacta colorida sobre fundo escuro ou vermelho.
+5. Usar principal/compacta colorida sobre fundo escuro ou vermelho sem a
+   variante de contorno branco seguindo o desenho (só fundo escuro).
 6. Usar arquivo opaco sobre fundo de outra cor gerando caixa branca/vermelha
    em volta (trocar pela versão transparente ou pelo bloco certo).
 7. Pôr texto/botão dentro da área de respiro ou encostar a compacta na borda.

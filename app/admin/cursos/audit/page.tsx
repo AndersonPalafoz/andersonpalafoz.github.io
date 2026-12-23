@@ -76,7 +76,7 @@ export default function CourseActivityAuditPage() {
   return (
     <div className="site-shell px-4 py-8 sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 surface-card p-6 sm:p-8 rounded-3xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 surface-card p-6 sm:p-8 rounded-lg">
           <div className="space-y-2">
             <Link href="/admin/cursos" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
               <ArrowLeft size={14} /> Voltar ao Gerenciamento de Cursos
@@ -114,19 +114,19 @@ export default function CourseActivityAuditPage() {
               link.click();
               URL.revokeObjectURL(link.href);
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary/90 text-white px-4 py-3 text-xs font-bold transition disabled:opacity-50 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-[#8F0E15] text-white px-4 py-3 text-xs font-bold transition disabled:opacity-50 shadow-sm"
           >
             <Download size={15} /> Exportar CSV da Página
           </button>
         </div>
 
         {error && (
-          <div role="alert" className="rounded-2xl border border-primary/25 bg-primary/5 p-4 text-xs font-bold text-brand-800 dark:border-brand-900/50 dark:bg-primary/15 dark:text-brand-300">
+          <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 p-4 text-xs font-bold text-brand-800 dark:border-brand-900/50 dark:bg-primary/15 dark:text-brand-300">
             {error}
           </div>
         )}
 
-        <div className="surface-card overflow-x-auto rounded-3xl border border-border/70 p-6">
+        <div className="surface-card overflow-x-auto rounded-lg border border-border/70 p-6">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
               <Loader2 className="animate-spin text-primary" size={32} />
@@ -136,12 +136,13 @@ export default function CourseActivityAuditPage() {
             <div className="empty-state py-16 space-y-3">
               <ShieldCheck size={48} className="mx-auto text-muted-foreground/40" />
               <h3 className="text-lg font-bold text-foreground">Nenhum registro encontrado</h3>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              <p className="mx-auto max-w-md text-base leading-6 text-muted-foreground">
                 Não há histórico de exclusão ou restauração na lixeira no momento. As ações executadas por administradores aparecerão aqui automaticamente.
               </p>
             </div>
           ) : (
             <div className="space-y-4">
+              <div className="overflow-x-auto">
               <table className="data-table dashboard-history-table w-full text-left">
                 <thead>
                   <tr className="border-b border-border text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -157,13 +158,13 @@ export default function CourseActivityAuditPage() {
                     const badge = actionLabels[log.action] || { label: log.action, color: "bg-muted text-foreground" };
                     return (
                       <tr key={log.id} className="hover:bg-muted/40 transition">
-                        <td data-label="Data / hora" className="py-3 px-3 font-medium text-muted-foreground whitespace-nowrap">{formatDate(log.createdAt)}</td>
+                        <td data-label="Data / hora" className="break-words py-3 px-3 font-medium text-muted-foreground">{formatDate(log.createdAt)}</td>
                         <td data-label="Administrador" className="py-3 px-3">
                           <span className="font-bold text-foreground block">{log.userName || "Admin"}</span>
                           <span className="text-[11px] text-muted-foreground">{log.userEmail || "Usuário não identificado"}</span>
                         </td>
                         <td data-label="Ação" className="py-3 px-3">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold ${badge.color}`}>
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold ${badge.color}`}>
                             {badge.label}
                           </span>
                         </td>
@@ -174,6 +175,7 @@ export default function CourseActivityAuditPage() {
                   })}
                 </tbody>
               </table>
+              </div>
 
               {totalPages > 1 && (
                 <div className="flex items-center justify-between pt-4 border-t border-border">
@@ -185,7 +187,7 @@ export default function CourseActivityAuditPage() {
                       type="button"
                       disabled={currentPage === 1}
                       onClick={() => setOffset((prev) => Math.max(0, prev - limit))}
-                      className="rounded-full border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
+                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
                     >
                       Anterior
                     </button>
@@ -193,7 +195,7 @@ export default function CourseActivityAuditPage() {
                       type="button"
                       disabled={currentPage >= totalPages}
                       onClick={() => setOffset((prev) => prev + limit)}
-                      className="rounded-full border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
+                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
                     >
                       Próxima
                     </button>

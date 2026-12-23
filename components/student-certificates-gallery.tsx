@@ -130,7 +130,7 @@ export function StudentCertificatesGallery() {
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 text-base font-semibold text-destructive" role="alert">
+      <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-base font-semibold text-destructive" role="alert">
         <p>{error}</p>
         <button
           type="button"
@@ -156,7 +156,7 @@ export function StudentCertificatesGallery() {
           type="button"
           onClick={handleDownloadAll}
           disabled={batchDownloading || certificates.length === 0}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-4 py-3 text-base font-bold text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-base font-bold text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300"
         >
           <Download size={16} aria-hidden="true" />
           {batchDownloading ? "Preparando ZIP…" : "Baixar todos em ZIP"}

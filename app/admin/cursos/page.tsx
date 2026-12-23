@@ -443,13 +443,13 @@ export default function AdminCursos() {
     <div className="min-h-screen bg-background py-12 px-4 md:px-8 lg:px-12">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-2xl shadow-sm border border-border">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-lg shadow-sm border border-border">
           <div>
             <div className="flex items-center justify-between gap-4 mb-2">
               <Link href="/admin" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
-              <Link href="/admin/cursos/audit" className="text-xs font-bold text-foreground bg-muted hover:bg-muted/80 px-3 py-1.5 rounded-full border border-border transition">
+              <Link href="/admin/cursos/audit" className="text-xs font-bold text-foreground bg-muted hover:bg-muted/80 px-3 py-1.5 rounded-lg border border-border transition">
                 Ver Registro de Atividades (Auditoria)
               </Link>
             </div>
@@ -496,7 +496,7 @@ export default function AdminCursos() {
                 syncModality: "none" as SyncModality,
               });
             }}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition-all shadow-md shadow-primary/20"
+            className="flex items-center justify-center gap-2 bg-primary hover:bg-[#8F0E15] text-white px-6 py-3 rounded-lg font-bold transition-all shadow-sm"
           >
             <Plus size={20} />
             {showForm ? "Fechar Formulário" : "Novo Curso Completo"}
@@ -504,33 +504,33 @@ export default function AdminCursos() {
         </div>
 
         {errorDetails && (
-          <div role="alert" aria-live="assertive" className="rounded-2xl border border-brand-300 bg-primary/5 p-5 text-brand-950 shadow-sm dark:border-brand-900 dark:bg-primary/15 dark:text-brand-100">
+          <div role="alert" aria-live="assertive" className="rounded-lg border border-brand-300 bg-primary/5 p-5 text-brand-950 shadow-sm dark:border-brand-900 dark:bg-primary/15 dark:text-brand-100">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="font-black">{errorDetails.title}</p>
                 <p className="mt-1 text-sm">{errorDetails.message}</p>
                 <p className="mt-2 text-xs font-semibold">{errorDetails.actionHint}</p>
               </div>
-              <button type="button" onClick={() => void fetchCourses()} className="rounded-full border border-brand-300 px-3 py-2 text-xs font-bold hover:bg-primary/10 dark:border-brand-800 dark:hover:bg-brand-900/40">Tentar novamente</button>
+              <button type="button" onClick={() => void fetchCourses()} className="rounded-lg border border-brand-300 px-3 py-2 text-xs font-bold hover:bg-primary/10 dark:border-brand-800 dark:hover:bg-brand-900/40">Tentar novamente</button>
             </div>
           </div>
         )}
 
         {/* Formulário Completo de Curso */}
         {showForm && (
-          <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-lg p-8 transition-all animate-fadeIn">
+          <div className="bg-card text-card-foreground rounded-lg border border-border shadow-sm p-8 transition-all animate-fadeIn">
             <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
               <BookOpen size={20} className="text-primary" />
               {editingId ? "Editar Curso" : "Cadastrar Novo Curso & Estruturar Módulos"}
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 gap-2 rounded-2xl border border-border bg-muted/30 p-3 sm:grid-cols-3">
-                <div className="rounded-xl bg-card px-3 py-2 text-xs font-black text-foreground shadow-sm"><span className="mr-2 text-primary">01</span>Identidade e acesso</div>
-                <div className="rounded-xl px-3 py-2 text-xs font-bold text-muted-foreground"><span className="mr-2">02</span>Calendário e frequência</div>
-                <div className="rounded-xl px-3 py-2 text-xs font-bold text-muted-foreground"><span className="mr-2">03</span>Conteúdo e publicação</div>
+              <div className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-3">
+                <div className="rounded-lg bg-card px-3 py-2 text-xs font-black text-foreground shadow-sm"><span className="mr-2 text-primary">01</span>Identidade e acesso</div>
+                <div className="rounded-lg px-3 py-2 text-xs font-bold text-muted-foreground"><span className="mr-2">02</span>Calendário e frequência</div>
+                <div className="rounded-lg px-3 py-2 text-xs font-bold text-muted-foreground"><span className="mr-2">03</span>Conteúdo e publicação</div>
               </div>
-              <details open className="group rounded-2xl border border-border/70 bg-background/45">
+              <details open className="group rounded-lg border border-border/70 bg-background/45">
                 <summary className="cursor-pointer list-none px-4 py-3 text-sm font-black text-foreground marker:hidden">01. Identidade, acesso e oferta <span className="ml-1 text-xs font-normal text-muted-foreground">Toque para recolher</span></summary>
                 <div className="grid grid-cols-1 gap-6 border-t border-border/70 p-4 sm:p-5 md:grid-cols-2">
                 <div>
@@ -541,7 +541,7 @@ export default function AdminCursos() {
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     placeholder="Ex: Inglês Instrumental para Iniciantes (A1)"
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                   />
                 </div>
 
@@ -550,7 +550,7 @@ export default function AdminCursos() {
                   <select
                     value={formData.level}
                     onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   >
                     <option value="A1">A1 - Iniciante / Beginner</option>
                     <option value="A2">A2 - Básico / Elementary</option>
@@ -563,10 +563,10 @@ export default function AdminCursos() {
 
                 <div>
                   <label className="block text-sm font-semibold text-foreground mb-2">Categoria pedagógica</label>
-                  <input type="text" value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} placeholder="Ex: Inglês Geral, Gramática, Conversação" className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition" />
+                  <input type="text" value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} placeholder="Ex: Inglês Geral, Gramática, Conversação" className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition" />
                 </div>
 
-                <div className="md:col-span-2 rounded-2xl border border-border bg-muted/30 p-4 sm:p-5">
+                <div className="md:col-span-2 rounded-lg border border-border bg-muted/30 p-4 sm:p-5">
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                     <div>
                       <label htmlFor="course-type" className="block text-sm font-semibold text-foreground mb-2">Tipo oficial do curso *</label>
@@ -581,7 +581,7 @@ export default function AdminCursos() {
                             syncModality: nextType === 1 ? "none" : formData.syncModality,
                           });
                         }}
-                        className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                        className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                       >
                         {COURSE_TYPE_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.id}. {option.label}</option>)}
                       </select>
@@ -594,7 +594,7 @@ export default function AdminCursos() {
                         id="course-context"
                         value={formData.contextId}
                         onChange={(event) => setFormData({ ...formData, contextId: event.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                        className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                       >
                         <option value="">Automático pelo nome (sugestão revisável)</option>
                         {COURSE_CONTEXTS.map((context) => (
@@ -616,7 +616,7 @@ export default function AdminCursos() {
                         value={formData.syncModality}
                         onChange={(event) => setFormData({ ...formData, syncModality: event.target.value as SyncModality })}
                         disabled={formData.courseType === 1}
-                        className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                        className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <option value="none">Sem encontros síncronos</option>
                         <option value="online_individual">Encontros online individuais</option>
@@ -634,7 +634,7 @@ export default function AdminCursos() {
                         value={formData.externalRedirectUrl}
                         onChange={(event) => setFormData({ ...formData, externalRedirectUrl: event.target.value })}
                         placeholder="https://classroom.google.com/..."
-                        className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                        className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                       />
                       <p className="mt-2 text-xs leading-5 text-muted-foreground">Use para Hotmart, Google Classroom ou outro ambiente autorizado. O link ficará visível conforme a regra da modalidade.</p>
                     </div>
@@ -649,7 +649,7 @@ export default function AdminCursos() {
                     max={12}
                     value={formData.modules}
                     onChange={(e) => setFormData({ ...formData, modules: parseInt(e.target.value) || 4 })}
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   />
                   <p className="text-xs text-muted-foreground mt-1">Ao salvar, você será direcionado para gerenciar os módulos e aulas deste curso.</p>
                 </div>
@@ -663,7 +663,7 @@ export default function AdminCursos() {
                       value={formData.instructor}
                       onChange={(e) => setFormData({ ...formData, instructor: e.target.value })}
                       placeholder="Ex: Anderson Palafoz"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                      className="w-full pl-10 pr-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                     />
                   </div>
                 </div>
@@ -673,7 +673,7 @@ export default function AdminCursos() {
                   <select
                     value={formData.isFree ? "free" : "paid"}
                     onChange={(e) => setFormData({ ...formData, isFree: e.target.value === "free" })}
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground font-medium text-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground font-medium text-foreground"
                   >
                     <option value="free">Gratuito (Acesso Livre para Alunos)</option>
                     <option value="paid">Pago (Requer Assinatura / Pagamento Stripe)</option>
@@ -690,7 +690,7 @@ export default function AdminCursos() {
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
                       placeholder="Ex: 149.90"
-                      className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                      className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                     />
                   </div>
                 )}
@@ -702,7 +702,7 @@ export default function AdminCursos() {
                     value={formData.videoUrl}
                     onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
                     placeholder="YouTube URL ou link de áudio"
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                   />
                 </div>
 
@@ -714,13 +714,13 @@ export default function AdminCursos() {
                       value={formData.imageUrl}
                       onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
                       placeholder="https://... ou cole o link da imagem"
-                      className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition text-sm"
+                      className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition text-sm"
                     />
-                    <label htmlFor="course-cover-upload" className={`inline-flex cursor-pointer items-center justify-center rounded-xl bg-primary/5 px-4 py-3 text-xs font-bold text-primary transition hover:bg-primary/10 whitespace-nowrap ${uploadingCover ? "pointer-events-none opacity-60" : ""}`}>
+                    <label htmlFor="course-cover-upload" className={`inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary/5 px-4 py-3 text-xs font-bold text-primary transition hover:bg-primary/10 whitespace-nowrap ${uploadingCover ? "pointer-events-none opacity-60" : ""}`}>
                       {uploadingCover ? "Enviando..." : "Enviar imagem"}
                     </label>
                     <input id="course-cover-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleCoverUpload} className="sr-only" disabled={uploadingCover} />
-                    {formData.imageUrl && <button type="button" onClick={() => setCoverRemovalPending(true)} className="inline-flex items-center justify-center rounded-full bg-muted px-4 py-3 text-xs font-bold text-foreground transition hover:bg-muted whitespace-nowrap">Remover capa</button>}
+                    {formData.imageUrl && <button type="button" onClick={() => setCoverRemovalPending(true)} className="inline-flex items-center justify-center rounded-lg bg-muted px-4 py-3 text-xs font-bold text-foreground transition hover:bg-muted whitespace-nowrap">Remover capa</button>}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">Cole um link direto ou envie JPG, PNG, WebP ou GIF. A imagem enviada fica armazenada de forma persistente.</p>
                 </div>
@@ -728,7 +728,7 @@ export default function AdminCursos() {
               </details>
 
               {/* Calendário e Frequência */}
-              <details open className="group rounded-2xl border border-border/70 bg-background/45">
+              <details open className="group rounded-lg border border-border/70 bg-background/45">
                 <summary className="cursor-pointer list-none px-4 py-3 text-sm font-black text-foreground marker:hidden">02. Calendário e frequência <span className="ml-1 text-xs font-normal text-muted-foreground">Dias, horários e regras</span></summary>
                 <div className="grid grid-cols-1 gap-6 border-t border-border/70 p-4 pt-5 sm:p-5 md:grid-cols-3">
                 <div>
@@ -738,7 +738,7 @@ export default function AdminCursos() {
                     value={formData.classDays}
                     onChange={(e) => setFormData({ ...formData, classDays: e.target.value })}
                     placeholder="Ex: Segundas e Quartas"
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   />
                 </div>
 
@@ -749,7 +749,7 @@ export default function AdminCursos() {
                     value={formData.classTime}
                     onChange={(e) => setFormData({ ...formData, classTime: e.target.value })}
                     placeholder="Ex: 19:00 - 20:30"
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   />
                 </div>
 
@@ -761,7 +761,7 @@ export default function AdminCursos() {
                     max={500}
                     value={formData.workloadHours}
                     onChange={(e) => setFormData({ ...formData, workloadHours: parseInt(e.target.value) || 40 })}
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   />
                 </div>
 
@@ -771,7 +771,7 @@ export default function AdminCursos() {
                     type="date"
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   />
                 </div>
 
@@ -781,7 +781,7 @@ export default function AdminCursos() {
                     type="date"
                     value={formData.endDate}
                     onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   />
                 </div>
 
@@ -793,19 +793,19 @@ export default function AdminCursos() {
                     max={50}
                     value={formData.maxAbsencePercent}
                     onChange={(e) => setFormData({ ...formData, maxAbsencePercent: parseInt(e.target.value) || 25 })}
-                    className="w-full px-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
+                    className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground"
                   />
                   <p className="text-xs text-muted-foreground mt-1">Acima deste percentual, o aluno reprova por frequência.</p>
                 </div>
-                <div className="md:col-span-2 rounded-2xl border border-primary/25 bg-primary/5 p-4 dark:border-brand-900/50 dark:bg-brand-950/20">
+                <div className="md:col-span-2 rounded-lg border border-primary/25 bg-primary/5 p-4 dark:border-brand-900/50 dark:bg-brand-950/20">
                   <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={formData.hasUnits} onChange={(e) => setFormData({ ...formData, hasUnits: e.target.checked, gradingScope: e.target.checked ? formData.gradingScope : "course" })} /> Dividir este curso em unidades</label>
-                  {formData.hasUnits && <div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="text-xs font-bold">Quantidade de unidades<input type="number" min={1} max={100} value={formData.unitCount} onChange={(e) => setFormData({ ...formData, unitCount: Math.max(1, Number(e.target.value) || 1) })} className="mt-1 w-full rounded-xl border border-border bg-card p-2" /></label><label className="text-xs font-bold">Critério<select value={formData.gradingScope} onChange={(e) => setFormData({ ...formData, gradingScope: e.target.value as "course" | "unit" })} className="mt-1 w-full rounded-xl border border-border bg-card p-2"><option value="course">Média do curso todo</option><option value="unit">Média de cada unidade</option></select></label><label className="text-xs font-bold">Média mínima<select value={formData.passingAverage} onChange={(e) => setFormData({ ...formData, passingAverage: Number(e.target.value) })} className="mt-1 w-full rounded-xl border border-border bg-card p-2"><option value={5}>5,0</option><option value={6}>6,0</option><option value={7}>7,0</option></select></label><label className="text-xs font-bold sm:col-span-3">Médias por unidade (opcional)<input type="text" placeholder='Ex.: {"1":5,"2":6,"3":7}' value={formData.unitPassingAverages || ""} onChange={(e) => setFormData({ ...formData, unitPassingAverages: e.target.value || null })} className="mt-1 w-full rounded-xl border border-border bg-card p-2" /></label></div>}
+                  {formData.hasUnits && <div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="text-xs font-bold">Quantidade de unidades<input type="number" min={1} max={100} value={formData.unitCount} onChange={(e) => setFormData({ ...formData, unitCount: Math.max(1, Number(e.target.value) || 1) })} className="mt-1 w-full rounded-lg border border-border bg-card p-2" /></label><label className="text-xs font-bold">Critério<select value={formData.gradingScope} onChange={(e) => setFormData({ ...formData, gradingScope: e.target.value as "course" | "unit" })} className="mt-1 w-full rounded-lg border border-border bg-card p-2"><option value="course">Média do curso todo</option><option value="unit">Média de cada unidade</option></select></label><label className="text-xs font-bold">Média mínima<select value={formData.passingAverage} onChange={(e) => setFormData({ ...formData, passingAverage: Number(e.target.value) })} className="mt-1 w-full rounded-lg border border-border bg-card p-2"><option value={5}>5,0</option><option value={6}>6,0</option><option value={7}>7,0</option></select></label><label className="text-xs font-bold sm:col-span-3">Médias por unidade (opcional)<input type="text" placeholder='Ex.: {"1":5,"2":6,"3":7}' value={formData.unitPassingAverages || ""} onChange={(e) => setFormData({ ...formData, unitPassingAverages: e.target.value || null })} className="mt-1 w-full rounded-lg border border-border bg-card p-2" /></label></div>}
                   <p className="mt-2 text-xs text-muted-foreground">A regra define o critério acadêmico do curso e não altera notas já lançadas.</p>
                 </div>
                 </div>
               </details>
 
-              <details open className="group rounded-2xl border border-border/70 bg-background/45">
+              <details open className="group rounded-lg border border-border/70 bg-background/45">
                 <summary className="cursor-pointer list-none px-4 py-3 text-sm font-black text-foreground marker:hidden">03. Conteúdo, mídia e publicação <span className="ml-1 text-xs font-normal text-muted-foreground">Links, descrição e capa</span></summary>
                 <div className="space-y-6 border-t border-border/70 p-4 sm:p-5">
               <div>
@@ -816,7 +816,7 @@ export default function AdminCursos() {
                   value={formData.googleDriveLinks}
                   onChange={(e) => setFormData({ ...formData, googleDriveLinks: e.target.value })}
                   placeholder="https://drive.google.com/file/d/.../view\nhttps://docs.google.com/document/d/.../edit"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   aria-describedby="course-google-drive-links-help"
                 />
                 <p id="course-google-drive-links-help" className="mt-1 text-xs text-muted-foreground">Insira um link HTTPS por linha. Apenas endereços do Google Drive ou Google Docs serão exibidos aos alunos.</p>
@@ -831,7 +831,7 @@ export default function AdminCursos() {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     placeholder="Descreva os objetivos pedagógicos, gramática abordada, vocabulário e metodologia (ex: modelo ESA)."
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                    className="w-full pl-10 pr-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                   />
                 </div>
                 </div>
@@ -842,14 +842,14 @@ export default function AdminCursos() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-6 py-3 rounded-full border border-border text-foreground font-semibold hover:bg-muted/60 transition"
+                  className="px-6 py-3 rounded-lg border border-border text-foreground font-semibold hover:bg-muted/60 transition"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-bold transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                  className="px-6 py-3 rounded-lg bg-primary hover:bg-[#8F0E15] text-white font-bold transition flex items-center gap-2 shadow-sm disabled:opacity-50"
                 >
                   {saving && <Loader2 className="animate-spin" size={18} />}
                   {editingId ? "Salvar Alterações" : "Criar Curso & Ir para Módulos →"}
@@ -860,7 +860,7 @@ export default function AdminCursos() {
         )}
 
         {/* Listagem de Cursos */}
-        <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-sm overflow-hidden">
+        <div className="bg-card text-card-foreground rounded-lg border border-border shadow-sm overflow-hidden">
           <div className="p-5 sm:p-6 border-b border-border space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -868,40 +868,40 @@ export default function AdminCursos() {
                 <p className="mt-1 text-xs text-muted-foreground">{activeTab === "courses" ? "Consulte, filtre e acesse a estrutura pedagógica de cada curso." : "Cursos arquivados que podem ser restaurados ou excluídos permanentemente."}</p>
               </div>
               <div className="flex items-center gap-2">
-                <div className="flex rounded-xl bg-muted p-1 border border-border">
+                <div className="flex rounded-lg bg-muted p-1 border border-border">
                   <button
                     onClick={() => setActiveTab("courses")}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "courses" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeTab === "courses" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Ativos ({courses.length})
                   </button>
                   <button
                     onClick={() => { setActiveTab("trash"); fetchTrash(); }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Lixeira ({trashCourses.length})
                   </button>
                 </div>
                 {activeTab === "courses" && (
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold text-muted-foreground" aria-live="polite">{filteredCourses.length} de {courses.length} curso(s)</span>
+                  <span className="rounded-lg bg-muted px-3 py-1 text-xs font-bold text-muted-foreground" aria-live="polite">{filteredCourses.length} de {courses.length} curso(s)</span>
                 )}
               </div>
             </div>
             <div className="md:hidden">
-              <details className="rounded-2xl border border-border bg-muted/30 p-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-black text-foreground">Filtros avançados <span className="rounded-full bg-card px-2 py-1 text-[10px] font-bold text-muted-foreground">{[levelFilter !== "all", typeFilter !== "all", modalityFilter !== "all"].filter(Boolean).length} ativo(s)</span></summary>
+              <details className="rounded-lg border border-border bg-muted/30 p-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-black text-foreground">Filtros avançados <span className="rounded-lg bg-card px-2 py-1 text-[10px] font-bold text-muted-foreground">{[levelFilter !== "all", typeFilter !== "all", modalityFilter !== "all"].filter(Boolean).length} ativo(s)</span></summary>
                 <div className="mt-3 grid gap-2">
-                  <label><span className="sr-only">Filtrar por nível</span><select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os níveis</option><option value="A1">Básico · A1</option><option value="A2">Básico · A2</option><option value="B1">Intermediário · B1</option><option value="B2">Intermediário · B2</option><option value="C1">Avançado · C1</option><option value="C2">Avançado · C2</option></select></label>
-                  <label><span className="sr-only">Filtrar por tipo de curso</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os tipos</option>{COURSE_TYPE_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.id}. {opt.label}</option>)}</select></label>
-                  <label><span className="sr-only">Filtrar por modalidade</span><select value={modalityFilter} onChange={(event) => setModalityFilter(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as modalidades</option><option value="none">Sem encontros síncronos</option><option value="online_individual">Online individual</option><option value="online_group">Online em grupo</option><option value="presencial">Presencial</option></select></label>
+                  <label><span className="sr-only">Filtrar por nível</span><select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os níveis</option><option value="A1">Básico · A1</option><option value="A2">Básico · A2</option><option value="B1">Intermediário · B1</option><option value="B2">Intermediário · B2</option><option value="C1">Avançado · C1</option><option value="C2">Avançado · C2</option></select></label>
+                  <label><span className="sr-only">Filtrar por tipo de curso</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os tipos</option>{COURSE_TYPE_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.id}. {opt.label}</option>)}</select></label>
+                  <label><span className="sr-only">Filtrar por modalidade</span><select value={modalityFilter} onChange={(event) => setModalityFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as modalidades</option><option value="none">Sem encontros síncronos</option><option value="online_individual">Online individual</option><option value="online_group">Online em grupo</option><option value="presencial">Presencial</option></select></label>
                 </div>
               </details>
             </div>
             <div className="hidden grid-cols-1 gap-3 sm:grid sm:grid-cols-[minmax(0,1fr)_160px_160px_160px]">
-              <label className="relative block"><span className="sr-only">Buscar cursos</span><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden="true" /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar por título, categoria ou professor" className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
-              <label><span className="sr-only">Filtrar por nível</span><select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os níveis</option><option value="A1">Básico · A1</option><option value="A2">Básico · A2</option><option value="B1">Intermediário · B1</option><option value="B2">Intermediário · B2</option><option value="C1">Avançado · C1</option><option value="C2">Avançado · C2</option></select></label>
-              <label><span className="sr-only">Filtrar por tipo de curso</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os tipos</option>{COURSE_TYPE_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.id}. {opt.label}</option>)}</select></label>
-              <label><span className="sr-only">Filtrar por modalidade</span><select value={modalityFilter} onChange={(event) => setModalityFilter(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as modalidades</option><option value="none">Sem encontros síncronos</option><option value="online_individual">Online individual</option><option value="online_group">Online em grupo</option><option value="presencial">Presencial</option></select></label>
+              <label className="relative block"><span className="sr-only">Buscar cursos</span><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden="true" /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar por título, categoria ou professor" className="h-11 w-full rounded-lg border border-border bg-background pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
+              <label><span className="sr-only">Filtrar por nível</span><select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os níveis</option><option value="A1">Básico · A1</option><option value="A2">Básico · A2</option><option value="B1">Intermediário · B1</option><option value="B2">Intermediário · B2</option><option value="C1">Avançado · C1</option><option value="C2">Avançado · C2</option></select></label>
+              <label><span className="sr-only">Filtrar por tipo de curso</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os tipos</option>{COURSE_TYPE_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.id}. {opt.label}</option>)}</select></label>
+              <label><span className="sr-only">Filtrar por modalidade</span><select value={modalityFilter} onChange={(event) => setModalityFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as modalidades</option><option value="none">Sem encontros síncronos</option><option value="online_individual">Online individual</option><option value="online_group">Online em grupo</option><option value="presencial">Presencial</option></select></label>
             </div>
             {(searchTerm || levelFilter !== "all" || typeFilter !== "all" || modalityFilter !== "all") && (
               <div className="flex items-center justify-between pt-2">
@@ -941,10 +941,10 @@ export default function AdminCursos() {
                   <div key={course.id} className="p-6 hover:bg-muted/60 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-3">
-                        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300">
+                        <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300">
                           Nível {course.level}
                         </span>
-                        <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-black ${getCourseTypeDefinition(course.courseType).className}`}>
+                        <span className={`inline-flex items-center rounded-lg border px-3 py-1 text-xs font-black ${getCourseTypeDefinition(course.courseType).className}`}>
                           {getCourseTypeDefinition(course.courseType).tag}
                         </span>
                         <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1">
@@ -960,7 +960,7 @@ export default function AdminCursos() {
                       <p className="text-sm text-muted-foreground line-clamp-2">{course.description || "Sem descrição informada."}</p>
                       <p className="text-xs font-semibold text-muted-foreground">{getSyncModalityLabel(course.syncModality)}{course.externalRedirectUrl ? " • Ambiente externo vinculado" : ""}</p>
                       <div className="flex flex-wrap items-center gap-2 pt-1" aria-label={`Ofertas do curso ${course.title}`}>
-                        <span className="inline-flex items-center rounded-full border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-black text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">
+                        <span className="inline-flex items-center rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-black text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">
                           {offersLoading ? "Ofertas…" : `${offersByCourse[course.id]?.filter((offer) => !offer.deletedAt).length || 0} oferta(s) ativa(s)`}
                         </span>
                         {!offersLoading && (offersByCourse[course.id]?.filter((offer) => offer.status === "published" && !offer.deletedAt).length || 0) > 0 && <span className="text-[11px] font-bold text-success-600">Catálogo publicado</span>}
@@ -970,19 +970,19 @@ export default function AdminCursos() {
 
                     <div className="flex items-center gap-3">
                       <Link href={`/admin/cursos/${course.id}/modulos`}>
-                        <button className="px-4 py-2 bg-primary/5 hover:bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300 font-bold text-xs rounded-full transition flex items-center gap-1.5">
+                        <button className="px-4 py-2 bg-primary/5 hover:bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300 font-bold text-xs rounded-lg transition flex items-center gap-1.5">
                           <Layers size={14} /> Gerenciar Módulos
                         </button>
                       </Link>
                       <button
                         onClick={() => handleEdit(course)}
-                        className="px-4 py-2 rounded-full bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-lg bg-muted hover:bg-muted text-foreground font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Edit2 size={14} /> Editar
                       </button>
                       <button
                         onClick={() => setCourseToDelete(course)}
-                        className="px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary/15 dark:text-brand-300 font-semibold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-lg bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary/15 dark:text-brand-300 font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Trash2 size={14} /> Excluir
                       </button>
@@ -1010,7 +1010,7 @@ export default function AdminCursos() {
                     <select
                       value={trashCategoryFilter}
                       onChange={(e) => setTrashCategoryFilter(e.target.value)}
-                      className="px-3 py-1.5 rounded-xl border border-border bg-background text-xs font-bold text-foreground focus:ring-primary"
+                      className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-bold text-foreground focus:ring-primary"
                     >
                       <option value="all">Todas as Categorias</option>
                       <option value="Gramática">Gramática & Sintaxe</option>
@@ -1036,11 +1036,11 @@ export default function AdminCursos() {
                         if (selectedTrashIds.length === trashCourses.length) setSelectedTrashIds([]);
                         else setSelectedTrashIds(trashCourses.map((c) => c.id));
                       }}
-                      className="px-3 py-1.5 rounded-full border border-border bg-background text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-bold text-foreground hover:bg-muted transition"
                     >
                       {selectedTrashIds.length === trashCourses.length ? "Desmarcar Todos" : "Selecionar Todos"}
                     </button>
-                    <span className="px-3 py-1 rounded-full bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300 text-xs font-black">
+                    <span className="px-3 py-1 rounded-lg bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300 text-xs font-black">
                       {selectedTrashIds.length} item(ns) selecionado(s)
                     </span>
                   </div>
@@ -1048,21 +1048,21 @@ export default function AdminCursos() {
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("restore")}
-                      className="px-3.5 py-2 rounded-full bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="px-3.5 py-2 rounded-lg bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Restaurar Selecionados
                     </button>
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
                       onClick={() => handleBatchAction("permanent_delete")}
-                      className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
+                      className="btn-destructive min-h-11 px-4 py-2.5 text-base font-bold disabled:opacity-50"
                     >
                       Excluir Selecionados (Definitivo)
                     </button>
                     <button
                       disabled={trashCourses.length === 0 || batchLoading}
                       onClick={() => setShowEmptyTrashModal(true)}
-                      className="px-3.5 py-2 rounded-full bg-primary hover:bg-brand-800 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm flex items-center gap-1.5"
+                      className="btn-destructive min-h-11 px-4 py-2.5 text-base font-bold disabled:opacity-50"
                     >
                       <Trash2 size={14} /> Esvaziar Lixeira
                     </button>
@@ -1089,7 +1089,7 @@ export default function AdminCursos() {
                           />
                           <div className="space-y-1">
                             <div className="flex items-center gap-3">
-                              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300">
+                              <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300">
                                 Excluído Lógico
                               </span>
                               <span className="text-xs text-muted-foreground font-semibold">
@@ -1104,13 +1104,13 @@ export default function AdminCursos() {
                         <div className="flex items-center gap-3 pl-7 md:pl-0">
                           <button
                             onClick={() => handleRestore(course.id)}
-                            className="px-4 py-2 rounded-full bg-success-50 hover:bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300 font-bold text-xs transition flex items-center gap-1.5"
+                            className="px-4 py-2 rounded-lg bg-success-50 hover:bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300 font-bold text-xs transition flex items-center gap-1.5"
                           >
                             Restaurar
                           </button>
                           <button
                             onClick={() => setTrashCourseToPermanentDelete(course)}
-                            className="px-4 py-2 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm"
+                            className="btn-destructive min-h-11 px-4 py-2.5 text-base font-bold"
                           >
                             Excluir Permanentemente
                           </button>
@@ -1126,19 +1126,19 @@ export default function AdminCursos() {
       </div>
       {coverRemovalPending && (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="remove-cover-title">
-          <div className="modal-panel w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
+          <div className="modal-panel w-full max-w-md rounded-lg bg-card text-card-foreground p-6 shadow-lg">
             <h2 id="remove-cover-title" className="text-xl font-black text-foreground">Remover imagem de capa?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">A capa será retirada deste formulário. Para persistir a remoção, confirme salvando o curso.</p>
-            <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setCoverRemovalPending(false)} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="button" onClick={confirmCoverRemoval} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Remover imagem</button></div>
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={() => setCoverRemovalPending(false)} className="min-h-11 rounded-lg border border-border px-4 py-2.5 text-base font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="button" onClick={confirmCoverRemoval} className="btn-destructive min-h-11 px-4 py-2.5 text-base font-bold">Remover imagem</button></div>
           </div>
         </div>
       )}
 
       {courseToDelete && (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-course-title">
-          <div className="modal-panel w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="modal-panel w-full max-w-md rounded-lg bg-card text-card-foreground p-6 shadow-lg border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3 text-primary">
-              <div className="p-3 rounded-xl bg-primary/5 dark:bg-primary/15">
+              <div className="p-3 rounded-lg bg-primary/5 dark:bg-primary/15">
                 <Trash2 size={24} />
               </div>
               <div>
@@ -1149,12 +1149,12 @@ export default function AdminCursos() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               Você está prestes a excluir o curso <strong className="text-foreground">{courseToDelete.title}</strong>. Todos os módulos, aulas e registros associados também serão removidos do sistema.
             </p>
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex flex-col-reverse gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 disabled={deletingCourse}
                 onClick={() => setCourseToDelete(null)}
-                className="px-4 py-2.5 rounded-full border border-border text-foreground font-semibold text-xs hover:bg-muted/60 transition disabled:opacity-50"
+                className="min-h-11 rounded-lg border border-border px-4 py-2.5 text-base font-bold text-foreground hover:bg-muted/60 transition disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1162,7 +1162,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={deletingCourse}
                 onClick={confirmDeleteCourse}
-                className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                className="btn-destructive min-h-11 px-5 py-2.5 text-base font-bold disabled:opacity-50"
               >
                 {deletingCourse && <Loader2 className="animate-spin" size={14} />}
                 {deletingCourse ? "Excluindo..." : "Sim, excluir curso"}
@@ -1175,9 +1175,9 @@ export default function AdminCursos() {
       {/* Modal de Confirmação para Esvaziar Lixeira */}
       {showEmptyTrashModal && (
         <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-panel w-full max-w-md rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
+          <div className="modal-panel w-full max-w-md rounded-lg bg-card text-card-foreground p-6 sm:p-8 shadow-lg border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
-              <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
+              <div className="p-3.5 rounded-lg bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />
               </div>
               <div className="space-y-1">
@@ -1187,12 +1187,12 @@ export default function AdminCursos() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-border">
+            <div className="flex flex-col-reverse gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 disabled={batchLoading}
                 onClick={() => setShowEmptyTrashModal(false)}
-                className="px-5 py-2.5 rounded-full border border-border text-foreground font-bold text-xs hover:bg-muted/60 transition disabled:opacity-50"
+                className="min-h-11 rounded-lg border border-border px-4 py-2.5 text-base font-bold text-foreground hover:bg-muted/60 transition disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1200,7 +1200,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={batchLoading}
                 onClick={handleEmptyTrash}
-                className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white font-black text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                className="btn-destructive min-h-11 px-5 py-2.5 text-base font-bold disabled:opacity-50"
               >
                 {batchLoading && <Loader2 className="animate-spin" size={14} />}
                 {batchLoading ? "Esvaziando..." : "Sim, Esvaziar Tudo"}
@@ -1213,9 +1213,9 @@ export default function AdminCursos() {
       {/* Modal de Confirmação Detalhada para Exclusão Permanente na Lixeira */}
       {trashCourseToPermanentDelete && (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="trash-permanent-delete-title">
-          <div className="modal-panel w-full max-w-lg rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
+          <div className="modal-panel w-full max-w-lg rounded-lg bg-card text-card-foreground p-6 sm:p-8 shadow-lg border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
-              <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
+              <div className="p-3.5 rounded-lg bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />
               </div>
               <div className="space-y-1">
@@ -1226,7 +1226,7 @@ export default function AdminCursos() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/80 bg-muted/50 p-4 space-y-3">
+            <div className="rounded-lg border border-border/80 bg-muted/50 p-4 space-y-3">
               <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">Detalhes do Curso Selecionado</p>
               <div className="space-y-1">
                 <p className="text-base font-bold text-foreground">{trashCourseToPermanentDelete.title}</p>
@@ -1244,12 +1244,12 @@ export default function AdminCursos() {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-border">
+            <div className="flex flex-col-reverse gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 disabled={deletingCourse}
                 onClick={() => setTrashCourseToPermanentDelete(null)}
-                className="px-5 py-2.5 rounded-full border border-border text-foreground font-bold text-xs hover:bg-muted/60 transition disabled:opacity-50"
+                className="min-h-11 rounded-lg border border-border px-4 py-2.5 text-base font-bold text-foreground hover:bg-muted/60 transition disabled:opacity-50"
               >
                 Cancelar e Manter na Lixeira
               </button>
@@ -1257,7 +1257,7 @@ export default function AdminCursos() {
                 type="button"
                 disabled={deletingCourse}
                 onClick={() => handlePermanentDelete(trashCourseToPermanentDelete.id)}
-                className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white font-black text-xs transition flex items-center gap-2 shadow-md shadow-primary/20 disabled:opacity-50"
+                className="btn-destructive min-h-11 px-5 py-2.5 text-base font-bold disabled:opacity-50"
               >
                 {deletingCourse && <Loader2 className="animate-spin" size={14} />}
                 {deletingCourse ? "Excluindo..." : "Sim, Excluir Definitivamente"}

@@ -148,11 +148,20 @@ src={previewUrl}
               )}
             </div>
 
+            <section aria-labelledby="material-next-step" className="rounded-lg border border-[#0B1F3A]/25 bg-white p-5 dark:border-border dark:bg-card">
+              <h2 id="material-next-step" className="text-xl font-bold text-[#0B1F3A] dark:text-foreground">Quer usar este material com acompanhamento?</h2>
+              <p className="mt-2 text-base leading-7 text-muted-foreground">Na aula experimental gratuita online, de cerca de 30 minutos, eu confirmo seu nível em conversa e indico por onde continuar — sem compromisso de matrícula.</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link href="/contato#experimental" className="btn-primary inline-flex min-h-12 items-center justify-center">Montar mensagem da experimental</Link>
+                <Link href="/teste-de-nivel" className="btn-secondary inline-flex min-h-12 items-center justify-center">Fazer o teste de nível gratuito</Link>
+              </div>
+            </section>
+
             <MaterialCommentsSection materialId={material.id} />
 
             <section className="mt-12 border-t border-border pt-10 dark:border-border">
               <h2 className="text-2xl font-bold text-foreground dark:text-foreground mb-6">Materiais Relacionados</h2>
-              <Suspense fallback={<p className="text-base text-muted-foreground">Carregando relacionados...</p>}>
+              <Suspense fallback={<p role="status" className="text-base text-muted-foreground">Carregando relacionados...</p>}>
                 <RelatedMaterialsList materialId={material.id} category={material.category} level={material.level} />
               </Suspense>
             </section>
@@ -193,7 +202,7 @@ async function RelatedMaterialsList({ materialId, category, level }: { materialI
               <SaveMaterialButton materialId={item.id} initialSaved={savedMaterialIds.includes(item.id)} />
             </div>
           </div>
-          <Link href={`/materiais/${item.id}`} className="block min-h-11 rounded-lg py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <Link href={`/materiais/${item.id}`} aria-label={`Ver detalhes de ${item.title}`} className="block min-h-11 rounded-lg py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <h3 className="break-words text-base font-bold text-foreground dark:text-foreground group-hover:text-primary transition-colors line-clamp-2 dark:group-hover:text-brand-300">
               {item.title}
             </h3>
@@ -218,7 +227,7 @@ export default async function MaterialPage({
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-muted-foreground dark:bg-background dark:text-muted-foreground">
-          <p>Carregando material...</p>
+          <p role="status">Carregando material...</p>
         </div>
       }
     >

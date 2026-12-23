@@ -28,7 +28,7 @@ export default function MateriaisPage() {
   const [selectedLevel, setSelectedLevel] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [page, setPage] = useState(1);
-  const [meta, setMeta] = useState({ page: 1, pageSize: 24, total: 0, hasMore: false });
+  const [meta, setMeta] = useState({ page: 1, pageSize: 12, total: 0, hasMore: false });
   const [facets, setFacets] = useState({ levels: [] as string[], categories: [] as string[] });
   const [completedMaterialIds, setCompletedMaterialIds] = useState<number[]>([]);
   const [retryCount, setRetryCount] = useState(0);
@@ -46,7 +46,7 @@ export default function MateriaisPage() {
   useEffect(() => {
     const controller = new AbortController();
     const requestId = ++requestIdRef.current;
-    const params = new URLSearchParams({ page: String(page), pageSize: "24" });
+    const params = new URLSearchParams({ page: String(page), pageSize: "12" });
     if (searchQuery.trim()) params.set("search", searchQuery.trim());
     if (selectedLevel !== "all") params.set("level", selectedLevel);
     if (selectedCategory !== "all") params.set("category", selectedCategory);
@@ -60,7 +60,7 @@ export default function MateriaisPage() {
         if (!res.ok) throw new Error(data.error || "Não foi possível carregar os materiais.");
         if (requestId !== requestIdRef.current) return;
         setMateriais((current) => page === 1 ? data.materials || [] : [...current, ...(data.materials || [])]);
-        setMeta(data.meta || { page, pageSize: 24, total: 0, hasMore: false });
+        setMeta(data.meta || { page, pageSize: 12, total: 0, hasMore: false });
         setFacets({ levels: data.facets?.levels || [], categories: data.facets?.categories || [] });
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -140,15 +140,19 @@ export default function MateriaisPage() {
                   id="material-search"
                   type="search"
                   value={searchInput}
+                  aria-describedby="material-search-hint"
                   onChange={(e) => setSearchInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Escape" && searchInput) { e.preventDefault(); setSearchInput(""); } }}
                   placeholder="Pesquisar material por título ou tema..."
-                  className="w-full h-12 pl-12 pr-4 rounded-lg border border-border dark:border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-base transition bg-muted/50 dark:bg-muted dark:text-foreground"
+                  className="w-full h-12 pl-12 pr-4 rounded-lg border border-border dark:border-border focus:border-primary focus:ring-2 focus:ring-primary/30 text-base transition bg-muted/50 dark:bg-muted dark:text-foreground"
                 />
+                <p id="material-search-hint" className="mt-2 text-base text-muted-foreground">Busca por título ou tema; Esc limpa a busca. Os materiais em destaque somem enquanto há filtro ativo.</p>
               </div>
 
-              <div className="flex flex-wrap gap-4 items-center justify-between pt-2" role="group" aria-label="Filtros da biblioteca">
-                <div className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
-                  <span className="text-base font-bold uppercase text-muted-foreground flex items-center gap-1">
+              <div className="flex flex-wrap gap-4 items-center justify-between pt-2">
+                <fieldset className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
+                  <legend className="sr-only">Filtrar por nível</legend>
+                  <span aria-hidden="true" className="text-base font-bold uppercase text-muted-foreground flex items-center gap-1">
                     <Filter size={14} aria-hidden="true" /> Nível:
                   </span>
                   <button
@@ -174,10 +178,11 @@ export default function MateriaisPage() {
                       {niv}
                     </button>
                   ))}
-                </div>
+                </fieldset>
 
-                <div className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
-                  <span className="text-base font-bold uppercase text-muted-foreground">Categoria:</span>
+                <fieldset className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
+                  <legend className="sr-only">Filtrar por categoria</legend>
+                  <span aria-hidden="true" className="text-base font-bold uppercase text-muted-foreground">Categoria:</span>
                   <button
                     type="button"
                     aria-pressed={selectedCategory === "all"}
@@ -201,8 +206,11 @@ export default function MateriaisPage() {
                       {cat}
                     </button>
                   ))}
-                </div>
+                </fieldset>
               </div>
+              {filtroAtivo && (
+                <button type="button" onClick={() => { setSearchInput(""); setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setPage(1); }} className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#0B1F3A] px-4 py-2 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar busca e filtros</button>
+              )}
             </div>
           </div>
         </div>
@@ -222,7 +230,7 @@ export default function MateriaisPage() {
           </div>
 
           {loading ? (
-            <div className="divide-y divide-border border-y border-border" aria-busy="true" aria-label="Carregando materiais...">
+            <div className="divide-y divide-border border-y border-border" aria-busy="true" role="status" aria-label="Carregando materiais...">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} className="flex flex-col gap-4 py-6 sm:flex-row sm:items-start">
                   <div className="h-12 w-12 shrink-0 animate-pulse rounded-lg bg-muted dark:bg-muted" />
@@ -260,6 +268,7 @@ export default function MateriaisPage() {
               action={
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button
+                    type="button"
                     onClick={() => { setSearchInput(""); setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setPage(1); }}
                     className="btn-primary inline-flex min-h-12 items-center justify-center"
                   >
@@ -304,7 +313,7 @@ export default function MateriaisPage() {
 
                     <div className="flex shrink-0 flex-col gap-2 sm:w-48">
                       {sessionStatus === "unauthenticated" && <MaterialLoginLock materialId={Number(material.id)} />}
-                      <Link href={`/materiais/${material.id}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-primary/90 hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-[#B5121B]">
+                      <Link href={`/materiais/${material.id}`} aria-label={`Visualizar material: ${material.title}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-4 py-3 text-base font-semibold text-white shadow-[3px_3px_0_rgba(11,31,58,0.22)] transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                         <Eye size={18} aria-hidden="true" />
                         <span>Visualizar material</span>
                       </Link>

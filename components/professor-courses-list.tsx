@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MoreVertical, Edit2, Trash2, Eye, Loader2, AlertCircle, Search, Download, FileText, Check, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useModalA11y } from "@/components/use-modal-a11y";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { escapeCsvCell } from "@/lib/csv";
@@ -33,6 +34,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id?: number; title?: string }>({
     isOpen: false,
   });
+  const deletePanelRef = useModalA11y(deleteModal.isOpen, () => setDeleteModal({ isOpen: false }));
 
   const filteredCourses = useMemo(() => {
     return courses.filter((c) => {
@@ -202,12 +204,12 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
           <table>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Título do Curso</th>
-                <th>Nível</th>
-                <th>Categoria</th>
-                <th>Módulos</th>
-                <th>Status</th>
+                <th scope="col">ID</th>
+                <th scope="col">Título do Curso</th>
+                <th scope="col">Nível</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Módulos</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -253,7 +255,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             variant="outline"
             size="sm"
             onClick={exportCSV}
-            className="rounded-full text-xs font-bold gap-1.5 border-border hover:bg-muted"
+            className="rounded-lg text-xs font-bold gap-1.5 border-border hover:bg-muted"
           >
             <Download size={13} /> CSV
           </Button>
@@ -261,7 +263,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             variant="outline"
             size="sm"
             onClick={exportPDF}
-            className="rounded-full text-xs font-bold gap-1.5 border-border hover:bg-muted"
+            className="rounded-lg text-xs font-bold gap-1.5 border-border hover:bg-muted"
           >
             <FileText size={13} /> PDF com Logotipo
           </Button>
@@ -441,13 +443,13 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
 
       {/* Modal de Confirmação de Exclusão Definitiva */}
       {deleteModal.isOpen && (
-        <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-panel w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
+        <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeleteModal({ isOpen: false }); }}>
+          <div ref={deletePanelRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="delete-course-title" aria-describedby="delete-course-description" className="modal-panel outline-none w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 text-primary">
               <AlertCircle size={28} />
-              <h3 className="text-lg font-black text-foreground">Exclusão Definitiva de Curso</h3>
+              <h3 id="delete-course-title" className="text-lg font-black text-foreground">Exclusão Definitiva de Curso</h3>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p id="delete-course-description" className="text-base text-muted-foreground leading-relaxed">
               Tem certeza absoluta que deseja excluir permanentemente o curso <strong className="text-foreground">&quot;{deleteModal.title}&quot;</strong>? Esta ação apagará todos os dados associados do banco de dados e não poderá ser desfeita.
             </p>
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
