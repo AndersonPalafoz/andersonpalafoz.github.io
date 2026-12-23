@@ -9,6 +9,8 @@ const navigation = [
   ["Início", "/"],
   ["Sobre", "/sobre"],
   ["Cursos", "/cursos"],
+  ["Níveis A1–B2", "/niveis"],
+  ["Salvador e online", "/salvador"],
   ["Planos e preços", "/planos"],
   ["Materiais", "/materiais"],
   ["Blog", "/blog"],

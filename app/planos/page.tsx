@@ -103,6 +103,9 @@ export default function PlanosPage() {
                 <MessageCircle size={18} aria-hidden="true" />
                 Quero a presencial
               </TrackedWhatsAppLink>
+              <Link href="/salvador" className="mt-3 inline-flex min-h-11 items-center justify-center text-base font-bold text-primary underline underline-offset-4 hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
+                Como funciona em Salvador e online
+              </Link>
             </article>
 
             {/* Turma online */}

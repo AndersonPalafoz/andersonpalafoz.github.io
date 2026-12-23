@@ -196,8 +196,10 @@ export default async function CursosPage() {
               </article>
             ))}
           </div>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link href="/teste-de-nivel" className="btn-primary inline-flex min-h-12 items-center justify-center">Fazer o teste de nível gratuito</Link>
+            <Link href="/niveis" className="btn-secondary inline-flex min-h-12 items-center justify-center">Entender os níveis A1–B2</Link>
+            <Link href="/salvador" className="btn-secondary inline-flex min-h-12 items-center justify-center">Presencial em Salvador e online</Link>
             <Link href="/planos" className="btn-secondary inline-flex min-h-12 items-center justify-center">Ver planos e preços</Link>
           </div>
         </div>

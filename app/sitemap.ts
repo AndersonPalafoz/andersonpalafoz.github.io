@@ -16,6 +16,8 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
   { path: "/objetivos/viagem-e-conversacao", priority: 0.8, changeFrequency: "monthly" },
   { path: "/objetivos/jovens-e-reforco-escolar", priority: 0.8, changeFrequency: "monthly" },
   { path: "/objetivos/comecar-do-zero", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/salvador", priority: 0.85, changeFrequency: "monthly" },
+  { path: "/niveis", priority: 0.8, changeFrequency: "monthly" },
   { path: "/materiais", priority: 0.8, changeFrequency: "weekly" },
   { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
   { path: "/teste-de-nivel", priority: 0.8, changeFrequency: "monthly" },
