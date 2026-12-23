@@ -53,18 +53,20 @@ export async function POST(req: Request) {
 
     const inserted = await db.insert(contactMessages).values({ name, email, subject, message }).returning();
     const emailConfigured = Boolean(process.env.RESEND_API_KEY);
+    let confirmResult: PromiseSettledResult<Awaited<ReturnType<typeof sendEmailNotification>>> | undefined;
     if (emailConfigured) {
       const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      await Promise.allSettled([
+      [, confirmResult] = await Promise.allSettled([
         sendEmailNotification({ to: CONTACT_EMAIL, subject: `[Site] ${subject} — ${name}`,
           htmlContent: `<p><strong>${esc(name)}</strong> (${esc(email)}) enviou pelo site:</p><p>${esc(message).replace(/\n/g, "<br/>")}</p>`,
-          textContent: `${name} (${email}) enviou pelo site:\n\n${message}` }),
+          textContent: `${name} (${email}) enviou pelo site:\n\n${message}`, replyTo: email }),
         sendEmailNotification({ to: email, subject: "Recebi sua mensagem — Anderson Palafoz",
           htmlContent: `<p>Olá, ${esc(name)}! Recebi sua mensagem pelo site e respondo em até 24 horas úteis.</p><p>Enquanto isso: <a href="https://andersonpalafoz.vercel.app/faq">perguntas frequentes</a> · <a href="https://andersonpalafoz.vercel.app/teste-de-nivel">teste de nível gratuito</a> · <a href="https://andersonpalafoz.vercel.app/planos">planos</a>.</p><p>Mensagem automática de confirmação. Seus dados são usados só para responder este contato.</p>`,
           textContent: `Olá, ${name}! Recebi sua mensagem pelo site e respondo em até 24 horas úteis. FAQ: https://andersonpalafoz.vercel.app/faq — Mensagem automática de confirmação.` }),
       ]);
     }
-    return NextResponse.json({ success: true, message: inserted[0], emailConfirmation: emailConfigured });
+    const confirmationSent = emailConfigured && confirmResult.status === "fulfilled" && confirmResult.value.success;
+    return NextResponse.json({ success: true, message: inserted[0], emailConfirmation: confirmationSent });
   } catch (error) {
     console.error("Erro ao salvar mensagem de contato:", error);
     return NextResponse.json({ error: "Erro interno ao processar a mensagem." }, { status: 500 });

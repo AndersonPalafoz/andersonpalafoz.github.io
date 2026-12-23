@@ -5,15 +5,17 @@ export type EmailOptions = {
   subject: string;
   htmlContent: string;
   textContent?: string;
+  replyTo?: string;
 };
 
-export async function sendEmailNotification({ to, subject, htmlContent, textContent }: EmailOptions) {
+export type EmailResult = { success: boolean; configured: boolean; dispatchedTo: string };
+
+export async function sendEmailNotification({ to, subject, htmlContent, textContent, replyTo }: EmailOptions): Promise<EmailResult> {
   // Em ambiente de produção ou desenvolvimento, registra e dispara notificação por e-mail.
   // Caso RESEND_API_KEY esteja disponível, pode integrar com Resend facilmente.
-  console.log(`[Email Notification] Para: ${to} | Assunto: ${subject}`);
-  
   const apiKey = process.env.RESEND_API_KEY;
-  if (apiKey) {
+  if (!apiKey) return { success: false, configured: false, dispatchedTo: to };
+  {
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -27,21 +29,20 @@ export async function sendEmailNotification({ to, subject, htmlContent, textCont
           subject,
           html: htmlContent,
           text: textContent || htmlContent.replace(/<[^>]*>?/gm, ""),
+          ...(replyTo ? { reply_to: replyTo } : {}),
         }),
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        console.error("Resend API error:", errorData);
-      } else {
-        console.log("E-mail disparado com sucesso via Resend.");
+        console.error("Resend API error:", response.status);
+        return { success: false, configured: true, dispatchedTo: to };
       }
-    } catch (err) {
-      console.error("Falha ao conectar com serviço de e-mail:", err);
+      return { success: true, configured: true, dispatchedTo: to };
+    } catch {
+      console.error("Falha ao conectar com serviço de e-mail.");
+      return { success: false, configured: true, dispatchedTo: to };
     }
   }
-
-  return { success: true, dispatchedTo: to };
 }
 
 export async function notifyStudentAndTeacher({
@@ -65,7 +66,7 @@ export async function notifyStudentAndTeacher({
       sendEmailNotification({
         to: studentEmail,
         subject: `[Aluno] ${subject}`,
-        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${studentName || "Aluno(a)"}!</h2>${messageHtml}<hr/><p style="font-size:12px;color:#666">Anderson Palafoz — Ensino de Inglês</p></div>`,
+        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${studentName || "Aluno(a)"}!</h2>${messageHtml}<hr/><p style="font-size:16px;color:#666">Anderson Palafoz — Ensino de Inglês</p></div>`,
       })
     );
   }
@@ -74,7 +75,7 @@ export async function notifyStudentAndTeacher({
       sendEmailNotification({
         to: teacherEmail,
         subject: `[Professor] ${subject}`,
-        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${teacherName || "Professor(a)"}!</h2>${messageHtml}<hr/><p style="font-size:12px;color:#666">Anderson Palafoz — Painel do Professor</p></div>`,
+        htmlContent: `<div style="font-family:sans-serif;color:#333;line-height:1.6"><h2>Olá, ${teacherName || "Professor(a)"}!</h2>${messageHtml}<hr/><p style="font-size:16px;color:#666">Anderson Palafoz — Painel do Professor</p></div>`,
       })
     );
   }
