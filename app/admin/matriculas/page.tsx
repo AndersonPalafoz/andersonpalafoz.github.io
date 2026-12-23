@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useModalA11y } from "@/components/use-modal-a11y";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 interface StudentOption {
   id: number;
@@ -97,6 +98,7 @@ export default function AdminEnrollmentsPage() {
       return matchesStatus && (!normalizedSearch || searchable.includes(normalizedSearch));
     });
   }, [data, search, statusFilter]);
+  const enrollmentsPagination = useListPagination(filteredEnrollments, 20, [search, statusFilter]);
 
   const handleEnroll = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -268,7 +270,7 @@ export default function AdminEnrollmentsPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {filteredEnrollments.map((enrollment) => {
+              {enrollmentsPagination.pageItems.map((enrollment) => {
                 const isCancelled = enrollment.status === "cancelled";
                 return (
                   <div key={enrollment.id} className={`flex flex-col gap-4 rounded-lg border p-4 transition sm:flex-row sm:items-center sm:justify-between ${isCancelled ? "border-border bg-background opacity-75" : "border-border bg-card text-card-foreground hover:border-primary/25"}`}>
@@ -298,6 +300,7 @@ export default function AdminEnrollmentsPage() {
                   </div>
                 );
               })}
+              <ListPagination {...enrollmentsPagination} onPageChange={enrollmentsPagination.setPage} itemLabel="matrículas" />
             </div>
           )}
         </section>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Clock, Mail, MessageSquare, Reply, Search, Trash2, User, Loader2, Filter, X } from "lucide-react";
 import { toast } from "sonner";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 interface ContactMessageItem {
   id: number;
@@ -118,6 +119,7 @@ export default function AdminMessagesPage() {
   });
 
   const unreadCount = messages.filter(m => !m.isRead).length;
+  const messagesPagination = useListPagination(filteredMessages, 20, [searchQuery, filterStatus]);
 
   return (
     <div className="min-h-screen bg-background py-12 px-4 md:px-8 lg:px-12">
@@ -162,19 +164,19 @@ export default function AdminMessagesPage() {
             <Filter size={16} className="text-muted-foreground" />
             <button
               aria-pressed={filterStatus === "all"} onClick={() => setFilterStatus("all")}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`inline-flex min-h-11 items-center px-4 py-2 rounded-lg text-base font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Todas ({messages.length})
             </button>
             <button
               aria-pressed={filterStatus === "unread"} onClick={() => setFilterStatus("unread")}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`inline-flex min-h-11 items-center px-4 py-2 rounded-lg text-base font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Não lidas ({unreadCount})
             </button>
             <button
               aria-pressed={filterStatus === "read"} onClick={() => setFilterStatus("read")}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`inline-flex min-h-11 items-center px-4 py-2 rounded-lg text-base font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Lidas ({messages.length - unreadCount})
             </button>
@@ -199,8 +201,8 @@ export default function AdminMessagesPage() {
                 <p>Nenhuma mensagem encontrada.</p>
               </div>
             ) : (
-              <div className="divide-y divide-border max-h-[600px] overflow-y-auto">
-                {filteredMessages.map((msg) => (
+              <div className="divide-y divide-border">
+                {messagesPagination.pageItems.map((msg) => (
                   <button
                     type="button"
                     key={msg.id}
@@ -227,6 +229,7 @@ export default function AdminMessagesPage() {
                     </div>
                   </button>
                 ))}
+                <div className="px-4 pb-4"><ListPagination {...messagesPagination} onPageChange={messagesPagination.setPage} itemLabel="mensagens" /></div>
               </div>
             )}
           </div>
@@ -247,7 +250,7 @@ export default function AdminMessagesPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleToggleRead(selectedMessage.id, selectedMessage.isRead)}
-                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="inline-flex min-h-11 items-center px-3 py-1.5 rounded-lg border border-border text-base font-bold text-foreground hover:bg-muted transition"
                     >
                       {selectedMessage.isRead ? "Marcar como não lida" : "Marcar como lida"}
                     </button>
@@ -294,14 +297,14 @@ export default function AdminMessagesPage() {
                     <button
                       type="button"
                       onClick={() => setReplyText("")}
-                      className="px-5 py-2.5 rounded-lg border border-border text-sm font-bold text-foreground hover:bg-muted transition"
+                      className="inline-flex min-h-11 items-center px-5 py-2.5 rounded-lg border border-border text-base font-bold text-foreground hover:bg-muted transition"
                     >
                       Limpar
                     </button>
                     <button
                       type="submit"
                       disabled={replying || !replyText.trim()}
-                      className="inline-flex items-center gap-2 bg-primary hover:bg-[#8F0E15] text-white px-6 py-2.5 rounded-lg text-sm font-bold transition shadow-sm disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center gap-2 bg-primary hover:bg-[#8F0E15] text-white px-6 py-2.5 rounded-lg text-base font-bold transition shadow-sm disabled:opacity-50"
                     >
                       {replying ? <><Loader2 size={16} className="animate-spin" /> Registrando resposta...</> : <><Reply size={16} /> Registrar resposta</>}
                     </button>

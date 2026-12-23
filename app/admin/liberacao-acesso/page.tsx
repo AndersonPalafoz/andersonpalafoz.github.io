@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useModalA11y } from "@/components/use-modal-a11y";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface GrantRecord {
   id: number;
@@ -125,9 +126,9 @@ export default function AdminManualAccessPage() {
     return list;
   }, [grants, historySearchQuery, typeFilter, sortBy]);
 
+  const [pendingRevoke, setPendingRevoke] = useState<GrantRecord | null>(null);
   const handleRevoke = async (grant: GrantRecord) => {
     if (grant.source === "compra") return;
-    if (!window.confirm(`Revogar a cortesia de ${grant.userName || grant.userEmail || "este aluno"}? Se nenhuma compra ou turma sustentar o acesso, a matrícula da cortesia é cancelada e o acesso sai na hora.`)) return;
     try {
       setRevokingId(grant.id);
       const res = await fetch(`/api/admin/manual-access/${grant.id}`, { method: "DELETE" });
@@ -311,7 +312,7 @@ export default function AdminManualAccessPage() {
                     {g.source === "compra" ? (
                       <span className="shrink-0 text-base font-semibold text-muted-foreground">Compra não se revoga aqui</span>
                     ) : (
-                      <Button variant="destructive" onClick={() => void handleRevoke(g)} disabled={revokingId === g.id} className="min-h-11 w-full shrink-0 gap-1.5 text-base font-bold sm:w-auto">
+                      <Button variant="destructive" onClick={() => setPendingRevoke(g)} disabled={revokingId === g.id} className="min-h-11 w-full shrink-0 gap-1.5 text-base font-bold sm:w-auto">
                         {revokingId === g.id ? <Loader2 className="animate-spin" size={16} /> : null}
                         Revogar cortesia
                       </Button>
@@ -343,6 +344,7 @@ export default function AdminManualAccessPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog open={pendingRevoke !== null} title="Revogar cortesia?" description={pendingRevoke ? `Revogar a cortesia de ${pendingRevoke.userName || pendingRevoke.userEmail || "este aluno"}? Se nenhuma compra ou turma sustentar o acesso, a matrícula da cortesia é cancelada e o acesso sai na hora.` : ""} confirmLabel="Revogar cortesia" busyLabel="Revogando…" busy={pendingRevoke !== null && revokingId === pendingRevoke.id} onCancel={() => setPendingRevoke(null)} onConfirm={() => { const grant = pendingRevoke; setPendingRevoke(null); if (grant) void handleRevoke(grant); }} />
     </div>
   );
 }

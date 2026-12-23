@@ -22,7 +22,9 @@ describe("moderação de comentários do blog", () => {
 
   it("exige confirmação e oferece resposta oficial no painel", () => {
     const page = read("app/admin/reviews/page.tsx");
-    expect(page).toContain("window.confirm");
+    expect(page).toContain("ConfirmDialog");
+    expect(page).toContain("Excluir comentário?");
+    expect(page).not.toContain("window.confirm");
     expect(page).toContain("Responder com Selo");
     expect(page).toContain("Comentário ocultado.");
   });
