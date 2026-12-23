@@ -80,10 +80,18 @@ describe("logo antiga fora das telas", () => {
     expect(brandRoute).toContain('"logo-icone-p-branco-vermelho-v2.png": () => import("@/lib/brand-data/logo-icone-p-branco-vermelho-v2")');
   });
 
-  it("login sem caixa branca e ícone azul v3 no shell, recibo e impressão", () => {
-    expect(read("app/login/page.tsx")).not.toContain("bg-white object-contain");
+  it("logo sem selo-caixa: contorno branco seguindo o desenho só no escuro", () => {
+    // Header, rodapé e login: solta no claro, variante com contorno no escuro.
+    expect(read("components/navbar.tsx")).toContain("BRAND_ASSETS.compactOutline");
+    expect(read("components/footer.tsx")).toContain("BRAND_ASSETS.horizontalOutline");
+    expect(read("app/login/page.tsx")).toContain("BRAND_ASSETS.compactOutline");
+    for (const path of ["components/navbar.tsx", "components/footer.tsx", "app/login/page.tsx", "app/dashboard/dashboard-shell.tsx", "app/globals.css"]) {
+      expect(read(path)).not.toContain("brand-logo-badge");
+    }
+    // Sidebar azul-marinho sempre: ícone com contorno. Recibo/impressão
+    // em fundo claro mantêm o ícone azul v3.
+    expect(read("app/dashboard/dashboard-shell.tsx")).toContain("BRAND_ASSETS.iconOutline");
     for (const path of [
-      "app/dashboard/dashboard-shell.tsx",
       "app/pagamento/recibo/[id]/page.tsx",
       "components/professor-courses-list.tsx",
     ]) {
