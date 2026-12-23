@@ -12,6 +12,7 @@ import { StreakBadge } from "@/components/streak-badge";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
 
 const navLinks = [
+  { href: "/", label: "Início" },
   { href: "/sobre", label: "Sobre" },
   { href: "/cursos", label: "Cursos" },
   { href: "/planos", label: "Planos" },
@@ -365,7 +366,6 @@ export function Navbar() {
           {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
             {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-full bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
             <div className="grid gap-1 min-[560px]:grid-cols-2">
-              <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={linkClass("/")} onClick={() => setIsOpen(false)}>Início</Link>
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.label}</Link>)}
             </div>
             <div className="mt-3 grid gap-2 border-t border-border dark:border-border pt-3">
