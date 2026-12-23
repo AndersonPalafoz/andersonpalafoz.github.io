@@ -406,8 +406,8 @@ export default function DiretorioAlunosPage() {
                   ))}
                 </ul>
               )}
-              <div className="max-h-96 overflow-auto rounded-xl border border-border dark:border-border">
-                <table className="w-full text-left text-base">
+              <div className="max-h-96 overflow-x-auto overflow-y-auto rounded-xl border border-border dark:border-border">
+                <table className="w-full min-w-[36rem] text-left text-base">
                   <thead>
                     <tr className="border-b border-border dark:border-border">
                       <th className="px-3 py-2">Linha</th>

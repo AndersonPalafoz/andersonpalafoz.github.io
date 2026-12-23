@@ -23,7 +23,7 @@ export default async function ProfessorCoursesPage() {
   return (
     <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
-        <header className="dashboard-hero rounded-3xl p-5 sm:p-8">
+        <header className="dashboard-hero rounded-lg p-5 sm:p-8">
           <Link href="/professor" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">

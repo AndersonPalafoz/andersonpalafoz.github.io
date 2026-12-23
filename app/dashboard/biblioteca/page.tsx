@@ -47,14 +47,14 @@ export default async function BibliotecaPage() {
           {materiais.map((material) => (
             <div
               key={material.id}
-              className="flex flex-col gap-4 rounded-2xl border border-border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-border dark:bg-card sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-border dark:bg-card sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-border bg-muted dark:border-border dark:bg-muted">
                   <FileText className="text-primary" size={20} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold truncate font-black text-foreground dark:text-foreground">
+                  <h3 className="break-words font-black text-foreground dark:text-foreground">
                     {material.title}
                   </h3>
                   <p className="text-sm text-muted-foreground dark:text-muted-foreground">

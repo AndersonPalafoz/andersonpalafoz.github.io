@@ -128,13 +128,13 @@ export default function AdminCouponsPage() {
       </header>
 
       <main className="page-container py-8">
-        <section className="mb-6 grid gap-3 rounded-3xl border border-brand-100 bg-brand-50/70 p-4 dark:border-stone-800/60 dark:bg-stone-900/20 sm:grid-cols-3 sm:p-5" aria-label="Fluxo seguro de cupons">
+        <section className="mb-6 grid gap-3 rounded-lg border border-brand-100 bg-brand-50/70 p-4 dark:border-stone-800/60 dark:bg-stone-900/20 sm:grid-cols-3 sm:p-5" aria-label="Fluxo seguro de cupons">
           <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">1 · Configurar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Escolha um desconto percentual ou fixo; os dois não podem coexistir.</p></div>
           <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">2 · Limitar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Defina resgates e validade quando a campanha exigir controle.</p></div>
           <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">3 · Acompanhar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Desative cupons quando necessário; a operação é sincronizada com Stripe.</p></div>
         </section>
         <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
-        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/5 text-primary"><Plus size={20} /></div><div><h2 className="font-black">Novo cupom</h2><p className="text-xs text-muted-foreground">Sincronizado no Stripe</p></div></div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div><label className="mb-1 block text-xs font-bold text-muted-foreground">Código</label><Input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder="EX: BEMVINDO10" required maxLength={64} /></div>
@@ -146,7 +146,7 @@ export default function AdminCouponsPage() {
           </form>
         </section>
 
-        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between gap-3"><div><h2 className="font-black">Cupons registrados</h2><p className="text-xs text-muted-foreground">Últimos 100 registros persistidos</p></div><span className="rounded-full bg-primary/5 px-3 py-1 text-xs font-black text-primary">{coupons.length}</span></div>
           <div className="mb-5 grid gap-3 rounded-2xl border border-border bg-muted/30 p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
             <label className="relative block"><Search size={15} className="absolute left-3 top-3 text-muted-foreground" /><Input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Buscar por código" aria-label="Buscar cupons por código" className="pl-9" /></label>
