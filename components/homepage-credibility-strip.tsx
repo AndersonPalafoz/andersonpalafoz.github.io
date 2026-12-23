@@ -16,7 +16,7 @@ export function HomepageCredibilityStrip() {
       >
         {credentials.map(([title, detail]) => (
           <li key={title} className="border-l-2 border-primary pl-4">
-            <strong className="block text-base font-black leading-6 text-foreground">{title}</strong>
+            <strong className="block text-base font-black leading-6 text-[#0B1F3A] dark:text-[#F3F4F6]">{title}</strong>
             <span className="mt-1 block text-base leading-6 text-[#595959] dark:text-[#C4C4C4]">{detail}</span>
           </li>
         ))}

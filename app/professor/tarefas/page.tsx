@@ -911,8 +911,8 @@ export default function TeacherTasksPage() {
 
         {/* Modal de Confirmação de Exclusão */}
         {deleteModalOpen && activityToDelete && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="max-w-md w-full rounded-3xl p-6 shadow-2xl border border-border bg-white space-y-4 animate-in fade-in zoom-in-95 max-h-[90dvh] overflow-y-auto text-foreground dark:bg-muted dark:text-white">
+          <div className="modal-overlay" role="dialog" aria-modal="true">
+            <div className="modal-panel max-w-md w-full rounded-3xl p-6 shadow-2xl border border-border bg-white space-y-4 animate-in fade-in zoom-in-95 text-foreground dark:bg-muted dark:text-white">
               <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
                 <AlertTriangle size={24} />
               </div>

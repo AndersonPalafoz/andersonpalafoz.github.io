@@ -4,6 +4,7 @@ import { validateAssessmentImage } from "@/lib/assessment-image";
 import { uploadEducationalImage } from "@/lib/media-image";
 import { uploadLearningAudio } from "@/lib/learning-storage";
 import { UploadValidationError } from "@/lib/upload-content";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +12,7 @@ export async function POST(req: Request) {
     if (!session) {
       return NextResponse.json({ error: "Acesso não autorizado" }, { status: 403 });
     }
+    if (!(await allowLimitedRequest("upload-user", String(session.user.id ?? session.user.email), 30))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
     const formData = await req.formData();
     const file = formData.get("file");

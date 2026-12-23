@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users } from "@/drizzle/schema";
 import { requireSuperAdmin } from "@/lib/admin-auth";
+import { escapeCsvCell } from "@/lib/csv";
 
 export const dynamic = "force-dynamic";
 
@@ -20,18 +21,18 @@ export async function GET() {
     const headers = ["ID", "Nome", "Nome Social", "Email", "CPF", "Celular", "Papel", "Status de Aprovacao", "Localizacao", "Data de Cadastro"];
     const rows = allUsers.map((u) => [
       u.id,
-      `"${(u.name || "").replace(/"/g, '""')}"`,
-      `"${((u as any).socialName || "").replace(/"/g, '""')}"`,
-      `"${(u.email || "").replace(/"/g, '""')}"`,
-      `"${((u as any).cpf || "").replace(/"/g, '""')}"`,
-      `"${(u.phone || "").replace(/"/g, '""')}"`,
-      `"${u.role}"`,
-      `"${u.approvalStatus}"`,
-      `"${(u.location || "").replace(/"/g, '""')}"`,
-      `"${new Date(u.createdAt).toLocaleDateString("pt-BR")}"`,
+      u.name || "",
+      (u as any).socialName || "",
+      u.email || "",
+      (u as any).cpf || "",
+      u.phone || "",
+      u.role,
+      u.approvalStatus,
+      u.location || "",
+      new Date(u.createdAt).toLocaleDateString("pt-BR"),
     ]);
 
-    const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const csvContent = [headers.map(escapeCsvCell).join(","), ...rows.map((r) => r.map(escapeCsvCell).join(","))].join("\n");
 
     return new NextResponse(csvContent, {
       status: 200,

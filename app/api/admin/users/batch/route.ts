@@ -30,6 +30,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "IDs de usuário inválidos." }, { status: 400 });
     }
     const ids = [...new Set(rawIds as number[])];
+    if (ids.length > 100) {
+      return NextResponse.json({ error: "Selecione no máximo 100 usuários por lote." }, { status: 400 });
+    }
+    if (action === "permanent_delete" && ids.length > 25) {
+      return NextResponse.json({ error: "A exclusão definitiva aceita no máximo 25 usuários por lote." }, { status: 400 });
+    }
 
     // Mesma proteção da rota individual (app/api/admin/users/route.ts):
     // valida TODOS os alvos antes de executar qualquer um. Se qualquer

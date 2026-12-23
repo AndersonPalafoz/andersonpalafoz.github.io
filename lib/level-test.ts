@@ -123,7 +123,7 @@ export function levelForScore(score: number, total: number): LevelResult {
       description:
         "Você já se vira em situações simples — apresentações, rotina, passado e futuro — e está pronto para ampliar o vocabulário.",
       nextStep:
-        "O próximo passo é consolidar a base e ganhar fluência em conversas do dia a dia.",
+        "O próximo passo é consolidar a base e praticar conversas do dia a dia com frases que você realmente usa.",
     };
   }
   if (score <= 7) {
@@ -133,7 +133,7 @@ export function levelForScore(score: number, total: number): LevelResult {
       description:
         "Você já conversa sobre assuntos conhecidos, conta histórias e entende a ideia principal de textos e áudios.",
       nextStep:
-        "O próximo passo é conversar com confiança, inclusive sobre trabalho e viagens.",
+        "O próximo passo é praticar conversa com mais autonomia, inclusive sobre trabalho e viagens.",
     };
   }
   return {
@@ -142,10 +142,10 @@ export function levelForScore(score: number, total: number): LevelResult {
     description:
       "Você já entende textos mais longos, argumenta e se comunica com naturalidade na maior parte das situações.",
     nextStep:
-      "O próximo passo é refinar a fluência, o vocabulário e a precisão para trabalho e provas.",
+      "O próximo passo é refinar vocabulário e precisão para trabalho e provas, um tema de cada vez.",
   };
 }
 
 export function levelTestWhatsAppMessage(result: LevelResult, score: number, total: number): string {
-  return `Olá, Anderson!\n\nFiz o teste de nível no seu site: ${score} de ${total} acertos — resultado ${result.title}.\n\nGostaria de agendar uma aula experimental gratuita de cerca de 30 minutos para confirmar meu nível e conhecer o curso ideal para mim.`;
+  return `Olá, Anderson!\n\nFiz o teste de nível no seu site: ${score} de ${total} acertos — resultado ${result.title}.\n\nQuero agendar a aula experimental gratuita online de cerca de 30 minutos para confirmar meu nível em conversa. Sei que terças e sábados não entram: pode me dizer os próximos horários disponíveis nos outros dias?`;
 }

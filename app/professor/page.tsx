@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { GraduationCap, ArrowRight } from "lucide-react";
+import { GraduationCap, ArrowRight, Library, Users } from "lucide-react";
 import { getTeacherDashboardData, getTeacherCourses, getTeacherStudents, getTeacherMaterials, getTeacherPendencias, getTeacherCourseContexts } from "@/lib/teacher";
 import { ProfessorPendenciasHoje, ProfessorCourseContexts } from "@/components/professor-pendencias-hoje";
 import { TeacherMaterialsZipExport } from "@/components/teacher-materials-zip-export";
@@ -12,6 +12,8 @@ import { ProfessorCoursesList } from "@/components/professor-courses-list";
 import { StudentStyleDashboardStats } from "@/components/student-style-dashboard-stats";
 import { authOptions } from "@/lib/auth";
 import { roleLabel } from "@/lib/status-labels";
+import { totalPendencias } from "@/lib/teacher-pendencias";
+import { EmptyState } from "@/components/empty-state";
 import { canAccessProfessorPortal, type StoredRole } from "@/lib/role-capabilities";
 
 export const metadata = {
@@ -32,6 +34,15 @@ export default async function TeacherDashboardPage() {
     getTeacherCourseContexts(teacherEmail),
   ]);
 
+  const primeiroNome = session.user.name?.split(" ")[0] || "professor(a)";
+  const totalPend = totalPendencias(pendencias);
+  const primeiraPendencia = pendencias[0];
+  const proximoPasso = primeiraPendencia
+    ? { href: primeiraPendencia.href, cta: `Resolver: ${primeiraPendencia.label.toLowerCase()} (${primeiraPendencia.count})` }
+    : allCourses.length === 0
+      ? { href: "/professor/cursos", cta: "Criar seu primeiro curso" }
+      : { href: "/professor/turmas-internas", cta: "Abrir turmas internas" };
+
   return (
     <main className="min-h-screen bg-muted/60 px-4 py-6 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-6">
@@ -42,36 +53,41 @@ export default async function TeacherDashboardPage() {
               <GraduationCap size={16} aria-hidden="true" />
               Área Acadêmica do Professor
             </div>
-            <h1 className="text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Painel do Professor</h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground sm:text-base">
-              Aqui ficam seus cursos, seus alunos e seus materiais — e o que precisa da sua atenção hoje.
+            <h1 className="break-words text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Olá, {primeiroNome}</h1>
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground dark:text-muted-foreground">
+              {totalPend > 0
+                ? `Painel do Professor — você tem ${totalPend} ${totalPend === 1 ? "item aguardando" : "itens aguardando"} sua atenção hoje.`
+                : "Painel do Professor — nada aguardando você agora. Seus cursos, alunos e materiais ficam aqui."}
             </p>
+            <Link href={proximoPasso.href} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">
+              {proximoPasso.cta} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
           <div className="relative z-[1] rounded-2xl border border-white/70 bg-card/70 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground dark:text-muted-foreground">Organize por área</p>
+            <p className="text-base font-black uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground">Organize por área</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
-              <Link href="/professor/cursos" className="group rounded-xl border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card">
+              <Link href="/professor/cursos" className="group rounded-xl border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
                 <span className="text-sm font-black text-foreground dark:text-foreground">Cursos</span>
                 <span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">Criar, editar e publicar conteúdo</span>
                 <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary">Gerenciar <ArrowRight size={13} aria-hidden="true" /></span>
               </Link>
-              <Link href="/professor/turmas-internas" className="group rounded-xl border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card">
+              <Link href="/professor/turmas-internas" className="group rounded-xl border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
                 <span className="text-sm font-black text-foreground dark:text-foreground">Turmas internas</span>
                 <span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">Oferta, agenda e progresso</span>
                 <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary">Abrir área <ArrowRight size={13} aria-hidden="true" /></span>
               </Link>
-              <Link href="/professor/turmas-externas" className="group rounded-xl border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card">
+              <Link href="/professor/turmas-externas" className="group rounded-xl border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
                 <span className="text-sm font-black text-foreground dark:text-foreground">Turmas externas</span>
                 <span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">Instituições, alunos e registros</span>
                 <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary">Abrir área <ArrowRight size={13} aria-hidden="true" /></span>
               </Link>
             </div>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-border/60 pt-3 text-xs font-semibold text-muted-foreground dark:text-muted-foreground">
-              <Link href="/professor/alunos" className="hover:text-primary">Alunos</Link>
-              <Link href="/professor/alunos/diretorio" className="hover:text-primary">Diretório e ficha única</Link>
-              <Link href="/professor/progresso-aulas" className="hover:text-primary">Aulas e speaking</Link>
-              <Link href="/professor/tarefas" className="hover:text-primary">Tarefas</Link>
-              <Link href="/professor/certificados" className="hover:text-primary">Certificados</Link>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border/60 pt-2 text-base font-semibold text-muted-foreground dark:text-muted-foreground">
+              <Link href="/professor/alunos" className="inline-flex min-h-11 items-center hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Alunos</Link>
+              <Link href="/professor/alunos/diretorio" className="inline-flex min-h-11 items-center hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Diretório e ficha única</Link>
+              <Link href="/professor/progresso-aulas" className="inline-flex min-h-11 items-center hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Aulas e speaking</Link>
+              <Link href="/professor/tarefas" className="inline-flex min-h-11 items-center hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Tarefas</Link>
+              <Link href="/professor/certificados" className="inline-flex min-h-11 items-center hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Certificados</Link>
             </div>
           </div>
         </section>
@@ -130,23 +146,28 @@ export default async function TeacherDashboardPage() {
 
           {/* Materiais Recentes */}
           <div className="surface-card space-y-6 p-6 sm:p-8">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xl font-bold text-foreground dark:text-foreground">Biblioteca de Materiais</h2>
-              <Link href="/materiais" className="text-primary hover:text-primary font-semibold text-sm flex items-center gap-1">
-                Ver biblioteca <ArrowRight size={16} />
+              <Link href="/materiais" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
+                Ver biblioteca <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <div className="space-y-4">
               {data.recentMaterials.length === 0 ? (
-                <div className="empty-state"><p className="text-sm text-muted-foreground dark:text-muted-foreground">Nenhum material cadastrado ainda.</p></div>
+                <EmptyState
+                  icon={<Library size={22} aria-hidden="true" />}
+                  title="Nenhum material cadastrado ainda"
+                  description="Cadastre o primeiro material para ele aparecer aqui e na biblioteca dos alunos."
+                  action={<Link href="/professor/materiais" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Adicionar material <ArrowRight size={16} aria-hidden="true" /></Link>}
+                />
               ) : (
                 data.recentMaterials.map((material) => (
-                  <div key={material.id} className="rounded-2xl border border-border dark:border-border bg-muted/60 dark:bg-background p-4 flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold text-foreground dark:text-foreground">{material.title}</h3>
-                      <p className="text-xs text-muted-foreground dark:text-muted-foreground">{material.category} • Nível {material.level}</p>
+                  <div key={material.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-muted/60 p-4 dark:border-border dark:bg-background sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <h3 className="break-words font-semibold text-foreground dark:text-foreground">{material.title}</h3>
+                      <p className="break-words text-base text-muted-foreground dark:text-muted-foreground">{material.category} • Nível {material.level}</p>
                     </div>
-                    <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-muted text-foreground dark:text-foreground">
+                    <span className="shrink-0 self-start rounded-lg bg-muted px-3 py-1.5 text-base font-semibold text-foreground dark:text-foreground sm:self-center">
                       {material.downloads} downloads
                     </span>
                   </div>
@@ -158,21 +179,29 @@ export default async function TeacherDashboardPage() {
 
         {/* Alunos Recentes */}
         <div className="surface-card space-y-6 p-6 sm:p-8">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-bold text-foreground dark:text-foreground">Alunos Ativos Recentes</h2>
-            <Link href="/professor/alunos" className="text-primary hover:text-primary font-semibold text-sm flex items-center gap-1">
-              Revisar solicitações <ArrowRight size={16} />
+            <Link href="/professor/alunos" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
+              Revisar solicitações <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <div className="space-y-3 md:hidden">
-            {data.recentStudents.length === 0 ? <div className="empty-state">Nenhum aluno ativo no momento.</div> : data.recentStudents.map((student) => (
+          {data.recentStudents.length === 0 && (
+            <EmptyState
+              icon={<Users size={22} aria-hidden="true" />}
+              title="Nenhum aluno ativo no momento"
+              description="Quando um aluno for aprovado e acessar a plataforma, ele aparece aqui. Confira as solicitações aguardando você."
+              action={<Link href="/professor/alunos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver solicitações de alunos <ArrowRight size={16} aria-hidden="true" /></Link>}
+            />
+          )}
+          {data.recentStudents.length > 0 && <div className="space-y-3 md:hidden">
+            {data.recentStudents.map((student) => (
               <article key={student.id} className="rounded-2xl border border-border dark:border-border bg-background p-4 shadow-sm">
-                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="truncate text-xs text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="rounded-full bg-primary/5 px-2 py-1 text-[10px] font-black text-primary">{roleLabel(student.role)}</span></div>
-                <p className="mt-3 text-[11px] text-muted-foreground dark:text-muted-foreground">Último acesso: {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</p>
+                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="truncate text-xs text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="rounded-full bg-primary/5 px-2 py-1 text-base font-black text-primary">{roleLabel(student.role)}</span></div>
+                <p className="mt-3 text-base text-muted-foreground dark:text-muted-foreground">Último acesso: {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</p>
               </article>
             ))}
-          </div>
-          <div className="hidden overflow-x-auto md:block">
+          </div>}
+          {data.recentStudents.length > 0 && <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm text-muted-foreground dark:text-muted-foreground">
               <thead className="border-b border-border dark:border-border text-xs uppercase text-muted-foreground dark:text-muted-foreground font-semibold">
                 <tr>
@@ -183,12 +212,7 @@ export default async function TeacherDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
-                {data.recentStudents.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="py-4 text-center text-muted-foreground dark:text-muted-foreground">Nenhum aluno ativo no momento.</td>
-                  </tr>
-                ) : (
-                  data.recentStudents.map((student) => (
+                {data.recentStudents.map((student) => (
                     <tr key={student.id}>
                       <td className="py-4 font-medium text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</td>
                       <td className="py-4">{student.email}</td>
@@ -201,11 +225,10 @@ export default async function TeacherDashboardPage() {
                         })}
                       </td>
                     </tr>
-                  ))
-                )}
+                  ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </div>
       </div>
     </main>

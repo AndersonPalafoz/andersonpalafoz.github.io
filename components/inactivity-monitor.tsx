@@ -96,8 +96,8 @@ export function InactivityMonitor() {
   if (status !== "authenticated" || !showWarning) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-white dark:bg-card border-2 border-warn-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-center">
+    <div className="modal-overlay animate-fade-in" role="dialog" aria-modal="true">
+      <div className="modal-panel bg-white dark:bg-card border-2 border-warn-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-center">
         <div className="w-16 h-16 rounded-2xl bg-warn-100 text-warn-600 dark:bg-warn-950/60 dark:text-warn-400 mx-auto flex items-center justify-center animate-pulse">
           <ShieldAlert size={32} />
         </div>

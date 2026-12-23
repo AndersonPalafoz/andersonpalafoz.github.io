@@ -78,11 +78,11 @@ export default function MeusCursosExternosPage() {
                 <ArrowLeft size={18} />
               </Link>
               <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-foreground dark:text-foreground">
-                <BookOpen className="text-primary" size={26} /> Meus cursos, notas e frequência
+                <BookOpen className="text-primary" size={26} /> Feedbacks e materiais da turma
               </h1>
             </div>
             <p className="text-xs text-muted-foreground dark:text-muted-foreground pl-12">
-              Acompanhe seu desempenho acadêmico, notas lançadas pelos professores, taxa de presença e materiais disponibilizados.
+              Notas com feedback do professor e materiais da sua turma externa. Médias por unidade e frequência ficam na <Link href="/dashboard/aluno-externo" className="font-bold text-primary hover:underline">área externa</Link>.
             </p>
           </div>
         </header>

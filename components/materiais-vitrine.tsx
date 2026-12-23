@@ -128,9 +128,9 @@ export function MateriaisVitrine() {
   return (
     <section className="py-16 px-4 md:px-8 lg:px-16">
       <div className="max-w-7xl mx-auto w-full">
-        <h2 className="text-3xl font-bold">Materiais em destaque</h2>
-        <p className="mt-2 text-muted-foreground">
-          Material que eu mesmo escrevo para os meus alunos. Os gratuitos você baixa agora, inteiros. Nos pagos, o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo? Me chama no WhatsApp.
+        <h2 className="text-3xl font-bold text-[#0B1F3A] dark:text-foreground">Materiais em destaque</h2>
+        <p className="mt-2 max-w-3xl text-base leading-7 text-muted-foreground dark:text-muted-foreground">
+          Material que eu mesmo escrevo para os meus alunos. Os gratuitos você baixa agora, inteiros e sem cadastro. Nos pagos, o preço está no cartão, o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo? Me chama no WhatsApp.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MATERIAIS.map((m) => (
@@ -141,16 +141,16 @@ export function MateriaisVitrine() {
               <span className="text-base font-bold uppercase text-primary">
                 {m.nivel} · {m.paginas} páginas · PDF
               </span>
-              <h3 className="mt-2 text-lg font-bold leading-snug">{m.titulo}</h3>
-              <p className="mt-2 text-base text-muted-foreground">{m.descricao}</p>
+              <h3 className="mt-2 break-words text-lg font-bold leading-snug">{m.titulo}</h3>
+              <p className="mt-2 text-base leading-7 text-muted-foreground dark:text-muted-foreground">{m.descricao}</p>
               <p className="mt-2 flex-1 text-base font-semibold text-foreground">{m.uso}</p>
-              <p className="mt-4 text-xl font-bold">{m.preco ?? "Gratuito"}</p>
+              <p className="mt-4 text-xl font-bold text-[#0B1F3A] dark:text-foreground">{m.preco ?? "Gratuito"}</p>
               {m.preco ? (
                 <a
                   href={m.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90"
+                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-2.5 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"
                 >
                   <ShoppingCart size={16} aria-hidden="true" /> Comprar agora
                 </a>
@@ -158,16 +158,16 @@ export function MateriaisVitrine() {
                 <a
                   href={m.href}
                   download
-                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90"
+                  className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-2.5 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"
                 >
                   <Download size={16} aria-hidden="true" /> Baixar grátis
                 </a>
               )}
               {m.preco && m.slug ? <SuperAdminMaterialPreviewButton slug={m.slug} /> : null}
               {m.preco ? (
-                <TrackedWhatsAppLink placement="materiais-vitrine" action="amostra" href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-base font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</TrackedWhatsAppLink>
+                <TrackedWhatsAppLink placement="materiais-vitrine" action="amostra" href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#0B1F3A]/30 px-5 py-2.5 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2 dark:border-border dark:text-foreground dark:hover:bg-muted dark:hover:text-foreground"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</TrackedWhatsAppLink>
               ) : (
-                <TrackedWhatsAppLink placement="materiais-vitrine" action="proximos-materiais" href={buildWhatsAppUrl(`Olá, Anderson!\n\nBaixei "${m.titulo}" e quero receber dicas e próximos materiais.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-base font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Receber próximos materiais</TrackedWhatsAppLink>
+                <TrackedWhatsAppLink placement="materiais-vitrine" action="proximos-materiais" href={buildWhatsAppUrl(`Olá, Anderson!\n\nBaixei "${m.titulo}" e quero receber dicas e próximos materiais.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#0B1F3A]/30 px-5 py-2.5 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2 dark:border-border dark:text-foreground dark:hover:bg-muted dark:hover:text-foreground"><MessageCircle size={16} aria-hidden="true" /> Receber próximos materiais</TrackedWhatsAppLink>
               )}
               </div>
             </article>

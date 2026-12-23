@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BarChart3, BookOpen, FileText, Users, Loader, Award, ShieldCheck, GraduationCap } from "lucide-react";
+import { BarChart3, BookOpen, FileText, Users, Loader, Award, ShieldCheck, GraduationCap, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { canAccessAdminPortal, getEffectiveRole, isSuperadmin, roleLabel } from "@/lib/role-capabilities";
 import { AdminSearchWidget } from "@/components/admin-search-widget";
@@ -61,7 +61,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
                   rx="6"
                   className="fill-brand-600 transition-all duration-300 hover:fill-brand-700"
                 />
-                <text x={groupWidth / 2 - barWidth / 6} y={chartHeight - enrHeight - 6} textAnchor="middle" className="text-[14px] fill-foreground font-bold">
+                <text x={groupWidth / 2 - barWidth / 6} y={chartHeight - enrHeight - 6} textAnchor="middle" className="text-[16px] fill-foreground font-bold">
                   {item.enrollments > 0 ? item.enrollments : ""}
                 </text>
 
@@ -74,18 +74,18 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
                   rx="6"
                   className="fill-muted-foreground transition-all duration-300 hover:fill-foreground"
                 />
-                <text x={groupWidth / 2 + barWidth + 6} y={chartHeight - courseHeight - 6} textAnchor="middle" className="text-[14px] fill-foreground font-bold">
+                <text x={groupWidth / 2 + barWidth + 6} y={chartHeight - courseHeight - 6} textAnchor="middle" className="text-[16px] fill-foreground font-bold">
                   {(item.coursesCreated || 0) > 0 ? item.coursesCreated : ""}
                 </text>
 
-                <text x={groupWidth / 2} y={chartHeight + 24} textAnchor="middle" className="text-[14px] fill-muted-foreground font-black uppercase tracking-wider">
+                <text x={groupWidth / 2} y={chartHeight + 24} textAnchor="middle" className="text-[16px] fill-muted-foreground font-black uppercase tracking-wider">
                   {item.month}
                 </text>
               </g>
             );
           })}
         </svg>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-xs font-bold text-muted-foreground sm:gap-x-8">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-base font-bold text-muted-foreground sm:gap-x-8">
           <div className="flex items-center gap-2">
             <span className="w-3.5 h-3.5 rounded-md bg-primary inline-block shadow-xs" /> Matrículas Realizadas
           </div>
@@ -147,7 +147,7 @@ export default function AdminDashboardPage() {
       <div className="site-shell page-container py-12">
         <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 rounded-lg">
           <h1 className="text-lg font-black">Não foi possível carregar os dados administrativos</h1>
-          <p className="mt-2 text-sm">{error}</p>
+          <p className="mt-2 break-words text-base">{error}</p>
           <button type="button" onClick={() => window.location.reload()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-bold text-white hover:bg-primary/90">Tentar novamente</button>
         </div>
       </div>
@@ -156,6 +156,20 @@ export default function AdminDashboardPage() {
 
   const effectiveRole = getEffectiveRole({ email: user?.email, role: user?.role });
   const superadmin = visibleRole === "superadmin";
+  const primeiroNome = user?.name?.split(" ")[0] || null;
+  const proximoPasso = !stats
+    ? null
+    : stats.totalCourses === 0
+      ? { titulo: "Cadastre o primeiro curso", descricao: "Ainda não há curso na plataforma; sem curso, ninguém consegue se matricular.", href: "/admin/cursos", cta: "Gerenciar cursos" }
+      : stats.totalEnrollments === 0
+        ? { titulo: "Nenhuma matrícula ainda", descricao: `${stats.totalCourses} ${stats.totalCourses === 1 ? "curso cadastrado" : "cursos cadastrados"} aguardando os primeiros alunos. Confira a vitrine e os acessos.`, href: "/admin/usuarios", cta: "Pessoas e acessos" }
+        : {
+            titulo: superadmin ? "Confira pessoas, acessos e operações" : "Confira pessoas e acessos",
+            descricao: `${stats.totalUsers} ${stats.totalUsers === 1 ? "pessoa cadastrada" : "pessoas cadastradas"} · ${stats.totalEnrollments} ${stats.totalEnrollments === 1 ? "matrícula" : "matrículas"} · ${stats.totalCourses} ${stats.totalCourses === 1 ? "curso" : "cursos"}.`,
+            href: "/admin/usuarios",
+            cta: "Pessoas e acessos",
+          };
+  const graficoVazio = !stats || stats.monthlyActivity.length === 0 || stats.monthlyActivity.every((item) => item.enrollments === 0 && (item.coursesCreated || 0) === 0);
   const quickActions = [
     { href: "/admin/usuarios", label: "Pessoas e acessos", mobile: true, tone: "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300" },
     { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
@@ -178,7 +192,7 @@ export default function AdminDashboardPage() {
           <section className="surface-card overflow-hidden rounded-lg border border-brand-100 p-6 shadow-sm dark:border-stone-800/60 sm:p-8">
             <p className="text-base font-black uppercase tracking-[0.08em] text-brand-700 dark:text-brand-200">Visualização segura · professor</p>
             <h1 className="mt-2 text-3xl font-black text-foreground">Visão de professor</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Nesta simulação, apenas os atalhos e a hierarquia visível de um professor são exibidos. Nenhuma permissão real foi alterada e ações administrativas continuam bloqueadas no servidor.</p>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">Nesta simulação, apenas os atalhos e a hierarquia visível de um professor são exibidos. Nenhuma permissão real foi alterada e ações administrativas continuam bloqueadas no servidor.</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {[
                 ["/professor", "Visão geral docente"],
@@ -203,19 +217,32 @@ export default function AdminDashboardPage() {
               <ShieldCheck size={16} />
               {superadmin ? "Administração do site" : "Administração"}
             </div>
-            <h1 className="max-w-full break-words text-[clamp(1.85rem,8.4vw,2.5rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-4xl">Painel do {roleLabel(visibleRole)}</h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {superadmin ? "Eu cuido dos pagamentos, das pessoas, do blog, dos materiais e de todas as operações acadêmicas." : "Pessoas, cursos, turmas, avaliações, certificados e moderação."}
+            <h1 className="max-w-full break-words text-[clamp(1.85rem,8.4vw,2.5rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-4xl">{primeiroNome ? `Olá, ${primeiroNome}` : `Painel do ${roleLabel(visibleRole)}`}</h1>
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+              Painel do {roleLabel(visibleRole)} — {superadmin ? "pagamentos, pessoas, blog, materiais e todas as operações acadêmicas." : "pessoas, cursos, turmas, avaliações, certificados e moderação."}
             </p>
           </div>
           <div className="relative z-[1] min-w-0 rounded-lg border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">
             <p className="px-1 pb-2 text-base font-black uppercase tracking-[0.08em] text-muted-foreground">Ações frequentes</p>
             <div className="admin-action-grid grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-2">
-              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-14 min-w-0 items-center rounded-lg border px-3 py-3 text-base font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-sm ${action.tone}`}><span>{action.label}</span></Link>)}
+              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-14 min-w-0 items-center rounded-lg border px-3 py-3 text-base font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${action.tone}`}><span className="break-words">{action.label}</span></Link>)}
               <Link href="/professor/turmas-externas/alunos" className="flex min-h-14 min-w-0 items-center rounded-lg border border-success-200 bg-success-50 px-3 py-3 text-base font-bold leading-tight text-success-800 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span>Turmas e avaliações</span></Link>
             </div>
           </div>
         </section>
+
+        {proximoPasso && (
+          <section aria-label="Seu próximo passo" className="flex min-w-0 flex-col gap-4 rounded-lg border-l-8 border-l-[#B5121B] bg-[#0B1F3A] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="min-w-0">
+              <p className="text-base font-black uppercase tracking-[0.08em] text-white/70">Seu próximo passo</p>
+              <h2 className="mt-1 break-words text-xl font-black leading-snug sm:text-2xl">{proximoPasso.titulo}</h2>
+              <p className="mt-1 break-words text-base leading-6 text-white/85">{proximoPasso.descricao}</p>
+            </div>
+            <Link href={proximoPasso.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]">
+              {proximoPasso.cta} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </section>
+        )}
 
         <AdminActionCenter />
         {superadmin && <SuperadminControlCenter />}
@@ -243,7 +270,15 @@ export default function AdminDashboardPage() {
             <p className="text-base text-muted-foreground">
               Eu acompanho aqui, mês a mês, a conversão de alunos e a produção acadêmica.
             </p>
-            <MonthlyActivityChart data={stats?.monthlyActivity || []} />
+            {graficoVazio ? (
+              <div className="empty-state p-6 text-center sm:p-8">
+                <h3 className="text-lg font-black text-foreground">Sem movimentação registrada ainda</h3>
+                <p className="mx-auto mt-2 max-w-md text-base leading-6 text-muted-foreground">Quando houver matrículas ou cursos criados, a evolução mês a mês aparece aqui.</p>
+                <Link href="/admin/cursos" className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 sm:w-auto">Gerenciar cursos <ArrowRight size={16} aria-hidden="true" /></Link>
+              </div>
+            ) : (
+              <MonthlyActivityChart data={stats?.monthlyActivity || []} />
+            )}
           </div>
 
           <div className="order-1 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-2">

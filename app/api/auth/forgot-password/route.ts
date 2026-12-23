@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const { token, password } = await request.json();
-    if (!isPasswordAcceptable(String(password || ""))) return NextResponse.json({ error: "A senha deve ter ao menos 8 caracteres, uma letra e um número." }, { status: 400 });
+    if (!isPasswordAcceptable(String(password || ""))) return NextResponse.json({ error: "A senha deve ter entre 12 e 128 caracteres, com letra maiúscula, número e símbolo." }, { status: 400 });
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return NextResponse.json({ error: "Token inválido ou expirado." }, { status: 400 });
     // A validação do token não tinha limite de tentativas. Limita por IP e por
     // token (mesmo padrão do POST e do login), sem quebrar o fluxo legítimo:

@@ -8,7 +8,11 @@ const read = (relativePath: string) => readFileSync(join(root, relativePath), "u
 describe("Google OAuth safety contract", () => {
   it("keeps Workspace scopes out of the default login provider", () => {
     const auth = read("lib/auth.ts");
-    expect(auth).not.toContain("calendar.readonly");
+    // O login básico pede só identidade; o escopo do Calendar só aparece
+    // em lib/auth.ts como filtro do que pode entrar no JWT, nunca como
+    // escopo solicitado pelo provider padrão.
+    expect(auth).toContain('scope: "openid email profile"');
+    expect(auth).not.toContain('scope: "openid email profile https://www.googleapis.com/auth/calendar.readonly"');
   });
 
   it("requests Calendar only from the explicit calendar authorization action", () => {

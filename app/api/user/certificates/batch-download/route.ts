@@ -9,6 +9,9 @@ import { buildCertificatePdf } from "@/lib/certificate-pdf";
 import { createSignedCertificatePdfUrl, createSignedCertificateUrl } from "@/lib/learning-storage";
 import { certificates, courses, users } from "@/drizzle/schema";
 import { getRevokedCertificateIds } from "@/lib/certificate-revocation";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+
+const MAX_BATCH_CERTIFICATES = 100;
 
 export const dynamic = "force-dynamic";
 
@@ -130,6 +133,10 @@ async function handleBatch(request: NextRequest, ids: number[]) {
 
   const currentUser = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
   if (!currentUser || currentUser.deletedAt || currentUser.approvalStatus !== "approved" || currentUser.mustChangePassword) return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
+  if (ids.length > MAX_BATCH_CERTIFICATES) return NextResponse.json({ error: `Selecione no máximo ${MAX_BATCH_CERTIFICATES} certificados por lote.` }, { status: 400 });
+  if (!(await allowLimitedRequest("certificates-batch-download-user", String(currentUser.id), 6))) {
+    return NextResponse.json({ error: "Muitos downloads em lote em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
+  }
 
   const rows = await readCertificates(ids);
   if (rows.length !== ids.length) return NextResponse.json({ error: "Um ou mais certificados não foram encontrados." }, { status: 404 });
@@ -163,6 +170,7 @@ export async function GET(request: NextRequest) {
     if (!currentUser || currentUser.deletedAt || currentUser.approvalStatus !== "approved" || currentUser.mustChangePassword) return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
     const rows = await db.select({ id: certificates.id }).from(certificates).where(eq(certificates.userId, currentUser.id));
     if (rows.length === 0) return NextResponse.json({ error: "Nenhum certificado encontrado para download." }, { status: 404 });
+    if (rows.length > MAX_BATCH_CERTIFICATES) return NextResponse.json({ error: `Você tem mais de ${MAX_BATCH_CERTIFICATES} certificados. Selecione no máximo ${MAX_BATCH_CERTIFICATES} por lote para baixar.` }, { status: 400 });
     return handleBatch(request, rows.map(row => row.id));
   } catch (error) {
     console.error("Error generating certificates batch download:", error);
@@ -175,6 +183,7 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as BatchRequest;
     const ids = normalizeIds(body.certificateIds);
     if (ids.length === 0) return NextResponse.json({ error: "Selecione ao menos um certificado." }, { status: 400 });
+    if (ids.length > MAX_BATCH_CERTIFICATES) return NextResponse.json({ error: `Selecione no máximo ${MAX_BATCH_CERTIFICATES} certificados por lote.` }, { status: 400 });
     return handleBatch(request, ids);
   } catch (error) {
     console.error("Error generating selected certificates batch:", error);

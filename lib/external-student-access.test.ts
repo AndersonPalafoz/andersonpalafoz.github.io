@@ -26,7 +26,8 @@ describe("external student access", () => {
     expect(externalPage).toContain("Nenhuma turma externa vinculada");
     expect(externalPage).toContain("Média mínima atingida");
     expect(read("app/dashboard/aluno-externo/page.tsx")).toContain("Editar meu perfil");
-    expect(read("app/dashboard/aluno-externo/perfil/page.tsx")).toContain("/api/user/profile");
+    expect(read("components/profile-form.tsx")).toContain("/api/user/profile");
+    expect(read("next.config.ts")).toContain('source: "/dashboard/aluno-externo/perfil", destination: "/dashboard/perfil", permanent: true');
     expect(read("app/dashboard/dashboard-shell.tsx")).toContain('href: "/dashboard/aluno-externo"');
   });
 

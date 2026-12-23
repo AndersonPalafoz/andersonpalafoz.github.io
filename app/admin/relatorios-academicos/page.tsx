@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { getCourseOffers } from "@/lib/course-offer-client";
 import type { CourseOffer } from "@/lib/course-offer-types";
+import { escapeCsvCell } from "@/lib/csv";
 
 interface ReportItem {
   id: number;
@@ -197,15 +198,15 @@ export default function AcademicReportsPage() {
     const headers = ["Estudante", "Email", "Cursos", "Média", "Frequência", "Origem", "Detalhes"];
     const selectedOffer = offers.find((offer) => String(offer.id) === offerFilter);
     const rows = data.reports.map((r) => [
-      `"${r.studentName}"`,
-      `"${r.studentEmail || ""}"`,
+      r.studentName,
+      r.studentEmail || "",
       r.enrolledCoursesCount,
       r.averageGrade,
-      `"${r.attendanceRate}"`,
-      `"${r.dataSource}"`,
-      `"${r.provenanceDetails}"`,
+      r.attendanceRate,
+      r.dataSource,
+      r.provenanceDetails,
     ]);
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.map(escapeCsvCell).join(","), ...rows.map((e) => e.map(escapeCsvCell).join(","))].join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -253,8 +254,8 @@ export default function AcademicReportsPage() {
 
       {/* Student Detail Modal */}
       {selectedStudentId !== null && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4">
-          <div className="surface-card w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-panel surface-card w-full max-w-lg p-6 sm:p-8 space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => { setSelectedStudentId(null); setStudentDetail(null); }}
               className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-full bg-muted/50 transition"
@@ -316,7 +317,7 @@ export default function AcademicReportsPage() {
               <span className="section-kicker mt-1">Relatórios acadêmicos</span>
               <h1 className="mt-2 max-w-2xl text-2xl font-black leading-tight text-foreground sm:text-3xl">Relatórios acadêmicos</h1>
               <p className="mt-2 max-w-2xl text-xs text-muted-foreground sm:text-sm">
-                Eu vejo aqui os dados reais dos alunos, das turmas e do progresso.
+                Eu vejo aqui os dados reais dos alunos, das turmas e do progresso. Para a visão geral, abra <a href="/admin/relatorios" className="font-bold text-primary hover:underline">Relatórios e Estatísticas</a>.
               </p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">

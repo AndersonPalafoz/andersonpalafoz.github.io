@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BRAND_ASSET_URLS, BRAND_LOGO_OPTIONS } from "@/lib/brand-assets";
+import { BRAND_ASSET_DIMENSIONS, BRAND_ASSET_URLS, BRAND_LOGO_OPTIONS } from "@/lib/brand-assets";
+import { base64 as horizontalBase64 } from "@/lib/brand-data/logo-horizontal-v3";
+import { base64 as principalBase64 } from "@/lib/brand-data/logo-principal-v3";
+import { base64 as compactBase64 } from "@/lib/brand-data/logo-compacta-v3";
+import { base64 as iconBlueBase64 } from "@/lib/brand-data/logo-icone-azul-v3";
+import { base64 as faviconBase64 } from "@/lib/brand-data/favicon-v3";
+import { base64 as appleTouchBase64 } from "@/lib/brand-data/apple-touch-icon-v3";
 
 describe("ativos oficiais da marca", () => {
   it("mantém as variações oficiais na rota pública da marca", () => {
@@ -19,5 +25,24 @@ describe("ativos oficiais da marca", () => {
     expect(BRAND_LOGO_OPTIONS).toHaveLength(8);
     expect(BRAND_LOGO_OPTIONS.every(option => option.url.startsWith("/"))).toBe(true);
     expect(BRAND_LOGO_OPTIONS.every(option => !option.url.includes("/home/"))).toBe(true);
+  });
+});
+
+
+function pngDimensions(base64: string) {
+  const bytes = Buffer.from(base64, "base64");
+  // Assinatura PNG + IHDR: largura/altura em big-endian nos bytes 16..24.
+  expect(bytes.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+describe("recorte da logo (dimensões declaradas x arquivo real)", () => {
+  it("dimensões declaradas batem com o PNG servido, com margem do recorte", () => {
+    expect(pngDimensions(horizontalBase64)).toEqual(BRAND_ASSET_DIMENSIONS.horizontal);
+    expect(pngDimensions(principalBase64)).toEqual(BRAND_ASSET_DIMENSIONS.principal);
+    expect(pngDimensions(compactBase64)).toEqual(BRAND_ASSET_DIMENSIONS.compact);
+    expect(pngDimensions(iconBlueBase64)).toEqual(BRAND_ASSET_DIMENSIONS.iconBlue);
+    expect(pngDimensions(faviconBase64)).toEqual(BRAND_ASSET_DIMENSIONS.favicon);
+    expect(pngDimensions(appleTouchBase64)).toEqual(BRAND_ASSET_DIMENSIONS.appleTouchIcon);
   });
 });

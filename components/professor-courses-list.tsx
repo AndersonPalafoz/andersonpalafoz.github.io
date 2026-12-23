@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
+import { escapeCsvCell } from "@/lib/csv";
 
 interface Course {
   id: number;
@@ -132,14 +133,14 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
     const headers = ["ID", "Titulo", "Nivel", "Categoria", "Modulos", "Status"];
     const rows = filteredCourses.map((c) => [
       c.id,
-      `"${c.title.replace(/"/g, '""')}"`,
+      c.title,
       c.level,
-      `"${(c.category || "Geral").replace(/"/g, '""')}"`,
+      c.category || "Geral",
       c.modules || 0,
       c.status || ((c.modules || 0) > 0 ? "Ativo & Pronto" : "Em Breve"),
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.map(escapeCsvCell).join(","), ...rows.map((e) => e.map(escapeCsvCell).join(","))].join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -440,8 +441,8 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
 
       {/* Modal de Confirmação de Exclusão Definitiva */}
       {deleteModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-panel w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 text-primary">
               <AlertCircle size={28} />
               <h3 className="text-lg font-black text-foreground">Exclusão Definitiva de Curso</h3>

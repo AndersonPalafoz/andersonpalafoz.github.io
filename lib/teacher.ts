@@ -55,15 +55,29 @@ const teacherMaterialColumns = {
   fileUrl: true,
   downloads: true,
   courseId: true,
+  instructorId: true,
   updatedAt: true,
 } as const;
+
+/**
+ * Material visível ao professor: só o dele (`instructorId` próprio) ou o
+ * de curso vinculado por oferta. Material sem dono e sem curso não é de
+ * todos os professores (fail closed, igual a canManageMaterial).
+ */
+function materialBelongsToTeacher(
+  material: { instructorId: number | null; courseId: number | null },
+  teacherId: number,
+  courseIds: Set<number>,
+) {
+  return material.instructorId === teacherId || (material.courseId !== null && courseIds.has(material.courseId));
+}
 
 export async function getTeacherDashboardData(userEmail?: string) {
   const teacher = await getTeacherUser(userEmail);
   const allowed = await teacherCourseIds(teacher);
   const [allCourses, allMaterials, allActivities, activeStudents, allEnrollments] = await Promise.all([
     db.query.courses.findMany({ where: isNull(courses.deletedAt), orderBy: desc(courses.updatedAt) }),
-    db.query.materials.findMany({ columns: teacherMaterialColumns, orderBy: desc(materials.updatedAt) }),
+    db.query.materials.findMany({ columns: teacherMaterialColumns, where: isNull(materials.deletedAt), orderBy: desc(materials.updatedAt) }),
     db.query.activities.findMany({ with: { course: true }, orderBy: desc(activities.createdAt) }),
     db.query.users.findMany({ where: and(eq(users.role, "user"), eq(users.approvalStatus, "approved"), isNull(users.deletedAt)), orderBy: desc(users.lastSignedIn) }),
     db.query.enrollments.findMany(),
@@ -71,7 +85,7 @@ export async function getTeacherDashboardData(userEmail?: string) {
 
   const visibleCourses = allCourses.filter((course) => courseBelongsToTeacher(course, allowed));
   const courseIds = new Set(visibleCourses.map((course) => course.id));
-  const visibleMaterials = teacher?.role === "professor" ? allMaterials.filter((material) => material.courseId === null || courseIds.has(material.courseId)) : allMaterials;
+  const visibleMaterials = teacher?.role === "professor" ? allMaterials.filter((material) => materialBelongsToTeacher(material, teacher.id, courseIds)) : allMaterials;
   const visibleActivities = teacher?.role === "professor" ? allActivities.filter((activity) => courseIds.has(activity.courseId)) : allActivities;
   const visibleEnrollments = teacher?.role === "professor" ? allEnrollments.filter((enrollment) => courseIds.has(enrollment.courseId)) : allEnrollments;
   const visibleStudentIds = new Set(visibleEnrollments.map((enrollment) => enrollment.userId));
@@ -109,11 +123,11 @@ export async function getTeacherStudents(userEmail?: string) {
 export async function getTeacherMaterials(userEmail?: string) {
   const teacher = await getTeacherUser(userEmail);
   const allowed = await teacherCourseIds(teacher);
-  const rows = await db.query.materials.findMany({ columns: teacherMaterialColumns, orderBy: desc(materials.updatedAt) });
+  const rows = await db.query.materials.findMany({ columns: teacherMaterialColumns, where: isNull(materials.deletedAt), orderBy: desc(materials.updatedAt) });
   if (teacher?.role !== "professor") return rows;
   const visibleCourses = (await db.query.courses.findMany({ where: isNull(courses.deletedAt) })).filter((course) => courseBelongsToTeacher(course, allowed));
   const visibleCourseIds = new Set(visibleCourses.map((course) => course.id));
-  return rows.filter((material) => material.courseId === null || visibleCourseIds.has(material.courseId));
+  return rows.filter((material) => materialBelongsToTeacher(material, teacher.id, visibleCourseIds));
 }
 
 export async function getTeacherActivities(userEmail?: string) {

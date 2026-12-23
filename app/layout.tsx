@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     url: "https://andersonpalafoz.vercel.app",
     siteName: "Anderson Palafoz",
-    images: [{ url: BRAND_ASSETS.horizontal, width: 1511, height: 506, alt: "Anderson Palafoz — Professor de Inglês" }],
+    images: [{ url: BRAND_ASSETS.horizontal, width: 1024, height: 335, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
   twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do A1 ao B2: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.horizontal] },
   icons: {

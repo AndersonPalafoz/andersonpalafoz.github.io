@@ -37,6 +37,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       fileUrl: fileUrl || null,
       lessonId,
       courseId: lessonModule.courseId,
+      instructorId: session.user.id ?? null,
       isPublic: isPublic !== undefined ? Boolean(isPublic) : true,
       downloads: 0,
     }).returning();

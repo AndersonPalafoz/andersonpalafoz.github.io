@@ -48,23 +48,25 @@ export function TrialRequestForm() {
   const [days, setDays] = useState<string[]>([]);
   const [periods, setPeriods] = useState<string[]>([]);
 
-  const whatsappUrl = useMemo(() => {
+  const message = useMemo(() => {
     const lines = [
       "Olá, Anderson!",
       "",
       "Quero agendar uma aula experimental gratuita de inglês (online, cerca de 30 minutos).",
       name.trim() ? `Nome: ${name.trim()}` : null,
       `Objetivo: ${objective}`,
-      `Formato de interesse: ${format}`,
+      `Formato de interesse depois da experimental: ${format}`,
       `Nível aproximado: ${level}`,
       `Dias preferidos: ${days.length ? days.join(", ") : "a combinar"}`,
       `Períodos preferidos: ${periods.length ? periods.join(", ") : "a combinar"}`,
       "",
-      "Pode me dizer os próximos horários disponíveis?",
+      "Sei que terças e sábados não entram. Pode me dizer os próximos horários disponíveis nos outros dias?",
     ].filter(Boolean);
 
-    return buildWhatsAppUrl(lines.join("\n"));
+    return lines.join("\n");
   }, [days, format, level, name, objective, periods]);
+
+  const whatsappUrl = buildWhatsAppUrl(message);
 
   return (
     <div className="surface-card p-6 sm:p-8 lg:p-10">
@@ -74,9 +76,11 @@ export function TrialRequestForm() {
           Monte sua mensagem em menos de um minuto
         </h2>
         <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">
-          A experimental é online e dura cerca de 30 minutos. Escolha objetivo,
-          formato e preferências; o WhatsApp abre com a mensagem pronta para você
-          revisar antes de enviar. Os horários finais são confirmados na conversa.
+          A experimental é sempre online e dura cerca de 30 minutos — o formato
+          abaixo é o que você quer depois dela. Escolha objetivo e preferências,
+          confira a prévia e o WhatsApp abre com a mensagem pronta para você
+          revisar antes de enviar. Nenhum horário fica prometido aqui: eu confirmo
+          a disponibilidade na conversa.
         </p>
       </div>
 
@@ -116,7 +120,7 @@ export function TrialRequestForm() {
 
           <div>
             <label htmlFor="trial-format" className="mb-2 block text-base font-semibold text-foreground dark:text-foreground">
-              Formato de interesse
+              Formato de interesse depois da experimental
             </label>
             <select
               id="trial-format"
@@ -162,7 +166,7 @@ export function TrialRequestForm() {
                   onClick={() => setDays((current) => toggleValue(current, day))}
                   className={`min-h-11 rounded-full border px-4 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     selected
-                      ? "border-primary bg-primary text-white"
+                      ? "border-[#0B1F3A] bg-[#0B1F3A] text-white dark:border-white dark:bg-white dark:text-[#0B1F3A]"
                       : "border-border bg-white text-foreground hover:border-primary hover:text-primary dark:bg-background dark:text-foreground dark:hover:border-brand-300 dark:hover:text-brand-300"
                   }`}
                 >
@@ -191,7 +195,7 @@ export function TrialRequestForm() {
                   onClick={() => setPeriods((current) => toggleValue(current, period))}
                   className={`min-h-11 rounded-full border px-4 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     selected
-                      ? "border-primary bg-primary text-white"
+                      ? "border-[#0B1F3A] bg-[#0B1F3A] text-white dark:border-white dark:bg-white dark:text-[#0B1F3A]"
                       : "border-border bg-white text-foreground hover:border-primary hover:text-primary dark:bg-background dark:text-foreground dark:hover:border-brand-300 dark:hover:text-brand-300"
                   }`}
                 >
@@ -202,10 +206,18 @@ export function TrialRequestForm() {
           </div>
         </fieldset>
 
+        <div className="rounded-lg border border-[#0B1F3A]/20 bg-[#0B1F3A]/[0.04] p-4 dark:border-border dark:bg-background">
+          <p className="text-base font-bold text-[#0B1F3A] dark:text-foreground">Prévia da mensagem</p>
+          <p className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+            É exatamente isto que abre no WhatsApp. Nada é enviado antes de você apertar enviar lá.
+          </p>
+          <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-white p-4 font-sans text-base leading-7 text-foreground dark:bg-card dark:text-foreground">{message}</pre>
+        </div>
+
         <div className="flex flex-col gap-3 border-t border-border pt-6 dark:border-border sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
             <CalendarCheck2 className="mt-0.5 shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" />
-            Nenhum horário é reservado automaticamente: Anderson confirma a disponibilidade no WhatsApp.
+            Nenhum horário é reservado automaticamente: eu confirmo a disponibilidade no WhatsApp, fora de terças e sábados.
           </p>
           <a
             href={whatsappUrl}

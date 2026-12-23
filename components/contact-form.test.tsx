@@ -15,7 +15,7 @@ describe("ContactForm interaction", () => {
     render(<ContactForm />);
     fireEvent.submit(screen.getByRole("button", { name: "Enviar mensagem" }).closest("form")!);
 
-    expect(screen.getByRole("alert").textContent).toContain("Não foi possível preparar sua mensagem");
+    expect(screen.getByRole("alert").textContent).toContain("Confira os campos obrigatórios");
   });
 
   it("prefills the subject and message for a contextual course request", () => {
@@ -47,7 +47,7 @@ describe("ContactForm interaction", () => {
     fireEvent.change(screen.getByLabelText(/Mensagem/), { target: { value: "Gostaria de conversar sobre uma parceria educacional." } });
     fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
 
-    expect(screen.getByRole("button", { name: /Preparando mensagem/ })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: /Enviando mensagem/ })).toHaveProperty("disabled", true);
     expect(screen.getByRole("status").textContent).toContain("chega direto para mim");
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
@@ -63,6 +63,6 @@ describe("ContactForm interaction", () => {
         }),
       }),
     ));
-    expect(await screen.findByText(/Recebi sua mensagem/)).toBeTruthy();
+    expect(await screen.findByText(/Mensagem recebida/)).toBeTruthy();
   });
 });

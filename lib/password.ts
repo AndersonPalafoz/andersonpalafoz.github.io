@@ -9,7 +9,9 @@ export function hashPassword(password: string) {
 }
 
 export function verifyPassword(password: string, storedHash: string | null | undefined) {
-  if (!storedHash) return false;
+  // Recusa antes do scrypt: senha gigante não vira custo de CPU no login.
+  // Senhas existentes (<= 1024) continuam verificando normalmente.
+  if (!storedHash || password.length > 1024) return false;
   const [salt, key] = storedHash.split(":");
   if (!salt || !key) return false;
   const derivedKey = scryptSync(password, salt, KEY_LENGTH);
@@ -17,6 +19,18 @@ export function verifyPassword(password: string, storedHash: string | null | und
   return storedKey.length === derivedKey.length && timingSafeEqual(storedKey, derivedKey);
 }
 
+/**
+ * Política para senha NOVA (cadastro, redefinição, troca): 12–128
+ * caracteres, com letra, letra maiúscula, número e símbolo. Não força
+ * troca de senhas existentes — verifyPassword não aplica esta regra.
+ */
 export function isPasswordAcceptable(password: string) {
-  return password.length >= 8 && /[A-Za-z]/.test(password) && /\d/.test(password);
+  return (
+    password.length >= 12 &&
+    password.length <= 128 &&
+    /\p{L}/u.test(password) &&
+    /\p{Lu}/u.test(password) &&
+    /\d/.test(password) &&
+    /[^\p{L}\p{N}]/u.test(password)
+  );
 }

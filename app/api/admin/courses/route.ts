@@ -1,4 +1,4 @@
-import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
+import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCourses, getTrashCourses, createCourse, updateCourse, softDeleteCourse, restoreCourse, deleteCourse } from "@/lib/db";
@@ -47,6 +47,12 @@ const createCourseSchema = coursePayloadSchema.extend({
   level: z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]),
 });
 
+/** Professor não recebe links do Drive nem IDs do Stripe na listagem. */
+function stripSensitiveCourseFields<T extends Record<string, unknown>>(course: T) {
+  const { googleDriveLinks: _drive, stripeProductId: _product, stripePriceId: _price, ...safe } = course;
+  return safe;
+}
+
 function parsePayload(payload: unknown, partial = false) {
   const parsed = partial ? coursePayloadSchema.partial().safeParse(payload) : createCourseSchema.safeParse(payload);
   if (!parsed.success) {
@@ -74,20 +80,23 @@ export async function GET(request: NextRequest) {
 
     if (mode === "trash") {
       const trash = await getTrashCourses(instructorFilter);
-      return NextResponse.json(trash);
+      return NextResponse.json(isGlobal ? trash : trash.map((course) => stripSensitiveCourseFields(course as unknown as Record<string, unknown>)));
     }
 
     const courses = await getCourses(instructorFilter);
     const assignments = await loadContextAssignments();
-    return NextResponse.json(courses.map((course) => ({
-      ...course,
-      contextId: explicitContextId(assignments, ["course", course.id]),
-      suggestedContextId: classifyCourseContext({
-        courseTitle: course.title,
-        category: course.category,
-        modality: course.modality,
-      }).id,
-    })));
+    return NextResponse.json(courses.map((course) => {
+      const visible = isGlobal ? course : stripSensitiveCourseFields(course as unknown as Record<string, unknown>);
+      return {
+        ...visible,
+        contextId: explicitContextId(assignments, ["course", course.id]),
+        suggestedContextId: classifyCourseContext({
+          courseTitle: course.title,
+          category: course.category,
+          modality: course.modality,
+        }).id,
+      };
+    }));
   } catch (error) {
     console.error("Error fetching courses:", error);
     return NextResponse.json({ error: "Não foi possível carregar os cursos.", code: "COURSES_FETCH_FAILED" }, { status: 500 });
@@ -105,14 +114,24 @@ export async function POST(request: NextRequest) {
     if (payload.error || !payload.data) return NextResponse.json({ error: payload.error || "Os dados do curso são inválidos.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
 
     const { contextId, ...courseData } = payload.data;
+    const isProfessor = admin.user.role === "professor";
+    // Professor cria curso gratuito, sem contexto institucional nem
+    // redirecionamento externo; preço/contexto são decisão da administração.
     const course = await createCourse({
       ...courseData,
-      ...(admin.user.role === "professor" ? { instructor: admin.user.name || admin.user.email || "Professor" } : {}),
+      ...(isProfessor
+        ? {
+            instructor: admin.user.name || admin.user.email || "Professor",
+            price: 0,
+            isFree: true,
+            externalRedirectUrl: null,
+          }
+        : {}),
     } as unknown as Parameters<typeof createCourse>[0]);
-    if (contextId !== undefined) {
+    if (!isProfessor && contextId !== undefined) {
       await setContextAssignment({ entityType: "course", entityId: course[0].id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
     }
-    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }], { status: 201 });
+    return NextResponse.json([{ ...course[0], contextId: isProfessor ? null : contextId ?? null }], { status: 201 });
   } catch (error) {
     console.error("Error creating course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível criar o curso.", code: "COURSE_CREATE_FAILED" }, { status: 500 });
@@ -141,8 +160,16 @@ export async function PUT(request: NextRequest) {
     }
 
     const { contextId, ...courseData } = payload.data;
+    const isProfessor = admin.user.role === "professor";
+    if (isProfessor) {
+      // Professor nunca troca o instrutor nem define preço/contexto/redirect.
+      delete courseData.instructor;
+      courseData.price = 0;
+      courseData.isFree = true;
+      courseData.externalRedirectUrl = null;
+    }
     const course = await updateCourse(id, courseData as unknown as Parameters<typeof updateCourse>[1]);
-    if (contextId !== undefined) {
+    if (!isProfessor && contextId !== undefined) {
       const saved = await setContextAssignment({ entityType: "course", entityId: id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
       if (!saved) {
         return NextResponse.json(
@@ -151,7 +178,7 @@ export async function PUT(request: NextRequest) {
         );
       }
     }
-    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }]);
+    return NextResponse.json([{ ...course[0], contextId: isProfessor ? null : contextId ?? null }]);
   } catch (error) {
     console.error("Error updating course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível atualizar o curso.", code: "COURSE_UPDATE_FAILED" }, { status: 500 });
@@ -184,8 +211,8 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Professores só podem gerenciar seus próprios cursos.", code: "COURSE_FORBIDDEN" }, { status: 403 });
     }
 
-    if (permanent && admin.user.role === "professor") {
-      return NextResponse.json({ error: "A exclusão definitiva de cursos é exclusiva da administração." }, { status: 403 });
+    if (permanent && !isSuperadmin({ email: admin.user.email, role: admin.user.role as StoredRole })) {
+      return NextResponse.json({ error: "A exclusão definitiva de cursos é exclusiva do superadministrador." }, { status: 403 });
     }
     if (restore) return NextResponse.json(await restoreCourse(courseId));
     if (permanent) return NextResponse.json(await deleteCourse(courseId));

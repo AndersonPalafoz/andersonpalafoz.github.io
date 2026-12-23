@@ -199,9 +199,9 @@ export function Navbar() {
               <Image
                 src={BRAND_ASSETS.compact}
                 alt="Anderson Palafoz — Professor de Inglês"
-                width={1478}
-                height={373}
-                sizes="(max-width: 640px) 180px, 220px"
+                width={820}
+                height={200}
+                sizes="(max-width: 379px) 104px, (max-width: 639px) 137px, (max-width: 1279px) 152px, 168px"
                 quality={85}
                 priority
                 className="h-7 w-[104px] object-contain min-[380px]:h-9 min-[380px]:w-[137px] sm:h-10 sm:w-[152px] xl:w-[168px]"

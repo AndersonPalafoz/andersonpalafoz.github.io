@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, MessageCircle, RotateCcw } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, MessageCircle, RotateCcw, Wallet } from "lucide-react";
 import { track } from "@vercel/analytics";
 import {
   LEVEL_TEST_QUESTIONS,
@@ -19,6 +19,16 @@ export function LevelTestQuiz() {
     () => LEVEL_TEST_QUESTIONS.map(() => null),
   );
   const [finished, setFinished] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRenderRef = useRef(true);
+
+  useEffect(() => {
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [current, finished]);
 
   const total = LEVEL_TEST_QUESTIONS.length;
   const question = LEVEL_TEST_QUESTIONS[current];
@@ -64,9 +74,12 @@ export function LevelTestQuiz() {
           <p className="section-kicker mt-4">
             Seu resultado
           </p>
-          <h2 className="mt-2 text-3xl font-black text-foreground sm:text-4xl">
+          <h2 ref={headingRef} tabIndex={-1} className="mt-2 break-words text-3xl font-black text-[#0B1F3A] outline-none dark:text-foreground sm:text-4xl">
             {result.title}
           </h2>
+          <p className="mt-2 text-base font-semibold text-muted-foreground">
+            Resultado seu, sem cadastro e sem deixar contato. Guarde ou compartilhe como quiser.
+          </p>
           <p className="mt-3 text-base font-bold text-foreground">
             Você acertou {score} de {total} perguntas.
           </p>
@@ -89,11 +102,9 @@ export function LevelTestQuiz() {
                 >
                   {level}
                 </span>
-                {index === resultIndex && (
-                  <span className="text-base font-black uppercase tracking-wide text-primary dark:text-brand-300">
-                    Você está aqui
-                  </span>
-                )}
+                <span className="flex min-h-12 items-start text-center text-base font-black uppercase leading-6 tracking-wide text-primary dark:text-brand-300">
+                  {index === resultIndex ? "Você está aqui" : ""}
+                </span>
               </div>
             ))}
           </div>
@@ -124,17 +135,36 @@ export function LevelTestQuiz() {
             de cerca de 30 minutos, eu confirmo seu nível em conversa e indico o
             curso ideal para você.
           </p>
+          <div className="mx-auto mt-8 grid max-w-2xl gap-3 text-left sm:grid-cols-2">
+            <Link
+              href="/materiais"
+              onClick={() => track("level_test_next_step", { level: result.level, action: "materials" })}
+              className="flex min-h-12 items-start gap-3 rounded-lg border border-[#0B1F3A]/25 p-4 text-base transition hover:border-[#B5121B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:border-border"
+            >
+              <BookOpen size={20} className="mt-0.5 shrink-0 text-[#B5121B] dark:text-brand-300" aria-hidden="true" />
+              <span><strong className="block text-foreground">Comece por um guia gratuito</strong>
+              <span className="text-muted-foreground">Baixe um material do nível {result.level} e pratique hoje, sem cadastro.</span></span>
+            </Link>
+            <Link
+              href="/planos"
+              onClick={() => track("level_test_next_step", { level: result.level, action: "plans" })}
+              className="flex min-h-12 items-start gap-3 rounded-lg border border-[#0B1F3A]/25 p-4 text-base transition hover:border-[#B5121B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:border-border"
+            >
+              <Wallet size={20} className="mt-0.5 shrink-0 text-[#B5121B] dark:text-brand-300" aria-hidden="true" />
+              <span><strong className="block text-foreground">Veja planos e preços</strong>
+              <span className="text-muted-foreground">Valores e formatos na página de planos, sem letra miúda.</span></span>
+            </Link>
+          </div>
           <p className="mx-auto mt-6 max-w-xl text-base leading-6 text-muted-foreground">
-            Enquanto decide, baixe um guia gratuito do seu nível em{" "}
-            <Link href="/materiais" onClick={() => track("level_test_next_step", { level: result.level, action: "materials" })} className="font-bold text-primary hover:underline dark:text-brand-300">materiais</Link>
-            {" "}ou veja os{" "}
-            <Link href="/planos" onClick={() => track("level_test_next_step", { level: result.level, action: "plans" })} className="font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>.
+            Prefere confirmar conversando? A experimental gratuita é online, dura
+            cerca de 30 minutos e o horário é combinado no WhatsApp — terças e
+            sábados não entram. Nada aqui promete fluência em prazo X: o plano a
+            gente monta a partir do seu nível de hoje.
           </p>
-          <p className="mt-4 text-base text-muted-foreground">Quer ver valores antes? <Link href="/planos" className="font-bold text-primary hover:underline dark:text-brand-300">Planos e preços</Link></p>
           <button
             type="button"
             onClick={restart}
-            className="mt-4 inline-flex items-center gap-2 text-base font-black uppercase tracking-wide text-primary hover:text-primary/80 dark:text-brand-300 dark:hover:text-brand-200"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-base font-black uppercase tracking-wide text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
           >
             <RotateCcw size={14} aria-hidden="true" /> Refazer o teste
           </button>
@@ -145,29 +175,31 @@ export function LevelTestQuiz() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-4 flex items-center justify-between text-base font-bold text-muted-foreground">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-base font-bold text-muted-foreground">
         <span>
           Pergunta {current + 1} de {total} · Nível {question.level}
         </span>
-        <span>{Math.round(((current + 1) / total) * 100)}% concluído</span>
+        <span>{answers.filter((answer) => answer !== null).length} de {total} respondidas</span>
       </div>
       <div
         className="mb-8 h-2 overflow-hidden rounded-full bg-muted"
         role="progressbar"
-        aria-valuenow={current + 1}
-        aria-valuemin={1}
+        aria-label="Perguntas respondidas"
+        aria-valuenow={answers.filter((answer) => answer !== null).length}
+        aria-valuemin={0}
         aria-valuemax={total}
       >
         <div
-          className="h-full rounded-full bg-primary transition-all"
-          style={{ width: `${((current + 1) / total) * 100}%` }}
+          className="h-full rounded-full bg-[#B5121B] transition-all"
+          style={{ width: `${(answers.filter((answer) => answer !== null).length / total) * 100}%` }}
         />
       </div>
 
       <div className="surface-card p-6 sm:p-8">
-        <h2 className="text-xl font-black leading-8 text-foreground sm:text-2xl">
+        <h2 ref={headingRef} tabIndex={-1} className="break-words text-xl font-black leading-8 text-[#0B1F3A] outline-none dark:text-foreground sm:text-2xl">
           {question.prompt}
         </h2>
+        <p className="mt-2 text-base text-muted-foreground">Escolha uma alternativa para continuar. Dá para voltar e trocar depois.</p>
         <div className="mt-6 space-y-3" role="radiogroup" aria-label={question.prompt}>
           {question.options.map((option, index) => {
             const selected = answers[current] === index;
@@ -178,7 +210,7 @@ export function LevelTestQuiz() {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => choose(index)}
-                className={`flex w-full items-center gap-3 rounded-lg border px-4 py-3.5 text-left text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                className={`flex min-h-12 w-full items-center gap-3 break-words rounded-lg border px-4 py-3.5 text-left text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
                     ? "border-primary bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-100"
                     : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5"

@@ -494,8 +494,8 @@ export default function LessonPageClient() {
         onConfirm={() => void deletePersonalNote()}
       />
       {certificateCelebration && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="certificate-celebration-title">
-          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-hidden overflow-y-auto rounded-3xl border border-primary/25 bg-white p-8 text-center shadow-2xl animate-in fade-in zoom-in-95">
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="certificate-celebration-title">
+          <div className="modal-panel relative w-full max-w-lg rounded-3xl border border-primary/25 bg-white p-8 text-center shadow-2xl animate-in fade-in zoom-in-95">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-primary" />
             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-warn-100 text-warn-600 animate-bounce"><PartyPopper size={42} /></div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Conquista desbloqueada</p>

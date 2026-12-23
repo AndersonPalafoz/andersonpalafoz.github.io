@@ -15,10 +15,11 @@ function ResetPasswordForm() {
   const [loading, setLoading] = useState(false);
   const token = params.get("token") || "";
   const requirements = [
-    { label: "Pelo menos 12 caracteres", valid: password.length >= 12 },
-    { label: "Uma letra maiúscula", valid: /[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ]/.test(password) },
+    { label: "Entre 12 e 128 caracteres", valid: password.length >= 12 && password.length <= 128 },
+    { label: "Uma letra", valid: /\p{L}/u.test(password) },
+    { label: "Uma letra maiúscula", valid: /\p{Lu}/u.test(password) },
     { label: "Um número", valid: /\d/.test(password) },
-    { label: "Um símbolo", valid: /[^A-Za-zÀ-ÿ0-9]/.test(password) },
+    { label: "Um símbolo", valid: /[^\p{L}\p{N}]/u.test(password) },
     { label: "As senhas são iguais", valid: Boolean(password) && password === confirm },
   ];
   const passwordIsStrong = requirements.every((requirement) => requirement.valid);
@@ -59,8 +60,8 @@ function ResetPasswordForm() {
           <h1 className="text-2xl font-black text-foreground">Redefinir senha</h1>
           <p className="mt-2 text-sm text-muted-foreground">Crie uma senha forte para recuperar seu acesso à área do aluno externo.</p>
         </div>
-        <div className="space-y-2"><label htmlFor="new-password" className="text-sm font-bold text-muted-foreground dark:text-muted-foreground">Nova senha</label><input id="new-password" required minLength={12} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" placeholder="Digite sua nova senha" className="field-control" /></div>
-        <div className="space-y-2"><label htmlFor="confirm-password" className="text-sm font-bold text-muted-foreground dark:text-muted-foreground">Confirmar nova senha</label><input id="confirm-password" required minLength={12} type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" placeholder="Repita sua nova senha" aria-invalid={Boolean(confirm && password !== confirm)} className={`field-control ${confirm && password !== confirm ? "border-brand-400" : ""}`} /></div>
+        <div className="space-y-2"><label htmlFor="new-password" className="text-sm font-bold text-muted-foreground dark:text-muted-foreground">Nova senha</label><input id="new-password" required minLength={12} maxLength={128} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" placeholder="Digite sua nova senha" className="field-control" /></div>
+        <div className="space-y-2"><label htmlFor="confirm-password" className="text-sm font-bold text-muted-foreground dark:text-muted-foreground">Confirmar nova senha</label><input id="confirm-password" required minLength={12} maxLength={128} type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" placeholder="Repita sua nova senha" aria-invalid={Boolean(confirm && password !== confirm)} className={`field-control ${confirm && password !== confirm ? "border-brand-400" : ""}`} /></div>
         <div className="rounded-2xl border border-border bg-muted/60 p-4 text-xs text-foreground dark:border-border dark:bg-background dark:text-foreground"><p className="mb-3 font-black">Requisitos da nova senha</p><div className="grid gap-2 sm:grid-cols-2">{requirements.map((requirement) => <span key={requirement.label} className={`flex items-center gap-2 ${requirement.valid ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}`}>{requirement.valid ? <Check size={14} /> : <X size={14} />}{requirement.label}</span>)}</div></div>
         <Button disabled={loading || !token || !passwordIsStrong} className="h-12 w-full bg-primary text-white hover:bg-primary/90">{loading && <Loader2 className="mr-2 animate-spin" size={16} />} Salvar nova senha</Button>
         <Link href="/login" className="block text-center text-sm font-bold text-primary hover:underline">Voltar ao login</Link>

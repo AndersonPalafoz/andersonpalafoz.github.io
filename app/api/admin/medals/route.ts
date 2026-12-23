@@ -74,13 +74,14 @@ export async function POST(request: Request) {
     }
     const medalCode = typeof body.medalCode === "string" ? body.medalCode.trim() : "";
     const notes = typeof body.notes === "string" ? body.notes.trim() : "";
-    const batchUserIds: number[] = Array.isArray(body.userIds) ? body.userIds.map((value: unknown) => Number(value)).filter((id: number) => Number.isInteger(id) && id > 0) : [];
+    const batchUserIds: number[] = Array.isArray(body.userIds) ? [...new Set<number>(body.userIds.map((value: unknown) => Number(value)).filter((id: number) => Number.isInteger(id) && id > 0))] : [];
     if (body.action === "grant-batch") {
+      if (batchUserIds.length > 100) return NextResponse.json({ error: "Conceda a medalha a no máximo 100 alunos por lote." }, { status: 400 });
       if (!Number.isInteger(adminId) || adminId <= 0 || !batchUserIds.length || !medalCode || notes.length < 8 || notes.length > MAX_JUSTIFICATION_LENGTH) return NextResponse.json({ error: "Selecione pelo menos um aluno, uma medalha e informe uma justificativa entre 8 e 500 caracteres." }, { status: 400 });
       const medalMeta = (await db.query.medalsCatalog.findFirst({ where: eq(medalsCatalog.code, medalCode) })) ?? getPilotMedal(medalCode);
       if (!medalMeta) return NextResponse.json({ error: "Medalha não encontrada no catálogo." }, { status: 404 });
       let awarded = 0;
-      for (const userId of Array.from(new Set<number>(batchUserIds))) {
+      for (const userId of batchUserIds) {
         const targetUser = await db.query.users.findFirst({ where: and(eq(users.id, userId), eq(users.role, "user"), eq(users.approvalStatus, "approved"), isNull(users.deletedAt)) });
         if (targetUser && isTechnicalLearnerIdentity(targetUser)) continue;
         const existingGrant = await db.query.userMedals.findFirst({ where: and(eq(userMedals.userId, userId), eq(userMedals.medalCode, medalCode)) });

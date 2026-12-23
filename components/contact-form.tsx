@@ -33,6 +33,7 @@ type ContactFormProps = {
 
 export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
   const [status, setStatus] = useState<FormStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -47,10 +48,12 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
     const message = String(values.get("message") ?? "").trim();
 
     setStatus("idle");
+    setErrorMessage("");
     setIsSubmitting(true);
 
     try {
       if (!name || !email || !subject || message.length < 10) {
+        setErrorMessage("Confira os campos obrigatórios: nome, e-mail válido, assunto e uma mensagem com pelo menos 10 caracteres.");
         setStatus("error");
         return;
       }
@@ -69,7 +72,12 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
       form.reset();
       track("contact_form_submit", { subject, course_context: Boolean(courseContext) });
       setStatus("success");
-    } catch {
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : "Não foi possível enviar agora. Tente de novo ou me chama no WhatsApp.",
+      );
       setStatus("error");
     } finally {
       setIsSubmitting(false);
@@ -84,7 +92,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
         </p>
         <h2 className="text-3xl font-bold text-foreground dark:text-foreground">Envie uma mensagem</h2>
               <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">
-          Preencha os campos abaixo. Sua mensagem chega direto para mim.
+          Conta com calma o que você precisa: objetivo, nível aproximado e, se for sobre aula, os dias que funcionam para você (terças e sábados não entram). A mensagem chega direto para mim.
         </p>
               {courseContext && (
                 <p className="mt-4 rounded-lg bg-primary/5 p-4 text-base leading-6 text-brand-800 dark:bg-primary/15 dark:text-brand-200" role="note">
@@ -94,7 +102,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
       </div>
 
       <form className="space-y-6" onSubmit={handleSubmit} aria-busy={isSubmitting}>
-        <div className="hidden" aria-hidden="true"><label>Site<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
+        <div className="sr-only" aria-hidden="true"><label>Não preencha este campo<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor="contact-name" className="mb-2 block text-base font-semibold text-foreground dark:text-foreground">
@@ -109,7 +117,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               required
               minLength={2}
               disabled={isSubmitting}
-              className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
+              className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-base text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
             />
           </div>
 
@@ -125,7 +133,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               placeholder="seu@email.com"
               required
               disabled={isSubmitting}
-              className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
+              className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-base text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
             />
           </div>
         </div>
@@ -140,7 +148,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             defaultValue={courseContext?.initialSubject ?? ""}
             required
             disabled={isSubmitting}
-            className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-foreground dark:text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
+            className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-base text-foreground dark:text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
           >
             <option value="" disabled>Selecione um assunto</option>
             {SUBJECT_OPTIONS.map((option) => (
@@ -156,13 +164,13 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
           <textarea
             id="contact-message"
             name="message"
-            placeholder="Escreva sua mensagem..."
+            placeholder="Ex.: Quero inglês para entrevista de emprego. Estou no básico e consigo estudar à noite, menos terça e sábado."
             defaultValue={courseContext?.initialMessage ?? ""}
             required
             minLength={10}
             rows={6}
             disabled={isSubmitting}
-            className="w-full resize-y rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
+            className="w-full resize-y rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-base leading-7 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
           />
           <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres. Uso seus dados só para responder este contato, conforme a <a href="/politica-privacidade" className="font-semibold underline underline-offset-4">política de privacidade</a>.</p>
         </div>
@@ -177,7 +185,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             {isSubmitting ? (
               <>
                 <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-                Preparando mensagem...
+                Enviando mensagem...
               </>
             ) : (
               <>
@@ -191,7 +199,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track("contact_whatsapp_click", { placement: "contact-form" })}
-            className="text-center text-base font-semibold text-primary underline-offset-4 transition hover:text-[#B91C1C] hover:underline focus:outline-none focus:ring-2 focus:ring-primary/30 sm:text-left dark:text-brand-300"
+            className="inline-flex min-h-11 items-center justify-center px-2 text-center text-base font-semibold text-primary underline-offset-4 transition hover:text-[#8F0E15] hover:underline focus:outline-none focus:ring-2 focus:ring-primary/30 sm:justify-start dark:text-brand-300"
           >
             Prefere WhatsApp? Fale diretamente
           </a>
@@ -206,13 +214,13 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
         {!isSubmitting && status === "success" && (
           <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-lg bg-success-50 p-4 text-base text-success-800 dark:bg-success-950/40 dark:text-success-200">
             <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Recebi sua mensagem. Eu respondo em até 24 horas úteis. Se for urgente, me chama no WhatsApp.
+            Mensagem recebida — obrigado por escrever. Eu mesmo respondo, normalmente em até 24 horas úteis, no e-mail que você deixou. Se for urgente, me chama no WhatsApp.
           </p>
         )}
         {!isSubmitting && status === "error" && (
           <p role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-lg bg-primary/5 p-4 text-base text-brand-800 dark:bg-primary/15 dark:text-brand-200">
             <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Não foi possível preparar sua mensagem. Confira os campos obrigatórios e tente novamente.
+            {errorMessage || "Não foi possível enviar sua mensagem. Confira os campos obrigatórios e tente novamente."}
           </p>
         )}
       </form>

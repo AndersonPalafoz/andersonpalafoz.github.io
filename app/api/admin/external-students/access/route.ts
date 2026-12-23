@@ -20,7 +20,18 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const classId = Number(body.classId);
   const resend = body.action === "resend";
-  const requestedIds = Array.isArray(body.studentIds) ? body.studentIds.map(Number).filter(Number.isInteger) : [];
+  // studentIds presente mas inválido NÃO pode virar "turma inteira".
+  if (body.studentIds !== undefined && !Array.isArray(body.studentIds)) {
+    return NextResponse.json({ error: "Lista de alunos inválida." }, { status: 400 });
+  }
+  const rawStudentIds: unknown[] = Array.isArray(body.studentIds) ? body.studentIds : [];
+  if (rawStudentIds.some((id) => typeof id !== "number" || !Number.isInteger(id) || id <= 0)) {
+    return NextResponse.json({ error: "IDs de aluno inválidos." }, { status: 400 });
+  }
+  const requestedIds = [...new Set(rawStudentIds as number[])];
+  if (requestedIds.length > 200) {
+    return NextResponse.json({ error: "Selecione no máximo 200 alunos por solicitação." }, { status: 400 });
+  }
   if (!Number.isInteger(classId) || classId <= 0) return NextResponse.json({ error: "Turma inválida." }, { status: 400 });
 
   const externalClass = await db.query.externalClasses.findFirst({ where: eq(externalClasses.id, classId) });

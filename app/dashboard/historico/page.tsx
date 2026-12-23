@@ -348,12 +348,12 @@ export default function HistoricoAcademicoPage() {
           <div className="mb-5 flex items-start justify-between gap-3"><div><h2 className="text-lg font-black text-foreground dark:text-foreground flex items-center gap-2"><Calendar size={18} className="text-primary" /> Evolução Gráfica das Notas</h2><p className="mt-1 text-xs text-muted-foreground">Comparativo temporal entre seu desempenho e a média da turma.</p></div><BarChart3 size={20} className="text-primary" /></div>
           <div className="h-72 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartTimeline} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <LineChart data={chartTimeline} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
-                <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} />
-                <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} tickLine={false} />
+                <XAxis dataKey="month" stroke="#64748b" fontSize={14} tickLine={false} interval="preserveStartEnd" />
+                <YAxis stroke="#64748b" fontSize={14} domain={[0, 100]} tickLine={false} />
                 <Tooltip content={<AcademicTooltip metric="grade" />} />
-                <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "10px" }} />
+                <Legend wrapperStyle={{ fontSize: "16px", paddingTop: "10px" }} />
                 <Line type="monotone" dataKey="averageGrade" name="Sua Média" stroke="#dc2626" strokeWidth={3} dot={{ r: 5, fill: "#dc2626" }} activeDot={{ r: 7 }} />
                 <Line type="monotone" dataKey="classAverageGrade" name="Média da Turma" stroke="#94a3b8" strokeWidth={2} strokeDasharray="4 4" dot={false} />
               </LineChart>

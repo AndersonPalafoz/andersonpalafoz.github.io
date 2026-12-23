@@ -125,10 +125,10 @@ export default function ReceiptDetailPage() {
 
   return (
     <div className="site-shell min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground flex flex-col items-center justify-center p-4 py-12">
-      <article className="surface-card max-w-2xl w-full p-8 md:p-12 space-y-8 print:shadow-none print:border-none print:p-0">
+      <article className="surface-card max-w-2xl w-full p-5 sm:p-8 space-y-8 print:shadow-none print:border-none print:p-0">
         <header className="flex flex-col gap-4 border-b border-border dark:border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-3">
-            <Image src={BRAND_ASSETS.iconBlue} alt="Anderson Palafoz — Professor de Inglês" width={512} height={477} sizes="48px" className="h-12 w-12 object-contain" />
+            <Image src={BRAND_ASSETS.iconBlue} alt="Anderson Palafoz — Professor de Inglês" width={528} height={493} sizes="48px" className="h-12 w-12 object-contain" />
             <div>
               <h1 className="text-lg font-extrabold">Anderson Palafoz — Ensino de Inglês</h1>
               <p className="text-xs text-muted-foreground dark:text-muted-foreground">Recibo de pagamento</p>
@@ -154,10 +154,10 @@ export default function ReceiptDetailPage() {
           </div>
         </section>
 
-        <div className="overflow-hidden rounded-2xl border border-border dark:border-border bg-white dark:bg-card">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-left">
-              <thead>
+        <div className="overflow-hidden rounded-2xl border border-border dark:border-border bg-white dark:bg-card print:overflow-visible">
+          <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full border-collapse text-left">
+              <thead className="hidden sm:table-header-group print:table-header-group">
                 <tr className="border-b border-border dark:border-border bg-muted dark:bg-muted text-xs font-bold uppercase text-muted-foreground dark:text-muted-foreground">
                   <th className="p-4">Item / descrição</th>
                   <th className="p-4 text-center">Nível</th>
@@ -165,15 +165,15 @@ export default function ReceiptDetailPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
-                <tr>
-                  <td className="p-4">
+                <tr className="flex flex-col sm:table-row print:table-row">
+                  <td className="block p-4 sm:table-cell print:table-cell">
                     <p className="font-bold">{data.course?.title || `Curso #${data.purchase.courseId}`}</p>
                     <p className="text-xs text-muted-foreground dark:text-muted-foreground">Compra registrada e vinculada à conta autenticada.</p>
                   </td>
-                  <td className="p-4 text-center">
+                  <td className="block p-4 pt-0 sm:table-cell sm:pt-4 sm:text-center print:table-cell print:pt-4 print:text-center">
                     <span className="rounded bg-primary/5 px-2 py-1 text-xs font-semibold text-primary dark:bg-brand-950 dark:text-brand-300">{data.course?.level || "Não informado"}</span>
                   </td>
-                  <td className="p-4 text-right font-extrabold">{amount}</td>
+                  <td className="block p-4 pt-0 font-extrabold sm:table-cell sm:pt-4 sm:text-right print:table-cell print:pt-4 print:text-right">{amount}</td>
                 </tr>
               </tbody>
             </table>
