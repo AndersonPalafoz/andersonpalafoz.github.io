@@ -65,7 +65,7 @@ export async function POST(req: Request) {
           textContent: `Olá, ${name}! Recebi sua mensagem pelo site e respondo em até 24 horas úteis. FAQ: https://andersonpalafoz.vercel.app/faq — Mensagem automática de confirmação.` }),
       ]);
     }
-    const confirmationSent = emailConfigured && confirmResult.status === "fulfilled" && confirmResult.value.success;
+    const confirmationSent = Boolean(emailConfigured && confirmResult && confirmResult.status === "fulfilled" && confirmResult.value.success);
     return NextResponse.json({ success: true, message: inserted[0], emailConfirmation: confirmationSent });
   } catch (error) {
     console.error("Erro ao salvar mensagem de contato:", error);
