@@ -1175,7 +1175,7 @@ export default function AdminCursos() {
       {/* Modal de Confirmação para Esvaziar Lixeira */}
       {showEmptyTrashModal && (
         <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-panel w-full max-w-md rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
+          <div className="modal-panel w-full max-w-md rounded-lg bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
               <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />
@@ -1213,7 +1213,7 @@ export default function AdminCursos() {
       {/* Modal de Confirmação Detalhada para Exclusão Permanente na Lixeira */}
       {trashCourseToPermanentDelete && (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="trash-permanent-delete-title">
-          <div className="modal-panel w-full max-w-lg rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
+          <div className="modal-panel w-full max-w-lg rounded-lg bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
               <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />

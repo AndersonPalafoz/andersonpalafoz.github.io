@@ -201,7 +201,7 @@ export default function HistoricoAcademicoPage() {
 
   if (loading) {
     return (
-      <div className="space-y-8 rounded-3xl bg-muted/60 pb-12 font-sans animate-pulse dark:bg-background">
+      <div className="space-y-8 rounded-lg bg-muted/60 pb-12 font-sans animate-pulse dark:bg-background">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="h-4 w-48 bg-muted dark:bg-muted rounded-lg"></div>
@@ -231,7 +231,7 @@ export default function HistoricoAcademicoPage() {
           </div>
         </div>
 
-        <div className="h-64 bg-white dark:bg-card rounded-3xl border border-border dark:border-border p-6 space-y-4">
+        <div className="h-64 bg-white dark:bg-card rounded-lg border border-border dark:border-border p-6 space-y-4">
           <div className="h-5 w-48 bg-muted dark:bg-muted rounded-lg"></div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="h-24 bg-muted dark:bg-muted/60 rounded-2xl"></div>
@@ -245,7 +245,7 @@ export default function HistoricoAcademicoPage() {
 
   if (loadError) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] text-center p-6 space-y-4 bg-white dark:bg-card rounded-3xl border border-border dark:border-border shadow-sm">
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-center p-6 space-y-4 bg-white dark:bg-card rounded-lg border border-border dark:border-border shadow-sm">
         <div className="p-4 bg-primary/5 dark:bg-primary/15 text-primary rounded-2xl">
           <AlertTriangle size={32} aria-hidden="true" />
         </div>
@@ -319,7 +319,7 @@ export default function HistoricoAcademicoPage() {
       </section>
 
       {/* Visão Detalhada por Disciplina */}
-      <section className="bg-white dark:bg-card border border-border dark:border-border p-6 rounded-3xl shadow-sm space-y-4">
+      <section className="bg-white dark:bg-card border border-border dark:border-border p-6 rounded-lg shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-black text-foreground dark:text-foreground flex items-center gap-2">
             <BookOpen size={18} className="text-primary" /> Desempenho por Disciplina / Curso

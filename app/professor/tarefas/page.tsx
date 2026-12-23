@@ -441,7 +441,7 @@ export default function TeacherTasksPage() {
   return (
     <main className="min-h-screen bg-muted/60 text-foreground transition-colors duration-300 dark:bg-stone-900">
       <div className="max-w-7xl mx-auto py-12 px-4 md:px-8 lg:px-12 space-y-8">
-        <header className="dashboard-hero rounded-3xl p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors dark:border-border dark:bg-stone-800">
+        <header className="dashboard-hero rounded-lg p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors dark:border-border dark:bg-stone-800">
           <div>
             <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
@@ -912,7 +912,7 @@ export default function TeacherTasksPage() {
         {/* Modal de Confirmação de Exclusão */}
         {deleteModalOpen && activityToDelete && (
           <div className="modal-overlay" role="dialog" aria-modal="true">
-            <div className="modal-panel max-w-md w-full rounded-3xl p-6 shadow-2xl border border-border bg-white space-y-4 animate-in fade-in zoom-in-95 text-foreground dark:bg-muted dark:text-white">
+            <div className="modal-panel max-w-md w-full rounded-lg p-6 shadow-2xl border border-border bg-white space-y-4 animate-in fade-in zoom-in-95 text-foreground dark:bg-muted dark:text-white">
               <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
                 <AlertTriangle size={24} />
               </div>

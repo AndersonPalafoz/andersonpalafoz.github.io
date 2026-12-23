@@ -6,6 +6,13 @@ tabela sem rolagem, página longa. Mexida não é aprovada: várias ainda melhor
 
 Mexidas: 47 · Não mexidas: 43
 
+Atualização 23/12 (botões): auditoria de botões em todo o site +
+lote nas mexidas que ainda melhoravam — /admin/medalhas,
+/dashboard/aluno-externo, /dashboard/historico, /admin/cursos e
+/professor/tarefas sem rounded-3xl; /admin/usuarios com variante
+destrutiva. Próximos: /admin/aulas, /admin/blog, /cursos/[id],
+/professor/alunos/ficha (não mexidas longas).
+
 | Rota | Mexida #160–166 | Último toque | Prioridade | Sinais |
 |---|---|---|---|---|
 | /professor/progresso-aulas | NÃO | 2026-12-21 | Alta | rounded-3xl×14, 392 linhas |

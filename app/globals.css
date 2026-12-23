@@ -197,6 +197,13 @@
     font-family: Arial, Helvetica, sans-serif;
     border-radius: 8px;
     transition: all 200ms ease-out;
+    /* Toque mínimo 44px em qualquer botão, mesmo os nativos com
+       padding pequeno das áreas internas. */
+    min-height: 2.75rem;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 
   button,
@@ -370,39 +377,80 @@
     border-color: #B5121B;
   }
 
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-medium text-white shadow-sm shadow-brand-700/20 transition-all hover:shadow-md hover:shadow-brand-700/25;
-    background-color: #B5121B;
+  /* Botões da marca — mesmo desenho do componente Button:
+     primário vermelho que escurece no hover, secundário azul-marinho
+     da logo, destrutivo contornado, ghost neutro. Toque mínimo 44px,
+     foco da regra global, disabled legível. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-dark,
+  .btn-ghost,
+  .btn-destructive {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold leading-snug transition-colors duration-200;
+  }
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-dark:active,
+  .btn-ghost:active,
+  .btn-destructive:active { transform: scale(0.98); }
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-dark:disabled,
+  .btn-ghost:disabled,
+  .btn-destructive:disabled,
+  .btn-primary[aria-disabled="true"],
+  .btn-secondary[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
   }
 
-  .btn-primary:hover {
-    background-color: #A81E1E;
+  .btn-primary {
+    background-color: #B5121B;
+    color: #FFFFFF;
+    box-shadow: 3px 3px 0 rgba(11, 31, 58, 0.22);
   }
+  .btn-primary:hover { background-color: #8F0E15; }
+  .btn-primary:active { background-color: #7F1D1D; }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border bg-transparent px-6 py-3 text-base font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
-    border-color: #B5121B;
-    color: #B5121B;
+    border: 2px solid #0B1F3A;
+    background-color: transparent;
+    color: #0B1F3A;
   }
+  .btn-secondary:hover { background-color: #0B1F3A; color: #FFFFFF; }
+  .btn-secondary:active { background-color: #12325E; }
+  .dark .btn-secondary { border-color: #9DB8DD; color: #9DB8DD; }
+  .dark .btn-secondary:hover { background-color: #9DB8DD; color: #0B1F3A; }
 
-  /* Botão secundário cinza-escuro, raio curto, par do primário vermelho. */
+  /* Par escuro do primário: azul-marinho da logo, não cinza genérico. */
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#333333] px-6 py-3 text-base font-semibold text-white shadow-sm shadow-[#262626]/20 transition-all hover:bg-[#1F1F1F] hover:shadow-md dark:bg-[#404040] dark:hover:bg-[#525252];
+    background-color: #0B1F3A;
+    color: #FFFFFF;
+    box-shadow: 3px 3px 0 rgba(181, 18, 27, 0.28);
   }
-
-  .dark .btn-secondary {
-    border-color: #EF9E9E;
-    color: #EF9E9E;
-  }
-
-  .dark .btn-ghost {
-    color: #EF9E9E;
-  }
+  .btn-dark:hover { background-color: #12325E; }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-transparent px-6 py-3 text-base font-medium transition-all hover:bg-gray-100 dark:hover:bg-white/10;
-    color: #B5121B;
+    background-color: transparent;
+    color: hsl(var(--foreground));
   }
+  .btn-ghost:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+  }
+
+  /* Excluir/remover: contornado, só preenche no hover — nunca parece
+     o CTA principal vermelho cheio. */
+  .btn-destructive {
+    border: 2px solid #8F0E15;
+    background-color: transparent;
+    color: #8F0E15;
+  }
+  .btn-destructive:hover { background-color: #8F0E15; color: #FFFFFF; }
+  .btn-destructive:active { background-color: #7F1D1D; }
+  .dark .btn-destructive { border-color: #EF9E9E; color: #EF9E9E; }
+  .dark .btn-destructive:hover { background-color: #8F0E15; color: #FFFFFF; }
 
   /* Selo vermelho suave para informações secundárias. */
   .badge-red {
