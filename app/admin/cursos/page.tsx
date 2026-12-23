@@ -1125,8 +1125,8 @@ export default function AdminCursos() {
         </div>
       </div>
       {coverRemovalPending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="remove-cover-title">
-          <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="remove-cover-title">
+          <div className="modal-panel w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <h2 id="remove-cover-title" className="text-xl font-black text-foreground">Remover imagem de capa?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">A capa será retirada deste formulário. Para persistir a remoção, confirme salvando o curso.</p>
             <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setCoverRemovalPending(false)} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="button" onClick={confirmCoverRemoval} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Remover imagem</button></div>
@@ -1135,8 +1135,8 @@ export default function AdminCursos() {
       )}
 
       {courseToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="delete-course-title">
-          <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-course-title">
+          <div className="modal-panel w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3 text-primary">
               <div className="p-3 rounded-xl bg-primary/5 dark:bg-primary/15">
                 <Trash2 size={24} />
@@ -1174,8 +1174,8 @@ export default function AdminCursos() {
 
       {/* Modal de Confirmação para Esvaziar Lixeira */}
       {showEmptyTrashModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-panel w-full max-w-md rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
               <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />
@@ -1212,8 +1212,8 @@ export default function AdminCursos() {
 
       {/* Modal de Confirmação Detalhada para Exclusão Permanente na Lixeira */}
       {trashCourseToPermanentDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="trash-permanent-delete-title">
-          <div className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="trash-permanent-delete-title">
+          <div className="modal-panel w-full max-w-lg rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl border border-border space-y-6 animate-in fade-in zoom-in-95 duration-150 font-sans">
             <div className="flex items-start gap-4 text-primary border-b border-border pb-4">
               <div className="p-3.5 rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary">
                 <Trash2 size={28} />

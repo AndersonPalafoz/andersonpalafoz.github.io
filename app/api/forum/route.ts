@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { forumPostLikes, forumPosts, forumReplies, users } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 const CATEGORIES = ["Gramática", "Pronúncia", "Dicas", "Vocabulário"] as const;
 const MAX_PAGE_SIZE = 50;
@@ -110,6 +111,7 @@ export async function POST(request: Request) {
     if (!CATEGORIES.includes(category as (typeof CATEGORIES)[number])) {
       return NextResponse.json({ error: "Categoria inválida." }, { status: 400 });
     }
+    if (!(await allowLimitedRequest("forum-topic-user", String(userId), 5))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
     const [post] = await db.insert(forumPosts).values({
       authorId: userId,

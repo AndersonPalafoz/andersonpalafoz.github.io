@@ -19,6 +19,7 @@ async function signedAttempt<T extends { userId: number; audioResponseUrl: strin
 import { UploadValidationError } from "@/lib/upload-content";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";
 import { awardMedalIfEligible } from "@/lib/medal-awards";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 export async function GET(request: NextRequest) {
   try {
@@ -49,10 +50,14 @@ export async function POST(request: NextRequest) {
     if (!Number.isInteger(activityId) || activityId <= 0 || !(audio instanceof File)) {
       return NextResponse.json({ error: "Envie activityId e um arquivo de áudio válido." }, { status: 400 });
     }
+    if (transcript && transcript.length > 5000) {
+      return NextResponse.json({ error: "A transcrição deve ter no máximo 5.000 caracteres." }, { status: 400 });
+    }
 
     const auth = await requireApprovedUser();
     if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
     const user = auth.user;
+    if (!(await allowLimitedRequest("speaking-attempt-user", String(user.id), 10))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
     const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
     if (!activity) return NextResponse.json({ error: "Atividade ou usuário não encontrado." }, { status: 404 });
     if (activity.type !== "speaking") return NextResponse.json({ error: "A atividade informada não é de Speaking." }, { status: 400 });

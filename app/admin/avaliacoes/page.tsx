@@ -145,8 +145,8 @@ export default function AdminAvaliacoesPage() {
       </main>
 
       {pendingImageUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-panel w-full max-w-lg rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border pb-4"><h3 className="text-lg font-black text-foreground">Pré-visualizar e ajustar imagem</h3><button onClick={() => setPendingImageUrl(null)} className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><X size={20} /></button></div>
             <div className="my-6 space-y-4">
               <div className="overflow-hidden rounded-xl border border-border bg-background p-3 text-center"><img src={pendingImageUrl} alt="Pré-visualização" style={{ width: imageWidth, maxWidth: "100%", height: "auto", margin: "0 auto", borderRadius: "8px" }} /></div>

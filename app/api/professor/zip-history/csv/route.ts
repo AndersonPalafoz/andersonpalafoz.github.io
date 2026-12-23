@@ -3,6 +3,7 @@ import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { teacherZipExports, users } from "@/drizzle/schema";
 import { eq, and, isNull, desc } from "drizzle-orm";
+import { escapeCsvCell } from "@/lib/csv";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,13 +38,13 @@ export async function GET() {
     const headers = ["ID", "Nome do Arquivo", "Quantidade de Materiais", "Tamanho (Bytes)", "Data e Hora"];
     const rows = exportsList.map((item) => [
       item.id,
-      `"${String(item.filename).replace(/"/g, '""')}"`,
+      String(item.filename),
       item.materialCount,
       item.totalBytes,
-      `"${new Date(item.createdAt).toISOString()}"`,
+      new Date(item.createdAt).toISOString(),
     ]);
 
-    const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+    const csvContent = [headers.map(escapeCsvCell).join(","), ...rows.map((row) => row.map(escapeCsvCell).join(","))].join("\n");
     // UTF-8 BOM for proper Excel rendering of Portuguese characters
     const bom = "\uFEFF";
     const body = bom + csvContent;

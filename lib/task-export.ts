@@ -1,3 +1,5 @@
+import { escapeCsvCell } from "@/lib/csv";
+
 export interface TaskExportRow {
   id: number;
   title: string;
@@ -10,14 +12,10 @@ export interface TaskExportRow {
 
 export const TASK_EXPORT_HEADERS = ["ID", "Título", "Tipo", "Curso", "Prazo", "Status", "Etiqueta"] as const;
 
-function escapeCsvValue(value: string | number) {
-  return `"${String(value ?? "").replace(/"/g, '""')}"`;
-}
-
 export function buildTasksCsv(rows: TaskExportRow[]) {
   const content = [
-    TASK_EXPORT_HEADERS.map(escapeCsvValue).join(";"),
-    ...rows.map((row) => [row.id, row.title, row.type, row.course, row.dueDate, row.status, row.tag].map(escapeCsvValue).join(";")),
+    TASK_EXPORT_HEADERS.map(escapeCsvCell).join(";"),
+    ...rows.map((row) => [row.id, row.title, row.type, row.course, row.dueDate, row.status, row.tag].map(escapeCsvCell).join(";")),
   ].join("\r\n");
 
   return `\uFEFF${content}\r\n`;

@@ -8,6 +8,12 @@ async function canManageAttendance() {
   return requireTeacherOrAdmin();
 }
 
+const ATTENDANCE_STATUSES = ["present", "absent", "justified"] as const;
+const MAX_ATTENDANCE_BULK = 200;
+function isValidAttendanceStatus(value: unknown): value is (typeof ATTENDANCE_STATUSES)[number] {
+  return typeof value === "string" && (ATTENDANCE_STATUSES as readonly string[]).includes(value);
+}
+
 export async function GET(request: NextRequest) {
   const rawOfferId = request.nextUrl.searchParams.get("offerId");
   const offerId = rawOfferId ? Number(rawOfferId) : null;
@@ -45,6 +51,9 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json() as { attendanceId?: number; sessionId?: number; offerId?: number; status?: "present" | "absent" | "justified"; notes?: string | null };
     if (!body.attendanceId || !body.sessionId || !body.offerId || !body.status) {
       return NextResponse.json({ error: "attendanceId, sessionId, offerId e status são obrigatórios." }, { status: 400 });
+    }
+    if (!isValidAttendanceStatus(body.status)) {
+      return NextResponse.json({ error: "Status de presença inválido." }, { status: 400 });
     }
     if (user.user.role === "professor" && !(await canManageCourseOffer(user, body.offerId))) {
       return NextResponse.json({ error: "Acesso restrito às turmas atribuídas ao professor." }, { status: 403 });
@@ -104,18 +113,35 @@ export async function POST(request: NextRequest) {
       attendance?: Array<{ studentId: number; status: "present" | "absent" | "justified"; notes?: string }>;
     };
     if (body.action === "bulkUpdate") {
-      if (!body.records?.length) return NextResponse.json({ error: "Nenhum registro foi selecionado." }, { status: 400 });
+      if (!Array.isArray(body.records) || body.records.length === 0) return NextResponse.json({ error: "Nenhum registro foi selecionado." }, { status: 400 });
+      if (body.records.length > MAX_ATTENDANCE_BULK) return NextResponse.json({ error: `Atualize no máximo ${MAX_ATTENDANCE_BULK} registros por lote.` }, { status: 400 });
+      // Pré-valida todos (IDs, status e escopo) antes de gravar qualquer um.
       for (const record of body.records) {
-        const targetSession = await db.query.classSessions.findFirst({ where: eq(classSessions.id, record.sessionId), columns: { id: true, offerId: true } });
+        if (!Number.isInteger(record?.attendanceId) || record.attendanceId <= 0 || !Number.isInteger(record?.sessionId) || record.sessionId <= 0 || !isValidAttendanceStatus(record?.status)) {
+          return NextResponse.json({ error: "Registro de presença inválido." }, { status: 400 });
+        }
+      }
+      const sessionIds = [...new Set(body.records.map((record) => record.sessionId))];
+      for (const sessionId of sessionIds) {
+        const targetSession = await db.query.classSessions.findFirst({ where: eq(classSessions.id, sessionId), columns: { id: true, offerId: true } });
         if (!targetSession || (user.user.role === "professor" && (!targetSession.offerId || !(await canManageCourseOffer(user, targetSession.offerId))))) {
           return NextResponse.json({ error: "Acesso restrito às turmas atribuídas ao professor." }, { status: 403 });
         }
+      }
+      for (const record of body.records) {
         await db.update(attendances).set({ status: record.status, present: record.status === "present" }).where(and(eq(attendances.id, record.attendanceId), eq(attendances.sessionId, record.sessionId)));
       }
       return NextResponse.json({ updated: body.records.length });
     }
 
     if (!body.title?.trim() || !body.scheduledAt) return NextResponse.json({ error: "Título e data da sessão são obrigatórios." }, { status: 400 });
+    if (body.attendance !== undefined && !Array.isArray(body.attendance)) return NextResponse.json({ error: "Lista de presença inválida." }, { status: 400 });
+    if ((body.attendance?.length ?? 0) > MAX_ATTENDANCE_BULK) return NextResponse.json({ error: `Registre no máximo ${MAX_ATTENDANCE_BULK} presenças por sessão.` }, { status: 400 });
+    for (const item of body.attendance ?? []) {
+      if (!Number.isInteger(item?.studentId) || item.studentId <= 0 || !isValidAttendanceStatus(item?.status)) {
+        return NextResponse.json({ error: "Registro de presença inválido." }, { status: 400 });
+      }
+    }
     if (user.user.role === "professor" && (!body.offerId || !(await canManageCourseOffer(user, body.offerId)))) {
       return NextResponse.json({ error: "Acesso restrito às turmas atribuídas ao professor." }, { status: 403 });
     }

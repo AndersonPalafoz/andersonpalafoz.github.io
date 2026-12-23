@@ -16,7 +16,7 @@ export function publicMetadata({ title, description, path }: { title: string; de
       siteName: "Anderson Palafoz",
       title,
       description,
-      images: [{ url: BRAND_ASSETS.horizontal, width: 1511, height: 506, alt: "Anderson Palafoz — Professor de Inglês" }],
+      images: [{ url: BRAND_ASSETS.horizontal, width: 1024, height: 335, alt: "Anderson Palafoz — Professor de Inglês" }],
     },
     twitter: { card: "summary_large_image", title, description, images: [BRAND_ASSETS.horizontal] },
   };

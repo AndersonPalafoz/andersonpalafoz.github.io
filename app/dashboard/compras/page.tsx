@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { createTablePdf, downloadPdf } from "@/lib/pdf-export";
 import { paymentStatusLabel, subscriptionStatusLabel } from "@/lib/status-labels";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { escapeCsvCell } from "@/lib/csv";
 
 interface Purchase {
   id: number;
@@ -97,7 +98,7 @@ export default function PurchasesAndSubscriptionsPage() {
 
   const handleExportCSV = () => {
     const headers = "ID,Sessao Stripe,Curso,Valor,Data,Status\n";
-    const rows = filteredPurchases.map((p) => [p.id, p.checkoutSessionId || "não verificado", p.course.title, formatAmount(p), new Date(p.purchasedAt || "").toLocaleDateString("pt-BR"), p.payment?.paymentStatus || "unverified"].map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const rows = filteredPurchases.map((p) => [p.id, p.checkoutSessionId || "não verificado", p.course.title, formatAmount(p), new Date(p.purchasedAt || "").toLocaleDateString("pt-BR"), p.payment?.paymentStatus || "unverified"].map(escapeCsvCell).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([headers + rows], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a"); link.href = url; link.download = `historico-compras-${Date.now()}.csv`; link.click(); URL.revokeObjectURL(url); toast.success("Histórico exportado em CSV.");
   };

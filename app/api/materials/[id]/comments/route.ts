@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasMaterialAccess } from "@/lib/material-access";
 import { materialComments, materials, users } from "@/drizzle/schema";
+import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 
 /**
  * Comentários acompanham a visibilidade do material: material excluído
@@ -61,6 +62,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const auth = await requireApprovedUser();
     if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
     const user = auth.user;
+    if (!(await allowLimitedRequest("material-comment-ip", getRequestIp(request.headers), 20))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
+    if (!(await allowLimitedRequest("material-comment-user", String(user.id), 10))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
     const resolvedParams = await params;
     const materialId = parseInt(resolvedParams.id);

@@ -79,8 +79,8 @@ export function GradeReviewWithAttachmentModal({ gradeId, assessmentTitle, curre
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-6 shadow-xl space-y-6">
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-panel w-full max-w-md rounded-3xl border border-border dark:border-border bg-white dark:bg-card p-6 shadow-xl space-y-6">
             <div>
               <h3 className="text-lg font-black text-foreground dark:text-foreground">Solicitar Revisão com Evidência</h3>
               <p className="text-xs text-muted-foreground mt-1">

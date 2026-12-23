@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, ShieldCheck, Download } from "lucide-react";
+import { escapeCsvCell } from "@/lib/csv";
 
 interface ActivityLog {
   id: number;
@@ -92,7 +93,6 @@ export default function CourseActivityAuditPage() {
             disabled={loading || logs.length === 0}
             onClick={() => {
               if (logs.length === 0) return;
-              const escapeCell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
               const csv = [
                 "Data,Administrador,Email,Acao,IDs Afetados,Detalhes",
                 ...logs.map((log) =>
@@ -104,7 +104,7 @@ export default function CourseActivityAuditPage() {
                     log.targetIds,
                     log.details || "Sem detalhes",
                   ]
-                    .map(escapeCell)
+                    .map(escapeCsvCell)
                     .join(",")
                 ),
               ].join("\n");

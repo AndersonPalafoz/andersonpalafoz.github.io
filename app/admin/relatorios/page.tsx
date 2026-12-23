@@ -7,6 +7,7 @@ import { Users, BookOpen, TrendingUp, Download, FileText, ChevronLeft, Search } 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { escapeCsvCell } from "@/lib/csv";
 
 interface AdminStats {
   totalUsers: number;
@@ -92,8 +93,7 @@ export default function AdminRelatoriosPage() {
   const exportDetailedCSV = () => {
     if (!detailedReports) return;
     const rows = reportTab === "students" ? detailedReports.studentReports.map((item) => ["Aluno", item.name, item.email || "", item.enrollments, item.completed, `${item.averageProgress}%`]) : reportTab === "teachers" ? detailedReports.teacherReports.map((item) => ["Professor", item.name, item.email || "", item.students, item.enrollments, `${item.averageProgress}%`]) : detailedReports.courseReports.map((item) => ["Curso", item.title, item.level, item.enrollments, item.completed, `${item.averageProgress}%`]);
-    const escapeCell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-    const csv = ["Tipo,Nome ou Curso,Email ou Nivel,Indicador 1,Indicador 2,Progresso Medio", ...rows.map((row) => row.map(escapeCell).join(","))].join("\\n");
+    const csv = ["Tipo,Nome ou Curso,Email ou Nivel,Indicador 1,Indicador 2,Progresso Medio", ...rows.map((row) => row.map(escapeCsvCell).join(","))].join("\\n");
     const blob = new Blob([`\\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -108,14 +108,14 @@ export default function AdminRelatoriosPage() {
     if (!stats) return;
     const csvContent = "data:text/csv;charset=utf-8," +
       [
-        "Metrica,Valor",
-        `Total de Usuarios,${stats.totalUsers}`,
-        `Alunos Ativos,${stats.activeStudents}`,
-        `Cursos Publicados,${stats.totalCourses}`,
-        `Total de Matriculas,${stats.totalEnrollments}`,
-        `Cursos Concluidos,${stats.completedCourses}`,
-        `Progresso Medio (%),${stats.averageProgress.toFixed(1)}`
-      ].join("\n");
+        ["Metrica", "Valor"],
+        ["Total de Usuarios", stats.totalUsers],
+        ["Alunos Ativos", stats.activeStudents],
+        ["Cursos Publicados", stats.totalCourses],
+        ["Total de Matriculas", stats.totalEnrollments],
+        ["Cursos Concluidos", stats.completedCourses],
+        ["Progresso Medio (%)", Number(stats.averageProgress.toFixed(1))],
+      ].map((row) => row.map(escapeCsvCell).join(",")).join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -138,13 +138,13 @@ export default function AdminRelatoriosPage() {
         <head>
           <title>Relatório Acadêmico - Anderson Palafoz</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 40px; color: #333; }
-            h1 { color: #D62828; border-bottom: 2px solid #D62828; padding-bottom: 10px; }
+            body { font-family: Arial, sans-serif; padding: 40px; color: #333; font-size: 16px; line-height: 1.5; }
+            h1 { color: #B5121B; border-bottom: 2px solid #B5121B; padding-bottom: 10px; }
             .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
             .card { border: 1px solid #ddd; padding: 20px; border-radius: 8px; background: #f9f9f9; }
-            .card h3 { margin: 0; font-size: 14px; color: #666; text-transform: uppercase; }
+            .card h3 { margin: 0; font-size: 16px; color: #666; text-transform: uppercase; }
             .card p { font-size: 28px; font-weight: bold; margin: 10px 0 0; color: #111; }
-            .footer { margin-top: 40px; font-size: 12px; color: #888; border-top: 1px solid #eee; pt: 10px; }
+            .footer { margin-top: 40px; font-size: 16px; color: #666; border-top: 1px solid #eee; padding-top: 10px; }
           </style>
         </head>
         <body>
@@ -194,7 +194,7 @@ export default function AdminRelatoriosPage() {
             <Link href="/admin" className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary">
               <ChevronLeft size={16} /> Voltar ao painel
             </Link>
-            <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Relatórios e Estatísticas</h1>
+            <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Relatórios e Estatísticas</h1><p className="mt-2 text-base text-muted-foreground">Visão geral de alunos, professores e cursos. Para notas e frequência por turma, abra <a href="/admin/relatorios-academicos" className="font-bold text-primary hover:underline">Relatórios acadêmicos</a>.</p>
             <p className="mt-1 text-sm text-muted-foreground">Métricas consolidadas de engajamento, matrículas e progresso dos alunos.</p>
           </div>
         </div>

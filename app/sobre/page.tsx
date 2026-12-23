@@ -160,6 +160,7 @@ export default function SobrePage() {
                   <a href="https://lattes.cnpq.br/9659285158215541" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Currículo Lattes</a>
                   <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Instagram</a>
                   <a href="https://www.threads.net/@andersonpalafoz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">Threads</a>
+                  <a href="https://www.linkedin.com/in/andersonpalafoz/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border dark:border-border px-4 py-2 text-base font-bold text-foreground dark:text-foreground transition hover:bg-muted dark:hover:bg-muted">LinkedIn</a>
                 </div>
               </div>
             </div>

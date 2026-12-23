@@ -97,7 +97,8 @@ const nextConfig: NextConfig = {
       { source: "/professor/progresso", destination: "/professor/progresso-aulas", permanent: true },
       { source: "/professor/speaking", destination: "/professor/progresso-aulas", permanent: true },
       { source: "/professor/turmas-externas/gerenciar", destination: "/professor/turmas-externas", permanent: true },
-      { source: "/dashboard/speaking", destination: "/dashboard/ia-teste", permanent: false },
+      { source: "/dashboard/ia-teste", destination: "/dashboard/speaking", permanent: true },
+      { source: "/dashboard/aluno-externo/perfil", destination: "/dashboard/perfil", permanent: true },
     ];
   },
   async rewrites() {

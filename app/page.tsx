@@ -17,8 +17,8 @@ export default async function HomePage() {
     getPublicMaterials(3),
   ]);
   const heroTitle = "Inglês com estrutura, conversa e acompanhamento de perto.";
-  const heroEyebrow = "Aulas de inglês com Anderson Palafoz";
-  const heroSubtitle = "Sou professor de inglês em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo, e acompanho cada aluno de perto.";
+  const heroEyebrow = "Anderson Palafoz · Professor de Inglês";
+  const heroSubtitle = "Sou o Anderson, professor de inglês licenciado pela UFBA, em Salvador. Dou aula do A1 ao B2, com material que eu mesmo escrevo: você fala inglês em toda aula, não só estuda regra. Quer ser meu aluno? Fale comigo!";
   const articles = publicArticles.articles.map((article) => ({
     title: article.title,
     slug: article.slug,

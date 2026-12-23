@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Download, Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
+import { escapeCsvCell } from "@/lib/csv";
 
 type AccessEvent = {
   id: number;
@@ -93,8 +94,7 @@ export default function AdminAccessAuditPage() {
 
   function exportCSV() {
     if (events.length === 0) return;
-    const escapeCell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-    const csv = ["Data,Usuario,Evento,IP,Detalhes", ...events.map((event) => [formatDate(event.createdAt), event.userEmail || "Usuário não identificado", eventLabels[event.eventType] || event.eventType, event.ipAddress || "Não registrado", formatDetails(event.details)].map(escapeCell).join(","))].join("\\n");
+    const csv = ["Data,Usuario,Evento,IP,Detalhes", ...events.map((event) => [formatDate(event.createdAt), event.userEmail || "Usuário não identificado", eventLabels[event.eventType] || event.eventType, event.ipAddress || "Não registrado", formatDetails(event.details)].map(escapeCsvCell).join(","))].join("\\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([`\\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
     link.download = `auditoria-${new Date().toISOString().slice(0, 10)}.csv`;

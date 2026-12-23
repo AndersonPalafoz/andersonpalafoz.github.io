@@ -3,6 +3,7 @@
 import { Download, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { escapeCsvCell } from "@/lib/csv";
 
 interface StudentProgressExportItem {
   name: string | null;
@@ -14,13 +15,13 @@ interface StudentProgressExportItem {
 export function TeacherProgressExport({ students }: { students: StudentProgressExportItem[] }) {
   const exportCSV = () => {
     const csvRows = [
-      ["Nome", "E-mail", "Status de Acesso", "Cursos Matriculados"].join(";"),
+      ["Nome", "E-mail", "Status de Acesso", "Cursos Matriculados"].map(escapeCsvCell).join(";"),
       ...students.map((s) => [
-        `"${s.name || ""}"`,
-        `"${s.email}"`,
-        `"${s.approvalStatus}"`,
+        s.name || "",
+        s.email,
+        s.approvalStatus,
         s.enrollmentsCount,
-      ].join(";")),
+      ].map(escapeCsvCell).join(";")),
     ].join("\n");
 
     const blob = new Blob([csvRows], { type: "text/csv;charset=utf-8;" });

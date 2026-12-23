@@ -1,3 +1,5 @@
+import { escapeCsvCell } from "@/lib/csv";
+
 export interface AttendanceExportRow {
   sessionTitle: string;
   scheduledAt: Date | string;
@@ -6,11 +8,6 @@ export interface AttendanceExportRow {
   studentEmail: string | null;
   status: string;
   notes: string | null;
-}
-
-function csvCell(value: string | number | null) {
-  const safe = value === null ? "" : String(value);
-  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 export function attendanceStatusLabel(status: string) {
@@ -30,6 +27,6 @@ export function buildAttendanceCsv(rows: AttendanceExportRow[]) {
     row.studentEmail,
     attendanceStatusLabel(row.status),
     row.notes,
-  ])].map((line) => line.map((value) => csvCell(value)).join(";"));
+  ])].map((line) => line.map(escapeCsvCell).join(";"));
   return "\uFEFF" + lines.join("\n");
 }

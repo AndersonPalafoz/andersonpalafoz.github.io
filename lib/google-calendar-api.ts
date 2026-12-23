@@ -4,7 +4,6 @@ import type { NextRequest } from "next/server";
 interface GoogleTokenPayload {
   provider?: string;
   accessToken?: string;
-  refreshToken?: string;
   accessTokenExpires?: number;
   scope?: string;
 }
@@ -28,42 +27,24 @@ export class GoogleCalendarError extends Error {
   }
 }
 
-async function refreshAccessToken(refreshToken: string) {
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID || "",
-      client_secret: process.env.GOOGLE_CLIENT_SECRET || "",
-      refresh_token: refreshToken,
-      grant_type: "refresh_token",
-    }),
-    cache: "no-store",
-  });
-
-  const payload = await response.json().catch(() => null) as { access_token?: string; expires_in?: number; error?: string } | null;
-  if (!response.ok || !payload?.access_token) {
-    throw new GoogleCalendarError("NOT_CONNECTED", "A autorização do Google Calendar expirou. Conecte a conta novamente.");
-  }
-  return { accessToken: payload.access_token, expiresIn: payload.expires_in ?? 3600 };
-}
-
 export async function getGoogleCalendarAccess(req: NextRequest) {
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET }) as GoogleTokenPayload | null;
   if (!token || token.provider !== "google" || !token.accessToken) {
     throw new GoogleCalendarError("NOT_CONNECTED", "Nenhuma conta Google com acesso ao Calendar está conectada nesta sessão.");
   }
 
-  if (token.scope && !token.scope.split(" ").includes("https://www.googleapis.com/auth/calendar.readonly")) {
+  // O JWT só guarda access token com este escopo (lib/auth.ts); token
+  // legado sem o escopo não é aceito aqui.
+  if (!(token.scope || "").split(/\s+/).includes("https://www.googleapis.com/auth/calendar.readonly")) {
     throw new GoogleCalendarError("INSUFFICIENT_SCOPE", "A sessão Google precisa ser autorizada novamente com acesso de leitura ao Calendar.");
   }
 
-  const expiresSoon = !token.accessTokenExpires || token.accessTokenExpires < Date.now() + 60_000;
-  if (!expiresSoon) return { accessToken: token.accessToken };
-  if (!token.refreshToken) throw new GoogleCalendarError("NOT_CONNECTED", "A sessão Google não possui refresh token para atualizar o Calendar.");
-
-  const refreshed = await refreshAccessToken(token.refreshToken);
-  return { accessToken: refreshed.accessToken };
+  // Sem refresh token na sessão: access token vencido (ou sem prazo
+  // conhecido) exige autorizar o Calendar novamente.
+  if (!token.accessTokenExpires || token.accessTokenExpires < Date.now() + 60_000) {
+    throw new GoogleCalendarError("NOT_CONNECTED", "A autorização do Google Calendar expirou. Conecte a conta novamente.");
+  }
+  return { accessToken: token.accessToken };
 }
 
 export async function fetchGoogleCalendarEvents(accessToken: string, timeMin: Date, timeMax: Date): Promise<GoogleCalendarEvent[]> {

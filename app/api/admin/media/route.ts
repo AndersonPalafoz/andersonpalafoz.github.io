@@ -8,6 +8,7 @@ import { uploadEducationalImage, MEDIA_IMAGE_BUCKET } from "@/lib/media-image";
 import { createClient } from "@supabase/supabase-js";
 import { getMediaPaginationMeta, parseMediaListQuery } from "@/lib/media-pagination";
 import { UploadValidationError } from "@/lib/upload-content";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 function getSupabaseAdmin() {
   const url = process.env.SUPABASE_URL;
@@ -108,6 +109,7 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Usuário autenticado não encontrado no banco de dados." }, { status: 403 });
     }
+    if (!(await allowLimitedRequest("admin-media-upload-user", String(user.id), 30))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
     const formData = await request.formData();
     const file = formData.get("file");

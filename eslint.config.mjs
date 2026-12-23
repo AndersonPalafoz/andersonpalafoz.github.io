@@ -1,3 +1,10 @@
 import nextConfig from "eslint-config-next";
 
-export default nextConfig;
+export default [
+  ...nextConfig,
+  {
+    // Módulos gerados com PNG em base64 (logo aprovada): o parser estoura
+    // a pilha nas concatenações longas; conteúdo é dado, não código.
+    ignores: ["lib/brand-data/**"],
+  },
+];

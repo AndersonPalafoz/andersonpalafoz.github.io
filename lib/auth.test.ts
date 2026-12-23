@@ -84,6 +84,53 @@ describe("NextAuth role persistence", () => {
     expect(errorSpy).toHaveBeenCalledOnce();
   });
 
+  it("never stores a Google refresh token and only stores access token for Calendar readonly", async () => {
+    mocks.findFirst.mockResolvedValue({ id: 42, role: "user", approvalStatus: "approved", deletedAt: null, avatarUrl: null });
+
+    const basic = await jwtCallback?.({
+      token: { email: "aluno@example.com", refreshToken: "legado", accessToken: "antigo", scope: "openid" },
+      user: { id: "42", email: "aluno@example.com" },
+      account: { provider: "google", access_token: "novo", refresh_token: "nunca", scope: "openid email profile", expires_at: 9999999999 },
+    } as any);
+    expect(basic?.refreshToken).toBeUndefined();
+    expect(basic?.accessToken).toBeUndefined();
+    expect(basic?.scope).toBeUndefined();
+    expect(basic?.provider).toBe("google");
+
+    const calendar = await jwtCallback?.({
+      token: { email: "aluno@example.com", refreshToken: "legado" },
+      user: { id: "42", email: "aluno@example.com" },
+      account: { provider: "google", access_token: "cal", refresh_token: "nunca", scope: "openid https://www.googleapis.com/auth/calendar.readonly", expires_at: 9999999999 },
+    } as any);
+    expect(calendar?.refreshToken).toBeUndefined();
+    expect(calendar?.accessToken).toBe("cal");
+    expect(calendar?.scope).toContain("calendar.readonly");
+  });
+
+  it("clears legacy Google access claims and provider when the session is invalidated", async () => {
+    mocks.findFirst.mockResolvedValue(null);
+
+    const token = await jwtCallback?.({
+      token: {
+        email: "aluno@example.com",
+        provider: "google",
+        accessToken: "cal",
+        refreshToken: "legado",
+        accessTokenExpires: 9999999999000,
+        scope: "https://www.googleapis.com/auth/calendar.readonly",
+      },
+      user: undefined,
+      account: undefined,
+    } as any);
+
+    expect(token?.id).toBeUndefined();
+    expect(token?.provider).toBeUndefined();
+    expect(token?.accessToken).toBeUndefined();
+    expect(token?.refreshToken).toBeUndefined();
+    expect(token?.accessTokenExpires).toBeUndefined();
+    expect(token?.scope).toBeUndefined();
+  });
+
   it("rejects Google sign-in for a soft-deleted account", async () => {
     mocks.findFirst.mockResolvedValue({ id: 88, email: "student@example.com", deletedAt: new Date(), role: "user" });
 

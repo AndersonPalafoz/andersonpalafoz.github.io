@@ -22,12 +22,22 @@ import {
 import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 
-export const metadata = publicMetadata({ title: "Contato | Anderson Palafoz", description: "Entre em contato com Anderson Palafoz para dúvidas, sugestões, aulas e parcerias educacionais.", path: "/contato" });
+export const metadata = publicMetadata({ title: "Contato | Anderson Palafoz", description: "Fale com Anderson Palafoz, professor de inglês: monte a mensagem da aula experimental gratuita online de cerca de 30 minutos ou envie suas dúvidas pelo formulário, e-mail ou WhatsApp.", path: "/contato" });
 
 const faqItems = [
   {
+    pergunta: "Como funciona a aula experimental gratuita?",
+    resposta:
+      "Ela é online, dura cerca de 30 minutos e serve para a gente se conhecer, confirmar seu nível em conversa e montar o próximo passo. Monte a mensagem no formulário desta página e revise no WhatsApp antes de enviar: nenhum horário fica reservado automaticamente, e terças e sábados não entram nas opções. Eu confirmo a disponibilidade na conversa.",
+  },
+  {
+    pergunta: "Preciso deixar meu contato para ver o resultado do teste de nível?",
+    resposta:
+      "Não. Você responde às 10 perguntas e vê o resultado na hora, sem cadastro e sem deixar e-mail ou WhatsApp. Só me chama depois, se quiser confirmar o nível na experimental gratuita.",
+  },
+  {
     pergunta: "Qual é o tempo de resposta?",
-    resposta: "Normalmente respondo em até 24 horas úteis.",
+    resposta: "Eu mesmo leio e respondo, normalmente em até 24 horas úteis. Se for urgente, o WhatsApp costuma ser o caminho mais rápido.",
   },
   {
     pergunta: "Você oferece aulas particulares?",
@@ -37,7 +47,7 @@ const faqItems = [
   {
     pergunta: "Como posso conhecer os cursos?",
     resposta:
-      "Veja trilhas e formatos em Cursos e preços em Planos. Para escolher, faça o teste de nível e agende a experimental gratuita online de cerca de 30 minutos.",
+      "Veja trilhas e formatos em Cursos e preços em Planos. Se ainda não sabe por onde começar, faça o teste de nível gratuito e depois monte a mensagem da experimental online de cerca de 30 minutos aqui nesta página.",
   },
   {
     pergunta: "Há possibilidade de parcerias?",
@@ -90,21 +100,21 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <PageHeader
               kicker="Vamos conversar"
               title="Fala comigo"
-              lede="Tem uma dúvida sobre cursos, uma sugestão ou uma proposta de parceria? Me conta o que você precisa."
+              lede="Sou Anderson Palafoz, professor de inglês. Quer começar a estudar, tirar uma dúvida sobre um material ou propor uma parceria? Me conta o que você precisa — quem responde sou eu."
               actions={
                 <>
                   <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:bg-[#B5121B]"
-                  >
-                    <Mail size={18} aria-hidden="true" />
-                    Enviar e-mail
-                  </a>
-                  <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="contato"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-primary px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:text-brand-300"
+                    href="#experimental"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-[#B5121B]/40 focus:ring-offset-2 active:scale-[0.98]"
                   >
                     <MessageCircle size={18} aria-hidden="true" />
-                    Falar no WhatsApp
+                    Experimental gratuita online
+                  </a>
+                  <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="contato"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]/40 focus:ring-offset-2 active:scale-[0.98] dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0B1F3A]"
+                  >
+                    <Phone size={18} aria-hidden="true" />
+                    WhatsApp {CONTACT_PHONE_DISPLAY}
                   </TrackedWhatsAppLink>
                 </>
               }
@@ -114,18 +124,18 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               <p className="text-base font-semibold uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 Atendimento
               </p>
-              <h2 className="mt-3 text-2xl font-bold text-foreground dark:text-foreground">
-                Fala comigo direto
+              <h2 className="mt-3 text-2xl font-bold text-[#0B1F3A] dark:text-foreground">
+                Sem robô vendendo curso
               </h2>
-              <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground">
-                Seja para começar a estudar inglês ou desenvolver um projeto educacional, sua mensagem chega direto para mim.
+              <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">
+                Você escreve, eu leio e eu respondo. Para a experimental, o formulário abaixo só monta a mensagem: você revisa tudo no WhatsApp antes de enviar, e o horário só existe depois que eu confirmar na conversa.
               </p>
               <p className="mt-4 text-base font-semibold text-foreground dark:text-foreground">— Anderson Palafoz</p>
               <div className="mt-6 flex items-start gap-3 border-t border-border dark:border-border pt-6">
                 <Clock3 className="mt-0.5 shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-foreground dark:text-foreground">Tempo de resposta</p>
-                  <p className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">Até 24 horas úteis, normalmente.</p>
+                  <p className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">Normalmente em até 24 horas úteis. Urgente? Chama no WhatsApp.</p>
                 </div>
               </div>
             </div>
@@ -149,7 +159,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <h2 className="text-3xl font-bold leading-tight sm:text-4xl">
               Escolha como prefere falar
             </h2>
-            <p className="mt-4 max-w-md leading-7 text-muted-foreground dark:text-muted-foreground">
+            <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground dark:text-muted-foreground">
               Aula e experimental: WhatsApp. Material comprado ou entrega: WhatsApp ou e-mail com o nome do material. Parceria e assunto detalhado: formulário ou e-mail.
             </p>
 
@@ -203,19 +213,19 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <div className="mb-10 text-center">
               <p className="section-kicker mb-3">Dúvidas comuns</p>
               <h2 className="text-3xl font-bold sm:text-4xl">Perguntas frequentes</h2>
-              <p className="mx-auto mt-3 max-w-2xl leading-7 text-muted-foreground dark:text-muted-foreground">
+              <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground dark:text-muted-foreground">
                 Encontre respostas rápidas antes de enviar sua mensagem.
               </p>
             </div>
             <div className="space-y-3">
               {faqItems.map((item) => (
-                <details key={item.pergunta} className="group rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card px-5 py-4 shadow-sm transition open:border-primary/25 sm:px-6">
-                  <summary className="cursor-pointer list-none pr-8 font-semibold text-foreground dark:text-foreground outline-none transition marker:hidden focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
+                <details key={item.pergunta} className="group rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card px-5 py-2 shadow-sm transition open:border-primary/25 sm:px-6">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center pr-8 text-base font-semibold text-foreground dark:text-foreground outline-none transition marker:hidden focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
                     <span className="relative block after:absolute after:right-0 after:top-1/2 after:text-2xl after:font-normal after:text-primary after:content-['+'] after:-translate-y-1/2 group-open:after:content-['−']">
                       {item.pergunta}
                     </span>
                   </summary>
-                  <p className="max-w-3xl pt-3 leading-7 text-muted-foreground dark:text-muted-foreground">{item.resposta}</p>
+                  <p className="max-w-3xl pb-3 pt-1 text-base leading-7 text-muted-foreground dark:text-muted-foreground">{item.resposta}</p>
                 </details>
               ))}
             </div>
@@ -223,26 +233,26 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
         </div>
       </section>
 
-      <section className="bg-primary px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-20 dark:bg-[#B5121B]">
+      <section className="bg-[#0B1F3A] px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-20">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-3xl font-bold text-white sm:text-4xl">Pronto para começar?</h2>
             <p className="mt-3 max-w-2xl text-lg leading-7 text-white/85">
-              Conheça as aulas ou envie uma mensagem para conversar sobre seu próximo passo.
+              Faça o teste de nível gratuito, monte a mensagem da experimental ou me escreva direto. O próximo passo a gente decide junto, sem pressa e sem promessa milagrosa.
             </p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <a
               href="#mensagem"
               aria-label="Ir ao formulário de contato"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-primary transition hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98] dark:text-brand-300"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0B1F3A] active:scale-[0.98]"
             >
               Ir ao formulário
               <ArrowRight size={18} aria-hidden="true" />
             </a>
             <Link
               href="/cursos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/80 px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-600 active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/80 px-5 py-3 text-base font-semibold text-white transition hover:bg-white hover:text-[#0B1F3A] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0B1F3A] active:scale-[0.98]"
             >
               Ver cursos
               <ArrowRight size={18} aria-hidden="true" />

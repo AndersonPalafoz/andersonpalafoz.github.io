@@ -1,4 +1,4 @@
-import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
+import { SUPER_ADMIN_EMAIL, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db, getTrashCourses, deleteCourse } from "@/lib/db";
@@ -11,11 +11,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const email = admin.user.email?.toLowerCase();
-    const isGlobal = email === SUPER_ADMIN_EMAIL || isAdminRole(admin.user.role);
-    const instructorFilter = !isGlobal ? admin.user.name || email : null;
+    // Esvaziar a lixeira é exclusão definitiva em massa: só superadmin.
+    if (!isSuperadmin({ email: admin.user.email, role: admin.user.role as StoredRole })) {
+      return NextResponse.json({ error: "Esvaziar a lixeira é exclusivo do superadministrador." }, { status: 403 });
+    }
 
-    const trashCourses = await getTrashCourses(instructorFilter);
+    const trashCourses = await getTrashCourses(null);
     if (!trashCourses || trashCourses.length === 0) {
       return NextResponse.json({ success: true, count: 0, message: "A lixeira já está vazia." });
     }

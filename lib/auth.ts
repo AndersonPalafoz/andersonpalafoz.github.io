@@ -12,6 +12,33 @@ import { hasClassroomReadonlyScope, persistClassroomConnection } from "./google-
 import { ensureSuperAdminRole } from "./super-admin-schema";
 import { getSessionVersion, isSessionVersionCurrent } from "./session-version";
 
+// Único escopo do Google cujo access token pode viver no JWT da sessão
+// (autorização explícita na página do calendário). Login básico e demais
+// escopos não guardam access token; refresh token nunca é guardado.
+const GOOGLE_CALENDAR_READONLY_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
+
+function hasCalendarReadonlyScope(scope: unknown) {
+  return typeof scope === "string" && scope.split(/\s+/).includes(GOOGLE_CALENDAR_READONLY_SCOPE);
+}
+
+function clearGoogleAccessClaims(token: Record<string, unknown>) {
+  delete token.accessToken;
+  delete token.accessTokenExpires;
+  delete token.scope;
+}
+
+// Invalidação da sessão: além das claims de autorização, limpa também o
+// acesso ao Google (accessToken/scope) e o provider.
+function invalidateToken(token: Record<string, unknown>) {
+  token.id = undefined;
+  token.role = undefined;
+  token.approvalStatus = undefined;
+  token.mustChangePassword = undefined;
+  clearGoogleAccessClaims(token);
+  delete token.provider;
+  token.deletedAt = new Date().toISOString();
+}
+
 export const authOptions: NextAuthOptions = {
   providers: [
     ...(process.env.GOOGLE_CLIENT_ID ? [GoogleProvider({
@@ -135,6 +162,10 @@ export const authOptions: NextAuthOptions = {
     },
 
     async jwt({ token, user, account }) {
+      // Refresh token nunca fica no JWT: apaga inclusive o legado de
+      // sessões emitidas antes desta regra.
+      delete token.refreshToken;
+
       if (user) {
         token.id = user.id;
         token.email = user.email;
@@ -143,12 +174,23 @@ export const authOptions: NextAuthOptions = {
 
       if (account) {
         token.provider = account.provider;
-        if (account.provider === "google") {
+        if (
+          account.provider === "google" &&
+          account.access_token &&
+          hasCalendarReadonlyScope(account.scope)
+        ) {
           token.accessToken = account.access_token;
-          token.refreshToken = account.refresh_token;
           token.accessTokenExpires = account.expires_at ? account.expires_at * 1000 : undefined;
           token.scope = account.scope;
+        } else {
+          // Sem o escopo de leitura do Calendar, nenhum access token do
+          // Google é guardado (nem sobra um de autorização anterior).
+          clearGoogleAccessClaims(token);
         }
+      } else if (!hasCalendarReadonlyScope(token.scope)) {
+        // Token legado com access token de outro escopo (ou sem escopo):
+        // limpa na primeira renovação da sessão.
+        clearGoogleAccessClaims(token);
       }
 
       if (token.email) {
@@ -165,11 +207,7 @@ export const authOptions: NextAuthOptions = {
             // sem versão adota a atual uma vez (não desloga todo mundo).
             const currentSessionVersion = await getSessionVersion(dbUser.id);
             if (!user && !isSessionVersionCurrent(token.sessionVersion, currentSessionVersion)) {
-              token.id = undefined;
-              token.role = undefined;
-              token.approvalStatus = undefined;
-              token.mustChangePassword = undefined;
-              token.deletedAt = new Date().toISOString();
+              invalidateToken(token);
               return token;
             }
             token.sessionVersion = currentSessionVersion;
@@ -181,18 +219,11 @@ export const authOptions: NextAuthOptions = {
             token.avatarUrl = dbUser.avatarUrl;
             token.picture = dbUser.avatarUrl || token.picture || null;
           } else {
-            token.id = undefined;
-            token.role = undefined;
-            token.approvalStatus = undefined;
-            token.mustChangePassword = undefined;
-            token.deletedAt = new Date().toISOString();
+            invalidateToken(token);
           }
         } catch (error) {
           console.error("Error resolving user role in jwt callback:", error);
-          token.id = undefined;
-          token.role = undefined;
-          token.approvalStatus = undefined;
-          token.deletedAt = new Date().toISOString();
+          invalidateToken(token);
         }
 
         // O papel e o approvalStatus do token vêm exclusivamente do banco.

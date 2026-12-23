@@ -96,20 +96,20 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex rounded-lg border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
+              <span className="inline-flex rounded-lg border border-border bg-muted px-3 py-1.5 text-base font-black uppercase tracking-[0.08em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
                 {material.category}
               </span>
-              <span className="inline-flex rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground">
+              <span className="inline-flex rounded-lg border border-border bg-white px-3 py-1.5 text-base font-black uppercase tracking-[0.08em] text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground">
                 {material.level}
               </span>
             </div>
             <SaveMaterialButton materialId={material.id} initialSaved={savedMaterialIds.includes(material.id)} />
           </div>
 
-          <h1 className="text-4xl font-black tracking-tight text-foreground dark:text-foreground">{material.title}</h1>
+          <h1 className="break-words text-3xl font-black tracking-tight text-[#0B1F3A] dark:text-foreground sm:text-4xl">{material.title}</h1>
 
           {material.description && (
-            <p className="text-lg leading-relaxed text-muted-foreground dark:text-muted-foreground">{material.description}</p>
+            <p className="break-words text-lg leading-relaxed text-muted-foreground dark:text-muted-foreground">{material.description}</p>
           )}
 
           <div className="flex items-center gap-2 text-muted-foreground text-base dark:text-muted-foreground">
@@ -144,7 +144,7 @@ src={previewUrl}
               {canAccessMaterial ? (
                 <DownloadMaterialButton materialId={material.id} />
               ) : (
-                <p className="inline-flex items-center gap-2 rounded-lg border border-warn-200 bg-warn-50 px-4 py-3 text-base font-semibold text-warn-800 dark:border-warn-800 dark:bg-warn-950/30 dark:text-warn-100"><FileText size={16} aria-hidden="true" /> Este material é liberado para alunos matriculados ou com acesso autorizado.</p>
+                <p className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-warn-200 bg-warn-50 px-4 py-3 text-base font-semibold text-warn-800 dark:border-warn-800 dark:bg-warn-950/30 dark:text-warn-100"><FileText size={16} aria-hidden="true" /> Este material é liberado para alunos matriculados ou com acesso autorizado. Acha que já deveria ter acesso? <Link href="/contato#mensagem" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Me chama no contato</Link> ou veja os <Link href="/materiais" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">guias gratuitos</Link>.</p>
               )}
             </div>
 
@@ -185,16 +185,16 @@ async function RelatedMaterialsList({ materialId, category, level }: { materialI
           className="surface-card interactive-card group p-4"
         >
           <div className="flex items-center justify-between mb-2 gap-2">
-            <span className="bg-primary/5 dark:bg-brand-950/60 text-primary dark:text-brand-300 px-2.5 py-0.5 rounded-lg text-xs font-bold">
+            <span className="bg-primary/5 dark:bg-brand-950/60 text-primary dark:text-brand-300 px-2.5 py-0.5 rounded-lg text-base font-bold">
               {item.level}
             </span>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground uppercase tracking-wider">{item.category}</span>
+              <span className="text-base text-muted-foreground uppercase tracking-wider">{item.category}</span>
               <SaveMaterialButton materialId={item.id} initialSaved={savedMaterialIds.includes(item.id)} />
             </div>
           </div>
-          <Link href={`/materiais/${item.id}`} className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-            <h3 className="text-base font-bold text-foreground dark:text-foreground group-hover:text-primary transition-colors line-clamp-2 dark:group-hover:text-brand-300">
+          <Link href={`/materiais/${item.id}`} className="block min-h-11 rounded-lg py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <h3 className="break-words text-base font-bold text-foreground dark:text-foreground group-hover:text-primary transition-colors line-clamp-2 dark:group-hover:text-brand-300">
               {item.title}
             </h3>
             <p className="text-base text-muted-foreground dark:text-muted-foreground mt-2 flex items-center gap-1 font-semibold">

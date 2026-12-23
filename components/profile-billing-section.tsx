@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { createTablePdf, downloadPdf } from "@/lib/pdf-export";
+import { escapeCsvCell } from "@/lib/csv";
 
 interface PurchaseItem {
   id: number;
@@ -51,9 +52,9 @@ export function ProfileBillingSection() {
     }
     const headers = "Curso,Data,Status,Valor,Sessão Stripe\n";
     const rows = filteredPurchases.map((p) => {
-      const amount = p.payment?.amountTotal != null && p.payment.currency ? (p.payment.amountTotal / 100).toFixed(2) : "não verificado";
+      const amount = p.payment?.amountTotal != null && p.payment.currency ? Number((p.payment.amountTotal / 100).toFixed(2)) : "não verificado";
       const status = p.payment?.paymentStatus || "não verificado";
-      return [`"${p.course.title}"`, `"${new Date(p.purchasedAt || "").toLocaleDateString("pt-BR")}"`, `"${status}"`, amount, `"${p.checkoutSessionId || "não verificado"}"`].join(",");
+      return [p.course.title, new Date(p.purchasedAt || "").toLocaleDateString("pt-BR"), status, amount, p.checkoutSessionId || "não verificado"].map(escapeCsvCell).join(",");
     }).join("\n");
 
     const url = URL.createObjectURL(new Blob([headers + rows], { type: "text/csv;charset=utf-8;" }));

@@ -101,6 +101,11 @@ const config: Config = {
         },
       },
       borderRadius: {
+        /* Raio contido do sistema: xl/2xl/3xl abaixo dos padrões do
+           Tailwind (0.75/1/1.5rem) para cartões menos arredondados. */
+        xl: "0.625rem",
+        "2xl": "0.75rem",
+        "3xl": "1rem",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

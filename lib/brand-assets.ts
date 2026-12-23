@@ -34,6 +34,21 @@ export const BRAND_ASSETS = {
 
 export const BRAND_ASSET_URLS = BRAND_ASSETS;
 
+/**
+ * Dimensões reais (px) dos PNGs servidos, já com a margem transparente do
+ * recorte revisado em 23/12/2026. Quem declara width/height (navbar, footer,
+ * login, dashboard, recibo, OG/SEO) usa estes valores; o teste de contrato
+ * confere contra o IHDR dos arquivos em lib/brand-data.
+ */
+export const BRAND_ASSET_DIMENSIONS = {
+  horizontal: { width: 1024, height: 335 },
+  principal: { width: 1024, height: 335 },
+  compact: { width: 820, height: 200 },
+  iconBlue: { width: 528, height: 493 },
+  favicon: { width: 512, height: 512 },
+  appleTouchIcon: { width: 180, height: 180 },
+} as const;
+
 export const BRAND_LOGO_OPTIONS = [
   {
     name: "Logo horizontal oficial",

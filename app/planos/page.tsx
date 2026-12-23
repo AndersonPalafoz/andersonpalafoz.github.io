@@ -147,12 +147,13 @@ export default function PlanosPage() {
             <h2 id="comparativo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Qual formato combina com você?</h2>
             <p className="mt-4 leading-7 text-muted-foreground">Os três formatos têm o mesmo professor, material digital incluído e acompanhamento de perto. O que muda é onde a aula acontece, quantas pessoas participam e como a rotina se organiza.</p>
           </div>
-          <div className="mt-8 overflow-x-auto rounded-lg border border-border">
+          <p className="mt-8 text-base font-semibold text-muted-foreground lg:hidden">Deslize para o lado para ver todos os formatos. A primeira coluna fica fixa.</p>
+          <div className="mt-3 overflow-x-auto rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:mt-8" tabIndex={0} role="region" aria-label="Tabela comparativa de formatos — role horizontalmente para ver todas as colunas">
             <table className="w-full min-w-[720px] border-collapse text-left text-base leading-6">
               <caption className="sr-only">Comparativo entre individual online, individual presencial e turma online</caption>
               <thead>
                 <tr className="bg-muted/60 dark:bg-card">
-                  <th scope="col" className="p-4 font-black text-foreground">Critério</th>
+                  <th scope="col" className="sticky left-0 z-20 border-r border-border bg-neutral-100 p-4 font-black text-foreground dark:bg-card">Critério</th>
                   <th scope="col" className="p-4 font-black text-foreground">Individual online</th>
                   <th scope="col" className="p-4 font-black text-foreground">Individual presencial</th>
                   <th scope="col" className="p-4 font-black text-foreground">Turma online</th>
@@ -167,7 +168,7 @@ export default function PlanosPage() {
                   ["Ideal para", "Objetivo específico e ritmo próprio", "Quem prefere aula presencial em casa", "Quem aprende bem em grupo e quer rotina fixa"],
                 ].map(([criterion, online, presencial, turma]) => (
                   <tr key={criterion}>
-                    <th scope="row" className="p-4 font-black text-foreground">{criterion}</th>
+                    <th scope="row" className="sticky left-0 z-10 border-r border-border bg-white p-4 font-black text-foreground dark:bg-background">{criterion}</th>
                     <td className="p-4 text-muted-foreground">{online}</td>
                     <td className="p-4 text-muted-foreground">{presencial}</td>
                     <td className="p-4 text-muted-foreground">{turma}</td>

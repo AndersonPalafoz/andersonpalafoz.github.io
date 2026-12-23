@@ -1,5 +1,6 @@
 import { getCourseContext, type CourseContextId } from "@/lib/course-contexts";
 import { attendanceRates, normalizeAttendanceStatus, type AttendanceStatus } from "@/lib/attendance-rule";
+import { escapeCsvCell } from "@/lib/csv";
 
 export { ATTENDANCE_RULE_LABEL, ATTENDANCE_STATUS_LABELS, normalizeAttendanceStatus, type AttendanceStatus } from "@/lib/attendance-rule";
 
@@ -346,11 +347,7 @@ export function applyStudentRecordFilters<T extends StudentRecordSummaryLike>(re
 // --------------------------------------------------------------------- CSV
 
 export function toCsv(headers: string[], rows: Array<Array<string | number | null | undefined>>): string {
-  const escape = (value: string | number | null | undefined) => {
-    const text = value === null || value === undefined ? "" : String(value);
-    return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
-  return [headers, ...rows].map((row) => row.map(escape).join(";")).join("\r\n") + "\r\n";
+  return [headers, ...rows].map((row) => row.map(escapeCsvCell).join(";")).join("\r\n") + "\r\n";
 }
 
 /** Parser CSV simples (aspas, ; ou ,) para importação com preview. */

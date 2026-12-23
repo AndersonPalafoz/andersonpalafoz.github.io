@@ -57,10 +57,10 @@ const studentLearnItems: NavigationItem[] = [
   { href: "/dashboard/cursos", label: "Cursos", icon: BookOpen },
   { href: "/dashboard/turmas-internas", label: "Minhas turmas", icon: Layers3 },
   { href: "/dashboard/aluno-externo", label: "Área externa", icon: GraduationCap },
-  { href: "/dashboard/atividades", label: "Atividades", icon: CheckSquare },
+  { href: "/dashboard/atividades", label: "Atividades", mobileLabel: "Atividades", icon: CheckSquare },
   { href: "/dashboard/biblioteca", label: "Biblioteca", icon: Library },
-  { href: "/dashboard/calendario", label: "Calendário", icon: Calendar },
-  { href: "/dashboard/ia-teste", label: "Prática de speaking", icon: Mic },
+  { href: "/dashboard/calendario", label: "Calendário", mobileLabel: "Agenda", icon: Calendar },
+  { href: "/dashboard/speaking", label: "Prática de speaking", icon: Mic },
   { href: "/dashboard/trilha", label: "Revisões recomendadas", icon: Map },
 ];
 
@@ -78,10 +78,10 @@ const studentAccountItems: NavigationItem[] = [
 const studentNavItems: NavigationItem[] = [...studentLearnItems, ...studentAccountItems];
 
 const teacherNavItems: NavigationItem[] = [
-  { href: "/professor", label: "Visão docente", icon: GraduationCap, exact: true },
-  { href: "/professor/turmas-internas", label: "Turmas internas", icon: Layers3 },
+  { href: "/professor", label: "Visão docente", mobileLabel: "Painel", icon: GraduationCap, exact: true },
+  { href: "/professor/turmas-internas", label: "Turmas internas", mobileLabel: "Turmas", icon: Layers3 },
   { href: "/professor/turmas-externas", label: "Turmas externas", icon: FolderKanban },
-  { href: "/professor/alunos", label: "Solicitações de alunos", icon: Users },
+  { href: "/professor/alunos", label: "Solicitações de alunos", mobileLabel: "Alunos", icon: Users },
   { href: "/professor/materiais", label: "Meus materiais", icon: Library },
   { href: "/professor/cursos", label: "Meus cursos", icon: BookOpen },
   { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
@@ -352,8 +352,8 @@ export default function DashboardLayout({
     <div className="dashboard-frame flex min-h-[100dvh] bg-background text-foreground md:h-[100dvh] md:overflow-hidden">
       {/* Tour Guiado Modal */}
       {showTour && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground max-w-md w-full rounded-lg p-6 border border-border shadow-2xl relative space-y-4 max-h-[90dvh] overflow-y-auto">
+        <div className="modal-overlay animate-in fade-in" role="dialog" aria-modal="true">
+          <div className="modal-panel bg-card text-card-foreground max-w-md w-full rounded-lg p-6 border border-border shadow-2xl relative space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary text-white flex items-center justify-center font-bold">
                 <Sparkles size={20} />
@@ -384,7 +384,7 @@ export default function DashboardLayout({
             className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[17.5rem] max-w-[88vw] lg:w-72 xl:w-80 flex-col shadow-xl transition-transform`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
-          <Image src={BRAND_ASSETS.iconBlue} alt="" width={512} height={477} sizes="44px" className="h-11 w-11 shrink-0 object-contain" />
+          <Image src={BRAND_ASSETS.iconBlue} alt="" width={528} height={493} sizes="44px" className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0">
             <span className="block truncate text-lg font-black leading-tight tracking-tight text-white">Anderson Palafoz</span>
             <span className="block text-base font-semibold leading-snug text-white/70">Professor de Inglês</span>
@@ -399,7 +399,7 @@ export default function DashboardLayout({
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-bold text-white" title={session?.user?.name || undefined}>{session?.user?.name || "Aluno"}</p>
             <p className="truncate text-base leading-snug text-white/70" title={session?.user?.email || undefined}>{session?.user?.email}</p>
-            <span className={`mt-2 inline-flex max-w-full items-center truncate rounded-md px-2.5 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>
+            <span className={`mt-2 inline-flex max-w-full items-center break-words rounded-md px-2.5 py-1 text-left text-base font-black uppercase leading-tight tracking-wide ${roleBadgeColor}`}>
               {shortRoleLabel}
             </span>
           </div>
@@ -414,7 +414,7 @@ export default function DashboardLayout({
                 <p className="text-base font-black uppercase tracking-[0.08em] text-white/60">{section.label}</p>
                 <span className="flex items-center gap-2">
                   {section.label === "Superadministração" && <span className="rounded-md bg-white/10 px-2 py-0.5 text-base font-black uppercase tracking-wide text-white">Exclusivo</span>}
-                  {section.label === "Docência" && <button type="button" onClick={() => setShowTour(true)} className="text-muted-foreground transition hover:text-foreground" title="Ver orientação da navegação"><HelpCircle size={14} /></button>}
+                  {section.label === "Docência" && <button type="button" onClick={() => setShowTour(true)} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-white/70 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" title="Ver orientação da navegação" aria-label="Ver orientação da navegação"><HelpCircle size={20} aria-hidden="true" /></button>}
                 </span>
               </div>
               {section.items.map((item) => {
@@ -423,9 +423,9 @@ export default function DashboardLayout({
                 const showWishlistBadge = item.href === "/dashboard/desejos" && wishlistCount > 0;
                 return (
                   <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)}>
-                    <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold transition-all ${active ? "bg-primary text-white shadow-sm shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-                      <Icon size={19} className={item.href === "/dashboard/desejos" && wishlistPulse ? "animate-pulse" : undefined} />
-                      <span className="flex-1">{item.label}</span>
+                    <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold leading-snug transition-all ${active ? "bg-primary text-white shadow-sm shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                      <Icon size={19} aria-hidden="true" className={`shrink-0 ${item.href === "/dashboard/desejos" && wishlistPulse ? "animate-pulse" : ""}`} />
+                      <span className="min-w-0 flex-1 break-words">{item.label}</span>
                       {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-base font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
                     </div>
                   </Link>
@@ -443,9 +443,9 @@ export default function DashboardLayout({
               const active = isActive(item.href, item.exact);
               return (
                 <Link key={`public-${item.href}`} href={item.href} onClick={() => setSidebarOpen(false)}>
-                  <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold transition-all ${active ? "bg-primary text-white shadow-sm shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-                    <Icon size={19} />
-                    <span className="flex-1">{item.label}</span>
+                  <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold leading-snug transition-all ${active ? "bg-primary text-white shadow-sm shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                    <Icon size={19} aria-hidden="true" className="shrink-0" />
+                    <span className="min-w-0 flex-1 break-words">{item.label}</span>
                   </div>
                 </Link>
               );
@@ -486,7 +486,7 @@ export default function DashboardLayout({
             </Link>
           </div>
         </header>
-        <header className="dashboard-topbar flex items-center justify-between border-b border-border/70 px-3 py-2.5 text-card-foreground shadow-sm md:hidden">
+        <header className="dashboard-topbar flex items-center justify-between gap-3 border-b border-border/70 px-3 py-2.5 text-card-foreground shadow-sm md:hidden">
           <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p><p className="text-base font-bold uppercase tracking-wide text-muted-foreground">{shortRoleLabel}</p></div>
           <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
@@ -506,7 +506,7 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        <main className="dashboard-content min-h-0 flex-1 overflow-visible p-3 pb-28 sm:p-6 sm:pb-24 md:overflow-y-auto lg:p-8 lg:pb-8">
+        <main className="dashboard-content min-h-0 flex-1 overflow-visible p-3 pb-32 sm:p-6 sm:pb-28 md:overflow-y-auto lg:p-8 lg:pb-8">
           <div className="mx-auto min-w-0 max-w-7xl">{children}</div>
         </main>
       </div>
@@ -521,10 +521,10 @@ export default function DashboardLayout({
               href={item.href}
               onClick={() => setSidebarOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-base font-bold leading-tight tracking-tight transition ${active ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-center text-base font-bold leading-[1.05] tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${active ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               <Icon size={20} />
-              <span className="max-w-full truncate">{item.mobileLabel || item.label}</span>
+              <span className="max-w-full break-words">{item.mobileLabel || item.label}</span>
             </Link>
           );
         })}
@@ -534,10 +534,10 @@ export default function DashboardLayout({
           aria-label="Abrir todas as funções disponíveis"
           aria-expanded={sidebarOpen}
           aria-controls="dashboard-mobile-navigation"
-          className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-base font-bold leading-tight tracking-tight transition ${hasMobileOverflowActive || sidebarOpen ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+          className={`flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-center text-base font-bold leading-[1.05] tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${hasMobileOverflowActive || sidebarOpen ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
         >
           <Menu size={20} />
-          <span className="max-w-full truncate">Mais</span>
+          <span className="max-w-full break-words">Mais</span>
         </button>
       </nav>
 

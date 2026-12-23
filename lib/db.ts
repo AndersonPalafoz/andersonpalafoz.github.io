@@ -170,9 +170,11 @@ export async function updateUserProfile(
   userId: number,
   data: Partial<{
     name: string;
-    phone: string;
-    location: string;
-    bio: string;
+    socialName: string | null;
+    cpf: string | null;
+    phone: string | null;
+    location: string | null;
+    bio: string | null;
     avatarUrl: string;
   }>
 ) {

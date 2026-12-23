@@ -32,7 +32,7 @@ describe("integração dos pilotos de medalhas", () => {
   it("oferece concessão em lote com deduplicação e contagem de resultados", () => {
     const adminRoute = read("app/api/admin/medals/route.ts");
     expect(adminRoute).toContain('body.action === "grant-batch"');
-    expect(adminRoute).toContain("new Set<number>(batchUserIds)");
+    expect(adminRoute).toContain("new Set<number>(body.userIds");
     expect(adminRoute).toContain("awarded");
   });
 

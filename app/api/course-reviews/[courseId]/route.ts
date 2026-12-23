@@ -1,4 +1,5 @@
-import { requireApprovedUser, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { canManageCourse, requireApprovedUser, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { NextResponse } from "next/server";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
@@ -52,6 +53,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ cours
   const session = await requireTeacherOrAdmin();
   if (!session?.user?.id) return NextResponse.json({ error: "Apenas professores podem responder reviews." }, { status: 403 });
   const authorId = session.user.id;
+  if (!(await allowLimitedRequest("course-review-reply-user", String(authorId), 10))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
+  // Professor só responde review de curso que gerencia (vínculo por oferta);
+  // administração mantém acesso global via canManageCourse.
+  if (!(await canManageCourse(session, courseId))) return NextResponse.json({ error: "Você não gerencia este curso." }, { status: 403 });
   if (!(await courseIsVisible(courseId))) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
   const body = await request.json();
   const reviewId = Number(body.reviewId);

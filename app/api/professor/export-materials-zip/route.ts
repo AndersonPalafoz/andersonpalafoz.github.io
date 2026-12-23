@@ -6,6 +6,7 @@ import { fetchMaterialBytes } from "@/lib/material-download";
 import { db } from "@/lib/db";
 import { teacherZipExports, users } from "@/drizzle/schema";
 import { eq, and, isNull } from "drizzle-orm";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "Acesso restrito a professores e administradores." }, { status: 403 });
   }
+
+  if (!(await allowLimitedRequest("export-materials-zip-user", String(session.user.id ?? session.user.email), 10))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
   try {
     const body = await request.json();

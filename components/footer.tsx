@@ -37,9 +37,9 @@ export function Footer() {
               <Image
                 src={BRAND_ASSETS.horizontal}
                 alt="Anderson Palafoz — Professor de Inglês"
-                width={1511}
-                height={506}
-                sizes="(max-width: 640px) 180px, 220px"
+                width={1024}
+                height={335}
+                sizes="129px"
                 quality={80}
                 className="h-10 w-auto max-w-full object-contain"
               />

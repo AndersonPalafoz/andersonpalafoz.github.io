@@ -8,7 +8,7 @@ export function SuperAdminMaterialPreviewButton({ slug }: { slug: string }) {
   const isSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
   if (!isSuperAdmin) return null;
   return (
-    <a href={`/api/materiais-vitrine/${slug}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0B1F3A] px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90">
+    <a href={`/api/materiais-vitrine/${slug}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0B1F3A] px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2 dark:bg-white dark:text-[#0B1F3A]">
       <Eye size={16} aria-hidden="true" /> Visualizar como superadmin
     </a>
   );

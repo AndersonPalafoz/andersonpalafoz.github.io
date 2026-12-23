@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  robots: { index: false, follow: false },
   title: "Fórum | Anderson Palafoz",
-  description: "Tire dúvidas de inglês, pratique e converse com outros alunos no fórum de Anderson Palafoz.",
+  robots: { index: false, follow: true },
 };
 
-export default function ForumLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function ForumLayout({ children }: { children: ReactNode }) {
+  return children;
 }

@@ -136,7 +136,7 @@ describe("áreas internas: fonte, menu e estados", () => {
     const shell = read("app/dashboard/dashboard-shell.tsx");
     for (const href of [
       "/dashboard/anotacoes",
-      "/dashboard/ia-teste",
+      "/dashboard/speaking",
       "/dashboard/trilha",
       "/dashboard/compras",
       "/professor/cursos",

@@ -617,8 +617,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
       </div>
 
       {materialToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="delete-material-title">
-          <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-material-title">
+          <div className="modal-panel w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <h2 id="delete-material-title" className="text-xl font-black text-foreground">Mover material para a lixeira?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">O material <strong>{materialToDelete.title}</strong> será arquivado e poderá ser restaurado posteriormente na aba da lixeira.</p>
             <div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setMaterialToDelete(null)} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-background">Cancelar</button><button type="button" onClick={() => void confirmDelete()} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90">Mover para lixeira</button></div>
@@ -627,8 +627,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
       )}
 
       {trashMaterialToPermanentDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="perm-delete-material-title">
-          <div className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card text-card-foreground p-6 shadow-2xl space-y-4">
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="perm-delete-material-title">
+          <div className="modal-panel w-full max-w-lg rounded-2xl bg-card text-card-foreground p-6 shadow-2xl space-y-4">
             <h2 id="perm-delete-material-title" className="text-xl font-black text-primary">Excluir permanentemente do sistema?</h2>
             <div className="p-4 rounded-xl bg-muted/60 border border-border text-xs space-y-2">
               <p><strong>Título:</strong> {trashMaterialToPermanentDelete.title}</p>

@@ -37,7 +37,7 @@ describe("site P1 contract", () => {
   });
 
   it("home hero copy is fixed in code, blog and materials keep their own admin", () => {
-    expect(read("app/page.tsx")).toContain('const heroEyebrow = "Aulas de inglês com Anderson Palafoz";');
+    expect(read("app/page.tsx")).toContain('const heroEyebrow = "Anderson Palafoz · Professor de Inglês";');
     expect(read("app/dashboard/dashboard-shell.tsx")).toContain('href: "/admin/blog"');
     expect(read("app/dashboard/dashboard-shell.tsx")).toContain('href: "/admin/materiais"');
   });

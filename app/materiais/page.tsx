@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { Download, FileText, BookOpen, Zap, Headphones, PenTool, Search, Filter, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Eye, FileText, BookOpen, Zap, Headphones, PenTool, Search, Filter, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
@@ -31,6 +31,7 @@ export default function MateriaisPage() {
   const [meta, setMeta] = useState({ page: 1, pageSize: 24, total: 0, hasMore: false });
   const [facets, setFacets] = useState({ levels: [] as string[], categories: [] as string[] });
   const [completedMaterialIds, setCompletedMaterialIds] = useState<number[]>([]);
+  const [retryCount, setRetryCount] = useState(0);
   const requestIdRef = useRef(0);
   const { status: sessionStatus } = useSession();
 
@@ -76,7 +77,7 @@ export default function MateriaisPage() {
 
     void fetchMaterials();
     return () => controller.abort();
-  }, [page, searchQuery, selectedLevel, selectedCategory, sessionStatus]);
+  }, [page, searchQuery, selectedLevel, selectedCategory, sessionStatus, retryCount]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -127,7 +128,7 @@ export default function MateriaisPage() {
                   <span className="text-primary dark:text-brand-300">para estudar inglês</span>
                 </>
               }
-              lede="Worksheets, guias e recursos que eu escrevo para você praticar com autonomia. Aulas do A1 ao B2; materiais podem avançar até C1 e C2."
+              lede="Guias e worksheets que eu mesmo escrevo para você praticar entre uma aula e outra. Os gratuitos você baixa inteiros, sem cadastro; os pagos mostram o preço no cartão. Não sabe seu nível? Faça o teste gratuito antes de escolher. Aulas do A1 ao B2; materiais podem avançar até C1 e C2."
             />
 
             {/* Barra de Busca e Filtros */}
@@ -141,7 +142,7 @@ export default function MateriaisPage() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Pesquisar material por título ou tema..."
-                  className="w-full h-12 pl-12 pr-4 rounded-lg border border-border dark:border-border outline-none focus:border-primary text-base transition bg-muted/50 dark:bg-muted dark:text-foreground"
+                  className="w-full h-12 pl-12 pr-4 rounded-lg border border-border dark:border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-base transition bg-muted/50 dark:bg-muted dark:text-foreground"
                 />
               </div>
 
@@ -154,7 +155,7 @@ export default function MateriaisPage() {
                     type="button"
                     aria-pressed={selectedLevel === "all"}
                     onClick={() => { setSelectedLevel("all"); setPage(1); }}
-                    className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
+                    className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                       selectedLevel === "all" ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                     }`}
                   >
@@ -166,7 +167,7 @@ export default function MateriaisPage() {
                       aria-pressed={selectedLevel === niv}
                       key={niv}
                       onClick={() => { setSelectedLevel(niv); setPage(1); }}
-                      className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
+                      className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                         selectedLevel === niv ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                       }`}
                     >
@@ -181,7 +182,7 @@ export default function MateriaisPage() {
                     type="button"
                     aria-pressed={selectedCategory === "all"}
                     onClick={() => { setSelectedCategory("all"); setPage(1); }}
-                    className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
+                    className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                       selectedCategory === "all" ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                     }`}
                   >
@@ -193,7 +194,7 @@ export default function MateriaisPage() {
                       aria-pressed={selectedCategory === cat}
                       key={cat}
                       onClick={() => { setSelectedCategory(cat); setPage(1); }}
-                      className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition ${
+                      className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                         selectedCategory === cat ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
                       }`}
                     >
@@ -213,8 +214,10 @@ export default function MateriaisPage() {
       <section className="py-16 px-4 md:px-8 lg:px-16 bg-muted/60 dark:bg-background">
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-8">
-            <h2 aria-live="polite" className="text-3xl font-bold text-foreground dark:text-foreground">
-              {totalDisponivel} materiais disponíveis
+            <h2 aria-live="polite" className="text-3xl font-bold text-[#0B1F3A] dark:text-foreground">
+              {filtroAtivo
+                ? `${totalDisponivel} ${totalDisponivel === 1 ? "material encontrado" : "materiais encontrados"}`
+                : `${totalDisponivel} materiais disponíveis`}
             </h2>
           </div>
 
@@ -240,7 +243,7 @@ export default function MateriaisPage() {
                 title="Não foi possível carregar a biblioteca."
                 description={error}
                 action={
-                  <button type="button" onClick={() => setPage(1)} className="btn-primary inline-flex min-h-12 items-center justify-center">Tentar novamente</button>
+                  <button type="button" onClick={() => { setPage(1); setRetryCount((count) => count + 1); }} className="btn-primary inline-flex min-h-12 items-center justify-center">Tentar novamente</button>
                 }
                 className="px-6 py-16 text-center"
               />
@@ -289,11 +292,11 @@ export default function MateriaisPage() {
                         </span>
                         {completedMaterialIds.includes(Number(material.id)) && <span className="inline-flex items-center gap-1 rounded-lg bg-success-50 px-3 py-1 text-base font-bold text-success-700 dark:bg-success-950/60 dark:text-success-300"><CheckCircle2 size={13} aria-hidden="true" /> Concluído</span>}
                       </div>
-                      <h3 className="mt-2 text-xl font-bold text-foreground transition-colors group-hover:text-primary dark:text-foreground dark:group-hover:text-brand-300">
+                      <h3 className="mt-2 break-words text-xl font-bold text-foreground transition-colors group-hover:text-primary dark:text-foreground dark:group-hover:text-brand-300">
                         {material.title}
                       </h3>
                       {material.description && (
-                        <p className="mt-1 line-clamp-2 text-base leading-relaxed text-muted-foreground dark:text-muted-foreground">
+                        <p className="mt-1 line-clamp-3 break-words text-base leading-relaxed text-muted-foreground dark:text-muted-foreground">
                           {material.description}
                         </p>
                       )}
@@ -302,7 +305,7 @@ export default function MateriaisPage() {
                     <div className="flex shrink-0 flex-col gap-2 sm:w-48">
                       {sessionStatus === "unauthenticated" && <MaterialLoginLock materialId={Number(material.id)} />}
                       <Link href={`/materiais/${material.id}`} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-primary/90 hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-[#B5121B]">
-                        <Download size={18} aria-hidden="true" />
+                        <Eye size={18} aria-hidden="true" />
                         <span>Visualizar material</span>
                       </Link>
                     </div>
@@ -331,7 +334,7 @@ export default function MateriaisPage() {
           {!loading && filteredMaterials.length > 0 && (
             <div className="mt-10 flex flex-col items-center gap-3" aria-live="polite">
               {meta.hasMore ? (
-                <button type="button" onClick={() => setPage((current) => current + 1)} disabled={loadingMore} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-primary px-5 py-3 text-base font-bold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-primary/15 dark:text-brand-300">
+                <button type="button" onClick={() => setPage((current) => current + 1)} disabled={loadingMore} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-primary px-5 py-3 text-base font-bold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-primary/15 dark:text-brand-300">
                   {loadingMore && <Loader2 size={17} className="animate-spin" />}
                   {loadingMore ? "Carregando materiais…" : "Carregar mais materiais"}
                 </button>

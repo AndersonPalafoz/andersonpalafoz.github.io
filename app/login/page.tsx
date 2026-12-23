@@ -90,7 +90,9 @@ export default function LoginPage() {
         <Link href="/" className="text-base font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center dark:text-brand-300">
           <ArrowLeft size={16} /> Voltar para a Página Inicial
         </Link>
-        <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={800} height={180} sizes="(max-width: 640px) 300px, 360px" priority className="mx-auto mb-4 h-auto w-full max-w-[360px] object-contain" />
+        <span className="mx-auto mb-4 block w-fit max-w-full rounded-lg bg-white px-2 py-1">
+          <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={820} height={200} sizes="(max-width: 640px) 300px, 360px" priority className="h-auto w-full max-w-[360px] object-contain" />
+        </span>
         <h1 className="text-center text-3xl font-black tracking-tight text-foreground">
           {authMode === "forgot" ? "Recuperar Acesso" : "Entre na sua área"}
         </h1>

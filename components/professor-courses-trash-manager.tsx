@@ -299,8 +299,8 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
 
       {/* Modal de Confirmação de Segurança */}
       {confirmModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-panel w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 font-sans animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 text-primary">
               <AlertCircle size={28} />
               <h3 className="text-lg font-black text-foreground">Confirmação de Exclusão Permanente</h3>

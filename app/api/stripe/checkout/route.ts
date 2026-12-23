@@ -17,6 +17,7 @@ import {
 } from "@/lib/stripe";
 import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 /**
  * Usuário com privilégio para turmas externas: mesma regra da matrícula
@@ -98,7 +99,11 @@ export async function POST(request: NextRequest) {
     const auth = await requireApprovedUser();
     if (!auth) return NextResponse.json({ error: "Acesso restrito a contas aprovadas." }, { status: 403 });
     const { session, user } = auth;
+    if (!(await allowLimitedRequest("checkout-user", String(user.id), 15))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
     const body = await request.json();
+    if (body.couponCode !== undefined && body.couponCode !== null && String(body.couponCode).trim() !== "") {
+      if (!(await allowLimitedRequest("coupon-user", String(user.id), 10))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
+    }
     const courseId = body.courseId ? Number(body.courseId) : null;
     const offerId = body.offerId ? Number(body.offerId) : null;
     const materialId = body.materialId ? Number(body.materialId) : null;

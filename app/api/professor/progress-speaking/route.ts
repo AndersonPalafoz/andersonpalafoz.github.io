@@ -20,6 +20,7 @@ import { and, eq, exists, inArray } from "drizzle-orm";
 import { resolveAcademicContext } from "@/lib/academic-context";
 import { canAccessAcademicContext } from "@/lib/academic-context";
 import type { AdminAuthSession } from "@/lib/admin-auth";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 export async function GET(request: NextRequest) {
   try {
@@ -118,6 +119,7 @@ export async function POST(request: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!(await allowLimitedRequest("speaking-feedback-user", String(session.user.id), 30))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
     const isMultipart = request.headers.get("content-type")?.includes("multipart/form-data");
     const body = isMultipart ? await request.formData() : await request.json();

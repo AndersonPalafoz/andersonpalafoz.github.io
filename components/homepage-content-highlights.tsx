@@ -46,7 +46,7 @@ export function HomepageContentHighlights({
         <p className="section-kicker mb-3">Explore e pratique</p>
         <h2
           id="homepage-content-title"
-          className="text-3xl font-black tracking-tight text-foreground sm:text-4xl"
+          className="text-3xl font-black tracking-tight text-[#0B1F3A] dark:text-[#F3F4F6] sm:text-4xl"
         >
           Materiais e artigos para avançar no seu ritmo.
         </h2>
@@ -58,7 +58,7 @@ export function HomepageContentHighlights({
       <div className={`grid gap-10 ${articles.length > 0 ? "lg:grid-cols-2" : ""}`}>
         <section aria-labelledby="homepage-materials-title">
           <div className="mb-4 flex items-end justify-between gap-4">
-            <h3 id="homepage-materials-title" className="text-xl font-black text-foreground">
+            <h3 id="homepage-materials-title" className="text-xl font-black text-[#0B1F3A] dark:text-[#F3F4F6]">
               Materiais para praticar
             </h3>
             <Link
@@ -86,7 +86,7 @@ export function HomepageContentHighlights({
                     sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 30vw, 260px"
                     className="aspect-[3/1] w-full rounded-lg border border-border object-cover"
                   />
-                  <span className="mt-2 block text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                  <span className="mt-2 block text-base font-bold uppercase tracking-wide text-muted-foreground">
                     {item.level}
                   </span>
                   <span className="mt-1 block text-base font-bold leading-6 text-foreground group-hover:text-primary dark:group-hover:text-brand-300">
@@ -104,7 +104,7 @@ export function HomepageContentHighlights({
                   <Link
                     href={`/materiais/${material.id}`}
                     onClick={() => track("homepage_cta_click", { action: "material", placement: "content-card" })}
-                    className="group flex items-baseline gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="group flex min-h-11 items-baseline gap-4 rounded-lg py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block text-base font-bold text-foreground group-hover:text-primary dark:group-hover:text-brand-300">
@@ -116,7 +116,7 @@ export function HomepageContentHighlights({
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    <span className="shrink-0 text-base font-bold uppercase tracking-wide text-muted-foreground">
                       {material.level}
                     </span>
                   </Link>
@@ -129,7 +129,7 @@ export function HomepageContentHighlights({
         {articles.length > 0 && (
           <section aria-labelledby="homepage-articles-title">
             <div className="mb-4 flex items-end justify-between gap-4">
-              <h3 id="homepage-articles-title" className="text-xl font-black text-foreground">
+              <h3 id="homepage-articles-title" className="text-xl font-black text-[#0B1F3A] dark:text-[#F3F4F6]">
                 Artigos recentes
               </h3>
               <Link
@@ -146,11 +146,11 @@ export function HomepageContentHighlights({
                   <Link
                     href={`/blog/${article.slug}`}
                     onClick={() => track("homepage_cta_click", { action: "article", placement: "content-card" })}
-                    className="group flex items-start gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="group flex min-h-11 items-start gap-4 rounded-lg py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <FileText size={20} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                      <span className="block text-base font-bold uppercase tracking-wide text-muted-foreground">
                         {article.category || "Artigo"} · {article.published}
                         {article.readingTime > 0 ? ` · ${article.readingTime} min de leitura` : ""}
                       </span>

@@ -105,7 +105,7 @@ function resetRequest(token = "a".repeat(64)) {
   return new Request("http://localhost/api/auth/forgot-password", {
     method: "PUT",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ token, password: "Senha1234" }),
+    body: JSON.stringify({ token, password: "SenhaForte123!" }),
   });
 }
 

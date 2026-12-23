@@ -543,7 +543,6 @@
   font-size: 0.875rem;
   line-height: 1.35;
 }
-.dashboard-content :where(.rounded-3xl) { border-radius: 1rem; }
 .dashboard-content { overflow-x: clip; }
 
 /* Áreas logadas: nenhum texto funcional abaixo de 16px. */

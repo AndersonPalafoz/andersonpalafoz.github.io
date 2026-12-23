@@ -11,8 +11,13 @@ export async function GET() {
   const session = await requireTeacherOrAdmin();
   if (!session) return NextResponse.json({ error: "Acesso não autorizado." }, { status: 403 });
   const rows = await db.query.courses.findMany({ orderBy: (table, { desc }) => desc(table.updatedAt) });
-  const pedagogicalRows = rows.filter(isLearnerVisibleCourse);
+  const pedagogicalRows = rows.filter((course) => !course.deletedAt && isLearnerVisibleCourse(course));
   if (isAdminRole(session.user.role)) return NextResponse.json(pedagogicalRows);
   const teacher = session.user.email ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) }) : null;
-  return NextResponse.json(pedagogicalRows.filter((course) => course.instructor === "Anderson Palafoz" || course.instructor === teacher?.name));
+  // Professor não recebe links do Drive nem IDs do Stripe.
+  return NextResponse.json(
+    pedagogicalRows
+      .filter((course) => course.instructor === "Anderson Palafoz" || course.instructor === teacher?.name)
+      .map(({ googleDriveLinks: _drive, stripeProductId: _product, stripePriceId: _price, ...safe }) => safe),
+  );
 }

@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { forumPostLikes, forumPosts } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 export async function POST(
   _request: Request,
@@ -18,6 +19,7 @@ export async function POST(
     const auth = await requireApprovedUser();
     if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
     const userId = auth.user.id;
+    if (!(await allowLimitedRequest("forum-like-user", String(userId), 60))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
     const postId = Number((await context.params).id);
     if (!Number.isInteger(postId) || postId <= 0) {
