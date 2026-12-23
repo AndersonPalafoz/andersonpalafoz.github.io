@@ -458,9 +458,7 @@
 }
 
 .dashboard-frame {
-  background:
-    radial-gradient(circle at 0% 0%, rgba(214, 40, 40, 0.08), transparent 28rem),
-    hsl(var(--background));
+  background: hsl(var(--background));
 }
 
 .dashboard-sidebar {
@@ -1082,5 +1080,25 @@
   100% { transform: translateX(300%); }
 }
 
-/* Fonte minima de 16px em todo o site (pedido de Anderson): text-xs nao fica abaixo disso. */
-.text-xs { font-size: 1rem; line-height: 1.5rem; }
+/* Fonte minima de 16px em todo o site (pedido de Anderson): nenhuma classe
+   utilitaria de texto fica abaixo disso, inclusive text-sm, variantes
+   responsivas e tamanhos arbitrarios text-[9px]..text-[15px] usados em
+   tabelas/badges das areas internas. A hierarquia continua por peso/cor. */
+.text-xs, .text-sm,
+.sm\:text-xs, .sm\:text-sm, .md\:text-xs, .md\:text-sm,
+.text-\[9px\], .text-\[10px\], .text-\[11px\], .text-\[12px\],
+.text-\[13px\], .text-\[14px\], .text-\[15px\] {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+/* Tabelas internas: rolagem horizontal contida no cartao, nunca na pagina. */
+.dashboard-frame .overflow-x-auto,
+.dashboard-frame .overflow-auto {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.dashboard-frame table {
+  max-width: 100%;
+}

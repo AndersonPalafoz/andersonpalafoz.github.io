@@ -7,7 +7,7 @@ import { generateCertificateQrDataUrl, getCertificateVerificationUrl } from "@/l
  *
  * Sem variantes, fundos, instituições, composição, coordenadas ou
  * assinatura configuráveis. O cabeçalho usa a logo horizontal oficial já
- * existente no site (logo aprovada servida em /api/brand/logo-horizontal-v2.png); se a leitura dela falhar,
+ * existente no site (logo aprovada servida em /api/brand/logo-horizontal-v3.png); se a leitura dela falhar,
  * a marca textual (ANDERSON PALAFOZ / Professor de Inglês) entra como
  * fallback para nunca travar a emissão. Nenhuma logo nova é inventada. O PDF
  * usa somente dados reais do aluno e do curso concluído. Carga horária não

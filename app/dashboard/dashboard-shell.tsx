@@ -33,6 +33,12 @@ import {
   WalletCards,
   Users,
   Layers3,
+  Mic,
+  NotebookPen,
+  Map,
+  ShoppingBag,
+  MessagesSquare,
+  Star,
 } from "lucide-react";
 import { getEffectiveRole, roleLabel, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { RolePreviewToolbar, useRolePreview } from "@/components/role-preview";
@@ -56,6 +62,13 @@ const studentNavItems: NavigationItem[] = [
   { href: "/dashboard/calendario", label: "Calendário", icon: Calendar },
   { href: "/dashboard/desejos", label: "Meus cursos salvos", icon: Heart },
   { href: "/dashboard/notificacoes", label: "Notificações", icon: Bell },
+  // Órfãs que só existiam por URL direta; "meus-cursos" não entra porque
+  // duplicaria "Cursos" (/dashboard/cursos já é "Meus cursos") — a rota
+  // continua existindo e acessível pelos links contextuais.
+  { href: "/dashboard/anotacoes", label: "Minhas anotações", icon: NotebookPen },
+  { href: "/dashboard/ia-teste", label: "Prática de speaking", icon: Mic },
+  { href: "/dashboard/trilha", label: "Revisões recomendadas", icon: Map },
+  { href: "/dashboard/compras", label: "Minhas compras", icon: ShoppingBag },
   { href: "/dashboard/perfil#medals-title", label: "Medalhas", icon: Award },
   { href: "/dashboard/certificados", label: "Certificados", icon: Award },
   { href: "/dashboard/historico", label: "Histórico", icon: FileText },
@@ -68,6 +81,7 @@ const teacherNavItems: NavigationItem[] = [
   { href: "/professor/turmas-externas", label: "Turmas externas", icon: FolderKanban },
   { href: "/professor/alunos", label: "Alunos", icon: Users },
   { href: "/professor/materiais", label: "Meus materiais", icon: Library },
+  { href: "/professor/cursos", label: "Meus cursos", icon: BookOpen },
   { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
   { href: "/professor/progresso-aulas", label: "Progresso de aulas", icon: BarChart3 },
   { href: "/professor/certificados", label: "Certificados", icon: Award },
@@ -88,6 +102,12 @@ const adminNavItems: NavigationItem[] = [
   { href: "/professor/alunos/diretorio", label: "Registros e ficha única", mobileLabel: "Registros", icon: Users },
   { href: "/admin/avaliacoes", label: "Avaliações", icon: ClipboardCheck },
   { href: "/admin/anotacoes", label: "Anotações", icon: FileText },
+  // Moderação e aulas saem do esconderijo contextual. "/admin/relatorios"
+  // não entra: duplica "Relatórios" (relatorios-academicos) — fundido na
+  // navegação, sem apagar a rota.
+  { href: "/admin/aulas", label: "Aulas e materiais de apoio", icon: BookOpen },
+  { href: "/admin/forum", label: "Moderação do fórum", icon: MessagesSquare },
+  { href: "/admin/reviews", label: "Comentários e avaliações", icon: Star },
 ];
 
 // Itens cujas APIs exigem requireSuperAdmin (cupons, auditoria, atividades,
@@ -330,7 +350,7 @@ export default function DashboardLayout({
     <div className="dashboard-frame flex min-h-[100dvh] bg-background text-foreground md:h-[100dvh] md:overflow-hidden">
       {/* Tour Guiado Modal */}
       {showTour && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
           <div className="bg-card text-card-foreground max-w-md w-full rounded-lg p-6 border border-border shadow-2xl relative space-y-4 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary text-white flex items-center justify-center font-bold">
@@ -359,10 +379,10 @@ export default function DashboardLayout({
 
           <aside
             id="dashboard-mobile-navigation"
-            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 backdrop-blur-xl transition-transform md:rounded-r-lg md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
+            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 transition-transform md:rounded-r-lg md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
-          <Image src={BRAND_ASSETS.iconPWhiteRed} alt="" width={657} height={612} sizes="44px" className="h-11 w-11 shrink-0 rounded-lg object-cover shadow-lg shadow-primary/25" />
+          <Image src={BRAND_ASSETS.iconBlue} alt="" width={512} height={477} sizes="44px" className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0">
             <span className="block truncate text-base font-black leading-tight tracking-tight text-foreground">Anderson Palafoz</span>
             <span className="block text-base font-bold uppercase tracking-[0.04em] text-muted-foreground">Professor de Inglês</span>
@@ -521,7 +541,7 @@ export default function DashboardLayout({
         </button>
       </nav>
 
-      {sidebarOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" className="fixed inset-0 z-30 cursor-default bg-stone-900/40 backdrop-blur-[2px] md:hidden" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" className="fixed inset-0 z-30 cursor-default bg-stone-900/40 md:hidden" onClick={() => setSidebarOpen(false)} />}
     </div>
   );
 }

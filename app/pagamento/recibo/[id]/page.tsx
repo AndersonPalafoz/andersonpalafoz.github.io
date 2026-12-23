@@ -128,7 +128,7 @@ export default function ReceiptDetailPage() {
       <article className="surface-card max-w-2xl w-full p-8 md:p-12 space-y-8 print:shadow-none print:border-none print:p-0">
         <header className="flex flex-col gap-4 border-b border-border dark:border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-3">
-            <Image src={BRAND_ASSETS.iconPWhiteRed} alt="Anderson Palafoz — Professor de Inglês" width={657} height={612} sizes="48px" className="h-12 w-12 rounded-2xl object-cover shadow-md" />
+            <Image src={BRAND_ASSETS.iconBlue} alt="Anderson Palafoz — Professor de Inglês" width={512} height={477} sizes="48px" className="h-12 w-12 object-contain" />
             <div>
               <h1 className="text-lg font-extrabold">Anderson Palafoz — Ensino de Inglês</h1>
               <p className="text-xs text-muted-foreground dark:text-muted-foreground">Recibo de pagamento</p>

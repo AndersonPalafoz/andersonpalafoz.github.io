@@ -49,9 +49,9 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
             body { font-family: Arial, sans-serif; padding: 32px; color: #333; }
             h1 { color: #D62828; border-bottom: 2px solid #D62828; padding-bottom: 10px; }
             table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
+            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 16px; }
             th { background: #f3f4f6; color: #111; }
-            .footer { margin-top: 32px; font-size: 11px; color: #666; border-top: 1px solid #eee; padding-top: 12px; }
+            .footer { margin-top: 32px; font-size: 16px; color: #666; border-top: 1px solid #eee; padding-top: 12px; }
           </style>
         </head>
         <body>
