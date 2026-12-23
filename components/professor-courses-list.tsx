@@ -172,21 +172,21 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
             body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #1e293b; background: #fff; }
             .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #dc2626; padding-bottom: 20px; margin-bottom: 25px; }
             .brand { display: flex; align-items: center; gap: 15px; }
-            .logo-badge { width: 48px; height: 48px; object-fit: cover; border-radius: 12px; }
+            .logo-badge { width: 48px; height: 48px; object-fit: contain; }
             .title-group h1 { font-size: 20px; font-weight: 900; color: #0f172a; margin: 0; }
-            .title-group p { font-size: 12px; color: #64748b; margin: 3px 0 0 0; }
-            .meta { text-align: right; font-size: 12px; color: #475569; font-weight: 600; }
+            .title-group p { font-size: 16px; color: #64748b; margin: 3px 0 0 0; }
+            .meta { text-align: right; font-size: 16px; color: #475569; font-weight: 600; }
             table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-            th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; font-size: 12px; }
-            th { background-color: #f8fafc; color: #0f172a; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; }
+            th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; font-size: 16px; }
+            th { background-color: #f8fafc; color: #0f172a; font-weight: 700; text-transform: uppercase; font-size: 16px; letter-spacing: 0.05em; }
             tr:nth-child(even) { background-color: #f8fafc; }
-            .footer { margin-top: 30px; text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0; pt: 15px; }
+            .footer { margin-top: 30px; text-align: center; font-size: 16px; color: #94a3b8; border-top: 1px solid #e2e8f0; pt: 15px; }
           </style>
         </head>
         <body>
           <div class="header">
             <div class="brand">
-              <img class="logo-badge" src="${BRAND_ASSETS.iconPWhiteRed}" alt="Anderson Palafoz — Professor de Inglês" />
+              <img class="logo-badge" src="${BRAND_ASSETS.iconBlue}" alt="Anderson Palafoz — Professor de Inglês" />
               <div class="title-group">
                 <h1>Anderson Palafoz</h1>
                 <p>Relatório do catálogo de cursos</p>

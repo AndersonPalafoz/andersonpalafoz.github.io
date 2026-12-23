@@ -617,6 +617,13 @@
       "when": 1797923898771,
       "tag": "0092_p0_restante_seguranca",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798012800000,
+      "tag": "0093_artigo_past_simple_revisado",
+      "breakpoints": true
     }
   ]
 }

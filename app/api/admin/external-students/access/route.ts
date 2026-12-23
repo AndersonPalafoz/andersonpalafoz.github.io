@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   if (!Number.isInteger(classId) || classId <= 0) return NextResponse.json({ error: "Turma inválida." }, { status: 400 });
 
   const externalClass = await db.query.externalClasses.findFirst({ where: eq(externalClasses.id, classId) });
-  if (!externalClass) return NextResponse.json({ error: "Turma não encontrada." }, { status: 404 });
+  if (!externalClass || externalClass.deletedAt) return NextResponse.json({ error: "Turma não encontrada." }, { status: 404 });
   if (!(await canManageExternalClass(session, classId))) {
     return NextResponse.json({ error: "Professores só podem gerenciar o acesso de alunos em suas próprias turmas." }, { status: 403 });
   }
@@ -31,10 +31,22 @@ export async function POST(request: NextRequest) {
   let created = 0;
   let linked = 0;
   let emailed = 0;
+  let skippedDeletedAccount = 0;
+  let skippedNotApproved = 0;
 
   for (const student of classStudents) {
     const email = student.email!.trim().toLowerCase();
     let account = await db.query.users.findFirst({ where: eq(users.email, email) });
+    // Conta excluída nunca é reativada por esta rota, e conta existente que
+    // não está aprovada não é aprovada "de carona": aprovação é decisão do
+    // fluxo de liberação. Só conta nova (criada aqui para aluno da turma) e
+    // conta já provisionada por esta rota (loginMethod external-password)
+    // recebem senha temporária.
+    if (account?.deletedAt) { skippedDeletedAccount += 1; continue; }
+    if (account && account.approvalStatus !== "approved" && account.loginMethod !== "external-password") {
+      skippedNotApproved += 1;
+      continue;
+    }
     let temporary: string | null = null;
     if (!account) {
       temporary = temporaryPassword();
@@ -43,10 +55,10 @@ export async function POST(request: NextRequest) {
       created += 1;
     } else if (resend && account.loginMethod === "external-password") {
       temporary = temporaryPassword();
-      await db.update(users).set({ passwordHash: hashPassword(temporary), mustChangePassword: true, approvalStatus: "approved", updatedAt: new Date() }).where(eq(users.id, account.id));
+      await db.update(users).set({ passwordHash: hashPassword(temporary), mustChangePassword: true, updatedAt: new Date() }).where(eq(users.id, account.id));
     } else if (!account.passwordHash && account.loginMethod !== "google") {
       temporary = temporaryPassword();
-      await db.update(users).set({ passwordHash: hashPassword(temporary), mustChangePassword: true, loginMethod: "external-password", approvalStatus: "approved", updatedAt: new Date() }).where(eq(users.id, account.id));
+      await db.update(users).set({ passwordHash: hashPassword(temporary), mustChangePassword: true, loginMethod: "external-password", updatedAt: new Date() }).where(eq(users.id, account.id));
     }
     if (account.id !== student.userId) {
       await db.update(externalStudents).set({ userId: account.id, updatedAt: new Date() }).where(eq(externalStudents.id, student.id));
@@ -59,5 +71,5 @@ export async function POST(request: NextRequest) {
       emailed += 1;
     }
   }
-  return NextResponse.json({ ok: true, total: classStudents.length, created, linked, emailed, skippedWithoutEmail: students.length - classStudents.length });
+  return NextResponse.json({ ok: true, total: classStudents.length, created, linked, emailed, skippedWithoutEmail: students.length - classStudents.length, skippedDeletedAccount, skippedNotApproved });
 }

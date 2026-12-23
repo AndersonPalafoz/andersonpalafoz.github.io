@@ -1,16 +1,35 @@
 import { NextResponse } from "next/server";
-import { eq, desc } from "drizzle-orm";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { and, eq, desc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
-import { materialComments, users } from "@/drizzle/schema";
+import { hasMaterialAccess } from "@/lib/material-access";
+import { materialComments, materials, users } from "@/drizzle/schema";
+
+/**
+ * Comentários acompanham a visibilidade do material: material excluído
+ * responde 404 e material privado só expõe/aceita comentários de quem tem
+ * acesso verificável a ele (mesma regra de lib/material-access). Sem isso,
+ * IDs sequenciais enumeravam comentários de material privado/rascunho.
+ */
+async function loadVisibleMaterial(materialId: number) {
+  const material = await db.query.materials.findFirst({
+    where: eq(materials.id, materialId),
+  });
+  if (!material || material.deletedAt) return null;
+  if (material.isPublic) return material;
+  const auth = await requireApprovedUser();
+  if (!auth) return null;
+  return (await hasMaterialAccess(auth.user, material)) ? material : null;
+}
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const materialId = parseInt(resolvedParams.id);
     if (isNaN(materialId)) return NextResponse.json({ error: "ID de material inválido" }, { status: 400 });
+
+    const material = await loadVisibleMaterial(materialId);
+    if (!material) return NextResponse.json({ error: "Material não encontrado" }, { status: 404 });
 
     const rows = await db
       .select({
@@ -39,9 +58,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-
     const auth = await requireApprovedUser();
     if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
     const user = auth.user;
@@ -50,18 +66,45 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const materialId = parseInt(resolvedParams.id);
     if (isNaN(materialId)) return NextResponse.json({ error: "ID de material inválido" }, { status: 400 });
 
+    const material = await db.query.materials.findFirst({
+      where: eq(materials.id, materialId),
+    });
+    if (!material || material.deletedAt || !(await hasMaterialAccess(user, material))) {
+      return NextResponse.json({ error: "Material não encontrado" }, { status: 404 });
+    }
+
     const body = await request.json();
     const { content, parentId } = body;
 
     if (!content || typeof content !== "string" || content.trim().length === 0) {
       return NextResponse.json({ error: "O comentário não pode estar vazio" }, { status: 400 });
     }
+    if (content.trim().length > 5000) {
+      return NextResponse.json({ error: "O comentário deve ter no máximo 5000 caracteres" }, { status: 400 });
+    }
+
+    const parsedParentId = parentId ? parseInt(parentId) : null;
+    if (parsedParentId !== null) {
+      if (!Number.isInteger(parsedParentId) || parsedParentId <= 0) {
+        return NextResponse.json({ error: "Comentário pai inválido" }, { status: 400 });
+      }
+      const parent = await db.query.materialComments.findFirst({
+        where: and(
+          eq(materialComments.id, parsedParentId),
+          eq(materialComments.materialId, materialId),
+        ),
+        columns: { id: true },
+      });
+      if (!parent) {
+        return NextResponse.json({ error: "Comentário pai inválido" }, { status: 400 });
+      }
+    }
 
     await db.insert(materialComments).values({
       materialId,
       userId: user.id,
       content: content.trim(),
-      parentId: parentId ? parseInt(parentId) : null,
+      parentId: parsedParentId,
     });
 
     return NextResponse.json({ success: true });

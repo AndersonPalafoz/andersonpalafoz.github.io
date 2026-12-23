@@ -3,7 +3,14 @@
  * As imagens aprovadas ficam codificadas em texto em lib/brand-data e são
  * servidas como PNG/ICO por /api/brand, porque o conector GitHub usado nas
  * publicações só aceita arquivos UTF-8. Os caminhos antigos são reescritos
- * para a mesma rota em next.config.ts.
+ * para a mesma rota em next.config.ts, e as URLs v2 de horizontal/compacta/
+ * principal/ícone azul/favicon/apple-touch servem o desenho v3 transparente
+ * (alias em app/api/brand/[asset]/route.ts).
+ *
+ * V2 intencionais (sem versão v3 gerada, variações aprovadas): monocromática,
+ * fundo vermelho, símbolo fundo vermelho, ícone vermelho, ícone P branco em
+ * vermelho e favicon P branco em vermelho. Elas ficam só como opção de marca;
+ * nenhuma tela do site as usa como logo principal.
  */
 export const BRAND_ASSETS = {
   horizontal: "/api/brand/logo-horizontal-v3.png",
