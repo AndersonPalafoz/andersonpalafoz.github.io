@@ -35,6 +35,6 @@ describe("responsive menu and footer", () => {
     const frame = read("components/site-frame.tsx");
 
     expect(globals).toContain("overflow-x: clip");
-    expect(frame).toContain("min-w-0 scroll-mt-20 overflow-x-clip");
+    expect(frame).toContain("min-w-0 scroll-mt-24 overflow-x-clip");
   });
 });
