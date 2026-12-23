@@ -51,23 +51,23 @@ export function RolePreviewToolbar() {
   if (!enabled || actualRole !== "superadmin") return null;
 
   return (
-    <div className="shrink-0 rounded-xl border border-brand-100 bg-brand-50/90 px-2.5 py-1.5 text-stone-900 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50">
-      <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.08em]">
+    <div className="shrink-0 rounded-lg border border-white/15 bg-white/10 px-3 py-2.5 text-white">
+      <label className="flex items-center gap-2 text-base font-bold">
         <Eye size={14} aria-hidden="true" />
-        <span className="sr-only">Visualizar interface como</span>
+        <span className="shrink-0">Ver como</span>
         <select
           value={previewRole || "superadmin"}
           onChange={(event) => setPreviewRole(event.target.value === "superadmin" ? null : event.target.value as PreviewRole)}
-          className="max-w-[138px] bg-transparent text-[10px] font-black outline-none"
+          className="min-h-11 w-full min-w-0 flex-1 rounded-md bg-white px-2 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500"
           aria-label="Visualizar interface como outro papel"
         >
-          <option value="superadmin">Visão superadmin</option>
-          <option value="admin">Visualizar admin</option>
-          <option value="professor">Visualizar professor</option>
+          <option value="superadmin">Superadmin</option>
+          <option value="admin">Admin</option>
+          <option value="professor">Professor</option>
         </select>
-        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="rounded-full p-0.5 text-brand-700 hover:bg-brand-50 dark:text-brand-100 dark:hover:bg-stone-800/50" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
+        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/15" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
       </label>
-      {previewRole && <p className="mt-1 max-w-[260px] text-[9px] font-semibold normal-case leading-snug text-stone-800 dark:text-brand-100">Modo visual: sua sessão e as permissões reais permanecem inalteradas.</p>}
+      {previewRole && <p className="mt-2 text-base leading-snug text-white/80">Modo visual: sua sessão e as permissões reais permanecem inalteradas.</p>}
     </div>
   );
 }

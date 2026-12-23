@@ -8,7 +8,7 @@ import { externalClassAttendance, externalClassGrades, externalClasses, external
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { calculateCourseGrade } from "@/lib/course-grading";
 import { formatAcademicStatus, getAcademicStatus, normalizeExternalGrade, summarizeStudentAttendance } from "@/lib/external-academic-summary";
-import { BookOpen, Award, CheckSquare, ArrowRight, Sparkles } from "lucide-react";
+import { BookOpen, Award, CheckSquare, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WeeklyGoalsWidget } from "./metas-semanais";
 import { ClassroomGradesNotificationBanner } from "./classroom-notifications";
@@ -105,16 +105,13 @@ export default async function DashboardPage() {
       <StreakCelebrationModal />
       <MedalNotificationAlert />
 
-      <header className="dashboard-hero flex flex-col gap-4 rounded-3xl border border-border p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7 dark:border-border">
+      <header className="dashboard-hero flex flex-col gap-4 rounded-2xl border border-border p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7 dark:border-border">
         <div>
           <span className="section-kicker">Área do aluno</span>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Olá, {primeiroNome}</h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">Aqui está um resumo do seu progresso e dos próximos passos.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-2 rounded-2xl border border-primary/15 bg-muted px-4 py-3 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300 sm:flex">
-            <Sparkles size={16} /> Eu deixo seu progresso e seus próximos passos aqui
-          </div>
+        <div className="flex shrink-0 items-center">
           <DashboardPdfExport
             userName={session?.user?.name || "Aluno(a)"}
             enrollmentsCount={learnerEnrollments.length}

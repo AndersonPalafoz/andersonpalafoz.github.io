@@ -83,8 +83,8 @@ describe("navegação lateral unificada", () => {
 
   it("mantém a moldura do painel na altura integral da janela no desktop", () => {
     expect(shell).toContain("md:h-[100dvh] md:overflow-hidden");
-    expect(shell).toContain("h-[100dvh] w-60 lg:w-72");
-    expect(shell).toContain("md:rounded-r-lg");
+    expect(shell).toContain("h-[100dvh] w-[17.5rem]");
+    expect(shell).toContain("max-w-[88vw]");
   });
 
   it("oferece retorno explícito à página inicial no cabeçalho mobile", () => {
