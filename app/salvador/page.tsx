@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { buildWhatsAppUrl, CONTACT_PHONE_DISPLAY } from "@/lib/contact";
 import { breadcrumbSchema, publicMetadata, SITE_URL } from "@/lib/seo";
+import { safeJsonLd } from "@/lib/json-ld";
 
 export const metadata = publicMetadata({
   title: "Aulas de inglês em Salvador e online | Anderson Palafoz",
@@ -88,7 +89,7 @@ export default function SalvadorPage() {
 
   return (
     <div className="w-full bg-white dark:bg-background">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
 
       <section className="public-hero px-4 py-16 md:px-8 lg:px-16 lg:py-20">
         <div className="mx-auto max-w-7xl">

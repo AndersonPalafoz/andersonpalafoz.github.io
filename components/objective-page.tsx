@@ -5,6 +5,7 @@ import { OBJECTIVES, type Objective } from "@/lib/objectives";
 import { breadcrumbSchema, SITE_URL } from "@/lib/seo";
 import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
+import { safeJsonLd } from "@/lib/json-ld";
 
 /**
  * Página pública por objetivo de estudo.
@@ -56,7 +57,7 @@ export function ObjectivePage({ objective }: { objective: Objective }) {
 
   return (
     <div className="w-full bg-white dark:bg-background">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
 
       <section className="public-hero px-4 py-16 md:px-8 lg:px-16 lg:py-20">
         <div className="mx-auto max-w-7xl">

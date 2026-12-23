@@ -233,7 +233,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
         </div>
       </section>
 
-      <section className="bg-[#0B1F3A] px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-20">
+      <section className="on-brand bg-[#0B1F3A] px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-20">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-3xl font-bold text-white sm:text-4xl">Pronto para começar?</h2>

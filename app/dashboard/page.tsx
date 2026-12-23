@@ -154,10 +154,10 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <section aria-label="Seu próximo passo" className="flex min-w-0 flex-col gap-4 rounded-2xl border-l-8 border-l-[#B5121B] bg-[#0B1F3A] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section aria-label="Seu próximo passo" className="flex min-w-0 flex-col gap-4 rounded-2xl border-l-8 border-l-[#B5121B] on-brand bg-[#0B1F3A] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="min-w-0">
           <p className="text-base font-black uppercase tracking-[0.08em] text-white/70">Seu próximo passo</p>
-          <h2 className="mt-1 break-words text-xl font-black leading-snug sm:text-2xl">{proximoPasso.titulo}</h2>
+          <h2 className="mt-1 break-words text-xl font-black leading-snug text-white sm:text-2xl">{proximoPasso.titulo}</h2>
           <p className="mt-1 break-words text-base leading-6 text-white/85">{proximoPasso.descricao}</p>
         </div>
         <Link href={proximoPasso.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]">

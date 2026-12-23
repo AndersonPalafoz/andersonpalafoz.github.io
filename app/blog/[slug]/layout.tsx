@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { stripMarkdown } from "@/lib/blog-text";
 import { getPublicArticleBySlug } from "@/lib/public-content";
 import { breadcrumbSchema, SITE_URL } from "@/lib/seo";
+import { safeJsonLd } from "@/lib/json-ld";
 
 export async function generateMetadata({
   params,
@@ -79,7 +80,7 @@ export default async function BlogArticleLayout({
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
       {children}
     </>
   );

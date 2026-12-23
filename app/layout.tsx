@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
+import { safeJsonLd } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://andersonpalafoz.vercel.app"),
@@ -106,7 +107,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`site-shell font-sans text-foreground antialiased`}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }} />
         <SessionProviderWrapper>
           <ThemeProvider>
             <SiteFrame>{children}</SiteFrame>
