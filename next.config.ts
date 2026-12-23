@@ -124,8 +124,8 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/favicon.ico", destination: "/api/brand/favicon-v4.ico" },
         { source: "/favicon-v1.png", destination: "/api/brand/favicon-v4.png" },
-        { source: "/logo-horizontal.png", destination: "/api/brand/logo-horizontal-v4.png" },
-        { source: "/logo-principal.png", destination: "/api/brand/logo-principal-v4.png" },
+        { source: "/logo-horizontal.png", destination: "/api/brand/logo-horizontal-v5.png" },
+        { source: "/logo-principal.png", destination: "/api/brand/logo-principal-v5.png" },
         { source: "/logo-monocromatica.png", destination: "/api/brand/logo-monocromatica-v2.png" },
       ],
     };
