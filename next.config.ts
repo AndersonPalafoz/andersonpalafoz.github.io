@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     // 80 é a qualidade pedida no rodapé (components/footer.tsx): fora da
     // allowlist o Next 16 coage para o valor permitido mais próximo,
     // servindo qualidade diferente da pretendida. 70/75/85 seguem.
-    qualities: [70, 75, 80, 85],
+    qualities: [70, 75, 80, 85, 100],
     // Larguras extras para celular fraco (ex.: Galaxy A14, ~360px CSS):
     // 540 (1,5x) e 720 (2x) evitam baixar o degrau de 750/828 quando o
     // aparelho pede menos, sem remover os degraus grandes de desktop —
@@ -122,10 +122,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/favicon.ico", destination: "/api/brand/favicon-v3.ico" },
-        { source: "/favicon-v1.png", destination: "/api/brand/favicon-v3.png" },
-        { source: "/logo-horizontal.png", destination: "/api/brand/logo-horizontal-v3.png" },
-        { source: "/logo-principal.png", destination: "/api/brand/logo-principal-v3.png" },
+        { source: "/favicon.ico", destination: "/api/brand/favicon-v4.ico" },
+        { source: "/favicon-v1.png", destination: "/api/brand/favicon-v4.png" },
+        { source: "/logo-horizontal.png", destination: "/api/brand/logo-horizontal-v4.png" },
+        { source: "/logo-principal.png", destination: "/api/brand/logo-principal-v4.png" },
         { source: "/logo-monocromatica.png", destination: "/api/brand/logo-monocromatica-v2.png" },
       ],
     };

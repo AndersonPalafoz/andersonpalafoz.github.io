@@ -90,8 +90,9 @@ export default function LoginPage() {
         <Link href="/" className="text-base font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center dark:text-brand-300">
           <ArrowLeft size={16} /> Voltar para a Página Inicial
         </Link>
-        <span className="brand-logo-badge mx-auto mb-5 block w-fit max-w-full rounded-lg bg-white px-3 py-2.5">
-          <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={820} height={200} sizes="(max-width: 640px) 300px, 340px" quality={100} priority className="h-auto w-[min(78vw,340px)] max-w-full object-contain" />
+        <span className="brand-logo mx-auto mb-5 block w-fit max-w-full px-3 py-2.5">
+          <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={100} priority className="h-auto w-[min(78vw,340px)] max-w-full object-contain dark:hidden" />
+          <Image src={BRAND_ASSETS.compactOutline} alt="" aria-hidden="true" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={100} priority className="hidden h-auto w-[min(78vw,340px)] max-w-full object-contain dark:block" />
         </span>
         <h1 className="text-center text-3xl font-black tracking-tight text-foreground">
           {authMode === "forgot" ? "Recuperar Acesso" : "Entre na sua área"}

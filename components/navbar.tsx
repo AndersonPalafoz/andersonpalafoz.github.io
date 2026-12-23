@@ -204,16 +204,27 @@ export function Navbar() {
       <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b-2 border-[#B5121B] bg-white/95 backdrop-blur transition-shadow duration-300 dark:border-[#404040] dark:bg-[#262626]/95 ${scrolled ? "shadow-[0_8px_24px_rgba(38,38,38,0.12)]" : "shadow-none"}`}>
         <div className="mx-auto w-full max-w-[96rem] px-2 min-[380px]:px-3 sm:px-6 lg:px-8">
           <div className="flex min-h-[5rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
-            <Link href="/" className="brand-logo-badge group shrink-0 rounded-lg bg-white px-2 py-1.5 transition-colors focus-visible:outline-brand-700" aria-label="Anderson Palafoz — página inicial">
+            <Link href="/" className="brand-logo group shrink-0 px-2 py-1.5 focus-visible:outline-brand-700" aria-label="Anderson Palafoz — página inicial">
               <Image
                 src={BRAND_ASSETS.compact}
-                alt="Anderson Palafoz — Professor de Inglês"
+                alt=""
                 width={820}
                 height={200}
                 sizes="(max-width: 379px) 118px, (max-width: 639px) 150px, (max-width: 1279px) 168px, 188px"
                 quality={100}
                 priority
-                className="h-8 w-[118px] object-contain min-[380px]:h-10 min-[380px]:w-[150px] sm:h-11 sm:w-[168px] xl:h-12 xl:w-[188px]"
+                className="h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[188px] dark:hidden"
+              />
+              <Image
+                src={BRAND_ASSETS.compactOutline}
+                alt=""
+                aria-hidden="true"
+                width={820}
+                height={200}
+                sizes="(max-width: 379px) 118px, (max-width: 639px) 150px, (max-width: 1279px) 168px, 188px"
+                quality={100}
+                priority
+                className="hidden h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[188px] dark:block"
               />
             </Link>
 
@@ -344,8 +355,8 @@ export function Navbar() {
             <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
               <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
                 {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
-                <span className="hidden min-[380px]:inline">{session ? "Minha área" : "Entrar"}</span>
-                <span className="sr-only min-[380px]:hidden">{session ? "Área" : "Entrar"}</span>
+                <span className="hidden min-[480px]:inline">{session ? "Minha área" : "Entrar"}</span>
+                <span className="sr-only min-[480px]:hidden">{session ? "Área" : "Entrar"}</span>
               </Link>
               <div className="relative" ref={mobileThemeDropdownRef}>
                 <button

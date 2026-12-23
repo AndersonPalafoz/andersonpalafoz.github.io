@@ -384,7 +384,7 @@ export default function DashboardLayout({
             className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[17.5rem] max-w-[88vw] lg:w-72 xl:w-80 flex-col shadow-sm transition-transform`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
-          <span className="brand-logo-badge shrink-0 rounded-lg bg-white p-1"><Image src={BRAND_ASSETS.iconBlue} alt="" width={528} height={493} sizes="52px" quality={100} className="h-[52px] w-[52px] object-contain" /></span>
+          <span className="brand-logo shrink-0 p-1"><Image src={BRAND_ASSETS.iconOutline} alt="" width={528} height={493} sizes="52px" quality={100} className="h-[52px] w-[52px] object-contain" /></span>
           <span className="min-w-0">
             <span className="block truncate text-lg font-black leading-tight tracking-tight text-white">Anderson Palafoz</span>
             <span className="block text-base font-semibold leading-snug text-white/85">Professor de Inglês</span>

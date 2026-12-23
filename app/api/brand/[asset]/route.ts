@@ -22,7 +22,17 @@ const loaders = {
   "apple-touch-icon-v3.png": () => import("@/lib/brand-data/apple-touch-icon-v3"),
   "favicon-v3.ico": () => import("@/lib/brand-data/favicon-v3-ico"),
   "favicon-p-branco-vermelho.ico": () => import("@/lib/brand-data/favicon-p-branco-vermelho"),
+  "logo-horizontal-v4.png": () => import("@/lib/brand-data/logo-horizontal-v3"),
+  "logo-compacta-v4.png": () => import("@/lib/brand-data/logo-compacta-v3"),
+  "logo-principal-v4.png": () => import("@/lib/brand-data/logo-principal-v3"),
+  "logo-icone-azul-v4.png": () => import("@/lib/brand-data/logo-icone-azul-v3"),
+  "favicon-v4.png": () => import("@/lib/brand-data/favicon-v3"),
+  "apple-touch-icon-v4.png": () => import("@/lib/brand-data/apple-touch-icon-v3"),
+  "favicon-v4.ico": () => import("@/lib/brand-data/favicon-v3-ico"),
   "og-anderson-palafoz.png": () => import("@/lib/brand-data/og-anderson-palafoz"),
+  "logo-compacta-contorno-v1.png": () => import("@/lib/brand-data/logo-compacta-contorno-v1"),
+  "logo-horizontal-contorno-v1.png": () => import("@/lib/brand-data/logo-horizontal-contorno-v1"),
+  "logo-icone-contorno-v1.png": () => import("@/lib/brand-data/logo-icone-contorno-v1"),
 } as const;
 
 type BrandAsset = keyof typeof loaders;

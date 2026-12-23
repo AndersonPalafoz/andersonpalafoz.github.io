@@ -97,7 +97,7 @@ export default function FaqPage() {
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
             <p className="mt-2 text-base leading-7 text-white/90">Envie sua dúvida pelo contato ou WhatsApp: eu respondo com o formato, o nível de partida e as condições para o seu objetivo.</p>
           </div>
-          <Link href="/contato" className="brand-logo-badge btn-secondary min-h-12 w-full shrink-0 border-white bg-white sm:w-auto">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/contato" className="btn-on-brand btn-secondary min-h-12 w-full shrink-0 border-white bg-white sm:w-auto">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
     </div>

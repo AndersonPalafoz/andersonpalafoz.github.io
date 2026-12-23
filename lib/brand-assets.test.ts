@@ -9,16 +9,19 @@ import { base64 as appleTouchBase64 } from "@/lib/brand-data/apple-touch-icon-v3
 
 describe("ativos oficiais da marca", () => {
   it("mantém as variações oficiais na rota pública da marca", () => {
-    expect(BRAND_ASSET_URLS.horizontal).toBe("/api/brand/logo-horizontal-v3.png");
-    expect(BRAND_ASSET_URLS.vertical).toBe("/api/brand/logo-principal-v3.png");
-    expect(BRAND_ASSET_URLS.principal).toBe("/api/brand/logo-principal-v3.png");
+    expect(BRAND_ASSET_URLS.horizontal).toBe("/api/brand/logo-horizontal-v4.png");
+    expect(BRAND_ASSET_URLS.vertical).toBe("/api/brand/logo-principal-v4.png");
+    expect(BRAND_ASSET_URLS.principal).toBe("/api/brand/logo-principal-v4.png");
     expect(BRAND_ASSET_URLS.monochrome).toBe("/api/brand/logo-monocromatica-v2.png");
-    expect(BRAND_ASSET_URLS.faviconLight).toBe("/api/brand/favicon-v3.png");
-    expect(BRAND_ASSET_URLS.faviconDark).toBe("/api/brand/favicon-v3.png");
-    expect(BRAND_ASSET_URLS.compact).toBe("/api/brand/logo-compacta-v3.png");
-    expect(BRAND_ASSET_URLS.symbol).toBe("/api/brand/logo-icone-azul-v3.png");
+    expect(BRAND_ASSET_URLS.faviconLight).toBe("/api/brand/favicon-v4.png");
+    expect(BRAND_ASSET_URLS.faviconDark).toBe("/api/brand/favicon-v4.png");
+    expect(BRAND_ASSET_URLS.compact).toBe("/api/brand/logo-compacta-v4.png");
+    expect(BRAND_ASSET_URLS.compactOutline).toBe("/api/brand/logo-compacta-contorno-v1.png");
+    expect(BRAND_ASSET_URLS.horizontalOutline).toBe("/api/brand/logo-horizontal-contorno-v1.png");
+    expect(BRAND_ASSET_URLS.iconOutline).toBe("/api/brand/logo-icone-contorno-v1.png");
+    expect(BRAND_ASSET_URLS.symbol).toBe("/api/brand/logo-icone-azul-v4.png");
     expect(BRAND_ASSET_URLS.iconPWhiteRed).toBe("/api/brand/logo-icone-p-branco-vermelho-v2.png");
-    expect(BRAND_ASSET_URLS.faviconIco).toBe("/api/brand/favicon-v3.ico");
+    expect(BRAND_ASSET_URLS.faviconIco).toBe("/api/brand/favicon-v4.ico");
   });
 
   it("expõe opções nomeadas apontando para ativos públicos", () => {

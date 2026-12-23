@@ -65,9 +65,9 @@ describe("segurança P1 das áreas internas", () => {
 describe("logo antiga fora das telas", () => {
   it("rewrites públicos apontam para a v3 transparente e favicon v3", () => {
     const config = read("next.config.ts");
-    expect(config).toContain('destination: "/api/brand/logo-horizontal-v3.png"');
-    expect(config).toContain('destination: "/api/brand/logo-principal-v3.png"');
-    expect(config).toContain('destination: "/api/brand/favicon-v3.png"');
+    expect(config).toContain('destination: "/api/brand/logo-horizontal-v4.png"');
+    expect(config).toContain('destination: "/api/brand/logo-principal-v4.png"');
+    expect(config).toContain('destination: "/api/brand/favicon-v4.png"');
     expect(config).not.toContain("logo-horizontal-v2");
     expect(config).not.toContain("logo-principal-v2");
   });
@@ -91,11 +91,11 @@ describe("logo antiga fora das telas", () => {
       expect(source).toContain("BRAND_ASSETS.iconBlue");
       expect(source).not.toContain("iconPWhiteRed");
     }
-    expect(read("lib/certificate-pdf.ts")).toContain("logo-horizontal-v3.png");
+    expect(read("lib/certificate-pdf.ts")).toContain("logo-horizontal-v4.png");
   });
 
   it("OG/Twitter usam OG 1200x630 e Stripe a horizontal v3", () => {
-    expect(read("lib/brand-assets.ts")).toContain('horizontal: "/api/brand/logo-horizontal-v3.png"');
+    expect(read("lib/brand-assets.ts")).toContain('horizontal: "/api/brand/logo-horizontal-v4.png"');
     expect(read("app/layout.tsx")).toContain("BRAND_ASSETS.og");
     expect(read("lib/stripe.ts")).toContain("BRAND_ASSETS.horizontal");
   });

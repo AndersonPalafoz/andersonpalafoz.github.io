@@ -384,7 +384,7 @@ export default function SobrePage() {
             <p className="mt-3 text-base leading-7 text-white/90">A experimental é online, gratuita e dura cerca de 30 minutos: confirmo seu nível em conversa e indico o formato — individual online, presencial em Salvador ou turma online.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href="/cursos" className="brand-logo-badge btn-secondary min-h-12 w-full border-white bg-white sm:w-auto">Conhecer cursos <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/cursos" className="btn-on-brand btn-secondary min-h-12 w-full border-white bg-white sm:w-auto">Conhecer cursos <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link href="/contato" className="btn-secondary min-h-12 w-full border-white text-white hover:bg-white hover:text-[#0B1F3A] dark:hover:bg-white/10 dark:hover:text-white sm:w-auto">Falar comigo</Link>
           </div>
         </div>
