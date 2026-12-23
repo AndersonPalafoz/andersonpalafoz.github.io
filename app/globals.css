@@ -1354,3 +1354,47 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Fase 2C (23/12/2026) — opção C escolhida por Anderson: raio médio
+   de 12px na área interna. Card/painel/botão interno em 0.75rem;
+   pill (rounded-full) fica só para selo/chip/avatar/progresso, que são
+   redondos por função. Antes: 269 usos de rounded-xl/2xl em 61
+   arquivos internos convivendo com rounded-lg (8px) e botões pill —
+   mistura genérica. Escopo só .dashboard-frame: o --radius público
+   (0.5rem) e a vitrine ficam intactos; dentro da área logada,
+   rounded-lg/md/sm derivam de 12px (12/10/8) e xl/2xl/3xl são
+   trazidos para os mesmos 12px. */
+.dashboard-frame {
+  --radius: 0.75rem;
+}
+.dashboard-frame .rounded-xl,
+.dashboard-frame .rounded-2xl,
+.dashboard-frame .rounded-3xl {
+  border-radius: var(--radius);
+}
+.dashboard-frame button:not([role="switch"]):not([role="radio"]),
+.dashboard-frame a.rounded-full,
+.dashboard-frame [role="tablist"] {
+  border-radius: var(--radius);
+}
+.dashboard-frame select,
+.dashboard-frame input:not([type="checkbox"]):not([type="radio"]),
+.dashboard-frame textarea {
+  border-radius: var(--radius);
+}
+.dashboard-frame .surface-card,
+.dashboard-frame .card,
+.dashboard-frame .metric-card,
+.dashboard-frame .dashboard-hero,
+.dashboard-frame .admin-dashboard-hero {
+  border-radius: var(--radius);
+}
+.dashboard-frame .dashboard-history-table tr,
+.dashboard-frame .external-attendance-table tr {
+  border-radius: var(--radius);
+}
+@media (max-width: 767px) {
+  .dashboard-frame .dashboard-sidebar {
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+}
