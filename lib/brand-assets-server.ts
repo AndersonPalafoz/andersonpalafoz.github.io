@@ -1,5 +1,5 @@
-import { base64 as horizontalBase64 } from "@/lib/brand-data/logo-horizontal-v3";
-import { base64 as principalBase64 } from "@/lib/brand-data/logo-principal-v3";
+import { base64 as horizontalBase64 } from "@/lib/brand-data/logo-horizontal-v5";
+import { base64 as principalBase64 } from "@/lib/brand-data/logo-principal-v5";
 
 /**
  * Bytes das logos oficiais aprovadas. Ficam codificados em texto no repo e

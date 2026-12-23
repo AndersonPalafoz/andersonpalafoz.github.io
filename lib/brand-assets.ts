@@ -13,16 +13,17 @@
  * nenhuma tela do site as usa como logo principal.
  */
 export const BRAND_ASSETS = {
-  horizontal: "/api/brand/logo-horizontal-v4.png",
-  vertical: "/api/brand/logo-principal-v4.png",
-  principal: "/api/brand/logo-principal-v4.png",
+  horizontal: "/api/brand/logo-horizontal-v5.png",
+  vertical: "/api/brand/logo-principal-v5.png",
+  principal: "/api/brand/logo-principal-v5.png",
   monochrome: "/api/brand/logo-monocromatica-v2.png",
   faviconLight: "/api/brand/favicon-v4.png",
   faviconDark: "/api/brand/favicon-v4.png",
-  compact: "/api/brand/logo-compacta-v4.png",
-  // Contorno branco seguindo o desenho, só fundo escuro/vermelho/marinho.
-  compactOutline: "/api/brand/logo-compacta-contorno-v1.png",
-  horizontalOutline: "/api/brand/logo-horizontal-contorno-v1.png",
+  compact: "/api/brand/logo-compacta-v5.png",
+  // Centros das letras vazados (v5); contorno branco seguindo o desenho
+  // por fora, só fundo escuro/vermelho/marinho, centro continua vazado.
+  compactOutline: "/api/brand/logo-compacta-contorno-v2.png",
+  horizontalOutline: "/api/brand/logo-horizontal-contorno-v2.png",
   iconOutline: "/api/brand/logo-icone-contorno-v1.png",
   symbol: "/api/brand/logo-icone-azul-v4.png",
   redBackground: "/api/brand/logo-fundo-vermelho-v2.png",

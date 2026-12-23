@@ -1,23 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { BRAND_ASSET_DIMENSIONS, BRAND_ASSET_URLS, BRAND_LOGO_OPTIONS } from "@/lib/brand-assets";
-import { base64 as horizontalBase64 } from "@/lib/brand-data/logo-horizontal-v3";
-import { base64 as principalBase64 } from "@/lib/brand-data/logo-principal-v3";
-import { base64 as compactBase64 } from "@/lib/brand-data/logo-compacta-v3";
+import { base64 as horizontalBase64 } from "@/lib/brand-data/logo-horizontal-v5";
+import { base64 as principalBase64 } from "@/lib/brand-data/logo-principal-v5";
+import { base64 as compactBase64 } from "@/lib/brand-data/logo-compacta-v5";
+import { base64 as compactOutlineBase64 } from "@/lib/brand-data/logo-compacta-contorno-v2";
+import { base64 as horizontalOutlineBase64 } from "@/lib/brand-data/logo-horizontal-contorno-v2";
 import { base64 as iconBlueBase64 } from "@/lib/brand-data/logo-icone-azul-v3";
 import { base64 as faviconBase64 } from "@/lib/brand-data/favicon-v3";
 import { base64 as appleTouchBase64 } from "@/lib/brand-data/apple-touch-icon-v3";
 
 describe("ativos oficiais da marca", () => {
   it("mantém as variações oficiais na rota pública da marca", () => {
-    expect(BRAND_ASSET_URLS.horizontal).toBe("/api/brand/logo-horizontal-v4.png");
-    expect(BRAND_ASSET_URLS.vertical).toBe("/api/brand/logo-principal-v4.png");
-    expect(BRAND_ASSET_URLS.principal).toBe("/api/brand/logo-principal-v4.png");
+    expect(BRAND_ASSET_URLS.horizontal).toBe("/api/brand/logo-horizontal-v5.png");
+    expect(BRAND_ASSET_URLS.vertical).toBe("/api/brand/logo-principal-v5.png");
+    expect(BRAND_ASSET_URLS.principal).toBe("/api/brand/logo-principal-v5.png");
     expect(BRAND_ASSET_URLS.monochrome).toBe("/api/brand/logo-monocromatica-v2.png");
     expect(BRAND_ASSET_URLS.faviconLight).toBe("/api/brand/favicon-v4.png");
     expect(BRAND_ASSET_URLS.faviconDark).toBe("/api/brand/favicon-v4.png");
-    expect(BRAND_ASSET_URLS.compact).toBe("/api/brand/logo-compacta-v4.png");
-    expect(BRAND_ASSET_URLS.compactOutline).toBe("/api/brand/logo-compacta-contorno-v1.png");
-    expect(BRAND_ASSET_URLS.horizontalOutline).toBe("/api/brand/logo-horizontal-contorno-v1.png");
+    expect(BRAND_ASSET_URLS.compact).toBe("/api/brand/logo-compacta-v5.png");
+    expect(BRAND_ASSET_URLS.compactOutline).toBe("/api/brand/logo-compacta-contorno-v2.png");
+    expect(BRAND_ASSET_URLS.horizontalOutline).toBe("/api/brand/logo-horizontal-contorno-v2.png");
     expect(BRAND_ASSET_URLS.iconOutline).toBe("/api/brand/logo-icone-contorno-v1.png");
     expect(BRAND_ASSET_URLS.symbol).toBe("/api/brand/logo-icone-azul-v4.png");
     expect(BRAND_ASSET_URLS.iconPWhiteRed).toBe("/api/brand/logo-icone-p-branco-vermelho-v2.png");
@@ -44,6 +46,9 @@ describe("recorte da logo (dimensões declaradas x arquivo real)", () => {
     expect(pngDimensions(horizontalBase64)).toEqual(BRAND_ASSET_DIMENSIONS.horizontal);
     expect(pngDimensions(principalBase64)).toEqual(BRAND_ASSET_DIMENSIONS.principal);
     expect(pngDimensions(compactBase64)).toEqual(BRAND_ASSET_DIMENSIONS.compact);
+    // Centros vazados + contorno branco: mesmo recorte/dimensões da base.
+    expect(pngDimensions(compactOutlineBase64)).toEqual(BRAND_ASSET_DIMENSIONS.compact);
+    expect(pngDimensions(horizontalOutlineBase64)).toEqual(BRAND_ASSET_DIMENSIONS.horizontal);
     expect(pngDimensions(iconBlueBase64)).toEqual(BRAND_ASSET_DIMENSIONS.iconBlue);
     expect(pngDimensions(faviconBase64)).toEqual(BRAND_ASSET_DIMENSIONS.favicon);
     expect(pngDimensions(appleTouchBase64)).toEqual(BRAND_ASSET_DIMENSIONS.appleTouchIcon);
