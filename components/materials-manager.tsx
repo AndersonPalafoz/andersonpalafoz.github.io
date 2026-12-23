@@ -8,6 +8,7 @@ import { describeHttpError, type HttpErrorDescription } from "@/lib/error-codes"
 import { useModalA11y } from "@/components/use-modal-a11y";
 import { getCourseOffers } from "@/lib/course-offer-client";
 import type { CourseOffer } from "@/lib/course-offer-types";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface Material {
   id: number;
@@ -231,10 +232,9 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
     }
   };
 
+  const [pendingBatchAction, setPendingBatchAction] = useState<"restore" | "permanent_delete" | null>(null);
   const handleBatchAction = async (action: "restore" | "permanent_delete") => {
     if (selectedTrashIds.length === 0) return;
-    const actionName = action === "restore" ? "restaurar" : "excluir permanentemente";
-    if (!confirm(`Tem certeza que deseja ${actionName} ${selectedTrashIds.length} material(is) selecionado(s)?`)) return;
     try {
       setBatchLoading(true);
       const res = await fetch("/api/admin/materials/batch", {
@@ -552,14 +552,14 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                   <div className="flex items-center gap-2">
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
-                      onClick={() => handleBatchAction("restore")}
+                      onClick={() => setPendingBatchAction("restore")}
                       className="px-3.5 py-2 rounded-lg bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Restaurar Selecionados
                     </button>
                     {!isProfessor && (<button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
-                      onClick={() => handleBatchAction("permanent_delete")}
+                      onClick={() => setPendingBatchAction("permanent_delete")}
                       className="px-3.5 py-2 rounded-lg bg-primary hover:bg-[#8F0E15] text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Excluir Selecionados (Definitivo)
@@ -648,6 +648,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           </div>
         </div>
       )}
+      <ConfirmDialog open={pendingBatchAction !== null} title={pendingBatchAction === "restore" ? "Restaurar materiais?" : "Excluir materiais permanentemente?"} description={pendingBatchAction ? `Tem certeza que deseja ${pendingBatchAction === "restore" ? "restaurar" : "excluir permanentemente"} ${selectedTrashIds.length} material(is) selecionado(s)?${pendingBatchAction === "permanent_delete" ? " Essa ação não pode ser desfeita." : ""}` : ""} confirmLabel={pendingBatchAction === "restore" ? "Restaurar materiais" : "Excluir permanentemente"} busyLabel="Processando…" busy={batchLoading} onCancel={() => setPendingBatchAction(null)} onConfirm={() => { const action = pendingBatchAction; setPendingBatchAction(null); if (action) void handleBatchAction(action); }} />
     </div>
   );
 }

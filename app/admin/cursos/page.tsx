@@ -10,6 +10,7 @@ import { getCourseOffers } from "@/lib/course-offer-client";
 import { COURSE_CONTEXTS } from "@/lib/course-contexts";
 import { useModalA11y } from "@/components/use-modal-a11y";
 import type { CourseOffer } from "@/lib/course-offer-types";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface Course {
   id: number;
@@ -153,10 +154,9 @@ export default function AdminCursos() {
     }
   };
 
+  const [pendingBatchAction, setPendingBatchAction] = useState<"restore" | "permanent_delete" | null>(null);
   const handleBatchAction = async (action: "restore" | "permanent_delete") => {
     if (selectedTrashIds.length === 0) return;
-    const actionName = action === "restore" ? "restaurar" : "excluir permanentemente";
-    if (!confirm(`Tem certeza que deseja ${actionName} ${selectedTrashIds.length} curso(s) selecionado(s)?`)) return;
     try {
       setBatchLoading(true);
       const res = await fetch("/api/admin/courses/batch", {
@@ -1052,14 +1052,14 @@ export default function AdminCursos() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
-                      onClick={() => handleBatchAction("restore")}
+                      onClick={() => setPendingBatchAction("restore")}
                       className="px-3.5 py-2 rounded-lg bg-success-600 hover:bg-success-700 text-white font-bold text-xs transition disabled:opacity-50 shadow-sm"
                     >
                       Restaurar Selecionados
                     </button>
                     <button
                       disabled={selectedTrashIds.length === 0 || batchLoading}
-                      onClick={() => handleBatchAction("permanent_delete")}
+                      onClick={() => setPendingBatchAction("permanent_delete")}
                       className="btn-destructive min-h-11 px-4 py-2.5 text-base font-bold disabled:opacity-50"
                     >
                       Excluir Selecionados (Definitivo)
@@ -1271,6 +1271,7 @@ export default function AdminCursos() {
           </div>
         </div>
       )}
+      <ConfirmDialog open={pendingBatchAction !== null} title={pendingBatchAction === "restore" ? "Restaurar cursos?" : "Excluir cursos permanentemente?"} description={pendingBatchAction ? `Tem certeza que deseja ${pendingBatchAction === "restore" ? "restaurar" : "excluir permanentemente"} ${selectedTrashIds.length} curso(s) selecionado(s)?${pendingBatchAction === "permanent_delete" ? " Essa ação não pode ser desfeita." : ""}` : ""} confirmLabel={pendingBatchAction === "restore" ? "Restaurar cursos" : "Excluir permanentemente"} busyLabel="Processando…" busy={batchLoading} onCancel={() => setPendingBatchAction(null)} onConfirm={() => { const action = pendingBatchAction; setPendingBatchAction(null); if (action) void handleBatchAction(action); }} />
     </div>
   );
 }

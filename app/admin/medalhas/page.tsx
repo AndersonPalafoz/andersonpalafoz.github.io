@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { canAccessAdminPortal } from "@/lib/role-capabilities";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 interface MedalCatalogItem {
   id: number;
@@ -115,6 +116,8 @@ export default function AdminMedalsPage() {
       return inCategory && (!query || searchable.includes(query));
     });
   }, [catalog, catalogCategory, catalogQuery]);
+  const catalogPagination = useListPagination(filteredCatalog, 20, [catalogQuery, catalogCategory]);
+  const grantedPagination = useListPagination(grantedList, 20);
 
   const selectedMedal = catalog.find((medal) => medal.code === selectedMedalCode);
   const selectedUser = allUsers.find((item) => String(item.id) === selectedUserId);
@@ -436,7 +439,7 @@ export default function AdminMedalsPage() {
               </p>
             </div>
           ) : filteredCatalog.length === 0 ? <div className="rounded-lg border border-dashed border-border bg-card p-5 sm:p-8 text-center text-sm text-muted-foreground">Nenhuma medalha corresponde à pesquisa ou à categoria selecionada.</div> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCatalog.map((medal) => (
+            {catalogPagination.pageItems.map((medal) => (
               <div key={medal.code} className="surface-card interactive-card flex flex-col justify-between rounded-lg p-6">
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -455,6 +458,7 @@ export default function AdminMedalsPage() {
               </div>
             ))}
           </div>}
+          <ListPagination {...catalogPagination} onPageChange={catalogPagination.setPage} itemLabel="medalhas" />
         </div>
 
         {/* Histórico de Concessões */}
@@ -481,7 +485,7 @@ export default function AdminMedalsPage() {
                       </td>
                     </tr>
                   ) : (
-                    grantedList.map((item) => {
+                    grantedPagination.pageItems.map((item) => {
                       const medalInfo = catalog.find((m) => m.code === item.medalCode);
                       return (
                         <tr key={item.id} className="hover:bg-muted/30 transition">
@@ -519,6 +523,7 @@ export default function AdminMedalsPage() {
                 </tbody>
               </table>
             </div>
+            <div className="px-4 pb-4"><ListPagination {...grantedPagination} onPageChange={grantedPagination.setPage} itemLabel="concessões" /></div>
           </div>
         </div>
       </div>

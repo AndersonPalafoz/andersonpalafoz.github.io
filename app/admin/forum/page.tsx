@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, CheckCircle2, Edit3, Loader2, Search, Shield, Trash2, XCircle } from "lucide-react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 type ForumStatus = "pending" | "approved" | "rejected" | "resolved";
 
@@ -68,6 +70,7 @@ export default function AdminForumModerationPage() {
   }, [loadPosts]);
 
   const pendingCount = useMemo(() => posts.filter((post) => post.status === "pending").length, [posts]);
+  const postsPagination = useListPagination(posts, 20, [search, statusFilter]);
 
   async function updatePost(postId: number, payload: Record<string, unknown>, successMessage: string) {
     try {
@@ -90,8 +93,8 @@ export default function AdminForumModerationPage() {
     }
   }
 
+  const [pendingRejectId, setPendingRejectId] = useState<number | null>(null);
   async function rejectPost(postId: number) {
-    if (!window.confirm("Rejeitar este tópico? Ele deixará de aparecer no fórum público.")) return;
     try {
       setSavingId(postId);
       const response = await fetch(`/api/admin/forum?id=${postId}`, { method: "DELETE" });
@@ -137,7 +140,7 @@ export default function AdminForumModerationPage() {
           <option value="all">Todos os status</option>
           {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
-        <button type="button" onClick={loadPosts} className="rounded-lg border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-muted">Atualizar</button>
+        <button type="button" onClick={loadPosts} className="min-h-11 rounded-lg border border-border px-4 py-2.5 text-base font-bold text-foreground hover:bg-muted">Atualizar</button>
       </div>
 
       {loading ? (
@@ -146,7 +149,7 @@ export default function AdminForumModerationPage() {
         <div className="empty-state p-12 text-sm text-muted-foreground">Nenhum tópico persistido corresponde aos filtros atuais.</div>
       ) : (
         <div className="space-y-4">
-          {posts.map((post) => (
+          {postsPagination.pageItems.map((post) => (
             <article key={post.id} className="surface-card p-5 sm:p-6 space-y-4">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
@@ -175,23 +178,25 @@ export default function AdminForumModerationPage() {
               <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                 {editingId === post.id ? (
                   <>
-                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
-                    <button type="button" onClick={() => setEditingId(null)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground"><XCircle size={14} /> Cancelar</button>
+                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
+                    <button type="button" onClick={() => setEditingId(null)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground"><XCircle size={14} /> Cancelar</button>
                   </>
                 ) : (
                   <>
-                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex items-center gap-1.5 rounded-lg bg-success-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
-                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
-                    <button type="button" onClick={() => startEdit(post)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"><Edit3 size={14} /> Editar</button>
-                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => rejectPost(post.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
+                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
+                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
+                    <button type="button" onClick={() => startEdit(post)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"><Edit3 size={14} /> Editar</button>
+                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => setPendingRejectId(post.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
                   </>
                 )}
                 {savingId === post.id && <Loader2 size={16} className="animate-spin text-muted-foreground self-center" />}
               </div>
             </article>
           ))}
+          <ListPagination {...postsPagination} onPageChange={postsPagination.setPage} itemLabel="tópicos" />
         </div>
       )}
+      <ConfirmDialog open={pendingRejectId !== null} title="Rejeitar tópico?" description="Rejeitar este tópico? Ele deixará de aparecer no fórum público." confirmLabel="Rejeitar tópico" busyLabel="Rejeitando…" busy={pendingRejectId !== null && savingId === pendingRejectId} onCancel={() => setPendingRejectId(null)} onConfirm={() => { const postId = pendingRejectId; setPendingRejectId(null); if (postId !== null) void rejectPost(postId); }} />
     </div>
   );
 }

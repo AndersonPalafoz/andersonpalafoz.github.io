@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { BookOpen, Plus, Video, Clock, Loader2, Upload, FileText, Headphones, ChevronUp, ChevronDown, Target, ClipboardCheck, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 interface Course {
   id: number;
@@ -55,6 +56,7 @@ export default function AdminAulasPage() {
   const [editingPedagogy, setEditingPedagogy] = useState<Lesson | null>(null);
   const [pedagogyDraft, setPedagogyDraft] = useState({ learningObjectives: "", evidenceOfLearning: "" });
   const [savingPedagogy, setSavingPedagogy] = useState(false);
+  const lessonsPagination = useListPagination(lessons.map((lesson, index) => ({ lesson, index })), 20, [selectedCourseId]);
 
   useEffect(() => {
     async function loadCourses() {
@@ -489,7 +491,7 @@ export default function AdminAulasPage() {
             </div>
           ) : (
             <div className="divide-y divide-border dark:divide-border">
-              {lessons.map((lesson, index) => (
+              {lessonsPagination.pageItems.map(({ lesson, index }) => (
                 <div key={lesson.id} className="flex flex-col justify-between gap-4 p-6 transition hover:bg-muted/60 dark:hover:bg-stone-800/60 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-4">
                     <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/5 text-primary font-bold flex items-center justify-center text-sm">
@@ -551,6 +553,7 @@ export default function AdminAulasPage() {
               ))}
             </div>
           )}
+          <div className="px-6 pb-6"><ListPagination {...lessonsPagination} onPageChange={lessonsPagination.setPage} itemLabel="aulas" /></div>
         </div>
 
         {editingPedagogy && (

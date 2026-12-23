@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useModalA11y } from "@/components/use-modal-a11y";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface Course {
   id: number;
@@ -52,8 +53,8 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
       setLoadingTrash(false);
     }
   };
+  const [pendingSoftDelete, setPendingSoftDelete] = useState<{ id: number; title: string } | null>(null);
   const handleSoftDelete = async (id: number, title: string) => {
-    if (!confirm(`Deseja enviar o curso "${title}" para a lixeira?`)) return;
     try {
       setActionLoading(id);
       const res = await fetch(`/api/admin/courses?id=${id}`, { method: "DELETE" });
@@ -178,7 +179,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => void handleSoftDelete(course.id, course.title)}
+                    onClick={() => setPendingSoftDelete({ id: course.id, title: course.title })}
                     disabled={actionLoading === course.id}
                     className="h-9 gap-1.5 text-xs font-bold border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15 rounded-full"
                   >
@@ -327,6 +328,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
           </div>
         </div>
       )}
+      <ConfirmDialog open={pendingSoftDelete !== null} title="Enviar para a lixeira?" description={pendingSoftDelete ? `Deseja enviar o curso "${pendingSoftDelete.title}" para a lixeira?` : ""} confirmLabel="Enviar para a lixeira" busyLabel="Enviando…" busy={pendingSoftDelete !== null && actionLoading === pendingSoftDelete.id} onCancel={() => setPendingSoftDelete(null)} onConfirm={() => { const target = pendingSoftDelete; setPendingSoftDelete(null); if (target) void handleSoftDelete(target.id, target.title); }} />
     </div>
   );
 }

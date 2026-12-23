@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 type Role = "user" | "professor" | "admin" | "super_admin";
 type ApprovalStatus = "pending" | "approved" | "rejected";
@@ -176,10 +177,10 @@ export default function UsuariosPage() {
     }
   };
 
+  const [pendingDelete, setPendingDelete] = useState<User | null>(null);
+  const [pendingPermanentDelete, setPendingPermanentDelete] = useState<User | null>(null);
   const handleDelete = async (user: User) => {
     if (isSuperadminAccount({ email: user.email, role: user.role })) return;
-    if (!window.confirm(`Excluir logicamente a conta de ${user.name || user.email}?`)) return;
-
     try {
       setBusyId(user.id);
       setFeedback(null);
@@ -206,13 +207,6 @@ export default function UsuariosPage() {
   const handlePermanentDelete = async (user: User) => {
     if (isSuperadminAccount({ email: user.email, role: user.role })) return;
 
-    const confirmation = window.prompt(
-      `Isso vai apagar PERMANENTEMENTE a conta e os dados pessoais de ${user.name || user.email} (progresso, notas, avaliações, mensagens, etc.). Essa ação não pode ser desfeita.\n\nDigite o e-mail da conta para confirmar:`,
-    );
-    if (!confirmation || confirmation.trim().toLowerCase() !== user.email?.toLowerCase()) {
-      if (confirmation !== null) toast.error("E-mail não confere. Exclusão definitiva cancelada.");
-      return;
-    }
 
     try {
       setBusyId(user.id);
@@ -355,7 +349,7 @@ export default function UsuariosPage() {
                           !isPrincipal ? (
                             <>
                               <Button size="sm" variant="outline" disabled={isBusy} onClick={() => void handleRestore(user)} className="flex-1 gap-1.5 border-success-200 text-success-700"><RefreshCw size={15} />Recuperar</Button>
-                              {isSuperadmin && <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => void handlePermanentDelete(user)} className="flex-1 gap-1.5"><Trash2 size={15} />Excluir definitivamente</Button>}
+                              {isSuperadmin && <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => setPendingPermanentDelete(user)} className="flex-1 gap-1.5"><Trash2 size={15} />Excluir definitivamente</Button>}
                             </>
                           ) : null
                         ) : (
@@ -367,7 +361,7 @@ export default function UsuariosPage() {
                               </>
                             ) : null}
                             {user.approvalStatus === "rejected" ? <Button size="sm" variant="outline" disabled={isBusy} onClick={() => void updateUser(user.id, { approvalStatus: "approved" }, "Conta aprovada com sucesso.")} className="flex-1 gap-1.5 border-success-200 text-success-700"><Check size={15} />Liberar</Button> : null}
-                            {!isPrincipal ? <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => void handleDelete(user)} className="gap-1.5" aria-label={`Excluir ${user.role === "professor" ? "professor" : isManualExternalUser(user) ? "usuário técnico de certificado externo" : "usuário"} ${user.name || user.email}`}><Trash2 size={16} />{user.role === "professor" ? "Excluir professor" : isManualExternalUser(user) ? "Excluir usuário externo" : "Excluir usuário"}</Button> : null}
+                            {!isPrincipal ? <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => setPendingDelete(user)} className="gap-1.5" aria-label={`Excluir ${user.role === "professor" ? "professor" : isManualExternalUser(user) ? "usuário técnico de certificado externo" : "usuário"} ${user.name || user.email}`}><Trash2 size={16} />{user.role === "professor" ? "Excluir professor" : isManualExternalUser(user) ? "Excluir usuário externo" : "Excluir usuário"}</Button> : null}
                           </>
                         )}
                       </div>
@@ -390,7 +384,7 @@ export default function UsuariosPage() {
                       <td data-label="Ofertas" className="px-3 py-4"><span className="inline-flex rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">{user.offerCount || 0}</span></td>
                       <td data-label="Acesso" className="px-3 py-4"><span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold ${statusClasses(user.approvalStatus, user.deletedAt)}`}>{user.deletedAt ? "Excluído" : statusLabels[user.approvalStatus]}</span></td>
                       <td data-label="Cadastro" className="px-3 py-4 text-sm text-muted-foreground dark:text-muted-foreground">{formatDate(user.createdAt)}</td>
-                      <td data-label="Ações" className="px-3 py-4 align-top"><div className="flex flex-wrap justify-end gap-2">{user.deletedAt ? (!isPrincipal ? <><Button size="sm" variant="outline" disabled={isBusy} onClick={() => void handleRestore(user)} className="gap-1.5 border-success-200 text-success-700 hover:bg-success-50"><RefreshCw size={15} />Recuperar</Button>{isSuperadmin && <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => void handlePermanentDelete(user)} className="max-w-full gap-1.5 whitespace-normal text-left leading-tight" aria-label={`Excluir ${user.name || user.email} definitivamente`}><Trash2 size={15} />Excluir definitivamente</Button>}</> : null) : <>{user.approvalStatus === "pending" && <><Button size="sm" disabled={isBusy} onClick={() => void updateUser(user.id, { approvalStatus: "approved" }, "Conta aprovada com sucesso.")} className="gap-1.5 bg-success-600 text-white hover:bg-success-700"><Check size={15} />Aprovar</Button><Button size="sm" variant="outline" disabled={isBusy} onClick={() => void updateUser(user.id, { approvalStatus: "rejected" }, "Solicitação recusada.")} className="gap-1.5 border-primary/25 text-primary hover:bg-primary/5"><X size={15} />Recusar</Button></>}{user.approvalStatus === "rejected" && <Button size="sm" variant="outline" disabled={isBusy} onClick={() => void updateUser(user.id, { approvalStatus: "approved" }, "Conta aprovada com sucesso.")} className="gap-1.5 border-success-200 text-success-700 hover:bg-success-50"><Check size={15} />Liberar</Button>}{!isPrincipal && <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => void handleDelete(user)} className="gap-1.5" aria-label={`Excluir ${user.role === "professor" ? "professor" : isManualExternalUser(user) ? "usuário técnico de certificado externo" : "usuário"} ${user.name || user.email}`}><Trash2 size={16} />{user.role === "professor" ? "Excluir professor" : isManualExternalUser(user) ? "Excluir usuário externo" : "Excluir usuário"}</Button>}</>}</div></td>
+                      <td data-label="Ações" className="px-3 py-4 align-top"><div className="flex flex-wrap justify-end gap-2">{user.deletedAt ? (!isPrincipal ? <><Button size="sm" variant="outline" disabled={isBusy} onClick={() => void handleRestore(user)} className="gap-1.5 border-success-200 text-success-700 hover:bg-success-50"><RefreshCw size={15} />Recuperar</Button>{isSuperadmin && <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => setPendingPermanentDelete(user)} className="max-w-full gap-1.5 whitespace-normal text-left leading-tight" aria-label={`Excluir ${user.name || user.email} definitivamente`}><Trash2 size={15} />Excluir definitivamente</Button>}</> : null) : <>{user.approvalStatus === "pending" && <><Button size="sm" disabled={isBusy} onClick={() => void updateUser(user.id, { approvalStatus: "approved" }, "Conta aprovada com sucesso.")} className="gap-1.5 bg-success-600 text-white hover:bg-success-700"><Check size={15} />Aprovar</Button><Button size="sm" variant="outline" disabled={isBusy} onClick={() => void updateUser(user.id, { approvalStatus: "rejected" }, "Solicitação recusada.")} className="gap-1.5 border-primary/25 text-primary hover:bg-primary/5"><X size={15} />Recusar</Button></>}{user.approvalStatus === "rejected" && <Button size="sm" variant="outline" disabled={isBusy} onClick={() => void updateUser(user.id, { approvalStatus: "approved" }, "Conta aprovada com sucesso.")} className="gap-1.5 border-success-200 text-success-700 hover:bg-success-50"><Check size={15} />Liberar</Button>}{!isPrincipal && <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => setPendingDelete(user)} className="gap-1.5" aria-label={`Excluir ${user.role === "professor" ? "professor" : isManualExternalUser(user) ? "usuário técnico de certificado externo" : "usuário"} ${user.name || user.email}`}><Trash2 size={16} />{user.role === "professor" ? "Excluir professor" : isManualExternalUser(user) ? "Excluir usuário externo" : "Excluir usuário"}</Button>}</>}</div></td>
                     </tr>;
                   })}
                 </tbody>
@@ -431,6 +425,8 @@ export default function UsuariosPage() {
           </div>
         </div>
       </div>
+      <ConfirmDialog open={pendingDelete !== null} title="Excluir conta?" description={pendingDelete ? `Excluir logicamente a conta de ${pendingDelete.name || pendingDelete.email}? O histórico será preservado.` : ""} confirmLabel="Excluir conta" busyLabel="Excluindo…" busy={pendingDelete !== null && busyId === pendingDelete.id} onCancel={() => setPendingDelete(null)} onConfirm={() => { const target = pendingDelete; setPendingDelete(null); if (target) void handleDelete(target); }} />
+      <ConfirmDialog open={pendingPermanentDelete !== null} title="Excluir definitivamente?" description={pendingPermanentDelete ? `Isso vai apagar PERMANENTEMENTE a conta e os dados pessoais de ${pendingPermanentDelete.name || pendingPermanentDelete.email} (progresso, notas, avaliações, mensagens, etc.). Essa ação não pode ser desfeita.` : ""} confirmLabel="Excluir definitivamente" busyLabel="Excluindo…" busy={pendingPermanentDelete !== null && busyId === pendingPermanentDelete.id} requireText={pendingPermanentDelete?.email || undefined} requireTextLabel="Digite o e-mail da conta para confirmar" onCancel={() => setPendingPermanentDelete(null)} onConfirm={() => { const target = pendingPermanentDelete; setPendingPermanentDelete(null); if (target) void handlePermanentDelete(target); }} />
     </div>
   );
 }

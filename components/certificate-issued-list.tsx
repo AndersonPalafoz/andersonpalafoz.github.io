@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Award, Download, RotateCcw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 type IssuedCertificate = {
   id: number;
@@ -31,9 +32,8 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
 
+  const [pendingToggle, setPendingToggle] = useState<IssuedCertificate | null>(null);
   async function toggleRevoked(certificate: IssuedCertificate) {
-    const action = certificate.revoked ? "reativar" : "revogar";
-    if (!window.confirm(`Deseja ${action} o certificado de ${certificate.studentName}?`)) return;
     setBusyId(certificate.id);
     try {
       const response = await fetch(`/api/admin/certificates/${certificate.id}/revoke`, {
@@ -49,7 +49,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
           : item,
       ));
     } catch (actionError) {
-      window.alert(actionError instanceof Error ? actionError.message : "Não foi possível concluir a ação.");
+      setError(actionError instanceof Error ? actionError.message : "Não foi possível concluir a ação.");
     } finally {
       setBusyId(null);
     }
@@ -196,7 +196,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
                   <button
                     type="button"
                     disabled={busyId === certificate.id}
-                    onClick={() => void toggleRevoked(certificate)}
+                    onClick={() => setPendingToggle(certificate)}
                     className="inline-flex min-h-12 items-center justify-center rounded-full border border-destructive/40 px-5 py-3 text-base font-black text-destructive transition hover:bg-destructive/5 disabled:opacity-50"
                   >
                     {busyId === certificate.id ? "Aguarde…" : certificate.revoked ? "Reativar" : "Revogar"}
@@ -208,6 +208,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
           ))}
         </div>
       )}
+      <ConfirmDialog open={pendingToggle !== null} title={pendingToggle?.revoked ? "Reativar certificado?" : "Revogar certificado?"} description={pendingToggle ? `Deseja ${pendingToggle.revoked ? "reativar" : "revogar"} o certificado de ${pendingToggle.studentName}?` : ""} confirmLabel={pendingToggle?.revoked ? "Reativar certificado" : "Revogar certificado"} busyLabel="Aguarde…" busy={pendingToggle !== null && busyId === pendingToggle.id} onCancel={() => setPendingToggle(null)} onConfirm={() => { const certificate = pendingToggle; setPendingToggle(null); if (certificate) void toggleRevoked(certificate); }} />
     </section>
   );
 }

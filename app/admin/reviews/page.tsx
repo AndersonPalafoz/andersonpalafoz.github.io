@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, Eye, EyeOff, Loader2, MessageCircle, RotateCcw, Send, Star, BookOpen, FileText, CheckCircle2, Trash2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 type Course = { id: number; title: string };
 type Article = { id: number; title: string };
@@ -74,8 +75,12 @@ export default function AdminReviewsPage() {
     };
   }, [courseId, articleId, loadData]);
 
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const moderateComment = async (reviewId: number, action: "hide" | "restore" | "delete") => {
-    if (action === "delete" && !window.confirm("Excluir este comentário logicamente? O histórico será preservado no painel, mas ele deixará de aparecer publicamente.")) return;
+    if (action === "delete") { setPendingDeleteId(reviewId); return; }
+    await runModeration(reviewId, action);
+  };
+  const runModeration = async (reviewId: number, action: "hide" | "restore" | "delete") => {
     const selectedId = mode === "articles" ? articleId : "";
     if (!selectedId) { toast.error("Selecione um artigo antes de moderar."); return; }
     setModeratingId(reviewId);
@@ -135,7 +140,7 @@ export default function AdminReviewsPage() {
             <button
               type="button"
               aria-pressed={mode === "courses"} onClick={() => { setMode("courses"); setCourseId(""); setReviews([]); }}
-              className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
+              className={`inline-flex min-h-11 items-center gap-2 border-b-2 px-4 py-2.5 text-base font-bold transition ${
                 mode === "courses" ? "border-primary text-primary dark:text-brand-300" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -144,7 +149,7 @@ export default function AdminReviewsPage() {
             <button
               type="button"
               aria-pressed={mode === "articles"} onClick={() => { setMode("articles"); setArticleId(""); setReviews([]); }}
-              className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
+              className={`inline-flex min-h-11 items-center gap-2 border-b-2 px-4 py-2.5 text-base font-bold transition ${
                 mode === "articles" ? "border-primary text-primary dark:text-brand-300" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -194,7 +199,7 @@ export default function AdminReviewsPage() {
         {error && (
           <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 p-4 text-sm font-semibold text-brand-800 dark:bg-primary/15 dark:text-brand-300">
             {error}
-            <button type="button" onClick={() => void loadData(courseId, articleId)} className="ml-3 underline">Tentar novamente</button>
+            <button type="button" onClick={() => void loadData(courseId, articleId)} className="ml-3 inline-flex min-h-11 items-center px-2 font-bold underline">Tentar novamente</button>
           </div>
         )}
 
@@ -250,8 +255,8 @@ export default function AdminReviewsPage() {
 
                 {mode === "articles" && <div className="mt-4 flex flex-wrap items-center gap-2">
                   <span className={`rounded-lg px-3 py-1 text-[10px] font-black uppercase tracking-wide ${review.moderationStatus === "deleted" ? "bg-primary/10 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300" : review.moderationStatus === "hidden" ? "bg-warn-100 text-warn-800 dark:bg-warn-950/50 dark:text-warn-300" : "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-300"}`}>{review.moderationStatus === "deleted" ? "Excluído" : review.moderationStatus === "hidden" ? "Oculto" : "Visível"}</span>
-                  <button type="button" onClick={() => void moderateComment(review.id, review.moderationStatus === "hidden" ? "restore" : "hide")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-60">{review.moderationStatus === "hidden" ? <Eye size={14} /> : <EyeOff size={14} />}{review.moderationStatus === "hidden" ? "Restaurar" : "Ocultar"}</button>
-                  {review.moderationStatus === "deleted" ? <button type="button" onClick={() => void moderateComment(review.id, "restore")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-success-200 px-2.5 py-1.5 text-xs font-bold text-success-700 hover:bg-success-50 disabled:opacity-60"><RotateCcw size={14} /> Restaurar</button> : <button type="button" onClick={() => void moderateComment(review.id, "delete")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-primary/25 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Excluir</button>}
+                  <button type="button" onClick={() => void moderateComment(review.id, review.moderationStatus === "hidden" ? "restore" : "hide")} disabled={moderatingId === review.id} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-60">{review.moderationStatus === "hidden" ? <Eye size={14} /> : <EyeOff size={14} />}{review.moderationStatus === "hidden" ? "Restaurar" : "Ocultar"}</button>
+                  {review.moderationStatus === "deleted" ? <button type="button" onClick={() => void moderateComment(review.id, "restore")} disabled={moderatingId === review.id} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-success-200 px-2.5 py-1.5 text-xs font-bold text-success-700 hover:bg-success-50 disabled:opacity-60"><RotateCcw size={14} /> Restaurar</button> : <button type="button" onClick={() => void moderateComment(review.id, "delete")} disabled={moderatingId === review.id} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-primary/25 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Excluir</button>}
                 </div>}
                 {review.comment && (
                   <p className={`mt-4 break-words rounded-lg border p-4 text-sm leading-6 ${review.moderationStatus === "deleted" ? "border-primary/25 bg-primary/5 text-brand-900 line-through dark:bg-brand-950/20 dark:text-brand-300" : review.moderationStatus === "hidden" ? "border-warn-200 bg-warn-50/60 text-warn-900 dark:bg-warn-950/20 dark:text-warn-300" : "border-border/60 bg-background text-foreground"}`}>
@@ -298,6 +303,7 @@ export default function AdminReviewsPage() {
           </div>
         )}
       </div>
+      <ConfirmDialog open={pendingDeleteId !== null} title="Excluir comentário?" description="Excluir este comentário logicamente? O histórico será preservado no painel, mas ele deixará de aparecer publicamente." confirmLabel="Excluir comentário" busyLabel="Excluindo…" busy={pendingDeleteId !== null && moderatingId === pendingDeleteId} onCancel={() => setPendingDeleteId(null)} onConfirm={() => { const reviewId = pendingDeleteId; setPendingDeleteId(null); if (reviewId !== null) void runModeration(reviewId, "delete"); }} />
     </div>
   );
 }

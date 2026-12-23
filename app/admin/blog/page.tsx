@@ -7,6 +7,7 @@ import Link from "next/link";
 import BlogMarkdownPreview from "@/components/blog-markdown-preview";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 interface BlogPost {
   id: number;
@@ -51,6 +52,7 @@ export default function BlogPage() {
       (categoryFilter === "todas" || post.category === categoryFilter) &&
       post.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
+  const postsPagination = useListPagination(filteredPosts, 20, [searchQuery, categoryFilter]);
 
   const openNewPostForm = () => {
     setShowForm(true);
@@ -400,7 +402,7 @@ export default function BlogPage() {
             </div>
           ) : (
             <div className="divide-y divide-border/70">
-              {filteredPosts.map((post) => (
+              {postsPagination.pageItems.map((post) => (
                 <div key={post.id} className="p-6 hover:bg-background transition flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-3">
@@ -452,6 +454,7 @@ export default function BlogPage() {
               ))}
             </div>
           )}
+          <ListPagination {...postsPagination} onPageChange={postsPagination.setPage} itemLabel="artigos" />
         </div>
       </div>
 
