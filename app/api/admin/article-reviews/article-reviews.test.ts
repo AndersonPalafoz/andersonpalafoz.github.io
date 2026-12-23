@@ -22,8 +22,9 @@ describe("moderação de comentários do blog", () => {
 
   it("exige confirmação e oferece resposta oficial no painel", () => {
     const page = read("app/admin/reviews/page.tsx");
+    // Fase 2A: confirmação da marca (ConfirmDialog), sem diálogo nativo.
     expect(page).toContain("ConfirmDialog");
-    expect(page).toContain("Excluir comentário?");
+    expect(page).toContain('title="Excluir comentário?"');
     expect(page).not.toContain("window.confirm");
     expect(page).toContain("Responder com Selo");
     expect(page).toContain("Comentário ocultado.");
