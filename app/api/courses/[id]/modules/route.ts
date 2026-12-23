@@ -32,7 +32,7 @@ export async function GET(
     const user = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
-    const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" ? user : null;
+    const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" && !user.mustChangePassword ? user : null;
     const hasAccess = await hasCourseContentAccess(
       activeUser ? { id: activeUser.id, role: activeUser.role } : null,
       course

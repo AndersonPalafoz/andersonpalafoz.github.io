@@ -23,7 +23,8 @@ export async function generateMetadata({
   const { id } = await params;
   try {
     const material = await getMaterialById(Number(id));
-    if (material?.title) {
+    // Privado/excluído não vaza título/descrição nem em metadata/OG.
+    if (material?.title && material.isPublic && !material.deletedAt) {
       const description = material.description || "Material de inglês com Anderson Palafoz.";
       const canonical = `/materiais/${material.id}`;
       return {
@@ -43,7 +44,7 @@ export async function generateMetadata({
   } catch (error) {
     console.error("MaterialPage generateMetadata: failed to load material", error);
   }
-  return { title: "Material de inglês | Anderson Palafoz" };
+  return { title: "Material de inglês | Anderson Palafoz", robots: { index: false, follow: false } };
 }
 
 async function MaterialDetail({ materialId }: { materialId: number }) {
@@ -63,7 +64,8 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
     ? await getSavedMaterialIds(userId, [material.id])
     : [];
 
-  if (!material) {
+  // Excluído, ou privado sem acesso: 404 genérico, sem título/descrição.
+  if (!material || material.deletedAt || (!material.isPublic && !canAccessMaterial)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-16 dark:bg-background">
         <EmptyState

@@ -6,9 +6,11 @@ import { eq, inArray } from "drizzle-orm";
 import { hashPassword } from "@/lib/password";
 import { sendEmailNotification } from "@/lib/email";
 import { canManageExternalClass, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { bumpSessionVersion } from "@/lib/session-version";
 
 function temporaryPassword() {
-  return `AP-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}!9a`;
+  return `AP-${crypto.randomUUID().replace(/-/g, "")}!9a`;
 }
 
 export async function POST(request: NextRequest) {
@@ -25,6 +27,9 @@ export async function POST(request: NextRequest) {
   if (!externalClass || externalClass.deletedAt) return NextResponse.json({ error: "Turma não encontrada." }, { status: 404 });
   if (!(await canManageExternalClass(session, classId))) {
     return NextResponse.json({ error: "Professores só podem gerenciar o acesso de alunos em suas próprias turmas." }, { status: 403 });
+  }
+  if (!(await allowLimitedRequest("external-access", String(session.user.id ?? session.user.email), 20))) {
+    return NextResponse.json({ error: "Muitas solicitações de acesso. Tente mais tarde." }, { status: 429 });
   }
   const students = await db.query.externalStudents.findMany({ where: requestedIds.length ? inArray(externalStudents.id, requestedIds) : eq(externalStudents.externalClassId, classId) });
   const classStudents = students.filter((student) => student.externalClassId === classId && student.email);
@@ -53,10 +58,11 @@ export async function POST(request: NextRequest) {
       const [createdUser] = await db.insert(users).values({ openId: `external-${crypto.randomUUID()}`, name: student.socialName || student.name, email, passwordHash: hashPassword(temporary), mustChangePassword: true, loginMethod: "external-password", role: "user", approvalStatus: "approved" }).returning();
       account = createdUser;
       created += 1;
-    } else if (resend && account.loginMethod === "external-password") {
+    } else if (resend && account.loginMethod === "external-password" && account.role === "user" && student.userId === account.id) {
       temporary = temporaryPassword();
       await db.update(users).set({ passwordHash: hashPassword(temporary), mustChangePassword: true, updatedAt: new Date() }).where(eq(users.id, account.id));
-    } else if (!account.passwordHash && account.loginMethod !== "google") {
+      await bumpSessionVersion(account.id);
+    } else if (!account.passwordHash && account.loginMethod === "external-password" && account.role === "user" && student.userId === account.id) {
       temporary = temporaryPassword();
       await db.update(users).set({ passwordHash: hashPassword(temporary), mustChangePassword: true, loginMethod: "external-password", updatedAt: new Date() }).where(eq(users.id, account.id));
     }

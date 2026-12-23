@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (user[0].deletedAt || user[0].approvalStatus !== "approved") return NextResponse.json({ error: "Conta sem acesso autorizado." }, { status: 403 });
+    if (user[0].deletedAt || user[0].approvalStatus !== "approved" || user[0].mustChangePassword) return NextResponse.json({ error: "Conta sem acesso autorizado." }, { status: 403 });
     const userId = user[0].id;
 
     // Verificar se o curso existe
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       .where(eq(courses.id, courseId))
       .limit(1);
 
-    if (course.length === 0) {
+    if (course.length === 0 || course[0].deletedAt) {
       return NextResponse.json(
         { error: "Curso não encontrado" },
         { status: 404 }
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
         db.query.manualAccessGrants.findFirst({ where: and(eq(manualAccessGrants.userId, userId), eq(manualAccessGrants.courseId, courseId)) }),
         db.query.coursePurchases.findFirst({ where: and(eq(coursePurchases.userId, userId), eq(coursePurchases.courseId, courseId)) }),
       ]);
-      const hasPaid = Boolean(grant || purchase || isAdminRole(user[0].role));
+      const hasPaid = Boolean(grant || purchase?.fulfilledAt || isAdminRole(user[0].role));
 
       if (!hasPaid) {
         return NextResponse.json(

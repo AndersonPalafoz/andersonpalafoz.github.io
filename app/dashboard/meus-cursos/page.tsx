@@ -110,7 +110,7 @@ export default function MeusCursosExternosPage() {
                       <span className="text-xs font-bold text-muted-foreground">Período: {classItem.academicTerm}</span>
                     </div>
                     <h2 className="text-xl font-black text-foreground dark:text-foreground">{classItem.className}</h2>
-                    <p className="text-xs font-semibold text-primary dark:text-brand-400">{classItem.courseName}</p>
+                    <p className="text-xs font-semibold text-primary dark:text-brand-300">{classItem.courseName}</p>
                   </div>
                   <div className="bg-muted/60 dark:bg-muted/60 px-4 py-3 rounded-2xl text-right">
                     <p className="text-[10px] font-bold uppercase text-muted-foreground">Aluno Matriculado</p>

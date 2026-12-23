@@ -129,7 +129,7 @@ async function handleBatch(request: NextRequest, ids: number[]) {
   if (!session?.user?.email) return NextResponse.json({ error: "Faça login para baixar certificados." }, { status: 401 });
 
   const currentUser = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-  if (!currentUser || currentUser.deletedAt || currentUser.approvalStatus !== "approved") return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
+  if (!currentUser || currentUser.deletedAt || currentUser.approvalStatus !== "approved" || currentUser.mustChangePassword) return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
 
   const rows = await readCertificates(ids);
   if (rows.length !== ids.length) return NextResponse.json({ error: "Um ou mais certificados não foram encontrados." }, { status: 404 });
@@ -160,7 +160,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Faça login para baixar seus certificados." }, { status: 401 });
     const currentUser = await db.query.users.findFirst({ where: eq(users.email, session.user.email) });
-    if (!currentUser || currentUser.deletedAt || currentUser.approvalStatus !== "approved") return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
+    if (!currentUser || currentUser.deletedAt || currentUser.approvalStatus !== "approved" || currentUser.mustChangePassword) return NextResponse.json({ error: "Usuário autenticado não encontrado." }, { status: 403 });
     const rows = await db.select({ id: certificates.id }).from(certificates).where(eq(certificates.userId, currentUser.id));
     if (rows.length === 0) return NextResponse.json({ error: "Nenhum certificado encontrado para download." }, { status: 404 });
     return handleBatch(request, rows.map(row => row.id));

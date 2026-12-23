@@ -177,7 +177,7 @@ export default function StudentReportPage() {
                         </span>
                       </div>
                       <h3 className="text-base font-black text-foreground dark:text-foreground">{enrol.courseName}</h3>
-                      <p className="text-xs font-semibold text-primary dark:text-brand-400">Turma: {enrol.className}</p>
+                      <p className="text-xs font-semibold text-primary dark:text-brand-300">Turma: {enrol.className}</p>
                     </div>
                     <div>
                       <span className={`text-xs font-bold px-3 py-1 rounded-full ${
@@ -208,7 +208,7 @@ export default function StudentReportPage() {
                           </div>
                           {enrol.attendanceSummary.isAboveAbsenceLimit ? (
                             <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-primary/10 dark:bg-brand-950/70 border border-brand-300 dark:border-brand-800 text-brand-800 dark:text-brand-200 text-xs font-bold">
-                              <ShieldAlert size={16} className="shrink-0 text-primary dark:text-brand-400" />
+                              <ShieldAlert size={16} className="shrink-0 text-primary dark:text-brand-300" />
                               <span>Alerta: Aluno ultrapassou o limite máximo de faltas ({enrol.attendanceSummary.absencePercent}% &gt; {enrol.maxAbsencePercent}%)! Risco de reprovação por frequência.</span>
                             </div>
                           ) : (

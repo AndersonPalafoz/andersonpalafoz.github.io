@@ -9,6 +9,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontSize: {
+        xs: ["1rem", "1.5rem"],
+        sm: ["1rem", "1.5rem"],
+      },
       fontFamily: {
         sans: ["Arial", "Helvetica", "sans-serif"],
         display: ["Arial", "Helvetica", "sans-serif"],
@@ -103,7 +107,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [require("@tailwindcss/typography")],
 };
 
 export default config;

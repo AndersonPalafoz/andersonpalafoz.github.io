@@ -19,9 +19,10 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
     let accessFilter;
 
-    const user = session?.user?.email
+    const foundUser = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
+    const user = foundUser && !foundUser.deletedAt && foundUser.approvalStatus === "approved" && !foundUser.mustChangePassword ? foundUser : null;
     const [courseIds, materialIds] = await Promise.all([
       getAccessibleCourseIds(user ?? null),
       getManuallyGrantedMaterialIds(user ?? null),

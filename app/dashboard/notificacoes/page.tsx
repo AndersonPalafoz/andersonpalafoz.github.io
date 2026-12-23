@@ -141,12 +141,12 @@ export default function NotificationsPage() {
                     </div>
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       {data.courseId && (
-                        <Link href={`/cursos/${data.courseId}`} className="text-xs font-bold text-primary dark:text-brand-400 hover:underline">
+                        <Link href={`/cursos/${data.courseId}`} className="text-xs font-bold text-primary dark:text-brand-300 hover:underline">
                           Ver curso
                         </Link>
                       )}
                       {data.classId && (
-                        <Link href="/dashboard/meus-cursos" className="text-xs font-bold text-primary dark:text-brand-400 hover:underline">
+                        <Link href="/dashboard/meus-cursos" className="text-xs font-bold text-primary dark:text-brand-300 hover:underline">
                           Ver turma externa
                         </Link>
                       )}
@@ -155,7 +155,7 @@ export default function NotificationsPage() {
                           type="button"
                           onClick={() => void markRead(item.id)}
                           disabled={busyId === item.id}
-                          className="text-xs font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary dark:hover:text-brand-400 disabled:opacity-60"
+                          className="text-xs font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary dark:hover:text-brand-300 disabled:opacity-60"
                         >
                           Marcar como lida
                         </button>

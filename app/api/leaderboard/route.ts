@@ -18,7 +18,7 @@ export async function GET() {
     const currentUser = await db.query.users.findFirst({
       where: and(eq(users.email, session.user.email), isNull(users.deletedAt)),
     });
-    if (!currentUser) return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
+    if (!currentUser || currentUser.approvalStatus !== "approved" || currentUser.mustChangePassword) return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
 
     const currentEnrollments = await db.select({ courseId: enrollments.courseId })
       .from(enrollments)

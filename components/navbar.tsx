@@ -193,7 +193,7 @@ export function Navbar() {
 
       {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className={`fixed inset-0 top-[4.75rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] ${session ? "min-[1440px]:hidden" : "xl:hidden"}`} />}
       <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b-2 border-[#B5121B] bg-white/95 backdrop-blur transition-shadow duration-300 dark:border-[#404040] dark:bg-[#262626]/95 ${scrolled ? "shadow-[0_8px_24px_rgba(38,38,38,0.12)]" : "shadow-none"}`}>
-        <div className="mx-auto w-full max-w-[96rem] px-3 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[96rem] px-2 min-[380px]:px-3 sm:px-6 lg:px-8">
           <div className="flex min-h-[4.75rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
             <Link href="/" className="group shrink-0 rounded-lg bg-white px-1 py-1 transition-colors focus-visible:outline-brand-700 dark:border-[#404040] dark:bg-[#FFFFFF]" aria-label="Anderson Palafoz — página inicial">
               <Image
@@ -204,7 +204,7 @@ export function Navbar() {
                 sizes="(max-width: 640px) 180px, 220px"
                 quality={85}
                 priority
-                className="h-8 w-[122px] object-contain min-[380px]:h-9 min-[380px]:w-[137px] sm:h-10 sm:w-[152px] xl:w-[168px]"
+                className="h-7 w-[104px] object-contain min-[380px]:h-9 min-[380px]:w-[137px] sm:h-10 sm:w-[152px] xl:w-[168px]"
               />
             </Link>
 
@@ -333,7 +333,7 @@ export function Navbar() {
               <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
                 {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
                 <span className="hidden min-[380px]:inline">{session ? "Minha área" : "Entrar"}</span>
-                <span className="min-[380px]:hidden">{session ? "Área" : "Entrar"}</span>
+                <span className="sr-only min-[380px]:hidden">{session ? "Área" : "Entrar"}</span>
               </Link>
               <div className="relative" ref={mobileThemeDropdownRef}>
                 <button

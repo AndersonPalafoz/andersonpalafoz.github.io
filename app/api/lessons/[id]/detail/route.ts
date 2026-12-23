@@ -4,9 +4,9 @@ import { authOptions } from "@/lib/auth";
 import { db, getLessonById, getModuleById, getCourseById } from "@/lib/db";
 import { getLessonBody, getLessonPedagogy } from "@/lib/lesson-pedagogy";
 import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, lessons, materials, lessonProgress, modules, userActivityProgress, users } from "@/drizzle/schema";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
-import { hasCourseContentAccess } from "@/lib/course-access";
+import { hasCourseContentAccess, hasCourseEnrollmentAccess } from "@/lib/course-access";
 import { isSuperAdminRole } from "@/lib/role-capabilities";
 
 async function signedLessonAudio(value: string | null | undefined) {
@@ -37,13 +37,16 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const user = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
-    const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" ? user : null;
+    const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" && !user.mustChangePassword ? user : null;
 
     const lesson = await getLessonById(lessonId);
     if (!lesson) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });
 
     const lessonModule = await getModuleById(lesson.moduleId);
     const course = lessonModule ? await getCourseById(lessonModule.courseId) : null;
+    // Curso excluído/inexistente nunca libera a aula (getCourseById filtra
+    // deletedAt; sem esta barreira o conteúdo integral vazava por ID).
+    if (!lessonModule || !course) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });
 
     const isExternalCourse = course?.courseType === 4;
     // Papel privilegiado vem do papel no banco (resolvido no JWT), nunca
@@ -52,15 +55,10 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     let hasExternalCourseAccess = !isExternalCourse || isPrivilegedUser;
 
     if (isExternalCourse && !hasExternalCourseAccess && activeUser) {
-      const [enrollment, purchase] = await Promise.all([
-        db.query.enrollments.findFirst({
-          where: and(eq(schemaEnrollments.userId, activeUser.id), eq(schemaEnrollments.courseId, course.id)),
-        }),
-        db.query.coursePurchases.findFirst({
-          where: and(eq(schemaCoursePurchases.userId, activeUser.id), eq(schemaCoursePurchases.courseId, course.id)),
-        }),
-      ]);
-      hasExternalCourseAccess = Boolean(enrollment || purchase);
+      hasExternalCourseAccess = await hasCourseEnrollmentAccess(
+        { id: activeUser.id, role: activeUser.role, approvalStatus: activeUser.approvalStatus, deletedAt: activeUser.deletedAt },
+        course,
+      );
     }
 
     if (isExternalCourse && !hasExternalCourseAccess) {
@@ -71,7 +69,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     // matrícula/autorização válida, verificadas no servidor. Curso
     // gratuito/público continua público. A prévia (títulos, duração,
     // ordem) segue pública na rota de aulas do módulo.
-    if (!isExternalCourse && course && !(await hasCourseContentAccess(
+    if (!isExternalCourse && !(await hasCourseContentAccess(
       activeUser ? { id: activeUser.id, role: activeUser.role } : null,
       course
     ))) {
@@ -79,7 +77,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }
 
     const lessonMaterials = await db.query.materials.findMany({
-      where: eq(materials.lessonId, lessonId),
+      where: and(eq(materials.lessonId, lessonId), isNull(materials.deletedAt)),
     });
 
     const courseModules = lessonModule
@@ -128,7 +126,13 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({
       lesson: { ...lesson, audioUrl: await signedLessonAudio(lesson.audioUrl), content: getLessonBody(lesson.content), pedagogy: getLessonPedagogy(lesson.content) },
       module: lessonModule,
-      course: course ? { ...course, audioUrl: await signedLessonAudio(course.audioUrl) } : course,
+      course: {
+        id: course.id, title: course.title, description: course.description,
+        level: course.level, category: course.category, instructor: course.instructor,
+        modality: course.modality, isFree: course.isFree, price: course.price,
+        imageUrl: course.imageUrl, courseType: course.courseType,
+        audioUrl: await signedLessonAudio(course.audioUrl),
+      },
       materials: lessonMaterials.map(({ fileUrl: _fileUrl, ...material }) => material),
       activities: lessonActivities,
       navigation,

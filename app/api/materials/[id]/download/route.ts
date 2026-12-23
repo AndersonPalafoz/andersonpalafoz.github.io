@@ -27,9 +27,10 @@ export async function POST(
     }
 
     const session = await getServerSession(authOptions);
-    const user = session?.user?.email
+    const foundUser = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
+    const user = foundUser && !foundUser.deletedAt && foundUser.approvalStatus === "approved" && !foundUser.mustChangePassword ? foundUser : null;
 
     if (await hasMaterialAccess(user ?? null, material)) {
       if (!material.fileUrl) {

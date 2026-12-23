@@ -29,7 +29,7 @@ export default function DepoimentosPage() {
       </section>
 
       <section className="border-b border-border bg-card px-4 py-16 dark:border-border dark:bg-background sm:px-6 lg:px-16"><div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start"><div><div className="mt-6 flex flex-wrap gap-3"><Link href="/cursos" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Conhecer cursos</Link><Link href="/contato" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-3 text-sm font-black text-muted-foreground transition hover:border-primary/25 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:text-muted-foreground">Falar comigo</Link></div></div><div className="surface-card p-8 text-center sm:p-10">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-400">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-300">
               <MessageSquareQuote size={24} aria-hidden="true" />
             </span>
             <h2 className="mt-5 text-2xl font-black text-foreground dark:text-foreground">Conta pra mim como foi estudar comigo</h2>

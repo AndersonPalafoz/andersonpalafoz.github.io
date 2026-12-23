@@ -162,7 +162,7 @@ export default function AdminCourseModulesPage({
             <Link href="/admin/cursos" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
               <ArrowLeft size={16} /> Voltar para Cursos
             </Link>
-            <span className="bg-primary/10 dark:bg-primary/15 text-primary dark:text-brand-400 px-3 py-1 rounded-full text-xs font-bold uppercase">
+            <span className="bg-primary/10 dark:bg-primary/15 text-primary dark:text-brand-300 px-3 py-1 rounded-full text-xs font-bold uppercase">
               Hierarquia: Curso → Módulos → Aulas
             </span>
             <h1 className="text-3xl font-bold text-foreground mt-2">
@@ -205,7 +205,7 @@ export default function AdminCourseModulesPage({
                     <div className="cursor-grab text-muted-foreground hover:text-muted-foreground">
                       <GripVertical size={20} />
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-400 font-bold flex items-center justify-center text-sm">
+                    <div className="w-10 h-10 rounded-xl bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300 font-bold flex items-center justify-center text-sm">
                       {index + 1}
                     </div>
                     <div>

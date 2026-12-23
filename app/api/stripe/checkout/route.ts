@@ -123,6 +123,7 @@ export async function POST(request: NextRequest) {
 
     if (courseId) {
       const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
+      if (course?.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
       if (!course) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
       let offer: typeof courseOffers.$inferSelect | null = null;
       if (offerId !== null) {
