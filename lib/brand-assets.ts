@@ -20,11 +20,13 @@ export const BRAND_ASSETS = {
   faviconLight: "/api/brand/favicon-v4.png",
   faviconDark: "/api/brand/favicon-v4.png",
   compact: "/api/brand/logo-compacta-v5.png",
-  // Centros das letras vazados (v5); contorno branco seguindo o desenho
-  // por fora E por dentro dos centros O/A/P/D/R, só fundo
+  // Centros das letras vazados (v5); contorno branco suavizado seguindo o
+  // desenho por fora E por dentro dos centros O/A/P/D/R, só fundo
   // escuro/vermelho/marinho, miolo do centro continua vazado (menor).
-  compactOutline: "/api/brand/logo-compacta-contorno-v3.png",
-  horizontalOutline: "/api/brand/logo-horizontal-contorno-v3.png",
+  // v4: divisória com contorno ponta a ponta, I de INGLÊS sem fundir com
+  // o N e menos serrilhado (Anderson, 23/12/2026).
+  compactOutline: "/api/brand/logo-compacta-contorno-v4.png",
+  horizontalOutline: "/api/brand/logo-horizontal-contorno-v4.png",
   iconOutline: "/api/brand/logo-icone-contorno-v1.png",
   symbol: "/api/brand/logo-icone-azul-v4.png",
   redBackground: "/api/brand/logo-fundo-vermelho-v2.png",
