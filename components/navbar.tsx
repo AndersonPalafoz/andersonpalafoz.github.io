@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState, useRef } from "react";
-import { Heart, Menu, X, LogIn, LayoutDashboard, LogOut, User, Receipt, Moon, Sun, Eye, Check, Palette, Laptop, CalendarCheck2 } from "lucide-react";
+import { Heart, Menu, X, LogIn, LayoutDashboard, LogOut, User, Receipt, Moon, Sun, Eye, Check, Palette, Laptop, CalendarCheck2, Home } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { NotificationBell } from "@/components/notification-bell";
 import { StreakBadge } from "@/components/streak-badge";
@@ -177,11 +177,12 @@ export function Navbar() {
   }, [session]);
 
   const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
     if (href === "/cursos") return ["/cursos", "/objetivos", "/salvador", "/niveis"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
     if (href === "/contato") return ["/contato", "/faq", "/verificar"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
     return pathname === href || pathname.startsWith(`${href}/`);
   };
-  const linkClass = (href: string) => `relative flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 py-2 text-base font-bold transition-colors 2xl:px-3 ${isActive(href) ? "bg-primary/5 text-brand-800 shadow-sm ring-1 ring-primary/30 dark:bg-primary/15 dark:text-brand-300 dark:ring-brand-500/30" : "text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-[#262626] hover:text-primary dark:hover:text-brand-300"}`;
+  const linkClass = (href: string) => `relative flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-base font-bold transition-colors 2xl:px-3 ${isActive(href) ? "bg-primary/5 text-brand-800 shadow-sm ring-1 ring-primary/30 dark:bg-primary/15 dark:text-brand-300 dark:ring-brand-500/30" : "text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-[#262626] hover:text-primary dark:hover:text-brand-300"}`;
 
   return (
     <>
@@ -210,7 +211,7 @@ export function Navbar() {
             </Link>
 
             <div className={`hidden shrink-0 items-center gap-0.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-1`} aria-label="Navegação principal">
-              {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)}>{link.label}</Link>)}
+              {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}
             </div>
 
             <div className={`hidden shrink-0 items-center gap-1.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-2`}>
@@ -366,7 +367,7 @@ export function Navbar() {
           {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
             {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-full bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
             <div className="grid gap-1 min-[560px]:grid-cols-2">
-              {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.label}</Link>)}
+              {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}
             </div>
             <div className="mt-3 grid gap-2 border-t border-border dark:border-border pt-3">
               {session ? <>
