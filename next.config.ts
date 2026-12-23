@@ -67,6 +67,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/about", destination: "/sobre", permanent: true },
       { source: "/aulas", destination: "/cursos", permanent: true },
+      { source: "/aulas-de-ingles-salvador", destination: "/salvador", permanent: true },
+      { source: "/niveis-de-ingles", destination: "/niveis", permanent: true },
       { source: "/privacidade", destination: "/politica-privacidade", permanent: true },
       { source: "/courses", destination: "/cursos", permanent: true },
       { source: "/materials", destination: "/materiais", permanent: true },

@@ -74,6 +74,22 @@ export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson P
             >
               Faça o teste gratuito de nível
             </Link>
+            {" · "}
+            <Link
+              href="/niveis"
+              onClick={() => track("homepage_cta_click", { action: "levels", placement: "hero" })}
+              className="font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
+            >
+              Entenda os níveis A1–B2
+            </Link>
+            {" · "}
+            <Link
+              href="/salvador"
+              onClick={() => track("homepage_cta_click", { action: "salvador", placement: "hero" })}
+              className="font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
+            >
+              Presencial em Salvador e online
+            </Link>
           </p>
         </div>
 

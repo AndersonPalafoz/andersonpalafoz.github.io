@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LevelTestQuiz } from "@/components/level-test-quiz";
 import { publicMetadata } from "@/lib/seo";
 
@@ -19,6 +20,13 @@ export default function TesteDeNivelPage() {
             intermediário-avançado. No final você vê seu nível estimado (A1–B2) e o
             próximo passo — e pode agendar uma aula experimental gratuita de cerca de 30
             minutos para confirmar o nível em conversa comigo.
+          </p>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+            Quer entender o que cada resultado significa?{" "}
+            <Link href="/niveis" className="font-bold text-primary underline underline-offset-4 hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
+              Veja os níveis A1, A2, B1 e B2
+            </Link>
+            .
           </p>
         </div>
 
