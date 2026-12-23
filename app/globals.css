@@ -2,8 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ==========================================================================
-   Tokens da marca — Anderson Palafoz
+/* ===================================================================   Tokens da marca — Anderson Palafoz
    Fundo branco #FFFFFF, canvas #F3F4F6, texto #333333/#262626, muted
    #666/#737373. Vermelho #B5121B como cor primária, #A81E1E para hover e
    títulos. Sucesso verde-sálvia #4A7A5B, aviso #D97706. Azul #2563EB só
@@ -45,7 +44,7 @@
     --border: 0 0% 91%;
     --input: 0 0% 91%;
     --ring: 357 82% 39%;
-    --radius: 0.5rem;
+    --radius: 0.75rem; /* Fase 2C opção C: 12px */
 
     /* Tokens da direção visual 2026. */
     --brand-600: #B5121B;
@@ -72,7 +71,10 @@
     --card-foreground: 0 0% 95%;
     --popover: 0 0% 16%;
     --popover-foreground: 0 0% 95%;
-    --primary: 0 69% 55%;
+    /* 54% (não 55%): branco sobre a primária no escuro fica em 4,53:1,
+       acima do mínimo AA de 4,5:1 para texto normal (teste em
+       lib/contrast-tokens.test.ts). */
+    --primary: 0 69% 54%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 22%;
     --secondary-foreground: 0 0% 95%;
@@ -84,7 +86,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 26%;
     --input: 0 0% 26%;
-    --ring: 0 69% 55%;
+    --ring: 0 69% 54%;
 
     --canvas: #1F1F1F;
     --surface: rgba(38, 38, 38, 0.92);
@@ -95,8 +97,7 @@
   }
 }
 
-/* ==========================================================================
-   Base única: documento, tipografia e formulários. Antes havia quatro
+/* ===================================================================   Base única: documento, tipografia e formulários. Antes havia quatro
    blocos @layer base e uma regra sem camada definindo body, h1–h4 e p de
    formas contraditórias; aqui fica uma só definição por elemento, com os
    valores finais que já estavam em vigor.
@@ -195,7 +196,7 @@
 
   button {
     font-family: Arial, Helvetica, sans-serif;
-    border-radius: 8px;
+    border-radius: var(--radius);
     transition: all 200ms ease-out;
     /* Toque mínimo 44px em qualquer botão, mesmo os nativos com
        padding pequeno das áreas internas. */
@@ -219,7 +220,7 @@
   textarea,
   select {
     font-family: Arial, Helvetica, sans-serif;
-    border-radius: 8px;
+    border-radius: var(--radius);
     border: 1px solid #e5e7eb;
     padding: 12px 16px;
     font-size: 16px;
@@ -268,8 +269,8 @@
   }
   input[type="checkbox"],
   input[type="radio"] {
-    width: 1.375rem;
-    height: 1.375rem;
+    width: 1.5rem;
+    height: 1.5rem;
     accent-color: #B5121B;
     flex-shrink: 0;
   }
@@ -347,8 +348,7 @@
   .dark .hover\:bg-gray-50:hover, .dark .hover\:bg-gray-100:hover { background-color: hsl(var(--muted)) !important; }
 }
 
-/* ==========================================================================
-   Componentes compartilhados — uma só definição por classe.
+/* ===================================================================   Componentes compartilhados — uma só definição por classe.
    ========================================================================== */
 @layer components {
   .site-shell {
@@ -389,7 +389,7 @@
 
   .surface-card {
     border: 1px solid var(--line-soft);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow-soft);
     transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out);
@@ -405,7 +405,7 @@
 
   .card {
     border: 1px solid rgba(229, 231, 235, 0.8);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: hsl(var(--card));
     color: hsl(var(--card-foreground));
     padding: 1.5rem;
@@ -522,8 +522,7 @@
   box-shadow: var(--shadow-hover);
 }
 
-/* ==========================================================================
-   Heróis e painéis
+/* ===================================================================   Heróis e painéis
    ========================================================================== */
 .public-hero {
   position: relative;
@@ -592,7 +591,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line-soft);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--surface);
   padding: 1.25rem;
   box-shadow: var(--shadow-soft);
@@ -671,17 +670,22 @@
   background-color: #B5121B !important;
 }
 
-/* ==========================================================================
-   Transição suave de temas em todos os elementos
+/* ===================================================================   Transição suave de temas em todos os elementos
    ========================================================================== */
-*, *::before, *::after {
+/* Fase 2C expandida (performance A14): transição de tema só em
+   elemento interativo e cartão, não em todo nó do DOM. Antes o
+   seletor universal fazia o navegador recalcular transição em
+   cada elemento a cada troca de tema/hover, pesando no celular
+   fraco sem ganho visual. */
+a, button, input, select, textarea, summary,
+[role="tab"], [role="menuitem"], [role="menuitemradio"],
+.surface-card, .card, .metric-card, .data-table tbody tr {
   transition-property: background-color, border-color, color, fill, stroke, box-shadow;
   transition-duration: 250ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ==========================================================================
-   Modo de Alto Contraste para Acessibilidade
+/* ===================================================================   Modo de Alto Contraste para Acessibilidade
    ========================================================================== */
 .high-contrast {
   --background: 0 0% 0% !important;
@@ -717,8 +721,7 @@
   border: 2px solid #ffffff !important;
 }
 
-/* ==========================================================================
-   Reveal da home e movimento reduzido
+/* ===================================================================   Reveal da home e movimento reduzido
    ========================================================================== */
 .home-reveal { opacity: 0; transform: translateY(22px); transition: opacity 700ms ease, transform 700ms ease; }
 .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
@@ -748,8 +751,7 @@
   }
 }
 
-/* ==========================================================================
-   Responsivo
+/* ===================================================================   Responsivo
    ========================================================================== */
 @media (max-width: 767px) {
   h1 {
@@ -783,11 +785,11 @@
   }
 
   .surface-card {
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   .dashboard-hero {
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
   }
 
   .dashboard-content > .site-shell,
@@ -812,7 +814,7 @@
 
   .dashboard-sidebar {
     width: min(20rem, calc(100vw - 3.5rem));
-    border-radius: 0 0.5rem 0.5rem 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
   }
 
   #mobile-navigation {
@@ -828,7 +830,7 @@
   .admin-dashboard-hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     padding: 1.25rem;
   }
 
@@ -886,7 +888,7 @@
   .dashboard-history-table tr {
     margin-bottom: 0.65rem;
     border: 1px solid var(--line-soft);
-    border-radius: 1.1rem;
+    border-radius: var(--radius);
     background: hsl(var(--card));
     padding: 0.4rem;
   }
@@ -972,8 +974,7 @@
   }
 }
 
-/* ==========================================================================
-   Turmas externas — filtros, abas e tabelas
+/* ===================================================================   Turmas externas — filtros, abas e tabelas
    ========================================================================== */
 .external-classes-page .external-class-filters > div:not(:last-child) {
   min-width: 0;
@@ -985,7 +986,7 @@
 }
 
 .external-classes-page .external-class-tabs > button {
-  border-radius: 0.75rem 0.75rem 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
   min-height: 2.75rem;
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
@@ -994,7 +995,7 @@
   .external-classes-page .external-class-filters > div:not(:last-child) {
     min-height: 2.75rem;
     border: 1px solid rgb(229 231 235 / 0.8);
-    border-radius: 0.875rem;
+    border-radius: var(--radius);
     background: rgb(249 250 251 / 0.72);
     padding: 0.35rem 0.55rem;
   }
@@ -1106,7 +1107,7 @@
     gap: 0.35rem;
     margin-bottom: 0.65rem;
     border: 1px solid var(--line-soft);
-    border-radius: 1rem;
+    border-radius: var(--radius);
     padding: 0.65rem;
   }
 
@@ -1126,7 +1127,7 @@
     align-items: center;
     justify-content: center;
     gap: 1rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: hsl(var(--muted) / 0.55);
   }
 
@@ -1140,13 +1141,12 @@
   }
 
   .external-attendance-table input[type="radio"] {
-    width: 1.15rem;
-    height: 1.15rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
 }
 
-/* ==========================================================================
-   Celebração de progresso e carregamento
+/* ===================================================================   Celebração de progresso e carregamento
    ========================================================================== */
 @layer components {
   @keyframes internal-progress-completion {
@@ -1208,8 +1208,7 @@
   max-width: 100%;
 }
 
-/* ==========================================================================
-   Fase 2A profunda (23/12/2026) — aparência interna anti-genérica.
+/* ===================================================================   Fase 2A profunda (23/12/2026) — aparência interna anti-genérica.
    Escopo só da área logada (.dashboard-frame): fundo com textura da marca,
    cartões com assinatura vermelho/azul-marinho, títulos com régua da marca,
    tabelas com cabeçalho azul-marinho. Sem mudar função nem dado.
@@ -1360,8 +1359,8 @@
    pill (rounded-full) fica só para selo/chip/avatar/progresso, que são
    redondos por função. Antes: 269 usos de rounded-xl/2xl em 61
    arquivos internos convivendo com rounded-lg (8px) e botões pill —
-   mistura genérica. Escopo só .dashboard-frame: o --radius público
-   (0.5rem) e a vitrine ficam intactos; dentro da área logada,
+   mistura genérica. Com a Fase 2C expandida o --radius global também
+   é 0.75rem (12px) na vitrine; dentro da área logada,
    rounded-lg/md/sm derivam de 12px (12/10/8) e xl/2xl/3xl são
    trazidos para os mesmos 12px. */
 .dashboard-frame {
@@ -1397,4 +1396,128 @@
   .dashboard-frame .dashboard-sidebar {
     border-radius: 0 var(--radius) var(--radius) 0;
   }
+}
+
+/* Fase 2C expandida (23/12/2026) — cobertura além da área logada.
+   Raio único de 12px (opção C, --radius) também na vitrine pública:
+   rounded-xl/2xl/3xl já apontam para o token no tailwind.config e os
+   hardcodes de 8px viraram var(--radius). Pill (rounded-full) fica
+   só onde é função: selo/chip (span), avatar, progresso, switch e
+   botão-ícone circular de 44px. CTA/link/botão de ação = 12px. */
+@media (max-width: 767px) {
+  /* A14/celular fraco: blur de barra fixa custa GPU a cada rolagem;
+     no mobile a barra fica opaca, mesmo desenho, sem backdrop. */
+  .dashboard-topbar,
+  .dashboard-panel-topbar,
+  .dashboard-bottom-nav {
+    backdrop-filter: none;
+    background: hsl(var(--card));
+  }
+}
+/* Tabela larga: rolagem contida e focável nunca empurra a página,
+   em qualquer área (antes só .dashboard-frame). */
+.overflow-x-auto {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* Alvo de toque: link/botão de ação em linha de tabela/cartão não
+   encolhe abaixo de 44px de altura em tela estreita. */
+@media (max-width: 767px) {
+  td a, td button { min-height: 2.75rem; }
+/* ==========================================================================
+   Blog editorial (23/12/2026): corpo do artigo sem prose genérico.
+   Letra capitular, régua da marca nos títulos, tabela de caderno,
+   código/gabarito legíveis claro/escuro, corpo nunca abaixo de 16px.
+   ========================================================================== */
+.blog-article-body {
+  font-size: 1.125rem;
+  line-height: 1.85;
+  color: hsl(var(--foreground));
+}
+.blog-article-body > div > p:first-of-type::first-letter {
+  float: left;
+  padding: 0.35rem 0.75rem 0 0;
+  font-size: 4.2rem;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.85;
+  color: #B5121B;
+}
+.dark .blog-article-body > div > p:first-of-type::first-letter { color: #FCA5A5; }
+.blog-article-body p { margin: 0 0 1.4rem; font-size: 1.125rem; line-height: 1.85; color: inherit; }
+.blog-article-body h2 {
+  margin: 2.8rem 0 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 4px double rgba(11, 31, 58, 0.55);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1.15;
+  scroll-margin-top: 6rem;
+}
+.dark .blog-article-body h2 { border-top-color: rgba(255, 255, 255, 0.5); }
+.blog-article-body h3 { margin: 2.2rem 0 0.9rem; font-size: 1.55rem; font-weight: 800; scroll-margin-top: 6rem; }
+.blog-article-body a { color: #B5121B; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.dark .blog-article-body a { color: #FCA5A5; }
+.blog-article-body strong { color: inherit; font-weight: 900; }
+.blog-article-body ul, .blog-article-body ol { margin: 0 0 1.4rem; padding-left: 1.6rem; }
+.blog-article-body ul { list-style: none; padding-left: 0.4rem; }
+.blog-article-body ul li { position: relative; padding-left: 1.7rem; margin-bottom: 0.55rem; }
+.blog-article-body ul li::before {
+  content: "";
+  position: absolute;
+  left: 0.25rem;
+  top: 0.62em;
+  width: 0.65rem;
+  height: 0.65rem;
+  background: #B5121B;
+  transform: rotate(45deg);
+}
+.blog-article-body ol { list-style: decimal; }
+.blog-article-body ol li { margin-bottom: 0.55rem; padding-left: 0.3rem; }
+.blog-article-body ol li::marker { color: #B5121B; font-weight: 900; }
+.blog-article-body blockquote {
+  margin: 1.8rem 0;
+  border-left: 6px solid #B5121B;
+  background: #FDECEC;
+  padding: 1.1rem 1.4rem;
+  font-style: italic;
+}
+.dark .blog-article-body blockquote { background: rgba(181, 18, 27, 0.16); }
+.blog-article-body code {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  padding: 0.1rem 0.45rem;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dark .blog-article-body code { background: #FFFFFF; color: #0B1F3A; }
+.blog-article-body table {
+  width: 100%;
+  margin: 1.6rem 0 2rem;
+  border: 2px solid #0B1F3A;
+  border-collapse: collapse;
+  font-size: 1rem;
+  box-shadow: 6px 6px 0 rgba(181, 18, 27, 0.22);
+}
+.dark .blog-article-body table { border-color: rgba(255, 255, 255, 0.55); }
+.blog-article-body thead th {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  text-align: left;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.blog-article-body tbody td { padding: 0.75rem 1rem; border-top: 1px solid rgba(11, 31, 58, 0.18); vertical-align: top; }
+.dark .blog-article-body tbody td { border-top-color: rgba(255, 255, 255, 0.2); }
+.blog-article-body tbody tr:nth-child(even) { background: #F4F6FA; }
+.dark .blog-article-body tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.06); }
+@media (max-width: 640px) {
+  .blog-article-body table { display: block; overflow-x: auto; }
+  .blog-article-body thead, .blog-article-body tbody { display: table; width: max-content; min-width: 100%; }
+  .blog-article-body tbody td { padding: 0.65rem 0.8rem; }
+  .blog-article-body h2 { font-size: 1.7rem; }
 }

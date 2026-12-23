@@ -429,6 +429,7 @@ export default function BlogPage() {
                     <Link
                       href={`/blog/${post.slug}`}
                       target="_blank"
+                      rel="noopener noreferrer"
                       className="min-h-11 px-4 py-2 rounded-lg bg-muted dark:bg-muted hover:bg-border/60 text-foreground font-semibold text-base transition flex items-center gap-1.5"
                     >
                       Ver Artigo

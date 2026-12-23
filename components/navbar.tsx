@@ -238,7 +238,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
-                  className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted px-3 text-base font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:shadow-sm"
+                  className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border dark:border-border bg-white dark:bg-muted px-3 text-base font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:shadow-sm"
                   aria-expanded={themeDropdownOpen}
                   aria-haspopup="menu"
                   aria-controls="theme-menu"
@@ -290,7 +290,7 @@ export function Navbar() {
                 </Link>
                 <NotificationBell />
                 {/* Links de Professor e Admin movidos estritamente para o dashboard conforme solicitado */}
-                <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#B5121B] px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LayoutDashboard size={15} aria-hidden="true" /> Minha área</Link>
+                <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#B5121B] px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LayoutDashboard size={15} aria-hidden="true" /> Minha área</Link>
                 
                 {/* Indicador de Ofensiva Diária (Streak) Dinâmico */}
                 <span className="hidden min-[1700px]:inline-flex"><StreakBadge /></span>
@@ -300,7 +300,7 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted p-1 pl-2 transition hover:border-primary/25 hover:shadow-sm"
+                    className="flex items-center gap-2 rounded-lg border border-border dark:border-border bg-white dark:bg-muted p-1 pl-2 transition hover:border-primary/25 hover:shadow-sm"
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="menu"
                     aria-controls="account-menu"
@@ -347,13 +347,13 @@ export function Navbar() {
                   )}
                 </div>
               </> : <>
-                <Link href="/contato#experimental" onClick={() => track("trial_cta_click", { placement: "header" })} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-full border border-primary px-4 text-base font-black text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 min-[1440px]:inline-flex"><CalendarCheck2 size={16} /><span className="min-[1600px]:hidden">Experimental</span><span className="hidden min-[1600px]:inline">Experimental gratuita</span></Link>
-                <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>
+                <Link href="/contato#experimental" onClick={() => track("trial_cta_click", { placement: "header" })} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-primary px-4 text-base font-black text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 min-[1440px]:inline-flex"><CalendarCheck2 size={16} /><span className="min-[1600px]:hidden">Experimental</span><span className="hidden min-[1600px]:inline">Experimental gratuita</span></Link>
+                <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>
               </>}
             </div>
 
             <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
-              <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
+              <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
                 {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
                 <span className="hidden min-[480px]:inline">{session ? "Minha área" : "Entrar"}</span>
                 <span className="sr-only min-[480px]:hidden">{session ? "Área" : "Entrar"}</span>
@@ -387,7 +387,7 @@ export function Navbar() {
           </div>
 
           {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
-            {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-full bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
+            {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
             <div className="grid gap-1 min-[560px]:grid-cols-2">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}
             </div>
@@ -397,8 +397,8 @@ export function Navbar() {
                 <Link href="/dashboard/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-xl px-3 py-3 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary"><User size={17} /> Meu Perfil e Faturamento</Link>
                 <button type="button" onClick={() => signOut()} className="flex items-center gap-2 min-h-12 rounded-xl px-3 py-3 text-left text-base font-bold text-primary dark:text-brand-300 hover:bg-primary/5 dark:hover:bg-primary/10"><LogOut size={17} /> Sair</button>
               </> : <>
-                <Link href="/contato#experimental" onClick={() => { track("trial_cta_click", { placement: "mobile-menu" }); setIsOpen(false); }} className="flex items-center gap-2 min-h-12 rounded-full bg-primary px-4 py-3 text-base font-black text-white"><CalendarCheck2 size={17} /> Aula experimental gratuita</Link>
-                <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-full border border-primary px-4 py-3 text-base font-black text-primary dark:border-brand-300 dark:text-brand-300"><LogIn size={17} /> Entrar</Link>
+                <Link href="/contato#experimental" onClick={() => { track("trial_cta_click", { placement: "mobile-menu" }); setIsOpen(false); }} className="flex items-center gap-2 min-h-12 rounded-lg bg-primary px-4 py-3 text-base font-black text-white"><CalendarCheck2 size={17} /> Aula experimental gratuita</Link>
+                <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-lg border border-primary px-4 py-3 text-base font-black text-primary dark:border-brand-300 dark:text-brand-300"><LogIn size={17} /> Entrar</Link>
               </>}
             </div>
           </div>}

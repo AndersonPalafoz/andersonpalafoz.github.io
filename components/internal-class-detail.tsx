@@ -2,7 +2,7 @@
 
 import { isAdminRole } from "@/lib/role-capabilities";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Activity, CalendarDays, CheckCircle2, ClipboardCheck, Edit3, GraduationCap, Loader2, Trash2, Users, X } from "lucide-react";
 import { InternalClassAttendancePanel } from "@/components/internal-class-attendance-panel";
@@ -31,7 +31,7 @@ export function InternalClassDetail({ offer, course, students, role }: Props) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
-  async function loadSummary(signal?: AbortSignal) {
+  const loadSummary = useCallback(async (signal?: AbortSignal) => {
     if (!offer.id || signal?.aborted) return;
     setSummaryLoading(true);
     setSummaryError("");
@@ -45,7 +45,7 @@ export function InternalClassDetail({ offer, course, students, role }: Props) {
     } finally {
       if (!signal?.aborted) setSummaryLoading(false);
     }
-  }
+  }, [offer.id]);
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => { void loadSummary(controller.signal); }, 0);
@@ -53,7 +53,7 @@ export function InternalClassDetail({ offer, course, students, role }: Props) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [offer.id]);
+  }, [loadSummary]);
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);

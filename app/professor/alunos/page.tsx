@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -41,7 +41,7 @@ export default function ProfessorAlunosPage() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
-  const loadStudents = async (signal?: AbortSignal) => {
+  const loadStudents = useCallback(async (signal?: AbortSignal) => {
     try {
       if (signal?.aborted) return;
       setLoading(true);
@@ -65,7 +65,7 @@ export default function ProfessorAlunosPage() {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  };
+  }, [offerId, classId]);
 
   useEffect(() => {
     if (sessionStatus === "loading") return;
@@ -76,7 +76,7 @@ export default function ProfessorAlunosPage() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [offerId, classId, pendingRestricted, sessionStatus]);
+  }, [loadStudents, pendingRestricted, sessionStatus]);
 
   const review = async (userId: number, action: "approve" | "reject") => {
     try {

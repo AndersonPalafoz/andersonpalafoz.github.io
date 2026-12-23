@@ -35,6 +35,7 @@ export function CertificateVerificationQr({ code, compact = false }: Certificate
 
   return (
     <div className={`flex items-center gap-3 rounded-2xl border border-border/70 bg-muted/20 ${compact ? "p-2.5" : "p-3"}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- QR gerado como data URL no cliente */}
       {src ? <img src={src} alt="QR Code para validar este certificado" className={`${compact ? "h-16 w-16" : "h-20 w-20"} shrink-0 rounded-lg bg-white p-1`} /> : <div className={`${compact ? "h-16 w-16" : "h-20 w-20"} shrink-0 animate-pulse rounded-lg bg-muted`} aria-label="Gerando QR Code" />}
       <div className="min-w-0 space-y-1">
         <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-success-700 dark:text-success-300"><ShieldCheck size={13} /> Validação pública</p>

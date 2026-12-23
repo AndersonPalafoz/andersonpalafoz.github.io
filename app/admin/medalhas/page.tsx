@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Award, ArrowLeft, PlusCircle, ShieldCheck, Sparkles, Loader, Search, X, CheckCircle2, CircleAlert, Copy, Eye, FileText, ListChecks, Trash2, UsersRound, WandSparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -86,6 +87,7 @@ const normalizeMedalCode = (value: string) => value
   .slice(0, 64);
 
 export default function AdminMedalsPage() {
+  const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
   const [catalog, setCatalog] = useState<MedalCatalogItem[]>([]);
   const [grantedList, setGrantedList] = useState<GrantedMedalRecord[]>([]);
@@ -181,12 +183,12 @@ export default function AdminMedalsPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user || !canAccessAdminPortal({ email: user.email, role: user.role })) {
-      window.location.href = "/";
+      router.replace("/");
       return;
     }
     const timer = window.setTimeout(() => void fetchData(), 0);
     return () => window.clearTimeout(timer);
-  }, [user, authLoading]);
+  }, [user, authLoading, router]);
 
   const handleGrantMedal = async (e: React.FormEvent) => {
     e.preventDefault();

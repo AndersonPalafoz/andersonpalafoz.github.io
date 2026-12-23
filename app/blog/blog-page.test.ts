@@ -38,3 +38,28 @@ describe("Public blog usability contract", () => {
     expect(page).not.toContain("Inscrever");
   });
 });
+
+describe("Blog editorial visual contract (23/12/2026)", () => {
+  it("uses typographic brand covers instead of generic imagery", () => {
+    const cover = read("components/blog-cover.tsx");
+    const browser = read("components/blog-browser.tsx");
+    expect(cover).toContain("#0B1F3A");
+    expect(cover).toContain("#B5121B");
+    expect(cover).toContain("past-simple-conte-sua-historia");
+    expect(browser).toContain("BlogCover");
+    expect(browser).toContain("Índice do caderno");
+    expect(browser).toContain("categoryCounts");
+    expect(browser).toContain('role="progressbar"');
+  });
+
+  it("post page has cover, table of contents and editorial body, no generic prose", () => {
+    const post = read("app/blog/[slug]/page.tsx");
+    const markdown = read("components/blog-markdown-content.tsx");
+    const globals = read("app/globals.css");
+    expect(post).toContain("BlogCover");
+    expect(post).toContain("Neste artigo");
+    expect(post).not.toContain("prose-stone");
+    expect(markdown).toContain("articleHeadings");
+    expect(globals).toContain(".blog-article-body");
+  });
+});

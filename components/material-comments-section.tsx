@@ -137,6 +137,7 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   {comment.user.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- avatar do usuário com origem livre, fora da allowlist do next/image
                     <img src={comment.user.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
                   ) : (
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs">

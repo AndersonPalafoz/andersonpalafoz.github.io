@@ -17,6 +17,7 @@ describe("public catalog card states", () => {
     expect(read("app/aulas/loading.tsx")).toContain("Carregando cursos disponíveis");
     expect(read("app/aulas/loading.tsx")).toContain("animate-pulse");
     expect(read("app/blog/loading.tsx")).toContain("Carregando artigos publicados");
-    expect(read("app/blog/loading.tsx")).toContain("surface-card");
+    expect(read("app/blog/loading.tsx")).toContain("animate-pulse");
+    expect(read("app/blog/loading.tsx")).toContain("border-[#0B1F3A]/50");
   });
 });

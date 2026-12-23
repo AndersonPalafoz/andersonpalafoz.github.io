@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BadgePercent, CalendarClock, ChevronLeft, ChevronRight, Loader2, Plus, Power, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -40,7 +40,7 @@ export default function AdminCouponsPage() {
   const [maxRedemptions, setMaxRedemptions] = useState("");
   const [redeemBy, setRedeemBy] = useState("");
 
-  const loadCoupons = async () => {
+  const loadCoupons = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({ page: String(page), pageSize: "20", status });
@@ -56,7 +56,7 @@ export default function AdminCouponsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, status]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -65,7 +65,7 @@ export default function AdminCouponsPage() {
     }
     const timer = window.setTimeout(() => void loadCoupons(), 0);
     return () => window.clearTimeout(timer);
-  }, [authLoading, user, isSuperadmin, page, search, status]);
+  }, [authLoading, user, isSuperadmin, loadCoupons]);
 
   const resetForm = () => {
     setCode("");
