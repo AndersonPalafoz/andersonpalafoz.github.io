@@ -8,8 +8,10 @@ describe("responsive menu and footer", () => {
   it("keeps the full desktop menu for wide screens and a touch menu below xl", () => {
     const navbar = read("components/navbar.tsx");
 
-    expect(navbar).toContain("hidden min-w-0 items-center gap-0.5 xl:flex");
-    expect(navbar).toContain("flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden");
+    expect(navbar).toContain("hidden shrink-0 items-center gap-0.5");
+    expect(navbar).toContain("min-[1440px]:flex");
+    expect(navbar).toContain("flex shrink-0 items-center gap-1.5");
+    expect(navbar).toContain("min-[1440px]:hidden");
     expect(navbar).toContain("max-h-[calc(100dvh-6rem)] overflow-y-auto");
     expect(navbar).toContain("min-[560px]:grid-cols-2");
     expect(navbar).not.toMatch(/text-(?:xs|sm)\b|text-\[(?:10|11)px\]/);

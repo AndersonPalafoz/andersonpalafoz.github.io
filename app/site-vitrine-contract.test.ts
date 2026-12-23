@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
 
 describe("vitrine pública sem promessa vazia", () => {
-  it("mostra preços na home e trilhas A1-B2 em cursos", () => {
-    expect(read("components/homepage-offer-strip.tsx")).toContain("R$ 75/hora");
-    expect(read("components/homepage-offer-strip.tsx")).toContain("R$ 450/mês");
+  it("home sem valores e trilhas A1-B2 em cursos, preços nas páginas próprias", () => {
+    expect(read("components/homepage-offer-strip.tsx")).not.toContain("R$");
+    expect(read("components/homepage-hero.tsx")).not.toContain("R$");
+    expect(read("app/planos/page.tsx")).toContain("R$ 75");
+    expect(read("app/planos/page.tsx")).toContain("R$ 450");
     expect(read("components/homepage-offer-strip.tsx")).toContain("2 aulas por semana");
     expect(read("components/course-type-legend.tsx")).toContain("2 aulas por semana");
     expect(read("components/homepage-offer-strip.tsx")).not.toContain("frequência confirmados");
@@ -46,8 +48,7 @@ describe("vitrine pública sem promessa vazia", () => {
       expect(texto).not.toContain("Thalita");
       expect(texto).not.toContain("Bienal");
     }
-    expect(home).toContain("Aprenda brincando");
-    expect(home).toContain("pai de duas meninas pequenas");
+    expect(home).not.toContain("pai de duas meninas pequenas");
     // Versículo do rodapé mantido por decisão do Anderson.
     expect(read("components/footer.tsx")).toContain("Colossenses 3:23");
   });
@@ -73,8 +74,9 @@ describe("vitrine pública sem promessa vazia", () => {
     const page = read("app/page.tsx");
     // Bloco 1: hero com experimental + planos + teste de nível (sem "Ver cursos").
     expect(hero).toContain("Agende uma aula experimental gratuita");
-    expect(hero).toContain("Ver planos e preços");
-    expect(hero).toContain("Faça o teste gratuito de nível");
+    expect(hero).toContain("Ver planos");
+    expect(hero).not.toContain("R$");
+    expect(hero).toContain("Faça o teste gratuito");
     expect(hero).not.toContain("Ver cursos");
     expect(hero).toContain("<HomepageCredibilityStrip />");
     // Bloco 3 fundido e bloco 5 sem repetir a duração da experimental.

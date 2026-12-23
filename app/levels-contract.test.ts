@@ -6,8 +6,9 @@ const aboutPage = readFileSync(new URL("./sobre/page.tsx", import.meta.url), "ut
 const levelsUtility = readFileSync(new URL("../lib/levels.ts", import.meta.url), "utf8");
 
 describe("CEFR communication contract", () => {
-  it("communicates that public courses run from basic to advanced", () => {
-    expect(coursesPage).toContain("Básico ao Avançado");
+  it("communicates that public courses run from A1 to B2, materials to C1-C2", () => {
+    expect(coursesPage).toContain("Do A1 ao B2, um passo de cada vez");
+    expect(coursesPage).toContain("biblioteca de materiais pode avançar até C1 e C2");
   });
 
   it("formats advanced materials with the complete C1-C2 range", () => {

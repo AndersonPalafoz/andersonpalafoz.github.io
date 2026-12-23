@@ -5,7 +5,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 
 describe("melhorias inspiradas em benchmark (professores e cursos de inglês)", () => {
   it("home segmenta por objetivo sem inventar serviço novo", () => {
-    const hero = read("../components/homepage-hero.tsx");
+    const hero = read("../components/homepage-experience.tsx");
     expect(hero).toContain("Para qual objetivo?");
     expect(hero).toContain("Trabalho e entrevista");
     expect(hero).toContain("Viagem e conversação");
@@ -32,9 +32,10 @@ describe("melhorias inspiradas em benchmark (professores e cursos de inglês)", 
     expect(faq).toContain("Sou iniciante do zero. Consigo acompanhar?");
   });
 
-  it("schema publica ofertas e credencial já reais, sem avaliação inventada", () => {
+  it("schema publica credencial já real, sem valores na home nem avaliação inventada", () => {
     const layout = read("./layout.tsx");
-    expect(layout).toContain("makesOffer");
+    expect(layout).not.toContain("makesOffer");
+    expect(layout).not.toContain("R$");
     expect(layout).toContain("Universidade Federal da Bahia (UFBA)");
     expect(layout).not.toContain("aggregateRating");
   });
