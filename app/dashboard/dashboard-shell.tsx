@@ -337,6 +337,7 @@ export default function DashboardLayout({
   ];
   const allNavItems = sections.flatMap((section) => section.items);
   const activeTitle = allNavItems.find(item => isActive(item.href, item.exact))?.label || "Minha Área";
+  const shortRoleLabel = visibleRole === "superadmin" ? "Superadmin" : roleLabel(visibleRole);
   const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-700 text-white" : "bg-success-600 text-white";
   const mobileNavItems = visibleRole === "admin" || visibleRole === "superadmin"
     ? [adminNavItems[0], adminNavItems[1], adminNavItems[6], adminNavItems[8]]
@@ -380,29 +381,27 @@ export default function DashboardLayout({
 
           <aside
             id="dashboard-mobile-navigation"
-            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-60 lg:w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 transition-transform md:rounded-r-lg md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
+            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[17.5rem] max-w-[88vw] lg:w-72 xl:w-80 flex-col shadow-xl transition-transform`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
           <Image src={BRAND_ASSETS.iconBlue} alt="" width={512} height={477} sizes="44px" className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0">
-            <span className="block truncate text-base font-black leading-tight tracking-tight text-foreground">Anderson Palafoz</span>
-            <span className="block text-base font-bold uppercase tracking-[0.04em] text-muted-foreground">Professor de Inglês</span>
+            <span className="block truncate text-lg font-black leading-tight tracking-tight text-white">Anderson Palafoz</span>
+            <span className="block text-base font-semibold leading-snug text-white/70">Professor de Inglês</span>
           </span>
         </Link>
-        <div className="flex items-center gap-3 border-b border-border/70 bg-card p-5">
+        <div className="flex items-start gap-3 border-b border-white/10 p-5">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
           <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
             {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={56} height={56} loading="lazy" fetchPriority="low" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
             {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-base">...</span>}
           </button>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className={`rounded-lg px-2.5 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>
-                {roleLabel(visibleRole)}
-              </span>
-            </div>
-            <p className="truncate text-base font-bold text-foreground">{session?.user?.name || "Aluno"}</p>
-            <p className="break-all text-base leading-snug text-muted-foreground">{session?.user?.email}</p>
+            <p className="truncate text-base font-bold text-white" title={session?.user?.name || undefined}>{session?.user?.name || "Aluno"}</p>
+            <p className="truncate text-base leading-snug text-white/70" title={session?.user?.email || undefined}>{session?.user?.email}</p>
+            <span className={`mt-2 inline-flex max-w-full items-center truncate rounded-md px-2.5 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>
+              {shortRoleLabel}
+            </span>
           </div>
         </div>
 
@@ -412,9 +411,9 @@ export default function DashboardLayout({
           {sections.map((section) => (
             <section key={section.label} className="space-y-1.5" aria-label={section.label}>
               <div className="flex items-center justify-between px-3">
-                <p className="text-base font-black uppercase tracking-[0.04em] text-muted-foreground">{section.label}</p>
+                <p className="text-base font-black uppercase tracking-[0.08em] text-white/60">{section.label}</p>
                 <span className="flex items-center gap-2">
-                  {section.label === "Superadministração" && <span className="rounded-lg bg-brand-50 px-2 py-0.5 text-base font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/50 dark:text-brand-100">Exclusivo</span>}
+                  {section.label === "Superadministração" && <span className="rounded-md bg-white/10 px-2 py-0.5 text-base font-black uppercase tracking-wide text-white">Exclusivo</span>}
                   {section.label === "Docência" && <button type="button" onClick={() => setShowTour(true)} className="text-muted-foreground transition hover:text-foreground" title="Ver orientação da navegação"><HelpCircle size={14} /></button>}
                 </span>
               </div>
@@ -481,14 +480,14 @@ export default function DashboardLayout({
           </div>
           <div className="flex items-center gap-3">
             <NotificationBell />
-            <span className={`rounded-lg px-3 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>{roleLabel(visibleRole)}</span>
+            <span className={`shrink-0 rounded-md px-3 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>{shortRoleLabel}</span>
             <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-base font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
               <Home size={15} /> Ver site
             </Link>
           </div>
         </header>
         <header className="dashboard-topbar flex items-center justify-between border-b border-border/70 px-3 py-2.5 text-card-foreground shadow-sm md:hidden">
-          <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p><p className="text-base font-bold uppercase tracking-wide text-muted-foreground">{roleLabel(visibleRole)}</p></div>
+          <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p><p className="text-base font-bold uppercase tracking-wide text-muted-foreground">{shortRoleLabel}</p></div>
           <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
             <Link

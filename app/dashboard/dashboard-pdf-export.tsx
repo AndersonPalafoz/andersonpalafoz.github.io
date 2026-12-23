@@ -71,12 +71,12 @@ export function DashboardPdfExport({
   };
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={handleExport}
         disabled={loading}
-        className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-xs font-black text-white shadow-md transition hover:bg-primary/90 disabled:opacity-50"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#0B1F3A] bg-white px-4 py-2.5 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white disabled:opacity-50 dark:bg-transparent dark:text-white dark:hover:bg-white dark:hover:text-[#0B1F3A]"
       >
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
         Exportar Relatório PDF
@@ -85,7 +85,7 @@ export function DashboardPdfExport({
       <button
         type="button"
         onClick={handleShareLinkedIn}
-        className="inline-flex items-center gap-2 rounded-full bg-[#0A66C2] px-4 py-3 text-xs font-black text-white shadow-md transition hover:bg-[#095196]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-transparent px-4 py-2.5 text-base font-bold text-muted-foreground transition hover:border-[#0A66C2] hover:text-[#0A66C2]"
       >
         <Share2 size={15} /> Compartilhar no LinkedIn
       </button>
