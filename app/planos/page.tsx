@@ -16,18 +16,18 @@ export default function PlanosPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="public-hero relative flex min-h-[52vh] items-center px-4 py-20 md:px-8 lg:px-16">
+      <section className="on-brand relative bg-[#0B1F3A] flex min-h-[52vh] items-center px-4 py-20 md:px-8 lg:px-16">
         <div className="mx-auto w-full max-w-7xl">
           <div className="max-w-3xl space-y-8">
             <PageHeader
-              kicker="Planos e preços"
+              kicker="Planos · sem surpresa"
               title={
                 <>
                   Preços claros,
                   <span className="text-primary dark:text-brand-300"> sem surpresa</span>
                 </>
               }
-              lede="Aulas de inglês online e presenciais em Salvador, com material digital incluído. Preço, formato e condições antes de fechar — sem surpresa."
+              lede="Preço aberto, do meu jeito: você vê formato, valor e condições antes de fechar. Material digital incluído, experimental gratuita antes de qualquer compromisso. Quer ser meu aluno? Fale comigo."
             />
           </div>
         </div>
@@ -49,7 +49,7 @@ export default function PlanosPage() {
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Individual online */}
             <article className="surface-card flex flex-col p-6 sm:p-8">
-              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
+              <p className="flex items-center gap-2 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 <MonitorSmartphone size={16} aria-hidden="true" />
                 Individual online
               </p>
@@ -78,7 +78,7 @@ export default function PlanosPage() {
 
             {/* Individual presencial */}
             <article className="surface-card flex flex-col p-6 sm:p-8">
-              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
+              <p className="flex items-center gap-2 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 <Home size={16} aria-hidden="true" />
                 Individual presencial
               </p>
@@ -110,7 +110,7 @@ export default function PlanosPage() {
 
             {/* Turma online */}
             <article className="surface-card flex flex-col p-6 sm:p-8">
-              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
+              <p className="flex items-center gap-2 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
                 <Users size={16} aria-hidden="true" />
                 Turma online
               </p>
@@ -143,7 +143,7 @@ export default function PlanosPage() {
       <section className="border-t border-border bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="comparativo-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Compare antes de escolher</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Compare antes de escolher</p>
             <h2 id="comparativo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Qual formato combina com você?</h2>
             <p className="mt-4 leading-7 text-muted-foreground">Os três formatos têm o mesmo professor, material digital incluído e acompanhamento de perto. O que muda é onde a aula acontece, quantas pessoas participam e como a rotina se organiza.</p>
           </div>
@@ -203,7 +203,7 @@ export default function PlanosPage() {
       <section className="border-y border-border bg-muted/60 px-4 py-16 dark:border-border dark:bg-background md:px-8 lg:px-16" aria-labelledby="regras-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Antes de escolher</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Antes de escolher</p>
             <h2 id="regras-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Vale saber</h2>
           </div>
           <ul className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
@@ -231,7 +231,7 @@ export default function PlanosPage() {
       <section className="bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="comecar-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Como começar</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Como começar</p>
             <h2 id="comecar-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Três passos e você já está estudando</h2>
           </div>
           <ol className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
@@ -278,7 +278,7 @@ export default function PlanosPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-primary px-4 py-20 md:px-8 lg:px-16 dark:bg-[#B5121B]">
+      <section className="on-brand bg-primary px-4 py-20 md:px-8 lg:px-16 dark:bg-[#B5121B]">
         <div className="mx-auto max-w-4xl space-y-8 text-center">
           <h2 className="text-4xl font-bold text-white md:text-5xl">Ainda em dúvida? Fala comigo no WhatsApp.</h2>
           <p className="text-lg text-brand-100">

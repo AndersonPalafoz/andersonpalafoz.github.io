@@ -83,18 +83,18 @@ export default async function CursosPage() {
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="public-hero relative flex min-h-[68vh] items-center px-4 py-20 md:px-8 lg:px-16">
+      <section className="on-brand relative flex min-h-[68vh] items-center bg-[#0B1F3A] px-4 py-20 md:px-8 lg:px-16">
         <div className="max-w-7xl mx-auto w-full">
           <div className="space-y-8 max-w-3xl">
             <PageHeader
-              kicker="Trilha de aprendizagem"
+              kicker="Cursos · A1 ao B2"
               title={
                 <>
-                  Cursos de
-                  <span className="text-primary dark:text-brand-300"> inglês</span>
+                  Inglês para o seu
+                  <span className="block text-[#FCA5A5]">próximo passo, sem enrolação.</span>
                 </>
               }
-              lede="Você fala inglês em toda aula, não só estuda regra. Trilhas do Básico ao Avançado (A1 ao B2), com aquecimento, estudo em contexto e prática real."
+              lede="Escolha pelo objetivo. Eu confirmo nível e formato com você na experimental gratuita de cerca de 30 minutos. Você fala inglês em toda aula, não só estuda regra."
             />
 
             {/* Stats — ocultas enquanto não há cursos publicados */}
@@ -122,7 +122,7 @@ export default async function CursosPage() {
       <section className="border-y border-border bg-muted/60 px-4 py-16 dark:border-border dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Comece pelo seu objetivo</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">1 · Comece pelo seu objetivo</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Qual é o próximo passo que você quer dar?</h2>
             <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Explore uma trilha organizada ou fale comigo para escolher o nível mais adequado para sua rotina.</p>
           </div>
@@ -149,7 +149,7 @@ export default async function CursosPage() {
       <section className="bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="metodo-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Aprender fazendo</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Aprender fazendo</p>
             <h2 id="metodo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Um caminho claro da compreensão ao uso real</h2>
             <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Cada etapa da aula tem um papel: eu preparo, a gente estuda junto e você usa o inglês de verdade.</p>
           </div>
@@ -178,7 +178,7 @@ export default async function CursosPage() {
       <section id="trilhas" className="scroll-mt-24 border-y border-border bg-muted/60 px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Trilhas por nível</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">3 · Trilhas por nível</p>
             <h2 id="trilhas-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
             <p className="mt-4 leading-7 text-muted-foreground">As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito e confirme na experimental online de cerca de 30 minutos.</p>
           </div>
@@ -209,7 +209,7 @@ export default async function CursosPage() {
       <section id="catalogo-cursos" className="scroll-mt-24 bg-white px-4 py-20 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12">
-            <span className="section-kicker">{cursos.length > 0 ? "Formatos e catálogo" : "Formatos e trilhas"}</span>
+            <span className="section-kicker">{cursos.length > 0 ? "2 · Formatos e catálogo" : "2 · Formatos e trilhas"}</span>
             <h2 className="mt-4 text-4xl font-black text-foreground dark:text-foreground md:text-5xl">
               Escolha como estudar
             </h2>
@@ -260,7 +260,7 @@ export default async function CursosPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 md:px-8 lg:px-16 bg-primary dark:bg-[#B5121B]">
+      <section className="on-brand py-20 px-4 md:px-8 lg:px-16 bg-primary dark:bg-[#B5121B]">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <h2 className="text-4xl md:text-5xl font-bold text-white">
             Não sabe por onde começar? Me chama no WhatsApp e a gente descobre seu nível juntos.

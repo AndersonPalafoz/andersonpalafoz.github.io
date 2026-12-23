@@ -14,6 +14,13 @@ const loaders = {
   "favicon-p-branco-vermelho-v2.png": () => import("@/lib/brand-data/favicon-p-branco-vermelho-v2"),
   "apple-touch-icon-v2.png": () => import("@/lib/brand-data/apple-touch-icon-v2"),
   "favicon.ico": () => import("@/lib/brand-data/favicon"),
+  "logo-horizontal-v3.png": () => import("@/lib/brand-data/logo-horizontal-v3"),
+  "logo-compacta-v3.png": () => import("@/lib/brand-data/logo-compacta-v3"),
+  "logo-principal-v3.png": () => import("@/lib/brand-data/logo-principal-v3"),
+  "logo-icone-azul-v3.png": () => import("@/lib/brand-data/logo-icone-azul-v3"),
+  "favicon-v3.png": () => import("@/lib/brand-data/favicon-v3"),
+  "apple-touch-icon-v3.png": () => import("@/lib/brand-data/apple-touch-icon-v3"),
+  "favicon-v3.ico": () => import("@/lib/brand-data/favicon-v3-ico"),
   "favicon-p-branco-vermelho.ico": () => import("@/lib/brand-data/favicon-p-branco-vermelho"),
 } as const;
 

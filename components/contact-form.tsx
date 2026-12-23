@@ -62,7 +62,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
+        body: JSON.stringify({ name, email, subject, message, website: String(values.get("website") ?? "") }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Não foi possível enviar a mensagem.");
@@ -94,6 +94,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
       </div>
 
       <form className="space-y-6" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+        <div className="hidden" aria-hidden="true"><label>Site<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor="contact-name" className="mb-2 block text-base font-semibold text-foreground dark:text-foreground">
@@ -163,7 +164,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             disabled={isSubmitting}
             className="w-full resize-y rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
           />
-          <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres.</p>
+          <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres. Uso seus dados só para responder este contato, conforme a <a href="/politica-privacidade" className="font-semibold underline underline-offset-4">política de privacidade</a>.</p>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -205,7 +206,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
         {!isSubmitting && status === "success" && (
           <p role="status" aria-live="polite" className="flex items-start gap-2 rounded-lg bg-success-50 p-4 text-base text-success-800 dark:bg-success-950/40 dark:text-success-200">
             <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Mensagem enviada com sucesso. Eu respondo em até 24 horas úteis.
+            Recebi sua mensagem. Eu respondo em até 24 horas úteis. Se for urgente, me chama no WhatsApp.
           </p>
         )}
         {!isSubmitting && status === "error" && (

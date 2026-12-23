@@ -27,10 +27,10 @@ describe("páginas próprias por objetivo", () => {
   });
 
   it("home e /cursos linkam cada objetivo para a sua página", () => {
-    const hero = read("../components/homepage-hero.tsx");
+    const hero = read("../components/homepage-experience.tsx");
     const cursos = read("./cursos/page.tsx");
     for (const slug of SLUGS) {
-      expect(hero).toContain(`href: "/objetivos/${slug}"`);
+      expect(hero).toContain(`"/objetivos/${slug}"`);
       expect(cursos).toContain(`href: "/objetivos/${slug}"`);
     }
   });

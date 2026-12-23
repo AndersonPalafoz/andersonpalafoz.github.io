@@ -44,6 +44,12 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "lib/brand-data",
+    "lib/material-paid-data",
+    "components/materiais-capas.ts",
+    "components/materiais-capas-20261214.ts",
+    "components/materiais-capas-guias.ts",
+    ".next/dev"
   ]
 }

@@ -59,9 +59,10 @@ describe("ContactForm interaction", () => {
           email: "ana@example.com",
           subject: "Parceria",
           message: "Gostaria de conversar sobre uma parceria educacional.",
+          website: "",
         }),
       }),
     ));
-    expect(await screen.findByText(/Mensagem enviada com sucesso/)).toBeTruthy();
+    expect(await screen.findByText(/Recebi sua mensagem/)).toBeTruthy();
   });
 });

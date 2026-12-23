@@ -1,19 +1,26 @@
+const credentials = [
+  ["Licenciado em Letras — UFBA", "Formação em Letras com Inglês"],
+  ["SIMAL e MegaWorks", "Aulas em Salvador, do básico ao intermediário"],
+  ["Aulas do A1 ao B2", "Materiais autorais que podem avançar até C1 e C2"],
+];
+
 export function HomepageCredibilityStrip() {
   return (
     <div className="border-t border-border">
       <h2 id="homepage-credibility-title" className="sr-only">
         Formação e percurso de aprendizagem
       </h2>
-      <p
+      <ul
         aria-labelledby="homepage-credibility-title"
-        className="mx-auto max-w-7xl px-5 py-4 text-base leading-7 text-muted-foreground sm:px-8 lg:px-12"
+        className="mx-auto grid max-w-7xl gap-4 px-5 py-6 sm:grid-cols-3 sm:px-8 lg:px-12"
       >
-        <strong className="font-black text-foreground">Licenciado em Letras — UFBA</strong>
-        <span aria-hidden="true"> · </span>
-        Professor de inglês em Salvador (SIMAL e MegaWorks)
-        <span aria-hidden="true"> · </span>
-        Aulas do A1 ao B2; materiais até C1 e C2
-      </p>
+        {credentials.map(([title, detail]) => (
+          <li key={title} className="border-l-2 border-primary pl-4">
+            <strong className="block text-base font-black leading-6 text-foreground">{title}</strong>
+            <span className="mt-1 block text-base leading-6 text-[#595959] dark:text-[#C4C4C4]">{detail}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

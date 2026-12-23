@@ -86,25 +86,23 @@ describe("site P0 trust contract", () => {
     expect(vitrine).toContain("capa: string;");
     expect(vitrine.match(/^ {4}capa: /gm)).toHaveLength(10);
     expect(vitrine).toContain("aspect-[3/1]");
-    expect(vitrine).toContain("Capa ilustrada de");
+    expect(vitrine).toContain("Capa de");
     const guias: Array<[string, string, string]> = [
       [capaGuiaPronunciaTh, "Guia de Pronúncia", "A1–B2"],
       [capaGuiaTemposVerbaisPassado, "Tempos Verbais:", "A2–B1"],
       [capaGuiaVerbosModais, "Verbos", "B1–B2"],
       [capaGuiaSintaxeAvancada, "Sintaxe Avançada", "C1–C2"],
     ];
-    for (const [capa, titulo, nivel] of guias) {
-      expect(capa.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true);
-      const svg = decodeURIComponent(capa.split(",", 2)[1]);
-      expect(svg).toContain('viewBox="0 0 900 300"');
-      expect(svg).toContain("#B5121B");
-      expect(svg).toContain(titulo);
-      expect(svg).toContain(nivel);
+    for (const [capa] of guias) {
+      // Capas editoriais da marca 1200x400, sem ilustração genérica.
+      expect(capa.startsWith("data:image/jpeg;base64,")).toBe(true);
+      expect(capa.length).toBeGreaterThan(10000);
     }
+    expect(read("components/materiais-capas-guias.ts")).toContain("Capas editoriais da marca");
   });
 
   it("empty course catalog is presented as formats and tracks", () => {
-    expect(read("app/cursos/page.tsx")).toContain('"Formatos e trilhas"');
+    expect(read("app/cursos/page.tsx")).toContain("Formatos e trilhas");
     expect(read("components/course-finder.tsx")).toContain("Comece pela trilha do seu nível");
   });
 

@@ -74,10 +74,10 @@ export default function FaqPage() {
         </div>
       </section>
 
-      <section className="border-t border-border bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16 dark:bg-[#B5121B]">
+      <section className="border-t border-border on-brand bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16 dark:bg-[#B5121B]">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
             <p className="mt-2 text-white/85">Envie sua dúvida e receba uma orientação personalizada.</p>
           </div>
