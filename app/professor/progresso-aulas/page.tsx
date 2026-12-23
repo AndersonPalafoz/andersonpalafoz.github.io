@@ -89,7 +89,7 @@ export default function ProfessorProgressSpeakingPage() {
   if (loading && !data) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/60 p-12 dark:bg-background" aria-busy="true">
-        <div className="surface-card h-64 animate-pulse flex w-full max-w-3xl items-center justify-center rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card">
+        <div className="surface-card h-64 animate-pulse flex w-full max-w-3xl items-center justify-center rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card">
           <p className="sr-only">Carregando painel de progresso...</p>
           <div className="w-full space-y-4 px-8" aria-hidden="true"><div className="h-5 w-2/5 rounded bg-muted/50" /><div className="h-4 w-full rounded bg-muted/50" /><div className="h-4 w-4/5 rounded bg-muted/50" /></div>
         </div>
@@ -100,7 +100,7 @@ export default function ProfessorProgressSpeakingPage() {
   if (errorMessage && !data) {
     return (
       <div className="min-h-screen bg-muted/60 px-4 py-16 dark:bg-background sm:px-6 lg:px-8">
-        <div className="max-w-xl mx-auto rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card p-8 rounded-3xl border border-primary/25 bg-muted/60 dark:bg-background text-center space-y-4 shadow-sm">
+        <div className="max-w-xl mx-auto rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card p-8 rounded-lg border border-primary/25 bg-muted/60 dark:bg-background text-center space-y-4 shadow-sm">
           <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto font-bold text-xl">
             <AlertTriangle size={28} aria-hidden="true" />
           </div>
@@ -147,7 +147,7 @@ export default function ProfessorProgressSpeakingPage() {
   return (
     <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
-        <header className="dashboard-hero flex flex-col justify-between gap-4 rounded-3xl p-5 sm:p-7 md:flex-row md:items-center">
+        <header className="dashboard-hero flex flex-col justify-between gap-4 rounded-lg p-5 sm:p-7 md:flex-row md:items-center">
           <div>
             <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
@@ -170,13 +170,13 @@ export default function ProfessorProgressSpeakingPage() {
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo do progresso">
-          <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Users size={15} aria-hidden="true" className="text-primary" /> Alunos acompanhados</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{students.length}</p></div>
-          <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><CheckCircle2 size={15} aria-hidden="true" className="text-success-600" /> Aulas concluídas</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{completedLessons}</p></div>
-          <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><MessageSquare size={15} aria-hidden="true" className="text-warn-600" /> Feedbacks pendentes</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{pendingFeedbackCount}</p></div>
-          <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-brand-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Users size={15} aria-hidden="true" className="text-primary" /> Alunos acompanhados</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{students.length}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><CheckCircle2 size={15} aria-hidden="true" className="text-success-600" /> Aulas concluídas</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{completedLessons}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><MessageSquare size={15} aria-hidden="true" className="text-warn-600" /> Feedbacks pendentes</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{pendingFeedbackCount}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-brand-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
         </section>
 
-        <section className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-5 sm:p-6" aria-labelledby="interventions-title" aria-live="polite">
+        <section className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-5 sm:p-6" aria-labelledby="interventions-title" aria-live="polite">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 id="interventions-title" className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground"><ListChecks className="text-primary" size={23} /> Fila de intervenções pedagógicas</h2>
@@ -200,7 +200,7 @@ export default function ProfessorProgressSpeakingPage() {
         </section>
 
         {/* Seção 1: Progresso de Aulas por Aluno */}
-        <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-6 p-5 sm:p-6">
+        <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-6 p-5 sm:p-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <h2 className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground"><CheckCircle2 className="text-primary" size={24} /> Progresso Geral de Aulas dos Alunos</h2>
             <div className="relative w-full md:max-w-xs"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" size={16} /><input value={studentQuery} onChange={(event) => setStudentQuery(event.target.value)} placeholder="Filtrar aluno..." className="field-control w-full pl-9 text-sm" aria-label="Filtrar alunos por nome ou e-mail" /></div>
@@ -240,7 +240,7 @@ export default function ProfessorProgressSpeakingPage() {
         </div>
 
         {/* Seção 2: Submissões de Speaking & Feedback do Professor */}
-        <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-6 p-5 sm:p-6">
+        <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-6 p-5 sm:p-6">
           <h2 className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground">
             <MessageSquare className="text-primary" size={24} />
             Gravações de speaking e feedback
@@ -294,7 +294,7 @@ export default function ProfessorProgressSpeakingPage() {
                     </div>
 
                     {attempts.length > 0 && (
-                      <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-2 p-4">
+                      <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-2 p-4">
                         <div className="flex items-center justify-between">
                           <p className="text-xs font-bold uppercase tracking-wide text-primary">Histórico de tentativas ({attempts.length})</p>
                           <span className="text-[11px] text-muted-foreground dark:text-muted-foreground">A mais recente aparece primeiro</span>
@@ -313,7 +313,7 @@ export default function ProfessorProgressSpeakingPage() {
                     )}
 
                     {sub.teacherFeedback && (
-                      <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card p-4 text-sm text-foreground dark:text-foreground">
+                      <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card p-4 text-sm text-foreground dark:text-foreground">
                         <p className="font-bold text-primary mb-1">Feedback Registrado pelo Professor:</p>
                         <p className="whitespace-pre-wrap">{sub.teacherFeedback}</p>
                         {sub.teacherAudioFeedbackUrl && <audio controls src={sub.teacherAudioFeedbackUrl} className="mt-3 h-8 w-full" />}
@@ -321,7 +321,7 @@ export default function ProfessorProgressSpeakingPage() {
                     )}
 
                     {evaluatingId === sub.id ? (
-                      <div className="rounded-3xl border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-4">
+                      <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-4">
                         <h4 className="text-sm font-bold text-foreground dark:text-foreground">Avaliar e Fornecer Feedback</h4>
                         <div>
                           <label className="mb-1 block text-xs font-semibold text-foreground dark:text-foreground">Nota (0 a 100)</label>

@@ -24,7 +24,7 @@ export default async function AdminCertificatesPage() {
   return (
     <div className="site-shell min-h-screen px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <div className="container space-y-8 py-0">
-        <header className="dashboard-hero flex flex-col gap-5 rounded-3xl p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+        <header className="dashboard-hero flex flex-col gap-5 rounded-lg p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
             <div className="section-kicker">
               <ShieldCheck size={16} aria-hidden="true" /> Certificados
