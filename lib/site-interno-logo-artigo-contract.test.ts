@@ -140,7 +140,7 @@ describe("áreas internas: fonte, menu e estados", () => {
     expect(styles).toContain("overscroll-behavior-x: contain");
   });
 
-  it("menu inclui órfãs principais sem duplicar relatórios/meus-cursos", () => {
+  it("menu inclui órfãs principais e meus-cursos sem duplicar relatórios", () => {
     const shell = read("app/dashboard/dashboard-shell.tsx");
     for (const href of [
       "/dashboard/anotacoes",
@@ -155,7 +155,8 @@ describe("áreas internas: fonte, menu e estados", () => {
       expect(shell).toContain(`href: "${href}"`);
     }
     expect(shell).not.toContain('href: "/admin/relatorios"');
-    expect(shell).not.toContain('href: "/dashboard/meus-cursos"');
+    // Fase 2A: meus-cursos voltou ao menu do aluno (Meus estudos), uma vez só.
+    expect(shell.match(/href: "\/dashboard\/meus-cursos"/g)).toHaveLength(1);
     expect(shell).not.toContain("backdrop-blur");
   });
 
