@@ -1,4 +1,7 @@
-import { Download, MessageCircle, ShoppingCart } from "lucide-react";
+"use client";
+
+import { Download, Eye, MessageCircle, ShoppingCart } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { capaEntrevistas, capaFrases, capaGuia, capaWorkbook } from "./materiais-capas";
@@ -19,6 +22,7 @@ type MaterialDestaque = {
   preco: string | null;
   href: string;
   uso: string;
+  slug?: string;
 };
 
 const MATERIAIS: MaterialDestaque[] = [
@@ -50,6 +54,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaWorkbook,
     preco: "R$ 19,90",
     href: "https://buy.stripe.com/00w5kEf5D7Ebfjn0RI6Na01",
+    slug: "workbook-present-simple",
     uso: "Para A1–A2 que trava na rotina e no presente simples.",
   },
   {
@@ -60,6 +65,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaEntrevistas,
     preco: "R$ 29,90",
     href: "https://buy.stripe.com/cNiaEY8Hfe2z9Z32ZQ6Na02",
+    slug: "entrevistas",
     uso: "Para quem tem entrevista em inglês e precisa treinar em voz alta.",
   },
   {
@@ -80,6 +86,7 @@ const MATERIAIS: MaterialDestaque[] = [
     capa: capaPastSimple20261214,
     preco: "R$ 24,90",
     href: "https://buy.stripe.com/9B6fZi6z7gaH6MRfMC6Na03",
+    slug: "workbook-past-simple",
     uso: "Para contar o que aconteceu e sair do presente o tempo todo.",
   },
   {
@@ -127,25 +134,27 @@ const MATERIAIS: MaterialDestaque[] = [
 export const TOTAL_MATERIAIS_VITRINE = MATERIAIS.length;
 
 export function MateriaisVitrine() {
+  const { data: session } = useSession();
+  const isSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
   return (
     <section className="py-16 px-4 md:px-8 lg:px-16">
       <div className="max-w-7xl mx-auto w-full">
         <h2 className="text-3xl font-bold">Materiais em destaque</h2>
         <p className="mt-2 text-muted-foreground">
-          Baixe os gratuitos agora — a prévia é o material inteiro. Nos pagos, veja para quem é, nível e páginas; o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo dos workbooks? Me chama no WhatsApp.
+          Material que eu mesmo escrevo para os meus alunos. Os gratuitos você baixa agora, inteiros. Nos pagos, o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo? Me chama no WhatsApp.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MATERIAIS.map((m) => (
             <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.capa} alt={`Capa ilustrada de ${m.titulo}`} className="aspect-[3/1] w-full object-cover" loading="lazy" />
+              <img src={m.capa} alt={`Capa de ${m.titulo}`} className="aspect-[3/1] w-full object-cover" loading="lazy" />
               <div className="flex flex-1 flex-col p-6">
-              <span className="text-xs font-bold uppercase text-primary">
+              <span className="text-base font-bold uppercase text-primary">
                 {m.nivel} · {m.paginas} páginas · PDF
               </span>
               <h3 className="mt-2 text-lg font-bold leading-snug">{m.titulo}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{m.descricao}</p>
-              <p className="mt-2 flex-1 text-sm font-semibold text-foreground">{m.uso}</p>
+              <p className="mt-2 text-base text-muted-foreground">{m.descricao}</p>
+              <p className="mt-2 flex-1 text-base font-semibold text-foreground">{m.uso}</p>
               <p className="mt-4 text-xl font-bold">{m.preco ?? "Gratuito"}</p>
               {m.preco ? (
                 <a
@@ -165,6 +174,9 @@ export function MateriaisVitrine() {
                   <Download size={16} aria-hidden="true" /> Baixar grátis
                 </a>
               )}
+              {m.preco && isSuperAdmin && m.slug ? (
+                <a href={`/api/materiais-vitrine/${m.slug}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0B1F3A] px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90"><Eye size={16} aria-hidden="true" /> Visualizar como superadmin</a>
+              ) : null}
               {m.preco ? (
                 <TrackedWhatsAppLink placement="materiais-vitrine" action="amostra" href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-base font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</TrackedWhatsAppLink>
               ) : (

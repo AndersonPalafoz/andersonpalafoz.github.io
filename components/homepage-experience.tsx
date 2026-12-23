@@ -31,7 +31,7 @@ const lessonSteps = [
 /*
  * Home enxuta em 5 blocos:
  * 1) hero + credibilidade em uma linha (HomepageHero)
- * 2) preços em tabela de linhas (HomepageOfferStrip)
+ * 2) formatos de aula sem valores (HomepageOfferStrip)
  * 3) como é a aula — ESA + progresso + "Aprenda brincando" fundidos
  * 4) materiais (capas) + blog (children, vindo do servidor)
  * 5) aula experimental em faixa vermelha
@@ -82,10 +82,37 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
       {/* Bloco 1 — hero + credibilidade */}
       <HomepageHero title={heroTitle} eyebrow={heroEyebrow} subtitle={heroSubtitle} />
 
-      {/* Bloco 2 — preços */}
+      {/* Bloco 2 — formatos, sem valores na home */}
       <Reveal>
         <HomepageOfferStrip />
       </Reveal>
+
+      <section aria-labelledby="homepage-objectives-title" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 lg:px-12">
+        <div className="grid gap-6 border-t-2 border-primary pt-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
+          <div>
+            <p className="section-kicker mb-3">Por onde começar</p>
+            <h2 id="homepage-objectives-title" className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">Para qual objetivo?</h2>
+            <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">Escolha o caminho mais parecido com o seu momento. A aula experimental ajuda a confirmar o nível e o formato.</p>
+          </div>
+          <ul className="divide-y divide-border border-y border-border">
+            {[
+              ["Trabalho e entrevista", "/objetivos/trabalho-e-entrevista"],
+              ["Viagem e conversação", "/objetivos/viagem-e-conversacao"],
+              ["Jovens e reforço escolar", "/objetivos/jovens-e-reforco-escolar"],
+              ["Começar do zero", "/objetivos/comecar-do-zero"],
+            ].map(([label, href]) => (
+              <li key={href}>
+                <Link href={href} onClick={() => track("homepage_cta_click", { action: "objective", placement: label })} className="group flex min-h-14 items-center justify-between gap-4 py-3 text-lg font-black text-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:text-brand-300">
+                  {label}<ArrowRight size={19} aria-hidden="true" className="shrink-0 text-primary transition group-hover:translate-x-1 dark:text-brand-300" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-5 text-base leading-7 text-muted-foreground">
+          Também há páginas próprias para <Link href="/salvador" className="font-bold text-primary underline underline-offset-4 dark:text-brand-300">aulas em Salvador e online</Link> e para entender os <Link href="/niveis" className="font-bold text-primary underline underline-offset-4 dark:text-brand-300">níveis A1–B2</Link>.
+        </p>
+      </section>
 
       {/* Bloco 3 — como é a aula (ESA + progresso + Aprenda brincando) */}
       <Reveal>
@@ -98,7 +125,7 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
               </h2>
             </div>
             <p className="max-w-xl text-base leading-7 text-muted-foreground">
-              Você fala inglês em toda aula, não só estuda regra. Como pai de duas meninas pequenas, vejo em casa o que aplico nas aulas: história, jogo e conversa real fazem o inglês acontecer sem peso, do A1 ao B2 — com estrutura e objetivo, não só diversão.
+              Você fala inglês em toda aula, não só estuda regra. História, jogo e conversa real fazem o inglês acontecer sem peso, do A1 ao B2 — com estrutura e objetivo, não só diversão.
             </p>
           </div>
 
@@ -133,10 +160,10 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
 
       {/* Bloco 5 — aula experimental */}
       <Reveal>
-        <section aria-labelledby="homepage-trial-title" className="bg-primary dark:bg-[#B5121B]">
+        <section aria-labelledby="homepage-trial-title" className="on-brand bg-primary text-white dark:bg-[#B5121B]">
           <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 text-white sm:px-8 lg:grid-cols-[1fr_auto] lg:px-12">
             <div>
-              <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white">Aula experimental gratuita</p>
+              <p className="mb-3 text-base font-black uppercase tracking-[0.12em] text-white">Aula experimental gratuita</p>
               <h2 id="homepage-trial-title" className="max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">
                 Experimente uma aula antes de decidir.
               </h2>

@@ -68,12 +68,6 @@ const structuredData = {
       email: "palafozanderson@gmail.com",
       address: { "@type": "PostalAddress", addressLocality: "Salvador", addressRegion: "BA", addressCountry: "BR" },
       areaServed: ["Salvador", "Brasil (online)"],
-      priceRange: "R$ 75–R$ 450",
-      makesOffer: [
-        { "@type": "Offer", name: "Aula individual online de inglês (1 hora)", price: "75.00", priceCurrency: "BRL", url: "https://andersonpalafoz.vercel.app/planos" },
-        { "@type": "Offer", name: "Aula individual presencial de inglês em Salvador (1 hora)", price: "100.00", priceCurrency: "BRL", url: "https://andersonpalafoz.vercel.app/planos" },
-        { "@type": "Offer", name: "Turma online de inglês (mensalidade)", price: "450.00", priceCurrency: "BRL", url: "https://andersonpalafoz.vercel.app/planos" },
-      ],
     },
   ],
 };
@@ -88,8 +82,6 @@ export default function RootLayout({
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href={BRAND_ASSETS.faviconLight} type="image/png" />
-        <link rel="alternate icon" href={BRAND_ASSETS.faviconDark} type="image/png" media="(prefers-color-scheme: dark)" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

@@ -21,6 +21,8 @@ const resources = [
   ["Contato", "/contato"],
   // Rotas públicas de suporte: <Link href="/faq" /> e <Link href="/politica-privacidade" />
   ["Perguntas frequentes", "/faq"],
+  ["Teste de nível gratuito", "/teste-de-nivel"],
+  ["Verificar certificado", "/verificar"],
   ["Política de Privacidade", "/politica-privacidade"],
   ["Termos e condições", "/termos"],
 ] as const;

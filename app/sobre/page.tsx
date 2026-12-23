@@ -104,7 +104,7 @@ export default function SobrePage() {
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
             <div className="space-y-6">
               <PageHeader
-                kicker="Minha trajetória"
+                kicker="Prazer, eu sou o Anderson"
                 title={
                   <>
                     Sobre
@@ -113,7 +113,7 @@ export default function SobrePage() {
                 }
                 lede={
                   <>
-                    Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador em Linguística Aplicada, com interesse em autoetnografia da experiência docente no Idiomas sem Fronteiras (IsF) e no ensino de inglês para objetivos específicos. Como pai de duas meninas pequenas, vejo em casa o que aplico nas aulas: inglês se aprende com histórias, envolvimento e comunicação de verdade — com estrutura e rigor.
+                    Professor de inglês licenciado e graduando em Letras com Inglês pela <strong className="font-semibold text-foreground dark:text-foreground">Universidade Federal da Bahia (UFBA)</strong>. Pesquisador em Linguística Aplicada, com interesse em autoetnografia da experiência docente no Idiomas sem Fronteiras (IsF) e no ensino de inglês para objetivos específicos. Inglês se aprende com histórias, envolvimento e comunicação de verdade — com estrutura e rigor.
                   </>
                 }
                 actions={
@@ -141,7 +141,7 @@ export default function SobrePage() {
 
             <div className="relative">
               <div className="surface-card p-8 sm:p-10">
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Resumo Profissional</p>
+                <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Resumo Profissional</p>
                 <h2 className="mt-3 text-2xl font-black text-foreground dark:text-foreground">O que eu faço, na prática</h2>
                 <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground text-base">
                   Sou licenciado em Letras com Inglês pela UFBA e dou aula no SIMAL e na MegaWorks — o SIMAL é um projeto que atua dentro de uma escola da rede municipal de Salvador. Já lecionei no PROFICI/UFBA (2025–2026) e, antes, no NUPEL/UFBA e na Prepara Cursos em Salvador. Estou cursando o bacharelado em Inglês, com conclusão prevista para 2027, e escrevo meus próprios materiais de aula.
@@ -171,7 +171,7 @@ export default function SobrePage() {
       <section className="bg-card px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center sm:mb-16">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Base Universitária</p>
+            <p className="mb-3 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Base Universitária</p>
             <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Formação Acadêmica e Pesquisa</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-base">
               Trajetória na UFBA, da licenciatura ao bacharelado em curso, com pesquisa em linguística.
@@ -231,7 +231,7 @@ export default function SobrePage() {
       <section className="bg-muted/60 dark:bg-card/60 px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-border dark:border-border">
         <div className="mx-auto max-w-5xl">
           <div className="mb-12 text-center sm:mb-16">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Evolução</p>
+            <p className="mb-3 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Evolução</p>
             <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Linha do Tempo Profissional</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-base">
               Os passos da minha formação e do meu trabalho, em ordem.
@@ -245,7 +245,7 @@ export default function SobrePage() {
                   {index + 1}
                 </span>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-primary dark:text-brand-300">
+                  <p className="text-base font-bold uppercase tracking-wider text-primary dark:text-brand-300">
                     {item.period}
                   </p>
                   <h3 className="mt-1 text-xl font-black text-foreground dark:text-foreground">{item.titulo}</h3>
@@ -261,7 +261,7 @@ export default function SobrePage() {
       <section className="bg-card px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-border dark:border-border">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center sm:mb-16">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Investigação e Prática</p>
+            <p className="mb-3 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Investigação e Prática</p>
             <h2 className="text-3xl font-black sm:text-4xl text-foreground dark:text-foreground">Áreas de Pesquisa e Interesse</h2>
             <p className="mx-auto mt-3 max-w-2xl text-muted-foreground dark:text-muted-foreground text-base">
               Temas que fundamentam a curadoria de materiais, artigos e metodologias aplicadas por aqui.
@@ -289,7 +289,7 @@ export default function SobrePage() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Metodologia ESA</p>
+              <p className="mb-3 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Metodologia ESA</p>
               <h2 className="text-3xl font-black leading-tight sm:text-4xl text-foreground dark:text-foreground">
                 Como eu ensino
               </h2>
@@ -350,66 +350,11 @@ export default function SobrePage() {
         </div>
       </section>
 
-      {/* Professor e pai: aprender brincando */}
-      <section className="bg-card px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-24 border-b border-border">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div>
-              <p className="section-kicker mb-3">Professor e pai</p>
-              <h2 className="text-3xl font-black leading-tight sm:text-4xl text-foreground">
-                Ensinar brincando também é ensinar com rigor
-              </h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
-                Ser pai de duas meninas pequenas mudou o meu jeito de ensinar. A convivência em família me mostra todos os dias que criança — e adulto também — aprende melhor quando está envolvido de verdade: com uma história, um jogo, um desafio.
-              </p>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
-                Histórias e brincadeiras fazem parte da nossa rotina em casa e carregam o mesmo método das minhas aulas: narrativas que dão sentido ao vocabulário, jogos que transformam a prática em diversão e comunicação real, no ritmo de quem aprende.
-              </p>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
-                Essa experiência com crianças e famílias também guia o meu trabalho com jovens e adultos: ninguém precisa decorar inglês — é preciso viver o inglês, com estrutura, conversa e propósito.
-              </p>
-            </div>
-            <div className="surface-card p-8 sm:p-10 space-y-6">
-              <h3 className="text-2xl font-black text-foreground">O que brincar me ensinou sobre ensinar</h3>
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
-                    <BookOpen size={20} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h4 className="font-bold text-foreground text-base">Histórias antes de regras</h4>
-                    <p className="mt-1 text-base text-muted-foreground">O vocabulário entra pela narrativa — e fica, porque faz sentido.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
-                    <Heart size={20} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h4 className="font-bold text-foreground text-base">Aprender sem medo de errar</h4>
-                    <p className="mt-1 text-base text-muted-foreground">No jogo, errar é parte do caminho — na aula, também.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
-                    <Users size={20} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h4 className="font-bold text-foreground text-base">Família junto no processo</h4>
-                    <p className="mt-1 text-base text-muted-foreground">Quando a família participa, o aprendizado continua fora da aula.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* CTA Section */}
-      <section className="border-y border-border bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16 lg:py-18 dark:bg-[#B5121B]">
+      <section className="border-y border-border on-brand bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16 lg:py-18 dark:bg-[#B5121B]">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-brand-300">Próximo passo</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Quer começar? Me chama e a gente descobre seu nível.</h2>
             <p className="mt-3 leading-7 text-white/85">Conheça as aulas ou me chama no WhatsApp — a gente descobre seu nível juntos.</p>
           </div>

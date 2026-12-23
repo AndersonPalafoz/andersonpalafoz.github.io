@@ -12,7 +12,6 @@ import { StreakBadge } from "@/components/streak-badge";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
 
 const navLinks = [
-  { href: "/", label: "Início" },
   { href: "/sobre", label: "Sobre" },
   { href: "/cursos", label: "Cursos" },
   { href: "/planos", label: "Planos" },
@@ -176,8 +175,12 @@ export function Navbar() {
     };
   }, [session]);
 
-  const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-  const linkClass = (href: string) => `relative flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 py-2 text-base font-bold transition-colors xl:px-2.5 2xl:px-3.5 ${isActive(href) ? "bg-primary/5 text-brand-800 shadow-sm ring-1 ring-primary/30 dark:bg-primary/15 dark:text-brand-300 dark:ring-brand-500/30" : "text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-[#262626] hover:text-primary dark:hover:text-brand-300"}`;
+  const isActive = (href: string) => {
+    if (href === "/cursos") return ["/cursos", "/objetivos", "/salvador", "/niveis"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    if (href === "/contato") return ["/contato", "/faq", "/verificar"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+  const linkClass = (href: string) => `relative flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 py-2 text-base font-bold transition-colors 2xl:px-3 ${isActive(href) ? "bg-primary/5 text-brand-800 shadow-sm ring-1 ring-primary/30 dark:bg-primary/15 dark:text-brand-300 dark:ring-brand-500/30" : "text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-[#262626] hover:text-primary dark:hover:text-brand-300"}`;
 
   return (
     <>
@@ -188,11 +191,11 @@ export function Navbar() {
         </aside>
       )}
 
-      {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className="fixed inset-0 top-[4.75rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] xl:hidden" />}
+      {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className={`fixed inset-0 top-[4.75rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] ${session ? "min-[1440px]:hidden" : "xl:hidden"}`} />}
       <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b-2 border-[#B5121B] bg-white/95 backdrop-blur transition-shadow duration-300 dark:border-[#404040] dark:bg-[#262626]/95 ${scrolled ? "shadow-[0_8px_24px_rgba(38,38,38,0.12)]" : "shadow-none"}`}>
-        <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[96rem] px-3 sm:px-6 lg:px-8">
           <div className="flex min-h-[4.75rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
-            <Link href="/" className="group min-w-0 shrink rounded-lg bg-white px-1 py-1 transition-colors focus-visible:outline-brand-700 dark:border-[#404040] dark:bg-[#FFFFFF]" aria-label="Anderson Palafoz — página inicial">
+            <Link href="/" className="group shrink-0 rounded-lg bg-white px-1 py-1 transition-colors focus-visible:outline-brand-700 dark:border-[#404040] dark:bg-[#FFFFFF]" aria-label="Anderson Palafoz — página inicial">
               <Image
                 src={BRAND_ASSETS.compact}
                 alt="Anderson Palafoz — Professor de Inglês"
@@ -201,15 +204,15 @@ export function Navbar() {
                 sizes="(max-width: 640px) 180px, 220px"
                 quality={85}
                 priority
-                className="h-8 w-auto max-w-[34vw] object-contain min-[380px]:h-9 sm:h-10 sm:max-w-none"
+                className="h-8 w-[122px] object-contain min-[380px]:h-9 min-[380px]:w-[137px] sm:h-10 sm:w-[152px] xl:w-[168px]"
               />
             </Link>
 
-            <div className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1.5" aria-label="Navegação principal">
+            <div className={`hidden shrink-0 items-center gap-0.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-1`} aria-label="Navegação principal">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)}>{link.label}</Link>)}
             </div>
 
-            <div className="hidden shrink-0 items-center gap-1.5 xl:flex 2xl:gap-2">
+            <div className={`hidden shrink-0 items-center gap-1.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-2`}>
               {/* Dropdown de Temas (Claro, Escuro, Sistema, Alto Contraste) */}
               <div className="relative" ref={themeDropdownRef}>
                 <button
@@ -222,7 +225,7 @@ export function Navbar() {
                   title="Alterar tema visual"
                 >
                   <Palette size={16} className="text-primary dark:text-brand-300" />
-                  <span className="hidden 2xl:inline">{themeMode === "light" ? "Claro" : themeMode === "dark" ? "Escuro" : themeMode === "contrast" ? "Alto Contraste" : "Automático"}</span>
+                  <span className="hidden min-[1700px]:inline">{themeMode === "light" ? "Claro" : themeMode === "dark" ? "Escuro" : themeMode === "contrast" ? "Alto Contraste" : "Automático"}</span>
                 </button>
 
                 {themeDropdownOpen && (
@@ -266,10 +269,10 @@ export function Navbar() {
                 </Link>
                 <NotificationBell />
                 {/* Links de Professor e Admin movidos estritamente para o dashboard conforme solicitado */}
-                <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#B5121B] px-3.5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LayoutDashboard size={15} /> Minha área</Link>
+                <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#B5121B] px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LayoutDashboard size={15} /> Minha área</Link>
                 
                 {/* Indicador de Ofensiva Diária (Streak) Dinâmico */}
-                <StreakBadge />
+                <span className="hidden min-[1700px]:inline-flex"><StreakBadge /></span>
 
                 {/* Menu de Avatar com Dropdown */}
                 <div className="relative ml-1" ref={dropdownRef}>
@@ -281,7 +284,7 @@ export function Navbar() {
                     aria-haspopup="menu"
                     aria-label="Menu da conta"
                   >
-                    <span className="max-w-20 truncate text-base font-bold text-foreground dark:text-muted-foreground 2xl:max-w-[100px]">{session.user?.name || "Conta"}</span>
+                    <span className="hidden max-w-20 truncate text-base font-bold text-foreground dark:text-muted-foreground min-[1700px]:block">{session.user?.name || "Conta"}</span>
                     {session.user?.image ? (
                       <Image src={session.user.image} alt={session.user?.name || "Avatar"} width={32} height={32} className="h-8 w-8 shrink-0 rounded-full object-cover" />
                     ) : (
@@ -321,12 +324,12 @@ export function Navbar() {
                   )}
                 </div>
               </> : <>
-                <Link href="/contato#experimental" onClick={() => track("trial_cta_click", { placement: "header" })} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-full border border-primary px-4 text-base font-black text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 min-[1440px]:inline-flex"><CalendarCheck2 size={16} /> Experimental gratuita</Link>
+                <Link href="/contato#experimental" onClick={() => track("trial_cta_click", { placement: "header" })} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-full border border-primary px-4 text-base font-black text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 min-[1440px]:inline-flex"><CalendarCheck2 size={16} /><span className="min-[1600px]:hidden">Experimental</span><span className="hidden min-[1600px]:inline">Experimental gratuita</span></Link>
                 <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>
               </>}
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden">
+            <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
               <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
                 {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
                 <span className="hidden min-[380px]:inline">{session ? "Minha área" : "Entrar"}</span>
@@ -359,9 +362,10 @@ export function Navbar() {
             </div>
           </div>
 
-          {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className="my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 xl:hidden">
+          {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
             {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-full bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
             <div className="grid gap-1 min-[560px]:grid-cols-2">
+              <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={linkClass("/")} onClick={() => setIsOpen(false)}>Início</Link>
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.label}</Link>)}
             </div>
             <div className="mt-3 grid gap-2 border-t border-border dark:border-border pt-3">

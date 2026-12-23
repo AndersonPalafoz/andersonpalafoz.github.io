@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { contactMessages } from "@/drizzle/schema";
 import { allowContactRequest } from "@/lib/contact-rate-limit";
+import { sendEmailNotification } from "@/lib/email";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const MAX_BODY_BYTES = 16_384;
 
@@ -31,6 +33,8 @@ export async function POST(req: Request) {
     const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
     const subject = typeof payload.subject === "string" ? payload.subject.trim() : "";
     const message = typeof payload.message === "string" ? payload.message.trim() : "";
+    const honeypot = typeof payload.website === "string" ? payload.website.trim() : "";
+    if (honeypot) return NextResponse.json({ success: true });
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     if (!name || name.length > 160 || !validEmail || email.length > 320 || !subject || subject.length > 160 || message.length < 10 || message.length > 5000) {
@@ -48,7 +52,19 @@ export async function POST(req: Request) {
     }
 
     const inserted = await db.insert(contactMessages).values({ name, email, subject, message }).returning();
-    return NextResponse.json({ success: true, message: inserted[0] });
+    const emailConfigured = Boolean(process.env.RESEND_API_KEY);
+    if (emailConfigured) {
+      const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      await Promise.allSettled([
+        sendEmailNotification({ to: CONTACT_EMAIL, subject: `[Site] ${subject} — ${name}`,
+          htmlContent: `<p><strong>${esc(name)}</strong> (${esc(email)}) enviou pelo site:</p><p>${esc(message).replace(/\n/g, "<br/>")}</p>`,
+          textContent: `${name} (${email}) enviou pelo site:\n\n${message}` }),
+        sendEmailNotification({ to: email, subject: "Recebi sua mensagem — Anderson Palafoz",
+          htmlContent: `<p>Olá, ${esc(name)}! Recebi sua mensagem pelo site e respondo em até 24 horas úteis.</p><p>Enquanto isso: <a href="https://andersonpalafoz.vercel.app/faq">perguntas frequentes</a> · <a href="https://andersonpalafoz.vercel.app/teste-de-nivel">teste de nível gratuito</a> · <a href="https://andersonpalafoz.vercel.app/planos">planos</a>.</p><p>Mensagem automática de confirmação. Seus dados são usados só para responder este contato.</p>`,
+          textContent: `Olá, ${name}! Recebi sua mensagem pelo site e respondo em até 24 horas úteis. FAQ: https://andersonpalafoz.vercel.app/faq — Mensagem automática de confirmação.` }),
+      ]);
+    }
+    return NextResponse.json({ success: true, message: inserted[0], emailConfirmation: emailConfigured });
   } catch (error) {
     console.error("Erro ao salvar mensagem de contato:", error);
     return NextResponse.json({ error: "Erro interno ao processar a mensagem." }, { status: 500 });

@@ -6,22 +6,22 @@
  * para a mesma rota em next.config.ts.
  */
 export const BRAND_ASSETS = {
-  horizontal: "/api/brand/logo-horizontal-v2.png",
-  vertical: "/api/brand/logo-principal-v2.png",
-  principal: "/api/brand/logo-principal-v2.png",
+  horizontal: "/api/brand/logo-horizontal-v3.png",
+  vertical: "/api/brand/logo-principal-v3.png",
+  principal: "/api/brand/logo-principal-v3.png",
   monochrome: "/api/brand/logo-monocromatica-v2.png",
-  faviconLight: "/api/brand/favicon-v2.png",
-  faviconDark: "/api/brand/favicon-v2.png",
-  compact: "/api/brand/logo-compacta-v2.png",
-  symbol: "/api/brand/logo-simbolo-v2.png",
+  faviconLight: "/api/brand/favicon-v3.png",
+  faviconDark: "/api/brand/favicon-v3.png",
+  compact: "/api/brand/logo-compacta-v3.png",
+  symbol: "/api/brand/logo-icone-azul-v3.png",
   redBackground: "/api/brand/logo-fundo-vermelho-v2.png",
   symbolRedBackground: "/api/brand/logo-simbolo-fundo-vermelho-v2.png",
-  iconBlue: "/api/brand/logo-icone-azul-v2.png",
+  iconBlue: "/api/brand/logo-icone-azul-v3.png",
   iconRed: "/api/brand/logo-icone-vermelho-v2.png",
   iconPWhiteRed: "/api/brand/logo-icone-p-branco-vermelho-v2.png",
   faviconPWhiteRed: "/api/brand/favicon-p-branco-vermelho-v2.png",
-  appleTouchIcon: "/api/brand/apple-touch-icon-v2.png",
-  faviconIco: "/api/brand/favicon.ico",
+  appleTouchIcon: "/api/brand/apple-touch-icon-v3.png",
+  faviconIco: "/api/brand/favicon-v3.ico",
   faviconPWhiteRedIco: "/api/brand/favicon-p-branco-vermelho.ico",
 } as const;
 

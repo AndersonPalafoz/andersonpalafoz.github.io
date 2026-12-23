@@ -73,6 +73,13 @@ const nextConfig: NextConfig = {
       { source: "/courses", destination: "/cursos", permanent: true },
       { source: "/materials", destination: "/materiais", permanent: true },
       { source: "/contact", destination: "/contato", permanent: true },
+      { source: "/objetivos", destination: "/cursos", permanent: false },
+      { source: "/experimental", destination: "/contato#experimental", permanent: false },
+      { source: "/precos", destination: "/planos", permanent: true },
+      { source: "/valores", destination: "/planos", permanent: true },
+      { source: "/teste", destination: "/teste-de-nivel", permanent: true },
+      { source: "/entrar", destination: "/login", permanent: true },
+      { source: "/certificado", destination: "/verificar", permanent: false },
       { source: "/dashboard/courses", destination: "/dashboard/cursos", permanent: false },
       { source: "/dashboard/activities", destination: "/dashboard/atividades", permanent: false },
       { source: "/dashboard/library", destination: "/dashboard/biblioteca", permanent: false },
@@ -85,7 +92,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/favicon.ico", destination: "/api/brand/favicon.ico" },
+        { source: "/favicon.ico", destination: "/api/brand/favicon-v3.ico" },
         { source: "/favicon-v1.png", destination: "/api/brand/favicon-v2.png" },
         { source: "/logo-horizontal.png", destination: "/api/brand/logo-horizontal-v2.png" },
         { source: "/logo-principal.png", destination: "/api/brand/logo-principal-v2.png" },

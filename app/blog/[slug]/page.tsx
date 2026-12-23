@@ -157,7 +157,7 @@ export default function BlogArticlePage({
 
         <article className="mt-8">
           {article.category && (
-            <span className="inline-flex rounded-lg border border-border bg-muted px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
+            <span className="inline-flex rounded-lg border border-border bg-muted px-3 py-1.5 text-base font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
               {article.category}
             </span>
           )}
@@ -178,12 +178,12 @@ export default function BlogArticlePage({
               </div>
             )}
             {comments.length > 0 ? (
-              <div className="flex items-center gap-1.5 text-warn-500 font-semibold bg-warn-50 px-3 py-1 rounded-lg text-xs dark:text-warn-300 dark:bg-warn-950/60">
+              <div className="flex items-center gap-1.5 text-warn-500 font-semibold bg-warn-50 px-3 py-1 rounded-lg text-base dark:text-warn-300 dark:bg-warn-950/60">
                 <Star size={14} className="fill-amber-500 text-amber-500" />
                 <span>{averageRating} ({comments.length} {comments.length === 1 ? "avaliação" : "avaliações"})</span>
               </div>
             ) : (
-              <span className="rounded-lg bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Sem avaliações ainda</span>
+              <span className="rounded-lg bg-muted px-3 py-1 text-base font-semibold text-muted-foreground">Sem avaliações ainda</span>
             )}
           </div>
 
@@ -310,7 +310,7 @@ export default function BlogArticlePage({
                         <div key={reply.id} className="rounded-lg bg-primary/5 p-4 dark:bg-brand-950/20">
                           <div className="flex flex-wrap items-center gap-2">
                             <strong className="text-base text-primary dark:text-brand-300">{reply.authorName}</strong>
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-primary px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white dark:bg-[#B5121B]"><CheckCircle2 size={11} /> Resposta do Professor</span>
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-primary px-2 py-0.5 text-base font-black uppercase tracking-wide text-white dark:bg-[#B5121B]"><CheckCircle2 size={11} /> Resposta do Professor</span>
                             <time className="text-base text-muted-foreground dark:text-muted-foreground">{new Date(reply.createdAt).toLocaleDateString("pt-BR")}</time>
                           </div>
                           <p className="mt-2 whitespace-pre-wrap text-base leading-6 text-foreground dark:text-muted-foreground">{reply.message}</p>
