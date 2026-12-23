@@ -13,6 +13,10 @@ const loaders = {
 
 type CoverSlug = keyof typeof loaders;
 
+// Idem /api/brand: capa imutável e versionada pelo slug, decodifica uma
+// vez por processo em vez de a cada requisição.
+const decodedCache = new Map<CoverSlug, Uint8Array<ArrayBuffer>>();
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ slug: string }> },
@@ -20,9 +24,13 @@ export async function GET(
   const { slug } = await context.params;
   const loader = loaders[slug as CoverSlug];
   if (!loader) return new Response("Not found", { status: 404 });
-  const dataUri = await loader();
-  const base64 = dataUri.slice(dataUri.indexOf(",") + 1);
-  const bytes = Buffer.from(base64, "base64");
+  let bytes = decodedCache.get(slug as CoverSlug);
+  if (!bytes) {
+    const dataUri = await loader();
+    const base64 = dataUri.slice(dataUri.indexOf(",") + 1);
+    bytes = Uint8Array.from(Buffer.from(base64, "base64"));
+    decodedCache.set(slug as CoverSlug, bytes);
+  }
   return new Response(bytes, {
     headers: {
       "Content-Type": "image/jpeg",

@@ -88,14 +88,14 @@ export default function WishlistPage() {
         <p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">Cursos e materiais que você quer estudar depois ficam guardados aqui.</p>
       </header>
 
-      <section aria-label="Filtros da lista de desejos" className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card md:flex-row">
+      <section aria-label="Filtros da lista de desejos" className="flex flex-col items-center justify-between gap-4 rounded-lg border border-border bg-white p-4 shadow-sm dark:border-border dark:bg-card md:flex-row">
         <div className="relative w-full md:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
           <Input
             placeholder="Buscar por título..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="rounded-xl border-border pl-10 bg-background text-foreground"
+            className="rounded-lg border-border pl-10 bg-background text-foreground"
           />
         </div>
         <div className="flex w-full flex-wrap gap-2 md:w-auto">
@@ -103,7 +103,7 @@ export default function WishlistPage() {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`min-h-11 rounded-full px-4 py-2 text-base font-bold transition ${
+              className={`min-h-11 rounded-lg px-4 py-2 text-base font-bold transition ${
                 selectedCategory === category
                   ? "bg-primary text-white shadow-sm"
                   : "bg-muted text-muted-foreground dark:text-muted-foreground hover:bg-muted/80"
@@ -116,7 +116,7 @@ export default function WishlistPage() {
       </section>
 
       {loading ? (
-        <div className="flex justify-center rounded-2xl border border-border bg-white dark:border-border dark:bg-card p-12">
+        <div className="flex justify-center rounded-lg border border-border bg-white dark:border-border dark:bg-card p-12">
           <Loader2 className="animate-spin text-primary" size={32} />
         </div>
       ) : filteredItems.length === 0 ? (
@@ -126,7 +126,7 @@ export default function WishlistPage() {
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map(({ id, course }) => course && (
-            <article key={id} className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-white dark:border-border dark:bg-card shadow-sm transition hover:shadow-md">
+            <article key={id} className="group flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-white dark:border-border dark:bg-card shadow-sm transition hover:shadow-sm">
               <div>
                 <div className="relative h-48 overflow-hidden bg-primary/5 dark:bg-brand-950/20">
                   {course.imageUrl ? (
@@ -141,11 +141,11 @@ export default function WishlistPage() {
                     onClick={() => void remove(course.id, course.title)}
                     disabled={removing === course.id}
                     aria-label={`Remover ${course.title}`}
-                    className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-background/90 text-primary shadow-md transition hover:bg-background disabled:opacity-50"
+                    className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg border-2 border-[#8F0E15] bg-background/95 text-[#8F0E15] shadow-sm transition hover:bg-[#8F0E15] hover:text-white disabled:opacity-50"
                   >
                     {removing === course.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} className="text-primary" />}
                   </button>
-                  <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-base font-bold text-white">
+                  <span className="absolute bottom-3 left-3 rounded-lg bg-black/70 px-3 py-1 text-base font-bold text-white">
                     {course.level}
                   </span>
                 </div>
@@ -159,15 +159,15 @@ export default function WishlistPage() {
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant="destructive"
                     onClick={() => void remove(course.id, course.title)}
                     disabled={removing === course.id}
-                    className="min-h-11 rounded-full text-base gap-1 border-border text-primary hover:bg-primary/5 dark:hover:bg-primary/15"
+                    className="min-h-11 rounded-lg text-base gap-1"
                   >
                     {removing === course.id ? <Loader2 className="animate-spin" size={13} /> : <Trash2 size={13} />} Remover
                   </Button>
                   <Link href={`/cursos/${course.id}`}>
-                    <Button size="sm" className="min-h-11 gap-1 rounded-full bg-primary text-base text-white hover:bg-primary/90">
+                    <Button size="sm" className="min-h-11 gap-1 rounded-lg bg-primary text-base text-white hover:bg-[#8F0E15]">
                       {course.isFree ? "Ver curso" : "Comprar Agora"} <ShoppingCart size={14} />
                     </Button>
                   </Link>

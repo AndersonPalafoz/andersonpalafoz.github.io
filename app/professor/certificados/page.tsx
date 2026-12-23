@@ -38,7 +38,7 @@ export default async function ProfessorCertificatesPage() {
           </div>
           <Link
             href="/professor"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-3 text-base font-bold text-foreground transition hover:border-primary/25 hover:bg-muted"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-3 text-base font-bold text-foreground transition hover:border-primary/25 hover:bg-muted"
           >
             <ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel
           </Link>

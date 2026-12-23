@@ -22,9 +22,15 @@ const loaders = {
   "apple-touch-icon-v3.png": () => import("@/lib/brand-data/apple-touch-icon-v3"),
   "favicon-v3.ico": () => import("@/lib/brand-data/favicon-v3-ico"),
   "favicon-p-branco-vermelho.ico": () => import("@/lib/brand-data/favicon-p-branco-vermelho"),
+  "og-anderson-palafoz.png": () => import("@/lib/brand-data/og-anderson-palafoz"),
 } as const;
 
 type BrandAsset = keyof typeof loaders;
+
+// Bytes decodificados ficam em memória do processo: a logo é pedida em
+// toda página e decodificar base64 a cada requisição é CPU repetida no
+// servidor sem nenhum ganho (o arquivo é imutável e versionado no nome).
+const decodedCache = new Map<BrandAsset, Uint8Array<ArrayBuffer>>();
 
 export async function GET(
   _request: Request,
@@ -33,8 +39,12 @@ export async function GET(
   const { asset } = await context.params;
   const loader = loaders[asset as BrandAsset];
   if (!loader) return new Response("Not found", { status: 404 });
-  const { base64 } = await loader();
-  const bytes = Buffer.from(base64, "base64");
+  let bytes = decodedCache.get(asset as BrandAsset);
+  if (!bytes) {
+    const { base64 } = await loader();
+    bytes = Uint8Array.from(Buffer.from(base64, "base64"));
+    decodedCache.set(asset as BrandAsset, bytes);
+  }
   return new Response(bytes, {
     headers: {
       "Content-Type": asset.endsWith(".ico") ? "image/x-icon" : "image/png",

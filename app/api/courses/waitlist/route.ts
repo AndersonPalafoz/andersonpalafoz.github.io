@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { courses, users } from "@/drizzle/schema";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
+import { readLimitedJsonObject } from "@/lib/api-body";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json().catch(() => null);
+    const parsed = await readLimitedJsonObject(request, 4096);
+    if (!parsed.ok && parsed.status === 413) {
+      return NextResponse.json({ error: parsed.error }, { status: 413 });
+    }
+    const body = parsed.ok ? parsed.value : null;
     const courseId = Number(body?.courseId);
     if (!Number.isInteger(courseId) || courseId <= 0) {
       return NextResponse.json({ error: "ID do curso inválido." }, { status: 400 });

@@ -7,6 +7,7 @@ import { sendEmailNotification } from "@/lib/email";
 import { isPasswordAcceptable, hashPassword } from "@/lib/password";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 import { bumpSessionVersion } from "@/lib/session-version";
+import { readLimitedJsonObject, stringField } from "@/lib/api-body";
 
 function hashToken(token: string) { return createHash("sha256").update(token).digest("hex"); }
 
@@ -43,8 +44,9 @@ export async function POST(request: Request) {
     const ip = getRequestIp(request.headers);
     if (!(await allowLimitedRequest("password-recovery-ip", ip, 20))) return recoveryResponse();
 
-    const { email } = await request.json();
-    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const parsed = await readLimitedJsonObject(request, 4096);
+    if (!parsed.ok) return recoveryResponse();
+    const normalizedEmail = stringField(parsed.value, "email").trim().toLowerCase();
     if (normalizedEmail.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return recoveryResponse();
     if (!(await allowLimitedRequest("password-recovery-email", normalizedEmail, 3))) return recoveryResponse();
 
@@ -82,9 +84,12 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const { token, password } = await request.json();
-    if (!isPasswordAcceptable(String(password || ""))) return NextResponse.json({ error: "A senha deve ter entre 12 e 128 caracteres, com letra maiúscula, número e símbolo." }, { status: 400 });
-    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return NextResponse.json({ error: "Token inválido ou expirado." }, { status: 400 });
+    const parsed = await readLimitedJsonObject(request, 4096);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    const token = stringField(parsed.value, "token");
+    const password = stringField(parsed.value, "password");
+    if (!isPasswordAcceptable(password)) return NextResponse.json({ error: "A senha deve ter entre 12 e 128 caracteres, com letra maiúscula, número e símbolo." }, { status: 400 });
+    if (!/^[a-f0-9]{64}$/.test(token)) return NextResponse.json({ error: "Token inválido ou expirado." }, { status: 400 });
     // A validação do token não tinha limite de tentativas. Limita por IP e por
     // token (mesmo padrão do POST e do login), sem quebrar o fluxo legítimo:
     // o token tem 256 bits, expira em 30 min e só pode ser usado uma vez.
@@ -100,7 +105,7 @@ export async function PUT(request: Request) {
       if (!reset) return "invalid" as const;
 
       const [updatedUser] = await tx.update(users)
-        .set({ passwordHash: hashPassword(String(password)), mustChangePassword: false, updatedAt: new Date() })
+        .set({ passwordHash: hashPassword(password), mustChangePassword: false, updatedAt: new Date() })
         .where(and(
           eq(users.id, reset.userId),
           inArray(users.loginMethod, ["credentials", "external-password", "admin-created"]),

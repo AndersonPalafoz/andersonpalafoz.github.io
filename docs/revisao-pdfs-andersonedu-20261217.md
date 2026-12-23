@@ -1,4 +1,10 @@
-# Revisão de PDFs AndersonEdu — 17/12/2026
+# Revisão de PDFs — 17/12/2026 (documento histórico)
+
+> Nota de marca (23/12/2026): o título original deste arquivo usava
+> "AndersonEdu", exploração antiga de rebranding descartada pelo Anderson
+> em 20/12/2026. A marca é **Anderson Palafoz — Professor de Inglês**
+> (ver `docs/marca-anderson-palafoz.md`). O nome do arquivo foi mantido
+> para não quebrar referências; o conteúdo abaixo é o registro da época.
 
 Esta branch é apenas para revisão. Não fazer merge nem publicar sem aprovação.
 

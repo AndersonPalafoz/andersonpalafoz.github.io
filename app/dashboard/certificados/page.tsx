@@ -20,7 +20,7 @@ export default async function DashboardCertificatesPage() {
     <div className="site-shell min-h-screen bg-muted/60 pb-16 text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border bg-white dark:border-border dark:bg-card">
         <div className="page-container py-8">
-          <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground dark:text-muted-foreground hover:text-primary">
+          <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-muted-foreground dark:text-muted-foreground hover:text-[#8F0E15]">
             <ArrowLeft size={16} /> Voltar ao Dashboard
           </Link>
           <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -31,7 +31,7 @@ export default async function DashboardCertificatesPage() {
               <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Meus certificados</h1>
               <p className="mt-1.5 text-base text-muted-foreground dark:text-muted-foreground">Seu certificado é gerado automaticamente, em um único modelo, quando você conclui o curso.</p>
             </div>
-            <div className="flex items-center gap-2 rounded-2xl border border-success-500/30 bg-success-500/10 px-4 py-3 text-base font-bold text-success-800 dark:text-success-200">
+            <div className="flex items-center gap-2 rounded-lg border border-success-500/30 bg-success-500/10 px-4 py-3 text-base font-bold text-success-800 dark:text-success-200">
               <ShieldCheck size={16} aria-hidden="true" className="shrink-0 text-success-600" />
               <span>Documento digital verificável pelo código ou QR.</span>
             </div>

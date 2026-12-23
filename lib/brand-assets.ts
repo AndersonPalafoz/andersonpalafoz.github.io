@@ -30,6 +30,7 @@ export const BRAND_ASSETS = {
   appleTouchIcon: "/api/brand/apple-touch-icon-v3.png",
   faviconIco: "/api/brand/favicon-v3.ico",
   faviconPWhiteRedIco: "/api/brand/favicon-p-branco-vermelho.ico",
+  og: "/api/brand/og-anderson-palafoz.png",
 } as const;
 
 export const BRAND_ASSET_URLS = BRAND_ASSETS;

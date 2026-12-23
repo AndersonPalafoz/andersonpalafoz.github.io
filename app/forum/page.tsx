@@ -37,26 +37,32 @@ export default function ForumPage() {
   const [likingId, setLikingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
-  const loadPosts = useCallback(async () => {
+  const loadPosts = useCallback(async (append = false) => {
     try {
-      setLoading(true);
+      if (append) setLoadingMore(true); else setLoading(true);
       setError(null);
       const params = new URLSearchParams();
       if (searchTerm.trim()) params.set("search", searchTerm.trim());
       if (selectedCategory !== "Todos") params.set("category", selectedCategory);
+      params.set("limit", "12");
+      params.set("offset", String(append ? posts.length : 0));
       const response = await fetch(`/api/forum?${params.toString()}`, { cache: "no-store" });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || "Não foi possível carregar o fórum.");
-      setPosts(body.posts || []);
+      setPosts((current) => append ? [...current, ...(body.posts || [])] : (body.posts || []));
+      setHasMore(Boolean(body.pagination?.hasMore));
       if (Array.isArray(body.categories) && body.categories.length) setCategories(["Todos", ...body.categories]);
     } catch (cause) {
       setPosts([]);
       setError(cause instanceof Error ? cause.message : "Não foi possível carregar os tópicos persistidos.");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
-  }, [searchTerm, selectedCategory]);
+  }, [searchTerm, selectedCategory, posts.length]);
 
   useEffect(() => {
     const timer = window.setTimeout(loadPosts, 180);
@@ -104,7 +110,7 @@ export default function ForumPage() {
       setNewContent("");
       setIsModalOpen(false);
       setNotice("Tópico enviado para moderação. Ele aparecerá publicamente após aprovação.");
-      await loadPosts();
+      await loadPosts(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível publicar o tópico.");
     } finally {
@@ -114,7 +120,7 @@ export default function ForumPage() {
 
   return (
     <div className="page-container py-8 sm:py-10 space-y-8">
-      <div className="rounded-3xl bg-primary p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="rounded-lg bg-primary p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider"><MessageSquare size={15} /> Pergunte aqui</div>
           <h1 className="text-3xl font-black tracking-tight">Fórum: dúvidas e prática de inglês</h1>
@@ -168,7 +174,9 @@ export default function ForumPage() {
         </div>
       )}
 
-      {isModalOpen && <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsModalOpen(false); }}><div role="dialog" aria-modal="true" aria-labelledby="forum-dialog-title" className="modal-panel w-full max-w-lg rounded-3xl border border-border bg-background p-6 shadow-2xl space-y-6"><div className="flex items-center justify-between border-b border-border pb-4"><h3 id="forum-dialog-title" className="text-lg font-black text-foreground">Nova Discussão ou Dúvida</h3><button type="button" onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">Fechar</button></div><form onSubmit={handleCreatePost} className="space-y-4"><label htmlFor="forum-title" className="sr-only">Título da discussão</label><input id="forum-title" type="text" required minLength={3} maxLength={200} placeholder="Título da dúvida ou dica" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground" /><label htmlFor="forum-category" className="sr-only">Categoria da discussão</label><select id="forum-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground">{categories.filter((category) => category !== "Todos").map((category) => <option key={category} value={category}>{category}</option>)}</select><label htmlFor="forum-content" className="sr-only">Conteúdo da discussão</label><textarea id="forum-content" rows={5} required minLength={3} maxLength={10000} placeholder="Escreva sua dúvida ou compartilhe sua dica..." value={newContent} onChange={(event) => setNewContent(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground resize-none" /><p className="text-xs text-muted-foreground">O envio exige uma sessão autenticada e será encaminhado para moderação.</p><div className="flex justify-end gap-3 pt-3 border-t border-border"><button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-full text-xs font-bold text-muted-foreground hover:bg-muted">Cancelar</button><button type="submit" disabled={submitting} className="bg-primary disabled:opacity-60 text-white px-6 py-2 rounded-full text-xs font-bold">{submitting ? "Enviando…" : "Enviar para moderação"}</button></div></form></div></div>}
+      {hasMore && !loading && <div className="flex justify-center"><button type="button" disabled={loadingMore} onClick={() => void loadPosts(true)} className="btn-secondary inline-flex min-h-12 items-center justify-center px-6 disabled:opacity-50">{loadingMore ? "Carregando…" : "Carregar mais tópicos"}</button></div>}
+
+      {isModalOpen && <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsModalOpen(false); }}><div role="dialog" aria-modal="true" aria-labelledby="forum-dialog-title" className="modal-panel w-full max-w-lg rounded-lg border border-border bg-background p-6 shadow-2xl space-y-6"><div className="flex items-center justify-between border-b border-border pb-4"><h3 id="forum-dialog-title" className="text-lg font-black text-foreground">Nova Discussão ou Dúvida</h3><button type="button" onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">Fechar</button></div><form onSubmit={handleCreatePost} className="space-y-4"><label htmlFor="forum-title" className="sr-only">Título da discussão</label><input id="forum-title" type="text" required minLength={3} maxLength={200} placeholder="Título da dúvida ou dica" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground" /><label htmlFor="forum-category" className="sr-only">Categoria da discussão</label><select id="forum-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground">{categories.filter((category) => category !== "Todos").map((category) => <option key={category} value={category}>{category}</option>)}</select><label htmlFor="forum-content" className="sr-only">Conteúdo da discussão</label><textarea id="forum-content" rows={5} required minLength={3} maxLength={10000} placeholder="Escreva sua dúvida ou compartilhe sua dica..." value={newContent} onChange={(event) => setNewContent(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground resize-none" /><p className="text-xs text-muted-foreground">O envio exige uma sessão autenticada e será encaminhado para moderação.</p><div className="flex justify-end gap-3 pt-3 border-t border-border"><button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-full text-xs font-bold text-muted-foreground hover:bg-muted">Cancelar</button><button type="submit" disabled={submitting} className="bg-primary disabled:opacity-60 text-white px-6 py-2 rounded-lg text-xs font-bold">{submitting ? "Enviando…" : "Enviar para moderação"}</button></div></form></div></div>}
     </div>
   );
 }

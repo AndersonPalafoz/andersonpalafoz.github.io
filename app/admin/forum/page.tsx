@@ -124,20 +124,20 @@ export default function AdminForumModerationPage() {
         <div className="surface-card px-4 py-3 text-xs font-bold text-foreground">{pendingCount} pendente(s) nesta consulta</div>
       </div>
 
-      {notice && <div role="status" className="rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-xs font-bold text-success-800">{notice}</div>}
-      {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-brand-800">{error}</div>}
+      {notice && <div role="status" className="rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-xs font-bold text-success-800">{notice}</div>}
+      {error && <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-brand-800">{error}</div>}
 
       <div className="surface-card p-4 flex flex-col sm:flex-row gap-3">
         <label className="relative flex-1">
           <span className="sr-only">Pesquisar tópicos</span>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar por título ou conteúdo" className="w-full rounded-xl border border-border bg-background pl-9 pr-3 py-2.5 text-sm text-foreground" />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar por título ou conteúdo" className="w-full rounded-lg border border-border bg-background pl-9 pr-3 py-2.5 text-sm text-foreground" />
         </label>
-        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | ForumStatus)} className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground">
+        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | ForumStatus)} className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground">
           <option value="all">Todos os status</option>
           {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
-        <button type="button" onClick={loadPosts} className="rounded-full border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-muted">Atualizar</button>
+        <button type="button" onClick={loadPosts} className="rounded-lg border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-muted">Atualizar</button>
       </div>
 
       {loading ? (
@@ -151,8 +151,8 @@ export default function AdminForumModerationPage() {
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <span className="rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-bold text-primary">{post.category}</span>
-                    <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{statusLabels[post.status]}</span>
+                    <span className="rounded-lg bg-primary/5 px-2.5 py-1 text-[11px] font-bold text-primary">{post.category}</span>
+                    <span className="rounded-lg bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{statusLabels[post.status]}</span>
                   </div>
                   {editingId === post.id ? (
                     <input value={editDraft.title} onChange={(event) => setEditDraft((draft) => ({ ...draft, title: event.target.value }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-lg font-black text-foreground" />
@@ -175,15 +175,15 @@ export default function AdminForumModerationPage() {
               <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                 {editingId === post.id ? (
                   <>
-                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
-                    <button type="button" onClick={() => setEditingId(null)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-foreground"><XCircle size={14} /> Cancelar</button>
+                    <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, editDraft, "Tópico editado e salvo.")} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><Check size={14} /> Salvar edição</button>
+                    <button type="button" onClick={() => setEditingId(null)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground"><XCircle size={14} /> Cancelar</button>
                   </>
                 ) : (
                   <>
-                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex items-center gap-1.5 rounded-full bg-success-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
-                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
-                    <button type="button" onClick={() => startEdit(post)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"><Edit3 size={14} /> Editar</button>
-                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => rejectPost(post.id)} className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
+                    {post.status === "pending" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "approved" }, "Tópico aprovado e registrado.")} className="inline-flex items-center gap-1.5 rounded-lg bg-success-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Aprovar</button>}
+                    {post.status === "approved" && <button type="button" disabled={savingId === post.id} onClick={() => updatePost(post.id, { status: "resolved" }, "Tópico marcado como resolvido.")} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"><CheckCircle2 size={14} /> Resolver</button>}
+                    <button type="button" onClick={() => startEdit(post)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"><Edit3 size={14} /> Editar</button>
+                    {post.status !== "rejected" && <button type="button" disabled={savingId === post.id} onClick={() => rejectPost(post.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Rejeitar</button>}
                   </>
                 )}
                 {savingId === post.id && <Loader2 size={16} className="animate-spin text-muted-foreground self-center" />}

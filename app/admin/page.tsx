@@ -148,7 +148,7 @@ export default function AdminDashboardPage() {
         <div role="alert" className="surface-card border border-primary/25 bg-primary/5 p-6 text-brand-900 rounded-lg">
           <h1 className="text-lg font-black">Não foi possível carregar os dados administrativos</h1>
           <p className="mt-2 break-words text-base">{error}</p>
-          <button type="button" onClick={() => window.location.reload()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-bold text-white hover:bg-primary/90">Tentar novamente</button>
+          <button type="button" onClick={() => window.location.reload()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-bold text-white hover:bg-[#8F0E15]">Tentar novamente</button>
         </div>
       </div>
     );
@@ -182,7 +182,7 @@ export default function AdminDashboardPage() {
       { href: "/admin/matriculas", label: "Matrículas", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
       { href: "/admin/liberacao-acesso", label: "Liberação de acesso", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
     ] : []),
-    { href: "/admin/cursos", label: "Gerenciar cursos", mobile: true, wideMobile: true, tone: "border-transparent bg-primary text-primary-foreground shadow-sm shadow-primary/20" },
+    { href: "/admin/cursos", label: "Gerenciar cursos", mobile: true, wideMobile: true, tone: "border-transparent bg-primary text-primary-foreground shadow-sm" },
   ];
 
   if (previewRole === "professor") {
@@ -199,7 +199,7 @@ export default function AdminDashboardPage() {
                 ["/professor/turmas-externas", "Turmas e alunos"],
                 ["/professor/tarefas", "Tarefas e correções"],
                 ["/professor/progresso-aulas", "Progresso e speaking"],
-              ].map(([href, label]) => <Link key={href} href={href} className="flex min-h-14 items-center rounded-lg border border-brand-100 bg-brand-50 px-4 py-4 text-base font-black text-stone-800 transition hover:bg-brand-50 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
+              ].map(([href, label]) => <Link key={href} href={href} className="flex min-h-14 items-center rounded-lg border border-brand-100 bg-brand-50 px-4 py-4 text-base font-black text-stone-800 transition hover:border-[#B5121B]/50 hover:bg-brand-100 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
             </div>
           </section>
         </div>
@@ -222,11 +222,11 @@ export default function AdminDashboardPage() {
               Painel do {roleLabel(visibleRole)} — {superadmin ? "pagamentos, pessoas, blog, materiais e todas as operações acadêmicas." : "pessoas, cursos, turmas, avaliações, certificados e moderação."}
             </p>
           </div>
-          <div className="relative z-[1] min-w-0 rounded-lg border border-white/70 bg-card/70 p-3 shadow-sm backdrop-blur dark:border-white/10 dark:bg-background/20">
+          <div className="relative z-[1] min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm dark:border-border">
             <p className="px-1 pb-2 text-base font-black uppercase tracking-[0.08em] text-muted-foreground">Ações frequentes</p>
             <div className="admin-action-grid grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-2">
-              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-14 min-w-0 items-center rounded-lg border px-3 py-3 text-base font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${action.tone}`}><span className="break-words">{action.label}</span></Link>)}
-              <Link href="/professor/turmas-externas/alunos" className="flex min-h-14 min-w-0 items-center rounded-lg border border-success-200 bg-success-50 px-3 py-3 text-base font-bold leading-tight text-success-800 transition hover:-translate-y-0.5 hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span>Turmas e avaliações</span></Link>
+              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-14 min-w-0 items-center rounded-lg border px-3 py-3 text-base font-bold leading-tight transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${action.tone}`}><span className="break-words">{action.label}</span></Link>)}
+              <Link href="/professor/turmas-externas/alunos" className="flex min-h-14 min-w-0 items-center rounded-lg border border-success-200 bg-success-50 px-3 py-3 text-base font-bold leading-tight text-success-800 transition hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span>Turmas e avaliações</span></Link>
             </div>
           </div>
         </section>
@@ -234,7 +234,7 @@ export default function AdminDashboardPage() {
         {proximoPasso && (
           <section aria-label="Seu próximo passo" className="flex min-w-0 flex-col gap-4 rounded-lg border-l-8 border-l-[#B5121B] on-brand bg-[#0B1F3A] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="min-w-0">
-              <p className="text-base font-black uppercase tracking-[0.08em] text-white/70">Seu próximo passo</p>
+              <p className="text-base font-black uppercase tracking-[0.08em] text-white/85">Seu próximo passo</p>
               <h2 className="mt-1 break-words text-xl font-black leading-snug text-white sm:text-2xl">{proximoPasso.titulo}</h2>
               <p className="mt-1 break-words text-base leading-6 text-white/85">{proximoPasso.descricao}</p>
             </div>

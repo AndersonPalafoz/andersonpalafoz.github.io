@@ -15,7 +15,7 @@ describe("boletim externo em smartphones", () => {
   });
 
   it("mantém notas, frequência e identificadores em cartões que aceitam conteúdo longo", () => {
-    expect(reportPage).toContain('article key={idx} className="space-y-4 rounded-3xl');
+    expect(reportPage).toContain('article key={idx} className="space-y-4 rounded-lg');
     expect(reportPage).toContain('min-w-0 flex-1');
     expect(reportPage).toContain('shrink-0 whitespace-nowrap font-black text-primary');
     expect(reportPage).toContain('flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between');

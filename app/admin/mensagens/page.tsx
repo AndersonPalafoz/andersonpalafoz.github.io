@@ -123,7 +123,7 @@ export default function AdminMessagesPage() {
     <div className="min-h-screen bg-background py-12 px-4 md:px-8 lg:px-12">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-2xl shadow-sm border border-border">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-lg shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Link href="/admin" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
@@ -139,7 +139,7 @@ export default function AdminMessagesPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-xl bg-primary/10 dark:bg-brand-950/50 px-4 py-2 text-sm font-bold text-primary dark:text-brand-300">
+            <span className="inline-flex items-center gap-2 rounded-lg bg-primary/10 dark:bg-brand-950/50 px-4 py-2 text-sm font-bold text-primary dark:text-brand-300">
               <Mail size={16} /> {unreadCount} {unreadCount === 1 ? "não lida" : "não lidas"}
             </span>
           </div>
@@ -154,26 +154,26 @@ export default function AdminMessagesPage() {
               placeholder="Buscar por nome, email, assunto ou termo..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-card-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm"
+              className="w-full h-11 pl-10 pr-4 rounded-lg border border-border bg-card text-card-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm"
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
             <Filter size={16} className="text-muted-foreground" />
             <button
               onClick={() => setFilterStatus("all")}
-              className={`px-4 py-2 rounded-full text-sm font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "all" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Todas ({messages.length})
             </button>
             <button
               onClick={() => setFilterStatus("unread")}
-              className={`px-4 py-2 rounded-full text-sm font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "unread" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Não lidas ({unreadCount})
             </button>
             <button
               onClick={() => setFilterStatus("read")}
-              className={`px-4 py-2 rounded-full text-sm font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 rounded-lg text-sm font-bold transition ${filterStatus === "read" ? "bg-primary text-white" : "bg-card border border-border text-foreground hover:bg-muted"}`}
             >
               Lidas ({messages.length - unreadCount})
             </button>
@@ -183,7 +183,7 @@ export default function AdminMessagesPage() {
         {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* List */}
-          <div className="lg:col-span-5 bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
+          <div className="lg:col-span-5 bg-card border border-border rounded-lg shadow-sm overflow-hidden">
             <div className="p-4 border-b border-border bg-muted/40 font-bold text-sm text-foreground flex items-center justify-between">
               <span>Mensagens Recebidas</span>
               <span className="text-xs text-muted-foreground">{filteredMessages.length} exibidas</span>
@@ -217,7 +217,7 @@ export default function AdminMessagesPage() {
                     <h4 className="text-sm font-bold text-foreground truncate mb-1">{msg.subject}</h4>
                     <p className="text-xs text-muted-foreground line-clamp-1">{msg.message}</p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${msg.isRead ? "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" : "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300"}`}>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-lg font-bold ${msg.isRead ? "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" : "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300"}`}>
                         {msg.isRead ? "Lida" : "Nova"}
                       </span>
                       <span className="text-xs text-muted-foreground truncate">{msg.email}</span>
@@ -229,7 +229,7 @@ export default function AdminMessagesPage() {
           </div>
 
           {/* Detail / Reply Panel */}
-          <div className="lg:col-span-7 bg-card border border-border rounded-2xl shadow-sm p-6 md:p-8">
+          <div className="lg:col-span-7 bg-card border border-border rounded-lg shadow-sm p-6 md:p-8">
             {selectedMessage ? (
               <div className="space-y-6">
                 <div className="flex items-start justify-between border-b border-border pb-6">
@@ -244,7 +244,7 @@ export default function AdminMessagesPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleToggleRead(selectedMessage.id, selectedMessage.isRead)}
-                      className="px-3 py-1.5 rounded-full border border-border text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-bold text-foreground hover:bg-muted transition"
                     >
                       {selectedMessage.isRead ? "Marcar como não lida" : "Marcar como lida"}
                     </button>
@@ -257,12 +257,12 @@ export default function AdminMessagesPage() {
                   </div>
                 </div>
 
-                <div className="bg-muted/40 p-6 rounded-2xl border border-border/60 space-y-3">
+                <div className="bg-muted/40 p-6 rounded-lg border border-border/60 space-y-3">
                   <span className="text-xs font-semibold text-muted-foreground block">Mensagem enviada em {new Date(selectedMessage.createdAt).toLocaleString("pt-BR")}:</span>
                   <p className="text-foreground whitespace-pre-wrap leading-relaxed text-sm">{selectedMessage.message}</p>
                 </div>
                 {selectedMessage.adminReply && (
-                  <div className="rounded-2xl border border-success-200 bg-success-50 p-6 dark:border-success-900/60 dark:bg-success-950/20">
+                  <div className="rounded-lg border border-success-200 bg-success-50 p-6 dark:border-success-900/60 dark:bg-success-950/20">
                     <span className="text-xs font-semibold text-success-800 dark:text-success-300 block">Resposta interna registrada{selectedMessage.repliedAt ? ` em ${new Date(selectedMessage.repliedAt).toLocaleString("pt-BR")}` : ""}:</span>
                     <p className="mt-2 text-sm leading-relaxed text-success-950 whitespace-pre-wrap dark:text-success-100">{selectedMessage.adminReply}</p>
                   </div>
@@ -284,21 +284,21 @@ export default function AdminMessagesPage() {
                       onChange={(e) => setReplyText(e.target.value)}
                       placeholder="Escreva sua resposta profissional..."
                       required
-                      className="w-full rounded-xl border border-border bg-background p-4 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 resize-y"
+                      className="w-full rounded-lg border border-border bg-background p-4 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 resize-y"
                     />
                   </div>
                   <div className="flex justify-end gap-3">
                     <button
                       type="button"
                       onClick={() => setReplyText("")}
-                      className="px-5 py-2.5 rounded-full border border-border text-sm font-bold text-foreground hover:bg-muted transition"
+                      className="px-5 py-2.5 rounded-lg border border-border text-sm font-bold text-foreground hover:bg-muted transition"
                     >
                       Limpar
                     </button>
                     <button
                       type="submit"
                       disabled={replying || !replyText.trim()}
-                      className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-full text-sm font-bold transition shadow-md shadow-primary/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 bg-primary hover:bg-[#8F0E15] text-white px-6 py-2.5 rounded-lg text-sm font-bold transition shadow-sm disabled:opacity-50"
                     >
                       {replying ? <><Loader2 size={16} className="animate-spin" /> Registrando resposta...</> : <><Reply size={16} /> Registrar resposta</>}
                     </button>

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { Clock, ShieldAlert } from "lucide-react";
+import { useModalA11y } from "@/components/use-modal-a11y";
 
 const DEFAULT_INACTIVITY_MINUTES = 20;
 const WARNING_BEFORE_MS = 60 * 1000; // Aviso 1 minuto antes
@@ -93,30 +94,32 @@ export function InactivityMonitor() {
     };
   }, [resetTimers, showWarning, status]);
 
+  const panelRef = useModalA11y(status === "authenticated" && showWarning, resetTimers);
+
   if (status !== "authenticated" || !showWarning) return null;
 
   return (
-    <div className="modal-overlay animate-fade-in" role="dialog" aria-modal="true">
-      <div className="modal-panel bg-white dark:bg-card border-2 border-warn-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-center">
+    <div className="modal-overlay animate-fade-in" role="presentation">
+      <div ref={panelRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="inactivity-title" aria-describedby="inactivity-description" className="modal-panel outline-none bg-white dark:bg-card border-2 border-warn-500 rounded-lg p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-center">
         <div className="w-16 h-16 rounded-2xl bg-warn-100 text-warn-600 dark:bg-warn-950/60 dark:text-warn-400 mx-auto flex items-center justify-center animate-pulse">
-          <ShieldAlert size={32} />
+          <ShieldAlert size={32} aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h3 className="text-xl font-black text-foreground dark:text-foreground">Inatividade Detectada</h3>
-          <p className="text-xs text-muted-foreground dark:text-muted-foreground leading-relaxed">
+          <h3 id="inactivity-title" className="text-xl font-black text-foreground dark:text-foreground">Inatividade Detectada</h3>
+          <p id="inactivity-description" className="text-base text-muted-foreground dark:text-muted-foreground leading-relaxed">
             Para proteger sua conta, você será desconectado automaticamente por inatividade em:
           </p>
         </div>
 
-        <div className="text-4xl font-black text-primary flex items-center justify-center gap-2">
-          <Clock size={32} />
-          <span>{secondsRemaining}s</span>
+        <div className="text-4xl font-black text-primary flex items-center justify-center gap-2" role="timer" aria-label={`Desconexão automática em ${secondsRemaining} segundos`}>
+          <Clock size={32} aria-hidden="true" />
+          <span aria-hidden="true">{secondsRemaining}s</span>
         </div>
 
         <button
           type="button"
           onClick={resetTimers}
-          className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-full text-xs transition shadow-md"
+          className="min-h-12 w-full bg-[#B5121B] hover:bg-[#8F0E15] text-white font-bold py-3.5 rounded-lg text-base transition shadow-[3px_3px_0_rgba(11,31,58,0.22)]"
         >
           Continuar Conectado
         </button>

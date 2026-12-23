@@ -4,30 +4,20 @@ import { contactMessages } from "@/drizzle/schema";
 import { allowContactRequest } from "@/lib/contact-rate-limit";
 import { sendEmailNotification } from "@/lib/email";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { readLimitedJsonObject } from "@/lib/api-body";
 
 const MAX_BODY_BYTES = 16_384;
 
 export async function POST(req: Request) {
   try {
-    const contentLength = Number(req.headers.get("content-length") || 0);
-    if (contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json({ error: "A mensagem excede o tamanho permitido." }, { status: 413 });
+    const parsed = await readLimitedJsonObject(req, MAX_BODY_BYTES, {
+      tooLarge: "A mensagem excede o tamanho permitido.",
+      invalid: "Formato de mensagem inválido.",
+    });
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
     }
-
-    const rawBody = await req.text();
-    if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
-      return NextResponse.json({ error: "A mensagem excede o tamanho permitido." }, { status: 413 });
-    }
-    let body: unknown;
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      return NextResponse.json({ error: "Formato de mensagem inválido." }, { status: 400 });
-    }
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json({ error: "Formato de mensagem inválido." }, { status: 400 });
-    }
-    const payload = body as Record<string, unknown>;
+    const payload = parsed.value;
 
     const name = typeof payload.name === "string" ? payload.name.trim() : "";
     const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";

@@ -8,9 +8,21 @@ const nextConfig: NextConfig = {
   distDir: ".next",
   // O indicador/devtools de segmentos do Next 15.5 pode gerar um Client Manifest inconsistente no preview gerenciado.
   devIndicators: false,
+  // Compressão de HTML/JSON no servidor (padrão do Next, explícito aqui
+  // para não regredir sem perceber): em celular fraco/rede lenta é o
+  // ganho mais barato, sem tocar em qualidade de imagem ou fonte.
+  compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
-    qualities: [70, 75, 85],
+    // 80 é a qualidade pedida no rodapé (components/footer.tsx): fora da
+    // allowlist o Next 16 coage para o valor permitido mais próximo,
+    // servindo qualidade diferente da pretendida. 70/75/85 seguem.
+    qualities: [70, 75, 80, 85],
+    // Larguras extras para celular fraco (ex.: Galaxy A14, ~360px CSS):
+    // 540 (1,5x) e 720 (2x) evitam baixar o degrau de 750/828 quando o
+    // aparelho pede menos, sem remover os degraus grandes de desktop —
+    // mesma qualidade, menos bytes no aparelho que mais sofre.
+    deviceSizes: [540, 640, 720, 750, 828, 1080, 1200, 1920, 2048, 3840],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "hebbkx1anhila5yf.public.blob.vercel-storage.com", pathname: "/**" },
@@ -19,7 +31,10 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    optimizePackageImports: ["lucide-react"],
+    // Só pacotes de barrel import usados de verdade no cliente:
+    // lucide-react (ícones em ~todas as telas) e recharts (gráficos do
+    // admin). Carrega só os módulos usados, sem mudar API nem visual.
+    optimizePackageImports: ["lucide-react", "recharts"],
   },
   typescript: {
     tsconfigPath: "./tsconfig.json",
@@ -34,6 +49,9 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+          // Isola a janela de aberturas cross-origin sem quebrar popup de
+          // login/pagamento (allow-popups mantém o fluxo atual).
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           {
             key: "Content-Security-Policy-Report-Only",
             value: [

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { track } from "@vercel/analytics";
-import { CalendarCheck2, MessageCircle } from "lucide-react";
+import { CalendarCheck2, Check, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/contact";
 
 const OBJECTIVES = [
@@ -92,6 +92,7 @@ export function TrialRequestForm() {
             </label>
             <input
               id="trial-name"
+              aria-describedby="trial-name-hint"
               name="name"
               type="text"
               autoComplete="name"
@@ -100,6 +101,7 @@ export function TrialRequestForm() {
               placeholder="Como posso te chamar?"
               className={fieldClassName}
             />
+            <p id="trial-name-hint" className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Opcional: entra na mensagem só se você preencher.</p>
           </div>
 
           <div>
@@ -151,9 +153,9 @@ export function TrialRequestForm() {
           </div>
         </div>
 
-        <fieldset>
+        <fieldset aria-describedby="trial-days-hint">
           <legend className="mb-3 text-base font-semibold text-foreground dark:text-foreground">
-            Dias preferidos
+            Dias preferidos <span className="font-normal text-muted-foreground">(opcional)</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((day) => {
@@ -170,19 +172,19 @@ export function TrialRequestForm() {
                       : "border-border bg-white text-foreground hover:border-primary hover:text-primary dark:bg-background dark:text-foreground dark:hover:border-brand-300 dark:hover:text-brand-300"
                   }`}
                 >
-                  {day}
+                  {selected && <Check size={16} aria-hidden="true" className="mr-1 inline" />}{day}
                 </button>
               );
             })}
           </div>
-          <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">
-            Terças e sábados não entram nas opções dos cursos próprios.
+          <p id="trial-days-hint" className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">
+            Terças e sábados não entram nas opções dos cursos próprios. Sem marcar nada, combinamos na conversa.
           </p>
         </fieldset>
 
         <fieldset>
           <legend className="mb-3 text-base font-semibold text-foreground dark:text-foreground">
-            Períodos preferidos
+            Períodos preferidos <span className="font-normal text-muted-foreground">(opcional)</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {PERIODS.map((period) => {
@@ -199,7 +201,7 @@ export function TrialRequestForm() {
                       : "border-border bg-white text-foreground hover:border-primary hover:text-primary dark:bg-background dark:text-foreground dark:hover:border-brand-300 dark:hover:text-brand-300"
                   }`}
                 >
-                  {period}
+                  {selected && <Check size={16} aria-hidden="true" className="mr-1 inline" />}{period}
                 </button>
               );
             })}
@@ -208,7 +210,7 @@ export function TrialRequestForm() {
 
         <div className="rounded-lg border border-[#0B1F3A]/20 bg-[#0B1F3A]/[0.04] p-4 dark:border-border dark:bg-background">
           <p className="text-base font-bold text-[#0B1F3A] dark:text-foreground">Prévia da mensagem</p>
-          <p className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
+          <p id="trial-preview-note" className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
             É exatamente isto que abre no WhatsApp. Nada é enviado antes de você apertar enviar lá.
           </p>
           <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-white p-4 font-sans text-base leading-7 text-foreground dark:bg-card dark:text-foreground">{message}</pre>
@@ -232,7 +234,7 @@ export function TrialRequestForm() {
                 periods: periods.length,
               })
             }
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-base font-bold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:bg-[#B5121B]"
+            aria-describedby="trial-preview-note" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-6 py-3 text-base font-bold text-white shadow-[3px_3px_0_rgba(11,31,58,0.22)] transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 active:scale-[0.98]"
           >
             <MessageCircle size={18} aria-hidden="true" />
             Enviar pelo WhatsApp

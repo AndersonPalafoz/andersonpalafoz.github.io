@@ -6,16 +6,18 @@ import { hashPassword, isPasswordAcceptable, verifyPassword } from "@/lib/passwo
 import { bumpSessionVersion } from "@/lib/session-version";
 import { users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
+import { readLimitedJsonObject, stringField } from "@/lib/api-body";
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   const userId = Number(session?.user?.id);
   if (!Number.isInteger(userId) || userId <= 0) return NextResponse.json({ error: "Faça login para continuar." }, { status: 401 });
 
-  const body = await request.json().catch(() => ({}));
-  const password = String(body.password || "");
-  const confirmation = String(body.confirmation || "");
-  const currentPassword = String(body.currentPassword || "");
+  const parsed = await readLimitedJsonObject(request, 4096);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const password = stringField(parsed.value, "password");
+  const confirmation = stringField(parsed.value, "confirmation");
+  const currentPassword = stringField(parsed.value, "currentPassword");
   if (!isPasswordAcceptable(password) || password.length < 12 || !/[A-Z]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
     return NextResponse.json({ error: "Use uma senha forte com pelo menos 12 caracteres, incluindo maiúscula, número e símbolo." }, { status: 400 });
   }

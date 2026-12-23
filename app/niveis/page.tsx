@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { buildWhatsAppUrl, CONTACT_PHONE_DISPLAY } from "@/lib/contact";
 import { ENGLISH_LEVELS } from "@/lib/levels";
-import { breadcrumbSchema, publicMetadata, SITE_URL } from "@/lib/seo";
+import { breadcrumbSchema, englishLessonsServiceSchema, faqPageSchema, publicMetadata } from "@/lib/seo";
 import { safeJsonLd } from "@/lib/json-ld";
 
 export const metadata = publicMetadata({
@@ -26,7 +26,7 @@ const faq = [
       "Não prometo resultado em prazo fechado. O avanço depende do nível inicial, da frequência das aulas e do estudo entre elas. Na experimental, definimos uma meta realista para o seu objetivo e o caminho nível a nível.",
   },
   {
-    question: "Vocês trabalham acima do B2?",
+    question: "Você trabalha acima do B2?",
     answer:
       "As aulas próprias são organizadas do A1 ao B2. A biblioteca de materiais pode avançar para C1 e C2 conforme o objetivo de estudo.",
   },
@@ -49,34 +49,13 @@ export default function NiveisPage() {
         { name: "Cursos", path: "/cursos" },
         { name: "Níveis A1–B2", path: "/niveis" },
       ]),
-      {
-        "@type": "Service",
+      englishLessonsServiceSchema({
         name: "Aulas de inglês do A1 ao B2 — Anderson Palafoz / Professor de Inglês",
         description:
           "Aulas de inglês organizadas por nível, do A1 ao B2, em Salvador e online, com teste de nível e aula experimental gratuitos.",
-        url: `${SITE_URL}/niveis`,
-        provider: {
-          "@type": "Person",
-          name: "Anderson Palafoz",
-          jobTitle: "Professor de inglês",
-          telephone: "+55-71-99122-2257",
-          url: `${SITE_URL}/sobre`,
-        },
-        areaServed: ["Salvador", "Brasil (online)"],
-        makesOffer: [
-          { "@type": "Offer", name: "Aula individual online de inglês (1 hora)", price: "75.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-          { "@type": "Offer", name: "Aula individual presencial de inglês em Salvador (1 hora)", price: "100.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-          { "@type": "Offer", name: "Turma online de inglês (mensalidade, máximo 8 alunos)", price: "450.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faq.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      },
+        path: "/niveis",
+      }),
+      faqPageSchema(faq),
     ],
   };
 
@@ -99,16 +78,20 @@ export default function NiveisPage() {
             lede="Veja, em linguagem simples, o que você passa a conseguir fazer em cada nível. As aulas começam do seu ponto atual — sem pular etapas e sem repetir o que você já sabe."
           />
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <Link href="/teste-de-nivel" className="btn-primary min-h-12">
+            <Link href="/teste-de-nivel" className="btn-primary min-h-12 w-full sm:w-auto">
               Fazer o teste de nível gratuito
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <TrackedWhatsAppLink href={whatsappUrl} placement="niveis" action="experimental" className="btn-secondary min-h-12">
+            <TrackedWhatsAppLink href={whatsappUrl} placement="niveis" action="experimental" className="btn-secondary min-h-12 w-full sm:w-auto">
               <MessageCircle size={18} aria-hidden="true" />
               Agendar experimental gratuita
             </TrackedWhatsAppLink>
           </div>
-          <p className="mt-4 text-base leading-6 text-muted-foreground">
+          <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
+            Quem organiza seu caminho nível a nível sou eu, Anderson Palafoz, professor licenciado em Letras com Inglês pela UFBA — também leciono no SIMAL e na MegaWorks, em Salvador.{" "}
+            <Link href="/sobre" className="font-bold text-primary hover:underline dark:text-brand-300">Conheça minha trajetória</Link>.
+          </p>
+          <p className="mt-3 text-base leading-6 text-muted-foreground">
             A experimental é online, gratuita e dura cerca de 30 minutos. WhatsApp: {CONTACT_PHONE_DISPLAY}.
           </p>
         </div>
@@ -187,8 +170,8 @@ export default function NiveisPage() {
               A aula padrão dura 1 hora, com material digital incluído. Nos meus cursos próprios, não atendo terças e sábados.
             </p>
             <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
-              <Link href="/planos" className="btn-primary min-h-12">Ver planos e preços</Link>
-              <Link href="/salvador" className="btn-secondary min-h-12">Presencial em Salvador e online</Link>
+              <Link href="/planos" className="btn-primary min-h-12 w-full sm:w-auto">Ver planos e preços</Link>
+              <Link href="/salvador" className="btn-secondary min-h-12 w-full sm:w-auto">Presencial em Salvador e online</Link>
             </div>
           </div>
         </div>
@@ -203,7 +186,7 @@ export default function NiveisPage() {
           <div className="mt-8 space-y-3">
             {faq.map((item) => (
               <details key={item.question} className="group rounded-lg border border-border bg-muted/60 px-5 py-4 shadow-sm transition open:border-primary/25 dark:bg-card sm:px-6">
-                <summary className="cursor-pointer list-none pr-10 text-base font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center pr-10 text-base font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
                   <span className="relative block after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:text-2xl after:font-normal after:text-primary after:content-['+'] group-open:after:content-['−']">
                     {item.question}
                   </span>
@@ -219,8 +202,8 @@ export default function NiveisPage() {
               Faça o teste gratuito e confirme o nível em conversa na experimental online de cerca de 30 minutos, sem compromisso de fechar plano.
             </p>
             <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <Link href="/teste-de-nivel" className="btn-primary min-h-12">Fazer o teste gratuito</Link>
-              <TrackedWhatsAppLink href={whatsappUrl} placement="niveis" action="whatsapp" className="btn-secondary min-h-12">
+              <Link href="/teste-de-nivel" className="btn-primary min-h-12 w-full sm:w-auto">Fazer o teste gratuito</Link>
+              <TrackedWhatsAppLink href={whatsappUrl} placement="niveis" action="whatsapp" className="btn-secondary min-h-12 w-full sm:w-auto">
                 <MessageCircle size={18} aria-hidden="true" />
                 Chamar no WhatsApp {CONTACT_PHONE_DISPLAY}
               </TrackedWhatsAppLink>

@@ -94,9 +94,9 @@ describe("logo antiga fora das telas", () => {
     expect(read("lib/certificate-pdf.ts")).toContain("logo-horizontal-v3.png");
   });
 
-  it("OG, Twitter e Stripe usam a horizontal v3", () => {
+  it("OG/Twitter usam OG 1200x630 e Stripe a horizontal v3", () => {
     expect(read("lib/brand-assets.ts")).toContain('horizontal: "/api/brand/logo-horizontal-v3.png"');
-    expect(read("app/layout.tsx")).toContain("BRAND_ASSETS.horizontal");
+    expect(read("app/layout.tsx")).toContain("BRAND_ASSETS.og");
     expect(read("lib/stripe.ts")).toContain("BRAND_ASSETS.horizontal");
   });
 });

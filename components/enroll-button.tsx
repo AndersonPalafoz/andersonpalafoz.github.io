@@ -208,7 +208,7 @@ export function EnrollButton({
         type="button"
         onClick={handleEnroll}
         disabled={loading || status === "loading"}
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
         {!loading && !isFree && <CreditCard size={18} aria-hidden="true" />}

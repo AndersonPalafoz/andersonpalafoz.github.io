@@ -72,7 +72,7 @@ export function StreakBadge() {
       </button>
 
       {popoverOpen && (
-        <div className="absolute right-0 mt-2 w-72 rounded-3xl border border-border/80 bg-card p-5 text-card-foreground shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 mt-2 w-72 rounded-lg border border-border/80 bg-card p-5 text-card-foreground shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between border-b border-border/70 pb-3">
             <div className="flex items-center gap-2">
               <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300">

@@ -230,12 +230,12 @@ export default function AcademicReportsPage() {
 
   return (
       <div className="site-shell pb-28" aria-busy={loading}>
-      {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-3 text-xs font-bold text-brand-700 sm:mx-auto dark:text-brand-100"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
-      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-2xl border border-brand-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-brand-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
-      {data && !data.academicDataStatus.gradesAvailable && <div role="status" aria-live="polite" className="mx-4 mt-4 max-w-7xl rounded-2xl border border-warn-500/30 bg-warn-500/10 px-4 py-3 text-sm font-semibold text-warn-800 sm:mx-auto dark:text-warn-100">Os alunos e as matrículas foram carregados. As notas externas estão temporariamente indisponíveis, por isso a média será exibida quando a consulta for restabelecida.</div>}
+      {loading && <div role="status" aria-live="polite" className="mx-4 mt-4 flex items-center gap-2 rounded-lg border border-brand-500/20 bg-brand-500/10 px-4 py-3 text-xs font-bold text-brand-700 sm:mx-auto dark:text-brand-100"><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Consultando os dados acadêmicos reais…</div>}
+      {errorMessage && <div role="alert" aria-live="polite" className="mx-4 mt-4 flex max-w-7xl flex-col items-start justify-between gap-3 rounded-lg border border-brand-500/30 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary sm:mx-auto sm:flex-row sm:items-center dark:text-brand-200"><span>{errorMessage}</span><button type="button" onClick={() => void fetchReports()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-brand-500/30 px-3 py-2 text-xs font-bold hover:bg-primary/10 disabled:cursor-wait disabled:opacity-60"><Loader2 size={14} className={loading ? "animate-spin" : "hidden"} aria-hidden="true" /> {loading ? "Tentando…" : "Tentar novamente"}</button></div>}
+      {data && !data.academicDataStatus.gradesAvailable && <div role="status" aria-live="polite" className="mx-4 mt-4 max-w-7xl rounded-lg border border-warn-500/30 bg-warn-500/10 px-4 py-3 text-sm font-semibold text-warn-800 sm:mx-auto dark:text-warn-100">Os alunos e as matrículas foram carregados. As notas externas estão temporariamente indisponíveis, por isso a média será exibida quando a consulta for restabelecida.</div>}
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className={`fixed top-4 right-4 z-50 max-w-md p-4 rounded-2xl shadow-xl border flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300 ${
+        <div className={`fixed top-4 right-4 z-50 max-w-md p-4 rounded-lg shadow-sm border flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300 ${
           toastMessage.type === "success"
             ? "bg-success-500/10 border-success-500/30 text-success-800 dark:text-success-200"
             : "bg-primary/10 border-brand-500/30 text-brand-800 dark:text-brand-200"
@@ -258,7 +258,7 @@ export default function AcademicReportsPage() {
           <div className="modal-panel surface-card w-full max-w-lg p-6 sm:p-8 space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => { setSelectedStudentId(null); setStudentDetail(null); }}
-              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-full bg-muted/50 transition"
+              className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground rounded-lg bg-muted/50 transition"
             >
               <X size={18} />
             </button>
@@ -272,7 +272,7 @@ export default function AcademicReportsPage() {
               </div>
             ) : studentDetail ? (
               <div className="space-y-4 text-xs">
-                <div className="p-4 rounded-xl bg-muted/40 border border-border/60 space-y-2">
+                <div className="p-4 rounded-lg bg-muted/40 border border-border/60 space-y-2">
                   <p className="font-black text-sm text-foreground">{studentDetail.name}</p>
                   <p className="text-muted-foreground">{studentDetail.email || "Sem email cadastrado"}</p>
                   <div className="flex items-center gap-2 pt-1">
@@ -282,17 +282,17 @@ export default function AcademicReportsPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-3 rounded-xl bg-muted/40 border border-border/60">
+                  <div className="p-3 rounded-lg bg-muted/40 border border-border/60">
                     <p className="text-muted-foreground font-bold">Cursos Matriculados</p>
                     <p className="text-xl font-black text-foreground mt-1">{studentDetail.enrolledCourses.length}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-muted/40 border border-border/60">
+                  <div className="p-3 rounded-lg bg-muted/40 border border-border/60">
                     <p className="text-muted-foreground font-bold">Aulas Concluídas</p>
                     <p className="text-xl font-black text-success-600 mt-1">{studentDetail.completedLessonsCount}</p>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl border border-border space-y-2">
+                <div className="p-4 rounded-lg border border-border space-y-2">
                   <p className="font-bold text-foreground">Último Acesso Registrado:</p>
                   <p className="text-muted-foreground">
                     {studentDetail.lastSignedIn ? new Date(studentDetail.lastSignedIn).toLocaleString() : "Nenhum login registrado recentemente"}
@@ -308,7 +308,7 @@ export default function AcademicReportsPage() {
 
       {/* Header */}
       <div className="page-container pt-8 sm:pt-10">
-        <section className="dashboard-hero rounded-3xl p-6 sm:p-8">
+        <section className="dashboard-hero rounded-lg p-6 sm:p-8">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="min-w-0">
               <Link href="/admin" className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline transition">
@@ -356,7 +356,7 @@ export default function AcademicReportsPage() {
             <h2 className="text-base font-black text-foreground flex items-center gap-2">
               <ShieldCheck className="text-primary" size={20} /> Auditoria de Integridade
             </h2>
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${errorMessage ? "border-primary/25 bg-primary/10 text-primary dark:text-brand-300" : loading ? "border-warn-500/20 bg-warn-500/10 text-warn-700 dark:text-warn-300" : "border-success-500/20 bg-success-500/10 text-success-600"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-bold ${errorMessage ? "border-primary/25 bg-primary/10 text-primary dark:text-brand-300" : loading ? "border-warn-500/20 bg-warn-500/10 text-warn-700 dark:text-warn-300" : "border-success-500/20 bg-success-500/10 text-success-600"}`}>
               <CheckCircle2 size={14} /> {errorMessage ? "Consulta indisponível" : loading ? "Consultando dados..." : data?.classroomSyncStatus.sourceBadge || "Dados verificados"}
             </span>
           </div>
@@ -408,14 +408,14 @@ export default function AcademicReportsPage() {
           </h3>
           {loading && !data ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 animate-pulse">
-              <div className="h-20 bg-muted rounded-xl" />
-              <div className="h-20 bg-muted rounded-xl" />
+              <div className="h-20 bg-muted rounded-lg" />
+              <div className="h-20 bg-muted rounded-lg" />
             </div>
           ) : errorMessage ? (
-            <div className="rounded-xl border border-dashed border-brand-300 bg-primary/5 p-5 text-sm text-primary dark:border-brand-900/50 dark:text-brand-300">O gráfico ficará disponível assim que a consulta real for concluída com sucesso.</div>
+            <div className="rounded-lg border border-dashed border-brand-300 bg-primary/5 p-5 text-sm text-primary dark:border-brand-900/50 dark:text-brand-300">O gráfico ficará disponível assim que a consulta real for concluída com sucesso.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-              <div className="p-4 rounded-xl bg-muted/40 border border-border/60 space-y-2">
+              <div className="p-4 rounded-lg bg-muted/40 border border-border/60 space-y-2">
                 <div className="flex justify-between text-xs font-bold text-foreground">
                   <span>Google Classroom</span>
                   <span>{data?.summary.classroomImportedCount || 0} alunos</span>
@@ -429,7 +429,7 @@ export default function AcademicReportsPage() {
                   />
                 </div>
               </div>
-              <div className="p-4 rounded-xl bg-muted/40 border border-border/60 space-y-2">
+              <div className="p-4 rounded-lg bg-muted/40 border border-border/60 space-y-2">
                 <div className="flex justify-between text-xs font-bold text-foreground">
                   <span>Plataforma Local</span>
                   <span>{data?.summary.localCreatedCount || 0} alunos</span>
@@ -449,11 +449,11 @@ export default function AcademicReportsPage() {
 
         {/* Filters and Table Section with Skeleton Loader */}
         <div className="surface-card p-6 sm:p-8 space-y-6">
-          {data?.context && <div className="rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">Oferta: {data.context.offerName} · {data.context.academicTerm}</div>}
+          {data?.context && <div className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">Oferta: {data.context.offerName} · {data.context.academicTerm}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label htmlFor="academic-report-offer" className="block text-xs font-bold text-muted-foreground mb-1">Oferta / Coorte</label>
-              <select id="academic-report-offer" value={offerFilter} onChange={(e) => { setOfferFilter(e.target.value); setPage(1); }} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary">
+              <select id="academic-report-offer" value={offerFilter} onChange={(e) => { setOfferFilter(e.target.value); setPage(1); }} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary">
                 <option value="all">Todas as ofertas</option>
                 {offers.filter((offer) => !offer.deletedAt).map((offer) => <option key={offer.id} value={offer.id}>{offer.offerName} · {offer.academicTerm}</option>)}
               </select>
@@ -463,7 +463,7 @@ export default function AcademicReportsPage() {
               <select
                 value={sourceFilter}
                 onChange={(e) => { setSourceFilter(e.target.value as any); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               >
                 <option value="all">Todas as Origens</option>
                 <option value="classroom">Google Classroom</option>
@@ -475,7 +475,7 @@ export default function AcademicReportsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => { setStatusFilter(e.target.value as any); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               >
                 <option value="all">Todos os Status</option>
                 <option value="active">Ativos (Recentes)</option>
@@ -488,7 +488,7 @@ export default function AcademicReportsPage() {
                 type="date"
                 value={startDate}
                 onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               />
             </div>
             <div>
@@ -497,7 +497,7 @@ export default function AcademicReportsPage() {
                 type="date"
                 value={endDate}
                 onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>
@@ -506,7 +506,7 @@ export default function AcademicReportsPage() {
             {loading ? (
               <div className="space-y-3 py-8 animate-pulse">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="rounded-xl border border-border/60 bg-background p-4" aria-hidden="true">
+                  <div key={i} className="rounded-lg border border-border/60 bg-background p-4" aria-hidden="true">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex-1 space-y-2"><Skeleton className="h-4 w-48" /><Skeleton className="h-3 w-32" /></div>
                       <Skeleton className="h-7 w-24 rounded-lg" />
@@ -519,31 +519,31 @@ export default function AcademicReportsPage() {
               <>
               <div className="space-y-3 md:hidden">
                 {data?.reports.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border p-6 text-center text-xs font-semibold text-muted-foreground">Nenhum registro encontrado para os filtros selecionados.</div>
+                  <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs font-semibold text-muted-foreground">Nenhum registro encontrado para os filtros selecionados.</div>
                 ) : data?.reports.map((r) => (
-                  <article key={r.id} className="rounded-2xl border border-border/70 bg-background p-4 shadow-sm">
+                  <article key={r.id} className="rounded-lg border border-border/70 bg-background p-4 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><p className="truncate font-black text-foreground">{r.studentName}</p><p className="truncate text-[11px] text-muted-foreground">{r.studentEmail}</p></div>
                       <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${r.dataSource === "Google Classroom" ? "border-primary/25 bg-primary/10 text-primary" : "border-brand-500/20 bg-brand-500/10 text-brand-600"}`}>{r.dataSource}</span>
                     </div>
                     <div className="mt-4 grid grid-cols-1 gap-2 text-center sm:grid-cols-3">
-                      <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Cursos</span><strong className="text-sm text-foreground">{r.enrolledCoursesCount}</strong></div>
-                      <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Média</span><strong className="text-sm text-success-600">{r.averageGrade}</strong></div>
-                      <div className="rounded-xl bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Frequência</span><strong className="text-sm text-foreground">{r.attendanceRate}</strong></div>
+                      <div className="rounded-lg bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Cursos</span><strong className="text-sm text-foreground">{r.enrolledCoursesCount}</strong></div>
+                      <div className="rounded-lg bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Média</span><strong className="text-sm text-success-600">{r.averageGrade}</strong></div>
+                      <div className="rounded-lg bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Frequência</span><strong className="text-sm text-foreground">{r.attendanceRate}</strong></div>
                     </div>
-                    <button type="button" onClick={() => handleOpenStudentModal(r.id)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"><Eye size={14} /> Ver detalhes</button>
+                    <button type="button" onClick={() => handleOpenStudentModal(r.id)} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"><Eye size={14} /> Ver detalhes</button>
                   </article>
                 ))}
               </div>
               <table className="data-table hidden w-full text-left text-xs md:table">
                 <thead className="bg-muted text-muted-foreground uppercase tracking-wider font-bold">
                   <tr>
-                    <th className="px-4 py-3 rounded-l-xl">Estudante</th>
+                    <th className="px-4 py-3 rounded-l-lg">Estudante</th>
                     <th className="px-4 py-3">Cursos</th>
                     <th className="px-4 py-3">Média</th>
                     <th className="px-4 py-3">Frequência</th>
                     <th className="px-4 py-3">Origem</th>
-                    <th className="px-4 py-3 rounded-r-xl">Ação</th>
+                    <th className="px-4 py-3 rounded-r-lg">Ação</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
@@ -575,7 +575,7 @@ export default function AcademicReportsPage() {
                         <td className="px-4 py-4">
                           <button
                             onClick={(e) => { e.stopPropagation(); handleOpenStudentModal(r.id); }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary font-bold transition text-[11px]"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-bold transition text-[11px]"
                           >
                             <Eye size={14} /> Ver Detalhes
                           </button>
@@ -599,14 +599,14 @@ export default function AcademicReportsPage() {
                 <button
                   onClick={() => setPage((p) => Math.max(p - 1, 1))}
                   disabled={page === 1}
-                  className="px-3 py-1.5 rounded-full border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
+                  className="px-3 py-1.5 rounded-lg border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
                 >
                   Anterior
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(p + 1, data.pagination.totalPages))}
                   disabled={page === data.pagination.totalPages}
-                  className="px-3 py-1.5 rounded-full border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
+                  className="px-3 py-1.5 rounded-lg border border-border text-xs font-bold disabled:opacity-40 hover:bg-muted transition"
                 >
                   Próxima
                 </button>

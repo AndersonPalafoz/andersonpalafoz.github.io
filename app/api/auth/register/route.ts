@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { users } from "@/drizzle/schema";
 import { hashPassword, isPasswordAcceptable } from "@/lib/password";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
+import { readLimitedJsonObject, stringField } from "@/lib/api-body";
 
 // E-mail administrativo reservado: nunca pode ser cadastrado por aqui.
 // O cadastro com ele retorna 409, igual a e-mail já existente (sem revelar o motivo).
@@ -17,11 +18,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Muitas tentativas. Tente novamente mais tarde." }, { status: 429 });
     }
 
-    const body = await request.json();
-    const name = String(body.name || "").trim();
-    const email = String(body.email || "").trim().toLowerCase();
-    const password = String(body.password || "");
-    if (!name || !/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ error: "Informe nome e e-mail válidos." }, { status: 400 });
+    const parsed = await readLimitedJsonObject(request, 8192);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    const name = stringField(parsed.value, "name").trim();
+    const email = stringField(parsed.value, "email").trim().toLowerCase();
+    const password = stringField(parsed.value, "password");
+    if (!name || name.length > 160 || email.length > 320 || !/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ error: "Informe nome e e-mail válidos." }, { status: 400 });
     if (!isPasswordAcceptable(password)) return NextResponse.json({ error: "A senha deve ter entre 12 e 128 caracteres, com letra maiúscula, número e símbolo." }, { status: 400 });
     const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
     if (existing || email === RESERVED_ADMIN_EMAIL) return NextResponse.json({ error: "Já existe uma conta com este e-mail. Entre ou recupere sua senha." }, { status: 409 });

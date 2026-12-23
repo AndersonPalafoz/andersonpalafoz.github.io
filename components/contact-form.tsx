@@ -35,6 +35,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "email" | "subject" | "message", string>>>({});
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,14 +50,24 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
 
     setStatus("idle");
     setErrorMessage("");
+    setFieldErrors({});
+
+    const errors: typeof fieldErrors = {};
+    if (name.length < 2) errors.name = "Escreva seu nome completo.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Confira o e-mail: ele precisa ter @ e domínio, como seu@email.com.";
+    if (!subject) errors.subject = "Escolha um assunto para eu saber por onde começar.";
+    if (message.length < 10) errors.message = "Conte um pouco mais: a mensagem precisa de pelo menos 10 caracteres.";
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setErrorMessage("Falta conferir alguns campos marcados abaixo — nada foi enviado ainda.");
+      setStatus("error");
+      const firstInvalid = (["name", "email", "subject", "message"] as const).find((field) => errors[field]);
+      if (firstInvalid) document.getElementById(`contact-${firstInvalid}`)?.focus();
+      return;
+    }
     setIsSubmitting(true);
 
     try {
-      if (!name || !email || !subject || message.length < 10) {
-        setErrorMessage("Confira os campos obrigatórios: nome, e-mail válido, assunto e uma mensagem com pelo menos 10 caracteres.");
-        setStatus("error");
-        return;
-      }
 
       await new Promise<void>((resolve) => {
         window.setTimeout(resolve, SUBMIT_DELAY_MS);
@@ -101,7 +112,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               )}
       </div>
 
-      <form className="space-y-6" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <form className="space-y-6" onInput={(event) => { const field = (event.target as HTMLInputElement).name as keyof typeof fieldErrors; if (fieldErrors[field]) setFieldErrors((current) => ({ ...current, [field]: undefined })); }} onSubmit={handleSubmit} aria-busy={isSubmitting} noValidate aria-describedby={status === "error" ? "contact-form-error" : undefined}>
         <div className="sr-only" aria-hidden="true"><label>Não preencha este campo<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
@@ -110,6 +121,8 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             </label>
             <input
               id="contact-name"
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? "contact-name-error" : undefined}
               name="name"
               type="text"
               autoComplete="name"
@@ -119,6 +132,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               disabled={isSubmitting}
               className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-base text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
             />
+            {fieldErrors.name && <p id="contact-name-error" className="mt-2 text-base font-semibold text-brand-800 dark:text-brand-200">{fieldErrors.name}</p>}
           </div>
 
           <div>
@@ -127,6 +141,8 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             </label>
             <input
               id="contact-email"
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "contact-email-error" : undefined}
               name="email"
               type="email"
               autoComplete="email"
@@ -135,6 +151,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               disabled={isSubmitting}
               className="h-12 w-full rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 text-base text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
             />
+            {fieldErrors.email && <p id="contact-email-error" className="mt-2 text-base font-semibold text-brand-800 dark:text-brand-200">{fieldErrors.email}</p>}
           </div>
         </div>
 
@@ -144,6 +161,8 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
           </label>
             <select
             id="contact-subject"
+              aria-invalid={Boolean(fieldErrors.subject)}
+              aria-describedby={fieldErrors.subject ? "contact-subject-error" : undefined}
             name="subject"
             defaultValue={courseContext?.initialSubject ?? ""}
             required
@@ -155,6 +174,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
               <option key={option} value={option}>{option}</option>
             ))}
           </select>
+          {fieldErrors.subject && <p id="contact-subject-error" className="mt-2 text-base font-semibold text-brand-800 dark:text-brand-200">{fieldErrors.subject}</p>}
         </div>
 
         <div>
@@ -163,6 +183,8 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
           </label>
           <textarea
             id="contact-message"
+              aria-invalid={Boolean(fieldErrors.message)}
+              aria-describedby={fieldErrors.message ? "contact-message-error" : "contact-message-hint"}
             name="message"
             placeholder="Ex.: Quero inglês para entrevista de emprego. Estou no básico e consigo estudar à noite, menos terça e sábado."
             defaultValue={courseContext?.initialMessage ?? ""}
@@ -172,7 +194,8 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             disabled={isSubmitting}
             className="w-full resize-y rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-base leading-7 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
           />
-          <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres. Uso seus dados só para responder este contato, conforme a <a href="/politica-privacidade" className="font-semibold underline underline-offset-4">política de privacidade</a>.</p>
+          {fieldErrors.message && <p id="contact-message-error" className="mt-2 text-base font-semibold text-brand-800 dark:text-brand-200">{fieldErrors.message}</p>}
+          <p id="contact-message-hint" className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres. Uso seus dados só para responder este contato, conforme a <a href="/politica-privacidade" className="font-semibold underline underline-offset-4">política de privacidade</a>.</p>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -180,7 +203,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             type="submit"
             disabled={isSubmitting}
             aria-busy={isSubmitting}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 disabled:hover:bg-primary dark:bg-[#B5121B]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-6 py-3 text-base font-semibold text-white shadow-[3px_3px_0_rgba(11,31,58,0.22)] transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
           >
             {isSubmitting ? (
               <>
@@ -218,7 +241,7 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
           </p>
         )}
         {!isSubmitting && status === "error" && (
-          <p role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-lg bg-primary/5 p-4 text-base text-brand-800 dark:bg-primary/15 dark:text-brand-200">
+          <p id="contact-form-error" role="alert" className="flex items-start gap-2 rounded-lg bg-primary/5 p-4 text-base text-brand-800 dark:bg-primary/15 dark:text-brand-200">
             <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             {errorMessage || "Não foi possível enviar sua mensagem. Confira os campos obrigatórios e tente novamente."}
           </p>

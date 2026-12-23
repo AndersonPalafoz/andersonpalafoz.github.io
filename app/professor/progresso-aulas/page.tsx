@@ -101,18 +101,18 @@ export default function ProfessorProgressSpeakingPage() {
     return (
       <div className="min-h-screen bg-muted/60 px-4 py-16 dark:bg-background sm:px-6 lg:px-8">
         <div className="max-w-xl mx-auto rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card p-8 rounded-lg border border-primary/25 bg-muted/60 dark:bg-background text-center space-y-4 shadow-sm">
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto font-bold text-xl">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10 text-primary mx-auto font-bold text-xl">
             <AlertTriangle size={28} aria-hidden="true" />
           </div>
           <h2 className="text-2xl font-black text-foreground">Falha ao carregar progresso</h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">{errorMessage}</p>
-          <div className="pt-2 flex justify-center gap-3">
-            <Link href="/professor" className="px-4 py-2.5 rounded-full border border-border bg-white text-foreground font-bold text-xs hover:bg-muted/60 transition">
+          <p className="break-words text-base leading-6 text-muted-foreground">{errorMessage}</p>
+          <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
+            <Link href="/professor" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">
               Voltar ao Painel
             </Link>
             <button
               onClick={() => loadData()}
-              className="px-6 py-2.5 rounded-full bg-primary text-white font-bold text-xs hover:bg-primary/90 transition shadow-md"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"
             >
               Tentar Novamente
             </button>
@@ -149,31 +149,31 @@ export default function ProfessorProgressSpeakingPage() {
       <div className="page-container space-y-8">
         <header className="dashboard-hero flex flex-col justify-between gap-4 rounded-lg p-5 sm:p-7 md:flex-row md:items-center">
           <div>
-            <Link href="/professor" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 mb-2">
+            <Link href="/professor" className="mb-2 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary hover:text-[#8F0E15] hover:underline">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar ao Painel do Professor
             </Link>
             <h1 className="flex items-center gap-3 text-2xl font-black tracking-tight text-foreground dark:text-foreground sm:text-3xl">
               <Mic className="text-primary" size={32} aria-hidden="true" />
               Progresso das aulas e speaking
             </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground sm:text-base">
+            <p className="mt-2 max-w-3xl text-base leading-6 text-muted-foreground dark:text-muted-foreground">
               Acompanhe o andamento das aulas e avalie as gravações de áudio enviadas pelos alunos com feedback personalizado.
             </p>
             {data?.context?.offerId ? (
-              <p className="mt-3 inline-flex rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">
+              <p className="mt-3 inline-flex rounded-lg border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">
                 Contexto da oferta #{data.context.offerId}{data.context.classId ? ` · turma #${data.context.classId}` : ""}
               </p>
             ) : classId ? (
-              <p className="mt-3 inline-flex rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-muted-foreground dark:text-muted-foreground">Contexto da turma #{classId}</p>
+              <p className="mt-3 inline-flex rounded-lg border border-border bg-muted px-3 py-1 text-xs font-bold text-muted-foreground dark:text-muted-foreground">Contexto da turma #{classId}</p>
             ) : null}
           </div>
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo do progresso">
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Users size={15} aria-hidden="true" className="text-primary" /> Alunos acompanhados</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{students.length}</p></div>
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><CheckCircle2 size={15} aria-hidden="true" className="text-success-600" /> Aulas concluídas</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{completedLessons}</p></div>
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><MessageSquare size={15} aria-hidden="true" className="text-warn-600" /> Feedbacks pendentes</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{pendingFeedbackCount}</p></div>
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-2xl p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-brand-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Users size={15} aria-hidden="true" className="text-primary" /> Alunos acompanhados</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{students.length}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><CheckCircle2 size={15} aria-hidden="true" className="text-success-600" /> Aulas concluídas</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{completedLessons}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><MessageSquare size={15} aria-hidden="true" className="text-warn-600" /> Feedbacks pendentes</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{pendingFeedbackCount}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-brand-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
         </section>
 
         <section className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-5 sm:p-6" aria-labelledby="interventions-title" aria-live="polite">
@@ -182,15 +182,15 @@ export default function ProfessorProgressSpeakingPage() {
               <h2 id="interventions-title" className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground"><ListChecks className="text-primary" size={23} /> Fila de intervenções pedagógicas</h2>
               <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground">A fila destaca somente ações apoiadas por evidências registradas: devolutivas pendentes e novas tentativas já orientadas. Ela não usa ranking nem estima o desempenho do estudante.</p>
             </div>
-            <span className="self-start rounded-full bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:bg-primary/15 dark:text-brand-200">{interventions.length} {interventions.length === 1 ? "ação" : "ações"}</span>
+            <span className="self-start rounded-lg bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:bg-primary/15 dark:text-brand-200">{interventions.length} {interventions.length === 1 ? "ação" : "ações"}</span>
           </div>
           {interventions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground dark:text-muted-foreground">Nenhuma intervenção pedagógica pendente no escopo atual. Novas gravações e pedidos de revisão aparecerão aqui quando houver uma ação docente clara.</div>
+            <div className="rounded-lg border border-dashed border-border p-5 text-base leading-6 text-muted-foreground dark:text-muted-foreground"><strong className="text-foreground">Nenhuma intervenção pedagógica pendente no escopo atual.</strong> Novas gravações e pedidos de revisão aparecerão aqui quando houver uma ação docente clara.</div>
           ) : (
             <div className="grid gap-3 lg:grid-cols-2">
               {interventions.map((item: any) => (
-                <a key={item.id} href={`#activity-progress-${item.activityProgressId}`} className="rounded-2xl border border-border/70 bg-muted/50 p-4 text-left transition hover:border-primary/25 hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:hover:bg-brand-950/20">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${item.priority === "ação agora" ? "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 dark:bg-brand-950 dark:text-brand-200" : "bg-warn-100 text-warn-800 dark:bg-warn-950 dark:text-warn-200"}`}>{item.priority}</span><span className="text-[11px] font-bold text-muted-foreground dark:text-muted-foreground">{item.actionLabel}</span></div>
+                <a key={item.id} href={`#activity-progress-${item.activityProgressId}`} className="rounded-lg border border-border/70 bg-muted/50 p-4 text-left transition hover:border-primary/25 hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:hover:bg-brand-950/20">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-lg px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${item.priority === "ação agora" ? "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 dark:bg-brand-950 dark:text-brand-200" : "bg-warn-100 text-warn-800 dark:bg-warn-950 dark:text-warn-200"}`}>{item.priority}</span><span className="text-[11px] font-bold text-muted-foreground dark:text-muted-foreground">{item.actionLabel}</span></div>
                   <p className="mt-3 text-sm font-bold text-foreground dark:text-foreground">{item.studentName} · {item.activityTitle}</p>
                   <p className="mt-1 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">{item.reason}</p>
                 </a>
@@ -203,13 +203,13 @@ export default function ProfessorProgressSpeakingPage() {
         <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-6 p-5 sm:p-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <h2 className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground"><CheckCircle2 className="text-primary" size={24} /> Progresso Geral de Aulas dos Alunos</h2>
-            <div className="relative w-full md:max-w-xs"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" size={16} /><input value={studentQuery} onChange={(event) => setStudentQuery(event.target.value)} placeholder="Filtrar aluno..." className="field-control w-full pl-9 text-sm" aria-label="Filtrar alunos por nome ou e-mail" /></div>
+            <div className="relative w-full md:max-w-xs"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" size={16} /><input value={studentQuery} onChange={(event) => setStudentQuery(event.target.value)} placeholder="Filtrar aluno..." className="field-control min-h-11 w-full pl-9 text-base" aria-label="Filtrar alunos por nome ou e-mail" /></div>
           </div>
 
           {students.length === 0 ? (
-            <p className="py-4 text-sm text-muted-foreground dark:text-muted-foreground">Nenhum aluno vinculado no momento.</p>
+            <div className="empty-state p-6 sm:p-8"><h3 className="text-lg font-black text-foreground">Nenhum aluno vinculado no momento</h3><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">Nenhum aluno está vinculado ao seu escopo atual. Confira as turmas ou as solicitações de alunos para ver quem aguarda aprovação.</p><div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row"><Link href="/professor/alunos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver alunos e solicitações</Link><Link href="/professor/turmas-internas" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Turmas internas</Link></div></div>
           ) : filteredStudents.length === 0 ? (
-            <p className="empty-state">Nenhum aluno corresponde ao filtro atual.</p>
+            <div className="empty-state p-6 sm:p-8"><h3 className="text-lg font-black text-foreground">Nenhum aluno para este filtro</h3><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">Nenhum nome ou e-mail corresponde à busca. Limpe o filtro para ver todos os alunos vinculados.</p><button type="button" onClick={() => setStudentQuery("")} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar filtro</button></div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredStudents.map((student) => {
@@ -217,9 +217,9 @@ export default function ProfessorProgressSpeakingPage() {
                 const studentTotalLessons = lessonProgress.filter(lp => lp.userId === student.id).length;
                 const studentProgress = studentTotalLessons > 0 ? Math.round((studentLessons.length / studentTotalLessons) * 100) : 0;
                 return (
-                  <div key={student.id} className="rounded-2xl border border-border/70 bg-muted/50 p-5 space-y-3">
+                  <div key={student.id} className="rounded-lg border border-border/70 bg-muted/50 p-5 space-y-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 flex items-center justify-center font-bold">
+                      <div className="w-10 h-10 rounded-lg border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 flex items-center justify-center font-bold">
                         {student.name ? student.name.charAt(0).toUpperCase() : "A"}
                       </div>
                       <div>
@@ -245,24 +245,26 @@ export default function ProfessorProgressSpeakingPage() {
             <MessageSquare className="text-primary" size={24} />
             Gravações de speaking e feedback
           </h2>
-          <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/50 p-3 sm:flex-row sm:items-center">
-            <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground dark:text-muted-foreground"><Filter size={14} className="text-primary" /> Status do feedback
-              <select value={feedbackFilter} onChange={(e) => setFeedbackFilter(e.target.value as typeof feedbackFilter)} className="field-control rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold text-foreground dark:text-foreground">
+          <div className="flex flex-col gap-3 rounded-lg border border-border/70 bg-muted/50 p-3 sm:flex-row sm:items-center">
+            <label className="flex w-full flex-col items-start gap-2 text-base font-bold text-muted-foreground dark:text-muted-foreground sm:w-auto sm:flex-row sm:items-center"><Filter size={14} className="text-primary" /> Status do feedback
+              <select value={feedbackFilter} onChange={(e) => setFeedbackFilter(e.target.value as typeof feedbackFilter)} className="field-control min-h-11 w-full rounded-lg border border-border bg-card px-3 py-2 text-base font-semibold text-foreground dark:text-foreground sm:w-auto">
                 <option value="all">Todas</option><option value="pending">Aguardando feedback</option><option value="reviewed">Já avaliadas</option>
               </select>
             </label>
-            <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground dark:text-muted-foreground"><Clock size={14} className="text-primary" /> Ordenar por data
-              <select value={dateSort} onChange={(e) => setDateSort(e.target.value as typeof dateSort)} className="field-control rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold text-foreground dark:text-foreground">
+            <label className="flex w-full flex-col items-start gap-2 text-base font-bold text-muted-foreground dark:text-muted-foreground sm:w-auto sm:flex-row sm:items-center"><Clock size={14} className="text-primary" /> Ordenar por data
+              <select value={dateSort} onChange={(e) => setDateSort(e.target.value as typeof dateSort)} className="field-control min-h-11 w-full rounded-lg border border-border bg-card px-3 py-2 text-base font-semibold text-foreground dark:text-foreground sm:w-auto">
                 <option value="newest">Mais recentes</option><option value="oldest">Mais antigas</option>
               </select>
             </label>
-            <span className="ml-auto self-center rounded-full bg-warn-100 px-3 py-1 text-[11px] font-bold text-warn-800">{speakingSubmissions.filter((submission) => !submission.teacherFeedback && !submission.teacherAudioFeedbackUrl).length} aguardando</span>
+            <span className="ml-auto self-center rounded-lg bg-warn-100 px-3 py-1 text-[11px] font-bold text-warn-800">{speakingSubmissions.filter((submission) => !submission.teacherFeedback && !submission.teacherAudioFeedbackUrl).length} aguardando</span>
           </div>
 
           {filteredSpeakingSubmissions.length === 0 ? (
-            <div className="empty-state py-12 text-center">
-              <Mic className="mx-auto mb-3 text-muted-foreground dark:text-muted-foreground" size={36} />
-              <p className="font-semibold text-foreground dark:text-foreground">Nenhuma gravação de speaking enviada pelos alunos ainda.</p>
+            <div className="empty-state p-6 text-center sm:p-10">
+              <Mic className="mx-auto mb-3 text-muted-foreground dark:text-muted-foreground" size={36} aria-hidden="true" />
+              <h3 className="text-lg font-black text-foreground">{speakingSubmissions.length === 0 ? "Nenhuma gravação de speaking enviada ainda" : "Nenhuma gravação neste filtro"}</h3>
+              <p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">{speakingSubmissions.length === 0 ? "Quando um aluno enviar uma gravação de speaking, ela aparece aqui para ouvir e avaliar. Para cobrar uma atividade, veja suas tarefas." : "Troque o status do feedback acima para ver as outras gravações."}</p>
+              {speakingSubmissions.length === 0 && <Link href="/professor/tarefas" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver tarefas</Link>}
             </div>
           ) : (
             <div className="space-y-4">
@@ -271,25 +273,25 @@ export default function ProfessorProgressSpeakingPage() {
                 const needsFeedback = !sub.teacherFeedback && !sub.teacherAudioFeedbackUrl;
                 const attempts = speakingAttempts.filter((attempt) => attempt.userId === sub.userId && attempt.activityId === sub.activityId);
                 return (
-                  <div id={`activity-progress-${sub.id}`} key={sub.id} className={`scroll-mt-6 rounded-2xl border p-5 sm:p-6 space-y-4 ${needsFeedback ? "border-warn-300 bg-warn-50/50 ring-1 ring-warn-200" : "border-border/70 bg-muted/50"}`}>
+                  <div id={`activity-progress-${sub.id}`} key={sub.id} className={`scroll-mt-6 rounded-lg border p-5 sm:p-6 space-y-4 ${needsFeedback ? "border-warn-300 bg-warn-50/50 ring-1 ring-warn-200" : "border-border/70 bg-muted/50"}`}>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300">
+                          <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300">
                             {sub.activity?.title || "Atividade de Speaking"}
                           </span>
                           <span className="text-xs font-medium text-muted-foreground dark:text-muted-foreground">
                             Aluno: {student?.name || student?.email || "Aluno sem identificação"}
                           </span>
-                          {needsFeedback && <span className="px-2 py-0.5 rounded-full bg-warn-200 text-warn-900 text-[10px] font-bold uppercase">Aguardando feedback</span>}
-                          {sub.status === "in_progress" && (sub.teacherFeedback || sub.teacherAudioFeedbackUrl) && <span className="px-2 py-0.5 rounded-full bg-brand-50 text-stone-800 text-[10px] font-bold uppercase">Nova tentativa solicitada</span>}
+                          {needsFeedback && <span className="px-2 py-0.5 rounded-lg bg-warn-200 text-warn-900 text-[10px] font-bold uppercase">Aguardando feedback</span>}
+                          {sub.status === "in_progress" && (sub.teacherFeedback || sub.teacherAudioFeedbackUrl) && <span className="px-2 py-0.5 rounded-lg bg-brand-50 text-stone-800 text-[10px] font-bold uppercase">Nova tentativa solicitada</span>}
                         </div>
                         <p className="text-sm font-semibold text-foreground dark:text-foreground">
                           Status: <span className="text-primary">{submissionStatusLabel(sub.status)}</span> {sub.score ? `• Nota: ${sub.score}/100` : ""}
                         </p>
                       </div>
                       {sub.audioResponseUrl && (
-                        <audio controls src={sub.audioResponseUrl} className="h-10 w-full md:w-64" />
+                        <audio controls src={sub.audioResponseUrl} className="min-h-11 w-full md:w-64" />
                       )}
                     </div>
 
@@ -300,13 +302,13 @@ export default function ProfessorProgressSpeakingPage() {
                           <span className="text-[11px] text-muted-foreground dark:text-muted-foreground">A mais recente aparece primeiro</span>
                         </div>
                         {attempts.map((attempt: any) => (
-                          <div key={attempt.id} className="flex flex-col gap-3 rounded-xl border border-primary/25 bg-muted/60 dark:bg-background p-3 md:flex-row md:items-center">
+                          <div key={attempt.id} className="flex flex-col gap-3 rounded-lg border border-primary/25 bg-muted/60 dark:bg-background p-3 md:flex-row md:items-center">
                             <div className="flex-1">
                               <p className="text-xs font-bold text-foreground dark:text-foreground">Tentativa #{attempt.attemptNumber} · Aguardando nota</p>
                               <p className="text-[11px] text-muted-foreground dark:text-muted-foreground">{attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString("pt-BR") : "Data não informada"}</p>
                             </div>
-                            {attempt.audioResponseUrl && <audio controls src={attempt.audioResponseUrl} className="h-8 w-full md:w-56" />}
-                            <Button size="sm" variant="outline" onClick={() => { setSelectedAttemptId(attempt.id); setEvaluatingId(sub.id); setScoreVal(sub.score ?? null); setFeedbackText(attempt.teacherFeedback || sub.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }} className="text-xs">Avaliar esta</Button>
+                            {attempt.audioResponseUrl && <audio controls src={attempt.audioResponseUrl} className="min-h-11 w-full md:w-56" />}
+                            <Button size="sm" variant="outline" onClick={() => { setSelectedAttemptId(attempt.id); setEvaluatingId(sub.id); setScoreVal(sub.score ?? null); setFeedbackText(attempt.teacherFeedback || sub.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }} className="min-h-11 text-base">Avaliar esta</Button>
                           </div>
                         ))}
                       </div>
@@ -316,7 +318,7 @@ export default function ProfessorProgressSpeakingPage() {
                       <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card p-4 text-sm text-foreground dark:text-foreground">
                         <p className="font-bold text-primary mb-1">Feedback Registrado pelo Professor:</p>
                         <p className="whitespace-pre-wrap">{sub.teacherFeedback}</p>
-                        {sub.teacherAudioFeedbackUrl && <audio controls src={sub.teacherAudioFeedbackUrl} className="mt-3 h-8 w-full" />}
+                        {sub.teacherAudioFeedbackUrl && <audio controls src={sub.teacherAudioFeedbackUrl} className="mt-3 min-h-11 w-full" />}
                       </div>
                     )}
 
@@ -344,26 +346,26 @@ export default function ProfessorProgressSpeakingPage() {
                             className="field-control w-full text-sm"
                           />
                         </div>
-                        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-sm text-stone-900 dark:border-stone-800 dark:bg-stone-900/30 dark:text-brand-50">
+                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-brand-100 bg-brand-50/60 p-3 text-sm text-stone-900 dark:border-stone-800 dark:bg-stone-900/30 dark:text-brand-50">
                           <input type="checkbox" checked={requestRevision} onChange={(event) => setRequestRevision(event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-brand-400 text-primary focus:ring-brand-500" />
                           <span><strong className="flex items-center gap-1.5"><RotateCcw size={15} /> Solicitar nova tentativa</strong><span className="mt-1 block text-xs leading-5">Mantenha a devolutiva objetiva e indique o que o estudante deve revisar antes de regravar. A tentativa anterior não será apagada.</span></span>
                         </label>
-                        <div className="rounded-xl border border-dashed border-primary/25 bg-muted/60 dark:bg-background p-3">
+                        <div className="rounded-lg border border-dashed border-primary/25 bg-muted/60 dark:bg-background p-3">
                           <label className="mb-2 flex items-center gap-2 text-xs font-semibold text-foreground dark:text-foreground"><Volume2 size={14} className="text-primary" /> Comentário em áudio (opcional)</label>
-                          <input type="file" accept="audio/*" onChange={(event) => setFeedbackAudio(event.target.files?.[0] || null)} className="block w-full text-xs text-muted-foreground dark:text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" />
+                          <input type="file" accept="audio/*" onChange={(event) => setFeedbackAudio(event.target.files?.[0] || null)} className="block w-full text-xs text-muted-foreground dark:text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:min-h-11 file:py-2.5 file:text-base file:font-bold file:text-white" />
                           {feedbackAudio && <p className="mt-2 text-[11px] text-success-700">Arquivo pronto: {feedbackAudio.name}</p>}
                         </div>
                         <div className="flex flex-wrap gap-3">
                           <Button
                             onClick={() => handleEvaluate(sub.id)}
-                            className="bg-primary hover:bg-primary/90 text-white text-xs font-bold"
+                            className="w-full text-base font-bold sm:w-auto"
                           >
                             {requestRevision ? "Salvar e solicitar nova tentativa" : "Salvar Avaliação"}
                           </Button>
                           <Button
                             variant="outline"
                             onClick={() => setEvaluatingId(null)}
-                            className="text-xs"
+                            className="min-h-11 text-base"
                           >
                             Cancelar
                           </Button>
@@ -374,7 +376,7 @@ export default function ProfessorProgressSpeakingPage() {
                         <Button
                           size="sm"
                           onClick={() => { setEvaluatingId(sub.id); setSelectedAttemptId(attempts[0]?.id || null); setScoreVal(sub.score ?? null); setFeedbackText(sub.teacherFeedback || attempts[0]?.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }}
-                          className="bg-foreground text-background text-xs font-bold hover:bg-foreground/90"
+                          className="w-full text-base font-bold sm:w-auto"
                         >
                           Avaliar Submissão
                         </Button>

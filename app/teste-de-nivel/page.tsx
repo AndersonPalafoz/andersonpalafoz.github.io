@@ -25,7 +25,7 @@ export default function TesteDeNivelPage() {
           <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
             Responda sem consultar tradutor: o que vale aqui é o que você já sabe hoje.
             Quer entender o que cada resultado significa?{" "}
-            <Link href="/niveis" className="font-bold text-primary underline underline-offset-4 hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
+            <Link href="/niveis" className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4 hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
               Veja os níveis A1, A2, B1 e B2
             </Link>
             .

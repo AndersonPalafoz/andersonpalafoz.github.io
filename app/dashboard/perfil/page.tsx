@@ -38,7 +38,7 @@ export default async function PerfilPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Avatar e Info Principal */}
         <div className="md:col-span-1 space-y-6">
-          <div className="p-6 rounded-xl border border-border dark:border-border bg-white dark:bg-card space-y-4 text-center">
+          <div className="p-6 rounded-lg border border-border dark:border-border bg-white dark:bg-card space-y-4 text-center">
             {dbUser?.avatarUrl ?? session?.user?.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -64,7 +64,7 @@ export default async function PerfilPage() {
             )}
           </div>
 
-          <div className="p-6 rounded-xl border border-border dark:border-border bg-white dark:bg-card space-y-4">
+          <div className="p-6 rounded-lg border border-border dark:border-border bg-white dark:bg-card space-y-4">
             <h3 className="font-bold text-foreground dark:text-foreground text-sm">Conta</h3>
             <div className="flex items-center gap-3">
               <Mail size={16} aria-hidden="true" className="text-primary flex-shrink-0" />
@@ -81,7 +81,7 @@ export default async function PerfilPage() {
 
         {/* Formulário de Edição e Faturamento */}
         <div className="md:col-span-2 space-y-6">
-          <div className="p-6 rounded-xl border border-border dark:border-border bg-white dark:bg-card">
+          <div className="p-6 rounded-lg border border-border dark:border-border bg-white dark:bg-card">
             <h3 className="font-bold text-foreground dark:text-foreground mb-6">Editar Informações</h3>
             <ProfileForm
               initialName={dbUser?.name ?? session?.user?.name ?? ""}

@@ -97,7 +97,7 @@ export function CertificateShareButton({
         type="button"
         onClick={handleCopyLink}
         aria-label="Copiar link do certificado"
-        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-primary hover:bg-primary/5 dark:hover:bg-primary/15"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground transition hover:border-primary hover:bg-primary/5 dark:hover:bg-primary/15"
       >
         <Copy size={14} /> Copiar Link
       </button>

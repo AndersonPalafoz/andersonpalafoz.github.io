@@ -28,7 +28,7 @@ const superadminOperations = [
 function CapabilityCard({ item, global = false, superadmin = false }: { item: (typeof teachingOperations)[number] | (typeof globalOperations)[number] | (typeof superadminOperations)[number]; global?: boolean; superadmin?: boolean }) {
   const Icon = item.icon;
   return (
-    <Link href={item.href} className="group flex min-w-0 items-start gap-3 rounded-lg border border-border/70 bg-background/80 p-4 transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
+    <Link href={item.href} className="group flex min-w-0 items-start gap-3 rounded-lg border border-border/70 bg-background/80 p-4 transition hover:border-primary/25 hover:shadow-md">
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${superadmin ? "bg-brand-50 text-brand-700 dark:bg-stone-900/50 dark:text-brand-100" : global ? "bg-primary/5 text-primary dark:bg-brand-950/30 dark:text-brand-300" : "bg-muted text-foreground"}`}><Icon size={18} aria-hidden="true" /></span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2 text-base font-black text-foreground"><span className="truncate">{item.label}</span>{superadmin ? <span className="shrink-0 rounded-lg bg-brand-50 px-2 py-0.5 text-base font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/50 dark:text-brand-100">Superadmin</span> : global && <span className="shrink-0 rounded-lg bg-primary/10 px-2 py-0.5 text-base font-black uppercase tracking-wide text-primary dark:bg-brand-950/50 dark:text-brand-300">Admin</span>}</span>

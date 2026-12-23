@@ -1,11 +1,16 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { publicMetadata } from "@/lib/seo";
+import { breadcrumbSchema, faqPageSchema, publicMetadata } from "@/lib/seo";
 import Script from "next/script";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { safeJsonLd } from "@/lib/json-ld";
 
-export const metadata = publicMetadata({ title: "Perguntas Frequentes | Anderson Palafoz", description: "Respostas para as principais dúvidas sobre aulas, cursos, materiais e acesso ao site.", path: "/faq" });
+export const metadata = publicMetadata({
+  title: "Perguntas frequentes sobre aulas de inglês | Anderson Palafoz",
+  description:
+    "Preços, aula experimental gratuita, presencial em Salvador, turma online, níveis A1–B2 e certificado: respostas diretas de Anderson Palafoz, professor licenciado pela UFBA.",
+  path: "/faq",
+});
 
 const faqItems = [
   { question: "Quanto custa estudar com você?", answer: "Individual online: R$ 75/hora (4 aulas por R$ 280; 8 por R$ 540). Individual presencial na residência do aluno, em Salvador: R$ 100/hora (4 por R$ 370; 8 por R$ 740). Turma online: R$ 450/mês, de 4 a 8 alunos. A aula padrão dura 1 hora e o material digital está incluído; impresso, +R$ 5 por aula. Veja a página de planos para o detalhe." },
@@ -22,19 +27,20 @@ const faqItems = [
   { question: "Como falo com você?", answer: "Para aula e experimental, o WhatsApp é o caminho mais rápido. Para material comprado, parceria ou assunto detalhado, use o formulário de contato ou e-mail. Normalmente respondo em até 24 horas úteis." },
   { question: "Sou iniciante do zero. Consigo acompanhar?", answer: "Consegue. As aulas começam do A1, com vocabulário e frases do dia a dia, e avançam nível a nível até o B2. Se você já estudou antes, o teste gratuito e a aula experimental mostram de onde retomar, sem repetir o que já sabe." },
   { question: "Em quanto tempo fico fluente?", answer: "Não prometo fluência em prazo fechado: o tempo depende do seu nível inicial, da frequência das aulas e do estudo entre elas. Na aula experimental, a gente define uma meta realista para o seu objetivo e o caminho nível a nível, do A1 ao B2." },
-  { question: "Preciso comprar livro ou material?", answer: "O material digital das aulas está incluído em todos os planos. Se preferir material impresso, o adicional é de R$ 5 por aula. Materiais avulsos da vitrine são opcionais e têm preço próprio." },
+  { question: "Preciso comprar um livro didático para acompanhar?", answer: "Não. Você não precisa comprar livro para começar: o material digital das aulas está incluído e eu indico o que usar em cada etapa do seu nível, do A1 ao B2. Se preferir material impresso, o adicional é de R$ 5 por aula; materiais avulsos da vitrine são opcionais." },
   { question: "A aula online precisa instalar algum programa?", answer: "Não precisa instalar aplicativo novo para baixar: a aula experimental é pelo WhatsApp ou Google Meet, e depois da matrícula sua área do aluno fica no próprio site." },
   { question: "Adolescente pode estudar com você?", answer: "Pode. Para aluno menor de 18 anos, a matrícula e o pagamento são feitos ou autorizados pelo responsável legal, que acompanha horários, faltas e progresso, conforme os termos e condições." },
 ];
 
 const faqSchema = {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqItems.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: { "@type": "Answer", text: item.answer },
-  })),
+  "@graph": [
+    breadcrumbSchema([
+      { name: "Início", path: "/" },
+      { name: "Perguntas frequentes", path: "/faq" },
+    ]),
+    faqPageSchema(faqItems),
+  ],
 };
 
 export default function FaqPage() {
@@ -45,15 +51,24 @@ export default function FaqPage() {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <PageHeader
-              kicker="Perguntas frequentes"
-              title="Perguntas frequentes"
-              lede="Respostas rápidas sobre as aulas, os cursos e os materiais — e como tudo funciona por aqui."
+              kicker="Anderson Palafoz / Professor de Inglês"
+              title="Perguntas frequentes sobre as aulas"
+              lede="Preço, experimental gratuita, presencial na sua residência em Salvador, turma online, níveis do A1 ao B2 e certificado — sem letra miúda. Se a sua dúvida não estiver aqui, me chame no WhatsApp."
             />
             <div className="rounded-lg border border-border bg-white dark:border-border dark:bg-card p-6 shadow-sm sm:p-8">
               <MessageCircle className="text-primary dark:text-brand-300" size={28} aria-hidden="true" />
               <h2 className="mt-4 text-2xl font-bold text-foreground dark:text-foreground">Ainda ficou com dúvida?</h2>
-              <p className="mt-3 leading-7 text-muted-foreground dark:text-muted-foreground">Eu posso orientar você sobre acesso, aulas, materiais e próximos passos.</p>
-              <Link href="/contato" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 active:scale-[0.98] dark:bg-[#B5121B]">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+              <p className="mt-3 text-base leading-7 text-muted-foreground">Me diga seu objetivo e seu bairro, se for presencial em Salvador: eu confirmo formato, nível de partida e condições antes de você fechar qualquer plano.</p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link href="/contato" className="btn-primary min-h-12 w-full sm:w-auto">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+                <Link href="/teste-de-nivel" className="btn-secondary min-h-12 w-full sm:w-auto">Fazer o teste de nível gratuito</Link>
+              </div>
+              <nav aria-label="Atalhos" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-base font-bold">
+                <Link href="/salvador" className="text-primary hover:underline dark:text-brand-300">Salvador e online</Link>
+                <Link href="/niveis" className="text-primary hover:underline dark:text-brand-300">Níveis A1–B2</Link>
+                <Link href="/sobre" className="text-primary hover:underline dark:text-brand-300">Sobre Anderson</Link>
+                <Link href="/planos" className="text-primary hover:underline dark:text-brand-300">Planos e preços</Link>
+              </nav>
             </div>
           </div>
         </div>
@@ -64,10 +79,10 @@ export default function FaqPage() {
           <div className="space-y-3">
             {faqItems.map((item) => (
               <details key={item.question} className="group rounded-lg border border-border bg-muted/60 dark:border-border dark:bg-card px-5 py-4 shadow-sm transition open:border-primary/25 dark:open:border-primary/30 sm:px-6">
-                <summary className="cursor-pointer list-none pr-10 font-semibold text-foreground dark:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center pr-10 text-base font-semibold text-foreground dark:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
                   <span className="relative block after:absolute after:right-0 after:top-1/2 after:text-2xl after:font-normal after:text-primary after:content-['+'] after:-translate-y-1/2 group-open:after:content-['−']">{item.question}</span>
                 </summary>
-                <p className="max-w-3xl pt-3 leading-7 text-muted-foreground dark:text-muted-foreground">{item.answer}</p>
+                <p className="max-w-3xl pt-3 text-base leading-7 text-muted-foreground">{item.answer}</p>
               </details>
             ))}
           </div>
@@ -80,9 +95,9 @@ export default function FaqPage() {
           <div>
             <p className="text-base font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>
-            <p className="mt-2 text-white/85">Envie sua dúvida e receba uma orientação personalizada.</p>
+            <p className="mt-2 text-base leading-7 text-white/90">Envie sua dúvida pelo contato ou WhatsApp: eu respondo com o formato, o nível de partida e as condições para o seu objetivo.</p>
           </div>
-          <Link href="/contato" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-bold text-primary transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/contato" className="brand-logo-badge btn-secondary min-h-12 w-full shrink-0 border-white bg-white sm:w-auto">Falar comigo <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
     </div>

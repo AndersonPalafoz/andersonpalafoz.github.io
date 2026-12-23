@@ -50,7 +50,9 @@ export function Navbar() {
     const previousBodyOverflow = document.body.style.overflow;
     const previousHtmlOverflow = document.documentElement.style.overflow;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      document.querySelector<HTMLElement>('[aria-controls="mobile-navigation"]')?.focus();
     };
 
     document.body.style.overflow = "hidden";
@@ -83,8 +85,13 @@ export function Navbar() {
     };
     const closeDropdownsOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      const openMenu = document.querySelector('[role="menu"]');
+      const trigger = openMenu?.id
+        ? document.querySelector<HTMLElement>(`[aria-controls="${openMenu.id}"]`)
+        : null;
       setUserDropdownOpen(false);
       setThemeDropdownOpen(false);
+      trigger?.focus();
     };
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", closeDropdownsOnEscape);
@@ -187,26 +194,26 @@ export function Navbar() {
   return (
     <>
       {toastMessage && (
-        <aside aria-label="Notificação do sistema" className="fixed bottom-24 left-4 right-4 z-50 max-w-[calc(100vw-2rem)] bg-[#262626] dark:bg-muted text-white dark:text-foreground px-4 py-3 rounded-2xl shadow-2xl text-base font-bold sm:left-auto sm:right-5 sm:max-w-sm max-sm:bottom-28 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 border border-[#404040] dark:border-border">
+        <aside role="status" aria-label="Notificação do sistema" className="fixed bottom-24 left-4 right-4 z-50 max-w-[calc(100vw-2rem)] bg-[#262626] dark:bg-muted text-white dark:text-foreground px-4 py-3 rounded-2xl shadow-2xl text-base font-bold sm:left-auto sm:right-5 sm:max-w-sm max-sm:bottom-28 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 border border-[#404040] dark:border-border">
           <Check size={16} className="text-success-400 dark:text-success-600 shrink-0" />
           <span>{toastMessage}</span>
         </aside>
       )}
 
-      {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className={`fixed inset-0 top-[4.75rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] ${session ? "min-[1440px]:hidden" : "xl:hidden"}`} />}
+      {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className={`fixed inset-0 top-[5rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] ${session ? "min-[1440px]:hidden" : "xl:hidden"}`} />}
       <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b-2 border-[#B5121B] bg-white/95 backdrop-blur transition-shadow duration-300 dark:border-[#404040] dark:bg-[#262626]/95 ${scrolled ? "shadow-[0_8px_24px_rgba(38,38,38,0.12)]" : "shadow-none"}`}>
         <div className="mx-auto w-full max-w-[96rem] px-2 min-[380px]:px-3 sm:px-6 lg:px-8">
-          <div className="flex min-h-[4.75rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
-            <Link href="/" className="group shrink-0 rounded-lg bg-white px-1 py-1 transition-colors focus-visible:outline-brand-700 dark:border-[#404040] dark:bg-[#FFFFFF]" aria-label="Anderson Palafoz — página inicial">
+          <div className="flex min-h-[5rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
+            <Link href="/" className="brand-logo-badge group shrink-0 rounded-lg bg-white px-2 py-1.5 transition-colors focus-visible:outline-brand-700" aria-label="Anderson Palafoz — página inicial">
               <Image
                 src={BRAND_ASSETS.compact}
                 alt="Anderson Palafoz — Professor de Inglês"
                 width={820}
                 height={200}
-                sizes="(max-width: 379px) 104px, (max-width: 639px) 137px, (max-width: 1279px) 152px, 168px"
-                quality={85}
+                sizes="(max-width: 379px) 118px, (max-width: 639px) 150px, (max-width: 1279px) 168px, 188px"
+                quality={100}
                 priority
-                className="h-7 w-[104px] object-contain min-[380px]:h-9 min-[380px]:w-[137px] sm:h-10 sm:w-[152px] xl:w-[168px]"
+                className="h-8 w-[118px] object-contain min-[380px]:h-10 min-[380px]:w-[150px] sm:h-11 sm:w-[168px] xl:h-12 xl:w-[188px]"
               />
             </Link>
 
@@ -223,6 +230,7 @@ export function Navbar() {
                   className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted px-3 text-base font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:shadow-sm"
                   aria-expanded={themeDropdownOpen}
                   aria-haspopup="menu"
+                  aria-controls="theme-menu"
                   aria-label="Opções de tema e acessibilidade"
                   title="Alterar tema visual"
                 >
@@ -231,34 +239,34 @@ export function Navbar() {
                 </button>
 
                 {themeDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
+                  <div id="theme-menu" role="menu" aria-label="Tema e acessibilidade" className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
                     <button
                       type="button"
-                      onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }}
+                      role="menuitemradio" aria-checked={themeMode === "light"} onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }}
                       className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "light" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}
                     >
-                      <Sun size={15} /> Modo Claro
+                      <Sun size={15} aria-hidden="true" /> Modo Claro
                     </button>
                     <button
                       type="button"
-                      onClick={() => { applyTheme("dark"); setThemeDropdownOpen(false); }}
+                      role="menuitemradio" aria-checked={themeMode === "dark"} onClick={() => { applyTheme("dark"); setThemeDropdownOpen(false); }}
                       className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "dark" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}
                     >
-                      <Moon size={15} /> Modo Escuro
+                      <Moon size={15} aria-hidden="true" /> Modo Escuro
                     </button>
                     <button
                       type="button"
-                      onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }}
+                      role="menuitemradio" aria-checked={themeMode === "system"} onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }}
                       className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "system" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}
                     >
-                      <Laptop size={15} /> Automático
+                      <Laptop size={15} aria-hidden="true" /> Automático
                     </button>
                     <button
                       type="button"
-                      onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }}
+                      role="menuitemradio" aria-checked={themeMode === "contrast"} onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }}
                       className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "contrast" ? "bg-primary/10 dark:bg-brand-950/80 text-brand-900 dark:text-brand-200" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}
                     >
-                      <Eye size={15} /> Alto Contraste (Alt+C)
+                      <Eye size={15} aria-hidden="true" /> Alto Contraste (Alt+C)
                     </button>
                   </div>
                 )}
@@ -271,7 +279,7 @@ export function Navbar() {
                 </Link>
                 <NotificationBell />
                 {/* Links de Professor e Admin movidos estritamente para o dashboard conforme solicitado */}
-                <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#B5121B] px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LayoutDashboard size={15} /> Minha área</Link>
+                <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#B5121B] px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LayoutDashboard size={15} aria-hidden="true" /> Minha área</Link>
                 
                 {/* Indicador de Ofensiva Diária (Streak) Dinâmico */}
                 <span className="hidden min-[1700px]:inline-flex"><StreakBadge /></span>
@@ -284,6 +292,7 @@ export function Navbar() {
                     className="flex items-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-muted p-1 pl-2 transition hover:border-primary/25 hover:shadow-sm"
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="menu"
+                    aria-controls="account-menu"
                     aria-label="Menu da conta"
                   >
                     <span className="hidden max-w-20 truncate text-base font-bold text-foreground dark:text-muted-foreground min-[1700px]:block">{session.user?.name || "Conta"}</span>
@@ -297,29 +306,30 @@ export function Navbar() {
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95">
+                    <div id="account-menu" role="menu" aria-label="Menu da conta" className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95">
                       <div className="px-3 py-2 border-b border-border dark:border-border">
                         <p className="truncate text-base font-bold text-foreground">{session.user?.name || "Usuário"}</p>
                         <p className="break-all text-base text-muted-foreground">{session.user?.email}</p>
                       </div>
                       <div className="py-1">
-                        <Link href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary">
-                          <User size={15} /> Meu Perfil
+                        <Link role="menuitem" href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary">
+                          <User size={15} aria-hidden="true" /> Meu Perfil
                         </Link>
-                        <Link href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary">
-                          <Receipt size={15} /> Faturamento e Recibos
+                        <Link role="menuitem" href="/dashboard/perfil" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary">
+                          <Receipt size={15} aria-hidden="true" /> Faturamento e Recibos
                         </Link>
-                        <Link href="/dashboard" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary">
-                          <LayoutDashboard size={15} /> Painel do Aluno
+                        <Link role="menuitem" href="/dashboard" onClick={() => setUserDropdownOpen(false)} className="flex items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary">
+                          <LayoutDashboard size={15} aria-hidden="true" /> Painel do Aluno
                         </Link>
                       </div>
                       <div className="border-t border-border dark:border-border pt-1">
                         <button
                           type="button"
+                          role="menuitem"
                           onClick={() => { setUserDropdownOpen(false); void signOut(); }}
                           className="flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold text-primary dark:text-brand-300 hover:bg-primary/5 dark:hover:bg-primary/10"
                         >
-                          <LogOut size={15} /> Sair da conta
+                          <LogOut size={15} aria-hidden="true" /> Sair da conta
                         </button>
                       </div>
                     </div>
@@ -327,7 +337,7 @@ export function Navbar() {
                 </div>
               </> : <>
                 <Link href="/contato#experimental" onClick={() => track("trial_cta_click", { placement: "header" })} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-full border border-primary px-4 text-base font-black text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 min-[1440px]:inline-flex"><CalendarCheck2 size={16} /><span className="min-[1600px]:hidden">Experimental</span><span className="hidden min-[1600px]:inline">Experimental gratuita</span></Link>
-                <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>
+                <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>
               </>}
             </div>
 
@@ -344,17 +354,18 @@ export function Navbar() {
                   className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border dark:border-border text-foreground dark:text-muted-foreground"
                   aria-expanded={themeDropdownOpen}
                   aria-haspopup="menu"
+                  aria-controls="theme-menu-mobile"
                   aria-label="Tema e contraste"
                   title="Tema e contraste"
                 >
                   <Palette size={17} className="text-primary dark:text-brand-300" />
                 </button>
                 {themeDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
-                    <button type="button" onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "light" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Sun size={15} /> Modo Claro</button>
-                    <button type="button" onClick={() => { applyTheme("dark"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "dark" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Moon size={15} /> Modo Escuro</button>
-                    <button type="button" onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "system" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Laptop size={15} /> Automático</button>
-                    <button type="button" onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "contrast" ? "bg-primary/10 dark:bg-brand-950/80 text-brand-900 dark:text-brand-200" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Eye size={15} /> Alto Contraste (Alt+C)</button>
+                  <div id="theme-menu-mobile" role="menu" aria-label="Tema e acessibilidade" className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
+                    <button type="button" role="menuitemradio" aria-checked={themeMode === "light"} onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "light" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Sun size={15} aria-hidden="true" /> Modo Claro</button>
+                    <button type="button" role="menuitemradio" aria-checked={themeMode === "dark"} onClick={() => { applyTheme("dark"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "dark" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Moon size={15} aria-hidden="true" /> Modo Escuro</button>
+                    <button type="button" role="menuitemradio" aria-checked={themeMode === "system"} onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "system" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Laptop size={15} aria-hidden="true" /> Automático</button>
+                    <button type="button" role="menuitemradio" aria-checked={themeMode === "contrast"} onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "contrast" ? "bg-primary/10 dark:bg-brand-950/80 text-brand-900 dark:text-brand-200" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Eye size={15} aria-hidden="true" /> Alto Contraste (Alt+C)</button>
                   </div>
                 )}
               </div>

@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import typography from "@tailwindcss/typography";
 
 const config: Config = {
   darkMode: "class",
@@ -37,10 +38,11 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         primary: "hsl(var(--primary))",
         "primary-foreground": "hsl(var(--primary-foreground))",
-        /* Vermelho da marca, em tons — a paleta antiga do site, melhorada:
-           #B5121B como vermelho principal, um vermelho mais profundo
-           (#A81E1E) para títulos/hover e tons claros suaves para fundos e
-           selos. O azul-marinho da identidade anterior foi removido. */
+        /* Vermelho da marca, em tons: #B5121B como vermelho principal
+           (fixo, aprovado), #A81E1E para títulos/hover e tons claros
+           suaves para fundos e selos. Vermelho é a cor de ação; o
+           azul-marinho abaixo é a cor de estrutura. Ver
+           docs/marca-anderson-palafoz.md. */
         brand: {
           50: "#FDECEC",
           100: "#FBE3E3",
@@ -53,6 +55,13 @@ const config: Config = {
           800: "#7F1D1D",
           900: "#5F1515",
           950: "#3D0E0E",
+        },
+        /* Azul-marinho da marca (logo aprovada em 22/12/2026): estrutura,
+           sidebar interna e fundo escuro. Token para não espalhar hex
+           solto (#0B1F3A) pelo código; #12325E é o apoio/info escuro. */
+        navy: {
+          800: "#12325E",
+          900: "#0B1F3A",
         },
         /* Azul de informação (#2563EB), para uso SOMENTE onde o
            significado é "info" — nunca como cor de destaque ou fundo. */
@@ -112,7 +121,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [typography],
 };
 
 export default config;

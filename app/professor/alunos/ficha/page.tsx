@@ -13,13 +13,13 @@ import {
 } from "@/lib/student-record";
 import type { StudentRecord } from "@/lib/student-record-server";
 
-const card = "rounded-2xl border border-border bg-white p-6 shadow-sm dark:border-border dark:bg-card";
+const card = "rounded-lg border border-border bg-white p-5 shadow-sm dark:border-border dark:bg-card sm:p-6";
 const input =
-  "min-h-11 w-full rounded-xl border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary dark:border-border dark:bg-background dark:text-foreground";
+  "min-h-11 w-full rounded-lg border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary dark:border-border dark:bg-background dark:text-foreground";
 const primaryButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-base font-bold text-white hover:opacity-90 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-4 text-base font-bold text-white shadow-[3px_3px_0_rgba(11,31,58,0.22)] transition-colors hover:bg-[#8F0E15] active:bg-[#7F1D1D] disabled:cursor-not-allowed disabled:opacity-60";
 const ghostButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 text-base font-semibold text-primary hover:border-primary/40 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] bg-transparent px-4 text-base font-semibold text-[#0B1F3A] transition-colors hover:bg-[#0B1F3A] hover:text-white active:bg-[#12325E] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]";
 
 function formatDate(value: string | null): string {
   if (!value) return "—";
@@ -136,13 +136,13 @@ export default function FichaUnicaAlunoPage() {
             </button>
           </div>
           <p className="section-kicker mt-2">Ficha única do aluno</p>
-          <h1 className="mt-2 text-3xl font-bold">{displayName}</h1>
+          <h1 className="mt-2 text-3xl font-bold break-words">{displayName}</h1>
           <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">
             Uma ficha só, mesmo com o aluno em vários cursos e turmas: solicitação, matrículas, presença,
             notas, tarefas, speaking, certificados, pagamento e histórico ficam nesta página.
           </p>
           <dl className="mt-4 grid gap-3 text-base sm:grid-cols-2 lg:grid-cols-3">
-            <div><dt className="font-bold">E-mail</dt><dd>{record.email || "Sem conta/e-mail vinculado"}</dd></div>
+            <div className="min-w-0"><dt className="font-bold">E-mail</dt><dd className="break-all">{record.email || "Sem conta/e-mail vinculado"}</dd></div>
             <div><dt className="font-bold">Telefone</dt><dd>{record.phone || "Não registrado"}</dd></div>
             <div><dt className="font-bold">Matrícula/registro</dt><dd>{record.studentIdNumber || "Não registrado"}</dd></div>
             <div><dt className="font-bold">Solicitação/conta</dt><dd>{record.approvalStatus ? `Status: ${record.approvalStatus}` : "Aluno externo sem conta"}</dd></div>
@@ -178,8 +178,8 @@ export default function FichaUnicaAlunoPage() {
               const gradeForm = gradeForms[enrollmentKey] ?? { title: "", score: "", maxScore: "10", feedback: "" };
               const pixForm = pixForms[enrollmentKey] ?? { amount: "", paidAt: new Date().toISOString().slice(0, 10), note: "" };
               return (
-                <article key={enrollmentKey} className="rounded-2xl border border-border p-5 dark:border-border">
-                  <h3 className="text-xl font-bold">{enrollment.title}</h3>
+                <article key={enrollmentKey} className="rounded-lg border border-border p-5 dark:border-border">
+                  <h3 className="text-xl font-bold break-words">{enrollment.title}</h3>
                   <p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">
                     {enrollment.context.label}
                     {enrollment.institution ? ` · ${enrollment.institution}` : ""}
@@ -455,8 +455,8 @@ export default function FichaUnicaAlunoPage() {
             {record.tasks.slice(0, 30).map((task) => {
               const form = taskFeedback[task.progressId] ?? { feedback: task.teacherFeedback ?? "", score: task.score !== null ? String(task.score) : "" };
               return (
-                <article key={task.progressId} className="rounded-2xl border border-border p-5 dark:border-border">
-                  <p className="text-base">
+                <article key={task.progressId} className="rounded-lg border border-border p-5 dark:border-border">
+                  <p className="text-base break-words">
                     <strong>{task.title}</strong> · {task.status}
                     {task.submittedAt ? ` · entregue em ${formatDateTime(task.submittedAt)}` : " · ainda não entregue"}
                     {task.score !== null ? ` · nota registrada: ${task.score}` : " · sem nota registrada"}
@@ -509,8 +509,8 @@ export default function FichaUnicaAlunoPage() {
           {record.speaking.length === 0 && <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Nenhuma tentativa de speaking registrada.</p>}
           <div className="mt-3 space-y-4">
             {record.speaking.slice(0, 30).map((attempt) => (
-              <article key={attempt.attemptId} className="rounded-2xl border border-border p-5 dark:border-border">
-                <p className="text-base">
+              <article key={attempt.attemptId} className="rounded-lg border border-border p-5 dark:border-border">
+                <p className="text-base break-words">
                   <strong>{attempt.title}</strong> · tentativa {attempt.attemptNumber} · {formatDateTime(attempt.submittedAt)}
                   {attempt.hasTeacherAudioFeedback ? " · com feedback em áudio do professor" : ""}
                 </p>
@@ -602,11 +602,11 @@ export default function FichaUnicaAlunoPage() {
             <div className="mt-5 space-y-3">
               <h3 className="text-xl font-bold">Mensagens internas</h3>
               {record.messages.slice(0, 20).map((item) => (
-                <article key={item.id} className="rounded-xl border border-border p-4 dark:border-border">
+                <article key={item.id} className="rounded-lg border border-border p-4 dark:border-border">
                   <p className="text-base">
                     <strong>{item.direction === "sent" ? "Enviada ao aluno" : "Recebida do aluno"}</strong> · {formatDateTime(item.createdAt)} · {item.subject}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-base">{item.body}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-base">{item.body}</p>
                 </article>
               ))}
             </div>
@@ -618,7 +618,7 @@ export default function FichaUnicaAlunoPage() {
           ) : (
             <ol className="mt-3 space-y-2 text-base">
               {record.history.slice(0, 50).map((event, index) => (
-                <li key={`${event.at}-${index}`}>
+                <li key={`${event.at}-${index}`} className="break-words">
                   <strong>{formatDateTime(event.at)}</strong> — {event.label}
                   {event.detail ? <span className="text-muted-foreground dark:text-muted-foreground"> · {event.detail}</span> : null}
                 </li>

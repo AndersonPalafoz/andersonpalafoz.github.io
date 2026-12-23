@@ -105,13 +105,13 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 <>
                   <a
                     href="#experimental"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-[#B5121B]/40 focus:ring-offset-2 active:scale-[0.98]"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] sm:w-auto px-5 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-[#B5121B] focus:ring-offset-2 active:scale-[0.98]"
                   >
                     <MessageCircle size={18} aria-hidden="true" />
                     Experimental gratuita online
                   </a>
                   <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="contato"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]/40 focus:ring-offset-2 active:scale-[0.98] dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0B1F3A]"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 sm:w-auto border-[#0B1F3A] px-5 py-3 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#0B1F3A] focus:ring-offset-2 active:scale-[0.98] dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-[#0B1F3A]"
                   >
                     <Phone size={18} aria-hidden="true" />
                     WhatsApp {CONTACT_PHONE_DISPLAY}
@@ -166,7 +166,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <div className="mt-8 space-y-4">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
                   <Mail size={20} aria-hidden="true" />
@@ -178,7 +178,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
               </a>
 
               <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="contato"
-                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
                   <Phone size={20} aria-hidden="true" />
@@ -193,7 +193,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
                 href={CONTACT_LOCATION_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="group flex items-start gap-4 rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card p-5 transition hover:border-primary/25 hover:bg-primary/5 dark:hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
                   <MapPin size={20} aria-hidden="true" />
@@ -245,7 +245,7 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
             <a
               href="#mensagem"
               aria-label="Ir ao formulário de contato"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0B1F3A] active:scale-[0.98]"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] sm:w-auto px-5 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0B1F3A] active:scale-[0.98]"
             >
               Ir ao formulário
               <ArrowRight size={18} aria-hidden="true" />

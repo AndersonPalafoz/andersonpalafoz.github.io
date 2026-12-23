@@ -42,6 +42,8 @@ export function LevelTestQuiz() {
   );
   const result = useMemo(() => levelForScore(score, total), [score, total]);
 
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
   const choose = (optionIndex: number) => {
     setAnswers((prev) => {
       const next = [...prev];
@@ -88,8 +90,9 @@ export function LevelTestQuiz() {
           </p>
 
           <div
+            role="img"
             className="mx-auto mt-8 flex max-w-md items-center justify-between gap-1"
-            aria-label={`Escala de níveis: seu nível é ${result.level}`}
+            aria-label={`Escala de níveis A1, A2, B1 e B2: seu nível é ${result.level}`}
           >
             {CEFR_LADDER.map((level, index) => (
               <div key={level} className="flex flex-1 flex-col items-center gap-2">
@@ -115,14 +118,14 @@ export function LevelTestQuiz() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("level_test_whatsapp", { level: result.level })}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-[#B5121B]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-6 text-base font-black text-white shadow-[3px_3px_0_rgba(11,31,58,0.22)] transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <MessageCircle size={17} aria-hidden="true" />
               Agendar aula experimental gratuita
             </a>
             <Link
               href="/cursos"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 text-base font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] bg-card px-6 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]"
             >
               Ver cursos do nível {result.level}
               <ArrowRight size={17} aria-hidden="true" />
@@ -186,6 +189,7 @@ export function LevelTestQuiz() {
         role="progressbar"
         aria-label="Perguntas respondidas"
         aria-valuenow={answers.filter((answer) => answer !== null).length}
+        aria-valuetext={`${answers.filter((answer) => answer !== null).length} de ${total} perguntas respondidas`}
         aria-valuemin={0}
         aria-valuemax={total}
       >
@@ -196,20 +200,34 @@ export function LevelTestQuiz() {
       </div>
 
       <div className="surface-card p-6 sm:p-8">
-        <h2 ref={headingRef} tabIndex={-1} className="break-words text-xl font-black leading-8 text-[#0B1F3A] outline-none dark:text-foreground sm:text-2xl">
+        <h2 id="level-test-question" ref={headingRef} tabIndex={-1} className="break-words text-xl font-black leading-8 text-[#0B1F3A] outline-none dark:text-foreground sm:text-2xl">
           {question.prompt}
         </h2>
-        <p className="mt-2 text-base text-muted-foreground">Escolha uma alternativa para continuar. Dá para voltar e trocar depois.</p>
-        <div className="mt-6 space-y-3" role="radiogroup" aria-label={question.prompt}>
+        <p id="level-test-hint" className="mt-2 text-base text-muted-foreground">Escolha uma alternativa para continuar. Dá para voltar e trocar depois. No teclado, use as setas para navegar entre as alternativas.</p>
+        <div className="mt-6 space-y-3" role="radiogroup" aria-labelledby="level-test-question" aria-describedby="level-test-hint">
           {question.options.map((option, index) => {
             const selected = answers[current] === index;
             return (
               <button
                 key={option}
+                ref={(el) => { optionRefs.current[index] = el; }}
                 type="button"
                 role="radio"
                 aria-checked={selected}
+                tabIndex={selected || (answers[current] === null && index === 0) ? 0 : -1}
                 onClick={() => choose(index)}
+                onKeyDown={(event) => {
+                  const last = question.options.length - 1;
+                  let target: number | null = null;
+                  if (event.key === "ArrowDown" || event.key === "ArrowRight") target = index === last ? 0 : index + 1;
+                  else if (event.key === "ArrowUp" || event.key === "ArrowLeft") target = index === 0 ? last : index - 1;
+                  else if (event.key === "Home") target = 0;
+                  else if (event.key === "End") target = last;
+                  if (target === null) return;
+                  event.preventDefault();
+                  choose(target);
+                  optionRefs.current[target]?.focus();
+                }}
                 className={`flex min-h-12 w-full items-center gap-3 break-words rounded-lg border px-4 py-3.5 text-left text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
                     ? "border-primary bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-100"
@@ -236,7 +254,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={() => setCurrent((c) => Math.max(0, c - 1))}
             disabled={current === 0}
-            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border bg-card px-6 text-base font-black text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-[#0B1F3A] bg-card px-6 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]"
           >
             Voltar
           </button>
@@ -244,7 +262,7 @@ export function LevelTestQuiz() {
             type="button"
             onClick={next}
             disabled={answers[current] === null}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-8 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#B5121B]"
+            aria-describedby={answers[current] === null ? "level-test-hint" : undefined} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-8 text-base font-black text-white shadow-[3px_3px_0_rgba(11,31,58,0.22)] transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {current + 1 === total ? "Ver meu resultado" : "Próxima pergunta"}
             <ArrowRight size={17} aria-hidden="true" />

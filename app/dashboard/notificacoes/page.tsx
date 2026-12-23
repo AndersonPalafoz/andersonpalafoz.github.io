@@ -84,7 +84,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => void markRead()}
               disabled={busyId === "all"}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-border dark:border-border bg-white dark:bg-card px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:text-primary disabled:opacity-60 shadow-xs"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-4 py-2 text-xs font-bold text-foreground dark:text-muted-foreground transition hover:border-primary/25 hover:text-primary disabled:opacity-60 shadow-xs"
             >
               <CheckCheck size={15} aria-hidden="true" /> Marcar todas como lidas
             </button>
@@ -94,7 +94,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => setConfirmClearOpen(true)}
               disabled={busyId === "clear"}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-muted dark:border-border dark:bg-card px-4 py-2 text-xs font-bold text-primary dark:text-brand-300 transition hover:bg-primary/10 disabled:opacity-60 shadow-xs"
             >
               <Trash2 size={15} aria-hidden="true" /> Limpar todas
             </button>
@@ -103,7 +103,7 @@ export default function NotificationsPage() {
       </header>
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-border bg-white dark:border-border dark:bg-card py-16 text-primary">
+        <div className="flex items-center justify-center rounded-lg border border-border bg-white dark:border-border dark:bg-card py-16 text-primary">
           <Loader2 className="animate-spin" size={28} aria-label="Carregando notificações" />
         </div>
       ) : items.length === 0 ? (
@@ -119,14 +119,14 @@ export default function NotificationsPage() {
             return (
               <article
                 key={item.id}
-                className={`rounded-2xl border p-5 shadow-xs transition ${
+                className={`rounded-lg border p-5 shadow-xs transition ${
                   item.readAt
                     ? "border-border bg-white dark:border-border dark:bg-card text-foreground dark:text-muted-foreground"
                     : "border-border bg-muted/80 text-foreground dark:border-border dark:bg-card dark:text-foreground"
                 }`}
               >
                 <div className="flex gap-4">
-                  <div className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.readAt ? "bg-muted dark:bg-muted text-muted-foreground" : "bg-primary text-white"}`}>
+                  <div className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${item.readAt ? "bg-muted dark:bg-muted text-muted-foreground" : "bg-primary text-white"}`}>
                     <MessageSquare size={18} aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">

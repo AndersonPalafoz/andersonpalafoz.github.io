@@ -155,7 +155,7 @@ export default function AdminReviewsPage() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm text-card-foreground">
+        <section className="rounded-lg border border-border bg-card p-5 shadow-sm text-card-foreground">
           {mode === "courses" ? (
             <div>
               <label htmlFor="filter-course" className="text-xs font-black uppercase tracking-widest text-muted-foreground">Filtrar por Curso</label>
@@ -164,7 +164,7 @@ export default function AdminReviewsPage() {
                 value={courseId}
                 onChange={(e) => setCourseId(e.target.value)}
                 disabled={loading}
-                className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground outline-none focus:border-primary sm:max-w-xl"
+                className="mt-2 h-12 w-full rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground outline-none focus:border-primary sm:max-w-xl"
               >
                 <option value="">Selecione um curso para gerenciar avaliações</option>
                 {courses.map((c) => (
@@ -180,7 +180,7 @@ export default function AdminReviewsPage() {
                 value={articleId}
                 onChange={(e) => setArticleId(e.target.value)}
                 disabled={loading}
-                className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground outline-none focus:border-primary sm:max-w-xl"
+                className="mt-2 h-12 w-full rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground outline-none focus:border-primary sm:max-w-xl"
               >
                 <option value="">Selecione um artigo para gerenciar comentários</option>
                 {articles.map((a) => (
@@ -192,7 +192,7 @@ export default function AdminReviewsPage() {
         </section>
 
         {error && (
-          <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm font-semibold text-brand-800 dark:bg-primary/15 dark:text-brand-300">
+          <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 p-4 text-sm font-semibold text-brand-800 dark:bg-primary/15 dark:text-brand-300">
             {error}
             <button type="button" onClick={() => void loadData(courseId, articleId)} className="ml-3 underline">Tentar novamente</button>
           </div>
@@ -201,13 +201,13 @@ export default function AdminReviewsPage() {
         {loading || loadingReviews ? (
           <div className="grid gap-4" aria-label="Carregando reviews e comentários" aria-busy="true">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div key={item} className="rounded-lg border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 space-y-3">
                     <Skeleton className="h-5 w-40" />
                     <Skeleton className="h-4 w-28" />
                   </div>
-                  <Skeleton className="h-8 w-24 rounded-full" />
+                  <Skeleton className="h-8 w-24 rounded-lg" />
                 </div>
                 <Skeleton className="mt-5 h-4 w-full" />
                 <Skeleton className="mt-2 h-4 w-4/5" />
@@ -233,7 +233,7 @@ export default function AdminReviewsPage() {
         ) : (
           <div className="space-y-4">
             {reviews.map((review) => (
-              <article key={review.id} className="rounded-2xl border border-border bg-card p-5 shadow-sm text-card-foreground">
+              <article key={review.id} className="rounded-lg border border-border bg-card p-5 shadow-sm text-card-foreground">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <h2 className="font-black text-foreground">{review.authorName}</h2>
@@ -249,22 +249,22 @@ export default function AdminReviewsPage() {
                 </div>
 
                 {mode === "articles" && <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wide ${review.moderationStatus === "deleted" ? "bg-primary/10 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300" : review.moderationStatus === "hidden" ? "bg-warn-100 text-warn-800 dark:bg-warn-950/50 dark:text-warn-300" : "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-300"}`}>{review.moderationStatus === "deleted" ? "Excluído" : review.moderationStatus === "hidden" ? "Oculto" : "Visível"}</span>
-                  <button type="button" onClick={() => void moderateComment(review.id, review.moderationStatus === "hidden" ? "restore" : "hide")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-60">{review.moderationStatus === "hidden" ? <Eye size={14} /> : <EyeOff size={14} />}{review.moderationStatus === "hidden" ? "Restaurar" : "Ocultar"}</button>
-                  {review.moderationStatus === "deleted" ? <button type="button" onClick={() => void moderateComment(review.id, "restore")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-full border border-success-200 px-2.5 py-1.5 text-xs font-bold text-success-700 hover:bg-success-50 disabled:opacity-60"><RotateCcw size={14} /> Restaurar</button> : <button type="button" onClick={() => void moderateComment(review.id, "delete")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-full border border-primary/25 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Excluir</button>}
+                  <span className={`rounded-lg px-3 py-1 text-[10px] font-black uppercase tracking-wide ${review.moderationStatus === "deleted" ? "bg-primary/10 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300" : review.moderationStatus === "hidden" ? "bg-warn-100 text-warn-800 dark:bg-warn-950/50 dark:text-warn-300" : "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-300"}`}>{review.moderationStatus === "deleted" ? "Excluído" : review.moderationStatus === "hidden" ? "Oculto" : "Visível"}</span>
+                  <button type="button" onClick={() => void moderateComment(review.id, review.moderationStatus === "hidden" ? "restore" : "hide")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-60">{review.moderationStatus === "hidden" ? <Eye size={14} /> : <EyeOff size={14} />}{review.moderationStatus === "hidden" ? "Restaurar" : "Ocultar"}</button>
+                  {review.moderationStatus === "deleted" ? <button type="button" onClick={() => void moderateComment(review.id, "restore")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-success-200 px-2.5 py-1.5 text-xs font-bold text-success-700 hover:bg-success-50 disabled:opacity-60"><RotateCcw size={14} /> Restaurar</button> : <button type="button" onClick={() => void moderateComment(review.id, "delete")} disabled={moderatingId === review.id} className="inline-flex items-center gap-1 rounded-lg border border-primary/25 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60"><Trash2 size={14} /> Excluir</button>}
                 </div>}
                 {review.comment && (
-                  <p className={`mt-4 rounded-xl p-4 text-sm leading-6 border ${review.moderationStatus === "deleted" ? "border-primary/25 bg-primary/5 text-brand-900 line-through dark:bg-brand-950/20 dark:text-brand-300" : review.moderationStatus === "hidden" ? "border-warn-200 bg-warn-50/60 text-warn-900 dark:bg-warn-950/20 dark:text-warn-300" : "border-border/60 bg-background text-foreground"}`}>
+                  <p className={`mt-4 rounded-lg p-4 text-sm leading-6 border ${review.moderationStatus === "deleted" ? "border-primary/25 bg-primary/5 text-brand-900 line-through dark:bg-brand-950/20 dark:text-brand-300" : review.moderationStatus === "hidden" ? "border-warn-200 bg-warn-50/60 text-warn-900 dark:bg-warn-950/20 dark:text-warn-300" : "border-border/60 bg-background text-foreground"}`}>
                     {review.comment}
                   </p>
                 )}
 
                 <div className="mt-4 space-y-3">
                   {review.replies.map((reply) => (
-                    <div key={reply.id} className="rounded-xl border-l-4 border-brand-500 bg-primary/5 dark:bg-brand-950/20 px-4 py-3">
+                    <div key={reply.id} className="rounded-lg border-l-4 border-brand-500 bg-primary/5 dark:bg-brand-950/20 px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-black uppercase tracking-wide text-primary dark:text-brand-300">{reply.authorName}</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-black uppercase text-white shadow-sm">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-0.5 text-[10px] font-black uppercase text-white shadow-sm">
                           <CheckCircle2 size={11} /> Resposta do Professor
                         </span>
                       </div>
@@ -280,13 +280,13 @@ export default function AdminReviewsPage() {
                     rows={2}
                     maxLength={2000}
                     placeholder="Escreva uma resposta oficial com o selo de professor..."
-                    className="min-h-20 flex-1 resize-y rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary"
+                    className="min-h-20 flex-1 resize-y rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-primary"
                   />
                   <button
                     type="button"
                     onClick={() => void sendReply(review.id)}
                     disabled={sendingId === review.id}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary/90 disabled:opacity-60"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-white transition hover:bg-[#8F0E15] disabled:opacity-60"
                   >
                     <Send size={16} />
                     {sendingId === review.id ? "Enviando..." : "Responder com Selo"}

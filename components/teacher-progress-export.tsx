@@ -60,7 +60,7 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
           <p>Anderson Palafoz · Emitido em ${new Date().toLocaleString("pt-BR")}</p>
           <table>
             <thead>
-              <tr><th>Aluno</th><th>E-mail</th><th>Status</th><th>Cursos Matriculados</th></tr>
+              <tr><th scope="col">Aluno</th><th scope="col">E-mail</th><th scope="col">Status</th><th scope="col">Cursos Matriculados</th></tr>
             </thead>
             <tbody>
               ${rows || "<tr><td colspan='4'>Nenhum aluno encontrado.</td></tr>"}
