@@ -42,6 +42,8 @@ const loaders = {
   "logo-horizontal-contorno-v3.png": () => import("@/lib/brand-data/logo-horizontal-contorno-v3"),
   "logo-compacta-contorno-v4.png": () => import("@/lib/brand-data/logo-compacta-contorno-v4"),
   "logo-horizontal-contorno-v4.png": () => import("@/lib/brand-data/logo-horizontal-contorno-v4"),
+  "logo-compacta-contorno-v6.png": () => import("@/lib/brand-data/logo-compacta-contorno-v6"),
+  "logo-horizontal-contorno-v6.png": () => import("@/lib/brand-data/logo-horizontal-contorno-v6"),
 } as const;
 
 type BrandAsset = keyof typeof loaders;
