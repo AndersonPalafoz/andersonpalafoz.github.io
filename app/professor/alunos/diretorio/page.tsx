@@ -48,7 +48,8 @@ interface ImportPreview {
 
 const card = "rounded-lg border border-border bg-white p-6 shadow-sm dark:border-border dark:bg-card";
 const input =
-  "min-h-11 w-full rounded-lg border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary dark:border-border dark:bg-background dark:text-foreground";
+  "min-h-11 w-full rounded-lg border border-border bg-white px-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 dark:border-border dark:bg-background dark:text-foreground";
+const statusLabels: Record<string, string> = { pending: "Solicitação pendente", active: "Ativo", completed: "Concluído", inactive: "Inativo", cancelled: "Cancelado" };
 const primaryButton =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-base font-bold text-white hover:bg-[#8F0E15] disabled:opacity-60";
 const ghostButton =
@@ -275,7 +276,7 @@ export default function DiretorioAlunosPage() {
         <section className={card} aria-labelledby="lista">
           <h2 id="lista" className="text-2xl font-bold">Alunos ({students.length})</h2>
           {loading ? (
-            <p className="mt-3 flex items-center gap-2 text-base">
+            <p className="mt-3 flex items-center gap-2 text-base" role="status" aria-busy="true">
               <Loader2 className="animate-spin" size={20} aria-hidden="true" /> Carregando alunos…
             </p>
           ) : students.length === 0 ? (
@@ -287,14 +288,14 @@ export default function DiretorioAlunosPage() {
               {students.map((student) => (
                 <li key={student.key} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-base font-bold">{student.socialName || student.name}</p>
-                    <p className="text-base text-muted-foreground dark:text-muted-foreground">
+                    <p className="break-words text-base font-bold">{student.socialName || student.name}</p>
+                    <p className="break-all text-base text-muted-foreground dark:text-muted-foreground">
                       {student.email || "Sem conta vinculada"}
                       {student.studentIdNumber ? ` · matrícula ${student.studentIdNumber}` : ""}
-                      {` · status: ${student.status}`}
+                      {` · status: ${statusLabels[student.status] ?? student.status}`}
                       {student.lastActivityAt ? ` · última atividade: ${new Date(student.lastActivityAt).toLocaleDateString("pt-BR")}` : " · sem atividade registrada"}
                     </p>
-                    <p className="text-base">
+                    <p className="break-words text-base">
                       {student.turmas.length
                         ? student.turmas.map((item) => `${item.title} (${item.contextLabel})`).join(" · ")
                         : "Sem matrícula registrada"}
@@ -330,10 +331,10 @@ export default function DiretorioAlunosPage() {
               <div key={dataset} className="space-y-2">
                 <p className="text-base font-bold">{label}</p>
                 <div className="flex gap-2">
-                  <a href={exportUrl(dataset, "csv")} className={ghostButton}>
+                  <a href={exportUrl(dataset, "csv")} className={`${ghostButton} flex-1`}>
                     <Download size={18} aria-hidden="true" /> CSV
                   </a>
-                  <a href={exportUrl(dataset, "xlsx")} className={ghostButton}>
+                  <a href={exportUrl(dataset, "xlsx")} className={`${ghostButton} flex-1`}>
                     <Download size={18} aria-hidden="true" /> XLSX
                   </a>
                 </div>
@@ -382,7 +383,7 @@ export default function DiretorioAlunosPage() {
           </div>
           {importFileName && (
             <p className="mt-3 text-base">
-              Arquivo: <strong>{importFileName}</strong> · {importRows.length} linha(s) lida(s)
+              Arquivo: <strong className="break-all">{importFileName}</strong> · {importRows.length} linha(s) lida(s)
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">

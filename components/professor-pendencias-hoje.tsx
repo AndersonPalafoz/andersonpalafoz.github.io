@@ -40,9 +40,9 @@ export function ProfessorPendenciasHoje({ pendencias }: { pendencias: TeacherPen
                 href={pendencia.href}
                 className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-background p-4 transition hover:border-primary/40"
               >
-                <span>
-                  <span className="block text-base font-bold text-foreground">{pendencia.label}</span>
-                  <span className="block text-base text-muted-foreground">{pendencia.hint}</span>
+                <span className="min-w-0">
+                  <span className="block break-words text-base font-bold text-foreground">{pendencia.label}</span>
+                  <span className="block break-words text-base text-muted-foreground">{pendencia.hint}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2 text-base font-black text-primary">
                   {pendencia.count} <ArrowRight size={16} aria-hidden="true" />
@@ -75,7 +75,7 @@ export function ProfessorCourseContexts({ groups }: { groups: ProfessorContextGr
           <ul className="divide-y divide-border rounded-xl border border-border">
             {offers.map((offer) => (
               <li key={offer.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <span className="text-base text-foreground">
+                <span className="min-w-0 break-words text-base text-foreground">
                   {offer.offerName}
                   {offer.institution ? ` — ${offer.institution}` : ""} · {offer.academicTerm}
                   {offer.classDays || offer.classTime ? ` · ${[offer.classDays, offer.classTime].filter(Boolean).join(" ")}` : ""}

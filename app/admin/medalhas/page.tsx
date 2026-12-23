@@ -271,8 +271,8 @@ export default function AdminMedalsPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="site-shell flex items-center justify-center min-h-screen">
-        <Loader className="animate-spin text-primary" size={36} />
+      <div className="site-shell flex min-h-screen items-center justify-center gap-3" role="status" aria-label="Carregando medalhas">
+        <Loader className="animate-spin text-primary" size={36} aria-hidden="true" /><p className="text-base font-semibold text-muted-foreground">Carregando medalhas…</p>
       </div>
     );
   }
@@ -282,7 +282,7 @@ export default function AdminMedalsPage() {
       <div className="page-container space-y-6 py-4 sm:space-y-8 sm:py-8">
         <section className="dashboard-hero grid min-w-0 gap-5 rounded-lg p-4 sm:gap-6 sm:rounded-lg sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.7fr)] xl:items-center">
           <div className="relative z-[1] min-w-0 space-y-3">
-            <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs font-black text-primary transition hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
+            <Link href="/admin" className="inline-flex min-h-11 items-center gap-1.5 text-xs font-black text-primary transition hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200">
               <ArrowLeft size={14} /> Voltar ao Painel Admin
             </Link>
             <div className="section-kicker w-fit"><Award size={15} /> Medalhas</div>
@@ -373,7 +373,7 @@ export default function AdminMedalsPage() {
                 <input id="new-medal-title" required value={newMedal.title} onBlur={() => setCreateTouched(true)} onChange={(e) => setNewMedal((current) => ({ ...current, title: e.target.value }))} placeholder="Leitor Atento" aria-invalid={createFieldError(newMedal.title.trim().length < 3)} className={`mt-2 min-h-12 w-full rounded-xl border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:ring-2 focus:ring-brand-600/20 ${createFieldError(newMedal.title.trim().length < 3) ? "border-brand-400" : "border-border focus:border-brand-400"}`} />
               </label>
               <div className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Ícone
-                <div className="mt-2 flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-border bg-background p-2 shadow-sm"><input aria-label="Ícone da medalha" required maxLength={32} value={newMedal.icon} onChange={(e) => setNewMedal((current) => ({ ...current, icon: e.target.value }))} className="h-8 w-12 rounded-lg bg-muted/50 text-center text-xl text-foreground outline-none focus:ring-2 focus:ring-brand-600/20" />{ICON_OPTIONS.map((icon) => <button key={icon} type="button" onClick={() => setNewMedal((current) => ({ ...current, icon }))} aria-label={`Usar ícone ${icon}`} className={`flex h-11 w-11 items-center justify-center rounded-lg text-lg transition hover:bg-brand-50 dark:hover:bg-stone-900/40 ${newMedal.icon === icon ? "bg-brand-50 ring-2 ring-brand-500/30 dark:bg-stone-900/50" : "bg-transparent"}`}>{icon}</button>)}</div>
+                <div className="mt-2 flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-border bg-background p-2 shadow-sm"><input aria-label="Ícone da medalha" required maxLength={32} value={newMedal.icon} onChange={(e) => setNewMedal((current) => ({ ...current, icon: e.target.value }))} className="min-h-11 w-14 rounded-lg bg-muted/50 text-center text-xl text-foreground outline-none focus:ring-2 focus:ring-brand-600/20" />{ICON_OPTIONS.map((icon) => <button key={icon} type="button" onClick={() => setNewMedal((current) => ({ ...current, icon }))} aria-label={`Usar ícone ${icon}`} aria-pressed={newMedal.icon === icon} className={`flex h-11 w-11 items-center justify-center rounded-lg text-lg transition hover:bg-brand-50 dark:hover:bg-stone-900/40 ${newMedal.icon === icon ? "bg-brand-50 ring-2 ring-brand-500/30 dark:bg-stone-900/50" : "bg-transparent"}`}>{icon}</button>)}</div>
               </div>
               <label htmlFor="new-medal-category" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Categoria
                 <select id="new-medal-category" value={newMedal.category} onChange={(e) => setNewMedal((current) => ({ ...current, category: e.target.value }))} className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-600/20"><option value="manual">Manual</option><option value="academic">Acadêmica</option><option value="achievement">Conquista</option><option value="streak">Constância</option></select>
@@ -407,7 +407,7 @@ export default function AdminMedalsPage() {
               <select id="batch-medal-students" multiple value={selectedBatchUserIds} onChange={(e) => setSelectedBatchUserIds(Array.from(e.target.selectedOptions, (option) => option.value))} className="mt-2 h-40 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-600/20">
                 {allUsers.map((item) => <option key={item.id} value={item.id}>{item.name || item.email || `Aluno #${item.id}`}</option>)}
               </select>
-              <span className="mt-1 block text-[11px] font-semibold normal-case tracking-normal text-muted-foreground">Use Ctrl/Cmd para escolher mais de um aluno.</span>
+              <span className="mt-1 block text-[11px] font-semibold normal-case tracking-normal text-muted-foreground">No computador, use Ctrl/Cmd; no celular, toque para abrir a lista e marcar vários alunos.</span>
             </label>
             <label htmlFor="batch-medal-catalog" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Medalha
               <select id="batch-medal-catalog" value={batchMedalCode} onChange={(e) => setBatchMedalCode(e.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-600/20"><option value="">Selecione</option>{catalog.map((item) => <option key={item.code} value={item.code}>{item.icon} {item.title} · {CATEGORY_META[item.category]?.label || item.category}</option>)}</select>

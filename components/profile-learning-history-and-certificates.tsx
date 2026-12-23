@@ -42,9 +42,13 @@ export function ProfileLearningHistoryAndCertificates() {
   const [enrollments, setEnrollments] = useState<EnrollmentItem[]>([]);
   const [certificates, setCertificates] = useState<CertificateItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
+      setLoadError(false);
       try {
         const [enrollRes, certRes] = await Promise.all([
           fetch("/api/user/historico", { cache: "no-store" }),
@@ -56,6 +60,8 @@ export function ProfileLearningHistoryAndCertificates() {
         if (enrollRes.ok) {
           const data = await enrollRes.json();
           setEnrollments(data.enrollments || []);
+        } else {
+          setLoadError(true);
         }
 
         const certsData =
@@ -63,16 +69,18 @@ export function ProfileLearningHistoryAndCertificates() {
         setCertificates(certsData.certificates || []);
       } catch (error) {
         console.error("Erro ao carregar histórico no perfil:", error);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     };
     void fetchData();
-  }, []);
+  }, [reloadCount]);
 
   if (loading) {
     return (
-      <div className="p-6 rounded-xl border border-border bg-white space-y-4 animate-pulse">
+      <div role="status" aria-live="polite" aria-busy="true" className="space-y-4 rounded-xl border border-border bg-card p-6 animate-pulse">
+        <p className="sr-only">Carregando seu histórico de aprendizado…</p>
         <div className="h-6 w-56 bg-muted rounded"></div>
         <div className="h-24 bg-muted rounded-xl"></div>
         <div className="h-24 bg-muted rounded-xl"></div>
@@ -80,10 +88,20 @@ export function ProfileLearningHistoryAndCertificates() {
     );
   }
 
+  if (loadError) {
+    return (
+      <div role="alert" className="space-y-3 rounded-xl border border-border bg-card p-6 text-center shadow-xs">
+        <h3 className="text-base font-black text-foreground">Não foi possível consultar seu histórico</h3>
+        <p className="mx-auto max-w-md text-base leading-6 text-muted-foreground">A consulta falhou; isso não quer dizer que você não tenha cursos ou certificados.</p>
+        <button type="button" onClick={() => setReloadCount((count) => count + 1)} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Tentar novamente</button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Seção Histórico de Aprendizado */}
-      <div className="p-6 rounded-xl border border-border bg-white space-y-5 shadow-xs">
+      <div className="p-6 rounded-xl border border-border bg-card space-y-5 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-primary/5 text-primary flex items-center justify-center font-bold">
@@ -100,7 +118,7 @@ export function ProfileLearningHistoryAndCertificates() {
           </div>
           <Link
             href="/dashboard/meus-cursos"
-            className="text-xs font-bold text-primary hover:text-primary flex items-center gap-1"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline dark:text-brand-300"
           >
             Ver todos <ArrowRight size={14} />
           </Link>
@@ -115,7 +133,7 @@ export function ProfileLearningHistoryAndCertificates() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h4 className="font-bold text-foreground text-sm">
+                    <h4 className="break-words font-bold text-foreground text-sm">
                       {enrol.course?.title}
                     </h4>
                     <p className="text-xs text-muted-foreground">
@@ -128,8 +146,8 @@ export function ProfileLearningHistoryAndCertificates() {
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
                       enrol.progress >= 100
-                        ? "bg-success-50 text-success-700"
-                        : "bg-brand-50 text-brand-700"
+                        ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300"
+                        : "bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-200"
                     }`}
                   >
                     {enrol.progress >= 100 ? (
@@ -140,7 +158,7 @@ export function ProfileLearningHistoryAndCertificates() {
                     {enrol.progress}% Concluído
                   </span>
                 </div>
-                <div className="w-full bg-muted h-2 rounded-full overflow-hidden">
+                <div role="progressbar" aria-label={`Progresso de ${enrol.course?.title || "curso"}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, enrol.progress))} className="h-2 w-full overflow-hidden rounded-full bg-muted">
                   <div
                     className="bg-primary h-full transition-all duration-300"
                     style={{ width: `${Math.min(100, enrol.progress)}%` }}
@@ -157,7 +175,7 @@ export function ProfileLearningHistoryAndCertificates() {
             </p>
             <Link
               href="/cursos"
-              className="mt-3 inline-block bg-primary text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-primary/90 transition"
+              className="mt-3 inline-flex min-h-11 items-center bg-primary text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-primary/90 transition"
             >
               Explorar Cursos
             </Link>
@@ -166,7 +184,7 @@ export function ProfileLearningHistoryAndCertificates() {
       </div>
 
       {/* Seção Certificados Conquistados */}
-      <div className="p-6 rounded-xl border border-border bg-white space-y-5 shadow-xs">
+      <div className="p-6 rounded-xl border border-border bg-card space-y-5 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-primary/5 text-primary flex items-center justify-center font-bold">
@@ -183,7 +201,7 @@ export function ProfileLearningHistoryAndCertificates() {
           </div>
           <Link
             href="/dashboard/certificados"
-            className="text-xs font-bold text-primary hover:text-primary flex items-center gap-1"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline dark:text-brand-300"
           >
             Galeria completa <ArrowRight size={14} />
           </Link>
@@ -198,7 +216,7 @@ export function ProfileLearningHistoryAndCertificates() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-bold text-foreground text-sm">
+                    <h4 className="break-words font-bold text-foreground text-sm">
                       {cert.course?.title || "Curso não registrado"}
                     </h4>
                   </div>

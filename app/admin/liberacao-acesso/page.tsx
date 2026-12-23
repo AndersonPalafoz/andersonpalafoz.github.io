@@ -9,6 +9,7 @@ import { ArrowLeft, Loader2, KeyRound, ShieldCheck, CheckCircle2, UserCheck, Boo
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useModalA11y } from "@/components/use-modal-a11y";
 import { useAuth } from "@/lib/hooks/useAuth";
 
 interface GrantRecord {
@@ -66,6 +67,7 @@ export default function AdminManualAccessPage() {
   const [sortBy, setSortBy] = useState<"newest" | "oldest">("newest");
 
   const [successModalData, setSuccessModalData] = useState<{ userName: string; itemTitle: string; reason: string } | null>(null);
+  const successModalRef = useModalA11y(successModalData !== null, () => setSuccessModalData(null));
 
   const loadData = async (studentQuery = "", quiet = false) => {
     try {
@@ -132,7 +134,7 @@ export default function AdminManualAccessPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erro ao revogar acesso.");
       toast.success(data.message || "Cortesia revogada.");
-      await loadData(userSearchQuery);
+      await loadData(userSearchQuery, true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Falha ao revogar a cortesia.");
     } finally {
@@ -190,7 +192,7 @@ export default function AdminManualAccessPage() {
       setSelectedMaterialId("");
       setReason("");
       setUserSearchQuery("");
-      await loadData(userSearchQuery);
+      await loadData(userSearchQuery, true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Falha ao registrar a cortesia.");
     } finally {
@@ -200,53 +202,53 @@ export default function AdminManualAccessPage() {
 
   if (!authLoading && (!user || !isSuperadmin({ email: user.email, role: user.role }))) return <SuperadminOnlyNotice area="A liberação manual de acesso" />;
   if (authLoading || loading) {
-    return <div className="site-shell flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" size={34} /></div>;
+    return <div className="site-shell flex min-h-screen items-center justify-center gap-3" role="status" aria-label="Carregando liberação de acesso"><Loader2 className="animate-spin text-primary" size={34} aria-hidden="true" /><p className="text-base font-semibold text-muted-foreground">Carregando liberações…</p></div>;
   }
 
   return (
     <div className="site-shell min-h-screen bg-background pb-16 text-foreground">
       <header className="border-b border-border bg-card">
         <div className="page-container py-8">
-          <Link href="/admin" className="mb-4 inline-flex items-center gap-1 text-base font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
+          <Link href="/admin" className="mb-4 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div><p className="section-kicker">Liberação manual</p><h1 className="mt-2 text-3xl font-black tracking-tight">Liberação manual de conteúdos pagos</h1><p className="mt-2 max-w-2xl text-base text-muted-foreground">Só eu, superadministrador, libero cortesia por aqui. A cortesia é permanente até eu revogar nesta tela. Compra paga não se revoga aqui.</p></div>
           </div>
         </div>
       </header>
 
-      <main className="page-container grid gap-6 py-8 lg:grid-cols-[420px_1fr]">
+      <div className="page-container grid gap-6 py-8 lg:grid-cols-[420px_1fr]">
         <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/5 text-primary"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-base text-muted-foreground">Atribuição direta</p></div></div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1 block text-base font-bold text-muted-foreground">Buscar aluno aprovado por nome ou e-mail</label>
+              <label htmlFor="lib-busca-aluno" className="mb-1 block text-base font-bold text-muted-foreground">Buscar aluno aprovado por nome ou e-mail</label>
               <div className="relative mb-2">
                 <Search className="absolute left-3 top-3 text-muted-foreground" size={15} />
-                <Input value={userSearchQuery} onChange={(e) => setUserSearchQuery(e.target.value)} placeholder="Digite para buscar aluno aprovado..." className="pl-9 text-base" />
+                <Input id="lib-busca-aluno" type="search" value={userSearchQuery} onChange={(e) => setUserSearchQuery(e.target.value)} placeholder="Digite para buscar aluno aprovado..." className="pl-9 text-base" />
               </div>
-              <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
+              <select aria-label="Aluno aprovado selecionado" value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                 <option value="">{filteredUsers.length === 0 ? "Nenhum aluno aprovado encontrado..." : "Selecione o aluno na lista..."}</option>
                 {filteredUsers.map((u) => <option key={u.id} value={u.id}>{u.name || "Sem nome"} ({u.email})</option>)}
               </select>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setItemType("course")} className={`rounded-lg py-2.5 text-base font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
-              <button type="button" onClick={() => setItemType("material")} className={`rounded-lg py-2.5 text-base font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
+              <button type="button" aria-pressed={itemType === "course"} onClick={() => setItemType("course")} className={`rounded-lg py-2.5 text-base font-black border transition ${itemType === "course" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Curso</button>
+              <button type="button" aria-pressed={itemType === "material"} onClick={() => setItemType("material")} className={`rounded-lg py-2.5 text-base font-black border transition ${itemType === "material" ? "bg-primary border-primary text-white shadow-sm" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}>Liberar Material</button>
             </div>
 
             {itemType === "course" ? (
               <div>
-                <label className="mb-1 block text-base font-bold text-muted-foreground">Curso Pago</label>
-                <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
+                <label htmlFor="lib-curso" className="mb-1 block text-base font-bold text-muted-foreground">Curso Pago</label>
+                <select id="lib-curso" value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o curso...</option>
                   {coursesList.map((c) => <option key={c.id} value={c.id}>{c.title} {c.price ? `(R$ ${c.price})` : ""}</option>)}
                 </select>
               </div>
             ) : (
               <div>
-                <label className="mb-1 block text-base font-bold text-muted-foreground">Material Exclusivo</label>
-                <select value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
+                <label htmlFor="lib-material" className="mb-1 block text-base font-bold text-muted-foreground">Material Exclusivo</label>
+                <select id="lib-material" value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o material...</option>
                   {materialsList.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
                 </select>
@@ -254,8 +256,8 @@ export default function AdminManualAccessPage() {
             )}
 
             <div>
-              <label className="mb-1 block text-base font-bold text-muted-foreground">Justificativa / Motivo (Obrigatório para Auditoria)</label>
-              <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex: Cortesia institucional, bolsa de estudos..." required />
+              <label htmlFor="lib-justificativa" className="mb-1 block text-base font-bold text-muted-foreground">Justificativa / Motivo (Obrigatório para Auditoria)</label>
+              <Input id="lib-justificativa" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex: Cortesia institucional, bolsa de estudos..." required />
             </div>
 
             <div className="rounded-lg bg-muted/50 p-3 text-base leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-success-600" size={16} /> O acesso entra na hora na conta do aluno e vale até revogar. A operação fica registrada na auditoria.</div>
@@ -272,17 +274,17 @@ export default function AdminManualAccessPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="relative">
               <Search className="absolute left-3 top-3 text-muted-foreground" size={14} />
-              <Input value={historySearchQuery} onChange={(e) => setHistorySearchQuery(e.target.value)} placeholder="Buscar no histórico..." className="pl-8 text-base h-11" />
+              <Input aria-label="Buscar no histórico de cortesias" type="search" value={historySearchQuery} onChange={(e) => setHistorySearchQuery(e.target.value)} placeholder="Buscar no histórico..." className="pl-8 text-base h-11" />
             </div>
             <div>
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold">
+              <select aria-label="Filtrar histórico por tipo" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold">
                 <option value="all">Todos os tipos</option>
                 <option value="course">Apenas Cursos</option>
                 <option value="material">Apenas Materiais</option>
               </select>
             </div>
             <div>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold">
+              <select aria-label="Ordenar histórico" value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold">
                 <option value="newest">Mais recentes primeiro</option>
                 <option value="oldest">Mais antigos primeiro</option>
               </select>
@@ -295,14 +297,14 @@ export default function AdminManualAccessPage() {
             <div className="space-y-3 pt-2">
               {filteredGrants.map((g) => (
                   <article key={g.id} className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
                         <UserCheck size={15} className="text-primary" />
-                        <span className="text-base font-black text-foreground">{g.userName || "Usuário"} ({g.userEmail})</span>
+                        <span className="min-w-0 break-all text-base font-black text-foreground">{g.userName || "Usuário"} ({g.userEmail})</span>
                         <span className="rounded-md bg-primary/10 dark:bg-brand-950/60 px-2 py-0.5 text-base font-black text-primary dark:text-brand-300">{g.courseId ? "Curso" : "Material"}</span>
                         <span className="rounded-md bg-muted px-2 py-0.5 text-base font-black text-foreground">{g.source === "compra" ? "Compra paga" : "Cortesia"}</span>
                       </div>
-                      <p className="text-base text-muted-foreground flex items-center gap-1.5"><BookOpen size={13} /> {g.courseId ? (g.courseTitle || "Curso") : (g.materialTitle || "Material")}</p>
+                      <p className="flex items-center gap-1.5 break-words text-base text-muted-foreground"><BookOpen size={13} /> {g.courseId ? (g.courseTitle || "Curso") : (g.materialTitle || "Material")}</p>
                       <p className="text-base font-medium text-muted-foreground dark:text-muted-foreground italic">&quot;{g.reason}&quot;</p>
                       <p className="text-base text-muted-foreground">Registrado em: {new Date(g.createdAt).toLocaleString("pt-BR")}</p>
                     </div>
@@ -319,20 +321,20 @@ export default function AdminManualAccessPage() {
             </div>
           )}
         </section>
-      </main>
+      </div>
 
       {successModalData && (
-        <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-panel w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 duration-200">
+        <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSuccessModalData(null); }}>
+          <div ref={successModalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="liberacao-sucesso-title" className="modal-panel w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 duration-200 outline-none">
             <div className="flex items-center justify-between">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-success-50 text-success-600"><Sparkles size={24} /></div>
-              <button onClick={() => setSuccessModalData(null)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted"><X size={18} /></button>
+              <button type="button" onClick={() => setSuccessModalData(null)} aria-label="Fechar confirmação de liberação" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-muted"><X size={18} aria-hidden="true" /></button>
             </div>
             <div>
-              <h3 className="text-xl font-black">Acesso Liberado com Sucesso!</h3>
+              <h3 id="liberacao-sucesso-title" className="text-xl font-black">Acesso Liberado com Sucesso!</h3>
               <p className="mt-1 text-base text-muted-foreground">O conteúdo entrou na conta do aluno e vale até você revogar.</p>
             </div>
-            <div className="rounded-lg bg-muted/50 p-4 space-y-2 text-base">
+            <div className="space-y-2 break-words rounded-lg bg-muted/50 p-4 text-base">
               <p><strong className="text-foreground">Aluno:</strong> {successModalData.userName}</p>
               <p><strong className="text-foreground">Conteúdo:</strong> {successModalData.itemTitle}</p>
               <p><strong className="text-foreground">Justificativa:</strong> {successModalData.reason}</p>

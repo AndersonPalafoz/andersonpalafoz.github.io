@@ -19,6 +19,7 @@ export function WeeklyProgressChart() {
   const [summary, setSummary] = useState<WeeklySummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [traditionalMode, setTraditionalMode] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,17 +42,17 @@ export function WeeklyProgressChart() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, []);
+  }, [reloadCount]);
 
   const total = useMemo(() => summary ? summary.totals.lessons + summary.totals.activities : 0, [summary]);
   const max = useMemo(() => summary ? Math.max(...summary.days.map((day) => day.lessons + day.activities), 1) : 1, [summary]);
 
   if (loading) {
-    return <div className="surface-card flex items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={18} /> Carregando progresso real…</div>;
+    return <div role="status" aria-live="polite" className="surface-card flex items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={18} aria-hidden="true" /> Carregando progresso real…</div>;
   }
 
   if (!summary) {
-    return <div className="surface-card p-6 text-sm text-muted-foreground">O progresso semanal não está disponível neste momento.</div>;
+    return <div role="alert" className="surface-card flex flex-col gap-4 p-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><p>O progresso semanal não está disponível neste momento. Isso não quer dizer que não haja conclusões registradas.</p><button type="button" onClick={() => { setLoading(true); setReloadCount((count) => count + 1); }} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Tentar novamente</button></div>;
   }
 
   if (traditionalMode) {
@@ -78,12 +79,12 @@ export function WeeklyProgressChart() {
       {total === 0 ? (
         <div className="empty-state"><BookOpen className="mx-auto text-muted-foreground" size={24} /><p className="mt-3 text-sm font-bold text-foreground">Sem dados de progresso nesta semana.</p><p className="mt-1 text-xs text-muted-foreground">As barras aparecerão depois que uma aula ou atividade for concluída.</p></div>
       ) : (
-        <div className="grid h-48 grid-cols-7 items-end gap-2 rounded-2xl border border-border bg-muted/30 p-4 sm:gap-3 sm:p-6">
+        <div role="list" aria-label="Conclusões por dia nesta semana" className="grid h-48 grid-cols-7 items-end gap-2 rounded-2xl border border-border bg-muted/30 p-4 sm:gap-3 sm:p-6">
           {summary.days.map((day) => {
             const count = day.lessons + day.activities;
             const height = count === 0 ? 8 : Math.max(15, (count / max) * 100);
             return (
-              <div key={day.key} className="flex h-full flex-col items-center justify-end gap-2"><span className="text-[10px] font-black text-foreground">{count}</span><div className="flex h-full w-full max-w-9 items-end overflow-hidden rounded-xl bg-background"><div className={`w-full rounded-xl ${count > 0 ? "bg-primary" : "bg-muted"}`} style={{ height: `${height}%` }} /></div><span className="text-[11px] font-bold text-muted-foreground">{day.label}</span></div>
+              <div key={day.key} role="listitem" aria-label={`${day.label}: ${day.lessons} aulas e ${day.activities} atividades concluídas`} className="flex h-full flex-col items-center justify-end gap-2"><span className="text-[10px] font-black text-foreground">{count}</span><div className="flex h-full w-full max-w-9 items-end overflow-hidden rounded-xl bg-background"><div className={`w-full rounded-xl ${count > 0 ? "bg-primary" : "bg-muted"}`} style={{ height: `${height}%` }} /></div><span className="text-[11px] font-bold text-muted-foreground">{day.label}</span></div>
             );
           })}
         </div>

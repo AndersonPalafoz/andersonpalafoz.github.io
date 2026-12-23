@@ -43,6 +43,7 @@ import {
 import { getEffectiveRole, roleLabel, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { RolePreviewToolbar, useRolePreview } from "@/components/role-preview";
 import { NotificationBell } from "@/components/notification-bell";
+import { useModalA11y } from "@/components/use-modal-a11y";
 
 type NavigationItem = {
   href: string;
@@ -52,16 +53,22 @@ type NavigationItem = {
   exact?: boolean;
 };
 
-const studentLearnItems: NavigationItem[] = [
+// Reorganização Fase 2A por tarefa (23/12/2026): mesma lista de rotas,
+// agrupada pelo que a pessoa veio fazer — começar, estudar, conta/conquistas.
+const studentStartItems: NavigationItem[] = [
   { href: "/dashboard", label: "Início", icon: BookOpen, exact: true },
-  { href: "/dashboard/cursos", label: "Cursos", icon: BookOpen },
-  { href: "/dashboard/turmas-internas", label: "Minhas turmas", icon: Layers3 },
-  { href: "/dashboard/aluno-externo", label: "Área externa", icon: GraduationCap },
-  { href: "/dashboard/atividades", label: "Atividades", mobileLabel: "Atividades", icon: CheckSquare },
-  { href: "/dashboard/biblioteca", label: "Biblioteca", icon: Library },
+  { href: "/dashboard/atividades", label: "Atividades", mobileLabel: "Tarefas", icon: CheckSquare },
   { href: "/dashboard/calendario", label: "Calendário", mobileLabel: "Agenda", icon: Calendar },
   { href: "/dashboard/speaking", label: "Prática de speaking", icon: Mic },
   { href: "/dashboard/trilha", label: "Revisões recomendadas", icon: Map },
+];
+
+const studentStudyItems: NavigationItem[] = [
+  { href: "/dashboard/cursos", label: "Cursos", icon: BookOpen },
+  { href: "/dashboard/meus-cursos", label: "Meus cursos", icon: GraduationCap },
+  { href: "/dashboard/turmas-internas", label: "Minhas turmas", icon: Layers3 },
+  { href: "/dashboard/aluno-externo", label: "Área externa", icon: GraduationCap },
+  { href: "/dashboard/biblioteca", label: "Biblioteca", icon: Library },
 ];
 
 const studentAccountItems: NavigationItem[] = [
@@ -69,47 +76,74 @@ const studentAccountItems: NavigationItem[] = [
   { href: "/dashboard/desejos", label: "Meus cursos salvos", icon: Heart },
   { href: "/dashboard/anotacoes", label: "Minhas anotações", icon: NotebookPen },
   { href: "/dashboard/compras", label: "Minhas compras", icon: ShoppingBag },
-  { href: "/dashboard/perfil#medals-title", label: "Medalhas", icon: Award },
-  { href: "/dashboard/certificados", label: "Certificados", icon: Award },
-  { href: "/dashboard/historico", label: "Histórico", icon: FileText },
   { href: "/dashboard/perfil", label: "Perfil", icon: User },
 ];
 
-const studentNavItems: NavigationItem[] = [...studentLearnItems, ...studentAccountItems];
+const studentAchievementItems: NavigationItem[] = [
+  { href: "/dashboard/perfil#medals-title", label: "Medalhas", icon: Award },
+  { href: "/dashboard/certificados", label: "Certificados", icon: Award },
+  { href: "/dashboard/historico", label: "Histórico", icon: FileText },
+];
 
-const teacherNavItems: NavigationItem[] = [
+const studentLearnItems: NavigationItem[] = [...studentStartItems, ...studentStudyItems];
+const studentNavItems: NavigationItem[] = [...studentLearnItems, ...studentAccountItems, ...studentAchievementItems];
+
+const teacherTodayItems: NavigationItem[] = [
   { href: "/professor", label: "Visão docente", mobileLabel: "Painel", icon: GraduationCap, exact: true },
+  { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
+  { href: "/professor/progresso-aulas", label: "Progresso de aulas", icon: BarChart3 },
+];
+
+const teacherClassItems: NavigationItem[] = [
   { href: "/professor/turmas-internas", label: "Turmas internas", mobileLabel: "Turmas", icon: Layers3 },
   { href: "/professor/turmas-externas", label: "Turmas externas", icon: FolderKanban },
   { href: "/professor/alunos", label: "Solicitações de alunos", mobileLabel: "Alunos", icon: Users },
-  { href: "/professor/materiais", label: "Meus materiais", icon: Library },
+];
+
+const teacherContentItems: NavigationItem[] = [
   { href: "/professor/cursos", label: "Meus cursos", icon: BookOpen },
-  { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
-  { href: "/professor/progresso-aulas", label: "Progresso de aulas", icon: BarChart3 },
+  { href: "/professor/materiais", label: "Meus materiais", icon: Library },
   { href: "/professor/certificados", label: "Certificados", icon: Award },
 ];
 
-const adminNavItems: NavigationItem[] = [
+const teacherNavItems: NavigationItem[] = [...teacherTodayItems, ...teacherClassItems, ...teacherContentItems];
+
+const adminTodayItems: NavigationItem[] = [
   { href: "/admin", label: "Visão administrativa", mobileLabel: "Admin", icon: Shield, exact: true },
   { href: "/admin/usuarios", label: "Pessoas e acessos", mobileLabel: "Pessoas", icon: Users },
+  { href: "/admin/mensagens", label: "Mensagens", mobileLabel: "Recados", icon: MessageSquare },
+  { href: "/admin/chamada", label: "Chamada", icon: CheckSquare },
+];
+
+const adminTeachingItems: NavigationItem[] = [
   { href: "/admin/cursos", label: "Cursos", icon: BookOpen },
   { href: "/professor/turmas-internas", label: "Turmas internas", icon: Layers3 },
-  { href: "/admin/materiais", label: "Materiais", icon: Library },
-  { href: "/admin/blog", label: "Conteúdo e blog", mobileLabel: "Blog", icon: FileText },
-  { href: "/admin/mensagens", label: "Mensagens", icon: MessageSquare },
-  { href: "/admin/certificados", label: "Certificados", mobileLabel: "Certifs.", icon: FileSignature },
-  { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
-  { href: "/admin/medalhas", label: "Medalhas", mobileLabel: "Medalhas", icon: Award },
-  { href: "/admin/chamada", label: "Chamada", icon: CheckSquare },
-  { href: "/professor/alunos/diretorio", label: "Diretório e ficha única", mobileLabel: "Diretório", icon: Users },
-  { href: "/admin/avaliacoes", label: "Provas e questões", icon: ClipboardCheck },
-  { href: "/admin/anotacoes", label: "Anotações", icon: FileText },
-  // Moderação e aulas saem do esconderijo contextual. "/admin/relatorios"
-  // não entra: duplica "Relatórios" (relatorios-academicos) — fundido na
-  // navegação, sem apagar a rota.
   { href: "/admin/aulas", label: "Aulas e materiais de apoio", icon: BookOpen },
+  { href: "/admin/materiais", label: "Materiais", icon: Library },
+  { href: "/admin/avaliacoes", label: "Provas e questões", icon: ClipboardCheck },
+  { href: "/admin/certificados", label: "Certificados", mobileLabel: "Certifs.", icon: FileSignature },
+  { href: "/admin/medalhas", label: "Medalhas", mobileLabel: "Medalhas", icon: Award },
+];
+
+const adminCommunityItems: NavigationItem[] = [
+  { href: "/admin/blog", label: "Conteúdo e blog", mobileLabel: "Blog", icon: FileText },
   { href: "/admin/forum", label: "Moderação do fórum", icon: MessagesSquare },
   { href: "/admin/reviews", label: "Moderação de comentários", icon: Star },
+  { href: "/admin/anotacoes", label: "Anotações", icon: FileText },
+];
+
+const adminFollowItems: NavigationItem[] = [
+  { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatório", icon: BarChart3 },
+  { href: "/professor/alunos/diretorio", label: "Diretório e ficha única", mobileLabel: "Diretório", icon: Users },
+];
+
+// "/admin/relatorios" não entra no menu: duplica "Relatórios"
+// (relatorios-academicos) — fundido na navegação, sem apagar a rota.
+const adminNavItems: NavigationItem[] = [
+  ...adminTodayItems,
+  ...adminTeachingItems,
+  ...adminCommunityItems,
+  ...adminFollowItems,
 ];
 
 // Itens cujas APIs exigem requireSuperAdmin (cupons, auditoria, atividades,
@@ -320,6 +354,8 @@ export default function DashboardLayout({
     setShowTour(false);
   };
 
+  const tourPanelRef = useModalA11y(showTour, closeTour);
+
   const isActive = (href: string, exact?: boolean) =>
     exact
       ? pathname === href
@@ -329,21 +365,34 @@ export default function DashboardLayout({
   const canTeach = visibleRole === "professor" || visibleRole === "admin" || visibleRole === "superadmin";
   const canAdminister = visibleRole === "admin" || visibleRole === "superadmin";
   const sections = [
-    { label: "Aprender", items: studentLearnItems },
-    { label: "Minha conta", items: studentAccountItems },
-    ...(canTeach ? [{ label: "Docência", items: teacherNavItems }] : []),
-    ...(canAdminister ? [{ label: "Administração", items: adminNavItems }] : []),
+    { label: "Começar agora", items: studentStartItems },
+    { label: "Meus estudos", items: studentStudyItems },
+    { label: "Conta", items: studentAccountItems },
+    { label: "Conquistas", items: studentAchievementItems },
+    ...(canTeach ? [
+      { label: "Docência — hoje", items: teacherTodayItems },
+      { label: "Docência — turmas e alunos", items: teacherClassItems },
+      { label: "Docência — conteúdo", items: teacherContentItems },
+    ] : []),
+    ...(canAdminister ? [
+      { label: "Administração — hoje", items: adminTodayItems },
+      { label: "Administração — ensino", items: adminTeachingItems },
+      { label: "Administração — comunidade", items: adminCommunityItems },
+      { label: "Administração — acompanhamento", items: adminFollowItems },
+    ] : []),
     ...(visibleRole === "superadmin" ? [{ label: "Superadministração", items: superadminNavItems }] : []),
   ];
   const allNavItems = sections.flatMap((section) => section.items);
   const activeTitle = allNavItems.find(item => isActive(item.href, item.exact))?.label || "Minha Área";
   const shortRoleLabel = visibleRole === "superadmin" ? "Superadmin" : roleLabel(visibleRole);
   const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-700 text-white" : "bg-success-600 text-white";
+  const pickNav = (items: NavigationItem[], hrefs: string[]) =>
+    hrefs.map((href) => items.find((item) => item.href === href)).filter((item): item is NavigationItem => Boolean(item));
   const mobileNavItems = visibleRole === "admin" || visibleRole === "superadmin"
-    ? [adminNavItems[0], adminNavItems[1], adminNavItems[6], adminNavItems[8]]
+    ? pickNav(adminNavItems, ["/admin", "/admin/usuarios", "/admin/mensagens", "/admin/relatorios-academicos"])
     : visibleRole === "professor"
-      ? [teacherNavItems[0], teacherNavItems[1], teacherNavItems[3], teacherNavItems[6]]
-      : [studentLearnItems[0], studentLearnItems[1], studentLearnItems[4], studentLearnItems[6]];
+      ? pickNav(teacherNavItems, ["/professor", "/professor/turmas-internas", "/professor/alunos", "/professor/tarefas"])
+      : pickNav(studentNavItems, ["/dashboard", "/dashboard/cursos", "/dashboard/atividades", "/dashboard/calendario"]);
   const mobileOverflowItems = allNavItems.filter(item => !mobileNavItems.some(primaryItem => primaryItem.href === item.href));
   const hasMobileOverflowActive = mobileOverflowItems.some(item => isActive(item.href, item.exact));
   const displayedAvatarUrl = !avatarLoadFailed ? (avatarUrl || session?.user?.image || null) : null;
@@ -352,19 +401,19 @@ export default function DashboardLayout({
     <div className="dashboard-frame flex min-h-[100dvh] bg-background text-foreground md:h-[100dvh] md:overflow-hidden">
       {/* Tour Guiado Modal */}
       {showTour && (
-        <div className="modal-overlay animate-in fade-in" role="dialog" aria-modal="true">
-          <div className="modal-panel bg-card text-card-foreground max-w-md w-full rounded-lg p-6 border border-border shadow-lg relative space-y-4">
+        <div className="modal-overlay animate-in fade-in" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeTour(); }}>
+          <div ref={tourPanelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dashboard-tour-title" className="modal-panel outline-none bg-card text-card-foreground max-w-md w-full rounded-lg p-6 border border-border shadow-lg relative space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary text-white flex items-center justify-center font-bold">
                 <Sparkles size={20} />
               </div>
               <div>
-                <h3 className="font-bold text-lg">Te mostro rapidinho onde fica tudo</h3>
+                <h3 id="dashboard-tour-title" className="font-bold text-lg">Te mostro rapidinho onde fica tudo</h3>
                 <p className="text-base text-muted-foreground">Um tour rapidinho pela sua área</p>
               </div>
             </div>
             <p className="text-base text-muted-foreground leading-relaxed">
-              Eu organizei tudo numa barra lateral só: o que é de aluno, de professor e de gestão aparece conforme o seu acesso.
+              Eu organizei tudo por tarefa numa barra lateral só: começar agora, estudos, conta e conquistas — e, conforme o seu acesso, docência e administração também por tarefa.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -381,7 +430,7 @@ export default function DashboardLayout({
 
           <aside
             id="dashboard-mobile-navigation"
-            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[17.5rem] max-w-[88vw] lg:w-72 xl:w-80 flex-col shadow-sm transition-transform`}
+            className={`dashboard-sidebar ${sidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full"} md:visible md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[17.5rem] max-w-[88vw] lg:w-72 xl:w-80 flex-col shadow-sm transition-transform`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
           <span className="brand-logo shrink-0 p-1"><Image src={BRAND_ASSETS.iconOutline} alt="" width={528} height={493} sizes="52px" quality={100} className="h-[52px] w-[52px] object-contain" /></span>
@@ -414,7 +463,7 @@ export default function DashboardLayout({
                 <p className="text-base font-black uppercase tracking-[0.08em] text-white/85">{section.label}</p>
                 <span className="flex items-center gap-2">
                   {section.label === "Superadministração" && <span className="rounded-md bg-white/10 px-2 py-0.5 text-base font-black uppercase tracking-wide text-white">Exclusivo</span>}
-                  {section.label === "Docência" && <button type="button" onClick={() => setShowTour(true)} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-white/85 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" title="Ver orientação da navegação" aria-label="Ver orientação da navegação"><HelpCircle size={20} aria-hidden="true" /></button>}
+                  {section.label === "Docência — hoje" && <button type="button" onClick={() => setShowTour(true)} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-white/85 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" title="Ver orientação da navegação" aria-label="Ver orientação da navegação"><HelpCircle size={20} aria-hidden="true" /></button>}
                 </span>
               </div>
               {section.items.map((item) => {
@@ -422,11 +471,11 @@ export default function DashboardLayout({
                 const active = isActive(item.href, item.exact);
                 const showWishlistBadge = item.href === "/dashboard/desejos" && wishlistCount > 0;
                 return (
-                  <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)}>
+                  <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)} aria-current={active ? "page" : undefined}>
                     <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold leading-snug transition-all ${active ? "bg-primary text-white shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                       <Icon size={19} aria-hidden="true" className={`shrink-0 ${item.href === "/dashboard/desejos" && wishlistPulse ? "animate-pulse" : ""}`} />
                       <span className="min-w-0 flex-1 break-words">{item.label}</span>
-                      {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-base font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
+                      {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-7 min-h-7 px-1.5 py-0.5 rounded-full bg-primary text-white text-base font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
                     </div>
                   </Link>
                 );
@@ -442,7 +491,7 @@ export default function DashboardLayout({
               const Icon = item.icon;
               const active = isActive(item.href, item.exact);
               return (
-                <Link key={`public-${item.href}`} href={item.href} onClick={() => setSidebarOpen(false)}>
+                <Link key={`public-${item.href}`} href={item.href} onClick={() => setSidebarOpen(false)} aria-current={active ? "page" : undefined}>
                   <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold leading-snug transition-all ${active ? "bg-primary text-white shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                     <Icon size={19} aria-hidden="true" className="shrink-0" />
                     <span className="min-w-0 flex-1 break-words">{item.label}</span>
@@ -524,7 +573,7 @@ export default function DashboardLayout({
               className={`flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-center text-base font-bold leading-[1.05] tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${active ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               <Icon size={20} />
-              <span className="max-w-full break-words">{item.mobileLabel || item.label}</span>
+              <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap">{item.mobileLabel || item.label}</span>
             </Link>
           );
         })}
@@ -537,7 +586,7 @@ export default function DashboardLayout({
           className={`flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-center text-base font-bold leading-[1.05] tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${hasMobileOverflowActive || sidebarOpen ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
         >
           <Menu size={20} />
-          <span className="max-w-full break-words">Mais</span>
+          <span className="max-w-full whitespace-nowrap">Mais</span>
         </button>
       </nav>
 

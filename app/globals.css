@@ -1207,3 +1207,150 @@
 .dashboard-frame table {
   max-width: 100%;
 }
+
+/* ==========================================================================
+   Fase 2A profunda (23/12/2026) — aparência interna anti-genérica.
+   Escopo só da área logada (.dashboard-frame): fundo com textura da marca,
+   cartões com assinatura vermelho/azul-marinho, títulos com régua da marca,
+   tabelas com cabeçalho azul-marinho. Sem mudar função nem dado.
+   ========================================================================== */
+.dashboard-frame {
+  background:
+    radial-gradient(42rem 22rem at 108% -6%, rgba(181, 18, 27, 0.10), transparent 62%),
+    radial-gradient(38rem 24rem at -12% 108%, rgba(11, 31, 58, 0.10), transparent 60%),
+    linear-gradient(180deg, #F8FAFC 0%, var(--canvas) 240px);
+}
+.dark .dashboard-frame {
+  background:
+    radial-gradient(42rem 22rem at 108% -6%, rgba(181, 18, 27, 0.20), transparent 62%),
+    radial-gradient(38rem 24rem at -12% 108%, rgba(18, 50, 94, 0.38), transparent 60%),
+    linear-gradient(180deg, #232323 0%, var(--canvas) 240px);
+}
+.dashboard-content {
+  background-image:
+    linear-gradient(rgba(11, 31, 58, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 31, 58, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: center top;
+}
+.dark .dashboard-content {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+/* Título interno com régua dupla da marca (vermelho + azul-marinho). */
+.dashboard-content h1 {
+  padding-bottom: 0.45rem;
+  background-image:
+    linear-gradient(90deg, #B5121B 0 56px, transparent 56px),
+    linear-gradient(90deg, #0B1F3A 0 92px, transparent 92px);
+  background-repeat: no-repeat;
+  background-size: 100% 3px, 100% 2px;
+  background-position: left bottom 5px, left bottom;
+}
+.dark .dashboard-content h1 {
+  background-image:
+    linear-gradient(90deg, #EF9E9E 0 56px, transparent 56px),
+    linear-gradient(90deg, #93C5FD 0 92px, transparent 92px);
+}
+/* Cartões internos: fio azul-marinho à esquerda + sombra deslocada vermelha. */
+.dashboard-frame .surface-card,
+.dashboard-frame .card {
+  box-shadow: inset 4px 0 0 #0B1F3A, var(--shadow-soft);
+}
+.dark .dashboard-frame .surface-card,
+.dark .dashboard-frame .card {
+  box-shadow: inset 4px 0 0 #93C5FD, var(--shadow-soft);
+}
+.dashboard-frame .surface-card.interactive-card:hover,
+.dashboard-frame a.surface-card:hover,
+.dashboard-frame button.surface-card:hover {
+  box-shadow: inset 4px 0 0 #B5121B, var(--shadow-hover);
+  border-color: rgba(181, 18, 27, 0.42);
+}
+.dashboard-frame .metric-card {
+  box-shadow: inset 0 3px 0 #0B1F3A, inset 4px 0 0 rgba(181, 18, 27, 0.55), var(--shadow-soft);
+}
+.dark .dashboard-frame .metric-card {
+  box-shadow: inset 0 3px 0 #93C5FD, inset 4px 0 0 rgba(239, 158, 158, 0.65), var(--shadow-soft);
+}
+/* Tabelas internas: cabeçalho azul-marinho legível nos dois temas + zebra. */
+.dashboard-frame .data-table th,
+.dashboard-frame table thead th {
+  background: #0B1F3A;
+  color: #FFFFFF;
+}
+.dashboard-frame table tbody tr:nth-child(even) {
+  background: rgba(11, 31, 58, 0.035);
+}
+.dark .dashboard-frame table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.045);
+}
+.dashboard-frame table tbody tr:hover {
+  background: rgba(181, 18, 27, 0.06);
+}
+.dark .dashboard-frame table tbody tr:hover {
+  background: rgba(181, 18, 27, 0.16);
+}
+/* Vazio/erro com identidade, sem cinza genérico. */
+.dashboard-frame .empty-state {
+  border: 2px dashed rgba(11, 31, 58, 0.38);
+  background:
+    radial-gradient(18rem 8rem at 50% -20%, rgba(181, 18, 27, 0.10), transparent 65%),
+    hsl(var(--card));
+  box-shadow: inset 4px 0 0 rgba(181, 18, 27, 0.65);
+}
+.dark .dashboard-frame .empty-state {
+  border-color: rgba(147, 197, 253, 0.45);
+}
+/* Topbar e barra inferior: fio da marca + vidro leve, sem pesar no A14. */
+.dashboard-panel-topbar,
+.dashboard-topbar {
+  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 -3px 0 rgba(181, 18, 27, 0.85), inset 0 -5px 0 rgba(11, 31, 58, 0.55);
+}
+.dashboard-bottom-nav {
+  background: color-mix(in srgb, hsl(var(--card)) 96%, transparent);
+  backdrop-filter: blur(8px);
+}
+.dashboard-bottom-nav a[aria-current="page"] {
+  box-shadow: inset 0 3px 0 #FFFFFF, inset 0 -3px 0 rgba(11, 31, 58, 0.65);
+}
+/* Sidebar: item ativo com fio branco/vermelho; seção com régua curta. */
+.dashboard-sidebar nav a[aria-current="page"] > div {
+  box-shadow: inset 4px 0 0 #FFFFFF, inset 8px 0 0 rgba(11, 31, 58, 0.55), 4px 4px 0 rgba(0, 0, 0, 0.28);
+}
+.dashboard-sidebar nav section > div:first-child p {
+  border-left: 3px solid #B5121B;
+  padding-left: 0.5rem;
+}
+/* Campos internos sobre cartão, foco azul-marinho/vermelho visível. */
+.dashboard-frame input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dashboard-frame select,
+.dashboard-frame textarea {
+  background-color: hsl(var(--card));
+}
+.dashboard-frame input:focus-visible,
+.dashboard-frame select:focus-visible,
+.dashboard-frame textarea:focus-visible {
+  outline: 3px solid rgba(18, 50, 94, 0.55);
+  outline-offset: 1px;
+}
+.dark .dashboard-frame input:focus-visible,
+.dark .dashboard-frame select:focus-visible,
+.dark .dashboard-frame textarea:focus-visible {
+  outline-color: rgba(147, 197, 253, 0.75);
+}
+/* Piso de fonte também nas variantes responsivas (sm:text-sm etc.). */
+:where(.sm\:text-xs, .sm\:text-sm, .md\:text-xs, .md\:text-sm,
+       .lg\:text-xs, .lg\:text-sm) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-frame *, .dashboard-frame *::before, .dashboard-frame *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

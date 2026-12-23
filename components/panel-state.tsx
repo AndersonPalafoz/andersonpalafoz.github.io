@@ -17,7 +17,7 @@ export function PanelEmptyState({
 }) {
   return (
     <section className="empty-state p-6 text-center sm:p-10">
-      <Inbox aria-hidden="true" className="mx-auto text-muted-foreground" size={28} />
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-[#0B1F3A] text-white shadow-[4px_4px_0_rgba(181,18,27,0.35)] dark:bg-[#12325E]"><Inbox aria-hidden="true" size={28} /></span>
       <h2 className="mt-4 text-lg font-black text-foreground">{title}</h2>
       {description ? (
         <p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">{description}</p>
@@ -37,7 +37,7 @@ export function PanelErrorState({
   return (
     <section
       role="alert"
-      className="flex flex-col gap-4 rounded-lg border border-warn-200 bg-warn-50 p-6 text-base text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/20 dark:text-warn-200 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-4 rounded-lg border border-warn-200 shadow-[inset_4px_0_0_#92400E,6px_6px_0_rgba(146,64,14,0.14)] bg-warn-50 p-6 text-base text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/20 dark:text-warn-200 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="flex items-start gap-2">
         <TriangleAlert aria-hidden="true" className="mt-0.5 shrink-0" size={20} />

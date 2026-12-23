@@ -93,7 +93,7 @@ export default function AdminNotesPage() {
     <div className="site-shell px-4 py-8 sm:px-6 lg:px-8">
       <div className="page-container space-y-8 pb-16">
                   <div>
-            <Link href="/admin" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary dark:text-brand-300">
+            <Link href="/admin" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-primary hover:text-primary dark:text-brand-300">
             <ArrowLeft size={14} /> Voltar ao Painel Admin
           </Link>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Anotações dos Alunos</h1>
@@ -114,10 +114,12 @@ export default function AdminNotesPage() {
           </div>
 
           <div className="surface-card space-y-4 rounded-lg p-6 sm:p-8">
-          <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">Buscar aluno</label>
+          <label htmlFor="admin-notes-search" className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">Buscar aluno</label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
             <input
+              id="admin-notes-search"
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Nome ou e-mail do aluno..."
@@ -126,7 +128,7 @@ export default function AdminNotesPage() {
             />
           </div>
           {studentsError && (
-            <div className="rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível consultar os alunos agora. Atualize a página e tente novamente.</div>
+            <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível consultar os alunos agora. Atualize a página e tente novamente.</div>
           )}
           {!loadingStudents && !studentsError && query.trim() && filteredStudents.length === 0 && (
             <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">Nenhum aluno encontrado para “{query}”.</p>
@@ -137,10 +139,10 @@ export default function AdminNotesPage() {
                 <button
                   key={s.id}
                   onClick={() => void loadNotes(s.id, s.name || s.email || `Aluno #${s.id}`)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-muted"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-muted"
                 >
-                  <span className="font-semibold text-foreground">{s.name || "Sem nome"}</span>
-                  <span className="text-xs text-muted-foreground">{s.email}</span>
+                  <span className="min-w-0 break-words font-semibold text-foreground">{s.name || "Sem nome"}</span>
+                  <span className="min-w-0 break-all text-right text-xs text-muted-foreground">{s.email}</span>
                 </button>
               ))}
             </div>
@@ -154,7 +156,7 @@ export default function AdminNotesPage() {
               <button type="button" onClick={() => { setSelectedStudentId(null); setNotes([]); setStudentLabel(""); }} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-muted"><X size={14} /> Limpar seleção</button>
             </div>
             {loadingNotes ? (
-              <div className="grid gap-3 sm:grid-cols-2"><div className="h-36 animate-pulse rounded-lg bg-muted" /><div className="h-36 animate-pulse rounded-lg bg-muted" /></div>
+              <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Carregando anotações"><div className="h-36 animate-pulse rounded-lg bg-muted" /><div className="h-36 animate-pulse rounded-lg bg-muted" /></div>
             ) : notesError ? (
               <div className="rounded-lg border border-primary/25 bg-primary/5 p-6 text-center text-sm text-primary dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-300">Não foi possível carregar as anotações. Selecione o aluno novamente ou atualize a página.</div>
             ) : notes.length === 0 ? (
@@ -194,7 +196,7 @@ export default function AdminNotesPage() {
                         </span>
                       </div>
                     ) : (
-                      <p className="whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm text-foreground">{note.note}</p>
+                      <p className="whitespace-pre-wrap break-words rounded-lg bg-muted/50 p-3 text-sm text-foreground">{note.note}</p>
                     )}
                   </article>
                 ))}

@@ -31,6 +31,7 @@ export function AdminSearchWidget() {
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [usersList, setUsersList] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   // Pagination states per section
@@ -45,11 +46,13 @@ export function AdminSearchWidget() {
         const params = new URLSearchParams({ page: "1" });
         if (query.trim()) params.set("q", query.trim());
         const res = await fetch(`/api/admin/search?${params.toString()}`, { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) { setLoadError(true); return; }
         const data = await res.json();
+        setLoadError(false);
         setCourses(data.courses || []);
         setUsersList(data.users || []);
       } catch (err) {
+        setLoadError(true);
         console.error("Error fetching admin search data:", err);
       } finally {
         setLoading(false);
@@ -163,26 +166,26 @@ export function AdminSearchWidget() {
         </div>
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <button
-            onClick={() => handleCategoryChange("all")}
-            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            aria-pressed={filterCategory === "all"} onClick={() => handleCategoryChange("all")}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Todos
           </button>
           <button
-            onClick={() => handleCategoryChange("teachers")}
-            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "teachers" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            aria-pressed={filterCategory === "teachers"} onClick={() => handleCategoryChange("teachers")}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "teachers" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Professores ({teachers.length})
           </button>
           <button
-            onClick={() => handleCategoryChange("students")}
-            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            aria-pressed={filterCategory === "students"} onClick={() => handleCategoryChange("students")}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Alunos ({students.length})
           </button>
           <button
-            onClick={() => handleCategoryChange("courses")}
-            className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-bold transition text-center ${filterCategory === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            aria-pressed={filterCategory === "courses"} onClick={() => handleCategoryChange("courses")}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Cursos ({courses.length})
           </button>
@@ -194,7 +197,8 @@ export function AdminSearchWidget() {
           <Search size={18} />
         </span>
         <input
-          type="text"
+          type="search"
+          aria-label="Buscar professores, alunos e cursos"
           value={query}
           onChange={(e) => handleQueryChange(e.target.value)}
           placeholder="Busque por nome, email ou título do curso..."
@@ -203,8 +207,7 @@ export function AdminSearchWidget() {
         {query && (
           <button
             onClick={() => setQuery("")}
-            className="absolute inset-y-0 right-0 flex items-center pr-4 text-muted-foreground hover:text-foreground"
-            title="Limpar busca"
+            aria-label="Limpar busca" className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center pr-2 text-muted-foreground hover:text-foreground"
           >
             <X size={18} />
           </button>
@@ -213,11 +216,12 @@ export function AdminSearchWidget() {
 
       {hasActiveFilters && (
         <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-          <span>Filtro ativo: <strong className="text-foreground uppercase">{filterCategory}</strong></span>
-          <button onClick={clearSearch} className="text-primary font-bold hover:underline">Limpar filtros</button>
+          <span>Filtro ativo: <strong className="text-foreground">{{ all: "Todos", teachers: "Professores", students: "Alunos", courses: "Cursos" }[filterCategory]}</strong></span>
+          <button type="button" onClick={clearSearch} className="inline-flex min-h-11 items-center font-bold text-primary hover:underline">Limpar filtros</button>
         </div>
       )}
 
+      {loadError && <p role="alert" className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 font-semibold text-brand-800 dark:bg-primary/15 dark:text-brand-300">A busca não pôde ser consultada agora; os resultados abaixo podem estar incompletos.</p>}
       {/* Grid de Seções com Skeleton Loader */}
       <div className="grid grid-cols-1 gap-4 relative">
         {isPending && (
@@ -260,7 +264,7 @@ export function AdminSearchWidget() {
                       </div>
                       <Link
                         href="/admin/usuarios"
-                        className="px-2.5 py-1 rounded-full bg-warn-500/10 text-warn-600 hover:bg-warn-500 hover:text-white transition text-[11px] font-bold shrink-0"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-warn-500/10 px-3 py-2 text-[11px] font-bold text-warn-700 transition hover:bg-warn-500 hover:text-white dark:text-warn-300"
                       >
                         Gerenciar
                       </Link>
@@ -274,16 +278,16 @@ export function AdminSearchWidget() {
                 <span className="text-muted-foreground">Pág. {teacherPage} de {Math.ceil(filteredTeachers.length / ITEMS_PER_PAGE)}</span>
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => startTransition(() => setTeacherPage((p) => Math.max(1, p - 1)))}
+                    aria-label="Página anterior de professores" onClick={() => startTransition(() => setTeacherPage((p) => Math.max(1, p - 1)))}
                     disabled={teacherPage === 1}
-                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-background p-2 disabled:opacity-40"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <button
-                    onClick={() => startTransition(() => setTeacherPage((p) => (p * ITEMS_PER_PAGE < filteredTeachers.length ? p + 1 : p)))}
+                    aria-label="Próxima página de professores" onClick={() => startTransition(() => setTeacherPage((p) => (p * ITEMS_PER_PAGE < filteredTeachers.length ? p + 1 : p)))}
                     disabled={teacherPage * ITEMS_PER_PAGE >= filteredTeachers.length}
-                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-background p-2 disabled:opacity-40"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -324,7 +328,7 @@ export function AdminSearchWidget() {
                       </div>
                       <Link
                         href="/admin/usuarios"
-                        className="px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-[11px] font-bold shrink-0"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-primary/10 px-3 py-2 text-[11px] font-bold text-primary transition hover:bg-primary hover:text-white"
                       >
                         Gerenciar
                       </Link>
@@ -338,16 +342,16 @@ export function AdminSearchWidget() {
                 <span className="text-muted-foreground">Pág. {studentPage} de {Math.ceil(filteredStudents.length / ITEMS_PER_PAGE)}</span>
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => startTransition(() => setStudentPage((p) => Math.max(1, p - 1)))}
+                    aria-label="Página anterior de alunos" onClick={() => startTransition(() => setStudentPage((p) => Math.max(1, p - 1)))}
                     disabled={studentPage === 1}
-                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-background p-2 disabled:opacity-40"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <button
-                    onClick={() => startTransition(() => setStudentPage((p) => (p * ITEMS_PER_PAGE < filteredStudents.length ? p + 1 : p)))}
+                    aria-label="Próxima página de alunos" onClick={() => startTransition(() => setStudentPage((p) => (p * ITEMS_PER_PAGE < filteredStudents.length ? p + 1 : p)))}
                     disabled={studentPage * ITEMS_PER_PAGE >= filteredStudents.length}
-                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-background p-2 disabled:opacity-40"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -388,7 +392,7 @@ export function AdminSearchWidget() {
                       </div>
                       <Link
                         href={`/cursos/${c.id}`}
-                        className="px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition text-[11px] font-bold flex items-center gap-1 shrink-0"
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-primary/10 px-3 py-2 text-[11px] font-bold text-primary transition hover:bg-primary hover:text-white"
                       >
                         Ver <ArrowRight size={12} />
                       </Link>
@@ -402,16 +406,16 @@ export function AdminSearchWidget() {
                 <span className="text-muted-foreground">Pág. {coursePage} de {Math.ceil(filteredCourses.length / ITEMS_PER_PAGE)}</span>
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => startTransition(() => setCoursePage((p) => Math.max(1, p - 1)))}
+                    aria-label="Página anterior de cursos" onClick={() => startTransition(() => setCoursePage((p) => Math.max(1, p - 1)))}
                     disabled={coursePage === 1}
-                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-background p-2 disabled:opacity-40"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <button
-                    onClick={() => startTransition(() => setCoursePage((p) => (p * ITEMS_PER_PAGE < filteredCourses.length ? p + 1 : p)))}
+                    aria-label="Próxima página de cursos" onClick={() => startTransition(() => setCoursePage((p) => (p * ITEMS_PER_PAGE < filteredCourses.length ? p + 1 : p)))}
                     disabled={coursePage * ITEMS_PER_PAGE >= filteredCourses.length}
-                    className="p-2 rounded-full border border-border bg-background disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-background p-2 disabled:opacity-40"
                   >
                     <ChevronRight size={14} />
                   </button>

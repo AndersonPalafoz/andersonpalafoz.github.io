@@ -78,7 +78,7 @@ export default function CourseActivityAuditPage() {
       <div className="page-container space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 surface-card p-6 sm:p-8 rounded-lg">
           <div className="space-y-2">
-            <Link href="/admin/cursos" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">
+            <Link href="/admin/cursos" className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary hover:underline">
               <ArrowLeft size={14} /> Voltar ao Gerenciamento de Cursos
             </Link>
             <h1 className="text-2xl sm:text-3xl font-black text-foreground flex items-center gap-3">
@@ -121,8 +121,9 @@ export default function CourseActivityAuditPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-lg border border-primary/25 bg-primary/5 p-4 text-xs font-bold text-brand-800 dark:border-brand-900/50 dark:bg-primary/15 dark:text-brand-300">
-            {error}
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary/5 p-4 text-xs font-bold text-brand-800 dark:border-brand-900/50 dark:bg-primary/15 dark:text-brand-300">
+            <span>{error}</span>
+            <button type="button" onClick={() => void loadLogs(offset)} disabled={loading} className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 px-4 py-2 font-bold text-primary hover:bg-primary/5 disabled:opacity-50 dark:text-brand-300">Tentar novamente</button>
           </div>
         )}
 
@@ -132,6 +133,8 @@ export default function CourseActivityAuditPage() {
               <Loader2 className="animate-spin text-primary" size={32} />
               <p className="text-sm font-bold text-muted-foreground">Carregando registros de auditoria...</p>
             </div>
+          ) : error ? (
+            <div className="empty-state py-16"><p className="text-base font-semibold text-muted-foreground">Os registros não puderam ser consultados. Use “Tentar novamente” acima.</p></div>
           ) : logs.length === 0 ? (
             <div className="empty-state py-16 space-y-3">
               <ShieldCheck size={48} className="mx-auto text-muted-foreground/40" />
@@ -161,15 +164,15 @@ export default function CourseActivityAuditPage() {
                         <td data-label="Data / hora" className="break-words py-3 px-3 font-medium text-muted-foreground">{formatDate(log.createdAt)}</td>
                         <td data-label="Administrador" className="py-3 px-3">
                           <span className="font-bold text-foreground block">{log.userName || "Admin"}</span>
-                          <span className="text-[11px] text-muted-foreground">{log.userEmail || "Usuário não identificado"}</span>
+                          <span className="break-all text-[11px] text-muted-foreground">{log.userEmail || "Usuário não identificado"}</span>
                         </td>
                         <td data-label="Ação" className="py-3 px-3">
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold ${badge.color}`}>
                             {badge.label}
                           </span>
                         </td>
-                        <td data-label="IDs afetados" className="py-3 px-3 font-mono font-bold text-foreground">{log.targetIds}</td>
-                        <td data-label="Detalhes" className="py-3 px-3 text-muted-foreground">{log.details || "—"}</td>
+                        <td data-label="IDs afetados" className="break-all px-3 py-3 font-mono font-bold text-foreground">{log.targetIds}</td>
+                        <td data-label="Detalhes" className="break-words px-3 py-3 text-muted-foreground">{log.details || "—"}</td>
                       </tr>
                     );
                   })}
@@ -178,7 +181,7 @@ export default function CourseActivityAuditPage() {
               </div>
 
               {totalPages > 1 && (
-                <div className="flex items-center justify-between pt-4 border-t border-border">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                   <span className="text-xs font-bold text-muted-foreground">
                     Página {currentPage} de {totalPages} ({total} registros)
                   </span>
@@ -187,7 +190,7 @@ export default function CourseActivityAuditPage() {
                       type="button"
                       disabled={currentPage === 1}
                       onClick={() => setOffset((prev) => Math.max(0, prev - limit))}
-                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
+                      className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
                     >
                       Anterior
                     </button>
@@ -195,7 +198,7 @@ export default function CourseActivityAuditPage() {
                       type="button"
                       disabled={currentPage >= totalPages}
                       onClick={() => setOffset((prev) => prev + limit)}
-                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
+                      className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-40"
                     >
                       Próxima
                     </button>

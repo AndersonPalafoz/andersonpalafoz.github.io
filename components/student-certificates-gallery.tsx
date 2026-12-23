@@ -121,7 +121,7 @@ export function StudentCertificatesGallery() {
 
   if (loading) {
     return (
-      <div className="surface-card flex items-center justify-center p-12 text-base font-semibold text-muted-foreground">
+      <div role="status" aria-live="polite" className="surface-card flex items-center justify-center p-12 text-base font-semibold text-muted-foreground">
         <Award className="mr-2 animate-spin text-primary" size={20} aria-hidden="true" />
         Carregando certificados…
       </div>
@@ -207,6 +207,7 @@ export function StudentCertificatesGallery() {
               : "Ao concluir um curso, seu certificado aparecerá aqui automaticamente."
           }
           className="p-12"
+          action={certificates.length ? <button type="button" onClick={() => { setSearchQuery(""); setLevelFilter("all"); }} className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar busca e filtro</button> : undefined}
         />
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
@@ -229,8 +230,8 @@ export function StudentCertificatesGallery() {
                       Emitido em {new Date(cert.issuedAt).toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}
                     </span>
                   </div>
-                  <h3 className="text-lg font-black text-foreground">{cert.courseTitle}</h3>
-                  <p className="break-words font-mono text-base text-muted-foreground">
+                  <h3 className="break-words text-lg font-black text-foreground">{cert.courseTitle}</h3>
+                  <p className="break-all font-mono text-base text-muted-foreground">
                     Código: {cert.certificateCode || "não registrado"}
                   </p>
                   <CertificateVerificationQr code={cert.certificateCode} compact />

@@ -15,10 +15,12 @@ const styles = readFileSync(resolve(root, "app/globals.css"), "utf8");
 
 describe("navegação lateral unificada", () => {
   it("organiza menu lateral por aprendizagem, docência, administração e superadministração", () => {
-    expect(shell).toContain('label: "Aprender"');
-    expect(shell).toContain('label: "Minha conta"');
-    expect(shell).toContain('label: "Docência"');
-    expect(shell).toContain('label: "Administração"');
+    expect(shell).toContain('label: "Começar agora"');
+    expect(shell).toContain('label: "Meus estudos"');
+    expect(shell).toContain('label: "Conta"');
+    expect(shell).toContain('label: "Conquistas"');
+    expect(shell).toContain('label: "Docência — hoje"');
+    expect(shell).toContain('label: "Administração — hoje"');
     expect(shell).toContain('label: "Superadministração"');
     expect(shell).toContain("visibleRole === \"superadmin\"");
     expect(shell).toContain("canAdminister");
@@ -68,7 +70,7 @@ describe("navegação lateral unificada", () => {
     expect(shell).toContain('mobileLabel: "Cupons"');
     expect(shell).toContain('mobileLabel: "Blog"');
     expect(shell).toContain('mobileLabel: "Auditoria"');
-    expect(shell).toContain("adminNavItems[0], adminNavItems[1], adminNavItems[6], adminNavItems[8]");
+    expect(shell).toContain('pickNav(adminNavItems, ["/admin", "/admin/usuarios", "/admin/mensagens", "/admin/relatorios-academicos"])');
     expect(shell).toContain("Superadministração");
   });
 
@@ -76,7 +78,7 @@ describe("navegação lateral unificada", () => {
     expect(shell).toContain('href: "/dashboard/perfil#medals-title", label: "Medalhas"');
     expect(shell).toContain('href: "/admin/medalhas", label: "Medalhas"');
     expect(shell).toContain("mobileOverflowItems");
-    expect(shell).toContain("studentLearnItems[0], studentLearnItems[1], studentLearnItems[4], studentLearnItems[6]");
+    expect(shell).toContain('pickNav(studentNavItems, ["/dashboard", "/dashboard/cursos", "/dashboard/atividades", "/dashboard/calendario"])');
     expect(profilePage).toContain('href="#medals-title"');
     expect(profilePage).toContain("Ver minhas medalhas e emblemas");
   });
@@ -100,8 +102,7 @@ describe("navegação lateral unificada", () => {
     expect(shell).toContain('aria-label="Abrir todas as funções disponíveis"');
     expect(shell).toContain('aria-label="Atalhos e menu principal mobile"');
     expect(shell).toContain("setSidebarOpen(true)");
-    expect(shell).toContain("teacherNavItems[0], teacherNavItems[1], teacherNavItems[3], teacherNavItems[6]");
-    expect(shell).toContain("adminNavItems[6]");
+    expect(shell).toContain('pickNav(teacherNavItems, ["/professor", "/professor/turmas-internas", "/professor/alunos", "/professor/tarefas"])');
   });
 
   it("oferece o menu principal público dentro do drawer mobile do dashboard", () => {

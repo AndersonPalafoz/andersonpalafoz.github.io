@@ -16,7 +16,7 @@ export function ProfileInactivitySettings() {
   };
 
   return (
-    <div className="p-6 rounded-xl border border-border bg-white space-y-4">
+    <div className="space-y-4 rounded-xl border border-border bg-card p-6">
       <div className="flex items-center gap-2">
         <Clock className="text-primary" size={20} />
         <h3 className="font-bold text-foreground text-sm">Segurança & Inatividade</h3>
@@ -25,21 +25,22 @@ export function ProfileInactivitySettings() {
         Defina o tempo limite de ociosidade necessário para que sua sessão seja encerrada automaticamente.
       </p>
 
-      <div className="flex items-center gap-3 pt-2">
+      <div className="flex flex-wrap items-center gap-2 pt-2" role="group" aria-label="Tempo limite de inatividade">
         {[10, 20, 30, 45, 60].map((opt) => (
           <button
             key={opt}
             type="button"
+            aria-pressed={minutes === opt}
             onClick={() => handleChangeMinutes(opt)}
-            className={`px-4 py-2 rounded-full text-xs font-black transition ${minutes === opt ? "bg-primary text-white shadow-sm" : "bg-muted text-foreground hover:bg-muted"}`}
+            className={`min-h-11 rounded-full px-4 py-2 text-xs font-black transition ${minutes === opt ? "bg-primary text-white shadow-sm" : "bg-muted text-foreground hover:bg-muted/80"}`}
           >
             {opt} min
           </button>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 pt-2 text-[11px] text-success-600 font-bold">
-        <ShieldCheck size={14} /> <span>Sua preferência foi salva com segurança neste navegador.</span>
+      <div className="flex items-center gap-2 pt-2 text-[11px] font-bold text-success-700 dark:text-success-300">
+        <ShieldCheck size={14} aria-hidden="true" /> <span>Sua preferência foi salva com segurança neste navegador.</span>
       </div>
     </div>
   );

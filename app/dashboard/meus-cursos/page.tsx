@@ -46,23 +46,28 @@ interface StudentPortalEnrollment {
 export default function MeusCursosExternosPage() {
   const [enrollments, setEnrollments] = useState<StudentPortalEnrollment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     const fetchPortal = async () => {
       try {
         setLoading(true);
+        setLoadError(null);
         const res = await fetch("/api/aluno/portal");
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Erro ao carregar dados do aluno.");
         setEnrollments(data.enrollments || []);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Erro ao carregar cursos.");
+        const message = err instanceof Error ? err.message : "Erro ao carregar cursos.";
+        setLoadError(message);
+        toast.error(message);
       } finally {
         setLoading(false);
       }
     };
     void fetchPortal();
-  }, []);
+  }, [reloadCount]);
 
   return (
     <main className="min-h-screen bg-muted/60 p-4 font-sans sm:p-6 text-foreground dark:bg-background dark:text-foreground md:p-10">
@@ -88,9 +93,11 @@ export default function MeusCursosExternosPage() {
         </header>
 
         {loading ? (
-          <div className="py-24 text-center text-muted-foreground text-xs font-semibold flex flex-col items-center justify-center gap-3">
-            <Loader2 size={24} className="animate-spin text-primary" /> Carregando seus registros acadêmicos...
+          <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-3 py-24 text-center text-base font-semibold text-muted-foreground">
+            <Loader2 size={24} className="animate-spin text-primary" aria-hidden="true" /> Carregando seus registros acadêmicos…
           </div>
+        ) : loadError ? (
+          <div role="alert" className="empty-state space-y-3 p-6 shadow-sm sm:p-10"><Building2 size={32} className="mx-auto text-primary" aria-hidden="true" /><h3 className="text-lg font-black text-foreground">Não foi possível consultar suas turmas</h3><p className="mx-auto max-w-lg text-base leading-6 text-muted-foreground">{loadError} Isso não quer dizer que você não tenha turma vinculada.</p><button type="button" onClick={() => setReloadCount((count) => count + 1)} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Tentar novamente</button></div>
         ) : enrollments.length === 0 ? (
           <div className="empty-state space-y-3 p-6 shadow-sm sm:p-10">
             <Building2 size={32} className="mx-auto text-muted-foreground" aria-hidden="true" />
@@ -105,17 +112,17 @@ export default function MeusCursosExternosPage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border dark:border-border pb-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300">
+                      <span className="max-w-full break-words text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300">
                         {classItem.institution}
                       </span>
                       <span className="text-xs font-bold text-muted-foreground">Período: {classItem.academicTerm}</span>
                     </div>
-                    <h2 className="text-xl font-black text-foreground dark:text-foreground">{classItem.className}</h2>
-                    <p className="text-xs font-semibold text-primary dark:text-brand-300">{classItem.courseName}</p>
+                    <h2 className="break-words text-xl font-black text-foreground dark:text-foreground">{classItem.className}</h2>
+                    <p className="break-words text-xs font-semibold text-primary dark:text-brand-300">{classItem.courseName}</p>
                   </div>
                   <div className="bg-muted/60 dark:bg-muted/60 px-4 py-3 rounded-lg text-right">
                     <p className="text-[10px] font-bold uppercase text-muted-foreground">Aluno Matriculado</p>
-                    <p className="text-xs font-black text-foreground dark:text-foreground">{student.name}</p>
+                    <p className="break-words text-xs font-black text-foreground dark:text-foreground">{student.name}</p>
                     {student.studentIdNumber && <p className="text-[10px] text-muted-foreground">Matrícula: {student.studentIdNumber}</p>}
                   </div>
                 </div>
@@ -153,10 +160,10 @@ export default function MeusCursosExternosPage() {
                   ) : (
                     <div className="divide-y divide-border dark:divide-border border border-border dark:border-border rounded-lg px-4 py-2">
                       {grades.map(g => (
-                        <div key={g.id} className="py-3 flex items-center justify-between gap-4 text-xs">
-                          <div>
-                            <p className="font-bold text-foreground dark:text-foreground">{g.assessmentTitle}</p>
-                            {g.feedback && <p className="text-muted-foreground italic mt-0.5">Feedback: &quot;{g.feedback}&quot;</p>}
+                        <div key={g.id} className="flex flex-wrap items-center justify-between gap-4 py-3 text-xs">
+                          <div className="min-w-0">
+                            <p className="break-words font-bold text-foreground dark:text-foreground">{g.assessmentTitle}</p>
+                            {g.feedback && <p className="mt-0.5 break-words italic text-muted-foreground">Feedback: &quot;{g.feedback}&quot;</p>}
                           </div>
                           <div className="text-right whitespace-nowrap">
                             <span className="px-3 py-1.5 rounded-lg border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 font-black text-sm">
@@ -187,8 +194,8 @@ export default function MeusCursosExternosPage() {
                           <div className="p-2 rounded-lg border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 mt-0.5">
                             <FileText size={16} />
                           </div>
-                          <div className="space-y-1">
-                            <p className="font-bold text-xs text-foreground dark:text-foreground group-hover:text-primary transition">{m.title}</p>
+                          <div className="min-w-0 space-y-1">
+                            <p className="break-words font-bold text-xs text-foreground transition group-hover:text-primary dark:text-foreground">{m.title}<span className="sr-only"> (abre em nova aba)</span></p>
                             {m.description && <p className="text-[11px] text-muted-foreground line-clamp-2">{m.description}</p>}
                           </div>
                         </a>
