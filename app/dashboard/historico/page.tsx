@@ -5,7 +5,6 @@ import { Award, BarChart3, CalendarCheck, TrendingUp, Filter, Calendar, Download
 import { toast } from "sonner";
 import { Line, LineChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, TooltipProps, XAxis, YAxis } from "recharts";
 import { mergeAcademicTimelines, AcademicComparisonPoint } from "@/lib/academic-comparison";
-import { createTablePdf, downloadPdf } from "@/lib/pdf-export";
 
 interface TimelinePoint {
   month: string;
@@ -185,6 +184,7 @@ export default function HistoricoAcademicoPage() {
         g.submittedAt ? new Date(g.submittedAt).toLocaleDateString("pt-BR") : "N/A",
         g.score !== null ? `${g.score} pts` : "Pendente"
       ]);
+      const { createTablePdf, downloadPdf } = await import("@/lib/pdf-export");
       const pdfBytes = await createTablePdf(
         `Histórico Acadêmico — Anderson Palafoz (${selectedSemester === "all" ? "Geral" : selectedSemester})`,
         ["Disciplina / Curso", "Atividade", "Data", "Nota"],
@@ -375,7 +375,7 @@ export default function HistoricoAcademicoPage() {
                     <p className="text-xs font-black text-foreground dark:text-foreground">{g.activityTitle}</p>
                     <p className="text-[10px] text-muted-foreground">{g.courseTitle} • {g.submittedAt ? new Date(g.submittedAt).toLocaleDateString("pt-BR") : "Data não informada"}</p>
                   </div>
-                  <span className="bg-primary/5 dark:bg-brand-950 text-primary dark:text-brand-400 font-black text-xs px-3 py-1 rounded-full border border-primary/25 dark:border-brand-900/40">
+                  <span className="bg-primary/5 dark:bg-brand-950 text-primary dark:text-brand-300 font-black text-xs px-3 py-1 rounded-full border border-primary/25 dark:border-brand-900/40">
                     {g.score !== null ? `${g.score} pts` : "Pendente"}
                   </span>
                 </div>

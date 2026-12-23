@@ -10,7 +10,7 @@ export default function ExternalClassesError({ reset }: { error: Error & { diges
         <div className="rounded-2xl bg-primary/10 p-3 text-primary dark:bg-brand-950/60 dark:text-brand-300">
           <AlertTriangle size={28} aria-hidden="true" />
         </div>
-        <p className="mt-5 text-xs font-black uppercase tracking-[0.18em] text-primary dark:text-brand-400">Falha na área de turmas externas</p>
+        <p className="mt-5 text-xs font-black uppercase tracking-[0.18em] text-primary dark:text-brand-300">Falha na área de turmas externas</p>
         <h1 className="mt-2 text-2xl font-black tracking-tight">Não foi possível exibir este painel</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">Ocorreu uma falha inesperada ao montar a página. Seus dados não foram apagados. Tente carregar novamente; se o problema continuar, volte ao painel e registre o horário do erro.</p>
         <div className="mt-7 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">

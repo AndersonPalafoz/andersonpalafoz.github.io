@@ -47,12 +47,15 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (!user.email) return false;
 
       if (account?.provider === "google") {
         const email = user.email.trim().toLowerCase();
         if (!email) return false;
+        const googleProfile = profile as { email_verified?: boolean } | undefined;
+        if (googleProfile && googleProfile.email_verified === false) return false;
+        user.email = email;
       }
 
       try {
@@ -177,6 +180,12 @@ export const authOptions: NextAuthOptions = {
             token.id = dbUser.id.toString();
             token.avatarUrl = dbUser.avatarUrl;
             token.picture = dbUser.avatarUrl || token.picture || null;
+          } else {
+            token.id = undefined;
+            token.role = undefined;
+            token.approvalStatus = undefined;
+            token.mustChangePassword = undefined;
+            token.deletedAt = new Date().toISOString();
           }
         } catch (error) {
           console.error("Error resolving user role in jwt callback:", error);
@@ -224,7 +233,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
   events: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       console.log(`User signed in securely: ${user.email}`);
       if (!user.email) return;
       try {

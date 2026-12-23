@@ -1,0 +1,15 @@
+"use client";
+
+import { Eye } from "lucide-react";
+import { useSession } from "next-auth/react";
+
+export function SuperAdminMaterialPreviewButton({ slug }: { slug: string }) {
+  const { data: session } = useSession();
+  const isSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
+  if (!isSuperAdmin) return null;
+  return (
+    <a href={`/api/materiais-vitrine/${slug}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0B1F3A] px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90">
+      <Eye size={16} aria-hidden="true" /> Visualizar como superadmin
+    </a>
+  );
+}

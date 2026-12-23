@@ -20,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const user = session?.user?.email
     ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
     : null;
-  if (!user || user.deletedAt || user.approvalStatus !== "approved" || user.role !== "super_admin") {
+  if (!user || user.deletedAt || user.approvalStatus !== "approved" || user.mustChangePassword || user.role !== "super_admin") {
     return new Response("Acesso negado.", { status: 403 });
   }
   const { base64 } = await loader();

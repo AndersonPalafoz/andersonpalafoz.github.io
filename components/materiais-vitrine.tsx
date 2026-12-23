@@ -1,17 +1,8 @@
-"use client";
-
-import { Download, Eye, MessageCircle, ShoppingCart } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { Download, MessageCircle, ShoppingCart } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
-import { capaEntrevistas, capaFrases, capaGuia, capaWorkbook } from "./materiais-capas";
-import { capaPastSimple20261214, capaTrabalho20261214 } from "./materiais-capas-20261214";
-import {
-  capaGuiaPronunciaTh,
-  capaGuiaSintaxeAvancada,
-  capaGuiaTemposVerbaisPassado,
-  capaGuiaVerbosModais,
-} from "./materiais-capas-guias";
+import { MATERIAL_COVER_URLS } from "@/lib/material-covers";
+import { SuperAdminMaterialPreviewButton } from "@/components/superadmin-material-preview-button";
 
 type MaterialDestaque = {
   titulo: string;
@@ -31,7 +22,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A1",
     paginas: 12,
     descricao: "Do aeroporto de Salvador ao restaurante lá fora: frases com tradução e pronúncia, cena real de chegada e 6 frases de resgate para nunca travar.",
-    capa: capaGuia,
+    capa: MATERIAL_COVER_URLS.guiaSobrevivencia,
     preco: null as string | null,
     href: "/materiais/guia-de-sobrevivencia-em-ingles-a1.pdf",
     uso: "Para quem vai viajar e quer se virar no aeroporto, hotel e restaurante.",
@@ -41,7 +32,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A1–A2",
     paginas: 9,
     descricao: "As frases do seu dia — ônibus na Paralela, café da manhã, trabalho — numeradas por situação, com moldes para criar centenas de outras.",
-    capa: capaFrases,
+    capa: MATERIAL_COVER_URLS.frasesDiaADia,
     preco: null,
     href: "/materiais/50-frases-para-o-dia-a-dia-a1-a2.pdf",
     uso: "Para começar a falar da rotina sem decorar regra solta.",
@@ -51,7 +42,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A1–A2",
     paginas: 12,
     descricao: "Sua rotina de verdade em inglês: 60+ exercícios com gabarito, leitura de um dia em Salvador e os erros que mais entregam o brasileiro.",
-    capa: capaWorkbook,
+    capa: MATERIAL_COVER_URLS.workbookPresentSimple,
     preco: "R$ 19,90",
     href: "https://buy.stripe.com/00w5kEf5D7Ebfjn0RI6Na01",
     slug: "workbook-present-simple",
@@ -62,7 +53,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A2–B1",
     paginas: 12,
     descricao: "Apresentação de 60 segundos, método STAR com exemplos concretos e simulação completa para você treinar em voz alta por 7 dias.",
-    capa: capaEntrevistas,
+    capa: MATERIAL_COVER_URLS.entrevistas,
     preco: "R$ 29,90",
     href: "https://buy.stripe.com/cNiaEY8Hfe2z9Z32ZQ6Na02",
     slug: "entrevistas",
@@ -73,7 +64,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A2",
     paginas: 4,
     descricao: "Saudação, pedido educado, e-mail curto completo e respostas de WhatsApp de trabalho — modelos prontos com tradução e pronúncia.",
-    capa: capaTrabalho20261214,
+    capa: MATERIAL_COVER_URLS.trabalhoMensagens,
     preco: null,
     href: "/materiais/ingles-no-trabalho-mensagens-emails-a2.pdf",
     uso: "Para responder mensagens e e-mails de trabalho sem travar.",
@@ -83,7 +74,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A1–A2",
     paginas: 12,
     descricao: "Teoria curta do passado, 20 verbos essenciais, exercícios com gabarito, leitura de um dia em Salvador e produção guiada da sua história.",
-    capa: capaPastSimple20261214,
+    capa: MATERIAL_COVER_URLS.workbookPastSimple,
     preco: "R$ 24,90",
     href: "https://buy.stripe.com/9B6fZi6z7gaH6MRfMC6Na03",
     slug: "workbook-past-simple",
@@ -94,7 +85,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A1–B2",
     paginas: 6,
     descricao: "O som do TH sem mistério: posição da língua, pares que confundem e treino guiado para think, this e thank you saírem naturais.",
-    capa: capaGuiaPronunciaTh,
+    capa: MATERIAL_COVER_URLS.guiaPronunciaTh,
     preco: null,
     href: "/materiais/guia-pronuncia-th-a1-b2.pdf",
     uso: "Para destravar o som que mais entrega o brasileiro falando inglês.",
@@ -104,7 +95,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "A2–B1",
     paginas: 6,
     descricao: "Past simple, past continuous e present perfect lado a lado, com linha do tempo, exemplos reais e exercícios para contar o que aconteceu.",
-    capa: capaGuiaTemposVerbaisPassado,
+    capa: MATERIAL_COVER_URLS.guiaTemposPassado,
     preco: null,
     href: "/materiais/guia-tempos-verbais-passado-a2-b1.pdf",
     uso: "Para parar de misturar os passados e contar histórias com segurança.",
@@ -114,7 +105,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "B1–B2",
     paginas: 5,
     descricao: "Can, could, must, should e might com o sentido real de cada um, diferenças que importam e frases prontas para trabalho e viagem.",
-    capa: capaGuiaVerbosModais,
+    capa: MATERIAL_COVER_URLS.guiaVerbosModais,
     preco: null,
     href: "/materiais/guia-verbos-modais-b1-b2.pdf",
     uso: "Para pedir, obrigar, aconselhar e supor sem soar traduzido.",
@@ -124,7 +115,7 @@ const MATERIAIS: MaterialDestaque[] = [
     nivel: "C1–C2",
     paginas: 6,
     descricao: "Estruturas avançadas e subjuntivo em inglês para quem já domina o básico e quer precisão em texto formal, prova e trabalho.",
-    capa: capaGuiaSintaxeAvancada,
+    capa: MATERIAL_COVER_URLS.guiaSintaxeAvancada,
     preco: null,
     href: "/materiais/guia-sintaxe-avancada-subjuntivo-c1-c2.pdf",
     uso: "Para avançado que quer escrever e falar com precisão fina.",
@@ -134,8 +125,6 @@ const MATERIAIS: MaterialDestaque[] = [
 export const TOTAL_MATERIAIS_VITRINE = MATERIAIS.length;
 
 export function MateriaisVitrine() {
-  const { data: session } = useSession();
-  const isSuperAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
   return (
     <section className="py-16 px-4 md:px-8 lg:px-16">
       <div className="max-w-7xl mx-auto w-full">
@@ -147,7 +136,7 @@ export function MateriaisVitrine() {
           {MATERIAIS.map((m) => (
             <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.capa} alt={`Capa de ${m.titulo}`} className="aspect-[3/1] w-full object-cover" loading="lazy" />
+              <img src={m.capa} alt={`Capa de ${m.titulo}`} width={1200} height={400} className="aspect-[3/1] w-full object-cover" loading="lazy" decoding="async" />
               <div className="flex flex-1 flex-col p-6">
               <span className="text-base font-bold uppercase text-primary">
                 {m.nivel} · {m.paginas} páginas · PDF
@@ -174,9 +163,7 @@ export function MateriaisVitrine() {
                   <Download size={16} aria-hidden="true" /> Baixar grátis
                 </a>
               )}
-              {m.preco && isSuperAdmin && m.slug ? (
-                <a href={`/api/materiais-vitrine/${m.slug}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0B1F3A] px-5 py-2.5 text-base font-semibold text-white transition hover:opacity-90"><Eye size={16} aria-hidden="true" /> Visualizar como superadmin</a>
-              ) : null}
+              {m.preco && m.slug ? <SuperAdminMaterialPreviewButton slug={m.slug} /> : null}
               {m.preco ? (
                 <TrackedWhatsAppLink placement="materiais-vitrine" action="amostra" href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-base font-semibold text-foreground transition hover:bg-muted"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</TrackedWhatsAppLink>
               ) : (

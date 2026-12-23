@@ -1084,13 +1084,15 @@
    utilitaria de texto fica abaixo disso, inclusive text-sm, variantes
    responsivas e tamanhos arbitrarios text-[9px]..text-[15px] usados em
    tabelas/badges das areas internas. A hierarquia continua por peso/cor. */
-.text-xs, .text-sm,
-.sm\:text-xs, .sm\:text-sm, .md\:text-xs, .md\:text-sm,
 .text-\[9px\], .text-\[10px\], .text-\[11px\], .text-\[12px\],
 .text-\[13px\], .text-\[14px\], .text-\[15px\] {
   font-size: 1rem;
   line-height: 1.5rem;
 }
+/* Modal padrão: cabe em tela baixa, rola por dentro, sem blur pesado. */
+.modal-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;background:rgb(0 0 0/.6);padding:1rem}
+@media(min-width:640px){.modal-overlay{align-items:center}}
+.modal-panel{max-height:calc(100dvh - 2rem);overflow-y:auto}
 
 /* Tabelas internas: rolagem horizontal contida no cartao, nunca na pagina. */
 .dashboard-frame .overflow-x-auto,

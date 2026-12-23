@@ -16,8 +16,8 @@ function readBrandPng(slug) {
   return new Uint8Array(Buffer.from(base64, "base64"));
 }
 
-const horizontalBytes = readBrandPng("logo-horizontal-v2");
-const compactBytes = readBrandPng("logo-compacta-v2");
+const horizontalBytes = readBrandPng("logo-horizontal-v3");
+const compactBytes = readBrandPng("logo-compacta-v3");
 const dir = path.join(process.cwd(), "public", "materiais");
 
 for (const file of fs.readdirSync(dir).filter((name) => name.endsWith(".pdf"))) {

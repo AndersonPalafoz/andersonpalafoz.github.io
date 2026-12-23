@@ -500,7 +500,7 @@ export default function AdminMedalsPage() {
                               onClick={() => void handleRevoke(item)}
                               disabled={revokingId === item.id}
                               aria-label={`Revogar medalha de ${item.userName || item.userEmail}`}
-                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-400 dark:hover:bg-primary/15"
+                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-300 dark:hover:bg-primary/15"
                             >
                               {revokingId === item.id ? <Loader className="animate-spin" size={14} /> : <Trash2 size={14} />}
                               Revogar

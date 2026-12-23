@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
+import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 const ALLOWED_REQUESTS = new Set(["student", "professor"]);
 
@@ -32,8 +33,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    if (currentUser.deletedAt) {
+    if (currentUser.deletedAt || currentUser.mustChangePassword) {
       return NextResponse.json({ error: "Account is blocked" }, { status: 403 });
+    }
+    // Conta recusada não volta à fila por esta rota; reabertura é decisão
+    // administrativa. Limite por usuário evita spam na fila de aprovação.
+    if (currentUser.approvalStatus === "rejected") {
+      return NextResponse.json({ error: "Solicitação recusada. Fale com a administração." }, { status: 403 });
+    }
+    if (!(await allowLimitedRequest("request-role", String(currentUser.id), 5))) {
+      return NextResponse.json({ error: "Muitas solicitações. Tente mais tarde." }, { status: 429 });
     }
 
     const updated = await db

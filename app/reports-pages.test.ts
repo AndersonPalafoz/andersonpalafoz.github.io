@@ -16,10 +16,9 @@ describe("academic report pages", () => {
   });
 
   it("redirects the orphan teacher progress page to progresso-aulas", () => {
-    const source = read("app/professor/progresso/page.tsx");
-    expect(source).toContain('redirect("/professor/progresso-aulas")');
-    const speaking = read("app/professor/speaking/page.tsx");
-    expect(speaking).toContain('redirect("/professor/progresso-aulas")');
+    const source = read("next.config.ts");
+    expect(source).toContain('{ source: "/professor/progresso", destination: "/professor/progresso-aulas", permanent: true }');
+    expect(source).toContain('{ source: "/professor/speaking", destination: "/professor/progresso-aulas", permanent: true }');
   });
 
   it("keeps the speaking progress route resilient with loading and error feedback", () => {
@@ -34,9 +33,8 @@ describe("academic report pages", () => {
 
 describe("private report visual consistency", () => {
   it("keeps the orphan progress route as a bare redirect (no data queries)", () => {
-    const source = read("app/professor/progresso/page.tsx");
-    expect(source).not.toContain("db.select()");
-    expect(source).toContain('redirect("/professor/progresso-aulas")');
+    const source = read("next.config.ts");
+    expect(source).toContain('{ source: "/professor/progresso", destination: "/professor/progresso-aulas", permanent: true }');
   });
 
   it("uses semantic surfaces and a loading skeleton in speaking progress", () => {

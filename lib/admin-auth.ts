@@ -82,7 +82,7 @@ export async function requireApprovedUser() {
  */
 async function getActiveApprovedDbUser(email: string) {
   const dbUser = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!dbUser || dbUser.deletedAt || dbUser.approvalStatus !== "approved") return null;
+  if (!dbUser || dbUser.deletedAt || dbUser.approvalStatus !== "approved" || dbUser.mustChangePassword) return null;
   return dbUser;
 }
 

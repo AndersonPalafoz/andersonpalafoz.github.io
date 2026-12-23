@@ -93,7 +93,7 @@ export default function AdminNotesPage() {
     <div className="site-shell px-4 py-8 sm:px-6 lg:px-8">
       <div className="page-container space-y-8 pb-16">
                   <div>
-            <Link href="/admin" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary dark:text-brand-400">
+            <Link href="/admin" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary dark:text-brand-300">
             <ArrowLeft size={14} /> Voltar ao Painel Admin
           </Link>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Anotações dos Alunos</h1>
@@ -104,7 +104,7 @@ export default function AdminNotesPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="surface-card flex items-center gap-3 rounded-2xl p-4">
-              <span className="rounded-xl bg-primary/5 p-2.5 text-primary dark:bg-brand-950/30 dark:text-brand-400"><Users size={18} /></span>
+              <span className="rounded-xl bg-primary/5 p-2.5 text-primary dark:bg-brand-950/30 dark:text-brand-300"><Users size={18} /></span>
               <div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Alunos disponíveis</p><p className="text-xl font-black text-foreground">{students.length}</p></div>
             </div>
             <div className="surface-card flex items-center gap-3 rounded-2xl p-4">
@@ -178,7 +178,7 @@ export default function AdminNotesPage() {
                           onClick={() => setPendingDelete(note)}
                           disabled={deletingId === note.id}
                           aria-label="Excluir anotação"
-                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-400 dark:hover:bg-primary/15"
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5 disabled:opacity-60 dark:text-brand-300 dark:hover:bg-primary/15"
                         >
                           {deletingId === note.id ? <Loader className="animate-spin" size={14} /> : <Trash2 size={14} />}
                           Excluir

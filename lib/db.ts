@@ -120,7 +120,7 @@ export async function getRelatedMaterials(
 ) {
   // Otimização para plano gratuito do Neon: limitar busca diretamente no SGBD por categoria/nível e excluir o id atual
   const rows = await db.query.materials.findMany({
-    where: and(eq(schema.materials.isPublic, true)),
+    where: and(eq(schema.materials.isPublic, true), isNull(schema.materials.deletedAt)),
     orderBy: desc(schema.materials.createdAt),
     limit: 15,
   });
@@ -644,10 +644,16 @@ export async function updateMaterial(
     price: string | null;
   }>
 ) {
+  // Allowlist: nunca aceitar stripePriceId/courseId/downloads/deletedAt
+  // vindos do corpo da requisição (mass assignment).
+  const allowed: Record<string, unknown> = {};
+  for (const key of ["title", "description", "category", "level", "fileUrl", "isPublic", "price"] as const) {
+    if (key in data) allowed[key] = data[key];
+  }
   return await db
     .update(schema.materials)
     .set({
-      ...data,
+      ...allowed,
       updatedAt: new Date(),
     })
     .where(eq(schema.materials.id, id))

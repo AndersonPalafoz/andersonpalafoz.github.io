@@ -18,8 +18,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost: "text-foreground hover:bg-muted hover:text-primary",
     };
     const sizes = {
-      sm: "h-9 px-3 text-xs",
-      md: "h-11 px-4 text-sm",
+      sm: "min-h-11 px-3 text-base",
+      md: "min-h-11 px-4 text-base",
       lg: "h-12 px-6 text-base",
     };
 

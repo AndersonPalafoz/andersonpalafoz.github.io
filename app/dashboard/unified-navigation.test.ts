@@ -15,7 +15,8 @@ const styles = readFileSync(resolve(root, "app/globals.css"), "utf8");
 
 describe("navegação lateral unificada", () => {
   it("organiza menu lateral por aprendizagem, docência, administração e superadministração", () => {
-    expect(shell).toContain('label: "Minha aprendizagem"');
+    expect(shell).toContain('label: "Aprender"');
+    expect(shell).toContain('label: "Minha conta"');
     expect(shell).toContain('label: "Docência"');
     expect(shell).toContain('label: "Administração"');
     expect(shell).toContain('label: "Superadministração"');
@@ -67,7 +68,7 @@ describe("navegação lateral unificada", () => {
     expect(shell).toContain('mobileLabel: "Cupons"');
     expect(shell).toContain('mobileLabel: "Blog"');
     expect(shell).toContain('mobileLabel: "Auditoria"');
-    expect(shell).toContain("superadminNavItems[0]");
+    expect(shell).toContain("adminNavItems[0], adminNavItems[1], adminNavItems[6], adminNavItems[8]");
     expect(shell).toContain("Superadministração");
   });
 
@@ -75,14 +76,14 @@ describe("navegação lateral unificada", () => {
     expect(shell).toContain('href: "/dashboard/perfil#medals-title", label: "Medalhas"');
     expect(shell).toContain('href: "/admin/medalhas", label: "Medalhas"');
     expect(shell).toContain("mobileOverflowItems");
-    expect(shell).toContain("studentNavItems[8]");
+    expect(shell).toContain("studentLearnItems[0], studentLearnItems[1], studentLearnItems[4], studentLearnItems[6]");
     expect(profilePage).toContain('href="#medals-title"');
     expect(profilePage).toContain("Ver minhas medalhas e emblemas");
   });
 
   it("mantém a moldura do painel na altura integral da janela no desktop", () => {
     expect(shell).toContain("md:h-[100dvh] md:overflow-hidden");
-    expect(shell).toContain("h-[100dvh] w-72");
+    expect(shell).toContain("h-[100dvh] w-60 lg:w-72");
     expect(shell).toContain("md:rounded-r-lg");
   });
 
@@ -99,7 +100,7 @@ describe("navegação lateral unificada", () => {
     expect(shell).toContain('aria-label="Abrir todas as funções disponíveis"');
     expect(shell).toContain('aria-label="Atalhos e menu principal mobile"');
     expect(shell).toContain("setSidebarOpen(true)");
-    expect(shell).toContain("teacherNavItems[4]");
+    expect(shell).toContain("teacherNavItems[0], teacherNavItems[1], teacherNavItems[3], teacherNavItems[6]");
     expect(shell).toContain("adminNavItems[6]");
   });
 

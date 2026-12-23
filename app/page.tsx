@@ -1,6 +1,6 @@
 import { HomepageContentHighlights } from "@/components/homepage-content-highlights";
 import { HomepageExperience } from "@/components/homepage-experience";
-import { capaFrases, capaGuia, capaWorkbook } from "@/components/materiais-capas";
+import { MATERIAL_COVER_URLS } from "@/lib/material-covers";
 import { getPublicArticles, getPublicMaterials } from "@/lib/public-content";
 
 export const metadata = {
@@ -34,13 +34,13 @@ export default async function HomePage() {
     category,
     level,
   }));
-  // Capas reais da vitrine de materiais, importadas só no servidor e
-  // passadas como props: o componente cliente não importa os base64.
+  // Capas reais da vitrine por URL com cache imutável: nenhum base64
+  // entra no HTML da home nem no JS do cliente (performance no A14).
   // Mesmo com o banco vazio, as capas aparecem e levam para /materiais.
   const covers = [
-    { title: "Guia de Sobrevivência em Inglês", level: "A1", cover: capaGuia },
-    { title: "50 Frases para o Dia a Dia", level: "A1–A2", cover: capaFrases },
-    { title: "Workbook Present Simple e Rotina", level: "A1–A2", cover: capaWorkbook },
+    { title: "Guia de Sobrevivência em Inglês", level: "A1", cover: MATERIAL_COVER_URLS.guiaSobrevivencia },
+    { title: "50 Frases para o Dia a Dia", level: "A1–A2", cover: MATERIAL_COVER_URLS.frasesDiaADia },
+    { title: "Workbook Present Simple e Rotina", level: "A1–A2", cover: MATERIAL_COVER_URLS.workbookPresentSimple },
   ];
 
   return (

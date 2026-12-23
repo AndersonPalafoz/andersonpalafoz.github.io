@@ -51,7 +51,7 @@ export function ExpandedMedalsGallery({ medals, totalXp }: ExpandedMedalsGallery
         </div>
         <div className="flex items-center gap-4 bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 rounded-2xl p-4">
           <div className="text-center">
-            <span className="block text-2xl font-black text-primary dark:text-brand-400">{unlockedCount} / {medals.length}</span>
+            <span className="block text-2xl font-black text-primary dark:text-brand-300">{unlockedCount} / {medals.length}</span>
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Desbloqueadas</span>
           </div>
           <div className="h-8 w-px bg-brand-200 dark:bg-brand-900/60" />

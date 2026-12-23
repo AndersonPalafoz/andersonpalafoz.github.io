@@ -14,8 +14,8 @@ describe("avatar da barra lateral", () => {
   });
 
   it("prioriza o download da foto e preserva o fallback acessível", () => {
-    expect(shell).toContain('loading="eager"');
-    expect(shell).toContain('fetchPriority="high"');
+    expect(shell).toContain('loading="lazy"');
+    expect(shell).toContain('fetchPriority="low"');
     expect(shell).toContain("getInitials(session?.user?.name)");
   });
 

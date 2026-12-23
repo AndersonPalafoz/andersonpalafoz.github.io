@@ -136,7 +136,7 @@ export default function AdminReviewsPage() {
               type="button"
               onClick={() => { setMode("courses"); setCourseId(""); setReviews([]); }}
               className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
-                mode === "courses" ? "border-primary text-primary dark:text-brand-400" : "border-transparent text-muted-foreground hover:text-foreground"
+                mode === "courses" ? "border-primary text-primary dark:text-brand-300" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <BookOpen size={16} /> Avaliações de Cursos
@@ -145,7 +145,7 @@ export default function AdminReviewsPage() {
               type="button"
               onClick={() => { setMode("articles"); setArticleId(""); setReviews([]); }}
               className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
-                mode === "articles" ? "border-primary text-primary dark:text-brand-400" : "border-transparent text-muted-foreground hover:text-foreground"
+                mode === "articles" ? "border-primary text-primary dark:text-brand-300" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <FileText size={16} /> Comentários do Blog

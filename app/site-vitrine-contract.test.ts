@@ -85,7 +85,8 @@ describe("vitrine pública sem promessa vazia", () => {
     expect(experience).not.toContain("rounded-[2rem]");
     // Bloco 4: capas reais importadas só no servidor e passadas como props;
     // o componente cliente nunca importa os base64.
-    expect(page).toContain("capaGuia");
+    expect(page).toContain("MATERIAL_COVER_URLS.guiaSobrevivencia");
+    expect(page).not.toContain("materiais-capas");
     expect(page).toContain("covers={covers}");
     expect(highlights).not.toContain("materiais-capas");
     expect(highlights).not.toContain("data:image");

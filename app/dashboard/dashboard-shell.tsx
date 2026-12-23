@@ -52,7 +52,7 @@ type NavigationItem = {
   exact?: boolean;
 };
 
-const studentNavItems: NavigationItem[] = [
+const studentLearnItems: NavigationItem[] = [
   { href: "/dashboard", label: "Início", icon: BookOpen, exact: true },
   { href: "/dashboard/cursos", label: "Cursos", icon: BookOpen },
   { href: "/dashboard/turmas-internas", label: "Minhas turmas", icon: Layers3 },
@@ -60,14 +60,14 @@ const studentNavItems: NavigationItem[] = [
   { href: "/dashboard/atividades", label: "Atividades", icon: CheckSquare },
   { href: "/dashboard/biblioteca", label: "Biblioteca", icon: Library },
   { href: "/dashboard/calendario", label: "Calendário", icon: Calendar },
-  { href: "/dashboard/desejos", label: "Meus cursos salvos", icon: Heart },
-  { href: "/dashboard/notificacoes", label: "Notificações", icon: Bell },
-  // Órfãs que só existiam por URL direta; "meus-cursos" não entra porque
-  // duplicaria "Cursos" (/dashboard/cursos já é "Meus cursos") — a rota
-  // continua existindo e acessível pelos links contextuais.
-  { href: "/dashboard/anotacoes", label: "Minhas anotações", icon: NotebookPen },
   { href: "/dashboard/ia-teste", label: "Prática de speaking", icon: Mic },
   { href: "/dashboard/trilha", label: "Revisões recomendadas", icon: Map },
+];
+
+const studentAccountItems: NavigationItem[] = [
+  { href: "/dashboard/notificacoes", label: "Notificações", icon: Bell },
+  { href: "/dashboard/desejos", label: "Meus cursos salvos", icon: Heart },
+  { href: "/dashboard/anotacoes", label: "Minhas anotações", icon: NotebookPen },
   { href: "/dashboard/compras", label: "Minhas compras", icon: ShoppingBag },
   { href: "/dashboard/perfil#medals-title", label: "Medalhas", icon: Award },
   { href: "/dashboard/certificados", label: "Certificados", icon: Award },
@@ -75,11 +75,13 @@ const studentNavItems: NavigationItem[] = [
   { href: "/dashboard/perfil", label: "Perfil", icon: User },
 ];
 
+const studentNavItems: NavigationItem[] = [...studentLearnItems, ...studentAccountItems];
+
 const teacherNavItems: NavigationItem[] = [
   { href: "/professor", label: "Visão docente", icon: GraduationCap, exact: true },
   { href: "/professor/turmas-internas", label: "Turmas internas", icon: Layers3 },
   { href: "/professor/turmas-externas", label: "Turmas externas", icon: FolderKanban },
-  { href: "/professor/alunos", label: "Alunos", icon: Users },
+  { href: "/professor/alunos", label: "Solicitações de alunos", icon: Users },
   { href: "/professor/materiais", label: "Meus materiais", icon: Library },
   { href: "/professor/cursos", label: "Meus cursos", icon: BookOpen },
   { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
@@ -99,15 +101,15 @@ const adminNavItems: NavigationItem[] = [
   { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
   { href: "/admin/medalhas", label: "Medalhas", mobileLabel: "Medalhas", icon: Award },
   { href: "/admin/chamada", label: "Chamada", icon: CheckSquare },
-  { href: "/professor/alunos/diretorio", label: "Registros e ficha única", mobileLabel: "Registros", icon: Users },
-  { href: "/admin/avaliacoes", label: "Avaliações", icon: ClipboardCheck },
+  { href: "/professor/alunos/diretorio", label: "Diretório e ficha única", mobileLabel: "Diretório", icon: Users },
+  { href: "/admin/avaliacoes", label: "Provas e questões", icon: ClipboardCheck },
   { href: "/admin/anotacoes", label: "Anotações", icon: FileText },
   // Moderação e aulas saem do esconderijo contextual. "/admin/relatorios"
   // não entra: duplica "Relatórios" (relatorios-academicos) — fundido na
   // navegação, sem apagar a rota.
   { href: "/admin/aulas", label: "Aulas e materiais de apoio", icon: BookOpen },
   { href: "/admin/forum", label: "Moderação do fórum", icon: MessagesSquare },
-  { href: "/admin/reviews", label: "Comentários e avaliações", icon: Star },
+  { href: "/admin/reviews", label: "Moderação de comentários", icon: Star },
 ];
 
 // Itens cujas APIs exigem requireSuperAdmin (cupons, auditoria, atividades,
@@ -116,7 +118,7 @@ const adminNavItems: NavigationItem[] = [
 const superadminNavItems: NavigationItem[] = [
   { href: "/admin/cupons", label: "Stripe e cupons", mobileLabel: "Cupons", icon: WalletCards },
   { href: "/admin/auditoria", label: "Auditoria", mobileLabel: "Auditoria", icon: Shield },
-  { href: "/admin/atividades", label: "Atividades", icon: CheckSquare },
+  { href: "/admin/atividades", label: "Histórico de atividades", icon: CheckSquare },
   { href: "/admin/matriculas", label: "Matrículas", icon: ClipboardCheck },
   { href: "/admin/liberacao-acesso", label: "Liberação de acesso", icon: Shield },
 ];
@@ -327,21 +329,20 @@ export default function DashboardLayout({
   const canTeach = visibleRole === "professor" || visibleRole === "admin" || visibleRole === "superadmin";
   const canAdminister = visibleRole === "admin" || visibleRole === "superadmin";
   const sections = [
-    { label: "Minha aprendizagem", items: studentNavItems },
+    { label: "Aprender", items: studentLearnItems },
+    { label: "Minha conta", items: studentAccountItems },
     ...(canTeach ? [{ label: "Docência", items: teacherNavItems }] : []),
     ...(canAdminister ? [{ label: "Administração", items: adminNavItems }] : []),
     ...(visibleRole === "superadmin" ? [{ label: "Superadministração", items: superadminNavItems }] : []),
   ];
   const allNavItems = sections.flatMap((section) => section.items);
   const activeTitle = allNavItems.find(item => isActive(item.href, item.exact))?.label || "Minha Área";
-  const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-500 text-white" : "bg-success-600 text-white";
-  const mobileNavItems = visibleRole === "superadmin"
-    ? [adminNavItems[0], superadminNavItems[0], superadminNavItems[1], adminNavItems[5]]
-    : visibleRole === "admin"
-      ? [adminNavItems[0], adminNavItems[1], adminNavItems[6], adminNavItems[7]]
+  const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-700 text-white" : "bg-success-600 text-white";
+  const mobileNavItems = visibleRole === "admin" || visibleRole === "superadmin"
+    ? [adminNavItems[0], adminNavItems[1], adminNavItems[6], adminNavItems[8]]
     : visibleRole === "professor"
-      ? [teacherNavItems[0], teacherNavItems[1], teacherNavItems[2], teacherNavItems[4]]
-      : [studentNavItems[0], studentNavItems[1], studentNavItems[3], studentNavItems[8]];
+      ? [teacherNavItems[0], teacherNavItems[1], teacherNavItems[3], teacherNavItems[6]]
+      : [studentLearnItems[0], studentLearnItems[1], studentLearnItems[4], studentLearnItems[6]];
   const mobileOverflowItems = allNavItems.filter(item => !mobileNavItems.some(primaryItem => primaryItem.href === item.href));
   const hasMobileOverflowActive = mobileOverflowItems.some(item => isActive(item.href, item.exact));
   const displayedAvatarUrl = !avatarLoadFailed ? (avatarUrl || session?.user?.image || null) : null;
@@ -379,7 +380,7 @@ export default function DashboardLayout({
 
           <aside
             id="dashboard-mobile-navigation"
-            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 transition-transform md:rounded-r-lg md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
+            className={`dashboard-sidebar ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-60 lg:w-72 flex-col border-r border-border/70 text-card-foreground shadow-xl shadow-primary/5 transition-transform md:rounded-r-lg md:shadow-[10px_0_35px_rgba(51,51,51,0.10)]`}
       >
         <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-border/70 px-5 py-4" aria-label="Anderson Palafoz — voltar à página inicial">
           <Image src={BRAND_ASSETS.iconBlue} alt="" width={512} height={477} sizes="44px" className="h-11 w-11 shrink-0 object-contain" />
@@ -391,7 +392,7 @@ export default function DashboardLayout({
         <div className="flex items-center gap-3 border-b border-border/70 bg-card p-5">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
           <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-primary text-white font-semibold shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
-            {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={56} height={56} loading="eager" fetchPriority="high" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
+            {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={56} height={56} loading="lazy" fetchPriority="low" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
             {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-base">...</span>}
           </button>
           <div className="min-w-0 flex-1">

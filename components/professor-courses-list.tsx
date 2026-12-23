@@ -243,7 +243,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-black text-foreground flex items-center gap-2">
-            Cursos <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-400">({filteredCourses.length})</span>
+            Cursos <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300">({filteredCourses.length})</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">Gerenciamento, pesquisa e exportação do catálogo acadêmico.</p>
         </div>

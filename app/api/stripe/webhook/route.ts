@@ -214,7 +214,7 @@ export async function POST(request: Request) {
 
       if (hasCourse && courseId !== null) {
         const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-        if (!course) {
+        if (!course || course.deletedAt) {
           console.error("[Stripe Webhook] curso dos metadados não encontrado", { eventId: event.id, sessionId: session.id, courseId });
           return errorResponse(
             "STRIPE_METADATA_INVALID",

@@ -81,7 +81,7 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
   return (
     <section className="mt-12 border-t border-border dark:border-border pt-8 space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 dark:bg-brand-950/60 text-primary dark:text-brand-300">
           <MessageSquare size={20} />
         </div>
         <div>
@@ -147,7 +147,7 @@ export function MaterialCommentsSection({ materialId }: { materialId: number }) 
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-foreground dark:text-foreground">{comment.user.name || "Aluno(a)"}</span>
                       {isTeacherOrAdminRole(comment.user.role) ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/5 dark:bg-brand-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-brand-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/5 dark:bg-brand-950/60 px-2 py-0.5 text-[10px] font-black text-primary dark:text-brand-300">
                           <ShieldCheck size={11} /> Professor
                         </span>
                       ) : null}

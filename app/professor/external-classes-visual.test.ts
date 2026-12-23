@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 const root = readFileSync(resolve(process.cwd(), "app/professor/turmas-externas/page.tsx"), "utf8");
 const manager = readFileSync(resolve(process.cwd(), "components/external-classes-manager.tsx"), "utf8");
 const nav = readFileSync(resolve(process.cwd(), "components/external-classes-section-nav.tsx"), "utf8");
-const gerenciar = readFileSync(resolve(process.cwd(), "app/professor/turmas-externas/gerenciar/page.tsx"), "utf8");
+const nextConfig = readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8");
 
 describe("contrato visual da página de turmas externas", () => {
   it("mantém hierarquia responsiva e encaminha cada fluxo para sua rota", () => {
@@ -33,6 +33,6 @@ describe("contrato visual da página de turmas externas", () => {
     expect(nav).toContain('href: "/professor/turmas-externas/criar"');
     expect(nav).toContain('href: "/professor/turmas-externas/alunos"');
     expect(nav).not.toContain("/professor/turmas-externas/gerenciar");
-    expect(gerenciar).toContain('redirect("/professor/turmas-externas")');
+    expect(nextConfig).toContain('{ source: "/professor/turmas-externas/gerenciar", destination: "/professor/turmas-externas", permanent: true }');
   });
 });

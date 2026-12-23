@@ -36,7 +36,7 @@ export async function GET() {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     const user = await getUserByEmail(session.user.email);
-    if (!user || user.deletedAt) return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
+    if (!user || user.deletedAt || user.mustChangePassword) return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
     return NextResponse.json(
       { user: { id: user.id, name: user.name, socialName: user.socialName, cpf: user.cpf, email: user.email, phone: user.phone, location: user.location, bio: user.bio, avatarUrl: user.avatarUrl } },
       { headers: { "Cache-Control": "private, no-store" } },
@@ -59,7 +59,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
     }
 
-    if (currentUser.deletedAt) {
+    if (currentUser.deletedAt || currentUser.mustChangePassword) {
       return NextResponse.json({ error: "Esta conta está desativada" }, { status: 403 });
     }
 

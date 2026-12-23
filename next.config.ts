@@ -56,6 +56,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/materiais/:path*.pdf",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+      {
         source: "/:path*(png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2)",
         headers: [
           { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" },
@@ -80,13 +86,18 @@ const nextConfig: NextConfig = {
       { source: "/teste", destination: "/teste-de-nivel", permanent: true },
       { source: "/entrar", destination: "/login", permanent: true },
       { source: "/certificado", destination: "/verificar", permanent: false },
-      { source: "/dashboard/courses", destination: "/dashboard/cursos", permanent: false },
-      { source: "/dashboard/activities", destination: "/dashboard/atividades", permanent: false },
-      { source: "/dashboard/library", destination: "/dashboard/biblioteca", permanent: false },
-      { source: "/dashboard/calendar", destination: "/dashboard/calendario", permanent: false },
-      { source: "/dashboard/certificates", destination: "/dashboard/certificados", permanent: false },
-      { source: "/dashboard/profile", destination: "/dashboard/perfil", permanent: false },
-      { source: "/dashboard/materiais", destination: "/dashboard/biblioteca", permanent: false },
+      { source: "/dashboard/courses", destination: "/dashboard/cursos", permanent: true },
+      { source: "/dashboard/activities", destination: "/dashboard/atividades", permanent: true },
+      { source: "/dashboard/library", destination: "/dashboard/biblioteca", permanent: true },
+      { source: "/dashboard/calendar", destination: "/dashboard/calendario", permanent: true },
+      { source: "/dashboard/certificates", destination: "/dashboard/certificados", permanent: true },
+      { source: "/dashboard/profile", destination: "/dashboard/perfil", permanent: true },
+      { source: "/dashboard/materiais", destination: "/dashboard/biblioteca", permanent: true },
+      { source: "/admin/artigos", destination: "/admin/blog", permanent: true },
+      { source: "/professor/progresso", destination: "/professor/progresso-aulas", permanent: true },
+      { source: "/professor/speaking", destination: "/professor/progresso-aulas", permanent: true },
+      { source: "/professor/turmas-externas/gerenciar", destination: "/professor/turmas-externas", permanent: true },
+      { source: "/dashboard/speaking", destination: "/dashboard/ia-teste", permanent: false },
     ];
   },
   async rewrites() {
