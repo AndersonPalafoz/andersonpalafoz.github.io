@@ -145,6 +145,11 @@
     font-family: Arial, Helvetica, sans-serif;
     font-style: italic;
     font-weight: 700;
+    /* Legibilidade: título herda a cor do contêiner. Card escuro com
+       text-white mantém título branco; card claro herda foreground.
+       Cor fixa aqui vencia o text-white e deixava título preto no
+       azul-marinho (print do Anderson, 23/12/2026). */
+    color: inherit;
   }
 
   button, label, nav {
@@ -156,7 +161,6 @@
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1;
-    color: hsl(var(--foreground));
   }
 
   h2 {
@@ -164,30 +168,22 @@
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.11;
-    color: hsl(var(--foreground));
   }
 
   h3 {
     font-size: 28px;
     font-weight: 600;
     line-height: 1.2;
-    color: hsl(var(--foreground));
   }
 
   h4 {
     font-size: 24px;
     font-weight: 600;
     line-height: 1.33;
-    color: hsl(var(--foreground));
   }
 
   h5, h6 {
     font-weight: 600;
-    color: hsl(var(--foreground));
-  }
-
-  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
-    color: #F3F4F6;
   }
 
   p {
@@ -538,10 +534,11 @@
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
 }
 
-/* Selos miúdos das áreas logadas: legíveis sem estourar o card. */
-.dashboard-frame :where([class*="text-[10px]"], [class*="text-[11px]"]) {
-  font-size: 0.875rem;
-  line-height: 1.35;
+/* Piso de legibilidade em todo o site: nenhum texto funcional abaixo
+   de 16px, nem selo miúdo (text-[9px]/[10px]/[11px] legados). */
+:where([class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
+  font-size: 1rem;
+  line-height: 1.4;
 }
 .dashboard-content { overflow-x: clip; }
 

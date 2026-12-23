@@ -3,6 +3,7 @@ import { publicMetadata } from "@/lib/seo";
 import Script from "next/script";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { safeJsonLd } from "@/lib/json-ld";
 
 export const metadata = publicMetadata({ title: "Perguntas Frequentes | Anderson Palafoz", description: "Respostas para as principais dúvidas sobre aulas, cursos, materiais e acesso ao site.", path: "/faq" });
 
@@ -39,7 +40,7 @@ const faqSchema = {
 export default function FaqPage() {
   return (
     <div className="min-h-screen bg-white text-foreground dark:bg-background dark:text-foreground">
-      <Script id="faq-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <Script id="faq-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }} />
       <section className="public-hero px-4 py-20 sm:px-6 md:px-8 lg:px-16 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
