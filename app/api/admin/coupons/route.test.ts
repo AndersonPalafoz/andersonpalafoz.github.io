@@ -39,7 +39,8 @@ function postRequest(body: Record<string, unknown>) {
   });
 }
 
-const createdCoupon = { id: "TESTE10", percent_off: 10, amount_off: null, currency: null, max_redemptions: null, valid: true };
+// ID opaco do Coupon: o código privado só existe como Promotion Code.
+const createdCoupon = { id: "cup_opaco", percent_off: 10, amount_off: null, currency: null, max_redemptions: null, valid: true };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -49,7 +50,7 @@ beforeEach(() => {
   mocks.stripe.coupons.create.mockResolvedValue(createdCoupon);
   mocks.stripe.coupons.del.mockResolvedValue({ deleted: true });
   mocks.stripe.promotionCodes.list.mockResolvedValue({ data: [] });
-  mocks.stripe.promotionCodes.create.mockResolvedValue({ id: "promo_1", active: true, promotion: { type: "coupon", coupon: "TESTE10" } });
+  mocks.stripe.promotionCodes.create.mockResolvedValue({ id: "promo_1", active: true, promotion: { type: "coupon", coupon: "cup_opaco" } });
   mocks.stripe.promotionCodes.update.mockResolvedValue({ id: "promo_1", active: false });
 });
 
@@ -61,18 +62,16 @@ describe("cupons admin (F1/F2/F6)", () => {
     expect(payload.synchronized).toBe(true);
     expect(payload.stripePromotionCodeId).toBe("promo_1");
     expect(mocks.stripe.promotionCodes.create).toHaveBeenCalledWith(
-      expect.objectContaining({ code: "TESTE10", promotion: { type: "coupon", coupon: "TESTE10" } }),
+      expect.objectContaining({ code: "TESTE10", promotion: { type: "coupon", coupon: "cup_opaco" } }),
     );
   });
 
-  it("não adota promotion code ativo de outro cupom: compensa e recusa", async () => {
-    mocks.stripe.promotionCodes.list.mockResolvedValue({
-      data: [{ id: "promo_alheio", active: true, promotion: { type: "coupon", coupon: "OUTRO" } }],
-    });
+  it("código digitável já existente no Stripe: não adota, desfaz o coupon e recusa", async () => {
+    mocks.stripe.promotionCodes.create.mockRejectedValue(new Error("promotion code already exists"));
     const response = await POST(postRequest({ code: "TESTE10", percentOff: 10 }));
-    expect(response.status).toBe(409);
-    expect(mocks.stripe.promotionCodes.create).not.toHaveBeenCalled();
-    expect(mocks.stripe.coupons.del).toHaveBeenCalledWith("TESTE10");
+    expect(response.status).toBe(502);
+    expect(mocks.stripe.promotionCodes.list).not.toHaveBeenCalled();
+    expect(mocks.stripe.coupons.del).toHaveBeenCalledWith("cup_opaco");
     expect(mocks.insertReturning).not.toHaveBeenCalled();
   });
 
@@ -80,32 +79,25 @@ describe("cupons admin (F1/F2/F6)", () => {
     mocks.stripe.promotionCodes.create.mockRejectedValue(new Error("stripe down"));
     const response = await POST(postRequest({ code: "TESTE10", percentOff: 10 }));
     expect(response.status).toBe(502);
-    expect(mocks.stripe.coupons.del).toHaveBeenCalledWith("TESTE10");
+    expect(mocks.stripe.coupons.del).toHaveBeenCalledWith("cup_opaco");
     expect(mocks.insertReturning).not.toHaveBeenCalled();
   });
 
   it("falha ao gravar local depois do Stripe compensa promotion code e coupon", async () => {
     mocks.insertReturning.mockRejectedValue(new Error("db down"));
     const response = await POST(postRequest({ code: "TESTE10", percentOff: 10 }));
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(502);
     expect(mocks.stripe.promotionCodes.update).toHaveBeenCalledWith("promo_1", { active: false });
-    expect(mocks.stripe.coupons.del).toHaveBeenCalledWith("TESTE10");
+    expect(mocks.stripe.coupons.del).toHaveBeenCalledWith("cup_opaco");
   });
 
-  it("reconcilia órfão de falha parcial: adota coupon igual já existente no Stripe", async () => {
-    mocks.stripe.coupons.retrieve.mockResolvedValue(createdCoupon);
+  it("coupon criado sem o código como id nem em metadados (código privado)", async () => {
     const response = await POST(postRequest({ code: "TESTE10", percentOff: 10 }));
     expect(response.status).toBe(201);
-    expect(mocks.stripe.coupons.create).not.toHaveBeenCalled();
-    expect(mocks.insertReturning).toHaveBeenCalled();
-  });
-
-  it("recusa adotar coupon existente com desconto diferente, sem tocar nele", async () => {
-    mocks.stripe.coupons.retrieve.mockResolvedValue({ ...createdCoupon, percent_off: 50 });
-    const response = await POST(postRequest({ code: "TESTE10", percentOff: 10 }));
-    expect(response.status).toBe(409);
-    expect(mocks.stripe.coupons.del).not.toHaveBeenCalled();
-    expect(mocks.insertReturning).not.toHaveBeenCalled();
+    const createArg = mocks.stripe.coupons.create.mock.calls[0][0];
+    expect(createArg).not.toHaveProperty("id");
+    expect(createArg.metadata).toEqual({ created_by: "1" });
+    expect(mocks.stripe.coupons.retrieve).not.toHaveBeenCalled();
   });
 
   it("valor fixo fracionário em centavos é recusado antes do Stripe", async () => {

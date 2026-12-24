@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { fulfillCoursePurchase, fulfillMaterialPurchase } from "@/lib/db";
 import { db } from "@/lib/db";
-import { users, courses, courseOffers, materials, coupons } from "@/drizzle/schema";
-import { and, eq } from "drizzle-orm";
-import { isSuperAdminRole } from "@/lib/role-capabilities";
+import { users, courses, courseOffers, materials, coupons, adminAuditLogs } from "@/drizzle/schema";
+import { and, eq, ilike } from "drizzle-orm";
+import { sendEmailNotification } from "@/lib/email";
+import { isSuperAdminRole, SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
 import { revokeStripePurchaseAccess } from "@/lib/stripe-refund";
 import {
   getStripe,
@@ -28,6 +29,66 @@ const EXPECTED_CURRENCY = "brl";
 function priceIdOf(price: string | Stripe.Price | null | undefined): string | null {
   if (!price) return null;
   return typeof price === "string" ? price : price.id;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/**
+ * Compra por Payment Link (link avulso do Stripe, sem metadados do site):
+ * não há user_id/course_id/material_id para conceder acesso automático, e
+ * responder 422 só faz o Stripe reenviar o evento por dias. Em vez disso,
+ * registra a compra avulsa na auditoria administrativa (visível em
+ * /admin/atividades), alerta o superadmin por e-mail para entrega manual e
+ * responde 200. Idempotente por sessão: completed + async_payment_succeeded
+ * (Pix) da mesma sessão registram/alertam uma vez só.
+ */
+async function registerPaymentLinkPurchase(
+  session: Stripe.Checkout.Session,
+  lineItems: Stripe.ApiList<Stripe.LineItem>,
+  eventId: string,
+): Promise<void> {
+  const paymentLinkId = typeof session.payment_link === "string" ? session.payment_link : session.payment_link?.id ?? null;
+  const customerEmail = session.customer_details?.email?.trim() || null;
+  const customerName = session.customer_details?.name?.trim() || null;
+  const amount = typeof session.amount_total === "number"
+    ? (session.amount_total / 100).toLocaleString("pt-BR", { style: "currency", currency: (session.currency || "brl").toUpperCase() })
+    : "valor não informado";
+  const items = lineItems.data.map((item) => item.description || "item sem descrição").join("; ");
+  const details = [
+    `Compra por Payment Link sem metadados do site — entrega manual pendente.`,
+    `Sessão Stripe: ${session.id}`,
+    paymentLinkId ? `Payment Link: ${paymentLinkId}` : null,
+    `Valor: ${amount}`,
+    items ? `Itens: ${items}` : null,
+    customerName ? `Cliente: ${customerName}` : null,
+    customerEmail ? `E-mail do cliente: ${customerEmail}` : null,
+  ].filter(Boolean).join(" | ");
+
+  const alreadyRegistered = await db.query.adminAuditLogs.findFirst({
+    where: and(eq(adminAuditLogs.action, "payment_link_purchase"), ilike(adminAuditLogs.details, `%${session.id}%`)),
+  });
+  if (alreadyRegistered) return;
+
+  await db.insert(adminAuditLogs).values({
+    adminEmail: SUPER_ADMIN_EMAIL,
+    action: "payment_link_purchase",
+    targetName: customerName,
+    targetEmail: customerEmail,
+    details,
+  });
+
+  console.error("[Stripe Webhook] compra por Payment Link registrada para entrega manual", { eventId, sessionId: session.id, paymentLinkId });
+  const emailResult = await sendEmailNotification({
+    to: SUPER_ADMIN_EMAIL,
+    subject: "Compra por link de pagamento — entrega manual pendente",
+    htmlContent: `<div style="font-family:sans-serif;line-height:1.6"><h2>Compra por link de pagamento</h2><p>Uma compra paga por Payment Link chegou sem metadados do site, então nenhum acesso foi liberado automaticamente. Faça a entrega manual (PDF por e-mail) e confira o registro em Admin &gt; Atividades.</p><p>${escapeHtml(details)}</p></div>`,
+    textContent: `Compra por Payment Link sem metadados do site — entrega manual pendente. ${details}`,
+  });
+  if (!emailResult.success) {
+    console.error("[Stripe Webhook] alerta por e-mail da compra por Payment Link não enviado (registro na auditoria mantido)", { sessionId: session.id, configured: emailResult.configured });
+  }
 }
 
 function errorResponse(code: string, message: string, status: number) {
@@ -115,6 +176,12 @@ export async function POST(request: Request) {
         (hasCourse === hasMaterial) ||
         (offerId !== null && (!Number.isInteger(offerId) || offerId <= 0))
       ) {
+        // Payment Link não carrega metadados do site: registrar + alertar e
+        // responder 200, sem loop de reenvio por 422 (entrega é manual).
+        if (session.payment_link) {
+          await registerPaymentLinkPurchase(session, lineItems, event.id);
+          return NextResponse.json({ received: true, paymentLinkPurchase: true });
+        }
         console.error("[Stripe Webhook] completed session missing valid purchase metadata", { eventId: event.id, sessionId: session.id });
         return errorResponse(
           "STRIPE_METADATA_INVALID",
