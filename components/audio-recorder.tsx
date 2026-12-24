@@ -6,6 +6,25 @@ import { audioFileName, normalizeAudioMimeType } from "@/lib/audio-mime";
 
 export const MAX_RECORDING_SECONDS = 180; // teto de 3 minutos
 
+// Formatos que o servidor aceita, na ordem de preferência. Sem isto, alguns
+// navegadores Android/WebView lançam erro ao criar o MediaRecorder com o
+// formato padrão — e o aluno simplesmente "não consegue gravar".
+const RECORDER_MIME_CANDIDATES = [
+  "audio/webm;codecs=opus",
+  "audio/webm",
+  "audio/mp4",
+  "audio/ogg;codecs=opus",
+  "audio/ogg",
+] as const;
+
+export function pickRecorderMimeType(
+  isTypeSupported: (mimeType: string) => boolean,
+): string | undefined {
+  return RECORDER_MIME_CANDIDATES.find((mimeType) => {
+    try { return isTypeSupported(mimeType); } catch { return false; }
+  });
+}
+
 function formatSeconds(total: number) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
@@ -35,6 +54,8 @@ interface AudioRecorderProps {
   /** Aviso mostrado antes de gravar (quem ouve, para onde vai). */
   notice?: string;
   recordLabel?: string;
+  /** Mostra escolher arquivo de áudio como alternativa (treino livre). */
+  allowFileFallback?: boolean;
 }
 
 /**
@@ -48,8 +69,10 @@ export function AudioRecorder({
   disabled = false,
   notice,
   recordLabel = "Gravar",
+  allowFileFallback = false,
 }: AudioRecorderProps) {
   const [isRecording, setIsRecording] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
   const [peakLevel, setPeakLevel] = useState(0);
@@ -102,6 +125,7 @@ export function AudioRecorder({
   }, []);
 
   const startRecording = async () => {
+    if (isStarting || isRecording) return; // toque duplo não pede o microfone 2x
     setError(null);
     clearPreview();
     setSeconds(0);
@@ -110,15 +134,26 @@ export function AudioRecorder({
       setError("Este navegador não oferece gravação de áudio aqui. Tente no Chrome atualizado ou envie um arquivo de áudio abaixo.");
       return;
     }
+    setIsStarting(true);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (micError) {
+      setIsStarting(false);
       setError(microphoneErrorMessage(micError));
       return;
     }
     streamRef.current = stream;
-    const recorder = new MediaRecorder(stream);
+    let recorder: MediaRecorder;
+    try {
+      const mimeType = pickRecorderMimeType((candidate) => MediaRecorder.isTypeSupported(candidate));
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    } catch {
+      setIsStarting(false);
+      stopTracks();
+      setError("Este aparelho não conseguiu iniciar a gravação. Tente de novo ou envie um arquivo de áudio abaixo.");
+      return;
+    }
     chunksRef.current = [];
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunksRef.current.push(event.data);
@@ -136,8 +171,24 @@ export function AudioRecorder({
       setPreviewUrl(url);
       onFileChangeRef.current(new File([blob], audioFileName("gravacao", mimeType), { type: mimeType }));
     };
+    recorder.onerror = () => {
+      setIsStarting(false);
+      setIsRecording(false);
+      stopTracks();
+      setError("A gravação foi interrompida neste aparelho. Tente gravar de novo ou envie um arquivo de áudio abaixo.");
+    };
     recorderRef.current = recorder;
-    recorder.start();
+    try {
+      // Timeslice: entrega pedaços durante a gravação (Android fraco não
+      // perde tudo se o navegador engasgar no fim).
+      recorder.start(1000);
+    } catch {
+      setIsStarting(false);
+      stopTracks();
+      setError("Este aparelho não conseguiu iniciar a gravação. Tente de novo ou envie um arquivo de áudio abaixo.");
+      return;
+    }
+    setIsStarting(false);
     setIsRecording(true);
 
     const startedAt = Date.now();
@@ -150,6 +201,7 @@ export function AudioRecorder({
     // Medidor de volume simples (ajuda a perceber microfone mudo).
     try {
       const context = new AudioContext();
+      void context.resume().catch(() => undefined);
       audioContextRef.current = context;
       const analyser = context.createAnalyser();
       analyser.fftSize = 256;
@@ -167,6 +219,16 @@ export function AudioRecorder({
     } catch {
       // Sem medidor a gravação continua normalmente.
     }
+  };
+
+  const pickFile = (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    clearPreview();
+    const url = URL.createObjectURL(file);
+    previewUrlRef.current = url;
+    setPreviewUrl(url);
+    onFileChangeRef.current(file);
   };
 
   const discard = () => {
@@ -237,12 +299,18 @@ export function AudioRecorder({
       ) : (
         <button
           type="button"
-          disabled={disabled}
+          disabled={disabled || isStarting}
           onClick={() => void startRecording()}
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"
         >
-          <Mic size={18} aria-hidden="true" /> {recordLabel}
+          <Mic size={18} aria-hidden="true" /> {isStarting ? "Abrindo o microfone…" : recordLabel}
         </button>
+      )}
+      {allowFileFallback && !isRecording && (
+        <label className="block rounded-lg border border-dashed border-border bg-card/70 p-3 text-base text-muted-foreground">
+          Ou escolha um arquivo de áudio (WebM, OGG, MP3, WAV ou MP4)
+          <input type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/mp4,.webm,.ogg,.mp3,.wav,.mp4,.m4a" disabled={disabled} onChange={(event) => { pickFile(event.target.files?.[0]); event.currentTarget.value = ""; }} className="mt-2 block min-h-11 w-full text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-[#B5121B] file:px-3 file:py-2.5 file:text-base file:font-bold file:text-white" />
+        </label>
       )}
       {error && (
         <p role="alert" className="rounded-lg border border-warn-300 bg-warn-50 px-4 py-3 text-base font-semibold leading-6 text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-200">

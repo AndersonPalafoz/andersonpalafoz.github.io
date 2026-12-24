@@ -499,7 +499,9 @@ export default function LessonPageClient() {
   });
   const displayTitle = lessonDisplayTitle({ title: lesson?.title, order: lesson?.order, moduleTitle });
   const hasListeningAudio = Boolean(lesson?.audioUrl || courseAudioUrl || listeningTask?.ttsText);
-  const hasPracticalActivities = Boolean(listeningActivity || speakingActivity);
+  // Speaking aparece sempre (treino livre sem atividade): a seção
+  // prática não some em aula sem atividade cadastrada.
+  const hasPracticalActivities = true;
 
   const answerListening = async () => {
     if (!listeningActivity || answeringListening) return;
@@ -680,7 +682,7 @@ export default function LessonPageClient() {
 
           {hasPracticalActivities && (
           <div className="border-t border-border pt-6 space-y-6">
-            <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas ({[listeningActivity && "Listening", speakingActivity && "Speaking"].filter(Boolean).join(" & ")})</h3>
+            <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas ({[listeningActivity && "Listening", speakingActivity ? "Speaking" : "Speaking (treino livre)"].filter(Boolean).join(" & ")})</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {listeningActivity && (
               <div className="p-6 rounded-lg bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 space-y-4">
@@ -776,11 +778,10 @@ export default function LessonPageClient() {
               </div>
               )}
 
-              {speakingActivity && (
               <div className="p-6 rounded-lg bg-brand-50 dark:bg-primary/15 border border-brand-100 dark:border-primary/30 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-brand-600 dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-base text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">Speaking Ativo</span></div>
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-brand-600 dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-base text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">{speakingActivity ? "Speaking Ativo" : "Treino livre"}</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Grave sua voz e acompanhe suas tentativas</h4>
-                <p className="text-base text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Atividade de conversação guiada."}</p>
+                <p className="text-base text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Esta aula ainda não tem atividade de Speaking cadastrada. Você pode gravar em treino livre: ouvir a prévia e regravar quantas vezes quiser. Sem atividade, a gravação não é enviada nem salva; quando o professor cadastrar a atividade, o envio aparece aqui."}</p>
                 {activityDescriptionText(speakingActivity?.description) && (
                   <div className="rounded-lg border border-border bg-card/70 p-3">
                     <p className="text-base font-black uppercase tracking-wider text-muted-foreground">Orientação / frase-alvo</p>
@@ -798,13 +799,13 @@ export default function LessonPageClient() {
                   )}
                   <AudioRecorder
                     key={recorderKey}
-                    disabled={!speakingActivity || savingSpeaking}
+                    disabled={savingSpeaking}
                     onFileChange={setPending}
-                    recordLabel={speakingReview ? "Gravar nova tentativa orientada" : speakingHistory.length > 0 ? "Gravar nova tentativa" : "Gravar tentativa"}
-                    notice="Antes de gravar: ao enviar, sua gravação vai para o professor ouvir e avaliar (só ele e a administração autorizada têm acesso, por link temporário). Você ouve a prévia e pode regravar ou descartar antes de enviar; depois de enviada, pode excluir no histórico abaixo. Gravação de até 3 minutos."
+                    recordLabel={!speakingActivity ? "Gravar treino livre" : speakingReview ? "Gravar nova tentativa orientada" : speakingHistory.length > 0 ? "Gravar nova tentativa" : "Gravar tentativa"}
+                    notice={speakingActivity ? "Antes de gravar: ao enviar, sua gravação vai para o professor ouvir e avaliar (só ele e a administração autorizada têm acesso, por link temporário). Você ouve a prévia e pode regravar ou descartar antes de enviar; depois de enviada, pode excluir no histórico abaixo. Gravação de até 3 minutos." : "Treino livre: grave, ouça a prévia e regrave quantas vezes quiser. Sem atividade de Speaking nesta aula, nada é enviado nem salvo. Gravação de até 3 minutos."}
                   />
                   <label htmlFor="speaking-arquivo" className="block rounded-lg border border-dashed border-brand-100 bg-card/70 p-3 text-base text-muted-foreground">Ou escolha um arquivo de áudio (WebM, OGG, MP3, WAV ou MP4)
-                    <input id="speaking-arquivo" type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/mp4,.webm,.ogg,.mp3,.wav,.mp4,.m4a" disabled={!speakingActivity || savingSpeaking} onChange={(e) => { const f = e.target.files?.[0]; if (f) setPending(f); e.currentTarget.value = ""; }} className="mt-2 block min-h-11 w-full text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-2.5 file:text-base file:font-bold file:text-white" />
+                    <input id="speaking-arquivo" type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/mp4,.webm,.ogg,.mp3,.wav,.mp4,.m4a" disabled={savingSpeaking} onChange={(e) => { const f = e.target.files?.[0]; if (f) setPending(f); e.currentTarget.value = ""; }} className="mt-2 block min-h-11 w-full text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-2.5 file:text-base file:font-bold file:text-white" />
                   </label>
                   {pendingAudio && pendingAudioUrl && (
                     <div className="space-y-3 rounded-lg border border-border bg-card/70 p-3">
@@ -831,9 +832,13 @@ export default function LessonPageClient() {
                       )}
                       {uploadError && <p role="alert" className="text-base font-semibold leading-6 text-warn-800 dark:text-warn-200">{uploadError}</p>}
                       <div className="flex flex-col gap-2 sm:flex-row">
-                        <Button disabled={!speakingActivity || savingSpeaking} onClick={() => void submitSpeakingAudio()} className="min-h-11 flex-1 gap-2 rounded-lg bg-[#B5121B] text-base font-black text-white hover:bg-[#8F0E15]">
+                        {speakingActivity ? (
+                        <Button disabled={savingSpeaking} onClick={() => void submitSpeakingAudio()} className="min-h-11 flex-1 gap-2 rounded-lg bg-[#B5121B] text-base font-black text-white hover:bg-[#8F0E15]">
                           {savingSpeaking ? <><Loader2 size={16} className="animate-spin" /> Enviando…</> : "Enviar para o professor"}
                         </Button>
+                        ) : (
+                        <p role="status" className="flex min-h-11 flex-1 items-center rounded-lg border border-border bg-muted/50 px-4 py-2.5 text-base font-semibold leading-6 text-foreground">Treino livre: sem atividade de Speaking nesta aula, esta gravação não é enviada nem salva.</p>
+                        )}
                         {savingSpeaking ? (
                           <Button variant="outline" onClick={() => uploadRequestRef.current?.abort()} className="min-h-11 flex-1 rounded-lg text-base font-bold">Cancelar envio</Button>
                         ) : (
@@ -880,7 +885,6 @@ export default function LessonPageClient() {
                   )}
                 </div>
               </div>
-              )}
             </div>
           </div>
           )}
