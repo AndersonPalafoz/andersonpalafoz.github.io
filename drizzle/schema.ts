@@ -166,6 +166,14 @@ export const courses = pgTable("courses", {
   passingAverage: varchar("passing_average", { length: 8 }).notNull().default("5"),
   unitPassingAverages: text("unit_passing_averages"), // JSON: {"1":5,"2":6}
   courseType: integer("course_type").default(1).notNull(),
+  // Eixo de finalidade pedagógica (migração 0094, fundação local 23/12/2026):
+  // tradicional | fins_especificos; nulo = ainda não classificado.
+  // Ver lib/course-purposes.ts. Não confundir com courseType (entrega).
+  purpose: varchar("purpose", { length: 32 }),
+  espArea: varchar("esp_area", { length: 64 }),
+  targetOutcome: text("target_outcome"),
+  // Plano de curso estruturado (lib/course-layers.ts CoursePlan).
+  syllabus: jsonb("syllabus"),
   externalRedirectUrl: varchar("external_redirect_url", { length: 1000 }),
   syncModality: varchar("sync_modality", { length: 64 }).default("none"),
   deletedAt: timestamp("deleted_at"),
@@ -244,6 +252,17 @@ export const materials = pgTable("materials", {
   isPublic: boolean("isPublic").default(true).notNull(),
   courseId: integer("courseId").references(() => courses.id),
   instructorId: integer("instructorId").references(() => users.id),
+  // Camadas pedagógicas (migração 0094): sessão/fase/audiência do material.
+  // audience nulo = material antigo do aluno; gabarito/rubrica/slides do
+  // professor são sempre do professor (lib/course-layers.ts).
+  sessionId: integer("sessionId").references(() => courseSessions.id, { onDelete: "set null" }),
+  phase: varchar("phase", { length: 16 }),
+  audience: varchar("audience", { length: 16 }),
+  kind: varchar("kind", { length: 32 }),
+  version: integer("version").notNull().default(1),
+  printInClass: boolean("print_in_class").notNull().default(false),
+  downloadable: boolean("downloadable").notNull().default(true),
+  altText: text("alt_text"),
   /**
    * Preço avulso do material em reais (ex.: "19.90"). Sem preço definido
    * (nulo ou "0") o material NÃO é vendido avulso: o checkout recusa e o
@@ -392,6 +411,11 @@ export const activities = pgTable("activities", {
   description: text("description"),
   type: activityTypeEnum("type").notNull(),
   dueDate: timestamp("dueDate"),
+  // Amarração aula a aula (migração 0094): atividade ligada à sessão/fase.
+  sessionId: integer("sessionId").references(() => courseSessions.id, { onDelete: "set null" }),
+  phase: varchar("phase", { length: 16 }),
+  required: boolean("required").notNull().default(true),
+  graded: boolean("graded").notNull().default(false),
   metadata: jsonb("metadata")
     .$type<{
       tag?: string;
@@ -476,6 +500,45 @@ export const modules = pgTable("modules", {
 
 export type Module = typeof modules.$inferSelect;
 export type InsertModule = typeof modules.$inferInsert;
+
+/**
+ * Course Sessions - Sessão planejada da trilha aula a aula (migração 0094).
+ * Não confundir com class_sessions (encontro no calendário, com chamada):
+ * aqui mora o passo da trilha — objetivo, plano de aula e roteiro do
+ * professor. objectiveTeacher/scriptSteps/planB nunca vão para o aluno.
+ */
+export const courseSessions = pgTable(
+  "course_sessions",
+  {
+    id: serial("id").primaryKey(),
+    courseId: integer("courseId").notNull().references(() => courses.id, { onDelete: "cascade" }),
+    moduleId: integer("moduleId").references(() => modules.id, { onDelete: "set null" }),
+    lessonId: integer("lessonId").references(() => lessons.id, { onDelete: "set null" }),
+    order: integer("order").notNull(),
+    title: varchar("title", { length: 255 }).notNull(),
+    objectiveStudent: text("objective_student"),
+    objectiveTeacher: text("objective_teacher"),
+    content: text("content"),
+    assessment: text("assessment"),
+    scriptSteps: jsonb("script_steps"),
+    planB: text("plan_b"),
+    durationMinutes: integer("duration_minutes"),
+    status: varchar("status", { length: 16 }).notNull().default("draft"), // draft | ready
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+    deletedAt: timestamp("deleted_at"),
+  },
+  table => ({
+    // Parcial, igual à migração 0094: sessão excluída (soft) não trava a ordem.
+    courseOrderIdentity: uniqueIndex("course_sessions_course_order_idx")
+      .on(table.courseId, table.order)
+      .where(sql`${table.deletedAt} IS NULL`),
+  })
+);
+
+export type CourseSession = typeof courseSessions.$inferSelect;
+export type InsertCourseSession = typeof courseSessions.$inferInsert;
 
 /**
  * Lessons table - Aulas dentro de um módulo
@@ -655,6 +718,8 @@ export const classSessions = pgTable("class_sessions", {
   id: serial("id").primaryKey(),
   courseId: integer("courseId").references(() => courses.id),
   offerId: integer("offerId").references(() => courseOffers.id),
+  // Encontro aponta para a sessão planejada da trilha (migração 0094).
+  plannedSessionId: integer("planned_session_id").references(() => courseSessions.id, { onDelete: "set null" }),
   teacherId: integer("teacherId")
     .notNull()
     .references(() => users.id),

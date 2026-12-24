@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { MoreVertical, Edit2, Trash2, Eye, Loader2, AlertCircle, Search, Download, FileText, Check, Filter } from "lucide-react";
+import { MoreVertical, Edit2, Trash2, Eye, BookOpen, Loader2, AlertCircle, Search, Download, FileText, Check, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useModalA11y } from "@/components/use-modal-a11y";
@@ -407,6 +407,12 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
 
                     {isMenuOpen && (
                       <div role="menu" aria-label={`Ações de ${course.title}`} className="absolute right-0 top-full mt-1 z-20 w-64 max-w-[80vw] rounded-2xl border border-border bg-card p-2 shadow-xl space-y-1 animate-in fade-in zoom-in-95">
+                        <Link
+                          href={`/professor/cursos/${course.id}/trilha`}
+                          role="menuitem" className="flex min-h-11 items-center gap-2 w-full px-3 py-2 text-base font-bold text-foreground hover:bg-muted rounded-full transition text-left"
+                        >
+                          <BookOpen size={13} className="text-brand-600" /> Trilha aula a aula
+                        </Link>
                         <button
                           type="button"
                           onClick={() => { setOpenMenuId(null); setStatusDropdownId(course.id); }}

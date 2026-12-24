@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { courses, enrollments, materials, courseOffers, coupons } from "@/drizzle/schema";
+import { effectiveAudience } from "@/lib/course-layers";
 import {
   ensureCoursePrice,
   ensureMaterialPrice,
@@ -180,6 +181,9 @@ export async function POST(request: NextRequest) {
     if (materialId) {
       const material = await db.query.materials.findFirst({ where: eq(materials.id, materialId) });
       if (!material || material.deletedAt) return NextResponse.json({ error: "Material não encontrado." }, { status: 404 });
+      if (effectiveAudience(material) === "professor") {
+        return NextResponse.json({ error: "Este material não está à venda." }, { status: 422 });
+      }
 
       // Preço avulso por material (decisão do Anderson em 10/12/2026: cada
       // material tem o seu próprio preço, lido do registro). Sem preço

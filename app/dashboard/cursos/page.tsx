@@ -67,6 +67,7 @@ export default async function CursosPage() {
                   <div className="flex items-center justify-between text-xs font-bold text-muted-foreground dark:text-muted-foreground"><span>Progresso</span><span className="text-primary">{percentage}%</span></div>
                   <div role="progressbar" aria-label={`Progresso de ${enrollment.course?.title || "curso"}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage} className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percentage}%` }} /></div>
                   {enrollment.course && <Button asChild className="mt-5 w-full"><Link href={courseHref}>{enrollment.resume?.lesson ? "Continuar de onde parei" : enrollment.progress > 0 ? "Continuar" : "Começar"}<ArrowRight size={16} aria-hidden="true" /></Link></Button>}
+                  {enrollment.course && <Button asChild variant="outline" className="mt-3 w-full"><Link href={`/dashboard/meus-cursos/${enrollment.course.id}/trilha`}>Trilha aula a aula</Link></Button>}
                 </div>
               </article>
             );

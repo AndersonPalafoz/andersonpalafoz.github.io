@@ -10,6 +10,8 @@ import {
   validateCourseTypeFields,
   type SyncModality,
 } from "@/lib/course-types";
+import { validateCoursePurposeFields, type CoursePurpose, type EspArea } from "@/lib/course-purposes";
+import { validateMaterialLayerFields, type CoursePlan } from "@/lib/course-layers";
 
 // O template pode fornecer DATABASE_URL apontando para TiDB/MySQL. Esta aplicação
 // usa Drizzle + postgres-js, portanto o DSN Neon precisa ter precedência.
@@ -461,13 +463,19 @@ export type CourseWriteData = {
   courseType?: number;
   externalRedirectUrl?: string | null;
   syncModality?: SyncModality;
+  /** Finalidade pedagógica (migração 0094); nulo = não classificado. */
+  purpose?: CoursePurpose | null;
+  espArea?: EspArea | null;
+  targetOutcome?: string | null;
+  syllabus?: CoursePlan | null;
 };
 
 function validateCourseWriteData(
   data: Pick<
     CourseWriteData,
-    "courseType" | "externalRedirectUrl" | "syncModality"
-  >
+    "courseType" | "externalRedirectUrl" | "syncModality" | "purpose" | "espArea"
+  >,
+  partial = false
 ) {
   const error = validateCourseTypeFields({
     courseType: data.courseType ?? 1,
@@ -475,6 +483,12 @@ function validateCourseWriteData(
     syncModality: data.syncModality,
   });
   if (error) throw new Error(error);
+  // Finalidade × área: na edição parcial, só valida quando um dos dois
+  // campos veio (a rota admin completa com o valor atual do curso).
+  if (!partial || data.purpose !== undefined || data.espArea !== undefined) {
+    const purposeError = validateCoursePurposeFields(data);
+    if (purposeError) throw new Error(purposeError);
+  }
 }
 
 export async function createCourse(data: CourseWriteData) {
@@ -513,12 +527,16 @@ export async function createCourse(data: CourseWriteData) {
       courseType: normalizeCourseType(data.courseType),
       externalRedirectUrl: data.externalRedirectUrl?.trim() || null,
       syncModality: data.syncModality || "none",
+      purpose: data.purpose ?? null,
+      espArea: data.purpose === "fins_especificos" ? data.espArea ?? null : null,
+      targetOutcome: data.targetOutcome?.trim() || null,
+      syllabus: data.syllabus ?? null,
     })
     .returning();
 }
 
 export async function updateCourse(id: number, data: Partial<CourseWriteData>) {
-  validateCourseWriteData(data);
+  validateCourseWriteData(data, true);
   const {
     price,
     googleDriveLinks,
@@ -607,7 +625,7 @@ export function parseMaterialPrice(value: unknown):
   return { ok: true, price: numeric.toFixed(2) };
 }
 
-export async function createMaterial(data: {
+export type MaterialWriteData = {
   title: string;
   description?: string;
   category: string;
@@ -617,7 +635,20 @@ export async function createMaterial(data: {
   instructorId?: number;
   /** Preço avulso em reais ("19.90"); omitido = "0" (sem venda avulsa). */
   price?: string | null;
-}) {
+  /** Camadas da trilha (migração 0094). courseId só entra via sessão validada na rota. */
+  courseId?: number | null;
+  sessionId?: number | null;
+  phase?: string | null;
+  audience?: string | null;
+  kind?: string | null;
+  printInClass?: boolean;
+  downloadable?: boolean;
+  altText?: string | null;
+};
+
+export async function createMaterial(data: MaterialWriteData) {
+  const layerError = validateMaterialLayerFields(data);
+  if (layerError) throw new Error(layerError);
   return await db
     .insert(schema.materials)
     .values({
@@ -626,32 +657,40 @@ export async function createMaterial(data: {
       category: data.category,
       level: data.level,
       fileUrl: data.fileUrl,
-      isPublic: data.isPublic ?? true,
+      // Material do professor nunca nasce público, mesmo se o formulário errar.
+      isPublic: data.audience === "professor" ? false : data.isPublic ?? true,
       instructorId: data.instructorId,
       price: data.price ?? "0",
+      courseId: data.courseId ?? null,
+      sessionId: data.sessionId ?? null,
+      phase: data.phase ?? null,
+      audience: data.audience ?? null,
+      kind: data.kind ?? null,
+      printInClass: data.printInClass ?? false,
+      downloadable: data.downloadable ?? true,
+      altText: data.altText?.trim() || null,
     })
     .returning();
 }
 
 export async function updateMaterial(
   id: number,
-  data: Partial<{
-    title: string;
-    description: string;
-    category: string;
-    level: string;
-    fileUrl: string;
-    isPublic: boolean;
-    /** Preço avulso em reais ("19.90"); null remove a venda avulsa. */
-    price: string | null;
-  }>
+  data: Partial<MaterialWriteData>
 ) {
-  // Allowlist: nunca aceitar stripePriceId/courseId/downloads/deletedAt
-  // vindos do corpo da requisição (mass assignment).
+  const layerError = validateMaterialLayerFields(data);
+  if (layerError) throw new Error(layerError);
+  // Allowlist: nunca aceitar stripePriceId/downloads/deletedAt vindos do
+  // corpo da requisição (mass assignment). courseId só é gravado quando a
+  // rota o derivou de uma sessão validada, nunca direto do cliente.
   const allowed: Record<string, unknown> = {};
-  for (const key of ["title", "description", "category", "level", "fileUrl", "isPublic", "price"] as const) {
+  for (const key of [
+    "title", "description", "category", "level", "fileUrl", "isPublic", "price",
+    "courseId", "sessionId", "phase", "audience", "kind",
+    "printInClass", "downloadable", "altText",
+  ] as const) {
     if (key in data) allowed[key] = data[key];
   }
+  if (allowed.audience === "professor") allowed.isPublic = false;
   return await db
     .update(schema.materials)
     .set({

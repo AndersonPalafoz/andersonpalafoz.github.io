@@ -20,6 +20,12 @@ interface Material {
   isPublic?: boolean;
   /** Preço avulso em reais ("19.90"); nulo ou "0" = sem venda avulsa. */
   price?: string | null;
+  audience?: string | null;
+  kind?: string | null;
+  phase?: string | null;
+  printInClass?: boolean;
+  downloadable?: boolean;
+  altText?: string | null;
   createdAt: string;
   deletedAt?: string | null;
 }
@@ -47,6 +53,12 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
     description: "",
     isPublic: true,
     price: "",
+    audience: "aluno",
+    kind: "",
+    phase: "",
+    printInClass: false,
+    downloadable: true,
+    altText: "",
   });
   const [saving, setSaving] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
@@ -120,7 +132,13 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingId ? { id: editingId, ...formData } : formData),
+        body: JSON.stringify({
+          ...(editingId ? { id: editingId } : {}),
+          ...formData,
+          kind: formData.kind || null,
+          phase: formData.phase || null,
+          isPublic: formData.audience === "professor" ? false : formData.isPublic,
+        }),
       });
 
       const responseData = await res.json().catch(() => ({}));
@@ -133,7 +151,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
       setErrorDetails(null);
       await fetchMaterials();
       await fetchTrash();
-      setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true, price: "" });
+      setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true, price: "", audience: "aluno", kind: "", phase: "", printInClass: false, downloadable: true, altText: "" });
       setEditingId(null);
       setShowForm(false);
       toast.success("Material salvo com sucesso.");
@@ -153,6 +171,12 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
       description: material.description || "",
       isPublic: material.isPublic ?? true,
       price: material.price && Number(material.price) > 0 ? String(material.price) : "",
+      audience: material.audience || "aluno",
+      kind: material.kind || "",
+      phase: material.phase || "",
+      printInClass: Boolean(material.printInClass),
+      downloadable: material.downloadable ?? true,
+      altText: material.altText || "",
     });
     setEditingId(material.id);
     setShowForm(true);
@@ -282,7 +306,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
             onClick={() => {
               setShowForm(!showForm);
               setEditingId(null);
-              setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true, price: "" });
+              setFormData({ title: "", category: "Worksheets", level: "A1", fileUrl: "", description: "", isPublic: true, price: "", audience: "aluno", kind: "", phase: "", printInClass: false, downloadable: true, altText: "" });
             }}
             className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-full font-bold transition-all shadow-md shadow-brand-600/25"
           >
@@ -396,6 +420,65 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                   className="w-full rounded-xl border border-border bg-background p-4 text-sm text-foreground focus:ring-2 focus:ring-brand-600 outline-none"
                 />
               </div>
+
+              <fieldset className="rounded-lg border border-border p-4">
+                <legend className="px-2 text-base font-black">Camada na trilha aula a aula</legend>
+                <p className="text-base leading-6 text-muted-foreground">
+                  Gabarito, rubrica e slides do professor são sempre do professor — nunca aparecem
+                  para o aluno, nem se a visibilidade estiver pública.
+                </p>
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <div>
+                    <label htmlFor="material-audience" className="block text-base font-bold mb-2">Quem vê</label>
+                    <select id="material-audience" value={formData.audience} onChange={(e) => setFormData({ ...formData, audience: e.target.value })} className="w-full min-h-11 rounded-lg border border-border bg-background px-4 text-base font-semibold outline-none focus:ring-2 focus:ring-brand-600">
+                      <option value="aluno">Aluno</option>
+                      <option value="professor">Só professor</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="material-kind" className="block text-base font-bold mb-2">Tipo do material</label>
+                    <select id="material-kind" value={formData.kind} onChange={(e) => setFormData({ ...formData, kind: e.target.value, audience: ["gabarito", "rubrica", "slides_professor"].includes(e.target.value) ? "professor" : formData.audience })} className="w-full min-h-11 rounded-lg border border-border bg-background px-4 text-base font-semibold outline-none focus:ring-2 focus:ring-brand-600">
+                      <option value="">Sem tipo definido</option>
+                      <option value="worksheet">Worksheet</option>
+                      <option value="slides_aluno">Slides do aluno</option>
+                      <option value="slides_professor">Slides do professor</option>
+                      <option value="audio">Áudio</option>
+                      <option value="video">Vídeo</option>
+                      <option value="leitura">Leitura</option>
+                      <option value="referencia">Referência</option>
+                      <option value="gabarito">Gabarito (só professor)</option>
+                      <option value="rubrica">Rubrica (só professor)</option>
+                      <option value="extra">Extra</option>
+                      <option value="outro">Outro</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="material-phase" className="block text-base font-bold mb-2">Fase da sessão</label>
+                    <select id="material-phase" value={formData.phase} onChange={(e) => setFormData({ ...formData, phase: e.target.value })} className="w-full min-h-11 rounded-lg border border-border bg-background px-4 text-base font-semibold outline-none focus:ring-2 focus:ring-brand-600">
+                      <option value="">Sem fase</option>
+                      <option value="antes">Antes da sessão</option>
+                      <option value="durante">Durante a sessão</option>
+                      <option value="depois">Depois da sessão</option>
+                      <option value="fechamento">Fechamento</option>
+                      <option value="referencia">Referência do curso</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-5">
+                  <label className="flex min-h-11 items-center gap-2 text-base font-semibold">
+                    <input type="checkbox" checked={formData.printInClass} onChange={(e) => setFormData({ ...formData, printInClass: e.target.checked })} className="h-5 w-5 accent-brand-600" />
+                    Imprimir em sala
+                  </label>
+                  <label className="flex min-h-11 items-center gap-2 text-base font-semibold">
+                    <input type="checkbox" checked={formData.downloadable} onChange={(e) => setFormData({ ...formData, downloadable: e.target.checked })} className="h-5 w-5 accent-brand-600" />
+                    Aluno pode baixar
+                  </label>
+                </div>
+                <div className="mt-4">
+                  <label htmlFor="material-alt-text" className="block text-base font-bold mb-2">Texto alternativo (imagem/áudio)</label>
+                  <input id="material-alt-text" value={formData.altText} onChange={(e) => setFormData({ ...formData, altText: e.target.value })} className="w-full min-h-11 rounded-lg border border-border bg-background px-4 text-base outline-none focus:ring-2 focus:ring-brand-600" />
+                </div>
+              </fieldset>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-border">
                 <button

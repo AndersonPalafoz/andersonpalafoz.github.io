@@ -2,7 +2,7 @@ import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { courseOffers } from "@/drizzle/schema";
+import { courseOffers, courseSessions } from "@/drizzle/schema";
 import {
   getMaterials,
   getTrashMaterials,
@@ -13,7 +13,8 @@ import {
   restoreMaterial,
   deleteMaterial,
 } from "@/lib/db";
-import { requireTeacherOrAdmin, canManageMaterial, type AdminAuthSession } from "@/lib/admin-auth";
+import { requireTeacherOrAdmin, canManageCourse, canManageMaterial, type AdminAuthSession } from "@/lib/admin-auth";
+import { validateMaterialLayerFields } from "@/lib/course-layers";
 
 const isGlobalAdmin = (session: AdminAuthSession) => {
   const email = session.user.email?.toLowerCase();
@@ -22,6 +23,39 @@ const isGlobalAdmin = (session: AdminAuthSession) => {
 
 function getScopeId(session: AdminAuthSession) {
   return isGlobalAdmin(session) ? undefined : session.user.id;
+}
+
+/**
+ * Camadas da trilha no material: valida audiência/tipo/fase e, se houver
+ * sessão, deriva o curso dela no servidor (cliente nunca manda courseId
+ * direto) exigindo que o professor gerencie aquele curso.
+ */
+async function resolveMaterialLayer(
+  admin: AdminAuthSession,
+  data: Record<string, unknown>,
+): Promise<{ error: string; status: number } | null> {
+  const layerError = validateMaterialLayerFields(data);
+  if (layerError) return { error: layerError, status: 400 };
+  delete data.courseId;
+  if (data.sessionId !== undefined && data.sessionId !== null) {
+    const sessionId = Number(data.sessionId);
+    if (!Number.isInteger(sessionId) || sessionId <= 0) {
+      return { error: "Sessão da trilha inválida.", status: 400 };
+    }
+    const [trailSession] = await db
+      .select({ id: courseSessions.id, courseId: courseSessions.courseId })
+      .from(courseSessions)
+      .where(and(eq(courseSessions.id, sessionId), isNull(courseSessions.deletedAt)))
+      .limit(1);
+    if (!trailSession) return { error: "Sessão da trilha não encontrada.", status: 404 };
+    if (!(await canManageCourse(admin, trailSession.courseId))) {
+      return { error: "Professores só ligam material à trilha dos próprios cursos.", status: 403 };
+    }
+    data.sessionId = sessionId;
+    data.courseId = trailSession.courseId;
+  }
+  if (data.audience === "professor") data.isPublic = false;
+  return null;
 }
 
 export async function GET(request: NextRequest) {
@@ -66,6 +100,8 @@ export async function POST(request: NextRequest) {
       if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
       data.price = parsed.price;
     }
+    const layer = await resolveMaterialLayer(admin, data);
+    if (layer) return NextResponse.json({ error: layer.error }, { status: layer.status });
     const material = await createMaterial({
       ...data,
       instructorId: isGlobalAdmin(admin) ? data.instructorId : admin.user.id,
@@ -101,6 +137,8 @@ export async function PUT(request: NextRequest) {
       if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
       data.price = parsed.price;
     }
+    const layer = await resolveMaterialLayer(admin, data);
+    if (layer) return NextResponse.json({ error: layer.error }, { status: layer.status });
     const material = await updateMaterial(materialId, data);
     return NextResponse.json(material);
   } catch (error) {

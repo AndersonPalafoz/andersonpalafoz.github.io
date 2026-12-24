@@ -249,6 +249,8 @@ export default async function CursosPage() {
                 courseType: curso.courseType,
                 externalRedirectUrl: curso.externalRedirectUrl,
                 syncModality: curso.syncModality,
+                purpose: curso.purpose,
+                espArea: curso.espArea,
                 publishedOffers: publishedOffersByCourse.get(curso.id) ?? [],
               }))}
               purchasedCourseIds={Array.from(purchasedCourseIds)}
