@@ -61,12 +61,19 @@ describe("criação manual de conta (M10)", () => {
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
-  it("cria professor aprovado e registra auditoria de quem criou", async () => {
+  it("professor não nasce por criação direta: exige convite com aceite", async () => {
     const response = await POST(jsonRequest({ email: "Prof@Example.com", name: "Professora", role: "professor" }));
+    expect(response.status).toBe(400);
+    expect((await response.json()).code).toBe("teacher_invite_required");
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("cria aluno aprovado e registra auditoria de quem criou", async () => {
+    const response = await POST(jsonRequest({ email: "Aluno@Example.com", name: "Aluno", role: "user" }));
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(mocks.logAdminActivity).toHaveBeenCalledWith(
-      expect.objectContaining({ adminEmail: "admin@example.com", action: "create", targetEmail: "prof@example.com" }),
+      expect.objectContaining({ adminEmail: "admin@example.com", action: "create", targetEmail: "aluno@example.com" }),
     );
   });
 });

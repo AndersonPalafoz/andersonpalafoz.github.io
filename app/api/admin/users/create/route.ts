@@ -13,11 +13,11 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Provisionamento manual pela administração. Conta nasce aprovada (fluxo
- * atual); convite com aceite da pessoa — sobretudo para professor — é
- * decisão de produto pendente, não aplicada aqui. O que esta rota garante:
- * corpo limitado, formato/tamanho validados, ritmo limitado por admin e
- * auditoria de quem criou quem, com qual papel.
+ * Provisionamento manual pela administração (aluno/admin). Professor NÃO
+ * nasce aqui: entra por convite com aceite da própria pessoa
+ * (/api/admin/teacher-invites), para ninguém ganhar papel docente sem
+ * confirmar a conta. Corpo limitado, formato/tamanho validados, ritmo
+ * limitado por admin e auditoria de quem criou quem, com qual papel.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -59,6 +59,12 @@ export async function POST(request: NextRequest) {
 
     if (!VALID_ROLES.includes(role as (typeof VALID_ROLES)[number])) {
       return NextResponse.json({ error: "Papel inválido." }, { status: 400, headers: NO_STORE });
+    }
+    if (role === "professor") {
+      return NextResponse.json(
+        { error: "Professor entra por convite com aceite. Use Convidar professor nesta mesma tela.", code: "teacher_invite_required" },
+        { status: 400, headers: NO_STORE },
+      );
     }
     if (!hasGlobalGovernance && isAdminRole(role)) {
       return NextResponse.json({ error: "Somente o superadministrador pode criar novas contas administrativas." }, { status: 403, headers: NO_STORE });

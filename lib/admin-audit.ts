@@ -10,6 +10,9 @@ export const ADMIN_AUDIT_ACTIONS = {
   RESTORE: "restore",
   CREATE: "create",
   ROLE_PREVIEW: "role_preview",
+  TEACHER_INVITE_CREATE: "teacher_invite_create",
+  TEACHER_INVITE_REVOKE: "teacher_invite_revoke",
+  TEACHER_INVITE_ACCEPT: "teacher_invite_accept",
   PAYMENT_LINK_PURCHASE: "payment_link_purchase",
 } as const;
 
