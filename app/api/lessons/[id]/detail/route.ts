@@ -12,21 +12,27 @@ import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
 import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
 import { stripListeningSecretsFromMetadata } from "@/lib/listening-task";
 
+// Áudio inválido/expirado degrada para null: nunca derruba a aula inteira
+// (progresso, ESA, materiais e atividades continuam carregando).
 async function signedLessonAudio(value: string | null | undefined) {
   if (!value) return value;
-  if (value.startsWith("learning-audio/") || value.includes("/storage/v1/object/public/learning-audio/")) {
-    const path = getLearningAudioObjectPath(value);
-    if (!path.startsWith("teacher-listening/")) throw new Error("Áudio de aula inválido.");
-    return createSignedLearningAudioUrl(path);
-  }
-  return value;
+  try {
+    if (value.startsWith("learning-audio/") || value.includes("/storage/v1/object/public/learning-audio/")) {
+      const path = getLearningAudioObjectPath(value);
+      if (!path.startsWith("teacher-listening/")) return null;
+      return await createSignedLearningAudioUrl(path);
+    }
+    return value;
+  } catch { return null; }
 }
 
 async function signedFeedback(value: string | null) {
   if (!value) return null;
-  const path = getLearningAudioObjectPath(value);
-  if (!path.startsWith("teacher-feedback/")) throw new Error("Áudio de feedback inválido.");
-  return createSignedLearningAudioUrl(path);
+  try {
+    const path = getLearningAudioObjectPath(value);
+    if (!path.startsWith("teacher-feedback/")) return null;
+    return await createSignedLearningAudioUrl(path);
+  } catch { return null; }
 }
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -130,9 +136,13 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         })
       : null;
 
-    const activityProgress = activeUser
+    const lessonActivityIds = lessonActivities.map((activity) => activity.id);
+    const activityProgress = activeUser && lessonActivityIds.length
       ? await db.query.userActivityProgress.findMany({
-          where: eq(userActivityProgress.userId, activeUser.id),
+          where: and(
+            eq(userActivityProgress.userId, activeUser.id),
+            inArray(userActivityProgress.activityId, lessonActivityIds),
+          ),
         })
       : [];
 

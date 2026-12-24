@@ -2,23 +2,20 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 describe("calendar/cursos/speaking/biblioteca 24/12", () => {
-  it("calendar: botão sem corte, local/link/fim, sessão explicada", () => {
+  it("calendar: só prazos/aulas internos, sem Google Calendar", () => {
     const page = read("app/dashboard/calendario/page.tsx");
-    expect(page).not.toContain("shrink-0 items-center justify-center gap-2 rounded-lg border border-current");
-    expect(page).toContain("w-full");
-    expect(page).toContain("event.location");
-    expect(page).toContain("meetingLink");
-    expect(page).toContain("htmlLink");
-    expect(page).toContain("payload?.google.message");
-    expect(page).toContain("Reconectar Google Calendar");
+    expect(page).toContain("Prazos das suas aulas");
     expect(page).toContain("America/Bahia");
+    expect(page).toContain("w-full");
+    expect(page).not.toContain("Google Calendar");
+    expect(page).not.toContain("calendar.readonly");
+    expect(page).not.toContain("signIn(");
   });
-  it("google: sem filtro de palavra-chave, com link e paginação", () => {
-    const api = read("lib/google-calendar-api.ts");
-    expect(api).not.toContain("platformKeywords");
-    expect(api).toContain("nextPageToken");
-    expect(api).toContain("hangoutLink");
-    expect(api).toContain('item.status === "cancelled"');
+  it("api do calendário: só banco interno, sem chamada ao Google", () => {
+    const api = read("app/api/calendar/route.ts");
+    expect(api).toContain("getDatabaseEvents");
+    expect(api).not.toContain("google-calendar-api");
+    expect(api).not.toContain("googleapis.com");
   });
   it("menu: Meus cursos é a plataforma, turmas externas têm nome próprio", () => {
     const shell = read("app/dashboard/dashboard-shell.tsx");

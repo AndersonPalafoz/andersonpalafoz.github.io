@@ -12,7 +12,7 @@ export function DownloadMaterialButton({ materialId }: { materialId: number }) {
     setErrorMessage(null);
     try {
       const res = await fetch(`/api/materials/${materialId}/download`, { method: "POST" });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok || !data.success) {
         setErrorMessage(data.error || "Acesso negado. Este material é pago e requer autorização do administrador ou compra confirmada.");

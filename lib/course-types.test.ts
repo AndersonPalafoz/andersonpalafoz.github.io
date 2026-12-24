@@ -17,7 +17,7 @@ describe("course types", () => {
 
   it("rejects invalid external URLs", () => {
     expect(validateCourseTypeFields({ courseType: 1, externalRedirectUrl: "drive.google.com/course" })).toContain("http");
-    expect(validateCourseTypeFields({ courseType: 1, externalRedirectUrl: "https://classroom.google.com/course" })).toBeNull();
+    expect(validateCourseTypeFields({ courseType: 1, externalRedirectUrl: "https://example.com/course" })).toBeNull();
   });
 
   it("prevents synchronous meetings for closed EAD courses", () => {

@@ -44,14 +44,6 @@ describe("segurança P1 das áreas internas", () => {
     expect(source.match(/approvalStatus: "approved"/g)).toHaveLength(1);
   });
 
-  it("Classroom relê aprovação, exclusão e senha pendente no banco", () => {
-    const source = read("lib/classroom-route-auth.ts");
-    expect(source).toContain("db.query.users.findFirst");
-    expect(source).toContain("user.deletedAt");
-    expect(source).toContain('user.approvalStatus !== "approved"');
-    expect(source).toContain("user.mustChangePassword");
-    expect(source).toContain("role: user.role");
-  });
 
   it("páginas superadmin têm layout server-side como cupons/auditoria", () => {
     for (const page of ["atividades", "matriculas", "liberacao-acesso"]) {

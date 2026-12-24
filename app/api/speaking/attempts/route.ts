@@ -9,12 +9,24 @@ import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { createSignedLearningAudioUrl, deleteLearningAudio, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
 
+// Tentativa legada com caminho inválido degrada o áudio para vazio em vez
+// de derrubar o histórico inteiro de Speaking.
 async function signedAttempt<T extends { userId: number; audioResponseUrl: string; teacherAudioFeedbackUrl: string | null }>(attempt: T) {
-  const audioPath = getLearningAudioObjectPath(attempt.audioResponseUrl);
-  if (!audioPath.startsWith(`student-attempt/${attempt.userId}/`)) throw new Error("Gravação incompatível com o proprietário.");
-  const feedbackPath = attempt.teacherAudioFeedbackUrl ? getLearningAudioObjectPath(attempt.teacherAudioFeedbackUrl) : null;
-  if (feedbackPath && !feedbackPath.startsWith("teacher-feedback/")) throw new Error("Áudio de feedback inválido.");
-  return { ...attempt, audioResponseUrl: await createSignedLearningAudioUrl(audioPath), teacherAudioFeedbackUrl: feedbackPath ? await createSignedLearningAudioUrl(feedbackPath) : null };
+  let audioResponseUrl = "";
+  try {
+    const audioPath = getLearningAudioObjectPath(attempt.audioResponseUrl);
+    if (audioPath.startsWith(`student-attempt/${attempt.userId}/`)) {
+      audioResponseUrl = await createSignedLearningAudioUrl(audioPath);
+    }
+  } catch { audioResponseUrl = ""; }
+  let teacherAudioFeedbackUrl: string | null = null;
+  try {
+    const feedbackPath = attempt.teacherAudioFeedbackUrl ? getLearningAudioObjectPath(attempt.teacherAudioFeedbackUrl) : null;
+    if (feedbackPath && feedbackPath.startsWith("teacher-feedback/")) {
+      teacherAudioFeedbackUrl = await createSignedLearningAudioUrl(feedbackPath);
+    }
+  } catch { teacherAudioFeedbackUrl = null; }
+  return { ...attempt, audioResponseUrl, teacherAudioFeedbackUrl };
 }
 import { UploadValidationError } from "@/lib/upload-content";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";

@@ -11,8 +11,6 @@ import { formatAcademicStatus, getAcademicStatus, normalizeExternalGrade, summar
 import { BookOpen, Award, CheckSquare, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WeeklyGoalsWidget } from "./metas-semanais";
-import { ClassroomGradesNotificationBanner } from "./classroom-notifications";
-import { ClassroomImportAction } from "@/components/classroom-import-action";
 import { WeeklyProgressChart } from "@/components/weekly-progress-chart";
 import { StreakCelebrationModal } from "@/components/streak-celebration-modal";
 import { MedalNotificationAlert } from "@/components/medal-notification-alert";
@@ -173,9 +171,6 @@ export default async function DashboardPage() {
         </Link>
       </section>
 
-      {/* Banner de Notificações de Notas do Google Classroom */}
-      <ClassroomGradesNotificationBanner />
-
       <FreeEnrichmentCard />
 
       <section aria-label="Resumo acadêmico" className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -213,11 +208,9 @@ export default async function DashboardPage() {
             <div className="empty-state p-8 text-center sm:p-12">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300"><BookOpen size={24} /></div>
               <h3 className="mt-4 text-xl font-black tracking-tight text-foreground">Sua próxima conquista começa aqui</h3>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">Você ainda não está inscrito em um curso. Escolha uma trilha adequada ao seu nível ou importe uma turma do Classroom para começar.</p>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">Você ainda não está inscrito em um curso. Escolha uma trilha adequada ao seu nível para começar.</p>
               <Button asChild className="mt-6 min-h-11 w-full text-base sm:w-auto"><Link href="/cursos">Explorar cursos <ArrowRight size={17} aria-hidden="true" /></Link></Button>
             </div>
-            {/* Ação para importar do Google Classroom em painéis vazios */}
-            <ClassroomImportAction />
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

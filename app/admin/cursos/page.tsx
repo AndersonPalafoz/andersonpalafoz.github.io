@@ -733,10 +733,10 @@ export default function AdminCursos() {
                         type="url"
                         value={formData.externalRedirectUrl}
                         onChange={(event) => setFormData({ ...formData, externalRedirectUrl: event.target.value })}
-                        placeholder="https://classroom.google.com/..."
+                        placeholder="https://..."
                         className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                       />
-                      <p className="mt-2 text-xs leading-5 text-muted-foreground">Use para Hotmart, Google Classroom ou outro ambiente autorizado. O link ficará visível conforme a regra da modalidade.</p>
+                      <p className="mt-2 text-xs leading-5 text-muted-foreground">Use para Hotmart ou outro ambiente externo autorizado. O link ficará visível conforme a regra da modalidade.</p>
                     </div>
                   </div>
                 </div>

@@ -24,7 +24,7 @@ export default function LoginPage() {
     const isGoogleConsentError = ["AccessDenied", "OAuthCallback", "OAuthSignin"].includes(error);
     toast.error(
       isGoogleConsentError
-        ? "O Google recusou o consentimento. O login básico não exige Calendar; se a conexão Workspace continuar bloqueada, adicione seu e-mail como usuário de teste no Google Cloud Console."
+        ? "O Google recusou o consentimento. Se a conexão continuar bloqueada, adicione seu e-mail como usuário de teste no Google Cloud Console ou entre com e-mail e senha."
         : "Não foi possível concluir a autenticação. Tente novamente ou use e-mail e senha.",
       { duration: 9000 },
     );
