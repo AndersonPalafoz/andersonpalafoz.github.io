@@ -7,7 +7,7 @@ export default function NotFound() {
         <p className="text-sm font-bold uppercase tracking-widest text-primary">404</p>
         <h1 className="mt-3 text-3xl font-black text-foreground">Página não encontrada</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">O endereço pode ter sido alterado ou o conteúdo ainda não está disponível.</p>
-        <Link href="/" className="mt-6 inline-flex rounded-full bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary/90">Voltar para a página inicial</Link>
+        <Link href="/" className="mt-6 inline-flex rounded-lg bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary/90">Voltar para a página inicial</Link>
       </div>
     </div>
   );

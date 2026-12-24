@@ -72,8 +72,8 @@ export function AdminCommerceMonitor({ data }: { data?: AdminCommerceData | null
   const [courseFilter, setCourseFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const recentPurchases = data?.recentPurchases || [];
-  const recentEnrollments = data?.recentEnrollments || [];
+  const recentPurchases = useMemo(() => data?.recentPurchases || [], [data]);
+  const recentEnrollments = useMemo(() => data?.recentEnrollments || [], [data]);
 
   const courseOptions = useMemo(() => {
     const courses = new Map<number, string>();

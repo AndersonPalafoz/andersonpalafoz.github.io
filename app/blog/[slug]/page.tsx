@@ -4,10 +4,11 @@ import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { useSession } from "next-auth/react";
-import { BookOpen, Calendar, Clock, Star, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, Clock, ListOrdered, Star, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
-import { BlogMarkdownContent } from "@/components/blog-markdown-content";
+import { BlogMarkdownContent, articleHeadings } from "@/components/blog-markdown-content";
+import { BlogCover } from "@/components/blog-cover";
 
 interface CommentReply {
   id: number;
@@ -41,6 +42,17 @@ export default function BlogArticlePage({
   const [rating, setRating] = useState(5);
   const [commentText, setCommentText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
+
+  useEffect(() => {
+    function onScroll() {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setReadProgress(total > 0 ? Math.min(100, Math.round((window.scrollY / total) * 100)) : 0);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     async function fetchArticleAndComments() {
@@ -145,53 +157,117 @@ export default function BlogArticlePage({
     ? (comments.reduce((acc, c) => acc + c.rating, 0) / comments.length).toFixed(1)
     : null;
 
+  const headings = articleHeadings(article.content || "");
+
   return (
-    <div className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
-      <div className="container mx-auto px-4 py-12 max-w-4xl">
+    <div className="min-h-screen bg-white text-foreground dark:bg-background">
+      {/* Progresso de leitura da marca */}
+      <div className="fixed inset-x-0 top-0 z-40 h-1.5 bg-[#0B1F3A]/10 dark:bg-white/15" aria-hidden="true">
+        <div className="h-full bg-[#B5121B] transition-[width]" style={{ width: `${readProgress}%` }} />
+      </div>
+
+      <div className="mx-auto w-full max-w-7xl px-4 pt-8 md:px-8 lg:px-16">
         <Breadcrumbs
           items={[
             { label: "Blog", href: "/blog" },
             { label: article.title, href: `/blog/${article.slug}` },
           ]}
         />
+      </div>
 
-        <article className="mt-8">
-          {article.category && (
-            <span className="inline-flex rounded-lg border border-border bg-muted px-3 py-1.5 text-base font-black uppercase tracking-[0.16em] text-primary dark:border-border dark:bg-card dark:text-brand-300">
-              {article.category}
-            </span>
-          )}
-
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-foreground dark:text-foreground leading-tight">
-            {article.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-6 text-muted-foreground dark:text-muted-foreground mb-8 text-base border-b border-border dark:border-border pb-6">
-            <div className="flex items-center gap-2">
-              <Calendar size={16} className="text-primary dark:text-brand-300" />
-              <span>{publishedDate}</span>
+      {/* Capa editorial do artigo: mesma capa tipográfica da listagem. */}
+      <header className="mx-auto w-full max-w-7xl px-4 pt-6 md:px-8 lg:px-16">
+        <div className="grid overflow-hidden border-2 border-[#0B1F3A] bg-white shadow-[8px_8px_0_rgba(181,18,27,0.22)] dark:border-white/50 dark:bg-card lg:grid-cols-2">
+          <BlogCover slug={article.slug} title={article.title} category={article.category} size="hero" className="min-h-72 lg:aspect-auto lg:min-h-full" />
+          <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
+            <p className="flex flex-wrap items-center gap-3 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
+              <span>{article.category || "Blog"}</span>
+              <span aria-hidden="true">/</span>
+              <span className="text-muted-foreground">Anderson Palafoz</span>
+            </p>
+            <h1 className="text-4xl font-black leading-[1.02] text-[#0B1F3A] dark:text-white sm:text-5xl">
+              {article.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-4 border-double border-[#0B1F3A]/50 pt-5 text-base font-bold text-muted-foreground dark:border-white/40">
+              <span className="inline-flex items-center gap-2">
+                <Calendar size={17} className="text-primary dark:text-brand-300" aria-hidden="true" />
+                {publishedDate}
+              </span>
+              {article.readingTime && (
+                <span className="inline-flex items-center gap-2">
+                  <Clock size={17} className="text-primary dark:text-brand-300" aria-hidden="true" />
+                  {article.readingTime} min de leitura
+                </span>
+              )}
+              {comments.length > 0 ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Star size={16} className="fill-amber-500 text-amber-500" aria-hidden="true" />
+                  {averageRating} ({comments.length} {comments.length === 1 ? "avaliação" : "avaliações"})
+                </span>
+              ) : (
+                <span>Sem avaliações ainda</span>
+              )}
             </div>
-            {article.readingTime && (
-              <div className="flex items-center gap-2">
-                <Clock size={16} className="text-primary dark:text-brand-300" />
-                <span>{article.readingTime} min de leitura</span>
-              </div>
-            )}
-            {comments.length > 0 ? (
-              <div className="flex items-center gap-1.5 text-warn-500 font-semibold bg-warn-50 px-3 py-1 rounded-lg text-base dark:text-warn-300 dark:bg-warn-950/60">
-                <Star size={14} className="fill-amber-500 text-amber-500" />
-                <span>{averageRating} ({comments.length} {comments.length === 1 ? "avaliação" : "avaliações"})</span>
-              </div>
-            ) : (
-              <span className="rounded-lg bg-muted px-3 py-1 text-base font-semibold text-muted-foreground">Sem avaliações ainda</span>
-            )}
           </div>
+        </div>
+      </header>
 
-          <BlogMarkdownContent markdown={article.content} className="prose prose-stone mb-12 max-w-none text-lg leading-relaxed text-muted-foreground dark:prose-invert dark:text-muted-foreground prose-headings:text-foreground prose-a:text-primary prose-blockquote:border-primary/40" />
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 md:px-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:px-16">
+        {headings.length > 1 && (
+          <nav aria-label="Sumário do artigo" className="lg:sticky lg:top-24 lg:self-start">
+            <div className="border-2 border-[#0B1F3A] bg-[#F4F6FA] p-5 shadow-[6px_6px_0_rgba(11,31,58,0.16)] dark:border-white/45 dark:bg-card">
+              <p className="flex items-center gap-2 text-base font-black uppercase tracking-[0.14em] text-primary dark:text-brand-300">
+                <ListOrdered size={18} aria-hidden="true" /> Neste artigo
+              </p>
+              <ol className="mt-4 space-y-1">
+                {headings.map((heading, index) => (
+                  <li key={heading.id}>
+                    <a
+                      href={`#${heading.id}`}
+                      className="flex min-h-11 items-start gap-3 px-2 py-2 text-base font-bold leading-6 text-[#0B1F3A] underline-offset-4 hover:text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white dark:hover:text-brand-300"
+                    >
+                      <span className="font-black text-primary dark:text-brand-300">{String(index + 1).padStart(2, "0")}</span>
+                      <span>{heading.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </nav>
+        )}
+
+        <article className="min-w-0 max-w-3xl">
+          <BlogMarkdownContent markdown={article.content} className="blog-article-body mb-12" />
+
+          {/* Assinatura do professor + próximos passos já existentes no site. */}
+          <footer className="border-y-4 border-double border-[#0B1F3A] py-7 dark:border-white/60">
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
+              Escrito por
+            </p>
+            <p className="mt-2 text-2xl font-black italic text-[#0B1F3A] dark:text-white">Anderson Palafoz</p>
+            <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
+              Professor de inglês licenciado pela UFBA. Quer treinar falando, com correção na hora?
+              Agende a experimental gratuita de cerca de 30 minutos — sem compromisso de fechar pacote.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/contato#experimental" className="btn-primary inline-flex min-h-12 items-center justify-center px-6 text-base">
+                Agendar experimental
+              </Link>
+              <Link href="/materiais" className="btn-secondary inline-flex min-h-12 items-center justify-center px-6 text-base">
+                Ver materiais
+              </Link>
+              <Link href="/blog" className="inline-flex min-h-12 items-center justify-center gap-2 px-2 text-base font-black text-primary underline decoration-2 underline-offset-4 dark:text-brand-300">
+                <ArrowLeft size={18} aria-hidden="true" /> Voltar ao índice
+              </Link>
+            </div>
+          </footer>
         </article>
+      </div>
 
+      <div className="mx-auto w-full max-w-7xl px-4 pb-16 md:px-8 lg:px-16">
+        <div className="max-w-3xl lg:ml-[18.5rem]">
         {/* Seção de Comentários e Avaliações */}
-        <section className="mt-16 pt-12 border-t border-border dark:border-border">
+        <section className="mt-4 border-t-4 border-double border-[#0B1F3A]/50 pt-10 dark:border-white/40">
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-2xl font-bold text-foreground dark:text-foreground flex items-center gap-2">
               <MessageSquare className="text-primary dark:text-brand-300" size={24} />
@@ -200,7 +276,7 @@ export default function BlogArticlePage({
           </div>
 
           {/* Formulário de Envio */}
-          <div className="bg-muted/60 dark:bg-card/60 border border-border dark:border-border p-6 md:p-8 rounded-lg mb-12 shadow-sm">
+          <div className="mb-12 border-2 border-[#0B1F3A] bg-[#F4F6FA] p-6 shadow-[6px_6px_0_rgba(181,18,27,0.2)] dark:border-white/45 dark:bg-card md:p-8">
             <h4 className="text-lg font-bold text-foreground dark:text-foreground mb-2">Deixe sua avaliação e comentário</h4>
             <p className="text-base text-muted-foreground dark:text-muted-foreground mb-6">
               Me conta o que você achou do artigo — eu leio todos os comentários.
@@ -224,7 +300,7 @@ export default function BlogArticlePage({
                       type="button"
                       key={star}
                       onClick={() => setRating(star)}
-                      aria-label={`Avaliar com ${star} estrelas`} aria-pressed={rating === star} className="rounded-lg p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      aria-label={`Avaliar com ${star} estrelas`} aria-pressed={rating === star} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <Star
                         size={28}
@@ -273,7 +349,7 @@ export default function BlogArticlePage({
           {loadingComments ? (
             <div className="text-center py-8 text-muted-foreground dark:text-muted-foreground">Carregando comentários...</div>
           ) : comments.length === 0 ? (
-            <div className="text-center py-12 bg-muted/60 dark:bg-card/60 rounded-lg border border-border dark:border-border">
+            <div className="border-2 border-dashed border-[#0B1F3A]/40 bg-[#F4F6FA] py-12 text-center dark:border-white/35 dark:bg-card">
               <MessageSquare size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground mb-3" />
               <p className="text-muted-foreground dark:text-muted-foreground font-medium">Nenhum comentário ainda.</p>
               <p className="text-base text-muted-foreground dark:text-muted-foreground mt-1">Seja o primeiro a avaliar e comentar este artigo!</p>
@@ -281,7 +357,7 @@ export default function BlogArticlePage({
           ) : (
             <div className="space-y-6">
               {comments.map((c) => (
-                <div key={c.id} className="bg-white dark:bg-card border border-border dark:border-border p-6 rounded-lg shadow-sm space-y-3 transition hover:border-primary/25">
+                <div key={c.id} className="space-y-3 border-2 border-[#0B1F3A]/70 bg-white p-6 shadow-[5px_5px_0_rgba(11,31,58,0.14)] transition hover:border-primary dark:border-white/40 dark:bg-card">
                   <div className="flex items-center justify-between">
                     <div>
                       <h5 className="font-bold text-foreground dark:text-foreground">{c.userName}</h5>
@@ -323,6 +399,7 @@ export default function BlogArticlePage({
             </div>
           )}
         </section>
+        </div>
       </div>
     </div>
   );

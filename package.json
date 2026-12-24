@@ -12,7 +12,7 @@
     "check": "tsc --noEmit",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:unit": "NEON_DATABASE_URL=${NEON_DATABASE_URL:-postgresql://user:pass@localhost/db} vitest run --exclude=lib/db.connection.test.ts --exclude=app/professor/professor.test.ts",
+    "test:unit": "NEON_DATABASE_URL=${NEON_DATABASE_URL:-postgresql://localhost:5432/ci_placeholder} vitest run --exclude=lib/db.connection.test.ts --exclude=app/professor/professor.test.ts",
     "test:integration": "vitest run lib/db.connection.test.ts app/professor/professor.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

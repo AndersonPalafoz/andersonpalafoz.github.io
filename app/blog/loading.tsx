@@ -1,24 +1,29 @@
 export default function BlogLoading() {
   return (
-    <div className="site-shell px-4 py-10 sm:px-6 lg:px-8" aria-busy="true" aria-label="Carregando artigos">
-      <div className="page-container space-y-8">
-        <header className="mx-auto max-w-3xl space-y-4 text-center">
-          <div className="mx-auto h-4 w-28 animate-pulse rounded-full bg-muted" />
-          <div className="mx-auto h-12 w-4/5 animate-pulse rounded-lg bg-muted" />
-          <div className="mx-auto h-5 w-3/5 animate-pulse rounded-full bg-muted" />
+    <div className="px-4 py-12 md:px-8 lg:px-16" aria-busy="true" aria-label="Carregando artigos">
+      <div className="mx-auto max-w-7xl space-y-10">
+        <header className="space-y-5">
+          <div className="h-10 border-y-4 border-double border-[#0B1F3A]/40 dark:border-white/40" />
+          <div className="h-16 w-4/5 max-w-3xl animate-pulse bg-[#0B1F3A]/15 dark:bg-white/15" />
+          <div className="h-6 w-3/5 max-w-2xl animate-pulse bg-muted" />
         </header>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <article key={index} className="surface-card min-h-64 animate-pulse p-6">
-              <div className="h-4 w-24 rounded-full bg-muted" />
-              <div className="mt-6 h-8 w-4/5 rounded-lg bg-muted" />
-              <div className="mt-4 h-4 w-full rounded-full bg-muted" />
-              <div className="mt-3 h-4 w-3/4 rounded-full bg-muted" />
-              <div className="mt-8 h-11 w-full rounded-lg bg-muted" />
+        <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <article
+              key={index}
+              className="animate-pulse overflow-hidden border-2 border-[#0B1F3A]/50 bg-white dark:border-white/35 dark:bg-card"
+            >
+              <div className="aspect-[16/10] bg-[#0B1F3A]/85" />
+              <div className="space-y-4 p-6">
+                <div className="h-4 w-24 bg-[#B5121B]/40" />
+                <div className="h-8 w-4/5 bg-muted" />
+                <div className="h-4 w-full bg-muted" />
+                <div className="h-4 w-3/4 bg-muted" />
+              </div>
             </article>
           ))}
         </div>
-        <p className="text-center text-base text-muted-foreground">Carregando artigos publicados…</p>
+        <p className="text-base font-bold text-muted-foreground">Carregando artigos publicados…</p>
       </div>
     </div>
   );

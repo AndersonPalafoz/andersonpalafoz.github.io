@@ -75,7 +75,7 @@ export default async function TeacherDashboardPage() {
                 ? `Painel do Professor — você tem ${totalPend} ${totalPend === 1 ? "item aguardando" : "itens aguardando"} sua atenção hoje.`
                 : "Painel do Professor — nada aguardando você agora. Seus cursos, alunos e materiais ficam aqui."}
             </p>
-            <Link href={proximoPasso.href} className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 break-words rounded-lg bg-[#B5121B] px-5 py-3 text-center text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">
+            <Link href={proximoPasso.href} className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 break-words rounded-lg bg-[#B5121B] px-5 py-3 text-center text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">
               {proximoPasso.cta} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
@@ -174,7 +174,7 @@ export default async function TeacherDashboardPage() {
                   icon={<Library size={22} aria-hidden="true" />}
                   title="Nenhum material cadastrado ainda"
                   description="Cadastre o primeiro material para ele aparecer aqui e na biblioteca dos alunos."
-                  action={<Link href="/professor/materiais" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Adicionar material <ArrowRight size={16} aria-hidden="true" /></Link>}
+                  action={<Link href="/professor/materiais" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Adicionar material <ArrowRight size={16} aria-hidden="true" /></Link>}
                 />
               ) : (
                 data.recentMaterials.map((material) => (
@@ -206,7 +206,7 @@ export default async function TeacherDashboardPage() {
               icon={<Users size={22} aria-hidden="true" />}
               title="Nenhum aluno ativo no momento"
               description="Quando um aluno for aprovado e acessar a plataforma, ele aparece aqui. Confira as solicitações aguardando você."
-              action={<Link href="/professor/alunos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver solicitações de alunos <ArrowRight size={16} aria-hidden="true" /></Link>}
+              action={<Link href="/professor/alunos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver solicitações de alunos <ArrowRight size={16} aria-hidden="true" /></Link>}
             />
           )}
           {data.recentStudents.length > 0 && <div className="space-y-3 md:hidden">

@@ -135,6 +135,7 @@ src={previewUrl}
             {accessibleFileUrl && /\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(accessibleFileUrl) && (
               <section className="overflow-hidden rounded-lg border border-border bg-muted/60 p-4 shadow-sm" aria-label="Visualizador da imagem">
                 <div className="mb-3 flex items-center gap-2 text-base font-bold text-foreground"><ImageIcon size={18} aria-hidden="true" className="text-primary dark:text-brand-300" />Pré-visualização da imagem</div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- prévia de material servida por token/blob, sem otimização do Next */}
                 <img src={previewUrl ?? undefined} alt={`Pré-visualização de ${material.title}`} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-lg object-contain" />
               </section>
             )}

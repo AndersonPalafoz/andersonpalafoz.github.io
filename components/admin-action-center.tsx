@@ -59,7 +59,7 @@ export function AdminActionCenter() {
   }, []);
 
   const total = useMemo(() => Object.values(counts).reduce((sum, value) => sum + value, 0), [counts]);
-  const items = [
+  const items = useMemo(() => [
     { key: "users", category: "records" as const, label: "Aprovações de usuários", description: "Cadastros aguardando análise", count: counts.users, href: "/admin/usuarios", icon: Users, tone: "amber" },
     { key: "certificates", category: "records" as const, label: "Certificados", description: "Registros sem PDF disponível", count: counts.certificates, href: "/admin/certificados", icon: FileSignature, tone: "red" },
     { key: "forum", category: "communication" as const, label: "Moderação do fórum", description: "Tópicos aguardando revisão", count: counts.forum, href: "/admin/forum", icon: MessageSquare, tone: "violet" },
@@ -68,7 +68,7 @@ export function AdminActionCenter() {
     { key: "tasks", category: "academic" as const, label: "Tarefas e prazos", description: "Criar, duplicar, revisar e corrigir atividades", count: null, href: "/professor/tarefas", icon: ClipboardList, tone: "indigo" },
     { key: "speaking", category: "academic" as const, label: "Speaking e progresso", description: "Avaliar gravações e acompanhar evolução", count: null, href: "/professor/progresso-aulas", icon: Mic2, tone: "cyan" },
     { key: "students", category: "academic" as const, label: "Operação acadêmica", description: "Alunos, certificados e acompanhamento docente", count: null, href: "/professor/alunos", icon: GraduationCap, tone: "orange" },
-  ];
+  ], [counts]);
   const visibleItems = useMemo(() => items
     .filter((item) => filter === "all" || item.category === filter)
     .sort((a, b) => {

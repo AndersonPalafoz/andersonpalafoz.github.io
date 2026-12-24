@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, ArrowLeft, Loader2, BookOpen, Layers, User, FileText, Search } from "lucide-react";
 import { toast } from "sonner";
 import { describeHttpError, type HttpErrorDescription } from "@/lib/error-codes";
@@ -46,6 +47,7 @@ interface Course {
 }
 
 export default function AdminCursos() {
+  const router = useRouter();
   const [courses, setCourses] = useState<Course[]>([]);
   const [offers, setOffers] = useState<CourseOffer[]>([]);
   const [offersLoading, setOffersLoading] = useState(true);
@@ -435,7 +437,7 @@ export default function AdminCursos() {
         setCourses([...courses, created]);
         setErrorDetails(null);
         toast.success("Curso criado. Redirecionando para estruturar os módulos...");
-        window.location.href = `/admin/cursos/${newCourseId}/modulos`;
+        router.push(`/admin/cursos/${newCourseId}/modulos`);
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar curso.");

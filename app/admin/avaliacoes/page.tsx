@@ -151,6 +151,7 @@ export default function AdminAvaliacoesPage() {
           <div ref={imageModalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="assessment-image-modal-title" className="modal-panel w-full max-w-lg rounded-lg bg-card text-card-foreground p-6 shadow-lg outline-none">
             <div className="flex items-center justify-between border-b border-border pb-4"><h3 id="assessment-image-modal-title" className="text-lg font-black text-foreground">Pré-visualizar e ajustar imagem</h3><button type="button" onClick={() => setPendingImageUrl(null)} aria-label="Fechar pré-visualização da imagem" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><X size={20} aria-hidden="true" /></button></div>
             <div className="my-6 space-y-4">
+              {/* eslint-disable-next-line @next/next/no-img-element -- pré-visualização de imagem escolhida pelo admin (blob/URL livre) */}
               <div className="overflow-hidden rounded-lg border border-border bg-background p-3 text-center"><img src={pendingImageUrl} alt="Pré-visualização" style={{ width: imageWidth, maxWidth: "100%", height: "auto", margin: "0 auto", borderRadius: "8px" }} /></div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">Tamanho / Largura da imagem no enunciado</label>

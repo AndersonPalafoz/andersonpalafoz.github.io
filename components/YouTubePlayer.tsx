@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Image from "next/image";
 import { extractYouTubeId, getYouTubeEmbedUrl, getYouTubeThumbnail } from "@/lib/youtube";
 import { AlertCircle } from "lucide-react";
 
@@ -71,11 +72,16 @@ export function YouTubePlayer({
     <div className={className}>
       {showThumbnail && (
         <div className="mb-4 rounded-lg overflow-hidden bg-stone-800">
-          <img
-            src={thumbnailUrl || ""}
-            alt={title}
-            className="w-full h-auto object-cover"
-          />
+          {thumbnailUrl && (
+            <Image
+              src={thumbnailUrl}
+              alt={title}
+              width={480}
+              height={360}
+              sizes="(max-width: 640px) 100vw, 640px"
+              className="w-full h-auto object-cover"
+            />
+          )}
         </div>
       )}
 

@@ -1,6 +1,6 @@
 import nextConfig from "eslint-config-next";
 
-export default [
+const eslintConfig = [
   ...nextConfig,
   {
     // Módulos gerados com PNG em base64 (logo aprovada): o parser estoura
@@ -8,3 +8,5 @@ export default [
     ignores: ["lib/brand-data/**"],
   },
 ];
+
+export default eslintConfig;

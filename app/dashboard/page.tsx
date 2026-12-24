@@ -160,7 +160,7 @@ export default async function DashboardPage() {
           <h2 className="mt-1 break-words text-xl font-black leading-snug text-white sm:text-2xl">{proximoPasso.titulo}</h2>
           <p className="mt-1 break-words text-base leading-6 text-white/85">{proximoPasso.descricao}</p>
         </div>
-        <Link href={proximoPasso.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]">
+        <Link href={proximoPasso.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]">
           {proximoPasso.cta} <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </section>
@@ -218,6 +218,7 @@ export default async function DashboardPage() {
                 <article key={enrollment.id} className={`surface-card interactive-card overflow-hidden rounded-lg p-5 sm:p-6 ${index === 0 ? "dashboard-feature-card lg:col-span-2" : ""}`}>
                   {index === 0 && <div className="mb-4 flex items-center justify-between gap-3"><span className="section-kicker">Seu próximo passo</span><span className="rounded-lg bg-success-50 px-2.5 py-1 text-base font-black uppercase tracking-wide text-success-700 dark:bg-success-950/40 dark:text-success-300">Recomendado</span></div>}
                   <div className="flex items-start gap-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- capa de curso com URL livre cadastrada, fora da allowlist do next/image */}
                     {enrollment.course?.imageUrl ? <img src={enrollment.course.imageUrl} alt={`Capa do curso ${enrollment.course?.title || ""}`.trim()} width={96} height={64} loading="lazy" decoding="async" className="h-14 w-20 shrink-0 rounded-lg object-cover sm:h-16 sm:w-24" /> : <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-brand-400 dark:bg-primary/15 sm:h-16 sm:w-24"><BookOpen size={22} /></div>}
                     <div className="min-w-0 flex-1">
                       <span className="inline-flex rounded-lg bg-primary/5 px-2.5 py-1 text-base font-black uppercase tracking-wide text-primary dark:bg-primary/15 dark:text-brand-300">{enrollment.course?.level}</span>

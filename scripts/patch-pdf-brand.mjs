@@ -8,7 +8,7 @@ import { PDFDocument, PDFRawStream, decodePDFRawStream, PDFName, PDFArray, rgb }
 import fs from "node:fs";
 import path from "node:path";
 
-const MARKER = "logo-aprovada-20261222";
+const MARKER = "logo-aprovada-v5-20261223";
 
 function readBrandPng(slug) {
   const source = fs.readFileSync(path.join(process.cwd(), "lib", "brand-data", `${slug}.ts`), "utf8");
@@ -16,8 +16,8 @@ function readBrandPng(slug) {
   return new Uint8Array(Buffer.from(base64, "base64"));
 }
 
-const horizontalBytes = readBrandPng("logo-horizontal-v3");
-const compactBytes = readBrandPng("logo-compacta-v3");
+const horizontalBytes = readBrandPng("logo-horizontal-v5");
+const compactBytes = readBrandPng("logo-compacta-v5");
 const dir = path.join(process.cwd(), "public", "materiais");
 
 for (const file of fs.readdirSync(dir).filter((name) => name.endsWith(".pdf"))) {

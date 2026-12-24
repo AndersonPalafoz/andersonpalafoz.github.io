@@ -168,6 +168,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
 
           <div className="flex flex-col gap-4 pt-4 border-t border-border dark:border-border sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- QR gerado como data URL no cliente */}
               {qrDataUrl && <img src={qrDataUrl} alt="QR Code para validar este certificado" className="h-20 w-20 rounded-lg border border-border bg-white p-1" />}
               <div>
                 <p className="text-base font-bold text-foreground">Validação pública</p>

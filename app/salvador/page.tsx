@@ -201,7 +201,7 @@ export default function SalvadorPage() {
                 ["Níveis A1–B2", "/niveis"],
               ].map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-base font-bold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:border-brand-300 dark:hover:text-brand-300">
+                  <Link href={href} className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-base font-bold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:border-brand-300 dark:hover:text-brand-300">
                     {label}
                   </Link>
                 </li>

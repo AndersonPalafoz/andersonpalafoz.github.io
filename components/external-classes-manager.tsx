@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Archive, ArrowRight, Building2, CalendarClock, Copy, Edit3, Loader2, Plus, RefreshCw, RotateCcw, Search, Trash2, Users } from "lucide-react";
 import { formatCourseOfferDuration } from "@/lib/course-offer-duration";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -10,8 +10,8 @@ type ExternalClass = { id: number; className: string; institution: string; cours
 
 export function ExternalClassesManager() {
   const [classes, setClasses] = useState<ExternalClass[]>([]); const [mode, setMode] = useState<"active" | "trash">("active"); const [loading, setLoading] = useState(true); const [error, setError] = useState(""); const [pendingAction, setPendingAction] = useState<null | { id: number; type: string; title: string; description: string; confirmLabel: string }>(null); const [query, setQuery] = useState(""); const [institution, setInstitution] = useState("all"); const [busyAction, setBusyAction] = useState("");
-  const load = async () => { setLoading(true); setError(""); try { const response = await fetch(`/api/professor/external-classes?mode=${mode}`, { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Não foi possível carregar as turmas."); setClasses(payload.classes || []); } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível carregar as turmas."); } finally { setLoading(false); } };
-  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [mode]);
+  const load = useCallback(async () => { setLoading(true); setError(""); try { const response = await fetch(`/api/professor/external-classes?mode=${mode}`, { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Não foi possível carregar as turmas."); setClasses(payload.classes || []); } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível carregar as turmas."); } finally { setLoading(false); } }, [mode]);
+  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load]);
   const confirmMeta: Record<string, { title: string; description: string; confirmLabel: string }> = { deleteClass: { title: "Mover esta turma para a lixeira?", description: "Os dados poderão ser restaurados.", confirmLabel: "Mover para a lixeira" }, permanentDeleteClass: { title: "Excluir permanentemente?", description: "Esta ação remove alunos, notas, frequência e materiais.", confirmLabel: "Excluir definitivamente" }, duplicateClass: { title: "Duplicar esta turma?", description: "Uma cópia da turma será criada sem os alunos, as notas ou as chamadas.", confirmLabel: "Duplicar" } };
   const institutions = useMemo(() => Array.from(new Set(classes.map((item) => item.institution).filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt-BR")), [classes]);
   const filtered = useMemo(() => classes.filter((item) => `${item.className} ${item.courseName} ${item.institution} ${item.academicTerm}`.toLowerCase().includes(query.trim().toLowerCase()) && (institution === "all" || item.institution === institution)), [classes, institution, query]);

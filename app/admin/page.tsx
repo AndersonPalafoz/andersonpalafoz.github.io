@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BarChart3, BookOpen, FileText, Users, Loader, Award, ShieldCheck, GraduationCap, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { canAccessAdminPortal, getEffectiveRole, isSuperadmin, roleLabel } from "@/lib/role-capabilities";
@@ -99,6 +100,7 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
 }
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
   const { previewRole, visibleRole } = useRolePreview();
   const [stats, setStats] = useState<Stats | null>(null);
@@ -112,7 +114,7 @@ export default function AdminDashboardPage() {
     const isAuthorized = canAccessAdminPortal({ email, role });
 
     if (!user || !isAuthorized) {
-      window.location.href = "/login?callbackUrl=/admin";
+      router.replace("/login?callbackUrl=/admin");
       return;
     }
 
@@ -132,7 +134,7 @@ export default function AdminDashboardPage() {
       }
     }
     fetchStats();
-  }, [user, authLoading]);
+  }, [user, authLoading, router]);
 
   if (authLoading || (loading && !stats)) {
     return (
@@ -239,7 +241,7 @@ export default function AdminDashboardPage() {
               <h2 className="mt-1 break-words text-xl font-black leading-snug text-white sm:text-2xl">{proximoPasso.titulo}</h2>
               <p className="mt-1 break-words text-base leading-6 text-white/85">{proximoPasso.descricao}</p>
             </div>
-            <Link href={proximoPasso.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]">
+            <Link href={proximoPasso.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]">
               {proximoPasso.cta} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </section>
@@ -275,7 +277,7 @@ export default function AdminDashboardPage() {
               <div className="empty-state p-6 text-center sm:p-8">
                 <h3 className="text-lg font-black text-foreground">Sem movimentação registrada ainda</h3>
                 <p className="mx-auto mt-2 max-w-md text-base leading-6 text-muted-foreground">Quando houver matrículas ou cursos criados, a evolução mês a mês aparece aqui.</p>
-                <Link href="/admin/cursos" className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8f0e16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 sm:w-auto">Gerenciar cursos <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link href="/admin/cursos" className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 sm:w-auto">Gerenciar cursos <ArrowRight size={16} aria-hidden="true" /></Link>
               </div>
             ) : (
               <MonthlyActivityChart data={stats?.monthlyActivity || []} />

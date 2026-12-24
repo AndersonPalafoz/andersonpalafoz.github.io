@@ -408,7 +408,7 @@ export default function DiretorioAlunosPage() {
                 </ul>
               )}
               <p className="text-base font-semibold text-muted-foreground md:hidden">Deslize a tabela para o lado para ver todas as colunas.</p>
-              <div className="max-h-96 overflow-x-auto overflow-y-auto rounded-lg border border-border dark:border-border" tabIndex={0} aria-label="Pré-visualização da importação, tabela com rolagem">
+              <div className="max-h-96 overflow-x-auto overflow-y-auto rounded-lg border border-border dark:border-border" tabIndex={0} role="region" aria-label="Pré-visualização da importação, tabela com rolagem">
                 <table className="w-full min-w-[36rem] text-left text-base">
                   <thead>
                     <tr className="border-b border-border dark:border-border">

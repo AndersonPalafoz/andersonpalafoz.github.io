@@ -126,7 +126,7 @@ export function TeacherZipHistory({ refreshTrigger }: { refreshTrigger?: number 
         </p>
       ) : (
         <><p className="pb-2 text-base font-semibold text-muted-foreground md:hidden">Deslize a tabela para o lado para ver todas as colunas.</p>
-        <div className="overflow-x-auto" tabIndex={0} aria-label="Histórico de exportações ZIP, tabela com rolagem">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Histórico de exportações ZIP, tabela com rolagem">
           <table className="w-full min-w-[36rem] text-base text-left"><caption className="sr-only">Histórico de arquivos gerados: arquivo, itens, tamanho e data</caption>
             <thead className="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wider">
               <tr>
