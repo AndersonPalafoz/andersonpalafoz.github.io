@@ -134,3 +134,64 @@ export function validateMediaLicenseRecord(
   if (record.url && !/^https:\/\//.test(record.url)) errors.push("URL da fonte deve ser https");
   return errors;
 }
+
+/** Rótulos em português para a tabela do molde (termo em inglês + sentido). */
+export const PILOT_TIMING_LABELS = {
+  antes: "Antes da aula",
+  durante: "Durante a aula",
+  depois: "Depois da aula",
+} as const;
+
+export const PILOT_ESA_LABELS = {
+  engage: "Engage — despertar interesse",
+  study: "Study — estudar a forma",
+  activate: "Activate — usar de verdade",
+} as const;
+
+export const PILOT_SKILL_LABELS = {
+  listening: "Listening (escuta)",
+  speaking: "Speaking (fala)",
+  reading: "Reading (leitura)",
+  writing: "Writing (escrita)",
+  grammar: "Grammar (gramática)",
+  vocabulary: "Vocabulary (vocabulário)",
+} as const;
+
+export function pilotTotalMinutes(skeletonLesson: PilotLessonSkeleton): number {
+  return skeletonLesson.steps.reduce((total, step) => total + step.minutes, 0);
+}
+
+/**
+ * Fluxo de aprovação do molde: nada chega ao aluno antes do passo 4.
+ * É descrição do processo, não registro de aprovação — nenhum passo
+ * aqui marca conteúdo como aprovado.
+ */
+export const PILOT_APPROVAL_FLOW = [
+  { step: 1, title: "Preencher o molde", detail: "Objetivo, palavras-alvo e enunciado de cada passo, no lugar dos placeholders.", owner: "Anderson" },
+  { step: 2, title: "Selecionar mídia com ficha", detail: "Áudio, imagem, vídeo e texto real só com fonte, autor, licença, URL, data e porquê registrados.", owner: "Anderson aprova a seleção" },
+  { step: 3, title: "Conferir lacunas e gabarito separado", detail: "Checklist sem item bloqueante; gabarito e transcrição só no arquivo do professor.", owner: "Revisão" },
+  { step: 4, title: "Anderson aprova o conteúdo", detail: "Aprovação expressa da lição preenchida. Sem ela, continua molde não aprovado.", owner: "Anderson" },
+  { step: 5, title: "Só então liberar ao aluno", detail: "Tela da lição, imprimível e offline gerados da mesma fonte única aprovada.", owner: "Publicação" },
+] as const;
+
+/** Checklist de aprovação: todos pendentes enquanto o molde não é preenchido. */
+export const PILOT_APPROVAL_CHECKLIST = [
+  { id: "objetivo-palavras", label: "Objetivo em linguagem simples e palavras-alvo preenchidos", blocking: true },
+  { id: "enunciados", label: "Enunciado de cada um dos 9 passos escrito (sem placeholder)", blocking: true },
+  { id: "quatro-habilidades", label: "Listening, speaking, reading e writing com tarefa real na lição", blocking: true },
+  { id: "midia-licenciada", label: "Toda mídia com ficha de licença completa e porquê pedagógico", blocking: true },
+  { id: "gabarito-separado", label: "Gabarito e transcrição só no material do professor, nunca no do aluno", blocking: true },
+  { id: "imprimivel-offline", label: "Imprimível preto e branco e pacote offline conferidos no celular", blocking: false },
+  { id: "aprovacao-expressa", label: "Aprovação expressa de Anderson registrada para esta lição", blocking: true },
+] as const;
+
+/** Glossário curto dos termos da página, para não depender de jargão. */
+export const PILOT_GLOSSARY = [
+  { term: "Molde", meaning: "Estrutura pronta sem conteúdo aprovado. Serve para preencher e revisar; não é lição para o aluno." },
+  { term: "ESA", meaning: "Engage (despertar interesse) → Study (estudar a forma) → Activate (usar a língua de verdade), nessa ordem." },
+  { term: "ESP", meaning: "Inglês para fins específicos: lição montada para um uso concreto, como entrevista de emprego." },
+  { term: "L1 / L2 / L3", meaning: "L1 tela da lição do aluno; L2 imprimível e offline da mesma fonte; L3 editor e checklist do professor." },
+  { term: "Ficha de licença", meaning: "Registro por arquivo: fonte, autor, licença, URL, data de conferência e porquê pedagógico da mídia." },
+  { term: "NC / ND / BY-SA", meaning: "NC proíbe uso comercial (vetado aqui); ND proíbe adaptar; BY-SA exige compartilhar igual e só entra com aprovação expressa." },
+  { term: "Gabarito", meaning: "Respostas esperadas. Vive só no material do professor, nunca no material ou na tela do aluno." },
+] as const;
