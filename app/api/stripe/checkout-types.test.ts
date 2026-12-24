@@ -31,6 +31,30 @@ describe("Stripe checkout and fulfillment for course types 1 and 2", () => {
     expect(dbSource).toContain("enrollments");
   });
 
+  it("fulfills async Pix confirmation through the same paid-session path and never on async failure", () => {
+    const webhookSource = fs.readFileSync(webhookRoutePath, "utf8");
+    const dbSource = fs.readFileSync(dbLibPath, "utf8");
+
+    // Confirmação assíncrona (Pix) entra no mesmo bloco validado do
+    // completed, que exige payment_status === "paid" antes de cumprir.
+    expect(webhookSource).toContain("checkout.session.async_payment_succeeded");
+    expect(webhookSource).toContain('eventSession.payment_status !== "paid"');
+    expect(webhookSource).toContain('session.payment_status !== "paid"');
+
+    // Falha assíncrona é registrada e respondida sem fulfillment.
+    const failedBlock = webhookSource.slice(
+      webhookSource.indexOf("checkout.session.async_payment_failed"),
+      webhookSource.indexOf("checkout.session.async_payment_succeeded"),
+    );
+    expect(failedBlock).toContain("acesso não concedido");
+    expect(failedBlock).not.toContain("fulfillCoursePurchase");
+    expect(failedBlock).not.toContain("fulfillMaterialPurchase");
+
+    // Idempotência em reentrega completed + async succeeded da mesma sessão.
+    expect(dbSource).toContain("onConflictDoNothing({\n      target: schema.coursePurchases.stripeCheckoutSessionId,");
+    expect(dbSource).toContain("alreadyFulfilled");
+  });
+
   it("charges each material at its own registered price and refuses unpriced materials", () => {
     const source = fs.readFileSync(checkoutRoutePath, "utf8");
     expect(source).toContain("ensureMaterialPrice");
