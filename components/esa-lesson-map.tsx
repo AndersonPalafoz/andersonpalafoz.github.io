@@ -59,6 +59,8 @@ export function EsaLessonMap({
 
   return (
     <section aria-labelledby="esa-map-title" className="space-y-4 rounded-lg border border-primary/15 bg-primary/5 p-5 dark:border-primary/30 dark:bg-brand-950/20">
+      {activities.length > 0 ? (
+      <>
       <div>
         <h2 id="esa-map-title" className="text-lg font-black text-foreground">Como esta aula funciona (ESA)</h2>
         <p className="mt-1 text-base text-muted-foreground">
@@ -88,6 +90,10 @@ export function EsaLessonMap({
           );
         })}
       </ol>
+      </>
+      ) : (
+        <h2 id="esa-map-title" className="text-lg font-black text-foreground">Reflexão da aula</h2>
+      )}
       {teacherView && !checklist.complete && (
         <p role="status" className="rounded-lg border border-warn-300 bg-warn-50 p-4 text-base font-semibold text-warn-950 dark:border-warn-800 dark:bg-warn-950/35 dark:text-warn-100">
           Checklist do professor: falta etapa {checklist.missing.map((stage) => ESA_STAGE_INFO[stage].short).join(", ")}
