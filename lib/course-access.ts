@@ -9,11 +9,15 @@ import {
   manualAccessGrants,
 } from "@/drizzle/schema";
 import { isAdminRole } from "@/lib/role-capabilities";
+import { isCourseFree, isExternalCourse } from "@/lib/course-pricing";
+
+export { isCourseFree, isExternalCourse } from "@/lib/course-pricing";
 
 export type CourseAccessCourse = {
   id: number;
   isFree?: boolean | null;
   price?: string | number | null;
+  courseType?: number | null;
   deletedAt?: Date | null;
 };
 
@@ -24,13 +28,9 @@ export type CourseAccessUser = {
   deletedAt?: Date | null;
 } | null;
 
-/**
- * Mesmo critério de gratuidade da matrícula (app/api/enrollments/route.ts):
- * curso gratuito é o marcado como tal ou com preço zerado.
- */
-export function isCourseFree(course: CourseAccessCourse): boolean {
-  return course.isFree === true || Number(course.price || 0) <= 0;
-}
+// Gratuidade: critério único em lib/course-pricing.ts (preço manda;
+// `isFree=true` com preço > 0 é curso PAGO). Reexportado acima para os
+// chamadores existentes.
 
 /**
  * Só admin/superadmin tem escopo global. Professor NÃO é privilegiado por
@@ -139,15 +139,22 @@ export async function hasCourseEnrollmentAccess(
 }
 
 /**
- * Acesso ao conteúdo integral de um curso. Curso gratuito continua público
- * para leitura; registrar progresso/certificado usa a regra mais estrita de
- * `hasCourseProgressAccess`.
+ * Acesso ao conteúdo integral de um curso. Curso gratuito NÃO externo
+ * continua público para leitura; registrar progresso/certificado usa a
+ * regra mais estrita de `hasCourseProgressAccess`.
+ *
+ * Curso externo/corporativo (tipo 4) NUNCA é público, mesmo gratuito ou
+ * com preço zerado: só entra quem tem vínculo real (matrícula ativa/
+ * concluída, compra cumprida, cortesia, oferta não cancelada, professor
+ * com vínculo de gestão) ou admin/superadmin. Antes, externo gratuito
+ * vazava atividades/módulos/aulas/trilha para visitante sem login.
  */
 export async function hasCourseContentAccess(
   user: CourseAccessUser,
   course: CourseAccessCourse | null | undefined,
 ): Promise<boolean> {
   if (!course || course.deletedAt) return false;
+  if (isExternalCourse(course)) return hasCourseEnrollmentAccess(user, course);
   if (isCourseFree(course)) return true;
   return hasCourseEnrollmentAccess(user, course);
 }

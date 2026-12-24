@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Plus, Video, Clock, Loader2, Upload, FileText, Headphones, ChevronUp, ChevronDown, Target, ClipboardCheck, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
@@ -32,12 +33,20 @@ interface Lesson {
   completeness?: { isEmpty: boolean; missing: string[] };
 }
 
-export default function AdminAulasPage() {
+function AdminAulasContent() {
+  const searchParams = useSearchParams();
+  const requestedCourseId = Number(searchParams.get("courseId"));
+  const requestedCourseIdValid = Number.isInteger(requestedCourseId) && requestedCourseId > 0 ? requestedCourseId : null;
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [loadingLessons, setLoadingLessons] = useState(false);
+  const [coursesError, setCoursesError] = useState<string | null>(null);
+  const [lessonsError, setLessonsError] = useState<string | null>(null);
+  const [coursesReload, setCoursesReload] = useState(0);
+  const [lessonsReload, setLessonsReload] = useState(0);
+  const lessonsRequestRef = useRef(0);
   const [saving, setSaving] = useState(false);
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -61,42 +70,69 @@ export default function AdminAulasPage() {
   const lessonsPagination = useListPagination(lessons.map((lesson, index) => ({ lesson, index })), 20, [selectedCourseId]);
 
   useEffect(() => {
+    let cancelled = false;
     async function loadCourses() {
       try {
         setLoadingCourses(true);
+        setCoursesError(null);
         const res = await fetch("/api/admin/courses");
-        const data = await res.json();
-        if (res.ok && Array.isArray(data) && data.length > 0) {
-          setCourses(data);
-          setSelectedCourseId(data[0].id);
-        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Falha ao carregar cursos.");
+        if (cancelled) return;
+        const list: Course[] = Array.isArray(data) ? data : [];
+        setCourses(list);
+        // "Gerenciar Aulas" chega com ?courseId=: pré-seleciona esse curso,
+        // não o primeiro da lista. ID ausente/inválido/fora da lista cai
+        // para o primeiro curso visível.
+        setSelectedCourseId((current) => {
+          if (requestedCourseIdValid && list.some((course) => course.id === requestedCourseIdValid)) return requestedCourseIdValid;
+          if (current && list.some((course) => course.id === current)) return current;
+          return list[0]?.id ?? null;
+        });
       } catch (err) {
+        if (cancelled) return;
+        // Erro HTTP não é "nenhum curso": mostra o erro com retry.
+        setCoursesError(err instanceof Error ? err.message : "Falha ao carregar cursos.");
         toast.error("Falha ao carregar cursos.");
       } finally {
-        setLoadingCourses(false);
+        if (!cancelled) setLoadingCourses(false);
       }
     }
     void loadCourses();
-  }, []);
+    return () => { cancelled = true; };
+  }, [requestedCourseIdValid, coursesReload]);
 
   useEffect(() => {
     if (!selectedCourseId) return;
+    // Anti-corrida: só a resposta do pedido mais recente entra na tela;
+    // trocar de curso limpa as aulas anteriores na hora (nunca exibe aula
+    // de outro curso sob o nome do curso novo).
+    const requestId = ++lessonsRequestRef.current;
     async function loadLessons() {
       try {
         setLoadingLessons(true);
+        setLessonsError(null);
+        setLessons([]);
         const res = await fetch(`/api/admin/lessons?courseId=${selectedCourseId}`);
-        const data = await res.json();
-        if (res.ok) {
-          setLessons(data.lessons || []);
-        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Falha ao carregar aulas.");
+        if (lessonsRequestRef.current !== requestId) return;
+        setLessons(Array.isArray(data.lessons) ? data.lessons : []);
       } catch (err) {
+        if (lessonsRequestRef.current !== requestId) return;
+        // Erro ≠ curso sem aulas: lista fica vazia, mas o erro aparece
+        // com "Tentar novamente" em vez do estado vazio silencioso.
+        setLessons([]);
+        setLessonsError(err instanceof Error ? err.message : "Falha ao carregar aulas.");
         toast.error("Falha ao carregar aulas.");
       } finally {
-        setLoadingLessons(false);
+        if (lessonsRequestRef.current === requestId) setLoadingLessons(false);
       }
     }
     void loadLessons();
-  }, [selectedCourseId]);
+  }, [selectedCourseId, lessonsReload]);
+
+  const retryLessons = useCallback(() => setLessonsReload((value) => value + 1), []);
 
   const handleCreateLesson = async (e: FormEvent) => {
     e.preventDefault();
@@ -241,6 +277,11 @@ export default function AdminAulasPage() {
             <label htmlFor="aulas-curso-ativo" className="block text-xs font-bold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Selecionar Curso Ativo</label>
             {loadingCourses ? (
               <p className="text-sm text-muted-foreground dark:text-muted-foreground">Carregando cursos...</p>
+            ) : coursesError ? (
+              <p role="alert" className="text-sm font-semibold text-primary">
+                Não foi possível carregar os cursos: {coursesError}{" "}
+                <button type="button" onClick={() => setCoursesReload((value) => value + 1)} className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 px-3 py-1 font-bold hover:bg-primary/5">Tentar novamente</button>
+              </p>
             ) : (
               <select
                 id="aulas-curso-ativo"
@@ -486,6 +527,12 @@ export default function AdminAulasPage() {
               <Loader2 className="animate-spin text-primary" size={24} />
               <span>Carregando aulas...</span>
             </div>
+          ) : lessonsError ? (
+            <div className="p-12 text-center" role="alert">
+              <p className="font-semibold text-primary">Não foi possível carregar as aulas deste curso: {lessonsError}</p>
+              <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Isso não quer dizer que o curso esteja sem aulas.</p>
+              <button type="button" onClick={retryLessons} className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-primary/40 px-4 py-2 font-bold text-primary hover:bg-primary/5">Tentar novamente</button>
+            </div>
           ) : lessons.length === 0 ? (
             <div className="empty-state p-12 space-y-2">
               <BookOpen size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground" />
@@ -586,5 +633,13 @@ export default function AdminAulasPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function AdminAulasPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-muted/60 dark:bg-card/60 py-12 px-4" role="status"><p className="text-center text-sm font-semibold text-muted-foreground">Carregando aulas...</p></div>}>
+      <AdminAulasContent />
+    </Suspense>
   );
 }

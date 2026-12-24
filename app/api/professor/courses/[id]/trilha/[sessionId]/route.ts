@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { courseSessions, lessons, modules } from "@/drizzle/schema";
+import { activities, courseSessions, lessons, materials, modules } from "@/drizzle/schema";
 import { requireTeacherOrAdmin, canManageCourse } from "@/lib/admin-auth";
 import {
   isMigration0094Applied,
@@ -139,7 +139,12 @@ export async function PATCH(
   }
 }
 
-/** Exclusão suave: material/atividade ligados mantêm o vínculo histórico. */
+/**
+ * Exclusão suave da sessão SEM orfanar os itens: material/atividade
+ * ligados voltam para "sem sessão" (sessionId = null) na mesma transação.
+ * Manter o sessionId apontando para a sessão excluída fazia os itens
+ * sumirem da trilha — nem na sessão (excluída) nem entre os sem sessão.
+ */
 export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string; sessionId: string }> },
@@ -148,9 +153,20 @@ export async function DELETE(
   if (!ids) return NextResponse.json({ error: "Curso ou sessão inválidos." }, { status: 400 });
   const auth = await authorize(ids.courseId, ids.sessionId);
   if (auth.response) return auth.response;
-  await db
-    .update(courseSessions)
-    .set({ deletedAt: new Date(), updatedAt: new Date() })
-    .where(eq(courseSessions.id, ids.sessionId));
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx
+      .update(materials)
+      .set({ sessionId: null })
+      .where(and(eq(materials.sessionId, ids.sessionId), eq(materials.courseId, ids.courseId)));
+    await tx
+      .update(activities)
+      .set({ sessionId: null })
+      .where(and(eq(activities.sessionId, ids.sessionId), eq(activities.courseId, ids.courseId)));
+    await tx
+      .update(courseSessions)
+      .set({ deletedAt: now, updatedAt: now })
+      .where(and(eq(courseSessions.id, ids.sessionId), eq(courseSessions.courseId, ids.courseId)));
+  });
   return NextResponse.json({ success: true });
 }

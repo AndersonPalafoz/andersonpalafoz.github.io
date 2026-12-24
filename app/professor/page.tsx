@@ -158,8 +158,6 @@ export default async function TeacherDashboardPage() {
             level: course.level,
             category: course.category,
             modules: course.modules ?? 0,
-            isFree: course.isFree ?? true,
-            price: Number(course.price ?? 0),
           }))} />
 
           {/* Materiais Recentes */}

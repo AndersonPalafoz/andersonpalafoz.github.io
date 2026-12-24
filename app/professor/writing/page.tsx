@@ -38,16 +38,27 @@ type QueueRow = {
  */
 export default function ProfessorWritingPage() {
   const [queue, setQueue] = useState<QueueRow[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [drafts, setDrafts] = useState<Record<number, { feedback: string; rubric: WritingRubric; score: string; rewrite: boolean }>>({});
   const [savingId, setSavingId] = useState<number | null>(null);
 
   const load = async () => {
+    setLoading(true);
     try {
       const res = await fetch("/api/professor/writing", { cache: "no-store" });
-      const json = res.ok ? await res.json() : null;
-      setQueue(json?.queue ?? []);
-    } catch {
-      setQueue([]);
+      const json = await res.json().catch(() => null);
+      // Erro NÃO é fila vazia: mostrar "nenhuma entrega" numa falha de
+      // rede/servidor escondia correções pendentes do professor.
+      if (!res.ok || !Array.isArray(json?.queue)) {
+        throw new Error(json?.error || "Não foi possível carregar a fila de Writing.");
+      }
+      setQueue(json.queue);
+      setLoadError(null);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Não foi possível carregar a fila de Writing.");
+    } finally {
+      setLoading(false);
     }
   };
   useEffect(() => {
@@ -105,7 +116,15 @@ export default function ProfessorWritingPage() {
           quando não quiser julgar um critério. Nota em branco significa sem nota — nunca vira zero.
         </p>
       </header>
-      {queue === null ? (
+      {loadError ? (
+        <div role="alert" className="space-y-3 rounded-lg border border-destructive/40 bg-destructive/5 p-6">
+          <p className="text-base font-bold text-foreground">{loadError}</p>
+          <p className="text-base text-muted-foreground">A fila não foi carregada — isto não significa que não haja entregas aguardando correção.</p>
+          <Button type="button" onClick={() => void load()} disabled={loading} className="min-h-11 gap-2 text-base font-bold">
+            {loading && <Loader2 size={16} className="animate-spin" aria-hidden />} Tentar de novo
+          </Button>
+        </div>
+      ) : queue === null ? (
         <p className="flex items-center gap-2 text-base text-muted-foreground">
           <Loader2 size={18} className="animate-spin" aria-hidden /> Carregando fila…
         </p>

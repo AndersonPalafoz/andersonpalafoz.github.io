@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { lessonNotes, lessons } from "@/drizzle/schema";
+import { isVisibleNote } from "@/lib/notes";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export async function GET() {
     .limit(100);
 
   return NextResponse.json({
-    notes: notes.map((item) => ({
+    notes: notes.filter(isVisibleNote).map((item) => ({
       ...item,
       note: item.deletedByAdminAt ? "" : item.note,
     })),

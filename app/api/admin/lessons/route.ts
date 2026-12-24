@@ -3,8 +3,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getLessonPedagogy, withLessonPedagogy } from "@/lib/lesson-pedagogy";
 import { assessLessonContent } from "@/lib/lesson-content";
-import { activities, lessons, materials, modules } from "@/drizzle/schema";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { activities, courses, lessons, materials, modules } from "@/drizzle/schema";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,7 +14,31 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { courseId, moduleId, moduleTitle, title, description, videoUrl, audioUrl, duration, content, order, materialUrl, materialTitle, materialCategory, materialLevel, learningObjectives, evidenceOfLearning } = body;
     const parsedCourseId = Number(courseId);
-    if (!Number.isInteger(parsedCourseId) || parsedCourseId <= 0 || !title?.trim()) return NextResponse.json({ error: "courseId e title são obrigatórios" }, { status: 400 });
+    if (!Number.isInteger(parsedCourseId) || parsedCourseId <= 0 || typeof title !== "string" || !title.trim()) return NextResponse.json({ error: "courseId e title são obrigatórios" }, { status: 400 });
+    if (moduleTitle !== undefined && moduleTitle !== null && typeof moduleTitle !== "string") {
+      return NextResponse.json({ error: "O título do módulo é inválido." }, { status: 400 });
+    }
+    // Ordem/duração livres gravavam lixo (negativo, fração, texto virando
+    // padrão silencioso): quando informadas, precisam ser inteiros sãos.
+    const parsedDuration = duration === undefined || duration === null ? 15 : Number(duration);
+    if (!Number.isInteger(parsedDuration) || parsedDuration < 1 || parsedDuration > 1440) {
+      return NextResponse.json({ error: "A duração da aula deve ser um número inteiro de minutos entre 1 e 1440." }, { status: 400 });
+    }
+    const parsedOrder = order === undefined || order === null ? null : Number(order);
+    if (parsedOrder !== null && (!Number.isInteger(parsedOrder) || parsedOrder < 1 || parsedOrder > 10000)) {
+      return NextResponse.json({ error: "A ordem da aula deve ser um número inteiro a partir de 1." }, { status: 400 });
+    }
+    const parsedModuleId = moduleId === undefined || moduleId === null || moduleId === "" ? null : Number(moduleId);
+    if (parsedModuleId !== null && (!Number.isInteger(parsedModuleId) || parsedModuleId <= 0)) {
+      return NextResponse.json({ error: "O módulo informado é inválido." }, { status: 400 });
+    }
+
+    // Curso inexistente ou na lixeira não aceita aula nova.
+    const course = await db.query.courses.findFirst({
+      where: and(eq(courses.id, parsedCourseId), isNull(courses.deletedAt)),
+      columns: { id: true },
+    });
+    if (!course) return NextResponse.json({ error: "Curso não encontrado ou na lixeira." }, { status: 404 });
 
     const normalizedAudioUrl = typeof audioUrl === "string" ? audioUrl.trim() : "";
     if (normalizedAudioUrl && !/^learning-audio\/teacher-listening\/[1-9]\d*\/[a-zA-Z0-9-]+\.(webm|ogg|mp3|wav|mp4)$/.test(normalizedAudioUrl)) {
@@ -26,7 +50,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    let targetModule = moduleId ? await db.query.modules.findFirst({ where: and(eq(modules.id, Number(moduleId)), eq(modules.courseId, parsedCourseId)) }) : null;
+    // moduleId explícito precisa pertencer a este curso: módulo de outro
+    // curso (ou inexistente) é erro, nunca vira módulo novo em silêncio.
+    let targetModule = parsedModuleId
+      ? await db.query.modules.findFirst({ where: and(eq(modules.id, parsedModuleId), eq(modules.courseId, parsedCourseId)) })
+      : null;
+    if (parsedModuleId && !targetModule) {
+      return NextResponse.json({ error: "O módulo informado não pertence a este curso." }, { status: 400 });
+    }
     if (!targetModule && moduleTitle?.trim()) {
       targetModule = await db.query.modules.findFirst({ where: and(eq(modules.courseId, parsedCourseId), eq(modules.title, moduleTitle.trim())) });
     }
@@ -45,11 +76,11 @@ export async function POST(request: NextRequest) {
     const createdLessons = await db.insert(lessons).values({
       moduleId: targetModule.id,
       title: title.trim(),
-      description: description?.trim() || "",
-      videoUrl: videoUrl?.trim() || "",
+      description: typeof description === "string" ? description.trim() : "",
+      videoUrl: typeof videoUrl === "string" ? videoUrl.trim() : "",
       audioUrl: normalizedAudioUrl || "",
-      duration: Number.isFinite(Number(duration)) ? Number(duration) : 15,
-      order: Number.isFinite(Number(order)) && Number(order) > 0 ? Number(order) : existingLessons.length + 1,
+      duration: parsedDuration,
+      order: parsedOrder ?? existingLessons.length + 1,
       content: withLessonPedagogy(content, { learningObjectives, evidenceOfLearning }),
     }).returning();
 

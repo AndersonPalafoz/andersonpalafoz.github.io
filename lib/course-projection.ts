@@ -1,3 +1,5 @@
+import { isCourseFree } from "@/lib/course-pricing";
+
 /**
  * Projeções mínimas de curso para respostas ao aluno/comprador.
  * Nunca incluir Drive, Stripe, redirect externo, syllabus interno ou
@@ -27,7 +29,8 @@ export function projectCourseForLearner(course: CourseProjectionInput) {
     category: course.category ?? null,
     instructor: course.instructor ?? null,
     modality: course.modality ?? null,
-    isFree: course.isFree ?? null,
+    // Normalizado pelo critério único: preço > 0 é pago mesmo com isFree=true.
+    isFree: isCourseFree(course),
     price: course.price ?? null,
     imageUrl: course.imageUrl ?? null,
     courseType: course.courseType ?? null,

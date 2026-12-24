@@ -944,6 +944,39 @@ export const lessonNotes = pgTable(
 );
 export type LessonNote = typeof lessonNotes.$inferSelect;
 
+/**
+ * Vocabulário pessoal do aluno (palavra clicável + flashcards).
+ * Antes vivia só no localStorage do aparelho; a tabela guarda a lista
+ * na conta para valer em qualquer aparelho. Migração 0099 (preparada,
+ * aplicar com PITR antes de depender dela — o cliente mantém a lista
+ * local como reserva enquanto a tabela não existe).
+ */
+export const userVocabulary = pgTable(
+  "user_vocabulary",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    word: varchar("word", { length: 80 }).notNull(),
+    translationPt: varchar("translation_pt", { length: 200 }),
+    definition: text("definition"),
+    sentence: varchar("sentence", { length: 240 }),
+    savedAt: timestamp("saved_at").defaultNow().notNull(),
+    dueAt: timestamp("due_at").defaultNow().notNull(),
+    reviews: integer("reviews").default(0).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+  },
+  table => ({
+    userWordIdentity: uniqueIndex("user_vocabulary_user_word_idx").on(
+      table.userId,
+      table.word
+    ),
+  })
+);
+export type UserVocabulary = typeof userVocabulary.$inferSelect;
+
 export const courseReviews = pgTable(
   "course_reviews",
   {

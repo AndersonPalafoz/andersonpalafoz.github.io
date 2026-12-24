@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { activities, courses, userActivityProgress, users, writingAttempts } from "@/drizzle/schema";
 import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { getTeacherManagedCourseIds } from "@/lib/course-access";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { parseOptionalWritingScore, parseWritingRubric } from "@/lib/writing";
 
@@ -14,7 +16,18 @@ export async function GET() {
     const session = await requireTeacherOrAdmin();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const rows = await db
+    // Escopo ANTES do limite: filtrar depois do limit(200) fazia a fila do
+    // professor sumir quando havia 200 entregas mais recentes de outros
+    // cursos. Admin vê tudo; professor, só os cursos vinculados por oferta.
+    const managedCourseIds = isAdminRole(session.user.role)
+      ? null
+      : await getTeacherManagedCourseIds(session.user.id);
+    if (managedCourseIds !== null && managedCourseIds.length === 0) {
+      return NextResponse.json({ queue: [] }, noStore);
+    }
+
+    const statusFilter = inArray(writingAttempts.status, ["submitted", "rewrite_requested", "feedback"]);
+    const queue = await db
       .select({
         attempt: writingAttempts,
         studentName: users.name,
@@ -28,23 +41,13 @@ export async function GET() {
       .innerJoin(users, eq(users.id, writingAttempts.userId))
       .innerJoin(activities, eq(activities.id, writingAttempts.activityId))
       .innerJoin(courses, eq(courses.id, activities.courseId))
-      .where(inArray(writingAttempts.status, ["submitted", "rewrite_requested", "feedback"]))
-      .orderBy(desc(writingAttempts.submittedAt))
+      .where(managedCourseIds === null ? statusFilter : and(statusFilter, inArray(activities.courseId, managedCourseIds)))
+      .orderBy(
+        sql`CASE ${writingAttempts.status} WHEN 'submitted' THEN 0 WHEN 'rewrite_requested' THEN 1 ELSE 2 END`,
+        desc(writingAttempts.submittedAt),
+      )
       .limit(200);
 
-    // Professor só vê cursos que gerencia (vínculo explícito); admin vê tudo.
-    const manageable = new Map<number, boolean>();
-    const queue = [];
-    for (const row of rows) {
-      if (!manageable.has(row.courseId)) {
-        manageable.set(row.courseId, await canManageCourse(session, row.courseId));
-      }
-      if (manageable.get(row.courseId)) queue.push(row);
-    }
-    queue.sort((a, b) => {
-      const rank = (status: string) => (status === "submitted" ? 0 : status === "rewrite_requested" ? 1 : 2);
-      return rank(a.attempt.status) - rank(b.attempt.status);
-    });
     return NextResponse.json({ queue }, noStore);
   } catch (error) {
     console.error("Error listing writing queue:", error);

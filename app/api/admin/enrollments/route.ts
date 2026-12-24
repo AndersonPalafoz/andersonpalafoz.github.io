@@ -113,6 +113,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Aluno não encontrado ou não disponível para matrícula." }, { status: 404 });
     }
 
+    // Aluno recusado não entra: aprovação recusada bloqueia matrícula e
+    // reativação até a situação da conta mudar.
+    if (student.approvalStatus === "rejected") {
+      return NextResponse.json({ error: "Este aluno foi recusado e não pode ser matriculado. Reveja a aprovação da conta antes de matricular." }, { status: 403 });
+    }
+
     if (!course) {
       return NextResponse.json({ error: "Curso não encontrado ou arquivado." }, { status: 404 });
     }
@@ -128,10 +134,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Este aluno já está matriculado neste curso." }, { status: 409 });
     }
 
+    // Reativar preserva progresso e conclusão: desvincular/reativar não
+    // apaga o histórico que o modal promete manter.
     enrollment = await db.transaction(async (tx) => {
       const rows = existing
         ? await tx.update(enrollments)
-            .set({ status: "active", progress: 0, completedAt: null, enrolledAt: new Date() })
+            .set({ status: "active", enrolledAt: new Date() })
             .where(eq(enrollments.id, existing.id))
             .returning()
         : await tx.insert(enrollments)
@@ -150,7 +158,7 @@ export async function POST(request: Request) {
       details: `${action === ADMIN_AUDIT_ACTIONS.RESTORE ? "Matrícula reativada" : "Aluno matriculado"} no curso "${course.title}".`,
     });
 
-    return NextResponse.json({ enrollment: enrollment[0], message: existing ? "Matrícula reativada com progresso zerado." : "Aluno matriculado com sucesso." }, { status: existing ? 200 : 201 });
+    return NextResponse.json({ enrollment: enrollment[0], message: existing ? "Matrícula reativada com o progresso preservado." : "Aluno matriculado com sucesso." }, { status: existing ? 200 : 201 });
   } catch (error) {
     console.error("Erro ao criar matrícula administrativa:", error);
     return NextResponse.json({ error: "Não foi possível concluir a matrícula." }, { status: 500 });
@@ -165,8 +173,10 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Acesso restrito ao super-admin." }, { status: 403 });
     }
 
-    const body = await request.json();
-    const enrollmentId = parsePositiveInteger(body?.enrollmentId);
+    const body = await request.json().catch(() => ({}));
+    // DELETE com corpo pode ser descartado por proxy/navegador: a query
+    // string é o caminho principal e o corpo fica como compatibilidade.
+    const enrollmentId = parsePositiveInteger(new URL(request.url).searchParams.get("enrollmentId") ?? body?.enrollmentId);
     if (!enrollmentId) {
       return NextResponse.json({ error: "Matrícula inválida." }, { status: 400 });
     }
@@ -187,12 +197,14 @@ export async function DELETE(request: Request) {
     }
 
     if (row[0].enrollment.status === "cancelled") {
-      return NextResponse.json({ error: "Esta matrícula já está desvinculada." }, { status: 409 });
+      // Idempotente: repetir o desvincular (toque duplo, retry) confirma
+      // o estado em vez de acusar erro e travar a exclusão do curso.
+      return NextResponse.json({ enrollment: row[0].enrollment, message: "Aluno já estava desvinculado deste curso." });
     }
 
     const cancelled = await db.transaction(async (tx) => {
       const rows = await tx.update(enrollments)
-        .set({ status: "cancelled", progress: 0, completedAt: null })
+        .set({ status: "cancelled" })
         .where(eq(enrollments.id, enrollmentId))
         .returning();
       await mirrorOfferStudentStatus(tx, {

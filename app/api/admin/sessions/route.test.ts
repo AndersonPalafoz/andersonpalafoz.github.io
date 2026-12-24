@@ -44,6 +44,8 @@ vi.mock("@/lib/db", () => ({
       courseOffers: { findFirst: mocks.offerFindFirst },
     },
     insert: mocks.insert,
+    transaction: async (callback: (tx: unknown) => Promise<unknown>) =>
+      callback({ insert: mocks.insert }),
     select: mocks.select,
     selectDistinct: mocks.selectDistinct,
   },

@@ -12,7 +12,7 @@ describe("Profile Learning History & Certificates Component", () => {
     expect(componentSource).toContain("/api/user/certificates");
     expect(componentSource).toContain("Baixar PDF");
     expect(componentSource).toContain("CertificateShareButton");
-    expect(historyRouteSource).toContain("getUserEnrollments(dbUser.id)");
+    expect(historyRouteSource).toContain("getUserEnrollments(dbUser.id, { includeInactive: true })");
     expect(historyRouteSource).toContain("enrollments,");
   });
 });

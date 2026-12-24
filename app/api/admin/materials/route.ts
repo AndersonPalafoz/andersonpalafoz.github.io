@@ -72,16 +72,34 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const mode = searchParams.get("mode");
-    const parsedOfferId = Number(searchParams.get("offerId"));
-    const offerId = Number.isInteger(parsedOfferId) && parsedOfferId > 0 ? parsedOfferId : null;
+    const rawOfferId = searchParams.get("offerId");
+    const parsedOfferId = rawOfferId === null ? null : Number(rawOfferId);
+    if (rawOfferId !== null && (!Number.isInteger(parsedOfferId) || parsedOfferId! <= 0)) {
+      return NextResponse.json({ error: "Oferta inválida." }, { status: 400 });
+    }
+    const offerId = parsedOfferId;
     const selectedOffer = offerId ? await db.query.courseOffers.findFirst({
       where: and(eq(courseOffers.id, offerId), isNull(courseOffers.deletedAt)),
       columns: { courseId: true },
     }) : null;
     if (offerId && !selectedOffer) return NextResponse.json({ error: "Oferta não encontrada ou arquivada." }, { status: 404 });
+    if (selectedOffer && !isGlobalAdmin(admin) && !(await canManageCourse(admin, selectedOffer.courseId))) {
+      return NextResponse.json({ error: "Você não tem acesso a esta oferta." }, { status: 403 });
+    }
     const materials = mode === "trash" ? await getTrashMaterials(scopeId) : await getMaterials(scopeId);
     const scopedMaterials = selectedOffer ? materials.filter((material: { courseId?: number | null }) => material.courseId === selectedOffer.courseId) : materials;
-    return NextResponse.json(scopedMaterials);
+    // Projeção mínima da tela: IDs do Stripe e autoria interna não vão
+    // para o navegador (professor incluído).
+    return NextResponse.json(scopedMaterials.map((material: Record<string, unknown>) => ({
+      id: material.id, title: material.title, description: material.description,
+      category: material.category, level: material.level, fileUrl: material.fileUrl,
+      lessonId: material.lessonId, downloads: material.downloads, isPublic: material.isPublic,
+      courseId: material.courseId, sessionId: material.sessionId, phase: material.phase,
+      audience: material.audience, kind: material.kind, version: material.version,
+      printInClass: material.printInClass, downloadable: material.downloadable,
+      altText: material.altText, price: isGlobalAdmin(admin) ? material.price : null,
+      createdAt: material.createdAt, updatedAt: material.updatedAt, deletedAt: material.deletedAt,
+    })));
   } catch (error) {
     console.error("Error fetching materials:", error);
     return NextResponse.json({ error: "Não foi possível carregar os materiais." }, { status: 500 });

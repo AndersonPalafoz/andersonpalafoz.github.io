@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { createTablePdf, downloadPdf } from "@/lib/pdf-export";
 import { useModalA11y } from "@/components/use-modal-a11y";
+import { safeTaskAttachmentUrl } from "@/lib/task-metadata";
 import { buildTasksCsv, getTasksExportFilename, TASK_EXPORT_HEADERS, type TaskExportRow } from "@/lib/task-export";
 
 interface SubTask {
@@ -86,7 +87,7 @@ export default function TeacherTasksPage() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTagFilter, setSelectedTagFilter] = useState("all");
-  const [sortBy, setSortBy] = useState<"dueDate" | "title" | "recent">("dueDate");
+  const [sortBy, setSortBy] = useState<"dueDate" | "title" | "recent" | "manual">("dueDate");
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const deletePanelRef = useModalA11y(deleteModalOpen, () => { if (!deleting) setDeleteModalOpen(false); });
@@ -109,6 +110,7 @@ export default function TeacherTasksPage() {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [exportingFormat, setExportingFormat] = useState<"csv" | "pdf" | null>(null);
   const [offersError, setOffersError] = useState(false);
+  const [coursesError, setCoursesError] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -123,14 +125,29 @@ export default function TeacherTasksPage() {
     try {
       setLoading(true);
       setLoadError(null);
-      const [coursesRes, actRes, offersRes] = await Promise.all([fetch("/api/professor/courses"), fetch(taskEndpoint, { cache: "no-store" }), fetch("/api/course-offers", { cache: "no-store" })]);
-      const coursesJson = await coursesRes.json().catch(() => ({}));
-      const offersJson = await offersRes.json().catch(() => ({}));
-      if (!coursesRes.ok) throw new Error(coursesJson.error || "Não foi possível carregar os cursos.");
-      setCourses(Array.isArray(coursesJson) ? coursesJson : coursesJson.courses || []);
-      if (offersRes.ok) { setOffers(Array.isArray(offersJson) ? offersJson : offersJson.offers || []); setOffersError(false); } else { setOffersError(true); }
-      if (actRes.ok) {
-        const actJson = await actRes.json().catch(() => { throw new Error("A resposta das tarefas veio incompleta. Tente novamente."); });
+      // Cursos/ofertas alimentam seletores; falha neles não pode esconder
+      // tarefas que carregaram (erro parcial, com retry próprio).
+      const [coursesResult, actRes, offersResult] = await Promise.allSettled([
+        fetch("/api/professor/courses", { cache: "no-store" }),
+        fetch(taskEndpoint, { cache: "no-store" }),
+        fetch("/api/course-offers", { cache: "no-store" }),
+      ]);
+      if (coursesResult.status === "fulfilled") {
+        const coursesJson = await coursesResult.value.json().catch(() => ({}));
+        const loadedCourses = Array.isArray(coursesJson) ? coursesJson : coursesJson.courses;
+        if (coursesResult.value.ok && Array.isArray(loadedCourses)) { setCourses(loadedCourses); setCoursesError(false); }
+        else setCoursesError(true);
+      } else setCoursesError(true);
+      if (offersResult.status === "fulfilled") {
+        const offersJson = await offersResult.value.json().catch(() => ({}));
+        const loadedOffers = Array.isArray(offersJson) ? offersJson : offersJson.offers;
+        if (offersResult.value.ok && Array.isArray(loadedOffers)) { setOffers(loadedOffers); setOffersError(false); }
+        else setOffersError(true);
+      } else setOffersError(true);
+      if (actRes.status === "rejected") throw new Error("Não foi possível carregar as tarefas.");
+      const actResponse = actRes.value;
+      if (actResponse.ok) {
+        const actJson = await actResponse.json().catch(() => { throw new Error("A resposta das tarefas veio incompleta. Tente novamente."); });
         const list = (actJson.activities || actJson || []).map((a: any) => ({
           ...a,
           tag: typeof a.tag === "string" ? a.tag : null,
@@ -143,7 +160,7 @@ export default function TeacherTasksPage() {
         list.forEach((a: Activity) => { initialExpanded[a.id] = true; });
         setExpandedCards(initialExpanded);
       } else {
-        const errorJson = await actRes.json().catch(() => ({}));
+        const errorJson = await actResponse.json().catch(() => ({}));
         throw new Error(errorJson.error || "Não foi possível carregar as tarefas.");
       }
     } catch (err) {
@@ -188,11 +205,12 @@ export default function TeacherTasksPage() {
   };
 
   const handleAddFormAttachment = () => {
-    if (!newAttachmentName.trim() || !newAttachmentUrl.trim()) {
-      toast.error("Informe o nome e o link/URL do anexo.");
+    const safeUrl = safeTaskAttachmentUrl(newAttachmentUrl);
+    if (!newAttachmentName.trim() || !safeUrl) {
+      toast.error("Informe o nome e um link seguro começando com https://.");
       return;
     }
-    setFormAttachments([...formAttachments, { id: Date.now().toString(), name: newAttachmentName.trim(), url: newAttachmentUrl.trim() }]);
+    setFormAttachments([...formAttachments, { id: Date.now().toString(), name: newAttachmentName.trim(), url: safeUrl }]);
     setNewAttachmentName("");
     setNewAttachmentUrl("");
   };
@@ -256,7 +274,8 @@ export default function TeacherTasksPage() {
   const startEdit = (act: Activity) => {
     setEditingId(act.id);
     setEditTitle(act.title);
-    setEditDueDate(act.dueDate ? new Date(act.dueDate).toISOString().slice(0, 16) : "");
+    const due = act.dueDate ? new Date(act.dueDate) : null;
+    setEditDueDate(due && !Number.isNaN(due.getTime()) ? `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-${String(due.getDate()).padStart(2, "0")}T${String(due.getHours()).padStart(2, "0")}:${String(due.getMinutes()).padStart(2, "0")}` : "");
     setEditTag(act.tag || "");
     setEditStatus(act.status === "completed" ? "completed" : "pending");
   };
@@ -287,6 +306,7 @@ export default function TeacherTasksPage() {
   };
 
   const saveEdit = async (id: number) => {
+    if (!editTitle.trim()) { toast.error("Informe o título da tarefa."); return; }
     try {
       const res = await fetch(taskEndpoint, {
         method: "PUT",
@@ -341,7 +361,9 @@ export default function TeacherTasksPage() {
   const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
     if (draggedIndex === null || draggedIndex === index) return;
-    const updated = [...activitiesList];
+    // Índices vêm da lista exibida em ordem manual; operar na lista crua
+    // (ordenada por criação) movia a tarefa errada.
+    const updated = [...activitiesList].sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) || a.id - b.id);
     const itemMoved = updated.splice(draggedIndex, 1)[0];
     updated.splice(index, 0, itemMoved);
     setDraggedIndex(index);
@@ -396,7 +418,11 @@ export default function TeacherTasksPage() {
     }
 
     if (sortBy === "title") {
-      list.sort((a, b) => a.title.localeCompare(b.title));
+      list.sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+    } else if (sortBy === "manual") {
+      list.sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) || a.id - b.id);
+    } else if (sortBy === "recent") {
+      list.sort((a, b) => b.id - a.id);
     } else if (sortBy === "dueDate") {
       list.sort((a, b) => {
         const dateA = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
@@ -497,6 +523,13 @@ export default function TeacherTasksPage() {
           </div>
         )}
 
+        {coursesError && !loadError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary/5 p-4 text-base font-semibold text-primary">
+            <span>Não foi possível carregar os cursos do seletor. As tarefas continuam visíveis; criar tarefa geral fica indisponível até recarregar.</span>
+            <button type="button" onClick={() => void fetchData()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button>
+          </div>
+        )}
+
         {/* Barra de Progresso Geral */}
         <div className={`p-5 sm:p-6 rounded-lg border shadow-sm space-y-3 bg-white border-border dark:bg-muted`}>
           <div className="flex flex-wrap justify-between items-center gap-2 text-base font-bold">
@@ -551,12 +584,12 @@ export default function TeacherTasksPage() {
                   <select
                     id="task-course"
                     required
-                    disabled={Boolean(offerId || classId)}
+                    disabled={Boolean(offerId || classId) || coursesError}
                     value={formData.courseId}
                   onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
                   className={`w-full h-11 px-4 rounded-lg border text-sm outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
                 >
-                  <option value="">Selecione o Curso...</option>
+                  <option value="">{coursesError ? "Cursos indisponíveis — tente novamente" : courses.length ? "Selecione o Curso..." : "Nenhum curso vinculado"}</option>
                   {courses.map((c) => (
                     <option key={c.id} value={c.id}>{c.title}</option>
                   ))}
@@ -573,6 +606,13 @@ export default function TeacherTasksPage() {
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
                   className={`w-full h-11 px-4 rounded-lg border text-sm outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white`}
                 />
+              </div>
+
+              <div>
+                <label htmlFor="task-type" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Tipo da tarefa *</label>
+                <select id="task-type" required value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="w-full h-11 px-4 rounded-lg border text-base outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white">
+                  <option value="assignment">Tarefa</option><option value="exercise">Exercício</option><option value="quiz">Quiz</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="writing">Writing</option>
+                </select>
               </div>
 
               <div>
@@ -725,6 +765,8 @@ export default function TeacherTasksPage() {
             >
               <option value="dueDate">Ordenar por Prazo</option>
               <option value="title">Ordenar por Título</option>
+              <option value="recent">Mais recentes</option>
+              <option value="manual">Ordem manual (arrastar)</option>
             </select>
           </div>
         </div>
@@ -760,7 +802,7 @@ export default function TeacherTasksPage() {
               return (
                 <div
                   key={act.id}
-                  draggable={editingId !== act.id && !searchQuery.trim() && filterStatus === "all" && selectedTagFilter === "all"}
+                  draggable={editingId !== act.id && sortBy === "manual" && !searchQuery.trim() && filterStatus === "all" && selectedTagFilter === "all"}
                   onDragStart={() => handleDragStart(index)}
                   onDragOver={(e) => handleDragOver(e, index)}
                   onDragEnd={handleDragEnd}

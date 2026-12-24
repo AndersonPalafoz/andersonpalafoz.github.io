@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Trash2, Edit2, Plus, Download, ArrowLeft, Loader2, FileText } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -52,6 +52,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
   // e falhar não pode mostrar o contador/lista do filtro anterior.
   const materialsLoaded = materialsLoadedFilter === offerFilter;
   const [errorDetails, setErrorDetails] = useState<HttpErrorDescription | null>(null);
+  const materialsRequestRef = useRef(0);
+  const trashRequestRef = useRef(0);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState({
@@ -86,6 +88,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
   useEffect(() => { loadOffers(); }, [loadOffers]);
 
   const fetchMaterials = useCallback(async () => {
+    const requestId = ++materialsRequestRef.current;
     try {
       setLoading(true);
       const query = offerFilter !== "all" ? `?offerId=${encodeURIComponent(offerFilter)}` : "";
@@ -96,34 +99,40 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
         setErrorDetails(details);
         throw new Error(details.message);
       }
-      setMaterials(Array.isArray(data) ? data : data.materials || []);
+      const loaded = Array.isArray(data) ? data : data.materials;
+      if (!Array.isArray(loaded)) throw new Error("A resposta dos materiais veio incompleta. Tente novamente.");
+      if (requestId !== materialsRequestRef.current) return;
+      setMaterials(loaded);
       setMaterialsLoadedFilter(offerFilter);
       setError(null);
       setErrorDetails(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro desconhecido");
+      if (requestId === materialsRequestRef.current) setError(err instanceof Error ? err.message : "Erro desconhecido");
     } finally {
-      setLoading(false);
+      if (requestId === materialsRequestRef.current) setLoading(false);
     }
   }, [offerFilter]);
 
   const fetchTrash = useCallback(async () => {
+    const requestId = ++trashRequestRef.current;
     try {
       setLoadingTrash(true);
       const res = await fetch("/api/admin/materials?mode=trash", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const details = describeHttpError(res.status, data.error);
-        setErrorDetails(details);
         throw new Error(details.message);
       }
-      setTrashMaterials(Array.isArray(data) ? data : data.materials || []);
+      const loaded = Array.isArray(data) ? data : data.materials;
+      if (!Array.isArray(loaded)) throw new Error("A resposta da lixeira veio incompleta. Tente novamente.");
+      if (requestId !== trashRequestRef.current) return;
+      setTrashMaterials(loaded);
       setTrashLoaded(true);
       setTrashError(null);
     } catch (err) {
-      setTrashError(err instanceof Error ? err.message : "Não foi possível carregar a lixeira de materiais.");
+      if (requestId === trashRequestRef.current) setTrashError(err instanceof Error ? err.message : "Não foi possível carregar a lixeira de materiais.");
     } finally {
-      setLoadingTrash(false);
+      if (requestId === trashRequestRef.current) setLoadingTrash(false);
     }
   }, []);
 
@@ -374,6 +383,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full h-12 rounded-xl border border-border bg-background px-4 text-sm text-foreground font-semibold focus:ring-2 focus:ring-brand-600 outline-none"
                   >
+                    {!["Worksheets", "Slides", "Áudios", "Artigos", "Infográficos"].includes(formData.category) && <option value={formData.category}>{formData.category} (atual)</option>}
                     <option value="Worksheets">Worksheets</option>
                     <option value="Slides">Slides</option>
                     <option value="Áudios">Áudios & Podcasts</option>
@@ -388,6 +398,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                     onChange={(e) => setFormData({ ...formData, level: e.target.value })}
                     className="w-full h-12 rounded-xl border border-border bg-background px-4 text-sm text-foreground font-semibold focus:ring-2 focus:ring-brand-600 outline-none"
                   >
+                    {!["A1", "A2", "B1", "B2", "C1", "C2"].includes(formData.level) && <option value={formData.level}>{formData.level} (atual)</option>}
                     <option value="A1">Básico · A1</option>
                     <option value="A2">Básico · A2</option>
                     <option value="B1">Intermediário · B1</option>
@@ -540,8 +551,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
               <p className="text-xs text-muted-foreground mt-1">{activeTab === "materials" ? "Gerencie os recursos de apoio para os alunos." : isProfessor ? "Seus materiais arquivados podem ser restaurados. Exclusão definitiva é apenas da administração." : "Materiais arquivados que podem ser restaurados ou excluídos permanentemente."}</p>
             </div>
             <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground" htmlFor="materials-offer-filter">Oferta / Coorte
-              <select id="materials-offer-filter" value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} className="min-h-11 max-w-full rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground">
-                <option value="all">Todos os contextos</option>
+              <select id="materials-offer-filter" value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} disabled={offersError} className="min-h-11 w-full max-w-full rounded-xl border border-border bg-background px-3 text-base font-bold text-foreground disabled:opacity-60 sm:w-auto">
+                <option value="all">{offersError ? "Ofertas indisponíveis" : "Todos os contextos"}</option>
                 {offers.filter((offer) => !offer.deletedAt).map((offer) => <option key={offer.id} value={offer.id}>{offer.offerName} · {offer.academicTerm}</option>)}
               </select>
             </label>
@@ -599,7 +610,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                     </div>
 
                     <div className="flex items-center gap-3">
-                      {mat.fileUrl && (
+                      {mat.fileUrl && (/^https:\/\//i.test(mat.fileUrl) || mat.fileUrl.startsWith("/")) && (
                         <a
                           href={mat.fileUrl}
                           target="_blank"

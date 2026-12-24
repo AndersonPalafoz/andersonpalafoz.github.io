@@ -99,11 +99,22 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   if (!offerId) return NextResponse.json({ error: "ID de oferta inválido." }, { status: 400 });
   if (!await canManageCourseOffer(session, offerId)) return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
   const body = await request.json().catch(() => ({}));
-  const studentId = Number(body.studentId);
+  const studentId = Number(new URL(request.url).searchParams.get("studentId") ?? body.studentId);
   if (!Number.isInteger(studentId) || studentId <= 0) return NextResponse.json({ error: "studentId inválido." }, { status: 400 });
-  const [student] = await db.delete(courseOfferStudents)
-    .where(and(eq(courseOfferStudents.id, studentId), eq(courseOfferStudents.offerId, offerId)))
-    .returning();
+  // Desvincular preserva o histórico: cancela a matrícula da turma e
+  // espelha na matrícula do curso. Apagar a linha deixava a matrícula
+  // legada ativa e a exclusão definitiva do curso seguia bloqueada.
+  const student = await db.transaction(async (tx) => {
+    const [updated] = await tx.update(courseOfferStudents)
+      .set({ status: "cancelled", updatedAt: new Date() })
+      .where(and(eq(courseOfferStudents.id, studentId), eq(courseOfferStudents.offerId, offerId)))
+      .returning();
+    if (updated?.userId) {
+      const offer = await tx.query.courseOffers.findFirst({ where: eq(courseOffers.id, offerId) });
+      if (offer) await mirrorEnrollmentStatus(tx, { userId: updated.userId, courseId: offer.courseId, status: "cancelled" });
+    }
+    return updated;
+  });
   if (!student) return NextResponse.json({ error: "Matrícula não encontrada." }, { status: 404 });
-  return NextResponse.json({ student });
+  return NextResponse.json({ student, message: "Aluno desvinculado da turma com sucesso." });
 }

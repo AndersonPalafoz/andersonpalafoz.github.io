@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { lessonNotes } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
+import { isVisibleNote } from "@/lib/notes";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -14,7 +15,7 @@ export async function GET() {
   const auth = await requireApprovedUser();
   if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
   const userId = auth.user.id;
-  const notes = await db.query.lessonNotes.findMany({ where: eq(lessonNotes.userId, userId), with: { lesson: true }, orderBy: (table, { desc }) => desc(table.updatedAt) });
+  const notes = (await db.query.lessonNotes.findMany({ where: eq(lessonNotes.userId, userId), with: { lesson: true }, orderBy: (table, { desc }) => desc(table.updatedAt) })).filter(isVisibleNote);
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);

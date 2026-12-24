@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 import { users } from "@/drizzle/schema";
 import { db, getCourseById, getLessonsByModule, getModuleById } from "@/lib/db";
-import { hasCourseContentAccess } from "@/lib/course-access";
+import { hasCourseContentAccess, isExternalCourse } from "@/lib/course-access";
 
 export async function GET(
   _request: unknown,
@@ -37,9 +37,14 @@ export async function GET(
       : null;
     const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" && !user.mustChangePassword ? user : null;
     const hasAccess = await hasCourseContentAccess(
-      activeUser ? { id: activeUser.id, role: activeUser.role } : null,
+      activeUser ? { id: activeUser.id, role: activeUser.role, approvalStatus: activeUser.approvalStatus, deletedAt: activeUser.deletedAt } : null,
       course
     );
+
+    // Curso externo sem vínculo: nem a prévia de títulos sai.
+    if (!hasAccess && isExternalCourse(course)) {
+      return NextResponse.json({ error: "Este curso externo exige autorização." }, { status: 403 });
+    }
 
     if (!hasAccess) {
       return NextResponse.json(

@@ -9,6 +9,7 @@ import { notifyStudentAndTeacher } from "@/lib/email";
 import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
 import { projectCourseForLearner } from "@/lib/course-projection";
+import { isCourseFree } from "@/lib/course-pricing";
 
 export async function POST(request: Request) {
   try {
@@ -100,9 +101,10 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: CLOSED_ENROLLMENT_MESSAGE }, { status: 403 });
       }
     }
-    const isCourseFree = courseRecord.isFree === true && Number(courseRecord.price || 0) <= 0;
+    // Critério único (lib/course-pricing): preço > 0 é pago, mesmo com isFree=true.
+    const courseIsFree = isCourseFree(courseRecord);
 
-    if (!isCourseFree) {
+    if (!courseIsFree) {
       const [grant, purchase] = await Promise.all([
         db.query.manualAccessGrants.findFirst({ where: and(eq(manualAccessGrants.userId, userId), eq(manualAccessGrants.courseId, courseId)) }),
         db.query.coursePurchases.findFirst({ where: and(eq(coursePurchases.userId, userId), eq(coursePurchases.courseId, courseId)) }),

@@ -24,7 +24,14 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     if (!courseId) return NextResponse.json({ error: "ID do curso inválido" }, { status: 400 });
     if (!(await canManageCourse(session, courseId))) return NextResponse.json({ error: "Acesso restrito a este curso." }, { status: 403 });
 
-    const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
+    // Projeção mínima: devolver o curso cru vazava googleDriveLinks e os
+    // IDs do Stripe para qualquer professor vinculado (a listagem de
+    // cursos já removia esses campos; aqui não). A tela de módulos só usa
+    // a lista de módulos e a identidade do curso.
+    const course = await db.query.courses.findFirst({
+      where: eq(courses.id, courseId),
+      columns: { id: true, title: true, level: true, category: true, modules: true },
+    });
     if (!course) return NextResponse.json({ error: "Curso não encontrado" }, { status: 404 });
 
     const courseModules = await db.query.modules.findMany({

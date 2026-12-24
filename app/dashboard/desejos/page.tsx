@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { toast } from "sonner";
 import { SavedMaterialsSection } from "@/components/saved-materials-section";
+import { isCourseFree } from "@/lib/course-pricing";
 
 type WishlistCourse = {
   id: number;
@@ -25,7 +26,7 @@ type WishlistItem = {
 };
 
 function formatPrice(course: WishlistCourse) {
-  return course.isFree
+  return isCourseFree(course)
     ? "Gratuito"
     : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(course.price || 0));
 }
@@ -174,7 +175,7 @@ export default function WishlistPage() {
                   </Button>
                   <Button asChild size="sm" className="min-h-11 gap-1 rounded-lg bg-primary text-base text-white hover:bg-[#8F0E15]">
                     <Link href={`/cursos/${course.id}`}>
-                      {course.isFree ? "Ver curso" : "Comprar Agora"} <ShoppingCart size={14} aria-hidden="true" />
+                      {isCourseFree(course) ? "Ver curso" : "Comprar Agora"} <ShoppingCart size={14} aria-hidden="true" />
                     </Link>
                   </Button>
                 </div>

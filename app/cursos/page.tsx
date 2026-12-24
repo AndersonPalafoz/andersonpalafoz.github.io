@@ -13,6 +13,7 @@ import { getCourses, db } from "@/lib/db";
 import { coursePurchases, enrollments, users, wishlistItems, courseOffers } from "@/drizzle/schema";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
+import { isCourseFree } from "@/lib/course-pricing";
 import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { unstable_cache } from "next/cache";
@@ -243,11 +244,13 @@ export default async function CursosPage() {
                 description: curso.description,
                 modules: curso.modules,
                 imageUrl: curso.imageUrl,
-                isFree: curso.isFree,
+                isFree: isCourseFree(curso),
                 price: curso.price,
                 category: curso.category,
                 courseType: curso.courseType,
-                externalRedirectUrl: curso.externalRedirectUrl,
+                // Só o fato, nunca a URL: o endereço do ambiente externo
+                // só aparece para quem tem acesso, na página do curso.
+                hasExternalEnvironment: Boolean(curso.externalRedirectUrl),
                 syncModality: curso.syncModality,
                 purpose: curso.purpose,
                 espArea: curso.espArea,

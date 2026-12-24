@@ -36,7 +36,8 @@ describe("reflexão e anotação preenchidas são aceitas (vazio também)", () =
 
   it("anotação grava com upsert atômico e devolve o texto salvo", () => {
     const notes = read("app/api/notes/route.ts");
-    expect(notes).toContain("normalizeLessonText");
+    expect(notes).toContain("decideNoteSave");
+    expect(read("lib/notes.ts")).toContain("normalizeLessonText");
     expect(notes).toContain("onConflictDoUpdate");
     expect(notes).not.toContain("noteText.length > 10000");
   });

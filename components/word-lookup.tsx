@@ -19,6 +19,7 @@ import {
 import {
   loadVocabulary,
   storeVocabulary,
+  syncVocabularyWithServer,
   upsertVocabulary,
   vocabularyNoteLine,
 } from "@/lib/vocabulary";
@@ -228,8 +229,13 @@ export function WordLookup({
       definition: mainDefinition?.definition,
       sentence,
     };
-    storeVocabulary(upsertVocabulary(loadVocabulary(), item));
+    const next = upsertVocabulary(loadVocabulary(), item);
+    storeVocabulary(next);
     setSavedWord(result.word);
+    // Conta no servidor quando responder; aparelho é a reserva.
+    void syncVocabularyWithServer(next).then((merged) => {
+      if (merged) storeVocabulary(merged);
+    });
     await onSaveVocabulary?.(vocabularyNoteLine(item));
   };
 
