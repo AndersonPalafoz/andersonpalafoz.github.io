@@ -1,13 +1,13 @@
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
 import { createSpeakingAttempt, db, getSpeakingAttempts } from "@/lib/db";
-import { activities, courses, eventLogs, userActivityProgress } from "@/drizzle/schema";
+import { activities, courses, eventLogs, speakingAttempts, userActivityProgress } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
-import { createSignedLearningAudioUrl, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
+import { createSignedLearningAudioUrl, deleteLearningAudio, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
 
 async function signedAttempt<T extends { userId: number; audioResponseUrl: string; teacherAudioFeedbackUrl: string | null }>(attempt: T) {
   const audioPath = getLearningAudioObjectPath(attempt.audioResponseUrl);
@@ -32,7 +32,16 @@ export async function GET(request: NextRequest) {
     if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
     const user = auth.user;
     const attempts = await getSpeakingAttempts(user.id, activityId);
-    return NextResponse.json({ attempts: await Promise.all(attempts.map(signedAttempt)) }, { headers: { "Cache-Control": "private, no-store" } });
+    // A nota mora no progresso da atividade (tentativa mais recente).
+    // Nota vazia continua null — nunca vira 0.
+    const progress = await db.query.userActivityProgress.findFirst({
+      where: (table) => and(eq(table.userId, user.id), eq(table.activityId, activityId)),
+    });
+    return NextResponse.json({
+      attempts: await Promise.all(attempts.map(signedAttempt)),
+      score: progress?.score ?? null,
+      status: progress?.status ?? null,
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Error listing speaking attempts:", error);
     return NextResponse.json({ error: "Não foi possível carregar o histórico de Speaking." }, { status: 500 });
@@ -92,7 +101,7 @@ export async function POST(request: NextRequest) {
     if (currentProgress) {
       await db.update(userActivityProgress).set({
         audioResponseUrl: uploaded.url,
-        score: sql`NULL`,
+        score: null,
         teacherFeedback: null,
         teacherAudioFeedbackUrl: null,
         submittedAt: new Date(),
@@ -104,7 +113,7 @@ export async function POST(request: NextRequest) {
         userId: user.id,
         activityId,
         audioResponseUrl: uploaded.url,
-        score: sql`NULL`,
+        score: null,
         teacherFeedback: null,
         teacherAudioFeedbackUrl: null,
         submittedAt: new Date(),
@@ -139,5 +148,59 @@ export async function POST(request: NextRequest) {
     if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Error creating speaking attempt:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível salvar a gravação." }, { status: 500 });
+  }
+}
+
+/**
+ * Exclui uma gravação do próprio aluno: apaga o áudio do bucket privado e
+ * o registro da tentativa. Se o progresso apontava para esse áudio, limpa
+ * a referência (nota/feedback daquela gravação também saem). XP/medalha já
+ * concedidos não são revogados.
+ */
+export async function DELETE(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+    const attemptId = Number(request.nextUrl.searchParams.get("attemptId"));
+    if (!Number.isInteger(attemptId) || attemptId <= 0) {
+      return NextResponse.json({ error: "attemptId inválido." }, { status: 400 });
+    }
+    const auth = await requireApprovedUser();
+    if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
+    const user = auth.user;
+
+    const attempt = await db.query.speakingAttempts.findFirst({
+      where: and(eq(speakingAttempts.id, attemptId), eq(speakingAttempts.userId, user.id)),
+    });
+    if (!attempt) return NextResponse.json({ error: "Gravação não encontrada." }, { status: 404 });
+
+    const audioPath = getLearningAudioObjectPath(attempt.audioResponseUrl);
+    if (!audioPath.startsWith(`student-attempt/${user.id}/`)) {
+      return NextResponse.json({ error: "Gravação incompatível com o proprietário." }, { status: 403 });
+    }
+
+    await deleteLearningAudio(attempt.audioResponseUrl);
+    await db.delete(speakingAttempts)
+      .where(and(eq(speakingAttempts.id, attemptId), eq(speakingAttempts.userId, user.id)));
+
+    const progress = await db.query.userActivityProgress.findFirst({
+      where: (table) => and(eq(table.userId, user.id), eq(table.activityId, attempt.activityId)),
+    });
+    if (progress?.audioResponseUrl === attempt.audioResponseUrl) {
+      await db.update(userActivityProgress).set({
+        audioResponseUrl: null,
+        score: null,
+        teacherFeedback: null,
+        teacherAudioFeedbackUrl: null,
+        submittedAt: null,
+        status: "pending",
+        completedAt: null,
+      }).where(eq(userActivityProgress.id, progress.id));
+    }
+
+    return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    console.error("Error deleting speaking attempt:", error);
+    return NextResponse.json({ error: "Não foi possível excluir a gravação." }, { status: 500 });
   }
 }

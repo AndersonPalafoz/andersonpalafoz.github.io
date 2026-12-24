@@ -17,7 +17,7 @@ export default function PoliticaPrivacidadePage() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary transition mb-6"
+            className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:text-primary transition mb-6"
           >
             <ArrowLeft size={16} /> Voltar para a página inicial
           </Link>
@@ -81,7 +81,24 @@ export default function PoliticaPrivacidadePage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">6. Seus direitos e contato</h2>
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">6. Gravações de áudio (Speaking)</h2>
+            <p>
+              Quando você grava um áudio de Speaking na aula e toca em enviar, a gravação é guardada em
+              armazenamento privado e só pode ser ouvida por você, pelo professor responsável e pela
+              administração autorizada da plataforma, por meio de links temporários que expiram. Antes de
+              enviar, você pode ouvir a prévia, regravar ou descartar; a página de treino livre do painel
+              não envia nem salva gravação alguma. O microfone só é acessado quando você toca em gravar.
+            </p>
+            <p>
+              As gravações enviadas são mantidas enquanto forem necessárias ao acompanhamento pedagógico
+              e à sua conta. Um prazo definitivo de retenção ainda será definido e comunicado nesta
+              política; enquanto isso, você pode excluir suas gravações a qualquer momento no histórico
+              da aula ou pedir a exclusão pelos canais de contato abaixo.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-2xl font-bold text-foreground dark:text-foreground">7. Seus direitos e contato</h2>
             <p>
               Você pode pedir acesso, correção ou exclusão dos seus dados, e tirar dúvidas sobre esta política, pela <Link href="/contato" className="text-primary font-semibold hover:underline">página de contato</Link> ou pelo e-mail palafozanderson@gmail.com. Serviços usados para operar o site podem tratar dados na medida necessária: hospedagem e métricas agregadas (Vercel), pagamentos de materiais (Stripe), banco de dados e armazenamento de arquivos da área do aluno.
             </p>
@@ -90,7 +107,7 @@ export default function PoliticaPrivacidadePage() {
         </div>
 
         <div className="border-t border-border pt-8 dark:border-border">
-          <Link href="/contato" className="text-sm font-bold text-primary transition hover:text-primary hover:underline">Dúvidas sobre seus dados? Fale conosco.</Link>
+          <Link href="/contato" className="inline-flex min-h-11 items-center text-base font-bold text-primary transition hover:text-primary hover:underline">Dúvidas sobre seus dados? Fale conosco.</Link>
         </div>
       </div>
     </div>

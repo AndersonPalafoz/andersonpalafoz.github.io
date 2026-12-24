@@ -10,6 +10,8 @@ describe("Blog API Contract", () => {
     expect(routeSource).toContain("getPublicArticles(100)");
     expect(routeSource).toContain("{ articles }");
     expect(routeSource).toContain("getPublicArticleBySlug(slug)");
-    expect(pageSource).toContain("data.article");
+    // Artigo direto no servidor: a página não busca mais o envelope da API.
+    expect(pageSource).toContain("getPublicArticleBySlug(slug)");
+    expect(pageSource).not.toContain("data.article");
   });
 });

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { and, desc, eq, isNotNull, isNull, lte } from "drizzle-orm";
 import { articles, materials } from "@/drizzle/schema";
 import { db } from "./db";
@@ -59,7 +60,9 @@ export async function getPublicMaterials(limit?: number) {
   }
 }
 
-export async function getPublicArticleBySlug(slug: string) {
+// cache(): layout (metadata + JSON-LD) e página compartilham 1 consulta
+// por requisição ao renderizar o artigo direto no servidor.
+export const getPublicArticleBySlug = cache(async (slug: string) => {
   const fallback = STATIC_ARTICLES.find((article) => article.slug === slug) ?? null;
   try {
     const publishedBefore = new Date();
@@ -76,4 +79,4 @@ export async function getPublicArticleBySlug(slug: string) {
     console.info("Public article is temporarily unavailable:", error);
     return { article: fallback, available: true as const };
   }
-}
+});

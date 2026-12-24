@@ -133,7 +133,7 @@ export function LevelTestQuiz() {
           </div>
 
           <p className="mx-auto mt-6 max-w-xl text-base leading-6 text-muted-foreground">
-            Este é o resultado de uma autoavaliação rápida de 10 perguntas — não é um
+            Este é o resultado de uma autoavaliação rápida de 14 perguntas, com leitura — não é um
             exame oficial e não vale como certificado. Na aula experimental gratuita
             de cerca de 30 minutos, eu confirmo seu nível em conversa e indico o
             curso ideal para você.
@@ -164,6 +164,41 @@ export function LevelTestQuiz() {
             sábados não entram. Nada aqui promete fluência em prazo X: o plano a
             gente monta a partir do seu nível de hoje.
           </p>
+          <details className="mx-auto mt-8 max-w-2xl text-left">
+            <summary className="flex min-h-11 cursor-pointer items-center text-base font-black text-primary underline underline-offset-4 dark:text-brand-300">
+              Revisar minhas respostas (com explicação)
+            </summary>
+            <ol className="mt-4 space-y-4">
+              {LEVEL_TEST_QUESTIONS.map((q, index) => {
+                const chosen = answers[index];
+                const correct = chosen === q.answer;
+                return (
+                  <li key={q.id} className="rounded-lg border border-border p-4 text-base leading-6">
+                    <p className="font-bold">
+                      {index + 1}. {correct ? "✓" : "✕"} <span lang="en">{q.prompt}</span>
+                    </p>
+                    <p className="mt-1">
+                      Sua resposta:{" "}
+                      <span lang="en">{chosen === null ? "—" : q.options[chosen]}</span>
+                      {!correct && (
+                        <> · Resposta certa: <span lang="en">{q.options[q.answer]}</span></>
+                      )}
+                    </p>
+                    <p className="mt-1 text-muted-foreground">{q.explanation}</p>
+                    <Link href={q.reviewHref} className="mt-1 inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4 dark:text-brand-300">
+                      Revisar: {q.topic} →
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-4 text-base leading-6">
+              Quer treinar agora?{" "}
+              <Link href="/praticar/gramatica" className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4 dark:text-brand-300">
+                Treino rápido de gramática →
+              </Link>
+            </p>
+          </details>
           <button
             type="button"
             onClick={restart}
@@ -180,7 +215,7 @@ export function LevelTestQuiz() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-base font-bold text-muted-foreground">
         <span>
-          Pergunta {current + 1} de {total} · Nível {question.level}
+          Pergunta {current + 1} de {total}
         </span>
         <span>{answers.filter((answer) => answer !== null).length} de {total} respondidas</span>
       </div>
@@ -200,6 +235,12 @@ export function LevelTestQuiz() {
       </div>
 
       <div className="surface-card p-6 sm:p-8">
+        {question.passage && (
+          <div className="mb-5 rounded-lg border-2 border-[#0B1F3A]/20 bg-[#F4F6FA] p-4 dark:border-white/25 dark:bg-white/5">
+            <p className="text-base font-black uppercase tracking-wide text-primary dark:text-brand-300">Leia o texto</p>
+            <p lang="en" className="mt-2 text-lg leading-8">{question.passage}</p>
+          </div>
+        )}
         <h2 id="level-test-question" ref={headingRef} tabIndex={-1} className="break-words text-xl font-black leading-8 text-[#0B1F3A] outline-none dark:text-foreground sm:text-2xl">
           {question.prompt}
         </h2>

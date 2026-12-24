@@ -164,9 +164,11 @@ export async function POST(request: NextRequest) {
     const targetAttempt = attemptIdValue ? await db.query.speakingAttempts.findFirst({
       where: and(eq(speakingAttempts.id, Number(attemptIdValue)), eq(speakingAttempts.userId, existingProgress.userId), eq(speakingAttempts.activityId, existingProgress.activityId)),
     }) : null;
+    // Nota é opcional: omitida/vazia salva feedback sem nota (null).
+    // Nota vazia nunca vira 0 nem 100, e não reaproveita nota antiga.
     const parsedScore = scoreValue !== undefined && scoreValue !== null && String(scoreValue) !== "" ? Number(scoreValue) : null;
-    const finalScore = parsedScore !== null && Number.isFinite(parsedScore) ? parsedScore : existingProgress.score;
-    if (finalScore === null || finalScore === undefined || !Number.isFinite(finalScore) || finalScore < 0 || finalScore > 100 || (scoreValue !== null && scoreValue !== undefined && String(scoreValue) !== "" && !Number.isFinite(parsedScore))) return NextResponse.json({ error: "Informe uma nota entre 0 e 100." }, { status: 400 });
+    const finalScore = parsedScore;
+    if (finalScore !== null && (!Number.isFinite(finalScore) || finalScore < 0 || finalScore > 100)) return NextResponse.json({ error: "Informe uma nota entre 0 e 100, ou deixe a nota em branco." }, { status: 400 });
     if (requestRevision && teacherFeedback.length < 12) {
       return NextResponse.json({ error: "Explique em pelo menos 12 caracteres o que o estudante deve revisar antes de reenviar." }, { status: 400 });
     }

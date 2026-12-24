@@ -21,6 +21,8 @@ export type WordLookup = {
   word: string;
   phonetic?: string;
   audioUrl?: string;
+  /** Tradução curta para português (apoio ao iniciante); ausente se a fonte falhar. */
+  translationPt?: string;
   meanings: WordMeaning[];
   synonyms: string[];
   antonyms: string[];
@@ -29,7 +31,36 @@ export type WordLookup = {
 };
 
 export const WORD_LOOKUP_CREDIT =
-  "Definições: Wiktionary (CC BY-SA 3.0). Sinônimos: Datamuse.";
+  "Definições: Wiktionary (CC BY-SA 3.0), via Free Dictionary API. Sinônimos: Datamuse. Tradução PT: MyMemory (memória de tradução gratuita).";
+
+/**
+ * Palavra claramente em português (acentuada ou função gramatical comum):
+ * a palavra clicável ignora com mensagem gentil, sem disparar consulta.
+ * Palavras iguais nos dois idiomas (ex.: "a", "no") não entram na lista
+ * para não bloquear o inglês da aula.
+ */
+const PORTUGUESE_WORDS = new Set([
+  "você", "voce", "não", "nao", "também", "tambem", "então", "entao",
+  "porque", "quando", "onde", "como", "para", "pelo", "pela", "pelos",
+  "pelas", "uma", "uns", "umas", "dos", "das", "aos", "nas", "nos",
+  "que", "com", "sem", "mais", "muito", "muita", "sobre", "entre",
+  "depois", "antes", "agora", "hoje", "ontem", "amanhã", "amanha",
+  "aula", "aluno", "aluna", "professor", "professora", "texto",
+  "palavra", "frase", "exercício", "exercicio", "resposta", "pergunta",
+  "obrigado", "obrigada", "por", "favor", "está", "esta", "estão",
+  "são", "sao", "foi", "era", "ser", "ter", "fazer", "pode", "quer",
+]);
+
+export function looksPortuguese(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  const word = raw.trim().toLocaleLowerCase("pt-BR").replace(/^[^a-zà-ÿ]+|[^a-zà-ÿ'-]+$/g, "");
+  if (!word) return false;
+  if (/[à-ÿ]/.test(word)) return true;
+  return PORTUGUESE_WORDS.has(word);
+}
+
+export const PORTUGUESE_WORD_MESSAGE =
+  "Essa palavra parece português — a palavra clicável funciona nas palavras em inglês do texto.";
 
 const WORD_PATTERN = /^[a-z][a-z'-]{0,40}$/;
 
@@ -169,6 +200,64 @@ export function parseDatamuseResponse(payload: unknown, limit = 10): string[] {
   );
 }
 
+/**
+ * Tradução PT curta da resposta do MyMemory (gratuito, sem chave, só a
+ * palavra é enviada). Mantém só a primeira opção, curta, para iniciante.
+ * Fallback: null quando a fonte falha ou devolve a própria palavra.
+ */
+export function parseMyMemoryResponse(payload: unknown, word: string): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const data = (payload as { responseData?: { translatedText?: unknown } }).responseData;
+  const raw = typeof data?.translatedText === "string" ? data.translatedText.trim() : "";
+  if (!raw) return null;
+  const first = raw.split(/[;|/]/)[0].trim().replace(/\s+/g, " ");
+  if (!first || first.length > 60) return null;
+  if (first.toLocaleLowerCase("pt-BR") === word.toLocaleLowerCase("en-US")) return null;
+  if (/mymemory|quota|invalid/i.test(first)) return null;
+  return first;
+}
+
+const CONTEXT_STOPWORDS = new Set([
+  "the", "a", "an", "is", "are", "was", "were", "to", "of", "in", "on",
+  "at", "and", "or", "but", "i", "you", "he", "she", "it", "we", "they",
+  "my", "your", "his", "her", "this", "that", "with", "for", "from",
+]);
+
+/**
+ * Sentido principal primeiro: reordena significados/definições pela
+ * sobreposição de palavras com a frase onde a palavra foi tocada.
+ * A frase fica no nosso servidor — nunca é enviada às fontes externas.
+ * Sem contexto, mantém a ordem do dicionário (sentido mais comum).
+ */
+export function rankMeaningsByContext(
+  meanings: WordMeaning[],
+  context: string | null | undefined,
+  word: string,
+): WordMeaning[] {
+  const contextWords = new Set(
+    (context ?? "")
+      .toLocaleLowerCase("en-US")
+      .split(/[^a-z'-]+/)
+      .filter((w) => w.length > 2 && w !== word && !CONTEXT_STOPWORDS.has(w)),
+  );
+  if (contextWords.size === 0) return meanings;
+  const score = (text: string) =>
+    text
+      .toLocaleLowerCase("en-US")
+      .split(/[^a-z'-]+/)
+      .reduce((sum, w) => sum + (contextWords.has(w) ? 1 : 0), 0);
+  return meanings
+    .map((meaning, index) => {
+      const definitions = [...meaning.definitions].sort(
+        (a, b) => score(`${b.definition} ${b.example ?? ""}`) - score(`${a.definition} ${a.example ?? ""}`),
+      );
+      const best = Math.max(0, ...definitions.map((d) => score(`${d.definition} ${d.example ?? ""}`)));
+      return { meaning: { ...meaning, definitions }, best, index };
+    })
+    .sort((a, b) => b.best - a.best || a.index - b.index)
+    .map((item) => item.meaning);
+}
+
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const cache = new Map<string, { at: number; value: WordLookup }>();
 
@@ -203,6 +292,8 @@ export type WordLookupOptions = {
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
   now?: () => number;
+  /** Frase curta do exercício p/ escolher o sentido; nunca sai do servidor. */
+  context?: string | null;
 };
 
 /**
@@ -217,12 +308,16 @@ export async function lookupWord(
   if (!word) return null;
   const now = options.now ?? Date.now;
   const cached = cache.get(word);
-  if (cached && now() - cached.at < CACHE_TTL_MS) return cached.value;
+  if (cached && now() - cached.at < CACHE_TTL_MS) {
+    return options.context
+      ? { ...cached.value, meanings: rankMeaningsByContext(cached.value.meanings, options.context, word) }
+      : cached.value;
+  }
 
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? 4000;
   const encoded = encodeURIComponent(word);
-  const [dictionaryPayload, synonymsPayload, antonymsPayload] =
+  const [dictionaryPayload, synonymsPayload, antonymsPayload, translationPayload] =
     await Promise.all([
       fetchJson(
         `https://api.dictionaryapi.dev/api/v2/entries/en/${encoded}`,
@@ -236,6 +331,12 @@ export async function lookupWord(
       ),
       fetchJson(
         `https://api.datamuse.com/words?rel_ant=${encoded}&max=10`,
+        fetchImpl,
+        timeoutMs,
+      ),
+      // Só a palavra vai ao MyMemory (tradução PT curta, gratuita, sem chave).
+      fetchJson(
+        `https://api.mymemory.translated.net/get?q=${encoded}&langpair=en|pt-BR`,
         fetchImpl,
         timeoutMs,
       ),
@@ -265,7 +366,12 @@ export async function lookupWord(
     10,
   ).filter((item) => item !== word);
 
-  if (!dictionary && synonyms.length === 0 && antonyms.length === 0) {
+  if (
+    !dictionary &&
+    synonyms.length === 0 &&
+    antonyms.length === 0 &&
+    !parseMyMemoryResponse(translationPayload, word)
+  ) {
     return null;
   }
 
@@ -273,13 +379,16 @@ export async function lookupWord(
     word,
     phonetic: dictionary?.phonetic,
     audioUrl: dictionary?.audioUrl,
+    translationPt: parseMyMemoryResponse(translationPayload, word) ?? undefined,
     meanings: dictionary?.meanings ?? [],
     synonyms,
     antonyms,
     credit: WORD_LOOKUP_CREDIT,
   };
   cache.set(word, { at: now(), value });
-  return value;
+  return options.context
+    ? { ...value, meanings: rankMeaningsByContext(value.meanings, options.context, word) }
+    : value;
 }
 
 /** Só para testes: limpa o cache em memória. */

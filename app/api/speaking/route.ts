@@ -50,7 +50,8 @@ export async function GET(request: NextRequest) {
         audioUrl: await createSignedLearningAudioUrl(audioPath),
         transcript: "",
         feedback: submission.teacherFeedback || "",
-        score: submission.score || 0,
+        // Nota vazia é null — nunca vira 0 (nem 100).
+        score: submission.score ?? null,
         status: submission.status,
         updatedAt: submission.submittedAt,
       });
@@ -85,8 +86,9 @@ export async function PATCH(request: Request) {
     const isAdministrator = session.user.role === "admin" || session.user.role === "super_admin";
 
     const feedback = typeof body.feedback === "string" ? body.feedback.trim().slice(0, 5000) : "";
-    const score = body.score !== undefined ? Number(body.score) : 100;
-    if (!Number.isFinite(score) || score < 0 || score > 100) {
+    // Nota omitida ou null = sem nota (null). Nunca inventar 100.
+    const score = body.score === undefined || body.score === null || body.score === "" ? null : Number(body.score);
+    if (score !== null && (!Number.isFinite(score) || score < 0 || score > 100)) {
       return NextResponse.json({ error: "A nota deve estar entre 0 e 100." }, { status: 400 });
     }
 

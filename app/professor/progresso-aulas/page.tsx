@@ -7,6 +7,8 @@ import { ArrowLeft, AlertTriangle, CheckCircle2, Mic, Clock, Filter, Volume2, Me
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { submissionStatusLabel } from "@/lib/status-labels";
+import { AudioRecorder } from "@/components/audio-recorder";
+import { SignedAudio } from "@/components/signed-audio";
 
 export default function ProfessorProgressSpeakingPage() {
   const searchParams = useSearchParams();
@@ -52,15 +54,23 @@ export default function ProfessorProgressSpeakingPage() {
     return () => window.clearTimeout(timer);
   }, [loadData]);
 
+  const renewAudioUrl = async (find: (json: any) => string | null | undefined): Promise<string | null> => {
+    const res = await fetch(`/api/professor/progress-speaking${contextQuery}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    setData(json);
+    return find(json) || null;
+  };
+
   const handleEvaluate = async (activityProgressId: string) => {
     if (savingEvaluation) return;
     try {
       const payload = new FormData();
       payload.append("activityProgressId", activityProgressId);
       if (selectedAttemptId) payload.append("attemptId", selectedAttemptId);
-      if (scoreVal === null || !Number.isFinite(scoreVal) || scoreVal < 0 || scoreVal > 100) { toast.error("Informe uma nota entre 0 e 100 antes de salvar a avaliação."); return; }
+      if (scoreVal !== null && (!Number.isFinite(scoreVal) || scoreVal < 0 || scoreVal > 100)) { toast.error("Informe uma nota entre 0 e 100, ou deixe a nota em branco para salvar só o feedback."); return; }
       setSavingEvaluation(true);
-      payload.append("score", String(scoreVal));
+      if (scoreVal !== null) payload.append("score", String(scoreVal));
       payload.append("teacherFeedback", feedbackText);
       if (requestRevision) payload.append("requestRevision", "true");
       if (feedbackAudio) payload.append("teacherAudio", feedbackAudio);
@@ -165,29 +175,29 @@ export default function ProfessorProgressSpeakingPage() {
               Acompanhe o andamento das aulas e avalie as gravações de áudio enviadas pelos alunos com feedback personalizado.
             </p>
             {data?.context?.offerId ? (
-              <p className="mt-3 inline-flex rounded-lg border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">
+              <p className="mt-3 inline-flex rounded-lg border border-primary/25 bg-primary/5 px-3 py-1 text-base font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">
                 Contexto da oferta #{data.context.offerId}{data.context.classId ? ` · turma #${data.context.classId}` : ""}
               </p>
             ) : classId ? (
-              <p className="mt-3 inline-flex rounded-lg border border-border bg-muted px-3 py-1 text-xs font-bold text-muted-foreground dark:text-muted-foreground">Contexto da turma #{classId}</p>
+              <p className="mt-3 inline-flex rounded-lg border border-border bg-muted px-3 py-1 text-base font-bold text-muted-foreground dark:text-muted-foreground">Contexto da turma #{classId}</p>
             ) : null}
           </div>
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo do progresso">
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Users size={15} aria-hidden="true" className="text-primary" /> Alunos acompanhados</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{students.length}</p></div>
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><CheckCircle2 size={15} aria-hidden="true" className="text-success-600" /> Aulas concluídas</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{completedLessons}</p></div>
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><MessageSquare size={15} aria-hidden="true" className="text-warn-600" /> Feedbacks pendentes</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{pendingFeedbackCount}</p></div>
-          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-brand-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-base font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Users size={15} aria-hidden="true" className="text-primary" /> Alunos acompanhados</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{students.length}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-base font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><CheckCircle2 size={15} aria-hidden="true" className="text-success-600" /> Aulas concluídas</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{completedLessons}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-base font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><MessageSquare size={15} aria-hidden="true" className="text-warn-600" /> Feedbacks pendentes</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{pendingFeedbackCount}</p></div>
+          <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card rounded-lg p-4"><div className="flex items-center gap-2 text-base font-bold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><Activity size={15} className="text-brand-600" /> Cobertura registrada</div><p className="mt-2 text-2xl font-black text-foreground dark:text-foreground">{lessonCoverage}%</p></div>
         </section>
 
         <section className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-5 sm:p-6" aria-labelledby="interventions-title" aria-live="polite">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 id="interventions-title" className="flex items-center gap-2 text-xl font-black text-foreground dark:text-foreground"><ListChecks className="text-primary" size={23} /> Fila de intervenções pedagógicas</h2>
-              <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground dark:text-muted-foreground">A fila destaca somente ações apoiadas por evidências registradas: devolutivas pendentes e novas tentativas já orientadas. Ela não usa ranking nem estima o desempenho do estudante.</p>
+              <p className="mt-1 max-w-3xl text-base leading-6 text-muted-foreground dark:text-muted-foreground">A fila destaca somente ações apoiadas por evidências registradas: devolutivas pendentes e novas tentativas já orientadas. Ela não usa ranking nem estima o desempenho do estudante.</p>
             </div>
-            <span className="self-start rounded-lg bg-primary/5 px-3 py-1 text-xs font-bold text-primary dark:bg-primary/15 dark:text-brand-200">{interventions.length} {interventions.length === 1 ? "ação" : "ações"}</span>
+            <span className="self-start rounded-lg bg-primary/5 px-3 py-1 text-base font-bold text-primary dark:bg-primary/15 dark:text-brand-200">{interventions.length} {interventions.length === 1 ? "ação" : "ações"}</span>
           </div>
           {interventions.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border p-5 text-base leading-6 text-muted-foreground dark:text-muted-foreground"><strong className="text-foreground">Nenhuma intervenção pedagógica pendente no escopo atual.</strong> Novas gravações e pedidos de revisão aparecerão aqui quando houver uma ação docente clara.</div>
@@ -195,7 +205,7 @@ export default function ProfessorProgressSpeakingPage() {
             <div className="grid gap-3 lg:grid-cols-2">
               {interventions.map((item: any) => (
                 <a key={item.id} href={`#activity-progress-${item.activityProgressId}`} className="rounded-lg border border-border/70 bg-muted/50 p-4 text-left transition hover:border-primary/25 hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:hover:bg-brand-950/20">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-lg px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${item.priority === "ação agora" ? "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 dark:bg-brand-950 dark:text-brand-200" : "bg-warn-100 text-warn-800 dark:bg-warn-950 dark:text-warn-200"}`}>{item.priority}</span><span className="text-[11px] font-bold text-muted-foreground dark:text-muted-foreground">{item.actionLabel}</span></div>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-lg px-2.5 py-1 text-base font-black uppercase tracking-wide ${item.priority === "ação agora" ? "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300 dark:bg-brand-950 dark:text-brand-200" : "bg-warn-100 text-warn-800 dark:bg-warn-950 dark:text-warn-200"}`}>{item.priority}</span><span className="text-base font-bold text-muted-foreground dark:text-muted-foreground">{item.actionLabel}</span></div>
                   <p className="mt-3 break-words text-base font-bold text-foreground dark:text-foreground">{item.studentName} · {item.activityTitle}</p>
                   <p className="mt-1 break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">{item.reason}</p>
                 </a>
@@ -232,10 +242,10 @@ export default function ProfessorProgressSpeakingPage() {
                         <p className="break-all text-base text-muted-foreground dark:text-muted-foreground">{student.email}</p>
                       </div>
                     </div>
-                    <div className="space-y-2 border-t border-border/70 pt-3 text-sm">
+                    <div className="space-y-2 border-t border-border/70 pt-3 text-base">
                       <div className="flex items-center justify-between"><span className="font-medium text-muted-foreground dark:text-muted-foreground">Aulas concluídas</span><span className="font-bold text-primary">{studentLessons.length}/{studentTotalLessons || "—"}</span></div>
                       <div className="h-2 overflow-hidden rounded-full bg-border" role="progressbar" aria-valuenow={studentProgress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso de ${student.name || "aluno"}`}><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${studentProgress}%` }} /></div>
-                      <p className="text-right text-[11px] font-bold text-muted-foreground dark:text-muted-foreground">{studentProgress}% de progresso registrado</p>
+                      <p className="text-right text-base font-bold text-muted-foreground dark:text-muted-foreground">{studentProgress}% de progresso registrado</p>
                     </div>
                   </div>
                 );
@@ -288,15 +298,15 @@ export default function ProfessorProgressSpeakingPage() {
                           <span className="break-all text-base font-medium text-muted-foreground dark:text-muted-foreground">
                             Aluno: {student?.name || student?.email || "Aluno sem identificação"}
                           </span>
-                          {needsFeedback && <span className="px-2 py-0.5 rounded-lg bg-warn-200 text-warn-900 text-[10px] font-bold uppercase">Aguardando feedback</span>}
+                          {needsFeedback && <span className="px-2 py-0.5 rounded-lg bg-warn-200 text-warn-900 text-base font-bold uppercase">Aguardando feedback</span>}
                           {sub.status === "in_progress" && (sub.teacherFeedback || sub.teacherAudioFeedbackUrl) && <span className="px-2 py-0.5 rounded-lg bg-brand-50 text-stone-800 dark:bg-stone-900 dark:text-brand-100 text-base font-bold uppercase">Nova tentativa solicitada</span>}
                         </div>
-                        <p className="text-sm font-semibold text-foreground dark:text-foreground">
-                          Status: <span className="text-primary">{submissionStatusLabel(sub.status)}</span> {sub.score ? `• Nota: ${sub.score}/100` : ""}
+                        <p className="text-base font-semibold text-foreground dark:text-foreground">
+                          Status: <span className="text-primary">{submissionStatusLabel(sub.status)}</span> {sub.score !== null && sub.score !== undefined ? `• Nota: ${sub.score}/100` : "• Sem nota"}
                         </p>
                       </div>
                       {sub.audioResponseUrl && (
-                        <audio controls src={sub.audioResponseUrl} className="min-h-11 w-full md:w-64" aria-label={`Gravação de ${student?.name || "aluno"} em ${sub.activity?.title || "atividade de speaking"}`} />
+                        <div className="w-full md:w-64"><SignedAudio src={sub.audioResponseUrl} label={`Gravação de ${student?.name || "aluno"} em ${sub.activity?.title || "atividade de speaking"}`} onRenew={() => renewAudioUrl((json) => json.activityProgress?.find((item: any) => item.id === sub.id)?.audioResponseUrl)} /></div>
                       )}
                     </div>
 
@@ -304,15 +314,15 @@ export default function ProfessorProgressSpeakingPage() {
                       <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-2 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-base font-bold uppercase tracking-wide text-primary">Histórico de tentativas ({attempts.length})</p>
-                          <span className="text-[11px] text-muted-foreground dark:text-muted-foreground">A mais recente aparece primeiro</span>
+                          <span className="text-base text-muted-foreground dark:text-muted-foreground">A mais recente aparece primeiro</span>
                         </div>
                         {attempts.map((attempt: any) => (
                           <div key={attempt.id} className="flex flex-col gap-3 rounded-lg border border-primary/25 bg-muted/60 dark:bg-background p-3 md:flex-row md:items-center">
                             <div className="flex-1">
-                              <p className="text-xs font-bold text-foreground dark:text-foreground">Tentativa #{attempt.attemptNumber} · Aguardando nota</p>
-                              <p className="text-[11px] text-muted-foreground dark:text-muted-foreground">{attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString("pt-BR") : "Data não informada"}</p>
+                              <p className="text-base font-bold text-foreground dark:text-foreground">Tentativa #{attempt.attemptNumber}{attempt.id === attempts[0]?.id ? (sub.score !== null && sub.score !== undefined ? ` · Nota: ${sub.score}/100` : attempt.teacherFeedback ? " · Feedback sem nota" : " · Aguardando nota") : " · Tentativa anterior"}</p>
+                              <p className="text-base text-muted-foreground dark:text-muted-foreground">{attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString("pt-BR") : "Data não informada"}</p>
                             </div>
-                            {attempt.audioResponseUrl && <audio controls src={attempt.audioResponseUrl} className="min-h-11 w-full md:w-56" aria-label={`Gravação da tentativa ${attempt.attemptNumber}`} />}
+                            {attempt.audioResponseUrl && <div className="w-full md:w-56"><SignedAudio src={attempt.audioResponseUrl} label={`Gravação da tentativa ${attempt.attemptNumber}`} onRenew={() => renewAudioUrl((json) => json.speakingAttempts?.find((item: any) => item.id === attempt.id)?.audioResponseUrl)} /></div>}
                             <Button size="sm" variant="outline" onClick={() => { setSelectedAttemptId(attempt.id); setEvaluatingId(sub.id); setScoreVal(sub.score ?? null); setFeedbackText(attempt.teacherFeedback || sub.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }} className="min-h-11 text-base">Avaliar esta</Button>
                           </div>
                         ))}
@@ -320,10 +330,10 @@ export default function ProfessorProgressSpeakingPage() {
                     )}
 
                     {sub.teacherFeedback && (
-                      <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card p-4 text-sm text-foreground dark:text-foreground">
+                      <div className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card p-4 text-base text-foreground dark:text-foreground">
                         <p className="font-bold text-primary mb-1">Feedback Registrado pelo Professor:</p>
                         <p className="whitespace-pre-wrap break-words">{sub.teacherFeedback}</p>
-                        {sub.teacherAudioFeedbackUrl && <audio controls src={sub.teacherAudioFeedbackUrl} className="mt-3 min-h-11 w-full" aria-label="Feedback em áudio do professor" />}
+                        {sub.teacherAudioFeedbackUrl && <div className="mt-3"><SignedAudio src={sub.teacherAudioFeedbackUrl} label="Feedback em áudio do professor" onRenew={() => renewAudioUrl((json) => json.activityProgress?.find((item: any) => item.id === sub.id)?.teacherAudioFeedbackUrl)} /></div>}
                       </div>
                     )}
 
@@ -331,7 +341,7 @@ export default function ProfessorProgressSpeakingPage() {
                       <form onSubmit={(event) => { event.preventDefault(); void handleEvaluate(sub.id); }} className="rounded-lg border border-border bg-white shadow-sm dark:border-border dark:bg-card space-y-4 p-4">
                         <h4 className="text-base font-bold text-foreground dark:text-foreground">Avaliar e Fornecer Feedback</h4>
                         <div>
-                          <label htmlFor={`score-${sub.id}`} className="mb-1 block text-base font-semibold text-foreground dark:text-foreground">Nota (0 a 100)</label>
+                          <label htmlFor={`score-${sub.id}`} className="mb-1 block text-base font-semibold text-foreground dark:text-foreground">Nota (0 a 100, opcional — em branco salva só o feedback, sem nota)</label>
                           <input
                             id={`score-${sub.id}`}
                             type="number"
@@ -340,7 +350,7 @@ export default function ProfessorProgressSpeakingPage() {
                             max={100}
                             value={scoreVal ?? ""}
                             onChange={(e) => setScoreVal(e.target.value === "" ? null : Number(e.target.value))}
-                            className="field-control w-32 text-sm"
+                            className="field-control w-32 text-base"
                           />
                         </div>
                         <div>
@@ -351,16 +361,18 @@ export default function ProfessorProgressSpeakingPage() {
                             value={feedbackText}
                             onChange={(e) => setFeedbackText(e.target.value)}
                             placeholder="Comentários sobre pronúncia, entonação e fluência..."
-                            className="field-control w-full text-sm"
+                            className="field-control w-full text-base"
                           />
                         </div>
-                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-brand-100 bg-brand-50/60 p-3 text-sm text-stone-900 dark:border-stone-800 dark:bg-stone-900/30 dark:text-brand-50">
+                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-brand-100 bg-brand-50/60 p-3 text-base text-stone-900 dark:border-stone-800 dark:bg-stone-900/30 dark:text-brand-50">
                           <input type="checkbox" checked={requestRevision} onChange={(event) => setRequestRevision(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 rounded border-brand-400 text-primary focus:ring-brand-500" />
-                          <span><strong className="flex items-center gap-1.5"><RotateCcw size={15} /> Solicitar nova tentativa</strong><span className="mt-1 block text-xs leading-5">Mantenha a devolutiva objetiva e indique o que o estudante deve revisar antes de regravar. A tentativa anterior não será apagada.</span></span>
+                          <span><strong className="flex items-center gap-1.5"><RotateCcw size={15} /> Solicitar nova tentativa</strong><span className="mt-1 block text-base leading-5">Mantenha a devolutiva objetiva e indique o que o estudante deve revisar antes de regravar. A tentativa anterior não será apagada.</span></span>
                         </label>
                         <div className="rounded-lg border border-dashed border-primary/25 bg-muted/60 dark:bg-background p-3">
-                          <label htmlFor={`feedback-audio-${sub.id}`} className="mb-2 flex items-center gap-2 text-base font-semibold text-foreground dark:text-foreground"><Volume2 size={14} className="text-primary" aria-hidden="true" /> Comentário em áudio (opcional)</label>
-                          <input id={`feedback-audio-${sub.id}`} type="file" accept="audio/*" onChange={(event) => setFeedbackAudio(event.target.files?.[0] || null)} className="block w-full text-xs text-muted-foreground dark:text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:min-h-11 file:py-2.5 file:text-base file:font-bold file:text-white" />
+                          <p className="mb-2 flex items-center gap-2 text-base font-semibold text-foreground dark:text-foreground"><Volume2 size={16} className="text-primary" aria-hidden="true" /> Comentário em áudio (opcional)</p>
+                          <AudioRecorder onFileChange={setFeedbackAudio} recordLabel="Gravar feedback em áudio" notice="Grave, ouça a prévia e só salve a avaliação quando estiver bom. O áudio vai para o aluno como feedback." />
+                          <label htmlFor={`feedback-audio-${sub.id}`} className="mb-2 mt-4 block text-base font-semibold text-foreground dark:text-foreground">Ou envie um arquivo de áudio</label>
+                          <input id={`feedback-audio-${sub.id}`} type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/mp4,.webm,.ogg,.mp3,.wav,.mp4,.m4a" onChange={(event) => setFeedbackAudio(event.target.files?.[0] || null)} className="block w-full text-base text-muted-foreground dark:text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:min-h-11 file:py-2.5 file:text-base file:font-bold file:text-white" />
                           {feedbackAudio && <p className="mt-2 break-all text-base text-success-700 dark:text-success-300">Arquivo pronto: {feedbackAudio.name}</p>}
                         </div>
                         <div className="flex flex-wrap gap-3">
@@ -388,7 +400,7 @@ export default function ProfessorProgressSpeakingPage() {
                         <Button
                           size="sm"
                           onClick={() => { setEvaluatingId(sub.id); setSelectedAttemptId(attempts[0]?.id || null); setScoreVal(sub.score ?? null); setFeedbackText(sub.teacherFeedback || attempts[0]?.teacherFeedback || ""); setFeedbackAudio(null); setRequestRevision(sub.status === "in_progress"); }}
-                          className="w-full text-base font-bold sm:w-auto"
+                          className="min-h-11 w-full text-base font-bold sm:w-auto"
                         >
                           Avaliar Submissão
                         </Button>

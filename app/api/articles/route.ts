@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPublicArticleBySlug, getPublicArticles } from "@/lib/public-content";
+import { parseBlogLevel, stripBlogLevelMarker } from "@/lib/blog-level";
 
 const PUBLIC_CACHE = "public, s-maxage=300, stale-while-revalidate=600";
 
@@ -21,7 +22,13 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Artigo não encontrado." }, { status: 404 });
     }
     return NextResponse.json(
-      { article },
+      {
+        article: {
+          ...article,
+          level: parseBlogLevel(article.content, (article as { level?: string }).level),
+          content: stripBlogLevelMarker(article.content ?? ""),
+        },
+      },
       { headers: { "Cache-Control": PUBLIC_CACHE } },
     );
   }
@@ -35,7 +42,7 @@ export async function GET(request: Request) {
   }
 
   // A listagem não precisa do texto inteiro; o artigo completo vem por slug.
-  const articles = rows.map(({ content: _content, ...article }) => article);
+  const articles = rows.map(({ content, ...article }) => ({ ...article, level: parseBlogLevel(content, (article as { level?: string }).level) }));
   return NextResponse.json(
     { articles },
     { headers: { "Cache-Control": PUBLIC_CACHE } },

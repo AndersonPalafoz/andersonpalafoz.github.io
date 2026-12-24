@@ -5,29 +5,9 @@ import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { WordLookup } from "@/components/word-lookup";
 
-export { stripMarkdown } from "@/lib/blog-text";
+import { headingId } from "@/lib/blog-text";
 
-/** Âncora estável de título (sumário do artigo aponta para ela). */
-export function headingId(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("pt-BR")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-/** Títulos ## do Markdown, na ordem, para o sumário do artigo. */
-export function articleHeadings(markdown: string): { id: string; label: string }[] {
-  const headings: { id: string; label: string }[] = [];
-  for (const line of markdown.split("\n")) {
-    const match = line.match(/^##\s+(.+?)\s*$/);
-    if (!match) continue;
-    const label = match[1].replace(/[*_`]/g, "").trim();
-    if (label) headings.push({ id: headingId(label), label });
-  }
-  return headings;
-}
+export { stripMarkdown, headingId, articleHeadings } from "@/lib/blog-text";
 
 function renderMarkdown(source: string): string {
   const rendered = marked.parse(source, { gfm: true, breaks: true });

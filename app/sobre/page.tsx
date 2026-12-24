@@ -183,7 +183,6 @@ export default function SobrePage() {
                 <div className="mt-8 flex flex-wrap gap-3 border-t border-border dark:border-border pt-6">
                   <a href={LATTES_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">Currículo Lattes</a>
                   <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">Instagram</a>
-                  <a href="https://www.threads.net/@andersonpalafoz" target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">Threads</a>
                   <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-12 flex-1 px-4 py-2 sm:flex-none">LinkedIn</a>
                 </div>
               </div>

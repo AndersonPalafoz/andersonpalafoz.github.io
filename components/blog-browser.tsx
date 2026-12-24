@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Clock3, Loader2, Search, X } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { BlogCover } from "@/components/blog-cover";
+import { BLOG_LEVELS, blogLevelMatches } from "@/lib/blog-level";
 
 type BlogArticle = {
   id: number;
@@ -14,6 +15,7 @@ type BlogArticle = {
   searchIndex?: string;
   readingTime: number;
   category: string | null;
+  level?: string | null;
   published: Date | string | null;
 };
 
@@ -43,6 +45,11 @@ function ArticleMeta({ article, light = false }: { article: BlogArticle; light?:
         <Clock3 size={16} aria-hidden="true" className="text-primary dark:text-brand-300" />
         {article.readingTime} min de leitura
       </span>
+      {article.level && (
+        <span className="rounded-full border-2 border-current px-2.5 py-0.5">
+          Nível {article.level.replace("-", "–")}
+        </span>
+      )}
     </p>
   );
 }
@@ -50,6 +57,7 @@ function ArticleMeta({ article, light = false }: { article: BlogArticle; light?:
 export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todos");
+  const [level, setLevel] = useState("Todos");
   const [visibleCount, setVisibleCount] = useState(6);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -75,12 +83,13 @@ export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
         .toLocaleLowerCase("pt-BR");
       return (
         (!normalizedQuery || searchable.includes(normalizedQuery)) &&
-        (category === "Todos" || article.category === category)
+        (category === "Todos" || article.category === category) &&
+        blogLevelMatches(article.level, level)
       );
     });
-  }, [articles, category, query]);
+  }, [articles, category, level, query]);
 
-  const browsingAll = !query.trim() && category === "Todos";
+  const browsingAll = !query.trim() && category === "Todos" && level === "Todos";
   const featured = browsingAll ? filteredArticles[0] : undefined;
   const rest = featured ? filteredArticles.slice(1) : filteredArticles;
   const visibleArticles = rest.slice(0, visibleCount);
@@ -102,6 +111,7 @@ export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
   function resetFilters() {
     setQuery("");
     setCategory("Todos");
+    setLevel("Todos");
     setVisibleCount(6);
   }
 
@@ -181,6 +191,26 @@ export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
                 >
                   {count}
                 </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Filtrar artigos por nível">
+          <span className="text-base font-black uppercase tracking-wide">Nível:</span>
+          {["Todos", ...BLOG_LEVELS].map((item) => {
+            const count = articles.filter((a) => blogLevelMatches(a.level, item)).length;
+            const active = level === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => { setLevel(item); setVisibleCount(6); }}
+                aria-pressed={active}
+                className={`inline-flex min-h-11 items-center gap-2 border-2 px-4 py-2 text-base font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${active ? "border-[#B5121B] bg-[#B5121B] text-white" : "border-[#0B1F3A]/30 bg-white text-[#0B1F3A] hover:border-[#B5121B] dark:border-white/35 dark:bg-card dark:text-white"}`}
+              >
+                {item === "Todos" ? "Todos" : item}
+                <span className="text-base font-black">({count})</span>
               </button>
             );
           })}

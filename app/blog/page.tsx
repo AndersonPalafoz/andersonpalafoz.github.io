@@ -4,6 +4,7 @@ import { ArrowDown, BookOpen } from "lucide-react";
 import { BlogBrowser } from "@/components/blog-browser";
 import { getPublicArticles } from "@/lib/public-content";
 import { summarizeArticle } from "@/lib/blog-text";
+import { parseBlogLevel, stripBlogLevelMarker } from "@/lib/blog-level";
 import { EmptyState } from "@/components/empty-state";
 
 export const revalidate = 300;
@@ -20,8 +21,9 @@ export default async function BlogPage() {
       slug: article.slug,
       title: article.title,
       category: article.category,
+      level: parseBlogLevel(article.content, (article as { level?: string }).level),
       published: article.published,
-      ...summarizeArticle(article.content),
+      ...summarizeArticle(stripBlogLevelMarker(article.content ?? "")),
     }));
   const categoryCount = new Set(articles.map((article) => article.category).filter(Boolean)).size;
 

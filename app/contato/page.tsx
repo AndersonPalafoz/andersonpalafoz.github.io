@@ -33,7 +33,7 @@ const faqItems = [
   {
     pergunta: "Preciso deixar meu contato para ver o resultado do teste de nível?",
     resposta:
-      "Não. Você responde às 10 perguntas e vê o resultado na hora, sem cadastro e sem deixar e-mail ou WhatsApp. Só me chama depois, se quiser confirmar o nível na experimental gratuita.",
+      "Não. Você responde às 14 perguntas e vê o resultado na hora, sem cadastro e sem deixar e-mail ou WhatsApp. Só me chama depois, se quiser confirmar o nível na experimental gratuita.",
   },
   {
     pergunta: "Qual é o tempo de resposta?",

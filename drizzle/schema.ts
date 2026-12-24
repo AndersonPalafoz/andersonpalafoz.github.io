@@ -439,7 +439,10 @@ export const userActivityProgress = pgTable("userActivityProgress", {
   userId: serial("userId").notNull(),
   activityId: serial("activityId").notNull(),
   status: progressStatusEnum("status").notNull().default("pending"),
-  score: serial("score"),
+  // Nota vazia = null (nunca 0/100 nem sequence): speaking/listening sem
+  // correção do professor ficam sem nota. Migração 0095 converte o antigo
+  // serial NOT NULL em integer nullable sem apagar notas existentes.
+  score: integer("score"),
   audioResponseUrl: varchar("audioResponseUrl", { length: 500 }),
   teacherFeedback: text("teacherFeedback"),
   teacherAudioFeedbackUrl: varchar("teacherAudioFeedbackUrl", { length: 1000 }),

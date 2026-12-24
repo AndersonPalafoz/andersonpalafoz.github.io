@@ -44,13 +44,14 @@ describe("Sobre com informações profissionais seguras", () => {
     const footer = read("components/footer.tsx");
     for (const url of [
       "https://instagram.com/andersonpalafoz",
-      "https://www.threads.net/@andersonpalafoz",
       "http://lattes.cnpq.br/9659285158215541",
     ]) {
       expect(layout).toContain(url);
     }
-    expect(sobre).toContain("https://www.threads.net/@andersonpalafoz");
-    expect(footer).toContain("https://www.threads.net/@andersonpalafoz");
+    // Anderson não usa Threads: fora do rodapé, do Sobre e do sameAs/SEO.
+    expect(sobre).not.toContain("threads.net");
+    expect(footer).not.toContain("threads.net");
+    expect(layout).not.toContain("threads.net");
   });
 
   it("nenhum dado sensível ou tema descartado entra no Sobre", () => {

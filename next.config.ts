@@ -20,9 +20,11 @@ const nextConfig: NextConfig = {
     qualities: [70, 75, 80, 85, 100],
     // Larguras extras para celular fraco (ex.: Galaxy A14, ~360px CSS):
     // 540 (1,5x) e 720 (2x) evitam baixar o degrau de 750/828 quando o
-    // aparelho pede menos, sem remover os degraus grandes de desktop —
-    // mesma qualidade, menos bytes no aparelho que mais sofre.
-    deviceSizes: [540, 640, 720, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    // aparelho pede menos — mesma qualidade, menos bytes no aparelho que
+    // mais sofre. Teto em 1920: a maior exibição real é o hero (~580px
+    // CSS), então 1920 cobre mais de 3x sem perda visível e nenhum
+    // aparelho baixa degrau maior que isso.
+    deviceSizes: [540, 640, 720, 750, 828, 1080, 1200, 1920],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "hebbkx1anhila5yf.public.blob.vercel-storage.com", pathname: "/**" },

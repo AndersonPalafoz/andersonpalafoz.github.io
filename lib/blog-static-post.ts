@@ -88,6 +88,7 @@ Preparei o **Workbook Past Simple: conte sua história em inglês** (nível A1�
 
 E se você quer treinar falando, com correção na hora, [agende uma aula experimental](/contato#experimental) e a gente conversa sobre o seu objetivo — sem compromisso de fechar pacote. Quer ser meu aluno? Fale comigo.`,
     category: "Gramática prática",
+    level: "A1-A2",
     readingTime: 5,
     published: new Date("2026-12-14T12:33:00.000Z"),
     createdAt: new Date("2026-12-14T12:33:00.000Z"),

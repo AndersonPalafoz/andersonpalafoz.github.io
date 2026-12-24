@@ -3,11 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, CheckCircle2, Download, Eye, ExternalLink, TrendingUp, Mic, Square, Loader2, FileText, Video, PartyPopper, Share2, ShieldAlert, Trash2, Target, ClipboardCheck, RotateCcw, MessageSquare } from "lucide-react";
+import { ChevronLeft, CheckCircle2, Download, Eye, ExternalLink, TrendingUp, Loader2, FileText, Video, PartyPopper, Share2, ShieldAlert, Trash2, Target, ClipboardCheck, RotateCcw, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { AudioRecorder } from "@/components/audio-recorder";
+import { ListeningPlayer } from "@/components/listening-player";
+import { SignedAudio } from "@/components/signed-audio";
+import type { StudentListeningTask } from "@/lib/listening-task";
 import { DownloadMaterialButton } from "@/components/download-material-button";
+import { WordLookup } from "@/components/word-lookup";
+import { ReadingPlayer } from "@/components/reading-player";
+import { parseReadingMetadata, sanitizeReadingForStudent } from "@/lib/reading";
 
 interface SpeakingAttempt {
   id: number;
@@ -71,15 +78,27 @@ export default function LessonPageClient() {
   const [listeningCompleted, setListeningCompleted] = useState(false);
   const [savingListening, setSavingListening] = useState(false);
 
-  const [listeningActivity, setListeningActivity] = useState<{ id: number; title: string } | null>(null);
-  const [speakingActivity, setSpeakingActivity] = useState<{ id: number; title: string } | null>(null);
+  const [listeningActivity, setListeningActivity] = useState<{ id: number; title: string; description?: string | null; metadata?: { listening?: StudentListeningTask | null } | null } | null>(null);
+  const [speakingActivity, setSpeakingActivity] = useState<{ id: number; title: string; description?: string | null } | null>(null);
+  const [speakingScore, setSpeakingScore] = useState<number | null>(null);
+  const [pendingAudio, setPendingAudio] = useState<File | null>(null);
+  const [recorderKey, setRecorderKey] = useState(0);
+  const [pendingAudioUrl, setPendingAudioUrl] = useState<string | null>(null);
+  const [transcriptText, setTranscriptText] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const uploadRequestRef = useRef<XMLHttpRequest | null>(null);
+  const [listeningAnswers, setListeningAnswers] = useState<Record<string, number>>({});
+  const [listeningGrade, setListeningGrade] = useState<{ results: Array<{ questionId: string; correct: boolean; correctIndex: number; explanation: string | null }>; correctCount: number; total: number; transcript: string | null } | null>(null);
+  const [answeringListening, setAnsweringListening] = useState(false);
+  const [listeningAnswerError, setListeningAnswerError] = useState<string | null>(null);
+  const [attemptToDelete, setAttemptToDelete] = useState<SpeakingAttempt | null>(null);
+  const [deletingAttempt, setDeletingAttempt] = useState(false);
+  const [readingActivities, setReadingActivities] = useState<Array<{ id: number; title: string; reading: ReturnType<typeof sanitizeReadingForStudent> }>>([]);
   const [speakingHistory, setSpeakingHistory] = useState<SpeakingAttempt[]>([]);
   const [latestFeedback, setLatestFeedback] = useState<(SpeakingAttempt & { previousScore: number | null; improvement: number | null }) | null>(null);
   const [speakingReview, setSpeakingReview] = useState<{ feedback: string | null; audioUrl: string | null } | null>(null);
-  const [isRecording, setIsRecording] = useState(false);
   const [savingSpeaking, setSavingSpeaking] = useState(false);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
 
   useEffect(() => {
     const loadLesson = async () => {
@@ -102,6 +121,12 @@ export default function LessonPageClient() {
           setNoteDeletedByAdminAt(savedNote?.deletedByAdminAt || null);
           setNoteDeletedByAdminEmail(savedNote?.deletedByAdminEmail || null);
         }
+
+        const readingActs = (json.activities ?? [])
+          .map((a: any) => ({ id: a.id, title: a.title, reading: parseReadingMetadata(a.metadata, { requireAnswers: false }) }))
+          .filter((a: any) => a.reading)
+          .map((a: any) => ({ ...a, reading: sanitizeReadingForStudent(a.reading) }));
+        setReadingActivities(readingActs);
 
         const listeningAct = json.activities?.find((a: any) => a.type === "listening");
         if (listeningAct) {
@@ -126,6 +151,7 @@ export default function LessonPageClient() {
           if (attRes.ok) {
             const attJson = await attRes.json();
             setSpeakingHistory(attJson.attempts || []);
+            setSpeakingScore(attJson.score ?? null);
             if (attJson.attempts?.[0]) {
               setLatestFeedback({ ...attJson.attempts[0], previousScore: null, improvement: null });
             }
@@ -147,6 +173,16 @@ export default function LessonPageClient() {
       if (!response.ok) throw new Error("Não foi possível salvar sua anotação.");
       toast.success("Anotação salva para esta aula.");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Erro ao salvar anotação."); } finally { setSavingNote(false); }
+  };
+
+  const appendVocabularyToNote = async (noteLine: string) => {
+    if (noteDeletedByAdminAt) return;
+    const nextNote = personalNote.trim() ? `${personalNote.trim()}\n${noteLine}` : noteLine;
+    if (nextNote.length > 10000) return;
+    setPersonalNote(nextNote);
+    try {
+      await fetch("/api/notes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId: Number(lessonId), offerId: offerId ? Number(offerId) : undefined, note: nextNote }) });
+    } catch { /* fica na tela e no vocabulário do aparelho */ }
   };
 
   const deletePersonalNote = async () => {
@@ -226,23 +262,56 @@ export default function LessonPageClient() {
     }
   };
 
-  const submitSpeakingAudio = async (file: File) => {
+  // Prévia local: gravar ou escolher arquivo NÃO envia. Só o botão
+  // "Enviar para o professor" manda a gravação.
+  const setPending = (file: File | null) => {
+    setPendingAudio(file);
+    setUploadError(null);
+    setPendingAudioUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  };
+
+  const submitSpeakingAudio = async () => {
     if (!speakingActivity) {
       toast.error("Nenhuma atividade de Speaking vinculada a esta aula.");
       return;
     }
+    if (!pendingAudio || savingSpeaking) return;
     setSavingSpeaking(true);
+    setUploadError(null);
+    setUploadProgress(0);
     try {
       const formData = new FormData();
       formData.append("activityId", String(speakingActivity.id));
-      formData.append("audio", file);
-      const res = await fetch("/api/speaking/attempts", { method: "POST", body: formData });
-      const payload = await res.json();
-      if (!res.ok) throw new Error(payload.error || "Erro ao salvar gravação.");
+      formData.append("audio", pendingAudio);
+      if (transcriptText.trim()) formData.append("transcript", transcriptText.trim());
+      const payload = await new Promise<any>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        uploadRequestRef.current = request;
+        request.open("POST", "/api/speaking/attempts");
+        request.upload.onprogress = (event) => {
+          if (event.lengthComputable) setUploadProgress(Math.round((event.loaded / event.total) * 100));
+        };
+        request.onload = () => {
+          let body: any = null;
+          try { body = JSON.parse(request.responseText); } catch { body = null; }
+          if (request.status >= 200 && request.status < 300) resolve(body);
+          else reject(new Error(body?.error || "Erro ao salvar gravação."));
+        };
+        request.onerror = () => reject(new Error("Falha de conexão ao enviar. Sua gravação continua aqui: toque em enviar de novo."));
+        request.onabort = () => reject(new Error("Envio cancelado. Sua gravação continua aqui para você decidir."));
+        request.send(formData);
+      });
       setSpeakingHistory((current) => [payload.attempt, ...current]);
+      setSpeakingScore(null);
       setLatestFeedback({ ...payload.attempt, aiScore: null, aiFeedback: "Gravação recebida. Aguardando avaliação do professor.", teacherFeedback: null, teacherAudioFeedbackUrl: null, previousScore: null, improvement: null });
       setSpeakingReview(null);
-      toast.success("Gravação enviada. Aguardando avaliação do professor.", {
+      setPending(null);
+      setRecorderKey((key) => key + 1);
+      setTranscriptText("");
+      toast.success("Gravação enviada para o professor. Aguardando avaliação.", {
         action: {
           label: "Desfazer",
           onClick: () => {
@@ -251,9 +320,14 @@ export default function LessonPageClient() {
         },
       });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao enviar áudio.");
+      // A prévia é mantida para tentar de novo sem regravar.
+      const message = error instanceof Error ? error.message : "Erro ao enviar áudio.";
+      setUploadError(message);
+      toast.error(message);
     } finally {
       setSavingSpeaking(false);
+      setUploadProgress(null);
+      uploadRequestRef.current = null;
     }
   };
 
@@ -276,34 +350,79 @@ export default function LessonPageClient() {
     }
   };
 
-  const startRecording = async () => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      toast.error("Seu navegador não suporta gravação de áudio.");
-      return;
-    }
+  const deleteSpeakingAttempt = async () => {
+    if (!attemptToDelete || deletingAttempt) return;
+    setDeletingAttempt(true);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
-      recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        void submitSpeakingAudio(new File([blob], `speaking-${Date.now()}.webm`, { type: blob.type }));
-        recorderRef.current = null;
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      setIsRecording(true);
-      toast.success("Gravando... Fale sua resposta e clique em finalizar.");
-    } catch {
-      toast.error("Não foi possível acessar o microfone.");
+      const response = await fetch(`/api/speaking/attempts?attemptId=${attemptToDelete.id}`, { method: "DELETE" });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "Não foi possível excluir a gravação.");
+      setSpeakingHistory((current) => current.filter((item) => item.id !== attemptToDelete.id));
+      if (latestFeedback?.id === attemptToDelete.id) setLatestFeedback(null);
+      setAttemptToDelete(null);
+      toast.success("Gravação excluída.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível excluir a gravação.");
+    } finally {
+      setDeletingAttempt(false);
     }
   };
 
-  const stopRecording = () => {
-    recorderRef.current?.stop();
-    setIsRecording(false);
+  // Renovação de URL assinada expirada sem recarregar a página.
+  const renewLessonAudio = async (): Promise<string | null> => {
+    const res = await fetch(`/api/lessons/${lessonId}/detail${courseContextQuery}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const fresh = json.lesson?.audioUrl || json.course?.audioUrl || null;
+    if (fresh) {
+      setLesson((current) => (current ? { ...current, audioUrl: json.lesson?.audioUrl || current.audioUrl } : current));
+      setCourseAudioUrl(json.course?.audioUrl || null);
+    }
+    return fresh;
+  };
+
+  const renewAttemptAudio = async (attemptId: number): Promise<string | null> => {
+    if (!speakingActivity) return null;
+    const res = await fetch(`/api/speaking/attempts?activityId=${speakingActivity.id}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const fresh = (json.attempts || []).find((item: SpeakingAttempt) => item.id === attemptId);
+    if (fresh) {
+      setSpeakingHistory((current) => current.map((item) => (item.id === attemptId ? fresh : item)));
+      return fresh.audioResponseUrl || null;
+    }
+    return null;
+  };
+
+  const renewFeedbackAudio = async (): Promise<string | null> => {
+    const res = await fetch(`/api/lessons/${lessonId}/detail${courseContextQuery}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const progress = json.activityProgress?.find((item: any) => item.activityId === speakingActivity?.id);
+    return progress?.teacherAudioFeedbackUrl || null;
+  };
+
+  const listeningTask = listeningActivity?.metadata?.listening || null;
+  const listeningQuestions = listeningTask?.questions || [];
+
+  const answerListening = async () => {
+    if (!listeningActivity || answeringListening) return;
+    setAnsweringListening(true);
+    setListeningAnswerError(null);
+    try {
+      const response = await fetch("/api/listening/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ activityId: listeningActivity.id, answers: listeningAnswers }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Não foi possível corrigir as respostas.");
+      setListeningGrade(payload);
+    } catch (error) {
+      setListeningAnswerError(error instanceof Error ? error.message : "Não foi possível corrigir as respostas.");
+    } finally {
+      setAnsweringListening(false);
+    }
   };
 
   if (loadingInitial) {
@@ -351,19 +470,23 @@ export default function LessonPageClient() {
             </Button>
           </div>
 
-          {lesson?.description && (
-            <div className="space-y-4">
-              <h3 className="font-bold text-lg text-foreground dark:text-foreground">Descrição & Orientações da Aula</h3>
-              <p className="text-muted-foreground dark:text-muted-foreground text-base leading-relaxed whitespace-pre-wrap">
-                {lesson.description}
-              </p>
-            </div>
+          {(lesson?.description || lesson?.content) && (
+            <WordLookup onSaveVocabulary={appendVocabularyToNote}>
+              {lesson?.description && (
+                <div className="space-y-4">
+                  <h3 className="font-bold text-lg text-foreground dark:text-foreground">Descrição & Orientações da Aula</h3>
+                  <p className="text-muted-foreground dark:text-muted-foreground text-base leading-relaxed whitespace-pre-wrap">
+                    {lesson.description}
+                  </p>
+                </div>
+              )}
+            </WordLookup>
           )}
 
           {lesson?.content && (
             <section className="space-y-3" aria-labelledby="lesson-content-title">
               <h2 id="lesson-content-title" className="font-bold text-lg text-foreground dark:text-foreground">Conteúdo da aula</h2>
-              <div className="space-y-3 text-base leading-7 text-foreground dark:text-foreground">
+              <WordLookup compact onSaveVocabulary={appendVocabularyToNote}><div lang="en" className="space-y-3 text-base leading-7 text-foreground dark:text-foreground">
                 {lesson.content.split(/\n{2,}/).map((block, index) => {
                   const text = block.trim();
                   if (!text) return null;
@@ -371,7 +494,7 @@ export default function LessonPageClient() {
                   if (text.startsWith("# ")) return <h3 key={index} className="pt-2 text-xl font-black">{text.slice(2)}</h3>;
                   return <p key={index} className="whitespace-pre-wrap">{text}</p>;
                 })}
-              </div>
+              </div></WordLookup>
             </section>
           )}
 
@@ -424,56 +547,211 @@ export default function LessonPageClient() {
             )}
           </div>
 
+          {readingActivities.length > 0 && (
+            <div className="border-t border-border pt-6 space-y-6">
+              <h3 className="font-bold text-lg text-foreground dark:text-foreground">Reading — leitura com perguntas</h3>
+              {readingActivities.map((activity) => (
+                <ReadingPlayer key={activity.id} activityId={activity.id} title={activity.title} reading={activity.reading} />
+              ))}
+            </div>
+          )}
+
           <div className="border-t border-border pt-6 space-y-6">
             <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas (Listening & Speaking)</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-6 rounded-lg bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-primary dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Compreensão Auditiva</span><span className="text-base text-muted-foreground dark:text-muted-foreground font-medium">Listening Exercise</span></div>
-                <h4 className="font-bold text-foreground dark:text-foreground dark:text-foreground text-base">Ouça o áudio de referência</h4>
-                <p className="text-base text-muted-foreground dark:text-muted-foreground dark:text-muted-foreground leading-relaxed">Pratique a escuta ativa acompanhando o diálogo principal da aula.</p>
-                {(lesson?.audioUrl || courseAudioUrl) ? (
-                  <>
-                    <audio controls preload="metadata" src={lesson?.audioUrl || courseAudioUrl || undefined} className="w-full" aria-label={`Áudio de listening da aula ${lesson?.title || lessonId}`} />
-                    <Button
-                      onClick={() => void updateListeningProgress(!listeningCompleted)}
-                      disabled={savingListening || !listeningActivity}
-                      className={`w-full gap-2 rounded-lg font-bold text-base ${listeningCompleted ? "bg-success-600 hover:bg-success-700 text-white" : ""}`}
-                      aria-pressed={listeningCompleted}
-                    >
-                      {savingListening ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
-                      {listeningCompleted ? "Desfazer conclusão do Listening" : "Marcar Listening como Concluído"}
-                    </Button>
-                  </>
-                ) : (
-                  <div className="rounded-xl border border-dashed border-primary/25 dark:border-primary/30 bg-card/70 dark:bg-black/20 px-4 py-3 text-base text-muted-foreground dark:text-muted-foreground dark:text-muted-foreground">
-                    O áudio de listening ainda não foi vinculado a esta aula.
+                <h4 className="font-bold text-foreground dark:text-foreground text-base">Ouça o áudio de referência</h4>
+                <p className="text-base text-muted-foreground leading-relaxed">{listeningActivity?.description || "Pratique a escuta ativa acompanhando o diálogo principal da aula. Você pode ouvir quantas vezes quiser."}</p>
+                <ListeningPlayer
+                  audioUrl={lesson?.audioUrl || courseAudioUrl}
+                  ttsText={listeningTask?.ttsText}
+                  title={`Áudio de listening da aula ${lesson?.title || lessonId}`}
+                  onRenew={renewLessonAudio}
+                />
+                {listeningQuestions.length > 0 && (
+                  <div className="space-y-4 rounded-lg border border-border bg-card/70 p-4">
+                    <p className="text-base font-black text-foreground">Perguntas sobre o áudio</p>
+                    {listeningQuestions.map((question, questionIndex) => {
+                      const result = listeningGrade?.results.find((item) => item.questionId === question.id);
+                      return (
+                        <fieldset key={question.id} className="space-y-2">
+                          <legend className="text-base font-bold text-foreground">{questionIndex + 1}. {question.prompt}</legend>
+                          {question.options.map((option, optionIndex) => (
+                            <label key={optionIndex} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground">
+                              <input
+                                type="radio"
+                                name={`listening-${question.id}`}
+                                checked={listeningAnswers[question.id] === optionIndex}
+                                disabled={Boolean(listeningGrade)}
+                                onChange={() => setListeningAnswers((current) => ({ ...current, [question.id]: optionIndex }))}
+                                className="h-5 w-5 shrink-0"
+                              />
+                              <span>{option}</span>
+                            </label>
+                          ))}
+                          {result && (
+                            <p role="status" className={`text-base font-semibold leading-6 ${result.correct ? "text-success-700 dark:text-success-300" : "text-warn-800 dark:text-warn-200"}`}>
+                              {result.correct ? "Correto." : `Não foi dessa vez. Resposta certa: ${question.options[result.correctIndex]}.`}
+                              {result.explanation ? ` ${result.explanation}` : ""}
+                            </p>
+                          )}
+                        </fieldset>
+                      );
+                    })}
+                    {!listeningGrade ? (
+                      <Button
+                        onClick={() => void answerListening()}
+                        disabled={answeringListening || listeningQuestions.some((question) => listeningAnswers[question.id] === undefined)}
+                        className="min-h-11 w-full gap-2 rounded-lg text-base font-bold"
+                      >
+                        {answeringListening ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
+                        Conferir respostas
+                      </Button>
+                    ) : (
+                      <div className="space-y-3">
+                        <p role="status" className="text-base font-black text-foreground">
+                          Você acertou {listeningGrade.correctCount} de {listeningGrade.total}.
+                        </p>
+                        {listeningGrade.transcript && (
+                          <div className="rounded-lg border border-border bg-muted/50 p-3">
+                            <p className="text-base font-black text-foreground">Transcrição do áudio</p>
+                            <p className="mt-1 whitespace-pre-wrap text-base leading-6 text-muted-foreground">{listeningGrade.transcript}</p>
+                          </div>
+                        )}
+                        <Button
+                          variant="outline"
+                          onClick={() => { setListeningGrade(null); setListeningAnswers({}); }}
+                          className="min-h-11 w-full gap-2 rounded-lg text-base font-bold"
+                        >
+                          <RotateCcw size={16} /> Ouvir e responder de novo
+                        </Button>
+                      </div>
+                    )}
+                    {listeningAnswerError && <p role="alert" className="text-base font-semibold text-warn-800 dark:text-warn-200">{listeningAnswerError}</p>}
+                    {!listeningGrade && listeningTask?.hasTranscript && (
+                      <p className="text-base text-muted-foreground">A transcrição aparece depois que você responder.</p>
+                    )}
                   </div>
+                )}
+                <Button
+                  onClick={() => void updateListeningProgress(!listeningCompleted)}
+                  disabled={savingListening || !listeningActivity || (!listeningCompleted && listeningQuestions.length > 0 && !listeningGrade)}
+                  className={`min-h-11 w-full gap-2 rounded-lg font-bold text-base ${listeningCompleted ? "bg-success-600 hover:bg-success-700 text-white" : ""}`}
+                  aria-pressed={listeningCompleted}
+                >
+                  {savingListening ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
+                  {listeningCompleted ? "Desfazer conclusão do Listening" : "Marcar Listening como Concluído"}
+                </Button>
+                {!listeningCompleted && listeningQuestions.length > 0 && !listeningGrade && (
+                  <p className="text-base text-muted-foreground">Responda às perguntas para liberar a conclusão.</p>
+                )}
+                {!listeningActivity && (
+                  <p className="text-base text-muted-foreground">Nenhuma atividade de Listening está vinculada a esta aula ainda.</p>
                 )}
               </div>
 
               <div className="p-6 rounded-lg bg-brand-50 dark:bg-primary/15 border border-brand-100 dark:border-primary/30 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-brand-600 dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-base text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">Speaking Ativo</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Grave sua voz e acompanhe suas tentativas</h4>
-                <p className="text-base text-muted-foreground dark:text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Atividade de conversação guiada."}</p>
+                <p className="text-base text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Atividade de conversação guiada."}</p>
+                {speakingActivity?.description && (
+                  <div className="rounded-lg border border-border bg-card/70 p-3">
+                    <p className="text-base font-black uppercase tracking-wider text-muted-foreground">Orientação / frase-alvo</p>
+                    <p className="mt-1 whitespace-pre-wrap text-base font-semibold leading-6 text-foreground">{speakingActivity.description}</p>
+                  </div>
+                )}
                 <div className="pt-2 space-y-3">
                   {speakingReview && (
                     <div className="rounded-xl border border-warn-300 bg-warn-50 p-4 text-base text-warn-950 dark:border-warn-800 dark:bg-warn-950/35 dark:text-warn-100" role="status">
                       <div className="flex items-center gap-2 font-bold"><RotateCcw size={17} className="text-warn-700 dark:text-warn-300" /> Nova tentativa orientada</div>
-                      <p className="mt-2 text-base leading-5">{speakingReview.feedback || "Seu professor solicitou uma nova tentativa. Revise a orientação recebida e grave uma resposta atualizada."}</p>
-                      {speakingReview.audioUrl && <audio controls src={speakingReview.audioUrl} className="mt-3 h-8 w-full" aria-label="Orientação em áudio do professor" />}
+                      <p className="mt-2 text-base leading-6">{speakingReview.feedback || "Seu professor solicitou uma nova tentativa. Revise a orientação recebida e grave uma resposta atualizada."}</p>
+                      {speakingReview.audioUrl && <div className="mt-3"><SignedAudio src={speakingReview.audioUrl} label="Orientação em áudio do professor" onRenew={renewFeedbackAudio} /></div>}
                       <p className="mt-2 text-base font-semibold">Sua tentativa anterior e a devolutiva continuam preservadas no histórico.</p>
                     </div>
                   )}
-                  <Button disabled={!speakingActivity || savingSpeaking} onClick={isRecording ? stopRecording : startRecording} className={`w-full py-3 rounded-lg text-white font-bold text-base ${isRecording ? "bg-[#333333] hover:bg-[#1F1F1F]" : "bg-brand-600 hover:bg-brand-700"}`}>
-                    {savingSpeaking ? <><Loader2 size={14} className="mr-2 animate-spin" /> Salvando...</> : isRecording ? <><Square size={14} className="mr-2" /> Parar gravação</> : <><Mic size={14} className="mr-2" /> {speakingReview ? "Enviar nova tentativa orientada" : speakingHistory.length > 0 ? "Regravar e comparar evolução" : "Gravar tentativa"}</>}
-                  </Button>
-                  <label htmlFor="speaking-arquivo" className="block rounded-lg border border-dashed border-brand-100 bg-card/70 p-3 text-base text-muted-foreground dark:text-muted-foreground">Enviar arquivo de áudio
-                    <input id="speaking-arquivo" type="file" accept="audio/*" disabled={!speakingActivity || savingSpeaking} onChange={(e) => { const f = e.target.files?.[0]; if (f) void submitSpeakingAudio(f); e.currentTarget.value = ""; }} className="mt-2 block w-full text-base file:mr-3 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-base file:font-bold file:text-white" />
+                  <AudioRecorder
+                    key={recorderKey}
+                    disabled={!speakingActivity || savingSpeaking}
+                    onFileChange={setPending}
+                    recordLabel={speakingReview ? "Gravar nova tentativa orientada" : speakingHistory.length > 0 ? "Gravar nova tentativa" : "Gravar tentativa"}
+                    notice="Antes de gravar: ao enviar, sua gravação vai para o professor ouvir e avaliar (só ele e a administração autorizada têm acesso, por link temporário). Você ouve a prévia e pode regravar ou descartar antes de enviar; depois de enviada, pode excluir no histórico abaixo. Gravação de até 3 minutos."
+                  />
+                  <label htmlFor="speaking-arquivo" className="block rounded-lg border border-dashed border-brand-100 bg-card/70 p-3 text-base text-muted-foreground">Ou escolha um arquivo de áudio (WebM, OGG, MP3, WAV ou MP4)
+                    <input id="speaking-arquivo" type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/mp4,.webm,.ogg,.mp3,.wav,.mp4,.m4a" disabled={!speakingActivity || savingSpeaking} onChange={(e) => { const f = e.target.files?.[0]; if (f) setPending(f); e.currentTarget.value = ""; }} className="mt-2 block min-h-11 w-full text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-2.5 file:text-base file:font-bold file:text-white" />
                   </label>
+                  {pendingAudio && pendingAudioUrl && (
+                    <div className="space-y-3 rounded-lg border border-border bg-card/70 p-3">
+                      <p className="break-all text-base font-bold text-foreground">Pronto para enviar: {pendingAudio.name}</p>
+                      <audio controls src={pendingAudioUrl} className="min-h-11 w-full" aria-label="Prévia do áudio escolhido" />
+                      <label htmlFor="speaking-transcricao" className="block text-base font-bold text-foreground">
+                        Escreva o que você disse (opcional)
+                        <textarea
+                          id="speaking-transcricao"
+                          value={transcriptText}
+                          onChange={(event) => setTranscriptText(event.target.value.slice(0, 5000))}
+                          rows={2}
+                          placeholder="Ex.: Hello, my name is…"
+                          className="mt-2 w-full rounded-lg border border-border bg-background p-3 text-base font-normal text-foreground"
+                        />
+                      </label>
+                      {uploadProgress !== null && (
+                        <div>
+                          <div className="h-3 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress} aria-label="Progresso do envio">
+                            <div className="h-full rounded-full bg-[#B5121B] transition-[width]" style={{ width: `${uploadProgress}%` }} />
+                          </div>
+                          <p aria-live="polite" className="mt-1 text-base font-semibold text-foreground">Enviando… {uploadProgress}%</p>
+                        </div>
+                      )}
+                      {uploadError && <p role="alert" className="text-base font-semibold leading-6 text-warn-800 dark:text-warn-200">{uploadError}</p>}
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <Button disabled={!speakingActivity || savingSpeaking} onClick={() => void submitSpeakingAudio()} className="min-h-11 flex-1 gap-2 rounded-lg bg-[#B5121B] text-base font-black text-white hover:bg-[#8F0E15]">
+                          {savingSpeaking ? <><Loader2 size={16} className="animate-spin" /> Enviando…</> : "Enviar para o professor"}
+                        </Button>
+                        {savingSpeaking ? (
+                          <Button variant="outline" onClick={() => uploadRequestRef.current?.abort()} className="min-h-11 flex-1 rounded-lg text-base font-bold">Cancelar envio</Button>
+                        ) : (
+                          <Button variant="outline" onClick={() => { setPending(null); setRecorderKey((key) => key + 1); }} className="min-h-11 flex-1 rounded-lg text-base font-bold">Descartar</Button>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
-                  {latestFeedback && <div className="p-4 rounded-xl bg-white dark:bg-black/20 border border-brand-100 dark:border-primary/30 space-y-2 animate-fadeIn"><div className="flex items-center justify-between"><span className="text-base font-bold text-brand-700">Resultado da tentativa</span><span className="text-base font-extrabold px-2 py-0.5 rounded bg-success-100 text-success-800">Aguardando nota</span></div><p className="flex items-start gap-2 text-base font-semibold text-primary"><MessageSquare size={14} className="mt-0.5 shrink-0" /><span>{latestFeedback.teacherFeedback || "Gravação recebida. Aguardando avaliação do professor."}</span></p>{latestFeedback.teacherAudioFeedbackUrl && <audio controls src={latestFeedback.teacherAudioFeedbackUrl} className="h-8 w-full" aria-label="Feedback em áudio do professor" />}</div>}
+                  {latestFeedback && (
+                    <div className="space-y-2 rounded-xl border border-brand-100 bg-white p-4 dark:border-primary/30 dark:bg-black/20">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-base font-bold text-brand-700 dark:text-brand-200">Resultado da tentativa</span>
+                        <span className="rounded bg-success-100 px-2 py-0.5 text-base font-extrabold text-success-800">
+                          {speakingScore !== null ? `Nota: ${speakingScore}/100` : latestFeedback.teacherFeedback ? "Feedback sem nota" : "Aguardando nota"}
+                        </span>
+                      </div>
+                      <p className="flex items-start gap-2 text-base font-semibold text-primary"><MessageSquare size={16} className="mt-1 shrink-0" /><span>{latestFeedback.teacherFeedback || "Gravação recebida. Aguardando avaliação do professor."}</span></p>
+                      {latestFeedback.teacherAudioFeedbackUrl && <SignedAudio src={latestFeedback.teacherAudioFeedbackUrl} label="Feedback em áudio do professor" onRenew={renewFeedbackAudio} />}
+                    </div>
+                  )}
 
-                  {speakingHistory.length > 0 && <div className="pt-2 border-t border-brand-50"><p className="text-base font-bold text-foreground mb-2">Histórico ({speakingHistory.length})</p><div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">{speakingHistory.map((item) => <div key={item.id} className="flex items-center justify-between bg-white dark:bg-black/20 p-2 rounded-lg text-base border border-brand-50 dark:border-primary/30"><span className="font-semibold text-foreground">Tentativa #{item.attemptNumber}</span><div className="flex items-center gap-2">{item.audioResponseUrl && <audio controls src={item.audioResponseUrl} className="h-6 max-w-[120px]" />}<span className="font-bold text-brand-600">Aguardando nota</span></div></div>)}</div></div>}
+                  {speakingHistory.length > 0 && (
+                    <div className="border-t border-brand-50 pt-2">
+                      <p className="mb-2 text-base font-bold text-foreground">Histórico ({speakingHistory.length})</p>
+                      <div className="space-y-2">
+                        {speakingHistory.map((item, index) => (
+                          <div key={item.id} className="space-y-2 rounded-lg border border-brand-50 bg-white p-3 text-base dark:border-primary/30 dark:bg-black/20">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-foreground">Tentativa #{item.attemptNumber}</span>
+                              <span className="font-bold text-brand-600 dark:text-brand-200">
+                                {index === 0 ? (speakingScore !== null ? `Nota: ${speakingScore}/100` : item.teacherFeedback ? "Feedback sem nota" : "Aguardando nota") : "Tentativa anterior"}
+                              </span>
+                            </div>
+                            {item.audioResponseUrl && <SignedAudio src={item.audioResponseUrl} label={`Gravação da tentativa ${item.attemptNumber}`} onRenew={() => renewAttemptAudio(item.id)} />}
+                            {item.teacherFeedback && <p className="whitespace-pre-wrap text-base leading-6 text-muted-foreground">{item.teacherFeedback}</p>}
+                            <Button variant="outline" onClick={() => setAttemptToDelete(item)} className="min-h-11 gap-2 rounded-lg text-base font-bold">
+                              <Trash2 size={16} /> Excluir esta gravação
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -485,6 +763,14 @@ export default function LessonPageClient() {
         </section>
       </div>
 
+      <ConfirmDialog
+        open={Boolean(attemptToDelete)}
+        title="Excluir esta gravação?"
+        description="O áudio será apagado do armazenamento e sai do seu histórico. Se era a tentativa avaliada, a nota e o feedback dela também saem. Isso não pode ser desfeito."
+        busy={deletingAttempt}
+        onCancel={() => { if (!deletingAttempt) setAttemptToDelete(null); }}
+        onConfirm={() => void deleteSpeakingAttempt()}
+      />
       <ConfirmDialog
         open={confirmDeleteNote}
         title="Excluir anotação desta aula?"

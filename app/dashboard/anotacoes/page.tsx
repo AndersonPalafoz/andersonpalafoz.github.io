@@ -5,6 +5,7 @@ import { Download, FileText, Loader2, Search, ShieldAlert, Trash2 } from "lucide
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
+import { VocabularyFlashcards } from "@/components/vocabulary-flashcards";
 
 type Note = {
   id: number;
@@ -110,6 +111,8 @@ export default function NotesPage() {
             </a>
           </div>
         </header>
+
+        <VocabularyFlashcards />
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />

@@ -1,6 +1,7 @@
 import { publicMetadata } from "@/lib/seo";
 import { objectiveBySlug } from "@/lib/objectives";
 import { ObjectivePage } from "@/components/objective-page";
+import { LearningImagePilot } from "@/components/learning-image-pilot";
 
 export const metadata = publicMetadata({
   title: "Inglês do zero, do A1 ao B2 | Anderson Palafoz",
@@ -9,5 +10,10 @@ export const metadata = publicMetadata({
 });
 
 export default function Page() {
-  return <ObjectivePage objective={objectiveBySlug("comecar-do-zero")} />;
+  return (
+    <>
+      <ObjectivePage objective={objectiveBySlug("comecar-do-zero")} />
+      <LearningImagePilot surfaces={["sessao-a1"]} />
+    </>
+  );
 }
