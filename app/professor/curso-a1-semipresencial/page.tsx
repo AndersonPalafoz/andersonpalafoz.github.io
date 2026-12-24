@@ -1,6 +1,7 @@
 import {
   A1_COURSE,
   A1_COURSE_PLAN,
+  A1_DECISIONS,
   A1_LICENSED_MEDIA_REFS,
   A1_SESSIONS,
   A1_UNITS,
@@ -38,6 +39,36 @@ export default function ProfessorCursoA1Page() {
               <li key={gap}>{gap}</li>
             ))}
           </ul>
+        </section>
+
+        <section className="space-y-3 rounded-lg border border-border bg-card p-5">
+          <h2 className="text-xl font-black">Decisões D0–D6 — pendentes de você</h2>
+          <p className="text-base text-muted-foreground">
+            Recomendada é proposta, não aprovação: responda “recomendadas em tudo” ou ajuste item
+            a item. Nada aqui libera aluno, vitrine ou preço; abrir turma continua decisão
+            expressa separada, depois do checklist de liberação.
+          </p>
+          <ol className="space-y-4">
+            {A1_DECISIONS.map((decision) => (
+              <li key={decision.id} className="space-y-1 text-base">
+                <p>
+                  <strong>
+                    {decision.id} — {decision.title}
+                  </strong>{" "}
+                  <span className="text-muted-foreground">(pendente da sua decisão)</span>
+                </p>
+                <p>
+                  <strong>Recomendada:</strong> {decision.recommended}
+                </p>
+                <p className="text-muted-foreground">
+                  <strong>Alternativas:</strong> {decision.alternatives}
+                </p>
+                <p className="text-muted-foreground">
+                  <strong>Impacto:</strong> {decision.impact}
+                </p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {A1_UNITS.map((unit, index) => (
