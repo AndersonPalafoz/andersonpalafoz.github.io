@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { materials } from "@/drizzle/schema";
 import { verifyMaterialDownloadToken } from "@/lib/material-download-token";
 import { getMaterialDownloadUrl, isAllowedMaterialRemoteUrl } from "@/lib/material-download";
+import { createSignedCourseMediaUrl, parseCourseMediaRef } from "@/lib/course-media-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,22 @@ export async function GET(
   if (!material || material.deletedAt || !material.fileUrl) {
     return NextResponse.json({ error: "Arquivo ainda não disponível para este material." }, { status: 404 });
   }
-  if (!isAllowedMaterialRemoteUrl(material.fileUrl)) {
+  // Mídia de curso no bucket privado (Gramática A2): o token acima já
+  // provou a checagem de acesso/papel; só agora emitimos a URL assinada
+  // e fazemos proxy dela. Gabarito segue o mesmo caminho, sem URL pública.
+  let upstreamUrl = material.fileUrl;
+  if (parseCourseMediaRef(material.fileUrl)) {
+    try {
+      const signed = await createSignedCourseMediaUrl(material.fileUrl, 600);
+      if (!signed) throw new Error("referência inválida");
+      upstreamUrl = signed;
+    } catch {
+      return NextResponse.json(
+        { error: "Arquivo ainda não disponível para este material." },
+        { status: 404 },
+      );
+    }
+  } else if (!isAllowedMaterialRemoteUrl(material.fileUrl)) {
     return NextResponse.json(
       { error: "A origem deste material não é autorizada para download pelo site." },
       { status: 502 },
@@ -44,7 +60,7 @@ export async function GET(
   }
 
   const range = request.headers.get("range");
-  const upstream = await fetch(getMaterialDownloadUrl(material.fileUrl), {
+  const upstream = await fetch(getMaterialDownloadUrl(upstreamUrl), {
     headers: range ? { Range: range } : undefined,
     redirect: "follow",
     signal: AbortSignal.timeout(30_000),

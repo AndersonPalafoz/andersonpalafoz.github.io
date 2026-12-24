@@ -578,7 +578,13 @@ export default function LessonPageClient() {
       <div className="container max-w-4xl mx-auto px-4 py-8 space-y-8">
         {lesson?.videoUrl && (
           <div className="bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center border border-border shadow-lg relative">
-            <iframe src={lesson.videoUrl.includes("youtube.com") || lesson.videoUrl.includes("youtu.be") ? lesson.videoUrl.replace("watch?v=", "embed/") : lesson.videoUrl} className="w-full h-full border-0" title={displayTitle} allowFullScreen />
+            {lesson.videoUrl.includes("youtube.com") || lesson.videoUrl.includes("youtu.be") ? (
+              <iframe src={lesson.videoUrl.replace("watch?v=", "embed/")} className="w-full h-full border-0" title={displayTitle} allowFullScreen />
+            ) : (
+              // Vídeo próprio do curso (MP4 assinado do bucket privado):
+              // player nativo leve, sem baixar antes do toque (A14).
+              <video src={lesson.videoUrl} controls preload="none" playsInline className="w-full h-full" title={displayTitle} />
+            )}
           </div>
         )}
 

@@ -1,0 +1,418 @@
+{
+  "courseTitleContains": "Gramática Prática",
+  "level": "A2",
+  "mediaLicense": "Obra própria (roteiro, voz sintética local, diagramas e fichas gerados para o curso); sem mídia de terceiro.",
+  "lessons": [
+    {
+      "order": 1, "slug": "conceitos-chave", "titleSuggested": "Conceitos Chave: montar frases em inglês",
+      "topic": "Subject + verb + object; verb be x action verbs",
+      "description": "Nesta aula você monta frases completas em inglês e aprende a diferença entre o verbo be (ser/estar) e os verbos de ação. Siga a ordem: aquecimento, estudo com diálogo e leitura, e uso real falando e escrevendo.",
+      "objectives": ["Montar frases com sujeito + verbo + complemento", "Usar am/is/are para identidade, profissão e lugar", "Usar verbos de ação no presente para rotina"],
+      "evidence": ["Gravar 4 frases sobre você e sua rotina", "Escrever 5 frases completas sem copiar o modelo"],
+      "engage": {"prompt": "Olhe a imagem da aula. Quem são as pessoas e onde elas estão? Diga em inglês três frases curtas, mesmo com erro: quem é, o que faz, onde está.", "words": ["teacher", "student", "work", "live", "speak"]},
+      "study": {
+        "explanation": "A frase em inglês precisa de sujeito e verbo. Com be: I am, he/she is, we/they are — para identidade, profissão, origem e lugar (She is a teacher. They are at home.). Com verbo de ação, o verbo mostra o que a pessoa faz (She teaches English. They live in Salvador.). Não misture os dois na mesma frase simples: diga She is a teacher OU She teaches, nunca She is teaches.",
+        "examples": ["I am a student. / I study English every day.", "He is from Bahia. / He lives in Salvador.", "We are friends. / We speak English in class.", "She is at work now. / She works on Saturdays."],
+        "dialogue": [["Ana", "Hello! I am Ana. I am a student."], ["Carlos", "Hi, Ana. I am Carlos. I work in a shop."], ["Ana", "Do you live near here?"], ["Carlos", "Yes, I live in this neighborhood. And you?"], ["Ana", "I live far from here, but I study near the shop."], ["Carlos", "Great. We speak English in my shop every day."]],
+        "vocabulary": [["teacher", "professor(a)"], ["student", "aluno(a)"], ["work", "trabalhar"], ["live", "morar"], ["speak", "falar"], ["near", "perto"], ["far", "longe"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What is Ana?", "options": ["A teacher", "A student", "A seller"], "correctIndex": 1, "explanation": "Ana diz: I am a student."},
+        {"id": "q2", "prompt": "Where does Carlos work?", "options": ["In a school", "In a shop", "At home"], "correctIndex": 1, "explanation": "Carlos diz: I work in a shop."},
+        {"id": "q3", "prompt": "Where does Ana study?", "options": ["Near the shop", "Far from the shop", "In the shop"], "correctIndex": 0, "explanation": "Ana estuda perto da loja: I study near the shop."}
+      ]},
+      "reading": {"text": "Marina is a nurse. She works in a hospital in Salvador and lives near her work. Her brother, Pedro, is a student. He studies English at night and works in a market on Saturdays.\n\nMarina and Pedro are different, but they speak English together every Sunday. They are good friends, not only brother and sister.", "questions": [
+        {"id": "q1", "kind": "gist", "prompt": "What is the text mainly about?", "options": ["Two jobs in a hospital", "Marina and Pedro and their routines", "A market on Saturdays"], "answer": 1, "explanation": "O texto apresenta Marina, Pedro e o que cada um faz."},
+        {"id": "q2", "kind": "detail", "prompt": "When does Pedro study English?", "options": ["In the morning", "On Sundays", "At night"], "answer": 2, "explanation": "He studies English at night."},
+        {"id": "q3", "kind": "true-false", "prompt": "True or false: Marina lives far from her work.", "options": ["True", "False"], "answer": 1, "explanation": "Ela mora perto do trabalho: lives near her work."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: She ___ a teacher.", "options": ["is", "are", "teach"], "answer": "is", "explanation": "She + is para profissão."},
+        {"prompt": "Complete: They ___ in Salvador.", "options": ["is", "live", "lives"], "answer": "live", "explanation": "They + verbo de ação sem -s."},
+        {"prompt": "Escolha a frase certa:", "options": ["He is works on Saturdays.", "He works on Saturdays.", "He work on Saturdays."], "answer": "He works on Saturdays.", "explanation": "He + verbo com -s, sem be junto."},
+        {"prompt": "Complete: I ___ English every day.", "options": ["am study", "study", "studies"], "answer": "study", "explanation": "I + verbo de ação na forma base."}
+      ],
+      "speaking": {"task": "Grave de 30 a 60 segundos se apresentando: nome, profissão ou estudo, onde mora e uma coisa que você faz todo dia. Use am/is/are e pelo menos dois verbos de ação.", "starters": ["Hello, I am...", "I work / study...", "I live in...", "Every day, I..."]},
+      "writing": {"genre": "Apresentação pessoal curta", "objective": "Escrever 5 frases completas sobre você usando be e verbos de ação.", "minWords": 35, "maxWords": 80, "prompt": "Escreva sobre você: nome, cidade, profissão/estudo, rotina e uma frase sobre uma pessoa da sua família ou um amigo."},
+      "reflection": "Qual frase sobre você ficou mais fácil de dizer em inglês hoje?",
+      "image": {"alt": "Diagrama com duas colunas: be para identidade e lugar, verbo de ação para o que a pessoa faz.", "why": "Contrastar be x verbo de ação antes da prática, para não misturar os dois na mesma frase.", "task": "Olhe o diagrama e diga uma frase de cada coluna sobre você.", "diagramLines": ["BE: I am / She is / They are", "identity - job - place", "ACTION: I study / She teaches", "what the person does"]}
+    },
+    {
+      "order": 2, "slug": "warm-ups-dinamicos", "titleSuggested": "Warm-ups Dinâmicos: rotina e frequência",
+      "topic": "Present simple + frequency adverbs (always, usually, sometimes, never)",
+      "description": "Aquecimento com perguntas rápidas sobre rotina e estudo do presente simples com advérbios de frequência. Você termina falando da sua semana real.",
+      "objectives": ["Falar da rotina com present simple", "Usar always, usually, sometimes e never na posição certa", "Perguntar e responder sobre hábitos"],
+      "evidence": ["Gravar sua rotina de um dia da semana", "Escrever 6 frases com advérbios de frequência"],
+      "engage": {"prompt": "Aquecimento rápido: responda em voz alta, sem escrever. What time do you wake up? Do you drink coffee? How do you go to work or school?", "words": ["wake up", "usually", "sometimes", "never", "every day"]},
+      "study": {
+        "explanation": "Para rotina e hábito, use o present simple: I wake up at six. She wakes up at six (he/she ganha -s). O advérbio de frequência vem antes do verbo de ação (I usually drink coffee) e depois do be (She is always late). Perguntas: Do you...? / Does he...? — depois de does, o verbo volta à forma base (Does she work on Sundays?).",
+        "examples": ["I always wake up early.", "He usually takes the bus.", "They sometimes study at night.", "She never drinks coffee.", "Does he work on Saturdays? Yes, he does."],
+        "dialogue": [["Ana", "What time do you usually wake up, Carlos?"], ["Carlos", "I usually wake up at six. I always drink coffee."], ["Ana", "I never drink coffee. I sometimes drink tea."], ["Carlos", "Do you take the bus to school?"], ["Ana", "Yes, I take the bus every day. And you?"], ["Carlos", "I walk to work. The shop is near my house."]],
+        "vocabulary": [["wake up", "acordar"], ["always", "sempre"], ["usually", "geralmente"], ["sometimes", "às vezes"], ["never", "nunca"], ["take the bus", "pegar o ônibus"], ["walk", "andar a pé"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What time does Carlos usually wake up?", "options": ["At five", "At six", "At seven"], "correctIndex": 1, "explanation": "I usually wake up at six."},
+        {"id": "q2", "prompt": "What does Ana sometimes drink?", "options": ["Coffee", "Tea", "Juice"], "correctIndex": 1, "explanation": "I sometimes drink tea."},
+        {"id": "q3", "prompt": "How does Carlos go to work?", "options": ["By bus", "By car", "On foot"], "correctIndex": 2, "explanation": "I walk to work."}
+      ]},
+      "reading": {"text": "Paulo is a bus driver. He always wakes up at four thirty and usually has breakfast at home. He never drives fast, because safety is important.\n\nOn Sundays, Paulo sometimes visits his mother. He does not work on Sundays, so he rests and plays football with his friends.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "What time does Paulo wake up?", "options": ["At four thirty", "At five thirty", "At six"], "answer": 0, "explanation": "He always wakes up at four thirty."},
+        {"id": "q2", "kind": "inference", "prompt": "Why does Paulo never drive fast?", "options": ["His bus is old", "Safety is important", "He is always late"], "answer": 1, "explanation": "Because safety is important."},
+        {"id": "q3", "kind": "true-false", "prompt": "True or false: Paulo works on Sundays.", "options": ["True", "False"], "answer": 1, "explanation": "He does not work on Sundays."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: She ___ to school by bus.", "options": ["go", "goes", "going"], "answer": "goes", "explanation": "She + verbo com -es."},
+        {"prompt": "Escolha a posição certa:", "options": ["I drink usually coffee.", "I usually drink coffee.", "Usually I drink coffee always."], "answer": "I usually drink coffee.", "explanation": "Advérbio antes do verbo de ação."},
+        {"prompt": "Complete: ___ he work on Sundays?", "options": ["Do", "Does", "Is"], "answer": "Does", "explanation": "Pergunta com he usa does + verbo base."},
+        {"prompt": "Complete: They ___ late. (be + always)", "options": ["always are", "are always", "is always"], "answer": "are always", "explanation": "Depois do be: are always."}
+      ],
+      "speaking": {"task": "Grave de 45 a 75 segundos contando sua rotina de um dia: acordar, transporte, trabalho/estudo e noite. Use always, usually, sometimes e never pelo menos uma vez cada.", "starters": ["I usually wake up at...", "I always...", "I sometimes...", "I never..."]},
+      "writing": {"genre": "Minha rotina", "objective": "Escrever um parágrafo sobre sua semana com present simple e frequência.", "minWords": 45, "maxWords": 100, "prompt": "Escreva sobre sua rotina de segunda a sexta e uma coisa diferente que você faz no fim de semana."},
+      "reflection": "Qual advérbio de frequência você mais usa na sua vida real?",
+      "image": {"alt": "Linha de frequência de always (100%) até never (0%), com usually e sometimes no meio.", "why": "Visualizar a escala de frequência ajuda a escolher o advérbio certo para cada hábito.", "task": "Aponte na linha onde fica o seu hábito de acordar cedo e diga a frase completa.", "diagramLines": ["always 100% | usually 80%", "sometimes 50% | never 0%", "I usually wake up at six.", "She is always on time."]}
+    },
+    {
+      "order": 3, "slug": "agora-ou-rotina", "titleSuggested": "Agora ou rotina? Present continuous x present simple",
+      "topic": "Present continuous for now; present simple for routine",
+      "description": "Você aprende a separar o que acontece agora do que acontece sempre, e usa os dois tempos na mesma conversa.",
+      "objectives": ["Descrever ações acontecendo agora com be + verb-ing", "Contrastar agora x rotina", "Perguntar o que a pessoa está fazendo"],
+      "evidence": ["Gravar o que três pessoas estão fazendo agora", "Escrever pares de frases agora/rotina"],
+      "engage": {"prompt": "Olhe ao redor agora: o que você está fazendo neste momento? E o que você faz todo dia neste horário? Diga as duas frases em inglês.", "words": ["now", "today", "every day", "studying", "working"]},
+      "study": {
+        "explanation": "Agora, neste momento: be + verbo com -ing (I am studying now. She is working today.). Rotina, sempre: present simple (I study every day. She works on Saturdays.). Palavras que chamam o continuous: now, right now, today, at the moment. Palavras de rotina: every day, usually, always. Atenção à escrita: make → making, run → running, study → studying.",
+        "examples": ["I am studying now, but I usually work in the morning.", "She is cooking today. She cooks every Sunday.", "They are not sleeping. They are watching TV.", "Are you working now? No, I am resting."],
+        "dialogue": [["Ana", "Hi, Carlos! What are you doing now?"], ["Carlos", "I am working in the shop. We are very busy today."], ["Ana", "Do you usually work on Saturdays?"], ["Carlos", "Yes, I work every Saturday. And you? Are you studying now?"], ["Ana", "Yes, I am studying English at home."], ["Carlos", "Great. I am learning English at work every day."]],
+        "vocabulary": [["now", "agora"], ["busy", "ocupado(a)"], ["rest", "descansar"], ["cook", "cozinhar"], ["watch", "assistir"], ["learn", "aprender"], ["at the moment", "neste momento"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What is Carlos doing now?", "options": ["Studying at home", "Working in the shop", "Resting"], "correctIndex": 1, "explanation": "I am working in the shop."},
+        {"id": "q2", "prompt": "How is the shop today?", "options": ["Quiet", "Closed", "Very busy"], "correctIndex": 2, "explanation": "We are very busy today."},
+        {"id": "q3", "prompt": "Where is Ana studying?", "options": ["At home", "At school", "In the shop"], "correctIndex": 0, "explanation": "I am studying English at home."}
+      ]},
+      "reading": {"text": "It is Saturday morning. Lucia usually works in a pharmacy, but today she is not working. She is visiting her sister in another neighborhood.\n\nHer sister, Marta, is cooking lunch. Lucia is helping her and the children are playing in the yard. On Saturdays, the family always has lunch together.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "What does Lucia usually do on Saturdays?", "options": ["Visits her sister", "Works in a pharmacy", "Cooks lunch"], "answer": 1, "explanation": "Lucia usually works in a pharmacy."},
+        {"id": "q2", "kind": "detail", "prompt": "What are the children doing now?", "options": ["Playing in the yard", "Sleeping", "Studying"], "answer": 0, "explanation": "The children are playing in the yard."},
+        {"id": "q3", "kind": "inference", "prompt": "Why is today different for Lucia?", "options": ["She is sick", "She is not working today", "The pharmacy is closed forever"], "answer": 1, "explanation": "Today she is not working."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: Look! She ___ now.", "options": ["cook", "is cooking", "cooks every day"], "answer": "is cooking", "explanation": "Now pede be + -ing."},
+        {"prompt": "Complete: I ___ English every day.", "options": ["am study", "study", "studying"], "answer": "study", "explanation": "Every day é rotina: present simple."},
+        {"prompt": "Escolha a escrita certa de make + -ing:", "options": ["makeing", "making", "makking"], "answer": "making", "explanation": "Verbo terminado em -e perde o e."},
+        {"prompt": "Complete: ___ you working now?", "options": ["Do", "Are", "Is"], "answer": "Are", "explanation": "Pergunta no continuous começa com be."}
+      ],
+      "speaking": {"task": "Grave de 45 a 75 segundos: diga o que você está fazendo agora, o que uma pessoa perto de você está fazendo e o que vocês fazem normalmente neste horário.", "starters": ["Right now, I am...", "He/She is...", "Usually at this time, I..."]},
+      "writing": {"genre": "Agora e rotina", "objective": "Escrever pares de frases contrastando agora e rotina.", "minWords": 45, "maxWords": 100, "prompt": "Escreva 3 pares de frases: uma sobre agora (continuous) e uma sobre sua rotina (simple), sobre estudo, trabalho e família."},
+      "reflection": "Que palavra em inglês te ajuda a lembrar de usar o -ing?",
+      "image": {"alt": "Duas caixas: NOW com be + verb-ing e EVERY DAY com present simple.", "why": "Separar visualmente agora x rotina evita o erro mais comum entre os dois tempos.", "task": "Leia as duas caixas e monte uma frase sua para cada caixa.", "diagramLines": ["NOW: I am studying.", "be + verb-ing", "EVERY DAY: I study.", "present simple = routine"]}
+    }
+,
+    {
+      "order": 4, "slug": "ontem-e-passado", "titleSuggested": "Ontem e passado: past simple",
+      "topic": "Past simple regular/irregular; yesterday, last night, ago",
+      "description": "Você conta o que fez ontem e no fim de semana, com verbos regulares e irregulares mais usados.",
+      "objectives": ["Contar ações terminadas no passado", "Usar yesterday, last night e ago", "Perguntar e responder sobre o fim de semana"],
+      "evidence": ["Gravar seu último fim de semana em 5 frases", "Escrever um diário curto de ontem"],
+      "engage": {"prompt": "Pense em ontem: onde você foi, o que você comeu, com quem você falou? Diga três frases curtas em inglês, mesmo simples.", "words": ["yesterday", "went", "saw", "bought", "last night"]},
+      "study": {
+        "explanation": "Ação terminada no passado: past simple. Regulares ganham -ed (work → worked, visit → visited). Irregulares mudam (go → went, see → saw, buy → bought, have → had). Negativa e pergunta usam did + verbo base: I did not go. Did you see her? Marcadores: yesterday, last night/week, two days ago.",
+        "examples": ["I worked yesterday.", "She went to the market last Saturday.", "We did not watch TV last night.", "Did you buy the tickets? Yes, I did."],
+        "dialogue": [["Ana", "Hi, Carlos. How was your weekend?"], ["Carlos", "It was good. I visited my mother on Sunday."], ["Ana", "Did you cook lunch there?"], ["Carlos", "Yes, we cooked together and watched a film."], ["Ana", "I went to the beach yesterday. The water was warm."], ["Carlos", "Nice! I did not go to the beach last month."]],
+        "vocabulary": [["yesterday", "ontem"], ["last night", "ontem à noite"], ["ago", "atrás (tempo)"], ["visit", "visitar"], ["buy/bought", "comprar/comprou"], ["warm", "morno/quente"], ["together", "juntos"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What did Carlos do on Sunday?", "options": ["Went to the beach", "Visited his mother", "Worked in the shop"], "correctIndex": 1, "explanation": "I visited my mother on Sunday."},
+        {"id": "q2", "prompt": "What did Ana do yesterday?", "options": ["Cooked lunch", "Watched a film", "Went to the beach"], "correctIndex": 2, "explanation": "I went to the beach yesterday."},
+        {"id": "q3", "prompt": "How was the water?", "options": ["Cold", "Warm", "Dirty"], "correctIndex": 1, "explanation": "The water was warm."}
+      ]},
+      "reading": {"text": "Last Friday, Roberto finished work early. He bought flowers and went to his daughter's school. She sang in a small show and he took many photos.\n\nAfter the show, they ate pizza near the school. Roberto did not use his phone during dinner. It was a simple and happy night.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "What did Roberto buy?", "options": ["Pizza", "Flowers", "Photos"], "answer": 1, "explanation": "He bought flowers."},
+        {"id": "q2", "kind": "detail", "prompt": "What did his daughter do?", "options": ["She sang in a show", "She cooked dinner", "She took photos"], "answer": 0, "explanation": "She sang in a small show."},
+        {"id": "q3", "kind": "true-false", "prompt": "True or false: Roberto used his phone during dinner.", "options": ["True", "False"], "answer": 1, "explanation": "He did not use his phone during dinner."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: She ___ to school yesterday.", "options": ["go", "went", "goes"], "answer": "went", "explanation": "Go no passado é went."},
+        {"prompt": "Complete: Did you ___ the film?", "options": ["saw", "see", "seen"], "answer": "see", "explanation": "Depois de did, verbo base."},
+        {"prompt": "Complete: We ___ TV last night. (negativa)", "options": ["did not watch", "not watched", "do not watched"], "answer": "did not watch", "explanation": "Negativa: did not + verbo base."},
+        {"prompt": "Complete: He arrived two days ___.", "options": ["last", "ago", "yesterday"], "answer": "ago", "explanation": "Two days ago = há dois dias."}
+      ],
+      "speaking": {"task": "Grave de 45 a 90 segundos contando seu último fim de semana: onde foi, com quem estava, o que comeu e uma coisa que você não fez.", "starters": ["Last weekend, I...", "On Saturday, I went...", "We ate...", "I did not..."]},
+      "writing": {"genre": "Diário de ontem", "objective": "Escrever um parágrafo no passado sobre ontem.", "minWords": 50, "maxWords": 110, "prompt": "Escreva sobre ontem: manhã, tarde e noite, com pelo menos dois verbos irregulares."},
+      "reflection": "Qual verbo irregular você mais usa para contar seu dia?",
+      "image": {"alt": "Linha do tempo com yesterday, last night e two days ago antes de today.", "why": "A linha do tempo mostra que o past simple fala de tempo terminado, separado de hoje.", "task": "Aponte yesterday na linha e diga uma frase verdadeira sobre o seu ontem.", "diagramLines": ["two days ago | yesterday | TODAY", "I went. She saw. We bought.", "Did you go? I did not go.", "finished time = past simple"]}
+    },
+    {
+      "order": 5, "slug": "contando-historias", "titleSuggested": "Contando histórias: past continuous",
+      "topic": "Past continuous + when/while; background and interruption",
+      "description": "Você aprende a contar histórias com cenário no passado e o fato que interrompe a cena.",
+      "objectives": ["Descrever o cenário de uma história no passado", "Usar when e while ligando duas ações", "Contar um fato curto com começo, meio e fim"],
+      "evidence": ["Gravar uma história curta de 1 minuto", "Escrever uma história com when/while"],
+      "engage": {"prompt": "Lembre de um dia de chuva forte: o que você estava fazendo quando a chuva começou? Conte em duas frases em inglês.", "words": ["was raining", "when", "while", "suddenly", "at that moment"]},
+      "study": {
+        "explanation": "Cenário em andamento no passado: was/were + verb-ing (It was raining. We were walking home.). O fato curto que interrompe vem no past simple: When the rain started, we were walking home. While liga duas ações longas: While she was cooking, he was setting the table. Suddenly ajuda a marcar a virada da história.",
+        "examples": ["I was sleeping when the phone rang.", "While they were studying, the lights went out.", "She was not listening; she was looking at her phone.", "What were you doing at eight last night?"],
+        "dialogue": [["Ana", "You look tired, Carlos. What happened?"], ["Carlos", "I was walking home when the rain started."], ["Ana", "Oh no. Were you carrying an umbrella?"], ["Carlos", "No. While I was running to the bus stop, my shoes got wet."], ["Ana", "I was cooking dinner at that moment. The lights went out twice."], ["Carlos", "It was a difficult night, but we are fine now."]],
+        "vocabulary": [["rain", "chuva/chover"], ["umbrella", "guarda-chuva"], ["wet", "molhado"], ["suddenly", "de repente"], ["happen", "acontecer"], ["carry", "carregar"], ["lights went out", "a luz acabou"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What was Carlos doing when the rain started?", "options": ["Cooking dinner", "Walking home", "Sleeping"], "correctIndex": 1, "explanation": "I was walking home when the rain started."},
+        {"id": "q2", "prompt": "Did Carlos have an umbrella?", "options": ["Yes", "No", "He bought one"], "correctIndex": 1, "explanation": "Ele responde No e os sapatos molharam."},
+        {"id": "q3", "prompt": "What happened at Ana's house?", "options": ["The phone rang", "The lights went out", "It started to rain inside"], "correctIndex": 1, "explanation": "The lights went out twice."}
+      ]},
+      "reading": {"text": "Last night, Dona Rita was watching the news when she heard a noise in the kitchen. Her cat was sitting on the table and eating her cake!\n\nWhile she was cleaning the kitchen, her son arrived with a new cake. They laughed together. It was a funny end to a long day.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "What was Dona Rita doing when she heard the noise?", "options": ["Cleaning the kitchen", "Watching the news", "Sleeping"], "answer": 1, "explanation": "She was watching the news."},
+        {"id": "q2", "kind": "detail", "prompt": "What was the cat doing?", "options": ["Sleeping on the chair", "Eating her cake", "Playing outside"], "answer": 1, "explanation": "Eating her cake."},
+        {"id": "q3", "kind": "inference", "prompt": "How did the night end?", "options": ["With a fight", "With laughter and a new cake", "With no cake"], "answer": 1, "explanation": "They laughed together, com bolo novo."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: I ___ when you called.", "options": ["was sleeping", "sleep", "sleeps"], "answer": "was sleeping", "explanation": "Cenário em andamento: was + -ing."},
+        {"prompt": "Complete: While she was cooking, he ___ the table.", "options": ["was setting", "sets", "set yesterday"], "answer": "was setting", "explanation": "Duas ações longas com while."},
+        {"prompt": "Complete: They ___ home when it started to rain.", "options": ["was walking", "were walking", "walks"], "answer": "were walking", "explanation": "They pede were."},
+        {"prompt": "Escolha a frase certa:", "options": ["When the phone rang, I was studying.", "When the phone was ringing, I study.", "While the phone rang, I studies."], "answer": "When the phone rang, I was studying.", "explanation": "Fato curto no simple, cenário no continuous."}
+      ],
+      "speaking": {"task": "Grave uma história curta de 60 a 90 segundos: onde você estava, o que estava fazendo, o que aconteceu de repente e como terminou.", "starters": ["Last week, I was...", "While I was..., suddenly...", "Then we...", "In the end,..."]},
+      "writing": {"genre": "História curta", "objective": "Escrever uma história com cenário, interrupção e final.", "minWords": 60, "maxWords": 130, "prompt": "Escreva uma história real ou inventada usando was/were + -ing, when, while e suddenly."},
+      "reflection": "Que história da sua vida você quer contar em inglês um dia?",
+      "image": {"alt": "Cena longa em andamento cortada por um fato curto: was walking / rain started.", "why": "O corte visual mostra a diferença entre cenário longo e fato que interrompe.", "task": "Leia a cena do diagrama e troque os verbos por uma cena sua.", "diagramLines": ["LONG SCENE: I was walking home", "SHORT FACT: the rain started", "When it started, I was walking.", "While I was running, I got wet."]}
+    },
+    {
+      "order": 6, "slug": "comparando", "titleSuggested": "Comparando: bigger, better, the best",
+      "topic": "Comparatives and superlatives; than; as...as",
+      "description": "Você compara cidades, preços, transportes e rotinas, e diz qual é o melhor para você.",
+      "objectives": ["Comparar duas coisas com -er than / more...than", "Usar superlativos the biggest, the best", "Justificar uma escolha comparando"],
+      "evidence": ["Gravar uma comparação entre dois lugares", "Escrever um parágrafo comparando opções"],
+      "engage": {"prompt": "Compare rápido, em voz alta: bus or car in your city? Morning or night to study? Big city or small town? Diga o porquê em uma frase.", "words": ["bigger", "cheaper", "faster", "better", "than"]},
+      "study": {
+        "explanation": "Adjetivo curto: -er + than (cheaper than, bigger than — atenção: big → bigger). Adjetivo longo: more + adjetivo + than (more comfortable than). Superlativo: the + -est / the most (the biggest, the most comfortable). Irregulares: good → better → the best; bad → worse → the worst. Igualdade: as + adjetivo + as (as fast as).",
+        "examples": ["The bus is cheaper than a taxi.", "Salvador is bigger than my hometown.", "This is the best coffee in the neighborhood.", "English is more useful than I thought.", "The train is as fast as the car today."],
+        "dialogue": [["Ana", "Carlos, is the bus or the metro faster here?"], ["Carlos", "The metro is faster, but the bus is cheaper."], ["Ana", "My neighborhood is quieter than the center."], ["Carlos", "Yes, and the food there is the best in the city."], ["Ana", "I think studying in the morning is better than at night."], ["Carlos", "For me, night is more comfortable. I work all day."]],
+        "vocabulary": [["cheap", "barato"], ["expensive", "caro"], ["quiet", "tranquilo"], ["comfortable", "confortável"], ["useful", "útil"], ["hometown", "cidade natal"], ["neighborhood", "bairro"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "Which is faster, according to Carlos?", "options": ["The bus", "The metro", "Walking"], "correctIndex": 1, "explanation": "The metro is faster."},
+        {"id": "q2", "prompt": "What is the best in Ana's neighborhood?", "options": ["The transport", "The food", "The school"], "correctIndex": 1, "explanation": "The food there is the best in the city."},
+        {"id": "q3", "prompt": "When does Carlos prefer to study?", "options": ["In the morning", "At night", "At lunch"], "correctIndex": 1, "explanation": "For me, night is more comfortable."}
+      ]},
+      "reading": {"text": "Feira de Santana is smaller than Salvador, but it is a busy city. Life there is cheaper than in the capital, and the traffic is usually better.\n\nSalvador has more beaches and the most famous carnival in the state. For work, Salvador offers more jobs. For a quiet life, many people prefer a smaller city.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "Which city is bigger?", "options": ["Feira de Santana", "Salvador", "They are the same"], "answer": 1, "explanation": "Feira is smaller than Salvador."},
+        {"id": "q2", "kind": "detail", "prompt": "Where is life cheaper?", "options": ["In Salvador", "In Feira de Santana", "In both"], "answer": 1, "explanation": "Life there is cheaper than in the capital."},
+        {"id": "q3", "kind": "inference", "prompt": "Why do many people prefer a smaller city?", "options": ["More jobs", "A quiet life", "More beaches"], "answer": 1, "explanation": "For a quiet life, many people prefer a smaller city."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: This bag is ___ than that one.", "options": ["cheaper", "more cheap", "cheapest"], "answer": "cheaper", "explanation": "Adjetivo curto: -er than."},
+        {"prompt": "Complete: She is the ___ student in the class.", "options": ["better", "best", "more good"], "answer": "best", "explanation": "Superlativo de good é the best."},
+        {"prompt": "Complete: The hotel is ___ comfortable than my house.", "options": ["more", "most", "comfortabler"], "answer": "more", "explanation": "Adjetivo longo usa more."},
+        {"prompt": "Complete: Big → comparative:", "options": ["biger", "bigger", "more big"], "answer": "bigger", "explanation": "Dobra a consoante final: bigger."}
+      ],
+      "speaking": {"task": "Grave de 60 a 90 segundos comparando dois lugares que você conhece: tamanho, preço, transporte e qual você prefere, com o porquê.", "starters": ["... is bigger than...", "... is cheaper, but...", "The best thing is...", "I prefer... because..."]},
+      "writing": {"genre": "Comparação com opinião", "objective": "Escrever um parágrafo comparando duas opções e escolhendo uma.", "minWords": 55, "maxWords": 120, "prompt": "Compare estudar de manhã e à noite, ou ônibus e carro na sua cidade. Termine com sua escolha."},
+      "reflection": "Na sua cidade, o que é melhor: preço, tempo ou conforto?",
+      "image": {"alt": "Escala com três degraus: big, bigger, the biggest.", "why": "Os degraus mostram a ordem forma base, comparativo e superlativo sem decorar regra solta.", "task": "Suba os degraus em voz alta com cheap e good.", "diagramLines": ["big -> bigger -> the biggest", "cheap -> cheaper -> the cheapest", "good -> better -> the best", "long word: more comfortable"]}
+    }
+,
+    {
+      "order": 7, "slug": "planos-e-futuro", "titleSuggested": "Planos e futuro: going to x will",
+      "topic": "Going to for plans; will for decisions, offers and predictions",
+      "description": "Você fala dos seus planos com going to e usa will para decisões rápidas, ofertas e previsões.",
+      "objectives": ["Falar de planos com be going to", "Usar will para oferta e decisão do momento", "Fazer previsões simples sobre o futuro"],
+      "evidence": ["Gravar seus planos para o próximo mês", "Escrever um plano de estudos em inglês"],
+      "engage": {"prompt": "Pense no próximo fim de semana: o que você já decidiu fazer? E o que você acha que vai acontecer com o tempo? Diga duas frases.", "words": ["going to", "tomorrow", "next week", "I will help", "plan"]},
+      "study": {
+        "explanation": "Plano já decidido: be going to + verbo (I am going to study tonight. We are going to travel in July.). Decisão do momento, oferta e promessa: will (I will help you. I will call you later.). Previsão com opinião: I think it will rain. Negativa: is not going to / will not (won't).",
+        "examples": ["I am going to visit my family on Sunday.", "She is going to start a new course.", "Wait, I will open the door for you.", "I think English will help my career.", "They are not going to work tomorrow."],
+        "dialogue": [["Ana", "What are you going to do this weekend, Carlos?"], ["Carlos", "I am going to visit my mother. We are going to cook together."], ["Ana", "Nice. I am going to study English on Saturday morning."], ["Carlos", "Do you want help with your homework? I will practice with you."], ["Ana", "Thank you! I think we will speak better soon."], ["Carlos", "Yes. Next month, we are going to have a conversation class."]],
+        "vocabulary": [["plan", "plano/planejar"], ["tomorrow", "amanhã"], ["next week", "semana que vem"], ["help", "ajudar"], ["soon", "em breve"], ["career", "carreira"], ["decide", "decidir"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What is Carlos going to do this weekend?", "options": ["Study English", "Visit his mother", "Work in the shop"], "correctIndex": 1, "explanation": "I am going to visit my mother."},
+        {"id": "q2", "prompt": "When is Ana going to study?", "options": ["Saturday morning", "Sunday night", "Next month"], "correctIndex": 0, "explanation": "On Saturday morning."},
+        {"id": "q3", "prompt": "What are they going to have next month?", "options": ["A test", "A conversation class", "A party"], "correctIndex": 1, "explanation": "We are going to have a conversation class."}
+      ]},
+      "reading": {"text": "Next year, Camila is going to change her life. She is going to study English three times a week and save money every month.\n\nHer friend says, 'I will study with you on Saturdays.' Camila thinks the plan will be difficult, but she will not give up. Her goal is a better job.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "How often is Camila going to study English?", "options": ["Every day", "Three times a week", "On Saturdays only"], "answer": 1, "explanation": "Three times a week."},
+        {"id": "q2", "kind": "detail", "prompt": "What is Camila's goal?", "options": ["A trip", "A better job", "A new house"], "answer": 1, "explanation": "Her goal is a better job."},
+        {"id": "q3", "kind": "vocabulary", "prompt": "In the text, 'save money' means:", "options": ["Spend money", "Keep money for later", "Borrow money"], "answer": 1, "explanation": "Save money = guardar dinheiro."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete (plano decidido): I ___ travel in July.", "options": ["am going to", "go yesterday", "goes"], "answer": "am going to", "explanation": "Plano: be going to + verbo."},
+        {"prompt": "Complete (oferta): The bag is heavy. I ___ help you.", "options": ["will", "am yesterday", "helps"], "answer": "will", "explanation": "Oferta do momento usa will."},
+        {"prompt": "Complete: She ___ start a new course next week.", "options": ["is going to", "are going to", "goes to yesterday"], "answer": "is going to", "explanation": "She + is going to."},
+        {"prompt": "Complete (previsão): I think it ___ rain tomorrow.", "options": ["will", "rains yesterday", "rain"], "answer": "will", "explanation": "Previsão com I think usa will."}
+      ],
+      "speaking": {"task": "Grave de 60 a 90 segundos com seus planos para o próximo mês: estudo, família, trabalho e uma previsão otimista com will.", "starters": ["Next month, I am going to...", "I am going to study...", "I think I will...", "I will not give up."]},
+      "writing": {"genre": "Meu plano de estudos", "objective": "Escrever um plano realista de estudos com going to e will.", "minWords": 55, "maxWords": 120, "prompt": "Escreva seu plano para as próximas 4 semanas: quando vai estudar, o que vai praticar e como vai medir seu progresso."},
+      "reflection": "Qual plano seu merece sair do papel primeiro?",
+      "image": {"alt": "Agenda com plano marcado (going to) e balão de decisão rápida (will).", "why": "Separar plano marcado na agenda de decisão do momento fixa o uso de cada forma.", "task": "Diga um plano da sua agenda e uma oferta com will para um colega.", "diagramLines": ["PLAN: I am going to study tonight.", "DECISION/OFFER: I will help you.", "PREDICTION: I think it will rain.", "be going to + verb | will + verb"]}
+    },
+    {
+      "order": 8, "slug": "posso-devo-preciso", "titleSuggested": "Posso, devo, preciso: verbos modais",
+      "topic": "Can/could, should, must, have to",
+      "description": "Você pede permissão, dá conselhos e fala de obrigações do trabalho e da vida com os modais mais usados.",
+      "objectives": ["Pedir e dar permissão com can/could", "Dar conselhos com should", "Falar de obrigação com must/have to"],
+      "evidence": ["Gravar três conselhos para um colega", "Escrever regras e conselhos da sua rotina"],
+      "engage": {"prompt": "Pense num colega cansado e com dor de cabeça: que conselhos você daria? E o que você precisa fazer amanhã sem falta? Diga em inglês.", "words": ["can", "should", "must", "have to", "rest"]},
+      "study": {
+        "explanation": "Modal + verbo base, sem -s e sem to (exceto have to): can = capacidade/permissão (I can swim. Can I leave early?); could = pedido mais educado (Could you help me?); should = conselho (You should rest.); must/have to = obrigação (I must finish today. She has to work on Saturdays.). Negativa: cannot/can't, should not, must not (proibido), do not have to (não precisa).",
+        "examples": ["Can you speak English with customers?", "Could you repeat that, please?", "You should sleep more.", "I have to wake up at five tomorrow.", "You must not use your phone here."],
+        "dialogue": [["Ana", "Carlos, I have a headache. I cannot study today."], ["Carlos", "You should rest and drink water. You should not use your phone now."], ["Ana", "But I have to finish my homework tonight."], ["Carlos", "You can finish it tomorrow morning. Could you talk to your teacher?"], ["Ana", "Yes, I can. Thank you for the advice."], ["Carlos", "No problem. You must take care of your health."]],
+        "vocabulary": [["headache", "dor de cabeça"], ["advice", "conselho"], ["health", "saúde"], ["repeat", "repetir"], ["finish", "terminar"], ["early", "cedo"], ["take care", "cuidar-se"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What is Ana's problem?", "options": ["She is hungry", "She has a headache", "She lost her phone"], "correctIndex": 1, "explanation": "I have a headache."},
+        {"id": "q2", "prompt": "What should Ana do?", "options": ["Study more", "Rest and drink water", "Go to work"], "correctIndex": 1, "explanation": "You should rest and drink water."},
+        {"id": "q3", "prompt": "When can Ana finish her homework?", "options": ["Tonight", "Tomorrow morning", "Next week"], "correctIndex": 1, "explanation": "You can finish it tomorrow morning."}
+      ]},
+      "reading": {"text": "At the clinic, there are simple rules. Patients must arrive fifteen minutes early and must not smoke inside. Children can play in the waiting room, but they should not run.\n\nIf you feel sick, you should drink water and rest. You do not have to pay for the first visit, but you have to bring your documents.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "When must patients arrive?", "options": ["On time", "Fifteen minutes early", "One hour early"], "answer": 1, "explanation": "Must arrive fifteen minutes early."},
+        {"id": "q2", "kind": "detail", "prompt": "What do patients have to bring?", "options": ["Money", "Their documents", "Food"], "answer": 1, "explanation": "You have to bring your documents."},
+        {"id": "q3", "kind": "true-false", "prompt": "True or false: Patients have to pay for the first visit.", "options": ["True", "False"], "answer": 1, "explanation": "You do not have to pay for the first visit."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete (conselho): You ___ rest today.", "options": ["should", "shoulds", "to should"], "answer": "should", "explanation": "Conselho: should + verbo base."},
+        {"prompt": "Complete: She ___ work on Saturdays. (obrigação)", "options": ["has to", "have to", "musts"], "answer": "has to", "explanation": "She + has to."},
+        {"prompt": "Complete (pedido educado): ___ you help me, please?", "options": ["Could", "Must", "Should to"], "answer": "Could", "explanation": "Could you...? é o pedido educado."},
+        {"prompt": "Complete: You ___ smoke here. (proibido)", "options": ["must not", "do not have to", "can"], "answer": "must not", "explanation": "Must not = proibido; do not have to = não precisa."}
+      ],
+      "speaking": {"task": "Grave de 60 a 90 segundos dando três conselhos para quem quer aprender inglês e dizendo duas obrigações da sua semana.", "starters": ["You should...", "You can...", "I have to...", "You must not..."]},
+      "writing": {"genre": "Conselhos e regras", "objective": "Escrever conselhos e obrigações com modais.", "minWords": 55, "maxWords": 120, "prompt": "Escreva 3 conselhos para um novo aluno de inglês e 3 regras do seu trabalho ou da sua casa."},
+      "reflection": "Qual conselho em inglês você daria para você mesmo?",
+      "image": {"alt": "Quatro placas: can (posso), should (conselho), must (obrigação), must not (proibido).", "why": "As placas ligam cada modal à sua função, evitando traduzir todos como 'preciso'.", "task": "Escolha duas placas e monte uma frase verdadeira para cada uma.", "diagramLines": ["CAN = ability / permission", "SHOULD = advice", "MUST / HAVE TO = obligation", "MUST NOT = prohibited"]}
+    },
+    {
+      "order": 9, "slug": "quanto-tem", "titleSuggested": "Quanto tem? Some, any, much, many",
+      "topic": "Countable/uncountable; some/any; much/many/a lot of; how much/how many",
+      "description": "Você faz compras e fala de quantidades com some, any, much, many e a lot of, sem travar no mercado.",
+      "objectives": ["Separar contáveis e incontáveis", "Usar some/any em afirmações, perguntas e negativas", "Perguntar preços e quantidades"],
+      "evidence": ["Gravar uma compra no mercado", "Escrever uma lista de compras com quantidades"],
+      "engage": {"prompt": "Imagine sua geladeira agora: o que tem e o que falta? Diga em inglês três coisas que tem e duas que não tem.", "words": ["some", "any", "much", "many", "how much"]},
+      "study": {
+        "explanation": "Contável tem plural (apple/apples, egg/eggs): many, how many. Incontável não tem plural (water, rice, money, bread): much, how much. Some em frase afirmativa e oferta (We have some rice. Would you like some coffee?); any em pergunta e negativa (Do you have any eggs? We do not have any milk.). A lot of funciona nos dois casos em frase afirmativa.",
+        "examples": ["We have some rice and a lot of beans.", "Do you have any eggs?", "How many apples do you want?", "How much is the cheese?", "There is not much milk in the fridge."],
+        "dialogue": [["Ana", "Good morning. Do you have any fresh bread?"], ["Carlos", "Yes, we have some bread and a lot of fruit today."], ["Ana", "How many bananas can I take for ten reais?"], ["Carlos", "You can take six bananas. Do you need any milk?"], ["Ana", "No, thanks. We have a lot of milk at home."], ["Carlos", "Okay. How much rice do you want, one kilo?"]],
+        "vocabulary": [["fridge", "geladeira"], ["fresh", "fresco"], ["rice", "arroz"], ["beans", "feijão"], ["cheese", "queijo"], ["enough", "suficiente"], ["kilo", "quilo"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "What does Ana ask for first?", "options": ["Milk", "Fresh bread", "Rice"], "correctIndex": 1, "explanation": "Do you have any fresh bread?"},
+        {"id": "q2", "prompt": "How many bananas can Ana take?", "options": ["Four", "Six", "Ten"], "correctIndex": 1, "explanation": "You can take six bananas."},
+        {"id": "q3", "prompt": "Why does Ana not need milk?", "options": ["It is expensive", "She has a lot at home", "The shop has no milk"], "correctIndex": 1, "explanation": "We have a lot of milk at home."}
+      ]},
+      "reading": {"text": "On Saturday, Jorge goes to the market with a list. He buys some vegetables, many bananas and a lot of rice for the week. He does not buy any meat because it is expensive this week.\n\nAt home, his wife asks, 'How much money did you spend?' Jorge smiles: 'Not much. The market near our house has good prices.'", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "What does Jorge buy a lot of?", "options": ["Meat", "Rice", "Cheese"], "answer": 1, "explanation": "A lot of rice for the week."},
+        {"id": "q2", "kind": "inference", "prompt": "Why does he not buy meat?", "options": ["He is vegetarian", "It is expensive this week", "There is no meat"], "answer": 1, "explanation": "Because it is expensive this week."},
+        {"id": "q3", "kind": "vocabulary", "prompt": "'Spend money' means:", "options": ["Save money", "Use money to buy things", "Find money"], "answer": 1, "explanation": "Spend = gastar."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: How ___ eggs do you need?", "options": ["much", "many", "some"], "answer": "many", "explanation": "Eggs é contável: how many."},
+        {"prompt": "Complete: We do not have ___ milk.", "options": ["some", "any", "many"], "answer": "any", "explanation": "Negativa usa any."},
+        {"prompt": "Complete: Would you like ___ coffee?", "options": ["any", "some", "many"], "answer": "some", "explanation": "Oferta usa some."},
+        {"prompt": "Complete: How ___ is the cheese?", "options": ["many", "much", "lot"], "answer": "much", "explanation": "Preço: how much."}
+      ],
+      "speaking": {"task": "Grave de 60 a 90 segundos como se estivesse no mercado: peça três produtos, pergunte preço e quantidade e diga o que você já tem em casa.", "starters": ["Do you have any...?", "How much is...?", "I need some...", "We have a lot of... at home."]},
+      "writing": {"genre": "Lista e geladeira", "objective": "Escrever o que tem e o que falta em casa com quantidades.", "minWords": 50, "maxWords": 110, "prompt": "Escreva sobre sua cozinha: o que tem muito, o que tem pouco e sua lista de compras da semana."},
+      "reflection": "Na sua casa, do que sempre tem muito e do que sempre falta?",
+      "image": {"alt": "Dois grupos: contáveis com many (apples, eggs) e incontáveis com much (rice, milk).", "why": "O agrupamento visual decide many x much antes de montar a pergunta.", "task": "Classifique bread, bananas, money e eggs nos dois grupos em voz alta.", "diagramLines": ["COUNTABLE: many apples / eggs", "UNCOUNTABLE: much rice / milk", "some = yes / offer", "any = question / no"]}
+    }
+,
+    {
+      "order": 10, "slug": "onde-e-quando", "titleSuggested": "Onde e quando: preposições e direções",
+      "topic": "Prepositions of time/place; giving directions",
+      "description": "Você marca horários, localiza lugares e dá direções simples para quem está perdido na sua cidade.",
+      "objectives": ["Usar at/on/in para tempo e lugar", "Dar direções com turn, go straight, next to", "Perguntar onde fica um lugar"],
+      "evidence": ["Gravar direções até um lugar conhecido", "Escrever como chegar à sua casa ou trabalho"],
+      "engage": {"prompt": "Um visitante pergunta onde fica a farmácia mais perto da sua casa. Tente explicar o caminho em inglês, com gestos se precisar.", "words": ["next to", "turn left", "go straight", "at seven", "on Monday"]},
+      "study": {
+        "explanation": "Tempo: at + hora (at seven), on + dia/data (on Monday), in + mês/ano/período (in July, in the morning — exceção: at night). Lugar: at + ponto (at home, at the bus stop), in + espaço fechado/cidade (in Salvador, in the kitchen), on + superfície/rua (on the table, on this street). Direções: go straight, turn left/right, next to, in front of, behind, between.",
+        "examples": ["The class starts at seven on Monday.", "I was born in 1995.", "The pharmacy is next to the bank.", "Go straight and turn left at the corner.", "She is waiting in front of the school."],
+        "dialogue": [["Ana", "Excuse me, where is the pharmacy, please?"], ["Carlos", "Go straight on this street and turn right at the corner."], ["Ana", "Is it far from here?"], ["Carlos", "No, it is next to the bank, in front of the market."], ["Ana", "What time does it open on Sundays?"], ["Carlos", "It opens at eight in the morning."]],
+        "vocabulary": [["corner", "esquina"], ["straight", "reto/em frente"], ["next to", "ao lado de"], ["in front of", "na frente de"], ["behind", "atrás de"], ["between", "entre"], ["wait", "esperar"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "Where is the pharmacy?", "options": ["Behind the market", "Next to the bank", "Inside the school"], "correctIndex": 1, "explanation": "It is next to the bank."},
+        {"id": "q2", "prompt": "What must Ana do at the corner?", "options": ["Turn left", "Turn right", "Stop"], "correctIndex": 1, "explanation": "Turn right at the corner."},
+        {"id": "q3", "prompt": "What time does the pharmacy open on Sundays?", "options": ["At seven", "At eight", "At nine"], "correctIndex": 1, "explanation": "It opens at eight in the morning."}
+      ]},
+      "reading": {"text": "The community library is on a quiet street, between a bakery and a small park. It opens at nine in the morning from Monday to Friday.\n\nOn Saturdays, children read stories in the garden behind the library. In July, the library has a free English club at night.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "Where is the library?", "options": ["Next to a bank", "Between a bakery and a park", "In front of a school"], "answer": 1, "explanation": "Between a bakery and a small park."},
+        {"id": "q2", "kind": "detail", "prompt": "When do children read stories?", "options": ["On Saturdays", "In July only", "At night"], "answer": 0, "explanation": "On Saturdays, children read stories."},
+        {"id": "q3", "kind": "true-false", "prompt": "True or false: The English club is in the morning.", "options": ["True", "False"], "answer": 1, "explanation": "A free English club at night."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: The class is ___ Monday ___ seven.", "options": ["on / at", "in / on", "at / in"], "answer": "on / at", "explanation": "Dia com on, hora com at."},
+        {"prompt": "Complete: She lives ___ Salvador.", "options": ["at", "in", "on"], "answer": "in", "explanation": "Cidade usa in."},
+        {"prompt": "Complete: The keys are ___ the table.", "options": ["on", "in", "at night"], "answer": "on", "explanation": "Superfície usa on."},
+        {"prompt": "Complete: I study ___ night.", "options": ["in", "on", "at"], "answer": "at", "explanation": "Exceção: at night."}
+      ],
+      "speaking": {"task": "Grave de 60 a 90 segundos dando direções da sua casa até um lugar conhecido e dizendo os horários de funcionamento dele.", "starters": ["Go straight...", "Turn left/right at...", "It is next to...", "It opens at..."]},
+      "writing": {"genre": "Como chegar", "objective": "Escrever direções claras com preposições de lugar e tempo.", "minWords": 55, "maxWords": 120, "prompt": "Escreva como chegar da parada de ônibus mais perto até sua casa ou trabalho, com pontos de referência."},
+      "reflection": "Qual lugar da sua cidade você sabe explicar melhor em inglês?",
+      "image": {"alt": "Mapa simples com rua, esquina, farmácia ao lado do banco e setas de direção.", "why": "O mapa transforma preposição em posição visível, não em tradução decorada.", "task": "Siga as setas do mapa e diga o caminho em voz alta.", "diagramLines": ["at seven | on Monday | in July", "at home | in Salvador | on the street", "go straight -> turn right", "next to the bank"]}
+    },
+    {
+      "order": 11, "slug": "experiencias", "titleSuggested": "Experiências: present perfect",
+      "topic": "Present perfect ever/never/already/yet; x past simple",
+      "description": "Você fala das experiências da sua vida com ever, never, already e yet, e separa experiência de fato com data.",
+      "objectives": ["Falar de experiências com have/has + particípio", "Usar ever, never, already e yet", "Separar present perfect de past simple"],
+      "evidence": ["Gravar três experiências da sua vida", "Escrever o que você já fez e ainda não fez"],
+      "engage": {"prompt": "Responda rápido: Have you ever traveled by plane? Have you ever cooked for many people? Have you ever spoken English at work?", "words": ["ever", "never", "already", "yet", "experience"]},
+      "study": {
+        "explanation": "Experiência na vida, sem data: have/has + particípio (I have visited São Paulo. She has never flown.). Ever em pergunta, never em negativa com sentido de nunca, already em afirmativa (já), yet em pergunta/negativa (ainda). Com data terminada, volte ao past simple: I visited São Paulo in 2023. Particípios úteis: been, seen, done, eaten, spoken, traveled.",
+        "examples": ["Have you ever eaten acarajé?", "I have never traveled by plane.", "She has already finished her homework.", "Have you called him yet?", "I went to Recife last year."],
+        "dialogue": [["Ana", "Carlos, have you ever traveled by plane?"], ["Carlos", "No, I have never traveled by plane. And you?"], ["Ana", "I have flown twice. I went to São Paulo in 2023."], ["Carlos", "Have you already visited the historic center here?"], ["Ana", "Yes, I have. I have taken many photos there."], ["Carlos", "I have not visited it yet. Let us go together one day."]],
+        "vocabulary": [["ever", "alguma vez"], ["never", "nunca"], ["already", "já"], ["yet", "ainda (pergunta/negativa)"], ["twice", "duas vezes"], ["fly/flew/flown", "voar"], ["historic center", "centro histórico"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "Has Carlos ever traveled by plane?", "options": ["Yes, twice", "No, never", "Yes, last year"], "correctIndex": 1, "explanation": "I have never traveled by plane."},
+        {"id": "q2", "prompt": "When did Ana go to São Paulo?", "options": ["In 2023", "Last month", "She has not gone yet"], "correctIndex": 0, "explanation": "I went to São Paulo in 2023 — data usa past simple."},
+        {"id": "q3", "prompt": "What has Carlos not done yet?", "options": ["Taken photos", "Visited the historic center", "Flown twice"], "correctIndex": 1, "explanation": "I have not visited it yet."}
+      ]},
+      "reading": {"text": "Beatriz has worked as a teacher for ten years. She has taught children and adults, and she has already written two small books for her students.\n\nShe has never studied abroad, but she has spoken English with visitors from many countries. Last year, she traveled to a conference in Recife and learned new ideas for her classes.", "questions": [
+        {"id": "q1", "kind": "detail", "prompt": "How long has Beatriz worked as a teacher?", "options": ["Two years", "Ten years", "Since last year"], "answer": 1, "explanation": "For ten years."},
+        {"id": "q2", "kind": "detail", "prompt": "What has she never done?", "options": ["Written books", "Studied abroad", "Spoken English"], "answer": 1, "explanation": "She has never studied abroad."},
+        {"id": "q3", "kind": "inference", "prompt": "Why does the text say 'last year, she traveled' in the past simple?", "options": ["It is a finished time with a date", "It is a routine", "It is a plan"], "answer": 0, "explanation": "Last year é tempo terminado com data."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: Have you ___ eaten acarajé?", "options": ["ever", "never yesterday", "yet last year"], "answer": "ever", "explanation": "Pergunta de experiência usa ever."},
+        {"prompt": "Complete: She has ___ finished her homework.", "options": ["already", "yet", "ever"], "answer": "already", "explanation": "Afirmativa com já: already."},
+        {"prompt": "Complete: I ___ to Recife in 2023.", "options": ["have gone", "went", "have went"], "answer": "went", "explanation": "Com data, past simple."},
+        {"prompt": "Complete: Have you called him ___?", "options": ["already yesterday", "yet", "never"], "answer": "yet", "explanation": "Pergunta com ainda: yet no fim."}
+      ],
+      "speaking": {"task": "Grave de 60 a 90 segundos com três experiências suas (ever/never/already) e uma coisa que você ainda não fez, mas quer fazer.", "starters": ["I have already...", "I have never...", "I have not... yet, but I want to..."]},
+      "writing": {"genre": "Minha vida até aqui", "objective": "Escrever experiências com present perfect e um fato com data.", "minWords": 60, "maxWords": 130, "prompt": "Escreva o que você já fez, o que nunca fez e um fato importante com data no past simple."},
+      "reflection": "Que experiência você quer viver e depois contar em inglês?",
+      "image": {"alt": "Linha da vida até hoje com marcas de experiências e um ponto com data separada.", "why": "A linha mostra experiência sem data ligada ao presente, separada do fato datado.", "task": "Coloque uma experiência sua na linha e diga a frase com have.", "diagramLines": ["LIFE UNTIL NOW: I have visited...", "ever? never. already. yet?", "WITH DATE: I went in 2023.", "have/has + participle"]}
+    },
+    {
+      "order": 12, "slug": "revisao-discurso", "titleSuggested": "Revisão e discurso: ligando ideias",
+      "topic": "Connectors and/but/because/so/first/then/finally; course review presentation",
+      "description": "Aula de fechamento: você liga ideias com conectores, revisa os tempos do curso e faz uma apresentação curta sobre você.",
+      "objectives": ["Ligar ideias com and, but, because e so", "Organizar uma fala com first, then e finally", "Apresentar-se usando os tempos do curso"],
+      "evidence": ["Gravar apresentação final de 2 minutos", "Escrever um texto final ligando passado, presente e planos"],
+      "engage": {"prompt": "Conte seu dia de ontem em três frases ligadas: primeiro, depois, por fim. Tente usar because uma vez.", "words": ["first", "then", "finally", "because", "so"]},
+      "study": {
+        "explanation": "Conectores dão discurso, não só frases soltas: and soma, but contrasta, because explica o motivo, so mostra o resultado. Ordem: first, then, after that, finally. Na apresentação final, combine o curso: rotina (present simple), agora (continuous), ontem (past), experiência (present perfect) e plano (going to).",
+        "examples": ["I study English because I want a better job.", "It was raining, so we stayed home.", "First, I wake up early. Then I take the bus. Finally, I arrive at work.", "I have learned a lot, but I want to practice more."],
+        "dialogue": [["Ana", "Carlos, tell me about your English this year."], ["Carlos", "First, I was shy. Then I practiced at the shop every day."], ["Ana", "And now?"], ["Carlos", "Now I speak with customers because I am not afraid. I have learned many words."], ["Ana", "What are you going to do next?"], ["Carlos", "Finally, I am going to take a conversation course, so I will speak even better."]],
+        "vocabulary": [["because", "porque"], ["so", "então/por isso"], ["first", "primeiro"], ["then", "depois"], ["finally", "por fim"], ["shy", "tímido(a)"], ["afraid", "com medo"]]
+      },
+      "listening": {"questions": [
+        {"id": "q1", "prompt": "How was Carlos at first?", "options": ["Confident", "Shy", "Tired"], "correctIndex": 1, "explanation": "First, I was shy."},
+        {"id": "q2", "prompt": "Where did Carlos practice English?", "options": ["At school", "At the shop", "At home"], "correctIndex": 1, "explanation": "I practiced at the shop every day."},
+        {"id": "q3", "prompt": "What is Carlos going to do next?", "options": ["Travel", "Take a conversation course", "Change jobs"], "correctIndex": 1, "explanation": "I am going to take a conversation course."}
+      ]},
+      "reading": {"text": "When Juliana started English, she was afraid to speak. She studied grammar at home, but she did not practice with people.\n\nThen she joined a small group. First, she listened. After that, she spoke a little every class. Now she talks with visitors at her job because she practiced. Finally, she understands: speaking is a skill, and skills grow with practice.", "questions": [
+        {"id": "q1", "kind": "gist", "prompt": "What is the text mainly about?", "options": ["A grammar book", "How Juliana learned to speak", "A job interview"], "answer": 1, "explanation": "A trajetória da Juliana até falar."},
+        {"id": "q2", "kind": "detail", "prompt": "What did Juliana do first in the group?", "options": ["She spoke a lot", "She listened", "She taught"], "answer": 1, "explanation": "First, she listened."},
+        {"id": "q3", "kind": "inference", "prompt": "Why can Juliana talk with visitors now?", "options": ["Because she practiced", "Because visitors speak Portuguese", "Because she changed jobs"], "answer": 0, "explanation": "Because she practiced."}
+      ]},
+      "grammarPractice": [
+        {"prompt": "Complete: I study English ___ I want a better job.", "options": ["because", "but", "finally"], "answer": "because", "explanation": "Because explica o motivo."},
+        {"prompt": "Complete: It was raining, ___ we stayed home.", "options": ["so", "because", "first"], "answer": "so", "explanation": "So mostra o resultado."},
+        {"prompt": "Escolha a ordem certa:", "options": ["Finally, first, then", "First, then, finally", "Then, finally, first"], "answer": "First, then, finally", "explanation": "Ordem da narrativa."},
+        {"prompt": "Complete: I have learned a lot, ___ I want more practice.", "options": ["but", "so yesterday", "because finally"], "answer": "but", "explanation": "But contrasta as ideias."}
+      ],
+      "speaking": {"task": "Apresentação final: grave de 90 a 120 segundos sobre você — rotina, uma experiência, algo de ontem e seus planos — ligando com first, then, because, so e finally.", "starters": ["Hello, I am... I usually...", "I have already...", "Yesterday, I...", "Next, I am going to... Finally,..."]},
+      "writing": {"genre": "Texto final do curso", "objective": "Escrever um texto ligando presente, passado, experiência e planos com conectores.", "minWords": 80, "maxWords": 160, "prompt": "Escreva sobre você e seu inglês: como era, o que aprendeu, o que já consegue fazer e seus próximos planos."},
+      "reflection": "Do que você mais se orgulha no seu inglês depois deste curso?",
+      "image": {"alt": "Corrente de elos com and, but, because, so ligando frases, e first, then, finally em ordem.", "why": "A corrente visualiza discurso ligado, objetivo de fechamento do curso.", "task": "Leia os elos e monte uma frase sua com because e outra com so.", "diagramLines": ["and = add | but = contrast", "because = reason | so = result", "first -> then -> finally", "connected speech, not loose sentences"]}
+    }
+  ]
+}

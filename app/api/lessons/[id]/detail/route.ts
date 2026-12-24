@@ -7,6 +7,7 @@ import { stripReadingAnswersFromMetadata } from "@/lib/reading";
 import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, lessons, materials, lessonProgress, modules, userActivityProgress, users } from "@/drizzle/schema";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
+import { createSignedCourseMediaUrl, parseCourseMediaRef } from "@/lib/course-media-storage";
 import { getTeacherManagedCourseIds, hasCourseContentAccess, hasCourseEnrollmentAccess, isCourseFree } from "@/lib/course-access";
 import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
 import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
@@ -23,6 +24,17 @@ async function signedLessonAudio(value: string | null | undefined) {
       return await createSignedLearningAudioUrl(path);
     }
     return value;
+  } catch { return null; }
+}
+
+// Mídia de curso (bucket privado course-media): assina só depois das
+// checagens de acesso desta rota. Referência inválida/erro degrada para
+// null sem derrubar a aula, igual ao áudio de listening.
+async function signedCourseMedia(value: string | null | undefined) {
+  if (!value) return value;
+  if (!parseCourseMediaRef(value)) return value;
+  try {
+    return await createSignedCourseMediaUrl(value, 3600);
   } catch { return null; }
 }
 
@@ -147,7 +159,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       : [];
 
     return NextResponse.json({
-      lesson: { ...lesson, audioUrl: await signedLessonAudio(lesson.audioUrl), content: getLessonBody(lesson.content), pedagogy: getLessonPedagogy(lesson.content) },
+      lesson: { ...lesson, audioUrl: parseCourseMediaRef(lesson.audioUrl) ? await signedCourseMedia(lesson.audioUrl) : await signedLessonAudio(lesson.audioUrl), videoUrl: await signedCourseMedia(lesson.videoUrl), content: getLessonBody(lesson.content), pedagogy: getLessonPedagogy(lesson.content) },
       module: lessonModule,
       course: {
         id: course.id, title: course.title, description: course.description,
