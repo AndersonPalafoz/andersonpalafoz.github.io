@@ -63,7 +63,7 @@ describe("segurança P1 das áreas internas", () => {
 });
 
 describe("logo antiga fora das telas", () => {
-  it("rewrites públicos apontam para a v3 transparente e favicon v3", () => {
+  it("rewrites públicos apontam para a v5 transparente e favicon v4", () => {
     const config = read("next.config.ts");
     expect(config).toContain('destination: "/api/brand/logo-horizontal-v5.png"');
     expect(config).toContain('destination: "/api/brand/logo-principal-v5.png"');
@@ -72,9 +72,25 @@ describe("logo antiga fora das telas", () => {
     expect(config).not.toContain("logo-principal-v2");
   });
 
-  it("URLs v2 com desenho v3 servem a v3; v2 sem v3 ficam intencionais", () => {
+  it("aliases v2-v4 servem v5 e contornos v1-v4 servem v6; v2 intencionais ficam", () => {
     const brandRoute = read("app/api/brand/[asset]/route.ts");
-    expect(brandRoute).toContain('"logo-horizontal-v2.png": () => import("@/lib/brand-data/logo-horizontal-v3")');
+    for (const name of ["horizontal", "compacta", "principal"]) {
+      for (const version of [2, 3, 4]) {
+        expect(brandRoute).toContain(
+          `"logo-${name}-v${version}.png": () => import("@/lib/brand-data/logo-${name}-v5")`,
+        );
+      }
+    }
+    for (const name of ["horizontal", "compacta"]) {
+      for (const version of [1, 2, 3, 4]) {
+        expect(brandRoute).toContain(
+          `"logo-${name}-contorno-v${version}.png": () => import("@/lib/brand-data/logo-${name}-contorno-v6")`,
+        );
+      }
+    }
+    // Nenhum módulo superado continua referenciado pela rota.
+    expect(brandRoute).not.toMatch(/brand-data\/logo-(horizontal|compacta|principal)-v3"/);
+    expect(brandRoute).not.toMatch(/brand-data\/logo-(horizontal|compacta)-contorno-v[1-4]"/);
     expect(brandRoute).toContain('"favicon-v2.png": () => import("@/lib/brand-data/favicon-v3")');
     expect(brandRoute).toContain('"logo-monocromatica-v2.png": () => import("@/lib/brand-data/logo-monocromatica-v2")');
     expect(brandRoute).toContain('"logo-icone-p-branco-vermelho-v2.png": () => import("@/lib/brand-data/logo-icone-p-branco-vermelho-v2")');
@@ -102,7 +118,7 @@ describe("logo antiga fora das telas", () => {
     expect(read("lib/certificate-pdf.ts")).toContain("logo-horizontal-v5.png");
   });
 
-  it("OG/Twitter usam OG 1200x630 e Stripe a horizontal v3", () => {
+  it("OG/Twitter usam OG 1200x630 e Stripe a horizontal v5", () => {
     expect(read("lib/brand-assets.ts")).toContain('horizontal: "/api/brand/logo-horizontal-v5.png"');
     expect(read("app/layout.tsx")).toContain("BRAND_ASSETS.og");
     expect(read("lib/stripe.ts")).toContain("BRAND_ASSETS.horizontal");
