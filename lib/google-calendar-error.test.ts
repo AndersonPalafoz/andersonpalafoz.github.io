@@ -12,9 +12,11 @@ describe("Google Calendar API status handling", () => {
     expect(apiCode).toContain("calendar-json.googleapis.com/overview");
   });
 
-  it("renders a direct activation button in the calendar page when insufficient scope or disabled error occurs", () => {
+  it("renders a direct authorization button in the calendar page without internal project links", () => {
     const calendarPage = read("app/dashboard/calendario/page.tsx");
-    expect(calendarPage).toContain("Configurar acesso no Google (opcional)");
-    expect(calendarPage).toContain("calendar-json.googleapis.com/overview?project=248382742983");
+    expect(calendarPage).toContain("Autorizar Google Calendar");
+    expect(calendarPage).toContain("https://www.googleapis.com/auth/calendar.readonly");
+    // Instrução interna de ativação da API não vai para a tela do aluno.
+    expect(calendarPage).not.toContain("calendar-json.googleapis.com");
   });
 });
