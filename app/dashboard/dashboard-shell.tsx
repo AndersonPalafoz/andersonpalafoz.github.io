@@ -26,6 +26,7 @@ import {
   Sparkles,
   HelpCircle,
   BarChart3,
+  TrendingUp,
   ClipboardCheck,
   FileSignature,
   FolderKanban,
@@ -70,6 +71,7 @@ const studentStudyItems: NavigationItem[] = [
   { href: "/dashboard/turmas-internas", label: "Minhas turmas", icon: Layers3 },
   { href: "/dashboard/aluno-externo", label: "Área externa", icon: GraduationCap },
   { href: "/dashboard/biblioteca", label: "Biblioteca", icon: Library },
+  { href: "/forum", label: "Fórum de dúvidas", icon: MessagesSquare },
 ];
 
 const studentAccountItems: NavigationItem[] = [
@@ -135,12 +137,15 @@ const adminCommunityItems: NavigationItem[] = [
 ];
 
 const adminFollowItems: NavigationItem[] = [
-  { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
+  { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", mobileLabel: "Relatórios", icon: BarChart3 },
+  { href: "/admin/relatorios", label: "Estatísticas gerais", mobileLabel: "Estatísticas", icon: TrendingUp },
   { href: "/professor/alunos/diretorio", label: "Diretório e ficha única", mobileLabel: "Diretório", icon: Users },
 ];
 
-// "/admin/relatorios" não entra no menu: duplica "Relatórios"
-// (relatorios-academicos) — fundido na navegação, sem apagar a rota.
+// F7 (24/12/2026): "/admin/relatorios" (estatísticas gerais: usuários,
+// cursos, matrículas) e "/admin/relatorios-academicos" (progresso dos
+// alunos) são telas diferentes — as duas têm entrada própria no menu,
+// sem apagar nem redirecionar nenhuma.
 const adminNavItems: NavigationItem[] = [
   ...adminTodayItems,
   ...adminTeachingItems,
@@ -160,8 +165,8 @@ const superadminNavItems: NavigationItem[] = [
 ];
 
 // Mesmo recorte da navbar pública (F9): logado também alcança Planos e
-// Teste de nível sem sair do painel. Fórum/gramática seguem fora até
-// decisão do Anderson sobre dar entrada a eles (F7).
+// Teste de nível sem sair do painel. F7 (24/12/2026): o fórum ganhou
+// entrada na área do aluno e no rodapé; gramática segue via Materiais.
 const publicNavItems: NavigationItem[] = [
   { href: "/", label: "Início", icon: Home, exact: true },
   { href: "/sobre", label: "Sobre", icon: User },

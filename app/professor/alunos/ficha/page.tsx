@@ -252,6 +252,14 @@ export default function FichaUnicaAlunoPage() {
 
                     <div>
                       <h4 className="text-lg font-bold">Notas / boletim</h4>
+                      {enrollment.externalStudentId ? (
+                        <Link
+                          href={`/professor/boletim/${enrollment.externalStudentId}${enrollment.offerId || enrollment.courseOfferStudentId ? `?${new URLSearchParams({ ...(enrollment.offerId ? { offerId: String(enrollment.offerId) } : {}), ...(enrollment.courseOfferStudentId ? { courseOfferStudentId: String(enrollment.courseOfferStudentId) } : {}) }).toString()}` : ""}`}
+                          className={`${ghostButton} mt-2`}
+                        >
+                          Abrir boletim completo
+                        </Link>
+                      ) : null}
                       <p className="text-base">
                         {enrollment.gradesAverage !== null
                           ? `Média das avaliações registradas: ${enrollment.gradesAverage.toLocaleString("pt-BR")} / 10`

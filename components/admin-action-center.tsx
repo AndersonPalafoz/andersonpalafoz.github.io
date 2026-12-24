@@ -9,9 +9,10 @@ type PendingCounts = {
   certificates: number;
   forum: number;
   messages: number;
+  trash: number | null;
 };
 
-const initialCounts: PendingCounts = { users: 0, certificates: 0, forum: 0, messages: 0 };
+const initialCounts: PendingCounts = { users: 0, certificates: 0, forum: 0, messages: 0, trash: null };
 
 type PendingFilter = "all" | "records" | "communication" | "academic";
 type PendingSort = "priority" | "type";
@@ -38,20 +39,24 @@ export function AdminActionCenter() {
         fetch("/api/admin/users", { cache: "no-store" }).then(response => response.ok ? response.json() : null),
         fetch("/api/admin/certificates", { cache: "no-store" }).then(response => response.ok ? response.json() : null),
         fetch("/api/admin/forum?status=pending", { cache: "no-store" }).then(response => response.ok ? response.json() : null),
-        fetch("/api/admin/messages", { cache: "no-store" }).then(response => response.ok ? response.json() : null),
+        // F8: contador dedicado em vez de baixar a lista inteira de mensagens.
+        fetch("/api/admin/messages/count", { cache: "no-store" }).then(response => response.ok ? response.json() : null),
+        fetch("/api/admin/trash-count", { cache: "no-store" }).then(response => response.ok ? response.json() : null),
       ]);
       if (!mounted) return;
-      const [usersResult, certificatesResult, forumResult, messagesResult] = requests;
+      const [usersResult, certificatesResult, forumResult, messagesResult, trashResult] = requests;
       const users = usersResult.status === "fulfilled" && Array.isArray(usersResult.value?.users) ? usersResult.value.users : [];
       const certificates = certificatesResult.status === "fulfilled" && Array.isArray(certificatesResult.value?.certificates) ? certificatesResult.value.certificates : [];
       const forum = forumResult.status === "fulfilled" ? forumResult.value?.posts || forumResult.value?.topics || [] : [];
-      const messages = messagesResult.status === "fulfilled" && Array.isArray(messagesResult.value?.messages) ? messagesResult.value.messages : [];
+      const messagesUnread = messagesResult.status === "fulfilled" && typeof messagesResult.value?.unread === "number" ? messagesResult.value.unread : null;
+      const trashTotal = trashResult.status === "fulfilled" && typeof trashResult.value?.total === "number" ? trashResult.value.total : null;
       setPartialError(requests.some((result) => result.status === "rejected" || result.value === null));
       setCounts({
         users: users.filter((item: { approvalStatus?: string; deletedAt?: string | null }) => item.approvalStatus === "pending" && !item.deletedAt).length,
         certificates: certificates.filter((item: { hasPdf?: boolean }) => !item.hasPdf).length,
         forum: Array.isArray(forum) ? forum.length : 0,
-        messages: messages.filter((item: { isRead?: boolean }) => !item.isRead).length,
+        messages: messagesUnread ?? 0,
+        trash: trashTotal,
       });
       setLoading(false);
     };
@@ -59,12 +64,13 @@ export function AdminActionCenter() {
     return () => { mounted = false; };
   }, [reload]);
 
-  const total = useMemo(() => Object.values(counts).reduce((sum, value) => sum + value, 0), [counts]);
+  const total = useMemo(() => Object.values(counts).reduce<number>((sum, value) => sum + (value ?? 0), 0), [counts]);
   const items = useMemo(() => [
     { key: "users", category: "records" as const, label: "Aprovações de usuários", description: "Cadastros aguardando análise", count: counts.users, href: "/admin/usuarios", icon: Users, tone: "amber" },
     { key: "certificates", category: "records" as const, label: "Certificados", description: "Registros sem PDF disponível", count: counts.certificates, href: "/admin/certificados", icon: FileSignature, tone: "red" },
     { key: "forum", category: "communication" as const, label: "Moderação do fórum", description: "Tópicos aguardando revisão", count: counts.forum, href: "/admin/forum", icon: MessageSquare, tone: "violet" },
     { key: "messages", category: "communication" as const, label: "Mensagens recebidas", description: "Contatos ainda não lidos", count: counts.messages, href: "/admin/mensagens", icon: AlertCircle, tone: "blue" },
+    { key: "trash", category: "records" as const, label: "Itens na lixeira", description: "Cursos, turmas e materiais aguardando restauração ou exclusão", count: counts.trash, href: "/admin/cursos", icon: BookOpen, tone: "amber" },
     { key: "reviews", category: "communication" as const, label: "Avaliações de cursos", description: "Escolha um curso para responder avaliações", count: null, href: "/admin/reviews", icon: Star, tone: "amber" },
     { key: "blog-comments", category: "communication" as const, label: "Comentários do blog", description: "Revisar conversas e respostas editoriais", count: null, href: "/admin/reviews?mode=articles", icon: BookOpen, tone: "emerald" },
     { key: "external-classes", category: "academic" as const, label: "Turmas externas", description: "Calendário, alunos, notas e frequência", count: null, href: "/professor/turmas-externas", icon: CalendarDays, tone: "emerald" },

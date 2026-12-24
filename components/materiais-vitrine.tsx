@@ -4,6 +4,7 @@ import { Download, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { MATERIAL_COVER_URLS } from "@/lib/material-covers";
+import { PAYMENT_LINK_NOTA } from "@/lib/payment-links-vitrine";
 import { SuperAdminMaterialPreviewButton } from "@/components/superadmin-material-preview-button";
 
 type MaterialDestaque = {
@@ -215,6 +216,7 @@ export function MateriaisVitrine({ items = MATERIAIS_VITRINE }: { items?: Materi
                   <Download size={16} aria-hidden="true" /> Baixar grátis{m.tamanhoArquivo ? ` (${m.tamanhoArquivo})` : ""}
                 </a>
               )}
+              {m.preco ? <p className="mt-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">{PAYMENT_LINK_NOTA}</p> : null}
               {m.preco && m.slug ? <SuperAdminMaterialPreviewButton slug={m.slug} /> : null}
               {m.preco ? (
                 <TrackedWhatsAppLink placement="materiais-vitrine" action="amostra" href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero ver uma amostra de "${m.titulo}" e saber se há combo dos workbooks.`)} className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#0B1F3A]/30 px-5 py-2.5 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2 dark:border-border dark:text-foreground dark:hover:bg-muted dark:hover:text-foreground"><MessageCircle size={16} aria-hidden="true" /> Pedir amostra ou combo</TrackedWhatsAppLink>
