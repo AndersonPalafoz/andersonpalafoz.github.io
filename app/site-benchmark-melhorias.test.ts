@@ -4,13 +4,11 @@ import { readFileSync } from "node:fs";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 describe("melhorias inspiradas em benchmark (professores e cursos de inglês)", () => {
-  it("home segmenta por objetivo sem inventar serviço novo", () => {
+  it("home clean essencial, sem seção de objetivos", () => {
     const hero = read("../components/homepage-experience.tsx");
-    expect(hero).toContain("Para qual objetivo?");
-    expect(hero).toContain("Trabalho e entrevista");
-    expect(hero).toContain("Viagem e conversação");
-    expect(hero).toContain("Jovens e reforço escolar");
-    expect(hero).toContain("Começar do zero");
+    expect(hero).not.toContain("Para qual objetivo?");
+    expect(hero).toContain("Como é a aula");
+    expect(hero).toContain("Experimente uma aula antes de decidir.");
   });
 
   it("planos compara os três formatos e lista o que está incluído", () => {
