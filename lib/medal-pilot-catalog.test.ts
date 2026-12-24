@@ -6,14 +6,25 @@ describe("catálogo piloto de medalhas", () => {
     expect(PILOT_MEDALS.map((medal) => medal.code)).toEqual([
       "primeiro-passo",
       "trilha-iniciada",
+      "metade-do-caminho",
+      "quatro-habilidades",
       "voz-em-pratica",
-      "participacao-destacada",
-      "constancia-na-trilha",
+      "voz-confiante",
+      "escuta-em-pratica",
+      "primeira-escrita",
+      "escrita-em-destaque",
+      "revisao-que-fortalece",
+      "leitor-em-pratica",
       "explorador-do-vocabulario",
       "mestre-da-gramatica",
-      "voz-confiante",
-      "escrita-em-destaque",
-      "escuta-em-pratica",
+      "constancia-na-trilha",
+      "constancia-de-um-mes",
+      "curso-concluido",
+      "conquista-certificada",
+      "voz-fluente",
+      "escuta-atenta",
+      "mente-afiada",
+      "participacao-destacada",
       "colaborador-da-turma",
     ]);
   });
@@ -35,9 +46,21 @@ describe("catálogo piloto de medalhas", () => {
 });
 
 describe("critérios honestos", () => {
-  it("não promete gatilho automático sem fonte de dado", () => {
+  it("vocabulário/gramática/escrita têm gatilho real e reconhecimento como alternativa", () => {
     for (const code of ["explorador-do-vocabulario", "mestre-da-gramatica", "escrita-em-destaque"]) {
-      expect(getPilotMedal(code)?.requirement).toContain("Reconhecimento do professor");
+      const medal = getPilotMedal(code);
+      expect(medal?.trigger).toBe("automatic");
+      expect(medal?.requirement).toContain("reconhecimento do professor");
     }
+  });
+
+  it("manual só onde não há fonte de dado; automática tem nível e categoria da taxonomia", () => {
+    for (const medal of PILOT_MEDALS) {
+      expect(["bronze", "prata", "ouro"]).toContain(medal.tier);
+      expect(["achievement", "academic", "streak", "mastery", "manual"]).toContain(medal.category);
+      if (medal.category === "manual") expect(medal.trigger).toBe("manual");
+    }
+    expect(PILOT_MEDALS.filter((m) => m.trigger === "manual").map((m) => m.code))
+      .toEqual(["participacao-destacada", "colaborador-da-turma"]);
   });
 });

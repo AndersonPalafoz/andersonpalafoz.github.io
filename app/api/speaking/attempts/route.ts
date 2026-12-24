@@ -18,7 +18,7 @@ async function signedAttempt<T extends { userId: number; audioResponseUrl: strin
 }
 import { UploadValidationError } from "@/lib/upload-content";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";
-import { awardMedalIfEligible } from "@/lib/medal-awards";
+import { awardEligibleMedals } from "@/lib/medal-evaluate";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 
 export async function GET(request: NextRequest) {
@@ -135,17 +135,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const awardedMedals: string[] = [];
-    const medalResult = await awardMedalIfEligible({ userId: user.id, medalCode: "voz-em-pratica" });
-    if (medalResult.awarded) awardedMedals.push(medalResult.medal.medalCode);
-    // Voz Confiante: 3 atividades de speaking DIFERENTES (reenvio da mesma não conta).
-    const distinctSpeaking = await db.selectDistinct({ activityId: speakingAttempts.activityId })
-      .from(speakingAttempts)
-      .where(eq(speakingAttempts.userId, user.id));
-    if (distinctSpeaking.length >= 3) {
-      const confident = await awardMedalIfEligible({ userId: user.id, medalCode: "voz-confiante" });
-      if (confident.awarded) awardedMedals.push(confident.medal.medalCode);
-    }
+    const awardedMedals = await awardEligibleMedals(user.id);
 
     return NextResponse.json({
       success: true,

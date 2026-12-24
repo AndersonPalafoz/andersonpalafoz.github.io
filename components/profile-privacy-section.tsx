@@ -36,7 +36,7 @@ export function ProfilePrivacySection() {
       <div>
         <h2 id="privacy-title" className="text-xl font-black text-foreground">Privacidade e seus dados</h2>
         <p className="mt-2 text-base leading-7 text-muted-foreground">
-          Você pode baixar uma cópia dos dados da sua conta ou solicitar a exclusão dela.
+          Baixe um arquivo JSON com perfil, matrículas, progresso, atividades, speaking, medalhas, pontos e certificados — sem senha e sem dados de terceiros. Guarde o arquivo em local seguro: ele contém seus dados pessoais.
           A solicitação não apaga a conta na hora: ela é registrada para análise da administração.
         </p>
       </div>
@@ -46,7 +46,7 @@ export function ProfilePrivacySection() {
           download
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <Download size={18} aria-hidden="true" /> Exportar meus dados
+          <Download size={18} aria-hidden="true" /> Baixar meus dados (JSON)
         </a>
         <button
           type="button"

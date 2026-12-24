@@ -100,6 +100,7 @@ export default async function DashboardPage() {
   );
   const atividadesPendentes = atividades.filter((activity) => activity.status !== "completed");
   const primeiroNome = session?.user?.name?.split(" ")[0] || "aluno(a)";
+  const hoje = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Bahia" }).format(new Date());
 
   const metrics = [
     { label: "Cursos ativos", value: cursosAtivos.length, icon: BookOpen, href: "/dashboard/cursos", action: "Ver meus cursos", tone: "border border-border bg-muted text-primary dark:border-border dark:bg-card dark:text-brand-300" },
@@ -161,9 +162,9 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <section aria-label="Seu próximo passo" className="flex min-w-0 flex-col gap-4 rounded-lg border-l-8 border-l-[#B5121B] on-brand bg-[#0B1F3A] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section aria-label="Continuar hoje" className="flex min-w-0 flex-col gap-4 rounded-lg border-l-8 border-l-[#B5121B] on-brand bg-[#0B1F3A] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="min-w-0">
-          <p className="text-base font-black uppercase tracking-[0.08em] text-white/85">Seu próximo passo</p>
+          <p className="text-base font-black uppercase tracking-[0.08em] text-white/85">Continuar hoje · {hoje}</p>
           <h2 className="mt-1 break-words text-xl font-black leading-snug text-white sm:text-2xl">{proximoPasso.titulo}</h2>
           <p className="mt-1 break-words text-base leading-6 text-white/85">{proximoPasso.descricao}</p>
         </div>
