@@ -2,7 +2,7 @@
 
 import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronLeft, GraduationCap, Loader2, Search, UserPlus, UserRound, XCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -58,6 +58,8 @@ export default function AdminEnrollmentsPage() {
   const { user, isLoading: authLoading, isSuperadmin } = useAuth(true);
   const [data, setData] = useState<EnrollmentData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const loadRequestRef = useRef(0);
   const [submitting, setSubmitting] = useState(false);
   const [busyEnrollmentId, setBusyEnrollmentId] = useState<number | null>(null);
   const [studentId, setStudentId] = useState("");
@@ -70,16 +72,24 @@ export default function AdminEnrollmentsPage() {
   const unenrollModalRef = useModalA11y(confirmingEnrollment !== null, () => { if (!busyEnrollmentId) setConfirmingEnrollment(null); });
 
   const loadData = useCallback(async (quiet = false) => {
+    // Anti-corrida: só o pedido mais recente atualiza a tela.
+    const requestId = ++loadRequestRef.current;
     try {
       if (!quiet) setLoading(true);
       const response = await fetch("/api/admin/enrollments", { cache: "no-store" });
-      const payload = await response.json();
+      const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Não foi possível carregar as matrículas.");
+      if (loadRequestRef.current !== requestId) return;
       setData(payload);
+      setLoadError(null);
     } catch (error) {
+      if (loadRequestRef.current !== requestId) return;
+      // Erro ≠ nenhuma matrícula: sem dados, a tela mostra o erro com
+      // "Tentar novamente"; com dados já carregados, mantém a lista.
+      setLoadError(error instanceof Error ? error.message : "Não foi possível carregar as matrículas.");
       toast.error(error instanceof Error ? error.message : "Não foi possível carregar as matrículas.");
     } finally {
-      setLoading(false);
+      if (loadRequestRef.current === requestId) setLoading(false);
     }
   }, []);
 
@@ -134,12 +144,12 @@ export default function AdminEnrollmentsPage() {
 
     try {
       setBusyEnrollmentId(enrollment.id);
-      const response = await fetch("/api/admin/enrollments", {
+      const response = await fetch(`/api/admin/enrollments?enrollmentId=${enrollment.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enrollmentId: enrollment.id }),
       });
-      const payload = await response.json();
+      const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Não foi possível desvincular a matrícula.");
       toast.success(payload.message || "Aluno desvinculado do curso.");
       setConfirmingEnrollment(null);
@@ -154,6 +164,18 @@ export default function AdminEnrollmentsPage() {
   if (!authLoading && (!user || !isSuperadmin)) return <SuperadminOnlyNotice area="A gestão de matrículas" />;
   if (authLoading || loading) {
     return <div className="min-h-screen bg-background flex items-center justify-center gap-3" role="status" aria-label="Carregando matrículas"><Loader2 className="animate-spin text-primary" size={32} aria-hidden="true" /><p className="text-base font-semibold text-muted-foreground">Carregando matrículas…</p></div>;
+  }
+
+  if (loadError && !data) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div role="alert" className="max-w-md rounded-lg border border-primary/25 bg-card p-6 text-center shadow-sm">
+          <p className="font-bold text-primary">Não foi possível carregar as matrículas.</p>
+          <p className="mt-2 text-sm text-muted-foreground">{loadError} Isso não quer dizer que não haja matrícula registrada.</p>
+          <Button type="button" onClick={() => void loadData()} className="mt-4 min-h-11 bg-primary px-5 font-bold text-white hover:bg-[#8F0E15]">Tentar novamente</Button>
+        </div>
+      </div>
+    );
   }
 
 
@@ -217,7 +239,7 @@ export default function AdminEnrollmentsPage() {
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-primary"><UserPlus size={20} /></div>
             <div>
               <h2 className="text-lg font-bold text-foreground dark:text-foreground">Matricular aluno em um curso</h2>
-              <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">A nova matrícula começa com progresso de 0%. Matrículas desvinculadas podem ser reativadas.</p>
+              <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">A nova matrícula começa com progresso de 0%. Matrículas desvinculadas podem ser reativadas com o progresso preservado.</p>
             </div>
           </div>
           <form onSubmit={handleEnroll} className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
@@ -225,7 +247,7 @@ export default function AdminEnrollmentsPage() {
               Aluno
               <select value={studentId} onChange={(event) => setStudentId(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
                 <option value="">Selecione um aluno</option>
-                {data?.students.map((student) => <option key={student.id} value={student.id}>{personOptionLabel(student)} — {student.approvalStatus === "approved" ? "Aprovado" : "Acesso pendente"}</option>)}
+                {data?.students.map((student) => <option key={student.id} value={student.id}>{personOptionLabel(student)} — {student.approvalStatus === "approved" ? "Aprovado" : student.approvalStatus === "rejected" ? "Recusado — não pode ser matriculado" : "Acesso pendente"}</option>)}
               </select>
             </label>
             <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">
@@ -286,7 +308,7 @@ export default function AdminEnrollmentsPage() {
                     <div className="flex items-center gap-4 sm:justify-end">
                       <div className="min-w-28 text-left sm:text-right">
                         <p className="text-xs text-muted-foreground dark:text-muted-foreground">Progresso</p>
-                        <p className="font-bold text-foreground dark:text-foreground">{isCancelled ? "—" : `${enrollment.progress}%`}</p>
+                        <p className="font-bold text-foreground dark:text-foreground">{`${enrollment.progress}%`}</p>
                         <p className="text-[11px] text-muted-foreground dark:text-muted-foreground">Desde {formatDate(enrollment.enrolledAt)}</p>
                       </div>
                       {!isCancelled ? (

@@ -7,13 +7,13 @@ describe("course offer context in learner navigation", () => {
     const source = fs.readFileSync(path.join(process.cwd(), "lib/db.ts"), "utf8");
     expect(source).toContain("courseOfferStudents");
     expect(source).toContain("offerIdsByCourse");
-    expect(source).toContain("offerIds: offerIdsByCourse.get(enrollment.courseId)");
+    expect(source).toContain("offerIds: offerIdsByCourse.get(entry.courseId)");
   });
 
   it("keeps legacy enrollments available while the offers migration is pending", () => {
     const source = fs.readFileSync(path.join(process.cwd(), "lib/db.ts"), "utf8");
-    expect(source).toContain("let contextualRows: Array<{ courseId: number; offerId: number }> = []");
-    expect(source).toContain("Contexto de ofertas indisponível; usando matrículas legadas.");
+    expect(source).toContain("let offerRows: OfferRow[] = []");
+    expect(source).toContain("Vínculos de oferta indisponíveis; usando matrículas legadas.");
   });
 
   it("does not hide every course when one resume query fails", () => {

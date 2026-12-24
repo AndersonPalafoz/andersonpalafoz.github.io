@@ -1,10 +1,10 @@
 /**
- * Vocabulário salvo + flashcard simples (Fase 2, sem migração).
+ * Vocabulário salvo + flashcard simples.
  *
- * A lista vive no aparelho do aluno (localStorage) e, na aula, também é
- * anexada à anotação existente da aula (tabela lessonNotes) quando o
- * aluno salva por lá. Sem API paga, sem tabela nova: se um dia houver
- * migração própria, este formato vira a fonte de importação.
+ * A lista sincroniza com a conta no servidor (/api/vocabulary, tabela
+ * user_vocabulary — migração 0099) e o aparelho guarda reserva
+ * (localStorage) para funcionar sem rede e enquanto a tabela não é
+ * ativada. Na aula, salvar também anexa à anotação da aula.
  */
 
 export type VocabularyItem = {
@@ -139,5 +139,125 @@ export function storeVocabulary(items: VocabularyItem[]): void {
     window.localStorage.setItem(VOCABULARY_STORAGE_KEY, JSON.stringify(items));
   } catch {
     // Aparelho sem espaço/permissão: a lista segue em memória na tela.
+  }
+}
+
+/** Teto da lista sincronizada com o servidor (protege a conta e o A14). */
+export const VOCABULARY_MAX_ITEMS = 500;
+
+function cleanField(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const clean = value.trim().slice(0, max);
+  return clean || undefined;
+}
+
+/** Valida um item vindo do cliente/servidor; null = descartar. */
+export function normalizeVocabularyItem(raw: unknown): VocabularyItem | null {
+  if (!raw || typeof raw !== "object") return null;
+  const item = raw as Partial<VocabularyItem>;
+  const word = typeof item.word === "string" ? item.word.trim().toLocaleLowerCase("en-US").slice(0, 80) : "";
+  if (!word) return null;
+  const savedAt = typeof item.savedAt === "string" && !Number.isNaN(Date.parse(item.savedAt)) ? item.savedAt : new Date().toISOString();
+  const dueAt = typeof item.dueAt === "string" && !Number.isNaN(Date.parse(item.dueAt)) ? item.dueAt : savedAt;
+  const reviews = Number.isInteger(item.reviews) && (item.reviews as number) >= 0 ? Math.min(item.reviews as number, 10000) : 0;
+  return {
+    word,
+    translationPt: cleanField(item.translationPt, 200),
+    definition: cleanField(item.definition, 1000),
+    sentence: cleanField(item.sentence, 240),
+    savedAt,
+    dueAt,
+    reviews,
+  };
+}
+
+export function normalizeVocabularyList(raw: unknown): VocabularyItem[] {
+  if (!Array.isArray(raw)) return [];
+  const byWord = new Map<string, VocabularyItem>();
+  for (const entry of raw.slice(0, VOCABULARY_MAX_ITEMS)) {
+    const item = normalizeVocabularyItem(entry);
+    if (item && !byWord.has(item.word)) byWord.set(item.word, item);
+  }
+  return [...byWord.values()];
+}
+
+/**
+ * Junta aparelho + servidor sem perder palavra: por palavra vence quem
+ * revisou mais (depois, revisão mais distante); campos vazios herdam.
+ */
+export function mergeVocabulary(a: VocabularyItem[], b: VocabularyItem[]): VocabularyItem[] {
+  const byWord = new Map<string, VocabularyItem>();
+  for (const item of [...a, ...b]) {
+    const existing = byWord.get(item.word);
+    if (!existing) {
+      byWord.set(item.word, item);
+      continue;
+    }
+    const winner =
+      item.reviews > existing.reviews ||
+      (item.reviews === existing.reviews && item.dueAt > existing.dueAt)
+        ? item
+        : existing;
+    const loser = winner === item ? existing : item;
+    byWord.set(item.word, {
+      ...winner,
+      translationPt: winner.translationPt || loser.translationPt,
+      definition: winner.definition || loser.definition,
+      sentence: winner.sentence || loser.sentence,
+      savedAt: winner.savedAt < loser.savedAt ? winner.savedAt : loser.savedAt,
+    });
+  }
+  return [...byWord.values()]
+    .sort((x, y) => y.savedAt.localeCompare(x.savedAt))
+    .slice(0, VOCABULARY_MAX_ITEMS);
+}
+
+/** Edita tradução/definição de uma palavra já salva. */
+export function editVocabulary(
+  items: VocabularyItem[],
+  word: string,
+  patch: { translationPt?: string; definition?: string },
+): VocabularyItem[] {
+  return items.map((item) =>
+    item.word === word
+      ? {
+          ...item,
+          translationPt: cleanField(patch.translationPt, 200),
+          definition: cleanField(patch.definition, 1000),
+        }
+      : item,
+  );
+}
+
+/**
+ * Sincroniza com o servidor (best-effort): devolve a lista do servidor
+ * já juntada, ou null se o servidor ainda não tem a tabela/sem rede —
+ * nesse caso a lista do aparelho continua valendo, sem erro na tela.
+ */
+export async function syncVocabularyWithServer(
+  local: VocabularyItem[],
+  removedWords: string[] = [],
+): Promise<VocabularyItem[] | null> {
+  try {
+    const response = await fetch("/api/vocabulary", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: local, removedWords }),
+    });
+    if (!response.ok) return null;
+    const data = await response.json().catch(() => null);
+    if (!data || !Array.isArray(data.items)) return null;
+    return mergeVocabulary(local, normalizeVocabularyList(data.items));
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteVocabularyOnServer(word: string): Promise<void> {
+  try {
+    await fetch(`/api/vocabulary?word=${encodeURIComponent(word)}`, { method: "DELETE" });
+  } catch {
+    // Sem servidor, a remoção fica no aparelho e a próxima sincronização
+    // não traz a palavra de volta se ela também saiu da lista local.
   }
 }

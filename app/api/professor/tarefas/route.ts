@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { activities, users } from "@/drizzle/schema";
 import { canManageCourse, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
+import { sanitizeTaskAttachments, sanitizeTaskMetadata, sanitizeTaskSubtasks, type TaskMetadata } from "@/lib/task-metadata";
 import {
   normalizeAcademicId,
   resolveAcademicContext,
@@ -11,16 +12,8 @@ import {
   type AcademicContextInput,
 } from "@/lib/academic-context";
 
- type TaskMetadata = {
-  tag?: string;
-  status?: "pending" | "completed";
-  subtasks?: Array<{ id: string; title: string; completed: boolean }>;
-  attachments?: Array<{ id: string; name: string; url: string }>;
-  order?: number;
-};
-
 function serializeActivity(activity: any) {
-  const metadata = (activity.metadata || {}) as TaskMetadata;
+  const metadata = sanitizeTaskMetadata(activity.metadata);
   return {
     ...activity,
     offerId: activity.offerId ?? null,
@@ -122,7 +115,10 @@ export async function POST(request: NextRequest) {
     const title = String(body.title || "").trim();
     const type = String(body.type || "").trim();
     const suppliedCourseId = normalizeAcademicId(body.courseId);
-    if (!title || !type) return NextResponse.json({ error: "Título e tipo de atividade são obrigatórios." }, { status: 400 });
+    const allowedTypes = ["quiz", "exercise", "assignment", "speaking", "listening", "writing"];
+    if (!title || title.length > 255 || !allowedTypes.includes(type)) return NextResponse.json({ error: "Informe um título válido e um tipo de atividade reconhecido." }, { status: 400 });
+    const dueDate = body.dueDate ? new Date(body.dueDate) : null;
+    if (dueDate && Number.isNaN(dueDate.getTime())) return NextResponse.json({ error: "Data de vencimento inválida." }, { status: 400 });
 
     const input = readContext(body);
     const hasContext = Boolean(normalizeAcademicId(input.offerId) || normalizeAcademicId(input.classId));
@@ -140,11 +136,11 @@ export async function POST(request: NextRequest) {
     const metadata: TaskMetadata = {
       ...(typeof body.tag === "string" && body.tag.trim() ? { tag: body.tag.trim() } : {}),
       status: "pending",
-      ...(Array.isArray(body.subtasks) ? { subtasks: body.subtasks } : {}),
-      ...(Array.isArray(body.attachments) ? { attachments: body.attachments } : {}),
-      ...(Number.isFinite(Number(body.order)) ? { order: Number(body.order) } : {}),
+      ...(Array.isArray(body.subtasks) ? { subtasks: sanitizeTaskSubtasks(body.subtasks) } : {}),
+      ...(Array.isArray(body.attachments) ? { attachments: sanitizeTaskAttachments(body.attachments) } : {}),
+      ...(body.order !== undefined && Number.isFinite(Number(body.order)) ? { order: Math.max(0, Math.trunc(Number(body.order))) } : {}),
     };
-    const [newActivity] = await db.insert(activities).values({ title, description: body.description ? sanitizeAssessmentHtml(String(body.description).trim()) : null, courseId, offerId: context?.offerId ?? null, type: type as any, dueDate: body.dueDate ? new Date(body.dueDate) : null, metadata }).returning();
+    const [newActivity] = await db.insert(activities).values({ title, description: body.description ? sanitizeAssessmentHtml(String(body.description).trim()) : null, courseId, offerId: context?.offerId ?? null, type: type as any, dueDate, metadata }).returning();
     return NextResponse.json({ success: true, activity: serializeActivity(newActivity), context: context ? { offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null }, { status: 201 });
   } catch (error) {
     console.error("Erro ao criar tarefa:", error);
@@ -183,9 +179,15 @@ export async function PUT(request: NextRequest) {
     if (!existing) return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
     const access = await authorizeExistingActivity(session, existing, readContext(body));
     if (access.response) return access.response;
-    const current = (existing.metadata || {}) as TaskMetadata;
-    const nextMetadata: TaskMetadata = { ...current, ...(body.tag !== undefined ? { tag: String(body.tag).trim() || undefined } : {}), ...(body.status !== undefined ? { status: body.status === "completed" ? "completed" : "pending" } : {}), ...(body.subtasks !== undefined ? { subtasks: body.subtasks } : {}), ...(body.attachments !== undefined ? { attachments: body.attachments } : {}), ...(body.order !== undefined ? { order: Number(body.order) } : {}) };
-    const [updated] = await db.update(activities).set({ title: body.title !== undefined ? String(body.title).trim() : undefined, description: body.description === undefined ? undefined : body.description === null ? null : sanitizeAssessmentHtml(String(body.description)), dueDate: body.dueDate === null || body.dueDate === "" ? null : body.dueDate !== undefined ? new Date(body.dueDate) : undefined, type: body.type || undefined, metadata: nextMetadata }).where(eq(activities.id, activityId)).returning();
+    const current = sanitizeTaskMetadata(existing.metadata);
+    const nextMetadata: TaskMetadata = { ...current, ...(body.tag !== undefined ? { tag: String(body.tag).trim() || undefined } : {}), ...(body.status !== undefined ? { status: body.status === "completed" ? "completed" : "pending" } : {}), ...(body.subtasks !== undefined ? { subtasks: sanitizeTaskSubtasks(body.subtasks) } : {}), ...(body.attachments !== undefined ? { attachments: sanitizeTaskAttachments(body.attachments) } : {}), ...(body.order !== undefined && Number.isFinite(Number(body.order)) ? { order: Math.max(0, Math.trunc(Number(body.order))) } : {}) };
+    const nextTitle = body.title !== undefined ? String(body.title).trim() : undefined;
+    if (nextTitle !== undefined && (!nextTitle || nextTitle.length > 255)) return NextResponse.json({ error: "Informe um título válido para a tarefa." }, { status: 400 });
+    const allowedTypes = ["quiz", "exercise", "assignment", "speaking", "listening", "writing"];
+    if (body.type !== undefined && !allowedTypes.includes(String(body.type))) return NextResponse.json({ error: "Tipo de atividade não reconhecido." }, { status: 400 });
+    const nextDueDate = body.dueDate === null || body.dueDate === "" ? null : body.dueDate !== undefined ? new Date(body.dueDate) : undefined;
+    if (nextDueDate && Number.isNaN(nextDueDate.getTime())) return NextResponse.json({ error: "Data de vencimento inválida." }, { status: 400 });
+    const [updated] = await db.update(activities).set({ title: nextTitle, description: body.description === undefined ? undefined : body.description === null ? null : sanitizeAssessmentHtml(String(body.description)), dueDate: nextDueDate, type: body.type || undefined, metadata: nextMetadata }).where(eq(activities.id, activityId)).returning();
     return NextResponse.json({ success: true, activity: serializeActivity(updated), context: access.context ? { offerId: access.context.offerId, classId: access.context.classId, courseId: access.context.courseId } : null });
   } catch (error) {
     console.error("Erro ao atualizar tarefa:", error);

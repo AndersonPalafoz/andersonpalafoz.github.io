@@ -39,6 +39,7 @@ import {
   ShoppingBag,
   MessagesSquare,
   Star,
+  ChevronDown,
 } from "lucide-react";
 import { getEffectiveRole, roleLabel, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { RolePreviewToolbar, useRolePreview } from "@/components/role-preview";
@@ -212,6 +213,7 @@ export default function DashboardLayout({
   initialAvatarUrl?: string | null;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const [currentHash, setCurrentHash] = useState("");
   const [wishlistCount, setWishlistCount] = useState(0);
   const [wishlistPulse, setWishlistPulse] = useState(false);
@@ -365,7 +367,7 @@ export default function DashboardLayout({
     return () => window.removeEventListener("hashchange", syncHash);
   }, [pathname]);
 
-  const isActive = (href: string, exact?: boolean) => {
+  const matchesRoute = (href: string, exact?: boolean) => {
     const [hrefPath, hrefHash] = href.split("#");
     if (hrefHash) return pathname === hrefPath && currentHash === `#${hrefHash}`;
     if (hrefPath === "/dashboard/perfil" && currentHash === "#medals-title") return false;
@@ -396,7 +398,13 @@ export default function DashboardLayout({
     ...(visibleRole === "superadmin" ? [{ label: "Superadministração", items: superadminNavItems }] : []),
   ];
   const allNavItems = sections.flatMap((section) => section.items);
-  const activeTitle = [...allNavItems, ...publicNavItems].find(item => isActive(item.href, item.exact))?.label || "Minha Área";
+  // Só o destino mais específico acende: /professor/alunos não fica ativo
+  // junto com /professor/alunos/diretorio, nem /dashboard com subrotas.
+  const activeHref = [...allNavItems, ...publicNavItems]
+    .filter((item) => matchesRoute(item.href, item.exact))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const isActive = (href: string) => href === activeHref;
+  const activeTitle = [...allNavItems, ...publicNavItems].find(item => isActive(item.href))?.label || "Minha Área";
   const shortRoleLabel = visibleRole === "superadmin" ? "Superadmin" : roleLabel(visibleRole);
   const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-700 text-white" : "bg-success-600 text-white";
   const pickNav = (items: NavigationItem[], hrefs: string[]) =>
@@ -407,8 +415,20 @@ export default function DashboardLayout({
       ? pickNav(teacherNavItems, ["/professor", "/professor/turmas-internas", "/professor/alunos", "/professor/tarefas"])
       : pickNav(studentNavItems, ["/dashboard", "/dashboard/cursos", "/dashboard/atividades", "/dashboard/calendario"]);
   const mobileOverflowItems = allNavItems.filter(item => !mobileNavItems.some(primaryItem => primaryItem.href === item.href));
-  const hasMobileOverflowActive = mobileOverflowItems.some(item => isActive(item.href, item.exact));
+  const hasMobileOverflowActive = mobileOverflowItems.some(item => isActive(item.href));
   const displayedAvatarUrl = !avatarLoadFailed ? (avatarUrl || session?.user?.image || null) : null;
+  const activeSectionLabel = sections.find((section) => section.items.some((item) => isActive(item.href)))?.label;
+  useEffect(() => {
+    if (!activeSectionLabel) return;
+    const timer = window.setTimeout(() => {
+      setOpenSections((current) => current[activeSectionLabel] ? current : { ...current, [activeSectionLabel]: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [activeSectionLabel]);
+  const defaultOpenSection = visibleRole === "superadmin" || visibleRole === "admin"
+    ? "Administração — hoje"
+    : visibleRole === "professor" ? "Docência — hoje" : "Começar agora";
+  const isSectionOpen = (label: string) => openSections[label] ?? (label === defaultOpenSection || label === activeSectionLabel);
 
   return (
     <div className="dashboard-frame flex min-h-[100dvh] bg-background text-foreground md:h-[100dvh] md:overflow-hidden">
@@ -474,15 +494,18 @@ export default function DashboardLayout({
           {sections.map((section) => (
             <section key={section.label} className="space-y-1.5" aria-label={section.label}>
               <div className="flex items-center justify-between px-3">
-                <p className="text-base font-black uppercase tracking-[0.08em] text-white/85">{section.label}</p>
+                <button type="button" aria-expanded={isSectionOpen(section.label)} onClick={() => setOpenSections((current) => ({ ...current, [section.label]: !isSectionOpen(section.label) }))} className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 text-left">
+                  <span className="text-base font-black uppercase tracking-[0.08em] text-white/85">{section.label}</span>
+                  <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-white/85 transition-transform ${isSectionOpen(section.label) ? "rotate-180" : ""}`} />
+                </button>
                 <span className="flex items-center gap-2">
                   {section.label === "Superadministração" && <span className="rounded-md bg-white/10 px-2 py-0.5 text-base font-black uppercase tracking-wide text-white">Exclusivo</span>}
                   {section.label === "Docência — hoje" && <button type="button" onClick={() => setShowTour(true)} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-white/85 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" title="Ver orientação da navegação" aria-label="Ver orientação da navegação"><HelpCircle size={20} aria-hidden="true" /></button>}
                 </span>
               </div>
-              {section.items.map((item) => {
+              {isSectionOpen(section.label) && section.items.map((item) => {
                 const Icon = item.icon;
-                const active = isActive(item.href, item.exact);
+                const active = isActive(item.href);
                 const showWishlistBadge = item.href === "/dashboard/desejos" && wishlistCount > 0;
                 return (
                   <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)} aria-current={active ? "page" : undefined}>
@@ -503,7 +526,7 @@ export default function DashboardLayout({
             </div>
             {publicNavItems.map((item) => {
               const Icon = item.icon;
-              const active = isActive(item.href, item.exact);
+              const active = isActive(item.href);
               return (
                 <Link key={`public-${item.href}`} href={item.href} onClick={() => setSidebarOpen(false)} aria-current={active ? "page" : undefined}>
                   <div className={`flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-base font-semibold leading-snug transition-all ${active ? "bg-primary text-white shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
@@ -577,7 +600,7 @@ export default function DashboardLayout({
       <nav className="dashboard-bottom-nav fixed inset-x-2 bottom-2 z-30 grid grid-cols-5 rounded-lg border border-border bg-card p-1 shadow-[6px_6px_0_rgba(181,18,27,0.16)] md:hidden" aria-label="Atalhos e menu principal mobile">
         {mobileNavItems.map(item => {
           const Icon = item.icon;
-          const active = isActive(item.href, item.exact);
+          const active = isActive(item.href);
           return (
             <Link
               key={item.href}

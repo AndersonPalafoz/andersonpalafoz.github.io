@@ -18,6 +18,8 @@ import {
   getModulesByCourse,
 } from "@/lib/db";
 import { uploadCertificatePdf } from "@/lib/learning-storage";
+import { exactCourseProgressPercent } from "@/lib/enrollment-progress";
+import { getCertificateRevocation } from "@/lib/certificate-revocation";
 
 export type CertificateCompletionSource =
   | "lessons"
@@ -46,7 +48,8 @@ export async function getCourseCompletion(userId: number, courseId: number) {
   });
   const completedCount = new Set(progressRows.map(row => row.lessonId)).size;
   return {
-    percentage: Math.round((completedCount / lessonIds.length) * 100),
+    // Exato: 199/200 é 99 — arredondar liberava certificado faltando aula.
+    percentage: exactCourseProgressPercent(completedCount, lessonIds.length),
     completedCount,
     totalLessons: lessonIds.length,
   };
@@ -60,7 +63,11 @@ async function getRecordedCompletionSource(
     where: and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId)),
     columns: { status: true, completedAt: true },
   });
-  if (enrollment?.status === "completed" || enrollment?.completedAt) {
+  // Matrícula cancelada/pausada não conclui nada, mesmo com completedAt antigo.
+  if (
+    enrollment?.status === "completed" ||
+    (enrollment?.status === "active" && enrollment?.completedAt)
+  ) {
     return "enrollment";
   }
 
@@ -77,7 +84,8 @@ async function getRecordedCompletionSource(
     ),
     columns: { status: true, completedAt: true },
   });
-  return offerStudent?.status === "completed" || offerStudent?.completedAt
+  return offerStudent?.status === "completed" ||
+    (offerStudent?.status === "active" && offerStudent?.completedAt)
     ? "course-offer"
     : null;
 }
@@ -101,6 +109,19 @@ export async function issueCertificateIfEligible(userId: number, courseId: numbe
   ]);
 
   if (existing) {
+    // Certificado revogado não é elegível nem "já emitido válido": a
+    // revogação manda, e a conferência é fail-closed (erro propaga).
+    const revocation = await getCertificateRevocation(existing.id);
+    if (revocation) {
+      return {
+        eligible: false,
+        percentage: completion.percentage,
+        completionSource: null as CertificateCompletionSource,
+        certificate: null,
+        course,
+        student,
+      };
+    }
     return {
       eligible: true,
       percentage: 100,
@@ -134,7 +155,7 @@ export async function issueCertificateIfEligible(userId: number, courseId: numbe
   }
 
   const completionSource: CertificateCompletionSource =
-    completion.totalLessons > 0 && completion.percentage >= 100
+    completion.totalLessons > 0 && completion.completedCount >= completion.totalLessons
       ? "lessons"
       : await getRecordedCompletionSource(userId, courseId);
 

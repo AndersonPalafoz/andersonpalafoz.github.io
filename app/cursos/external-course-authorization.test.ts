@@ -7,11 +7,11 @@ describe("External course authorization", () => {
     const source = readFileSync(join(process.cwd(), "app/cursos/[id]/page.tsx"), "utf8");
 
     expect(source).toContain("const isExternalCourse = course.courseType === 4");
-    expect(source).toContain("coursePurchases");
-    expect(source).toContain("manualAccessGrants");
+    // Acesso pela regra central (matrícula/compra cumprida/cortesia/oferta/admin):
+    expect(source).toContain("hasCourseEnrollmentAccess");
     expect(source).toContain('account.approvalStatus === "approved"');
     expect(source).toContain("hasCourseAccess ? parseGoogleDriveLinks");
-    expect(source).toContain("enrollments");
+    expect(source).toContain("hasCourseAccess && course.externalRedirectUrl");
     expect(source).toContain("Curso externo com acesso restrito");
     expect(source).toContain("Entrar para continuar");
   });

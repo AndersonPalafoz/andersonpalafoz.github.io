@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { enrollInCourse, startCourseCheckout } from "@/lib/course-offer-client";
 import { CourseOfferApiError } from "@/lib/course-offer-types";
 import { isCourseOffersEnabled } from "@/lib/course-offer-feature";
+import { isCourseFree } from "@/lib/course-pricing";
 
 type CourseOfferOption = {
   id: number;
@@ -51,6 +52,8 @@ export function EnrollButton({
   /** Quando há ofertas, impede matrícula sem uma oferta escolhida. */
   requireOfferSelection?: boolean;
 }) {
+  // Critério único (lib/course-pricing): preço > 0 é pago mesmo se isFree vier true.
+  const courseFree = isCourseFree({ isFree, price });
   const { status } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -120,7 +123,7 @@ export function EnrollButton({
     try {
       setLoading(true);
       setMessage(null);
-      if (!isFree) {
+      if (!courseFree) {
         const data = await startCourseCheckout(enrollmentPayload);
         if (data.enrolled) {
           setIsEnrolled(true);
@@ -141,7 +144,7 @@ export function EnrollButton({
     } catch (err) {
       if (err instanceof CourseOfferApiError && err.status === 409) {
         setIsEnrolled(true);
-        toast.info(isFree ? "Você já está matriculado nesta oferta." : "Você já tem acesso a este curso.");
+        toast.info(courseFree ? "Você já está matriculado nesta oferta." : "Você já tem acesso a este curso.");
         return;
       }
       toast.error(err instanceof Error ? err.message : "Erro ao se inscrever");
@@ -211,8 +214,8 @@ export function EnrollButton({
         className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
-        {!loading && !isFree && <CreditCard size={18} aria-hidden="true" />}
-        {isFree ? <span>Inscrever-se no Curso Gratuitamente</span> : <span>Comprar agora {Number(price) > 0 ? `• R$ ${Number(price).toFixed(2).replace(".", ",")}` : ""}</span>}
+        {!loading && !courseFree && <CreditCard size={18} aria-hidden="true" />}
+        {courseFree ? <span>Inscrever-se no Curso Gratuitamente</span> : <span>Comprar agora {Number(price) > 0 ? `• R$ ${Number(price).toFixed(2).replace(".", ",")}` : ""}</span>}
       </button>
       {requireOfferSelection && hasOfferContext && !effectiveSelectedOfferId && !message && (
         <p className="text-sm text-muted-foreground">Escolha uma oferta acima para continuar.</p>

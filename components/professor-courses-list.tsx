@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { MoreVertical, Edit2, Trash2, Eye, BookOpen, Loader2, AlertCircle, Search, Download, FileText, Check, Filter } from "lucide-react";
+import { MoreVertical, Trash2, Eye, BookOpen, Loader2, AlertCircle, Search, Download, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useModalA11y } from "@/components/use-modal-a11y";
@@ -17,21 +17,15 @@ interface Course {
   level: string;
   category?: string | null;
   modules?: number;
-  isFree?: boolean;
-  price?: number;
-  status?: string | null;
 }
 
 export function ProfessorCoursesList({ initialCourses }: { initialCourses: Course[] }) {
   const { canAccessAdmin } = useAuth();
   const [courses, setCourses] = useState<Course[]>(initialCourses);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [visibleCount, setVisibleCount] = useState(4);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
-  const [statusDropdownId, setStatusDropdownId] = useState<number | null>(null);
-  const [animatingId, setAnimatingId] = useState<number | null>(null);
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; id?: number; title?: string }>({
     isOpen: false,
   });
@@ -39,55 +33,21 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
   const [pendingSoftDelete, setPendingSoftDelete] = useState<{ id: number; title: string; impactMessage?: string } | null>(null);
 
   useEffect(() => {
-    if (openMenuId === null && statusDropdownId === null) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpenMenuId(null); setStatusDropdownId(null); } };
-    const onClick = (event: MouseEvent) => { if (!(event.target as HTMLElement).closest("[data-course-menu]")) { setOpenMenuId(null); setStatusDropdownId(null); } };
+    if (openMenuId === null) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpenMenuId(null); } };
+    const onClick = (event: MouseEvent) => { if (!(event.target as HTMLElement).closest("[data-course-menu]")) { setOpenMenuId(null); } };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onClick);
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onClick); };
-  }, [openMenuId, statusDropdownId]);
+  }, [openMenuId]);
   const filteredCourses = useMemo(() => {
-    return courses.filter((c) => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearch = !term || c.title.toLowerCase().includes(term) || c.level.toLowerCase().includes(term) || (c.category && c.category.toLowerCase().includes(term));
-      
-      const currentStatus = c.status || ((c.modules || 0) > 0 ? "Ativo & Pronto" : "Em Breve");
-      const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [courses, searchTerm, statusFilter]);
+    const term = searchTerm.toLowerCase();
+    return courses.filter((c) => !term || c.title.toLowerCase().includes(term) || c.level.toLowerCase().includes(term) || (c.category && c.category.toLowerCase().includes(term)));
+  }, [courses, searchTerm]);
 
   const paginatedCourses = useMemo(() => {
     return filteredCourses.slice(0, visibleCount);
   }, [filteredCourses, visibleCount]);
-
-  const handleStatusChange = async (courseId: number, newStatus: string) => {
-    try {
-      setActionLoading(courseId);
-      const res = await fetch("/api/admin/courses", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: courseId, status: newStatus }),
-      });
-      if (!res.ok) throw new Error("Falha ao atualizar status do curso.");
-      
-      setCourses((prev) =>
-        prev.map((c) => (c.id === courseId ? { ...c, status: newStatus } : c))
-      );
-      setStatusDropdownId(null);
-      setAnimatingId(courseId);
-      setTimeout(() => setAnimatingId(null), 1000);
-
-      toast.success(`Status alterado para "${newStatus}" com sucesso!`, {
-        description: "A alteração foi salva permanentemente no banco de dados.",
-      });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao atualizar status.");
-    } finally {
-      setActionLoading(null);
-    }
-  };
 
   const handleSoftDelete = async (id: number, title: string, confirmImpact = false) => {
     try {
@@ -152,14 +112,13 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
   };
 
   const exportCSV = () => {
-    const headers = ["ID", "Titulo", "Nivel", "Categoria", "Modulos", "Status"];
+    const headers = ["ID", "Titulo", "Nivel", "Categoria", "Modulos"];
     const rows = filteredCourses.map((c) => [
       c.id,
       c.title,
       c.level,
       c.category || "Geral",
       c.modules || 0,
-      c.status || ((c.modules || 0) > 0 ? "Ativo & Pronto" : "Em Breve"),
     ]);
 
     const csvContent = "data:text/csv;charset=utf-8," + [headers.map(escapeCsvCell).join(","), ...rows.map((e) => e.map(escapeCsvCell).join(","))].join("\n");
@@ -230,7 +189,6 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                 <th scope="col">Nível</th>
                 <th scope="col">Categoria</th>
                 <th scope="col">Módulos</th>
-                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -241,7 +199,6 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                   <td>${esc(c.level)}</td>
                   <td>${esc(c.category || "Geral")}</td>
                   <td>${c.modules ?? 0}</td>
-                  <td><b>${esc(c.status || ((c.modules || 0) > 0 ? "Ativo &amp; Pronto" : "Em Breve"))}</b></td>
                 </tr>
               `).join("")}
             </tbody>
@@ -298,7 +255,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
         </div>
       </div>
 
-      {/* Barra de Pesquisa e Filtros Rápidos por Status */}
+      {/* Barra de pesquisa (curso não tem status editável: sem filtro/selo fictício) */}
       <div className="space-y-3">
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
@@ -311,85 +268,23 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
           />
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap pt-1">
-          <span className="text-xs font-bold text-muted-foreground flex items-center gap-1 mr-1">
-            <Filter size={12} /> Filtro Rápido:
-          </span>
-          {[
-            { label: "Todos", value: "all" },
-            { label: "Ativo & Pronto", value: "Ativo & Pronto" },
-            { label: "Em Breve", value: "Em Breve" },
-            { label: "Lotado", value: "Lotado" },
-          ].map((tab) => (
-            <button key={tab.value} type="button" aria-pressed={statusFilter === tab.value} onClick={() => { setStatusFilter(tab.value); setVisibleCount(4); }}
-              className={`inline-flex min-h-11 items-center px-3 py-1.5 rounded-full text-base font-bold transition ${statusFilter === tab.value ? "bg-primary text-white shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <div className="space-y-3">
         {filteredCourses.length === 0 ? (
-          <div className="empty-state"><p className="text-base text-muted-foreground">Nenhum curso encontrado para a busca ou filtro selecionado.</p>{courses.length > 0 && <button type="button" onClick={() => { setSearchTerm(""); setStatusFilter("all"); setVisibleCount(4); }} className="mt-4 inline-flex min-h-11 items-center rounded-full border border-border px-4 text-base font-bold hover:bg-muted">Limpar busca e filtro</button>}</div>
+          <div className="empty-state"><p className="text-base text-muted-foreground">Nenhum curso encontrado para a busca.</p>{courses.length > 0 && <button type="button" onClick={() => { setSearchTerm(""); setVisibleCount(4); }} className="mt-4 inline-flex min-h-11 items-center rounded-full border border-border px-4 text-base font-bold hover:bg-muted">Limpar busca</button>}</div>
         ) : (
           paginatedCourses.map((course) => {
             const isMenuOpen = openMenuId === course.id;
-            const isStatusDropdownOpen = statusDropdownId === course.id;
-            const isRecentlyUpdated = animatingId === course.id;
-            
-            const currentStatus = course.status || ((course.modules || 0) > 0 ? "Ativo & Pronto" : "Em Breve");
-            const statusBadgeClass =
-              currentStatus === "Ativo & Pronto"
-                ? "bg-success-100 dark:bg-success-950/60 text-success-700 dark:text-success-300 border border-success-200 dark:border-success-800 hover:bg-success-200"
-                : currentStatus === "Lotado"
-                ? "bg-brand-50 dark:bg-stone-900/40 text-brand-700 dark:text-brand-200 border border-brand-100 dark:border-stone-800 hover:bg-brand-100"
-                : "bg-warn-100 dark:bg-warn-950/60 text-warn-700 dark:text-warn-300 border border-warn-200 dark:border-warn-800 hover:bg-warn-200";
-
             return (
               <div
                 key={course.id}
-                className={`relative rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${isRecentlyUpdated ? "border-success-500 bg-success-50/50 dark:bg-success-950/20 ring-2 ring-success-500/30 scale-[1.01]" : "border-border/70 bg-muted/40 hover:border-primary/25"}`}
+                className="relative rounded-2xl border border-border/70 bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition hover:border-primary/25"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="break-words font-bold text-foreground text-base">{course.title}</h3>
                     
-                    {/* Tag de Status Interativa com Animação */}
-                    <div className="relative" data-course-menu>
-                      <button
-                        type="button"
-                        aria-haspopup="menu"
-                        aria-expanded={isStatusDropdownOpen}
-                        aria-label={`Status de ${course.title}: ${currentStatus}. Alterar status`}
-                        onClick={() => {
-                          setStatusDropdownId(isStatusDropdownOpen ? null : course.id);
-                          setOpenMenuId(null);
-                        }}
-                        className={`inline-flex min-h-11 items-center text-base font-extrabold px-3 py-1 rounded-full cursor-pointer transition gap-1 shadow-xs ${statusBadgeClass}`}
-                        title="Clique para alterar o status do curso"
-                      >
-                        {actionLoading === course.id ? <Loader2 size={10} className="animate-spin" /> : null}
-                        {currentStatus} ▾
-                      </button>
-
-                      {isStatusDropdownOpen && (
-                        <div role="menu" aria-label={`Alterar status de ${course.title}`} className="absolute left-0 top-full mt-1 z-30 w-56 max-w-[80vw] rounded-2xl border border-border bg-card p-2 shadow-xl space-y-1 animate-in fade-in zoom-in-95 font-sans">
-                          <p className="text-[10px] font-bold text-muted-foreground px-2 py-1 uppercase tracking-wider">Alterar Status</p>
-                          {["Ativo & Pronto", "Em Breve", "Lotado"].map((st) => (
-                            <button
-                              key={st}
-                              onClick={() => void handleStatusChange(course.id, st)}
-                              role="menuitemradio" aria-checked={currentStatus === st} className={`flex min-h-11 items-center justify-between w-full px-3 py-1.5 text-base font-bold rounded-full transition text-left ${currentStatus === st ? "bg-primary/5 dark:bg-brand-950/50 text-primary dark:text-brand-300" : "text-foreground hover:bg-muted"}`}
-                            >
-                              {st}
-                              {currentStatus === st && <Check size={12} className="text-primary" />}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
                   </div>
                   <p className="break-words text-base text-muted-foreground">
                     Nível <span className="font-extrabold text-foreground">{course.level}</span> {course.category ? `• ${course.category}` : ""} {course.modules !== undefined ? `• ${course.modules} módulos` : ""}
@@ -411,10 +306,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                       size="sm"
                       aria-haspopup="menu"
                       aria-expanded={isMenuOpen}
-                      onClick={() => {
-                        setOpenMenuId(isMenuOpen ? null : course.id);
-                        setStatusDropdownId(null);
-                      }}
+                      onClick={() => setOpenMenuId(isMenuOpen ? null : course.id)}
                       className="min-h-11 min-w-11 p-0 rounded-full border-border hover:bg-muted"
                       aria-label={`Ações rápidas de ${course.title}`}
                     >
@@ -429,13 +321,6 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                         >
                           <BookOpen size={13} className="text-brand-600" /> Trilha aula a aula
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => { setOpenMenuId(null); setStatusDropdownId(course.id); }}
-                          role="menuitem" className="flex min-h-11 items-center gap-2 w-full px-3 py-2 text-base font-bold text-foreground hover:bg-muted rounded-full transition text-left"
-                        >
-                          <Edit2 size={13} className="text-brand-600" /> Alterar status do curso
-                        </button>
                         <button
                           onClick={() => { setOpenMenuId(null); setPendingSoftDelete({ id: course.id, title: course.title }); }}
                           disabled={actionLoading === course.id}

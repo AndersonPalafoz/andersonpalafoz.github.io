@@ -10,7 +10,7 @@ import { classifyCourseContext, COURSE_CONTEXT_IDS, type CourseContextId } from 
 import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
 import { describeCourseDeletionImpact, getCourseDeletionImpact } from "@/lib/course-deletion-impact";
 import { db } from "@/lib/db";
-import { adminActivityLogs, courses } from "@/drizzle/schema";
+import { adminActivityLogs, courseOffers, courses } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 
 const coursePayloadSchema = z.object({
@@ -66,6 +66,18 @@ const createCourseSchema = coursePayloadSchema.extend({
   title: z.string().trim().min(1, "O título do curso é obrigatório.").max(255),
   level: z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]),
 });
+
+/**
+ * Preço × gratuito precisam concordar: gratuito grava preço 0 e pago
+ * exige preço > 0. Só recusa gravar o par contraditório — nunca altera
+ * preço existente por conta própria. Na edição parcial, o par efetivo
+ * completa com o valor atual do curso.
+ */
+function priceFreeContradiction(isFree: boolean, price: number) {
+  if (isFree && price !== 0) return "Curso gratuito precisa ter preço 0. Zere o preço ou marque o curso como pago.";
+  if (!isFree && !(price > 0)) return "Curso pago precisa de preço maior que zero. Informe o preço ou marque o curso como gratuito.";
+  return null;
+}
 
 /** Professor não recebe links do Drive nem IDs do Stripe na listagem. */
 function stripSensitiveCourseFields<T extends Record<string, unknown>>(course: T) {
@@ -149,11 +161,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Não autorizado.", code: "AUTH_REQUIRED" }, { status: 401 });
     }
 
-    const payload = parsePayload(await request.json());
+    const rawBody = await request.json().catch(() => null);
+    // `courses` não tem coluna de status: aceitar e ignorar em silêncio
+    // fazia a UI comemorar uma alteração que nunca foi gravada.
+    if (rawBody && typeof rawBody === "object" && "status" in rawBody) {
+      return NextResponse.json({ error: "Curso não tem status editável. A publicação é controlada pela administração.", code: "COURSE_STATUS_NOT_SUPPORTED" }, { status: 400 });
+    }
+    const payload = parsePayload(rawBody);
     if (payload.error || !payload.data) return NextResponse.json({ error: payload.error || "Os dados do curso são inválidos.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
 
     const { contextId, ...courseData } = payload.data;
     const isProfessor = admin.user.role === "professor";
+    if (!isProfessor && (courseData.isFree !== undefined || courseData.price !== undefined)) {
+      const contradiction = priceFreeContradiction(courseData.isFree ?? true, courseData.price ?? 0);
+      if (contradiction) return NextResponse.json({ error: contradiction, code: "COURSE_PRICE_FREE_MISMATCH" }, { status: 400 });
+    }
     if (isProfessor) {
       // Classificação de finalidade/plano de curso é da administração (D14).
       delete courseData.purpose;
@@ -166,9 +188,11 @@ export async function POST(request: NextRequest) {
       delete courseData.syncModality;
       delete courseData.externalRedirectUrl;
     }
-    // Professor cria curso gratuito, sem contexto institucional nem
-    // redirecionamento externo; preço/contexto são decisão da administração.
-    const course = await createCourse({
+    // Professor cria curso sem preço definido por ele, sem contexto
+    // institucional nem redirecionamento externo; preço/publicação são
+    // decisão da administração (a UI não pede preço — nada de zerar em
+    // silêncio o valor que ele digitou).
+    const courseInput = {
       ...courseData,
       ...(isProfessor
         ? {
@@ -178,11 +202,47 @@ export async function POST(request: NextRequest) {
             externalRedirectUrl: null,
           }
         : {}),
-    } as unknown as Parameters<typeof createCourse>[0]);
-    if (!isProfessor && contextId !== undefined) {
+    } as unknown as Parameters<typeof createCourse>[0];
+
+    if (isProfessor) {
+      // Vínculo do criador na MESMA transação: o professor só enxerga/
+      // gerencia curso onde é dono ou atribuído de uma oferta
+      // (canManageCourse / getTeacherCourses). Criar só o curso gerava um
+      // órfão que sumia da lista dele ao recarregar. A oferta nasce
+      // rascunho (draft): publicar continua sendo passo da administração.
+      if (!admin.user.id) {
+        return NextResponse.json({ error: "Não foi possível identificar o professor criador.", code: "COURSE_CREATOR_UNKNOWN" }, { status: 403 });
+      }
+      const ownerTeacherId = admin.user.id;
+      const now = new Date();
+      const academicTerm = `${now.getFullYear()}.${now.getMonth() < 6 ? 1 : 2}`;
+      const created = await db.transaction(async (tx) => {
+        const [course] = await createCourse(courseInput, tx);
+        if (!course) throw new Error("Curso não criado.");
+        const [offer] = await tx
+          .insert(courseOffers)
+          .values({
+            courseId: course.id,
+            offerName: course.title.slice(0, 180),
+            academicTerm,
+            ownerTeacherId,
+            status: "draft",
+          })
+          .returning({ id: courseOffers.id, status: courseOffers.status });
+        if (!offer) throw new Error("Oferta do professor não criada.");
+        return { course, offer };
+      });
+      return NextResponse.json(
+        [{ ...stripSensitiveCourseFields(created.course as unknown as Record<string, unknown>), contextId: null, offerId: created.offer.id, offerStatus: created.offer.status }],
+        { status: 201 },
+      );
+    }
+
+    const course = await createCourse(courseInput);
+    if (contextId !== undefined) {
       await setContextAssignment({ entityType: "course", entityId: course[0].id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
     }
-    return NextResponse.json([{ ...(isProfessor ? stripSensitiveCourseFields(course[0] as unknown as Record<string, unknown>) : course[0]), contextId: isProfessor ? null : contextId ?? null }], { status: 201 });
+    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }], { status: 201 });
   } catch (error) {
     console.error("Error creating course:", error);
     return NextResponse.json({ error: "Não foi possível criar o curso.", code: "COURSE_CREATE_FAILED" }, { status: 500 });
@@ -197,6 +257,9 @@ export async function PUT(request: NextRequest) {
     }
 
     const body = await request.json();
+    if (body && typeof body === "object" && "status" in body) {
+      return NextResponse.json({ error: "Curso não tem status editável. A publicação é controlada pela administração.", code: "COURSE_STATUS_NOT_SUPPORTED" }, { status: 400 });
+    }
     const id = Number(body?.id);
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: "O ID do curso é inválido.", code: "COURSE_ID_INVALID" }, { status: 400 });
@@ -204,6 +267,13 @@ export async function PUT(request: NextRequest) {
 
     const payload = parsePayload(Object.fromEntries(Object.entries(body).filter(([key]) => key !== "id")), true);
     if (payload.error || !payload.data) return NextResponse.json({ error: payload.error || "Os dados do curso são inválidos.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
+
+    // Curso inexistente ou na lixeira não finge sucesso: 404 antes de
+    // qualquer gravação (getCourseById exclui a lixeira).
+    const current = await getCourseById(id);
+    if (!current) {
+      return NextResponse.json({ error: "Curso não encontrado.", code: "COURSE_NOT_FOUND" }, { status: 404 });
+    }
 
     const allowed = await canManageCourse(admin, id);
     if (!allowed) {
@@ -233,7 +303,6 @@ export async function PUT(request: NextRequest) {
     }
     if (!isProfessor && (courseData.purpose !== undefined || courseData.espArea !== undefined || courseData.courseType !== undefined || courseData.syncModality !== undefined)) {
       // Edição parcial: finalidade × área validam juntas com o valor atual.
-      const current = await getCourseById(id);
       const purpose = courseData.purpose !== undefined ? courseData.purpose : current?.purpose ?? null;
       const espArea = courseData.espArea !== undefined ? courseData.espArea : current?.espArea ?? null;
       const purposeError = validateCoursePurposeFields({ purpose, espArea }) || validatePurposeModality({ purpose, courseType: courseData.courseType ?? current?.courseType, syncModality: courseData.syncModality ?? current?.syncModality });
@@ -243,7 +312,29 @@ export async function PUT(request: NextRequest) {
       courseData.purpose = purpose as typeof courseData.purpose;
       courseData.espArea = (purpose === "fins_especificos" ? espArea : null) as typeof courseData.espArea;
     }
+    if (!isProfessor && (courseData.isFree !== undefined || courseData.price !== undefined)) {
+      const contradiction = priceFreeContradiction(
+        courseData.isFree ?? current.isFree ?? true,
+        courseData.price ?? Number(current.price ?? 0),
+      );
+      if (contradiction) return NextResponse.json({ error: contradiction, code: "COURSE_PRICE_FREE_MISMATCH" }, { status: 400 });
+    }
+    if (!isProfessor && courseData.syllabus && typeof courseData.syllabus === "object") {
+      // Referências/versão do plano não são editadas no formulário:
+      // ausentes no payload, preserva as atuais em vez de apagá-las.
+      const currentSyllabus = (current.syllabus ?? null) as { references?: string[]; version?: number } | null;
+      if (currentSyllabus) {
+        courseData.syllabus = {
+          ...courseData.syllabus,
+          ...(courseData.syllabus.references === undefined && currentSyllabus.references ? { references: currentSyllabus.references } : {}),
+          ...(courseData.syllabus.version === undefined && currentSyllabus.version ? { version: currentSyllabus.version } : {}),
+        };
+      }
+    }
     const course = await updateCourse(id, courseData as unknown as Parameters<typeof updateCourse>[1]);
+    if (!course[0]) {
+      return NextResponse.json({ error: "Curso não encontrado.", code: "COURSE_NOT_FOUND" }, { status: 404 });
+    }
     if (!isProfessor && contextId !== undefined) {
       const saved = await setContextAssignment({ entityType: "course", entityId: id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
       if (!saved) {

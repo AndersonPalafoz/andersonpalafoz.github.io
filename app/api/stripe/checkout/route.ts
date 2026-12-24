@@ -17,6 +17,7 @@ import {
 import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { isCourseFree } from "@/lib/course-pricing";
 
 /**
  * Usuário com privilégio para turmas externas: mesma regra da matrícula
@@ -97,7 +98,8 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: CLOSED_ENROLLMENT_MESSAGE }, { status: 403 });
         }
       }
-      if (course.isFree) return NextResponse.json({ error: "Este curso é gratuito." }, { status: 400 });
+      // Critério único (lib/course-pricing): isFree=true com preço > 0 vende normalmente.
+      if (isCourseFree(course)) return NextResponse.json({ error: "Este curso é gratuito." }, { status: 400 });
 
       const existingEnrollment = await db.query.enrollments.findFirst({ where: and(eq(enrollments.userId, user.id), eq(enrollments.courseId, course.id)) });
       if (existingEnrollment && !offer) return NextResponse.json({ enrolled: true, courseId: course.id, message: "Você já tem acesso a este curso." }, { status: 409 });

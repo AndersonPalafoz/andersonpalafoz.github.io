@@ -30,11 +30,13 @@ beforeEach(() => {
 });
 
 describe("isCourseFree", () => {
-  it("gratuito por marca ou preço zerado; pago caso contrário", () => {
+  it("o preço manda: isFree=true com preço > 0 é pago; preço zerado é gratuito", () => {
     expect(isCourseFree(gratuito)).toBe(true);
-    expect(isCourseFree({ id: 1, isFree: false, price: 0 })).toBe(true);
-    expect(isCourseFree({ id: 1, isFree: null, price: null })).toBe(true);
+    expect(isCourseFree({ isFree: false, price: 0 })).toBe(true);
+    expect(isCourseFree({ isFree: null, price: null })).toBe(true);
     expect(isCourseFree(pago)).toBe(false);
+    // Correção 24/12/2026: antes vazava conteúdo de graça e não vendia.
+    expect(isCourseFree({ isFree: true, price: "100.00" })).toBe(false);
   });
 });
 
@@ -122,6 +124,19 @@ describe("acesso ao conteúdo", () => {
     await expect(hasCourseEnrollmentAccess(aluno, pago)).resolves.toBe(true);
     query.courseOfferStudents.findFirst.mockResolvedValue({ id: 1, status: "cancelled" });
     await expect(hasCourseEnrollmentAccess(aluno, pago)).resolves.toBe(false);
+  });
+
+  it("externo (tipo 4) gratuito NÃO é público: só vínculo ou admin", async () => {
+    const externoGratuito = { id: 8, isFree: true, price: "0", courseType: 4, deletedAt: null };
+    await expect(hasCourseContentAccess(null, externoGratuito)).resolves.toBe(false);
+    await expect(hasCourseContentAccess(aluno, externoGratuito)).resolves.toBe(false);
+    // Admin entra; aluno com matrícula ativa entra; cortesia entra.
+    await expect(hasCourseContentAccess({ ...aluno, role: "admin" }, externoGratuito)).resolves.toBe(true);
+    query.enrollments.findFirst.mockResolvedValue({ id: 1, status: "active" });
+    await expect(hasCourseContentAccess(aluno, externoGratuito)).resolves.toBe(true);
+    query.enrollments.findFirst.mockResolvedValue(undefined);
+    query.manualAccessGrants.findFirst.mockResolvedValue({ id: 1 });
+    await expect(hasCourseContentAccess(aluno, externoGratuito)).resolves.toBe(true);
   });
 
   it("progresso/certificado exigem vínculo mesmo em curso gratuito", async () => {

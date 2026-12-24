@@ -1,4 +1,3 @@
-import { isAdminRole } from "@/lib/role-capabilities";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -12,13 +11,16 @@ import { CourseWaitlistButton } from "@/components/course-waitlist-button";
 import { CertificateModal } from "@/components/certificate-modal";
 import { CourseEngagement } from "@/components/course-engagement";
 import { BookOpen, Layers, PlayCircle, Clock, CheckCircle, ExternalLink, HardDrive } from "lucide-react";
-import { coursePurchases, enrollments, lessonProgress, manualAccessGrants, users } from "@/drizzle/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { lessonProgress, users } from "@/drizzle/schema";
+import { and, eq } from "drizzle-orm";
 import { parseGoogleDriveLinks } from "@/lib/google-drive-links";
 import { getCourseTypeDefinition, getSyncModalityLabel } from "@/lib/course-types";
 import { listPublishedCourseOffers } from "@/lib/course-offer-service";
 import { ExternalCourseCta } from "@/components/external-course-cta";
 import { EmptyState } from "@/components/empty-state";
+import { hasCourseEnrollmentAccess } from "@/lib/course-access";
+import { isCourseFree } from "@/lib/course-pricing";
+import { exactCourseProgressPercent } from "@/lib/enrollment-progress";
 
 export async function generateMetadata({
   params,
@@ -216,21 +218,20 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
   const isExternalCourse = course.courseType === 4;
   const account = user?.email ? await db.query.users.findFirst({ where: eq(users.email, user.email) }) : null;
   const activeAccount = account && !account.deletedAt && account.approvalStatus === "approved" ? account : null;
-  let hasCourseAccess = course.isFree && !isExternalCourse || isAdminRole(activeAccount?.role);
-  if (!hasCourseAccess && activeAccount) {
-    const [enrollment, purchase, grant] = await Promise.all([
-      db.query.enrollments.findFirst({
-        where: and(eq(enrollments.userId, activeAccount.id), eq(enrollments.courseId, course.id), inArray(enrollments.status, ["active", "completed"])),
-      }),
-      db.query.coursePurchases.findFirst({
-        where: and(eq(coursePurchases.userId, activeAccount.id), eq(coursePurchases.courseId, course.id)),
-      }),
-      db.query.manualAccessGrants.findFirst({
-        where: and(eq(manualAccessGrants.userId, activeAccount.id), eq(manualAccessGrants.courseId, course.id)),
-      }),
-    ]);
-    hasCourseAccess = Boolean(enrollment || purchase || grant);
-  }
+  // Acesso pela regra central (lib/course-access): gratuito NÃO externo é
+  // público; externo/pago exige vínculo real (matrícula, compra CUMPRIDA,
+  // cortesia, oferta não cancelada, professor vinculado) ou admin. A
+  // checagem manual anterior contava compra ainda não cumprida e ignorava
+  // matrícula em oferta.
+  const courseFree = isCourseFree(course);
+  const hasCourseAccess =
+    (courseFree && !isExternalCourse) ||
+    (activeAccount
+      ? await hasCourseEnrollmentAccess(
+          { id: activeAccount.id, role: activeAccount.role, approvalStatus: activeAccount.approvalStatus, deletedAt: activeAccount.deletedAt },
+          course,
+        )
+      : false);
   const hasExternalCourseAccess = !isExternalCourse || hasCourseAccess;
 
   if (isExternalCourse && !hasExternalCourseAccess) {
@@ -291,7 +292,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
     }
   }
 
-  const progressPercentage = totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
+  const progressPercentage = exactCourseProgressPercent(completedLessonsCount, totalLessonsCount);
 
   return (
     <div className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
@@ -331,7 +332,9 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
               {courseType.id === 1 && <span className="rounded-lg bg-white/75 dark:bg-black/20 px-3 py-1.5">Acesso assíncrono</span>}
               {courseType.id === 4 && <span className="rounded-lg bg-white/75 dark:bg-black/20 px-3 py-1.5">Gestão de turma institucional</span>}
             </div>
-            {course.externalRedirectUrl && (courseType.id === 1 || courseType.id === 4) && (
+            {/* URL do ambiente externo só para quem tem acesso ao curso:
+                sem acesso, o endereço não vai nem para o HTML. */}
+            {hasCourseAccess && course.externalRedirectUrl && (courseType.id === 1 || courseType.id === 4) && (
               <ExternalCourseCta href={course.externalRedirectUrl} />
             )}
             {(courseType.id === 3 || courseType.id === 5) && (
@@ -385,8 +388,8 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                 <span>{course.instructor}</span>
               </div>
             )}
-            <div className={`rounded-lg px-3 py-1.5 text-base font-bold ${course.isFree ? "bg-success-50 text-success-700 dark:text-success-300 dark:bg-success-950/60" : "bg-warn-50 text-warn-700 dark:text-warn-300 dark:bg-warn-950/60"}`}>
-              {course.isFree ? "Curso gratuito" : `Curso pago · R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}
+            <div className={`rounded-lg px-3 py-1.5 text-base font-bold ${courseFree ? "bg-success-50 text-success-700 dark:text-success-300 dark:bg-success-950/60" : "bg-warn-50 text-warn-700 dark:text-warn-300 dark:bg-warn-950/60"}`}>
+              {courseFree ? "Curso gratuito" : `Curso pago · R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}
             </div>
           </div>
 
@@ -447,7 +450,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
           <div className="pt-4 pb-2 flex flex-col sm:flex-row items-center gap-4">
             <EnrollButton
               courseId={course.id}
-              isFree={course.isFree ?? true}
+              isFree={courseFree}
               price={course.price}
               resumeLessonId={resumeLesson?.lesson.id ?? null}
               offerId={offerId}

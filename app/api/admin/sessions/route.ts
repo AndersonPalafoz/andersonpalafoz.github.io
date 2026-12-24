@@ -13,7 +13,7 @@ import {
 } from "@/drizzle/schema";
 import { canManageCourseOffer, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 
-const ATTENDANCE_STATUSES = new Set(["present", "absent", "justified"]);
+import { attendancePresentFlag, parseAttendanceRecords, parseSessionFields } from "@/lib/avaliacoes-chamada";
 
 type SessionPayload = {
   id?: number;
@@ -129,14 +129,15 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Sessão, turma, título e data são obrigatórios." }, { status: 400 });
     }
     if (!await canManage(session, offerId)) return NextResponse.json({ error: "Acesso negado à turma." }, { status: 403 });
-    const scheduledAt = new Date(body.scheduledAt);
-    if (Number.isNaN(scheduledAt.getTime())) return NextResponse.json({ error: "Data inválida." }, { status: 400 });
+    const fields = parseSessionFields(body, { status: "scheduled" });
+    if (!fields.ok) return NextResponse.json({ error: fields.error }, { status: 400 });
     const [updated] = await db.update(classSessions).set({
-      title: body.title.trim(),
+      title: fields.value.title,
       description: body.description?.trim() || null,
-      scheduledAt,
-      durationMinutes: body.durationMinutes ? Number(body.durationMinutes) : 60,
-      status: body.status || "scheduled",
+      scheduledAt: fields.value.scheduledAt,
+      durationMinutes: fields.value.durationMinutes,
+      modality: fields.value.modality,
+      status: fields.value.status,
       updatedAt: new Date(),
     }).where(and(eq(classSessions.id, id), eq(classSessions.offerId, offerId))).returning();
     if (!updated) return NextResponse.json({ error: "Sessão não encontrada nessa turma." }, { status: 404 });
@@ -173,11 +174,11 @@ export async function POST(request: Request) {
     if (!session) return NextResponse.json({ error: "Acesso restrito." }, { status: 403 });
     const body = await request.json() as SessionPayload;
     const offerId = Number(body.offerId);
-    const title = body.title?.trim();
-    const scheduledAt = new Date(body.scheduledAt || "");
-    if (!Number.isInteger(offerId) || offerId <= 0 || !title || title.length > 255 || Number.isNaN(scheduledAt.getTime())) {
+    if (!Number.isInteger(offerId) || offerId <= 0) {
       return NextResponse.json({ error: "Turma, título e data válidos são obrigatórios." }, { status: 400 });
     }
+    const fields = parseSessionFields(body, { modality: "group", status: "scheduled" });
+    if (!fields.ok) return NextResponse.json({ error: fields.error }, { status: 400 });
     if (!await canManage(session, offerId)) return NextResponse.json({ error: "Acesso negado à turma." }, { status: 403 });
 
     const email = session.user.email?.toLowerCase();
@@ -188,11 +189,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Turma ou curso inválido." }, { status: 400 });
     }
 
-    const records = Array.isArray(body.attendanceRecords) ? body.attendanceRecords : [];
-    if (records.length > 500 || records.some((record) => !Number.isInteger(Number(record.studentId)) || Number(record.studentId) <= 0 || !ATTENDANCE_STATUSES.has(record.status))) {
-      return NextResponse.json({ error: "Lista de presença inválida." }, { status: 400 });
-    }
-    const studentIds = [...new Set(records.map((record) => Number(record.studentId)))];
+    const parsedRecords = parseAttendanceRecords(body.attendanceRecords, 500);
+    if (!parsedRecords.ok) return NextResponse.json({ error: parsedRecords.error }, { status: 400 });
+    const records = parsedRecords.value;
+    const studentIds = records.map((record) => record.studentId);
     if (studentIds.length) {
       const enrolled = await db.select({ userId: courseOfferStudents.userId })
         .from(courseOfferStudents)
@@ -203,27 +203,31 @@ export async function POST(request: Request) {
       }
     }
 
-    const [newSession] = await db.insert(classSessions).values({
-      courseId: offer.courseId,
-      offerId,
-      teacherId: teacher.id,
-      title,
-      description: body.description?.trim() || null,
-      modality: body.modality || "group",
-      scheduledAt,
-      durationMinutes: body.durationMinutes ? Number(body.durationMinutes) : 60,
-      status: body.status || "scheduled",
-    }).returning();
-
-    if (records.length) {
-      await db.insert(attendances).values(records.map((record) => ({
-        sessionId: newSession.id,
-        studentId: Number(record.studentId),
-        present: record.status === "present",
-        status: record.status,
-        notes: record.notes?.trim() || null,
-      })));
-    }
+    // Sessão + presenças numa transação: falha na lista não deixa sessão
+    // vazia para o retry duplicar a chamada.
+    const newSession = await db.transaction(async (tx) => {
+      const [created] = await tx.insert(classSessions).values({
+        courseId: offer.courseId,
+        offerId,
+        teacherId: teacher.id,
+        title: fields.value.title,
+        description: body.description?.trim() || null,
+        modality: fields.value.modality,
+        scheduledAt: fields.value.scheduledAt,
+        durationMinutes: fields.value.durationMinutes,
+        status: fields.value.status,
+      }).returning();
+      if (records.length) {
+        await tx.insert(attendances).values(records.map((record) => ({
+          sessionId: created.id,
+          studentId: record.studentId,
+          present: attendancePresentFlag(record.status),
+          status: record.status,
+          notes: record.notes,
+        })));
+      }
+      return created;
+    });
 
     return NextResponse.json({ session: newSession, message: "Chamada criada e salva com sucesso!" }, { status: 201 });
   } catch (error) {

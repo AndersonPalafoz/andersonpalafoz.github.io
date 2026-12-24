@@ -15,7 +15,7 @@ const summaryRoute = readFileSync(new URL("../api/professor/resumo/route.ts", im
   });
 
   it("carrega o seletor de cursos por endpoint autenticado do professor", () => {
-    expect(tasksPage).toContain('fetch("/api/professor/courses")');
+    expect(tasksPage).toContain('fetch("/api/professor/courses", { cache: "no-store" })');
     expect(tasksPage).not.toContain('fetch("/api/courses")');
   });
 

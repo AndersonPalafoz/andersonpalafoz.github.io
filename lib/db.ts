@@ -12,7 +12,7 @@ import {
 } from "@/lib/course-types";
 import { validateCoursePurposeFields, type CoursePurpose, type EspArea } from "@/lib/course-purposes";
 import { validateMaterialLayerFields, type CoursePlan } from "@/lib/course-layers";
-import { enrollmentProgressPercent } from "@/lib/enrollment-progress";
+import { enrollmentProgressPercent, exactCourseProgressPercent } from "@/lib/enrollment-progress";
 
 // O template pode fornecer DATABASE_URL apontando para TiDB/MySQL. Esta aplicação
 // usa Drizzle + postgres-js, portanto o DSN Neon precisa ter precedência.
@@ -200,41 +200,199 @@ export async function updateUserProfile(
     });
 }
 
-export async function getUserEnrollments(userId: number) {
-  const enrollments = await db.query.enrollments.findMany({
+/**
+ * Cursos do aluno para "Meus cursos"/dashboard.
+ *
+ * Regras (correção 24/12/2026):
+ * - matrícula cancelada/pausada e curso na lixeira (deletedAt) NÃO aparecem
+ *   (antes apareciam como se o aluno ainda tivesse acesso);
+ * - vínculo só por OFERTA (courseOfferStudents não cancelado, oferta não
+ *   excluída), só por CORTESIA (manualAccessGrants) ou só por COMPRA
+ *   cumprida também aparece, mesmo sem matrícula legada — antes esses
+ *   alunos tinham acesso ao conteúdo mas o curso sumia de "Meus cursos";
+ * - `includeInactive` é só para o histórico acadêmico, que precisa mostrar
+ *   também o que foi cancelado/pausado (curso excluído continua fora).
+ *
+ * Entradas sintetizadas (oferta/cortesia/compra sem matrícula legada) têm
+ * id negativo estável e `accessSource` indicando a origem do vínculo.
+ */
+export async function getUserEnrollments(
+  userId: number,
+  options?: { includeInactive?: boolean },
+) {
+  const includeInactive = options?.includeInactive === true;
+  const legacyRows = await db.query.enrollments.findMany({
     where: eq(schema.enrollments.userId, userId),
     with: {
       course: true,
     },
   });
-  // A camada de ofertas/coortes é opcional durante a migração progressiva.
-  // Se a migration 0079 ainda não estiver aplicada, não podemos bloquear o
-  // dashboard legado: as matrículas principais continuam sendo suficientes
-  // para renderizar os cursos do aluno.
-  let contextualRows: Array<{ courseId: number; offerId: number }> = [];
+
+  type Entry = (typeof legacyRows)[number] & {
+    offerIds: number[];
+    accessSource: "enrollment" | "course-offer" | "manual-grant" | "purchase";
+  };
+  const entriesByCourse = new Map<number, Entry>();
+  const offerIdsByCourse = new Map<number, number[]>();
+
+  const isVisibleLegacy = (row: (typeof legacyRows)[number]) =>
+    Boolean(row.course) &&
+    !row.course.deletedAt &&
+    (includeInactive || row.status === "active" || row.status === "completed");
+
+  for (const row of legacyRows) {
+    if (!isVisibleLegacy(row)) continue;
+    entriesByCourse.set(row.courseId, { ...row, offerIds: [], accessSource: "enrollment" });
+  }
+
+  // Vínculos alternativos. A camada de ofertas é opcional durante a
+  // migração progressiva: se a tabela ainda não existir neste ambiente,
+  // o dashboard legado continua funcionando (mesmo cuidado de antes).
+  type OfferRow = {
+    offerStudentId: number;
+    offerId: number;
+    courseId: number;
+    status: string;
+    enrolledAt: Date;
+    completedAt: Date | null;
+  };
+  let offerRows: OfferRow[] = [];
   try {
-    contextualRows = await db
-      .select({ courseId: schema.courseOffers.courseId, offerId: schema.courseOfferStudents.offerId })
+    offerRows = await db
+      .select({
+        offerStudentId: schema.courseOfferStudents.id,
+        offerId: schema.courseOfferStudents.offerId,
+        courseId: schema.courseOffers.courseId,
+        status: schema.courseOfferStudents.status,
+        enrolledAt: schema.courseOfferStudents.enrolledAt,
+        completedAt: schema.courseOfferStudents.completedAt,
+      })
       .from(schema.courseOfferStudents)
       .innerJoin(schema.courseOffers, eq(schema.courseOfferStudents.offerId, schema.courseOffers.id))
-      .where(eq(schema.courseOfferStudents.userId, userId));
+      .where(
+        and(
+          eq(schema.courseOfferStudents.userId, userId),
+          isNull(schema.courseOffers.deletedAt),
+        ),
+      );
   } catch (error) {
     console.warn(
-      "[DB] Contexto de ofertas indisponível; usando matrículas legadas.",
+      "[DB] Vínculos de oferta indisponíveis; usando matrículas legadas.",
       error instanceof Error ? error.message : "erro desconhecido",
     );
   }
-  const offerIdsByCourse = new Map<number, number[]>();
-  for (const row of contextualRows) {
+
+  const activeOfferRows = offerRows.filter(
+    (row) => includeInactive || row.status !== "cancelled",
+  );
+  for (const row of activeOfferRows) {
     const current = offerIdsByCourse.get(row.courseId) ?? [];
-    current.push(row.offerId);
+    if (!current.includes(row.offerId)) current.push(row.offerId);
     offerIdsByCourse.set(row.courseId, current);
   }
+
+  const [grantRows, purchaseRows] = await Promise.all([
+    db.query.manualAccessGrants
+      .findMany({ where: eq(schema.manualAccessGrants.userId, userId) })
+      .catch(() => []),
+    db.query.coursePurchases
+      .findMany({ where: eq(schema.coursePurchases.userId, userId) })
+      .catch(() => []),
+  ]);
+  const courseGrants = grantRows.flatMap((grant) =>
+    grant.courseId === null ? [] : [{ ...grant, courseId: grant.courseId }],
+  );
+  const fulfilledPurchases = purchaseRows.filter((purchase) => purchase.fulfilledAt);
+
+  // Cursos que só têm vínculo alternativo precisam da linha do curso.
+  const alternativeCourseIds = [
+    ...new Set([
+      ...activeOfferRows.map((row) => row.courseId),
+      ...courseGrants.map((grant) => grant.courseId),
+      ...fulfilledPurchases.map((purchase) => purchase.courseId),
+    ]),
+  ].filter((courseId) => !entriesByCourse.has(courseId));
+  const alternativeCourses = alternativeCourseIds.length
+    ? await db.query.courses.findMany({
+        where: and(
+          inArray(schema.courses.id, alternativeCourseIds),
+          isNull(schema.courses.deletedAt),
+        ),
+      })
+    : [];
+  const courseById = new Map(alternativeCourses.map((course) => [course.id, course]));
+
+  const synthesize = (
+    courseId: number,
+    fields: {
+      id: number;
+      status: Entry["status"];
+      enrolledAt: Date;
+      completedAt: Date | null;
+      accessSource: Entry["accessSource"];
+    },
+  ) => {
+    const course = courseById.get(courseId) ?? entriesByCourse.get(courseId)?.course;
+    if (!course) return;
+    const existing = entriesByCourse.get(courseId);
+    // Vínculo alternativo ativo vence matrícula legada cancelada/pausada
+    // (histórico inclusive): o aluno TEM acesso, não mostrar como cancelado.
+    if (existing && existing.status !== "cancelled" && existing.status !== "paused") return;
+    if (existing && fields.status === "cancelled") return;
+    entriesByCourse.set(courseId, {
+      id: fields.id,
+      userId,
+      courseId,
+      progress: 0,
+      currentModule: 0,
+      status: fields.status,
+      enrolledAt: fields.enrolledAt,
+      completedAt: fields.completedAt,
+      course,
+      offerIds: offerIdsByCourse.get(courseId) ?? [],
+      accessSource: fields.accessSource,
+    });
+  };
+
+  for (const row of activeOfferRows) {
+    if (row.status === "cancelled" && !includeInactive) continue;
+    synthesize(row.courseId, {
+      id: -(1_000_000 + row.offerStudentId),
+      status: row.status === "completed" ? "completed" : row.status === "cancelled" ? "cancelled" : "active",
+      enrolledAt: row.enrolledAt,
+      completedAt: row.completedAt,
+      accessSource: "course-offer",
+    });
+  }
+  for (const grant of courseGrants) {
+    synthesize(grant.courseId, {
+      id: -(2_000_000 + grant.id),
+      status: "active",
+      enrolledAt: grant.createdAt,
+      completedAt: null,
+      accessSource: "manual-grant",
+    });
+  }
+  for (const purchase of fulfilledPurchases) {
+    synthesize(purchase.courseId, {
+      id: -(3_000_000 + purchase.id),
+      status: "active",
+      enrolledAt: purchase.fulfilledAt ?? purchase.createdAt,
+      completedAt: null,
+      accessSource: "purchase",
+    });
+  }
+
+  const entries = [...entriesByCourse.values()].map((entry) => ({
+    ...entry,
+    offerIds: offerIdsByCourse.get(entry.courseId) ?? entry.offerIds,
+  }));
+
   // Progresso derivado das aulas concluídas (mesma conta do
   // getResumeLesson): a coluna enrollments.progress nem sempre é
   // atualizada, e dashboard/histórico/perfil/exportação divergiam
   // (9% no topo, 0% na tabela). Uma conta só, na origem.
-  const courseIds = [...new Set(enrollments.map((enrollment) => enrollment.courseId))];
+  const courseIds = [...new Set(entries.map((entry) => entry.courseId))];
   const totalLessonsByCourse = new Map<number, number>();
   const completedLessonsByCourse = new Map<number, number>();
   if (courseIds.length > 0) {
@@ -262,10 +420,14 @@ export async function getUserEnrollments(userId: number) {
             inArray(schema.lessonProgress.lessonId, lessonRows.map((lesson) => lesson.id)),
           ),
         });
+        const counted = new Set<string>();
         for (const row of completedRows) {
           if (row.completed !== 1) continue;
           const courseId = courseIdByLesson.get(row.lessonId);
           if (!courseId) continue;
+          const key = `${courseId}:${row.lessonId}`;
+          if (counted.has(key)) continue;
+          counted.add(key);
           completedLessonsByCourse.set(courseId, (completedLessonsByCourse.get(courseId) ?? 0) + 1);
         }
       }
@@ -276,17 +438,17 @@ export async function getUserEnrollments(userId: number) {
       );
     }
   }
-  return enrollments.map((enrollment) => ({
-    ...enrollment,
+  return entries.map((entry) => ({
+    ...entry,
     progress: enrollmentProgressPercent({
-      storedProgress: enrollment.progress,
-      completedLessons: completedLessonsByCourse.get(enrollment.courseId) ?? 0,
-      totalLessons: totalLessonsByCourse.get(enrollment.courseId) ?? 0,
-      status: enrollment.status,
+      storedProgress: entry.progress,
+      completedLessons: completedLessonsByCourse.get(entry.courseId) ?? 0,
+      totalLessons: totalLessonsByCourse.get(entry.courseId) ?? 0,
+      status: entry.status,
     }),
-    offerIds: offerIdsByCourse.get(enrollment.courseId) ?? [],
   }));
 }
+
 
 export async function enrollUser(userId: number, courseId: number) {
   return await db.insert(schema.enrollments).values({
@@ -450,11 +612,16 @@ export async function getUserProgress(userId: number, courseId: number) {
 export async function updateCourseProgress(
   userId: number,
   courseId: number,
-  lessonsCompleted: number,
-  totalLessons: number
+  lessonsCompletedInput: number,
+  totalLessonsInput: number
 ) {
-  const percentageCompleted =
-    totalLessons > 0 ? Math.round((lessonsCompleted / totalLessons) * 100) : 0;
+  // Contagens saneadas e percentual exato: 199/200 nunca grava 100/completed.
+  const totalLessons = Math.max(0, Math.floor(Number(totalLessonsInput) || 0));
+  const lessonsCompleted = Math.min(
+    totalLessons,
+    Math.max(0, Math.floor(Number(lessonsCompletedInput) || 0)),
+  );
+  const percentageCompleted = exactCourseProgressPercent(lessonsCompleted, totalLessons);
   const status =
     percentageCompleted === 100
       ? "completed"
@@ -544,9 +711,17 @@ function validateCourseWriteData(
   }
 }
 
-export async function createCourse(data: CourseWriteData) {
+/**
+ * Executor de inserção: o `db` global ou a transação (`tx`) de quem chama.
+ * A rota de criação do professor passa a transação para gravar curso +
+ * oferta-dono atomicamente — sem oferta, o curso nasce órfão e some da
+ * listagem do próprio criador ao recarregar (vínculo é via oferta).
+ */
+export type CourseInsertExecutor = Pick<Database, "insert">;
+
+export async function createCourse(data: CourseWriteData, executor: CourseInsertExecutor = db) {
   validateCourseWriteData(data);
-  return await db
+  return await executor
     .insert(schema.courses)
     .values({
       title: data.title,
@@ -1183,7 +1358,7 @@ export async function getResumeLesson(userId: number, courseId: number) {
     lesson: next,
     completedLessons,
     totalLessons: lessonRows.length,
-    percentage: Math.round((completedLessons / lessonRows.length) * 100),
+    percentage: exactCourseProgressPercent(completedLessons, lessonRows.length),
   };
 }
 

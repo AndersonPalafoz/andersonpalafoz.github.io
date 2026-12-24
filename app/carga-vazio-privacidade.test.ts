@@ -52,7 +52,7 @@ describe("erro de carga não vira vazio", () => {
     expect(avaliacoes).toContain("loadError");
     expect(avaliacoes).toContain("Isso não quer dizer que não haja prova cadastrada");
     expect(avaliacoes).toContain("activities.length === 0 && !loadError");
-    expect(avaliacoes).toContain("Boolean(loadError) || courses.length === 0");
+    expect(avaliacoes).toContain("(Boolean(loadError) && !loadedOnce) || courses.length === 0");
   });
 });
 

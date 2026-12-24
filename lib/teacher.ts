@@ -5,23 +5,50 @@ import { buildTeacherPendencias } from "@/lib/teacher-pendencias";
 import { groupByCourseContext } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
+import { isAdminRole } from "@/lib/role-capabilities";
 
 type TeacherUser = typeof users.$inferSelect;
 type CourseRow = typeof courses.$inferSelect;
 
 async function getTeacherUser(userEmail?: string) {
-  return userEmail ? (await db.query.users.findFirst({ where: eq(users.email, userEmail) })) ?? null : null;
+  const email = userEmail?.trim().toLowerCase();
+  return email ? (await db.query.users.findFirst({ where: eq(users.email, email) })) ?? null : null;
+}
+
+/**
+ * Conta utilizável no painel docente: existe, não está excluída, foi
+ * APROVADA e já trocou a senha temporária — mesmo critério de
+ * requireTeacherOrAdmin (lib/admin-auth.ts). Pendente/recusado/excluído
+ * não enxerga nada, qualquer que seja o papel gravado (fail closed).
+ */
+type ApprovedTeacher = TeacherUser & { approvalStatus: "approved" };
+
+function isApprovedTeacherAccount(teacher: TeacherUser | null): teacher is ApprovedTeacher {
+  return Boolean(teacher && !teacher.deletedAt && teacher.approvalStatus === "approved" && !teacher.mustChangePassword);
+}
+
+function isApprovedAdmin(teacher: TeacherUser | null): teacher is ApprovedTeacher {
+  return isApprovedTeacherAccount(teacher) && isAdminRole(teacher.role);
+}
+
+function isApprovedProfessor(teacher: TeacherUser | null): teacher is ApprovedTeacher {
+  return isApprovedTeacherAccount(teacher) && teacher.role === "professor";
 }
 
 /**
  * Vínculo explícito professor↔curso via ofertas (dono ou atribuído),
  * igual a canManageCourse em lib/admin-auth.ts. Comparar pelo nome do
  * instrutor permitia assumir curso mudando o próprio nome.
- * Retorna null para admin/super-admin (vê tudo) e o conjunto de cursos
- * do professor (vazio = nenhum, fail closed).
+ * Retorna null SOMENTE para admin/super-admin aprovado (vê tudo).
+ * Professor aprovado recebe o conjunto vinculado (vazio = nenhum);
+ * qualquer outro caso — sem usuário, aluno, pendente, recusado,
+ * excluído, senha temporária — recebe conjunto VAZIO (fail closed).
+ * Antes, `null` também era o retorno desses casos e a listagem SSR
+ * tratava null como "vê todos os cursos".
  */
 async function teacherCourseIds(teacher: TeacherUser | null): Promise<Set<number> | null> {
-  if (!teacher || teacher.role !== "professor") return null;
+  if (isApprovedAdmin(teacher)) return null;
+  if (!isApprovedProfessor(teacher)) return new Set();
   const [owned, assignments] = await Promise.all([
     db.query.courseOffers.findMany({ where: and(eq(courseOffers.ownerTeacherId, teacher.id), isNull(courseOffers.deletedAt)), columns: { id: true, courseId: true } }),
     db.query.courseOfferTeacherAssignments.findMany({ where: eq(courseOfferTeacherAssignments.teacherId, teacher.id), columns: { offerId: true } }),
@@ -85,11 +112,11 @@ export async function getTeacherDashboardData(userEmail?: string) {
 
   const visibleCourses = allCourses.filter((course) => courseBelongsToTeacher(course, allowed));
   const courseIds = new Set(visibleCourses.map((course) => course.id));
-  const visibleMaterials = teacher?.role === "professor" ? allMaterials.filter((material) => materialBelongsToTeacher(material, teacher.id, courseIds)) : allMaterials;
-  const visibleActivities = teacher?.role === "professor" ? allActivities.filter((activity) => courseIds.has(activity.courseId)) : allActivities;
-  const visibleEnrollments = teacher?.role === "professor" ? allEnrollments.filter((enrollment) => courseIds.has(enrollment.courseId)) : allEnrollments;
+  const visibleMaterials = isApprovedAdmin(teacher) ? allMaterials : isApprovedProfessor(teacher) ? allMaterials.filter((material) => materialBelongsToTeacher(material, teacher.id, courseIds)) : [];
+  const visibleActivities = isApprovedAdmin(teacher) ? allActivities : isApprovedProfessor(teacher) ? allActivities.filter((activity) => courseIds.has(activity.courseId)) : [];
+  const visibleEnrollments = isApprovedAdmin(teacher) ? allEnrollments : isApprovedProfessor(teacher) ? allEnrollments.filter((enrollment) => courseIds.has(enrollment.courseId)) : [];
   const visibleStudentIds = new Set(visibleEnrollments.map((enrollment) => enrollment.userId));
-  const visibleStudents = teacher?.role === "professor" ? activeStudents.filter((student) => visibleStudentIds.has(student.id)) : activeStudents;
+  const visibleStudents = isApprovedAdmin(teacher) ? activeStudents : isApprovedProfessor(teacher) ? activeStudents.filter((student) => visibleStudentIds.has(student.id)) : [];
 
   return {
     stats: { totalCourses: visibleCourses.length, totalStudents: visibleStudents.length, totalMaterials: visibleMaterials.length, totalActivities: visibleActivities.length, totalEnrollments: visibleEnrollments.length },
@@ -111,7 +138,8 @@ export async function getTeacherStudents(userEmail?: string) {
   const teacher = await getTeacherUser(userEmail);
   const allowed = await teacherCourseIds(teacher);
   const rows = await db.query.users.findMany({ where: and(eq(users.role, "user"), isNull(users.deletedAt)), orderBy: desc(users.lastSignedIn) });
-  if (teacher?.role !== "professor") return rows;
+  if (isApprovedAdmin(teacher)) return rows;
+  if (!isApprovedProfessor(teacher)) return [];
   const visibleCourses = (await db.query.courses.findMany({ where: isNull(courses.deletedAt) })).filter((course) => courseBelongsToTeacher(course, allowed));
   const visibleCourseIds = visibleCourses.map((course) => course.id);
   if (visibleCourseIds.length === 0) return [];
@@ -124,7 +152,8 @@ export async function getTeacherMaterials(userEmail?: string) {
   const teacher = await getTeacherUser(userEmail);
   const allowed = await teacherCourseIds(teacher);
   const rows = await db.query.materials.findMany({ columns: teacherMaterialColumns, where: isNull(materials.deletedAt), orderBy: desc(materials.updatedAt) });
-  if (teacher?.role !== "professor") return rows;
+  if (isApprovedAdmin(teacher)) return rows;
+  if (!isApprovedProfessor(teacher)) return [];
   const visibleCourses = (await db.query.courses.findMany({ where: isNull(courses.deletedAt) })).filter((course) => courseBelongsToTeacher(course, allowed));
   const visibleCourseIds = new Set(visibleCourses.map((course) => course.id));
   return rows.filter((material) => materialBelongsToTeacher(material, teacher.id, visibleCourseIds));
@@ -134,7 +163,8 @@ export async function getTeacherActivities(userEmail?: string) {
   const teacher = await getTeacherUser(userEmail);
   const allowed = await teacherCourseIds(teacher);
   const rows = await db.query.activities.findMany({ with: { course: true }, orderBy: desc(activities.createdAt) });
-  if (teacher?.role !== "professor") return rows;
+  if (isApprovedAdmin(teacher)) return rows;
+  if (!isApprovedProfessor(teacher)) return [];
   const visibleCourses = (await db.query.courses.findMany({ where: isNull(courses.deletedAt) })).filter((course) => courseBelongsToTeacher(course, allowed));
   const visibleCourseIds = new Set(visibleCourses.map((course) => course.id));
   return rows.filter((activity) => visibleCourseIds.has(activity.courseId));
@@ -162,7 +192,7 @@ export async function getTeacherPendencias(userEmail?: string) {
   const inScope = (courseId: number | undefined) => allowed === null || (courseId !== undefined && allowed.has(courseId));
   const issued = new Set(issuedCertificates.map((c) => `${c.userId}:${c.courseId}`));
   return buildTeacherPendencias({
-    pendingStudentRequests: teacher?.role === "professor" ? 0 : pendingUsers.length,
+    pendingStudentRequests: isApprovedAdmin(teacher) ? pendingUsers.length : 0,
     speakingAwaitingFeedback: speaking.filter((s) => inScope(activityCourse.get(s.activityId))).length,
     tasksAwaitingFeedback: taskProgress.filter((t) => inScope(activityCourse.get(t.activityId))).length,
     certificatesAwaitingIssue: completedEnrollments.filter((e) => inScope(e.courseId) && !issued.has(`${e.userId}:${e.courseId}`)).length,

@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gt, ilike, isNull, or } from "drizzle-orm";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
 import { displayGrantReason, escapeIlikeTerm, MANUAL_ACCESS_REASON_MAX, manualAccessSource } from "@/lib/manual-access";
+import { isCourseFree } from "@/lib/course-pricing";
 import {
   adminAuditLogs,
   coursePurchases,
@@ -67,7 +68,7 @@ export async function GET(request: NextRequest) {
       db
         .select({ id: courses.id, title: courses.title, price: courses.price, isFree: courses.isFree })
         .from(courses)
-        .where(and(isNull(courses.deletedAt), eq(courses.isFree, false), gt(courses.price, "0")))
+        .where(and(isNull(courses.deletedAt), gt(courses.price, "0")))
         .orderBy(asc(courses.title)),
       // Só material não público e não excluído. Não selecionar `price`:
       // a coluna depende de migração e a lista não precisa dela.
@@ -156,7 +157,7 @@ export async function POST(request: NextRequest) {
     if (courseId) {
       const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
       if (!course || course.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
-      if (course.isFree || Number(course.price || 0) <= 0) {
+      if (isCourseFree(course)) {
         return NextResponse.json({ error: "Este curso já é gratuito. Não precisa de cortesia." }, { status: 409 });
       }
       const purchase = await db.query.coursePurchases.findFirst({

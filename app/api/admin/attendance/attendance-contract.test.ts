@@ -9,7 +9,8 @@ describe("attendance management contract", () => {
     expect(routeSource).toContain('export async function PATCH');
     expect(routeSource).toContain('export async function DELETE');
     expect(routeSource).toContain("attendanceId?: number; sessionId?: number; offerId?: number");
-    expect(routeSource).toContain("eq(classSessions.offerId, body.offerId)");
+    expect(routeSource).toContain("eq(classSessions.offerId, offerId)");
+    expect(routeSource).toContain("scopedSession(user, body.sessionId, body.offerId)");
     expect(routeSource).toContain('"Sessão não encontrada nesta turma."');
   });
 

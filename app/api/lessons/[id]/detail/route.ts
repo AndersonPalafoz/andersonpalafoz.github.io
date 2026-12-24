@@ -7,7 +7,7 @@ import { stripReadingAnswersFromMetadata } from "@/lib/reading";
 import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, lessons, materials, lessonProgress, modules, userActivityProgress, users } from "@/drizzle/schema";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
-import { getTeacherManagedCourseIds, hasCourseContentAccess, hasCourseEnrollmentAccess } from "@/lib/course-access";
+import { getTeacherManagedCourseIds, hasCourseContentAccess, hasCourseEnrollmentAccess, isCourseFree } from "@/lib/course-access";
 import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
 import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
 import { stripListeningSecretsFromMetadata } from "@/lib/listening-task";
@@ -82,7 +82,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     // gratuito/público continua público. A prévia (títulos, duração,
     // ordem) segue pública na rota de aulas do módulo.
     if (!isExternalCourse && !(await hasCourseContentAccess(
-      activeUser ? { id: activeUser.id, role: activeUser.role } : null,
+      activeUser ? { id: activeUser.id, role: activeUser.role, approvalStatus: activeUser.approvalStatus, deletedAt: activeUser.deletedAt } : null,
       course
     ))) {
       return NextResponse.json({ error: "Este curso é pago. Faça login e conclua a matrícula para acessar o conteúdo integral da aula." }, { status: 403 });
@@ -152,7 +152,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       course: {
         id: course.id, title: course.title, description: course.description,
         level: course.level, category: course.category, instructor: course.instructor,
-        modality: course.modality, isFree: course.isFree, price: course.price,
+        modality: course.modality, isFree: isCourseFree(course), price: course.price,
         imageUrl: course.imageUrl, courseType: course.courseType,
         audioUrl: await signedLessonAudio(course.audioUrl),
       },

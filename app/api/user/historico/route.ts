@@ -18,7 +18,7 @@ export async function GET() {
     const dbUser = auth.user;
 
     const [enrollments, activitiesProgress] = await Promise.all([
-      getUserEnrollments(dbUser.id),
+      getUserEnrollments(dbUser.id, { includeInactive: true }),
       db.select({
       id: userActivityProgress.id,
       score: userActivityProgress.score,

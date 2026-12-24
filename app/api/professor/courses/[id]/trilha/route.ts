@@ -83,13 +83,17 @@ export async function GET(
   const auth = await authorize(courseId);
   if (auth.response) return auth.response;
   const rows = await loadTrailRows(courseId);
+  // Órfãos legados (sessionId de sessão já excluída, de antes da correção
+  // do DELETE) também são "sem sessão" — senão continuam invisíveis.
+  const liveSessionIds = new Set(rows.sessions.map((session) => session.id));
+  const isUnassigned = (sessionId: number | null) => sessionId === null || !liveSessionIds.has(sessionId);
   return NextResponse.json(
     {
       course: courseSummary(auth.course!),
       modules: rows.modules,
       sessions: teacherTrailProjection(rows.sessions, rows.materials, rows.activities),
-      unassignedMaterials: rows.materials.filter((material) => material.sessionId === null),
-      unassignedActivities: rows.activities.filter((activity) => activity.sessionId === null),
+      unassignedMaterials: rows.materials.filter((material) => isUnassigned(material.sessionId)),
+      unassignedActivities: rows.activities.filter((activity) => isUnassigned(activity.sessionId)),
     },
     { headers: { "Cache-Control": "private, no-store" } },
   );

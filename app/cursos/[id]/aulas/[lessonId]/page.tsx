@@ -11,6 +11,7 @@ import { AudioRecorder } from "@/components/audio-recorder";
 import { ListeningPlayer } from "@/components/listening-player";
 import { SignedAudio } from "@/components/signed-audio";
 import type { StudentListeningTask } from "@/lib/listening-task";
+import { appendVocabularyLine } from "@/lib/notes";
 import { DownloadMaterialButton } from "@/components/download-material-button";
 import { WordLookup } from "@/components/word-lookup";
 import { ReadingPlayer } from "@/components/reading-player";
@@ -88,6 +89,7 @@ export default function LessonPageClient() {
   const [savingNote, setSavingNote] = useState(false);
   const [deletingNote, setDeletingNote] = useState(false);
   const [confirmDeleteNote, setConfirmDeleteNote] = useState(false);
+  const [noteLoadError, setNoteLoadError] = useState<string | null>(null);
   const [listeningCompleted, setListeningCompleted] = useState(false);
   const [savingListening, setSavingListening] = useState(false);
 
@@ -134,13 +136,20 @@ export default function LessonPageClient() {
         setMaterials(json.materials || []);
         setNavigation(json.navigation || { previous: null, next: null });
         setCompleted(json.completed);
-        const noteRes = await fetch(`/api/notes?lessonId=${lessonId}${offerQuery}`);
+        const noteRes = await fetch(`/api/notes?lessonId=${lessonId}${offerQuery}`, { cache: "no-store" });
         if (noteRes.ok) {
           const noteJson = await noteRes.json();
           const savedNote = noteJson.note;
           setPersonalNote(savedNote?.note || "");
           setNoteDeletedByAdminAt(savedNote?.deletedByAdminAt || null);
           setNoteDeletedByAdminEmail(savedNote?.deletedByAdminEmail || null);
+          setNoteLoadError(null);
+        } else {
+          // Sem carregar, o campo fica vazio na tela mas a anotação
+          // salva continua no servidor: bloquear salvar/excluir para
+          // não sobrescrever o que não foi lido.
+          const noteBody = await noteRes.json().catch(() => null);
+          setNoteLoadError(noteBody?.error || "Não foi possível carregar sua anotação desta aula.");
         }
 
         const readingActs = (json.activities ?? [])
@@ -192,6 +201,7 @@ export default function LessonPageClient() {
   }, [lessonId, courseContextQuery, offerQuery, reloadKey]);
 
   const savePersonalNote = async () => {
+    if (noteLoadError) { toast.error("Recarregue a anotação antes de salvar, para não apagar a que já está salva."); return; }
     setSavingNote(true);
     try {
       const response = await fetch("/api/notes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId: Number(lessonId), offerId: offerId ? Number(offerId) : undefined, note: personalNote }) });
@@ -206,17 +216,23 @@ export default function LessonPageClient() {
   };
 
   const appendVocabularyToNote = async (noteLine: string) => {
-    if (noteDeletedByAdminAt) return;
-    const nextNote = personalNote.trim() ? `${personalNote.trim()}\n${noteLine}` : noteLine;
-    if (nextNote.length > 10000) return;
+    if (noteDeletedByAdminAt || noteLoadError) return;
+    const nextNote = appendVocabularyLine(personalNote, noteLine);
+    if (!nextNote) return; // já estava na anotação ou passaria do limite
     setPersonalNote(nextNote);
     try {
-      await fetch("/api/notes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId: Number(lessonId), offerId: offerId ? Number(offerId) : undefined, note: nextNote }) });
-    } catch { /* fica na tela e no vocabulário do aparelho */ }
+      const response = await fetch("/api/notes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId: Number(lessonId), offerId: offerId ? Number(offerId) : undefined, note: nextNote }) });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.note?.note !== nextNote) {
+        toast.error(data?.error || "A palavra ficou no vocabulário, mas não entrou na anotação da aula. Toque em Salvar anotação.");
+      }
+    } catch {
+      toast.error("A palavra ficou no vocabulário, mas não entrou na anotação da aula. Toque em Salvar anotação.");
+    }
   };
 
   const deletePersonalNote = async () => {
-    if (deletingNote) return;
+    if (deletingNote || noteLoadError) return;
     setDeletingNote(true);
     try {
       const response = await fetch(`/api/notes?lessonId=${Number(lessonId)}${offerQuery}`, { method: "DELETE" });
@@ -248,7 +264,7 @@ export default function LessonPageClient() {
           reflection: window.localStorage.getItem(`esa-reflection-${lessonId}`) ?? "",
           // Anotação preenchida vai junto e é guardada no servidor;
           // vazia não apaga nada nem trava a conclusão.
-          note: personalNote,
+          note: noteLoadError ? "" : personalNote,
         }),
       });
       const payload = await res.json().catch(() => ({}));
@@ -637,7 +653,9 @@ export default function LessonPageClient() {
 
           <div className="border-t border-border pt-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold text-base text-foreground dark:text-foreground">Minhas anotações</h3><span className="text-base font-semibold text-muted-foreground">Salvas por aula</span></div>
-            {noteDeletedByAdminAt ? (
+            {noteLoadError && !noteDeletedByAdminAt ? (
+              <div role="alert" className="space-y-3 rounded-lg border border-warn-200 bg-warn-50 p-4 text-base text-warn-800"><p>{noteLoadError} Sua anotação salva não foi apagada; salvar fica bloqueado até ela carregar, para não sobrescrever.</p><Button onClick={() => setReloadKey((key) => key + 1)} variant="outline" className="min-h-11 gap-2 rounded-lg font-bold">Tentar carregar de novo</Button></div>
+            ) : noteDeletedByAdminAt ? (
               <div className="flex items-start gap-2 rounded-lg border border-warn-200 bg-warn-50 p-4 text-base text-warn-800"><ShieldAlert size={18} className="mt-0.5 shrink-0" /><p>Esta anotação foi excluída por um administrador{noteDeletedByAdminEmail ? ` (${noteDeletedByAdminEmail})` : ""} em {new Date(noteDeletedByAdminAt).toLocaleString("pt-BR")}. O conteúdo original não pode mais ser editado.</p></div>
             ) : (
               <><label htmlFor="anotacao-pessoal" className="sr-only">Minha anotação desta aula</label><textarea id="anotacao-pessoal" value={personalNote} onChange={(event) => setPersonalNote(event.target.value)} placeholder="Registre vocabulário, dúvidas e observações importantes..." className="min-h-28 w-full rounded-lg border border-border bg-muted/60 p-4 text-base text-foreground outline-none focus:border-primary" /><div className="flex flex-wrap gap-2"><Button onClick={savePersonalNote} disabled={savingNote || deletingNote} variant="outline" className="gap-2 rounded-lg border-border font-bold">{savingNote && <Loader2 className="animate-spin" size={16} />} Salvar anotação</Button>{personalNote.trim() && <Button onClick={() => setConfirmDeleteNote(true)} disabled={savingNote || deletingNote} variant="destructive" className="gap-2 font-bold">{deletingNote ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />} Excluir anotação</Button>}</div></>

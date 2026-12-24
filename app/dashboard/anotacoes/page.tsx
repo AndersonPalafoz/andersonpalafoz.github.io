@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, FileText, Loader2, Search, ShieldAlert, Trash2 } from "lucide-react";
+import { Download, FileText, Loader2, Plus, Search, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
 import { VocabularyFlashcards } from "@/components/vocabulary-flashcards";
+
+type AvailableLesson = {
+  lessonId: number;
+  lessonTitle: string;
+  moduleTitle: string;
+  courseTitle: string;
+  hasNote: boolean;
+};
 
 type Note = {
   id: number;
@@ -25,6 +33,12 @@ export default function NotesPage() {
   const [savingId, setSavingId] = useState<number | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Note | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [savedTexts, setSavedTexts] = useState<Record<number, string>>({});
+  const [lessons, setLessons] = useState<AvailableLesson[]>([]);
+  const [lessonsError, setLessonsError] = useState<string | null>(null);
+  const [newLessonId, setNewLessonId] = useState("");
+  const [newText, setNewText] = useState("");
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     fetch("/api/notes")
@@ -32,9 +46,24 @@ export default function NotesPage() {
         if (!response.ok) throw new Error("Não foi possível carregar as anotações.");
         return response.json();
       })
-      .then((data) => setNotes(data.notes || []))
+      .then((data) => {
+        const loaded: Note[] = data.notes || [];
+        setNotes(loaded);
+        setSavedTexts(Object.fromEntries(loaded.map((note) => [note.id, note.note])));
+      })
       .catch((error) => { const message = error instanceof Error ? error.message : "Erro ao carregar anotações."; setLoadError(message); toast.error(message); })
       .finally(() => setLoading(false));
+  }, [reloadCount]);
+
+  useEffect(() => {
+    fetch("/api/notes?lessons=1", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(data?.error || "Não foi possível carregar suas aulas.");
+        return data;
+      })
+      .then((data) => { setLessons(data.lessons || []); setLessonsError(null); })
+      .catch((error) => setLessonsError(error instanceof Error ? error.message : "Não foi possível carregar suas aulas."));
   }, [reloadCount]);
 
   const filtered = useMemo(
@@ -54,6 +83,15 @@ export default function NotesPage() {
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error || "Não foi possível salvar.");
+      if (!data?.note) {
+        // Salvou vazio: o servidor apagou o registro, sai da lista.
+        setNotes((current) => current.filter((item) => item.id !== note.id));
+        setLessons((current) => current.map((lesson) => lesson.lessonId === note.lessonId ? { ...lesson, hasNote: false } : lesson));
+        toast.success("Anotação limpa e removida da lista.");
+        return;
+      }
+      setNotes((current) => current.map((item) => item.id === note.id ? { ...item, note: data.note.note, updatedAt: data.note.updatedAt } : item));
+      setSavedTexts((current) => ({ ...current, [note.id]: data.note.note }));
       toast.success("Anotação salva.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao salvar.");
@@ -69,12 +107,40 @@ export default function NotesPage() {
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error || "Não foi possível excluir.");
       setNotes((current) => current.filter((item) => item.id !== note.id));
+      setLessons((current) => current.map((lesson) => lesson.lessonId === note.lessonId ? { ...lesson, hasNote: false } : lesson));
       setPendingDelete(null);
       toast.success("Anotação excluída com sucesso.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível excluir a anotação.");
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  async function createNote() {
+    const lessonId = Number(newLessonId);
+    if (!lessonId || !newText.trim() || creating) return;
+    setCreating(true);
+    try {
+      const response = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId, note: newText }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.note) throw new Error(data?.error || "Não foi possível criar a anotação.");
+      const lesson = lessons.find((item) => item.lessonId === lessonId);
+      const created: Note = { ...data.note, lesson: { title: lesson?.lessonTitle || "Aula sem título" } };
+      setNotes((current) => [created, ...current.filter((item) => item.lessonId !== lessonId)]);
+      setSavedTexts((current) => ({ ...current, [created.id]: created.note }));
+      setLessons((current) => current.map((item) => item.lessonId === lessonId ? { ...item, hasNote: true } : item));
+      setNewText("");
+      setNewLessonId("");
+      toast.success(lesson?.hasNote ? "Anotação da aula atualizada." : "Anotação criada.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível criar a anotação.");
+    } finally {
+      setCreating(false);
     }
   }
 
@@ -120,6 +186,32 @@ export default function NotesPage() {
 
         <VocabularyFlashcards />
 
+        <section aria-labelledby="nova-anotacao-title" className="space-y-3 rounded-lg border border-border bg-white p-5 dark:border-border dark:bg-card">
+          <h2 id="nova-anotacao-title" className="text-lg font-black text-foreground">Nova anotação</h2>
+          {lessonsError ? (
+            <p role="alert" className="text-base leading-6 text-muted-foreground">{lessonsError} Você ainda pode anotar dentro da aula.</p>
+          ) : lessons.length === 0 ? (
+            <p className="text-base leading-6 text-muted-foreground">Quando você estiver matriculado num curso, escolha a aula aqui para criar a anotação — ou anote dentro da própria aula.</p>
+          ) : (
+            <>
+              <label className="block text-base font-bold text-foreground" htmlFor="nova-anotacao-aula">Aula</label>
+              <select id="nova-anotacao-aula" value={newLessonId} onChange={(event) => setNewLessonId(event.target.value)} className="min-h-11 w-full rounded-lg border border-border bg-white px-3 py-2 text-base text-foreground outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-border dark:bg-card">
+                <option value="">Escolha a aula…</option>
+                {lessons.map((lesson) => (
+                  <option key={lesson.lessonId} value={lesson.lessonId}>
+                    {lesson.courseTitle} — {lesson.lessonTitle}{lesson.hasNote ? " (já tem anotação: salvar substitui)" : ""}
+                  </option>
+                ))}
+              </select>
+              <label className="block text-base font-bold text-foreground" htmlFor="nova-anotacao-texto">Texto</label>
+              <textarea id="nova-anotacao-texto" value={newText} onChange={(event) => setNewText(event.target.value)} placeholder="Escreva sua anotação…" className="min-h-24 w-full rounded-lg border border-border bg-muted/60 p-3 text-base leading-6 text-foreground outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-border dark:bg-card/60 dark:text-foreground" />
+              <button type="button" onClick={() => void createNote()} disabled={!newLessonId || !newText.trim() || creating} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] disabled:cursor-not-allowed disabled:opacity-50">
+                {creating ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />} Criar anotação
+              </button>
+            </>
+          )}
+        </section>
+
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
           <input type="search" aria-label="Pesquisar anotações por aula ou conteúdo" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar por aula ou conteúdo..." className="min-h-11 w-full rounded-lg border border-border bg-white px-10 py-3 text-base text-foreground outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-border dark:bg-card" />
@@ -147,7 +239,7 @@ export default function NotesPage() {
                 ) : (
                   <>
                     <textarea aria-label={`Texto da anotação da aula ${note.lesson?.title || "sem título"}`} value={note.note} onChange={(event) => setNotes((current) => current.map((item) => item.id === note.id ? { ...item, note: event.target.value } : item))} className="min-h-28 w-full rounded-lg border border-border bg-muted/60 p-3 text-base leading-6 text-foreground outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-border dark:bg-card/60 dark:text-foreground" />
-                    <button onClick={() => void save(note)} disabled={savingId === note.id} className="mt-3 w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 disabled:opacity-60">{savingId === note.id && <Loader2 className="animate-spin" size={14} />} Salvar alteração</button>
+                    <div className="mt-3 flex flex-wrap items-center gap-3"><button onClick={() => void save(note)} disabled={savingId === note.id || savedTexts[note.id] === note.note} className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{savingId === note.id && <Loader2 className="animate-spin" size={14} />} Salvar alteração</button>{savedTexts[note.id] !== undefined && savedTexts[note.id] !== note.note && <span className="text-base font-semibold text-muted-foreground" aria-live="polite">Alteração ainda não salva{note.note.trim() ? "" : " — salvar vazio apaga a anotação"}.</span>}</div>
                   </>
                 )}
               </article>

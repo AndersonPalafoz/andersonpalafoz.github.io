@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { canManageCourseOffer, type AdminAuthSession } from "@/lib/admin-auth";
@@ -19,7 +19,7 @@ export async function GET(_request: Request, { params }: Params) {
 
   const offer = await db.query.courseOffers.findFirst({ where: eq(courseOffers.id, offerId) });
   if (!offer) return NextResponse.json({ error: "Turma não encontrada." }, { status: 404 });
-  const students = await db.select({ id: courseOfferStudents.id, userId: courseOfferStudents.userId }).from(courseOfferStudents).where(and(eq(courseOfferStudents.offerId, offerId), isNotNull(courseOfferStudents.userId)));
+  const students = await db.select({ id: courseOfferStudents.id, userId: courseOfferStudents.userId }).from(courseOfferStudents).where(and(eq(courseOfferStudents.offerId, offerId), isNotNull(courseOfferStudents.userId), ne(courseOfferStudents.status, "cancelled")));
   const studentIds = students.flatMap((student) => student.userId == null ? [] : [student.userId]);
   const [sessions, activityRows] = await Promise.all([
     db.select().from(classSessions).where(eq(classSessions.offerId, offerId)).orderBy(asc(classSessions.scheduledAt)),

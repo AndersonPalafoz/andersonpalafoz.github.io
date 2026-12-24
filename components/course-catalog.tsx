@@ -14,6 +14,7 @@ import {
 } from "@/lib/course-purposes";
 import { CalendarDays, GraduationCap } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { isCourseFree } from "@/lib/course-pricing";
 
 type CatalogCourse = {
   id: number;
@@ -26,7 +27,7 @@ type CatalogCourse = {
   price: string | number | null;
   category: string | null;
   courseType?: number | null;
-  externalRedirectUrl?: string | null;
+  hasExternalEnvironment?: boolean;
   syncModality?: string | null;
   purpose?: string | null;
   espArea?: string | null;
@@ -76,7 +77,7 @@ export function CourseCatalog({
         .some((value) => String(value).toLocaleLowerCase().includes(query));
       const matchesLevel = selectedLevel === "all" || course.level === selectedLevel;
       const matchesCategory = selectedCategory === "all" || course.category === selectedCategory;
-      const matchesPrice = selectedPrice === "all" || (selectedPrice === "free" ? course.isFree : !course.isFree);
+      const matchesPrice = selectedPrice === "all" || (selectedPrice === "free" ? isCourseFree(course) : !isCourseFree(course));
       // Finalidade só filtra curso classificado; modalidade é derivada
       // (EAD pleno/assistido/semipresencial/presencial com online).
       const matchesPurpose = selectedPurpose === "all" || course.purpose === selectedPurpose;
@@ -228,7 +229,7 @@ export function CourseCatalog({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-primary dark:text-brand-300">{course.level}</span>
-                    <span className="rounded-lg bg-muted px-3 py-1 text-xs font-black">{course.isFree ? "Gratuito" : "Pago"}</span>
+                    <span className="rounded-lg bg-muted px-3 py-1 text-xs font-black">{isCourseFree(course) ? "Gratuito" : "Pago"}</span>
                     {isCoursePurpose(course.purpose) && (
                       <span className="rounded-lg bg-primary/10 px-3 py-1 text-xs font-black text-primary dark:text-brand-300">
                         {COURSE_PURPOSE_DEFINITIONS[course.purpose].shortLabel}
@@ -265,9 +266,9 @@ export function CourseCatalog({
                   )}
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:w-52 sm:items-stretch">
-                  <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-base font-black ${course.isFree ? "text-success-700 dark:text-success-300" : "text-warn-700 dark:text-warn-300"}`}>{course.isFree ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-lg bg-success-100 px-2.5 py-1 text-xs font-black text-success-700 dark:text-success-300 dark:bg-success-950/60">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
+                  <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-base font-black ${isCourseFree(course) ? "text-success-700 dark:text-success-300" : "text-warn-700 dark:text-warn-300"}`}>{isCourseFree(course) ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-lg bg-success-100 px-2.5 py-1 text-xs font-black text-success-700 dark:text-success-300 dark:bg-success-950/60">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
                   <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90 dark:bg-[#B5121B]">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
-                  {course.externalRedirectUrl && <p className="text-center text-base font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
+                  {course.hasExternalEnvironment && <p className="text-center text-base font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
                 </div>
               </article>
             );

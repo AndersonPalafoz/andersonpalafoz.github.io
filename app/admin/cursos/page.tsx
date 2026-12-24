@@ -77,6 +77,9 @@ export default function AdminCursos() {
   const [purposeFilter, setPurposeFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  // Referências/versão do plano de curso não têm campo no formulário:
+  // guardar os valores atuais para a edição não apagá-los ao salvar.
+  const [preservedSyllabus, setPreservedSyllabus] = useState<{ references?: string[]; version?: number } | null>(null);
   const [activeTab, setActiveTab] = useState<"courses" | "trash">("courses");
   const [trashCategoryFilter, setTrashCategoryFilter] = useState<string>("all");
   const [trashCourses, setTrashCourses] = useState<Course[]>([]);
@@ -343,6 +346,11 @@ export default function AdminCursos() {
 
   const handleEdit = (course: any) => {
     setEditingId(course.id);
+    setPreservedSyllabus(
+      course.syllabus?.references?.length || course.syllabus?.version
+        ? { references: course.syllabus.references, version: course.syllabus.version }
+        : null,
+    );
     setFormData({
       title: course.title,
       level: course.level || "A1",
@@ -357,8 +365,10 @@ export default function AdminCursos() {
       audioUrl: course.audioUrl || "",
       videoUrl: course.videoUrl || "",
       googleDriveLinks: course.googleDriveLinks || "",
-      classDays: course.classDays || "Segundas e Quartas",
-      classTime: course.classTime || "19:00 - 20:30",
+      // Agenda nula continua nula: não inventar dias/horário padrão ao
+      // abrir a edição (o padrão só vale para curso novo).
+      classDays: course.classDays ?? "",
+      classTime: course.classTime ?? "",
       workloadHours: course.workloadHours || 40,
       startDate: course.startDate || "",
       endDate: course.endDate || "",
@@ -431,19 +441,29 @@ export default function AdminCursos() {
       toast.error(purposeError);
       return;
     }
+    if (!formData.isFree && !(Number(formData.price) > 0)) {
+      toast.error("Curso pago precisa de preço maior que zero. Informe o preço ou marque o curso como gratuito.");
+      return;
+    }
     const { planSummary, planObjectives, planMethodology, planAssessment, ...courseForm } = formData;
-    const syllabus =
-      planSummary.trim() || planObjectives.trim() || planMethodology.trim() || planAssessment.trim()
-        ? {
-            ...(planSummary.trim() ? { summary: planSummary.trim() } : {}),
-            generalObjectives: planObjectives.split("\n").map((line) => line.trim()).filter(Boolean),
-            ...(formData.targetOutcome.trim() ? { expectedOutcome: formData.targetOutcome.trim() } : {}),
-            ...(planMethodology.trim() ? { methodology: planMethodology.trim() } : {}),
-            ...(planAssessment.trim() ? { assessment: planAssessment.trim() } : {}),
-          }
-        : null;
+    const syllabusFields = {
+      ...(planSummary.trim() ? { summary: planSummary.trim() } : {}),
+      ...(planObjectives.trim()
+        ? { generalObjectives: planObjectives.split("\n").map((line) => line.trim()).filter(Boolean) }
+        : {}),
+      ...(formData.targetOutcome.trim() ? { expectedOutcome: formData.targetOutcome.trim() } : {}),
+      ...(planMethodology.trim() ? { methodology: planMethodology.trim() } : {}),
+      ...(planAssessment.trim() ? { assessment: planAssessment.trim() } : {}),
+      // Sem campo no formulário: preserva referências/versão atuais.
+      ...(editingId && preservedSyllabus?.references?.length ? { references: preservedSyllabus.references } : {}),
+      ...(editingId && preservedSyllabus?.version ? { version: preservedSyllabus.version } : {}),
+    };
+    const syllabus = Object.keys(syllabusFields).length > 0 ? syllabusFields : null;
     const coursePayload = {
       ...courseForm,
+      // Agenda vazia grava nulo, nunca um padrão inventado.
+      classDays: formData.classDays.trim() || null,
+      classTime: formData.classTime.trim() || null,
       purpose: formData.purpose || null,
       espArea: formData.purpose === "fins_especificos" ? formData.espArea || null : null,
       targetOutcome: formData.targetOutcome.trim() || null,
@@ -467,6 +487,7 @@ export default function AdminCursos() {
         const [updated] = Array.isArray(data) ? data : [data.course || data];
         setCourses(courses.map((c) => (c.id === editingId ? updated : c)));
         setEditingId(null);
+        setPreservedSyllabus(null);
         toast.success("Curso atualizado com sucesso.");
         setShowForm(false);
         setFormData({
@@ -558,6 +579,7 @@ export default function AdminCursos() {
             onClick={() => {
               setShowForm(!showForm);
               setEditingId(null);
+              setPreservedSyllabus(null);
               setFormData({
                 title: "",
                 level: "A1",
@@ -838,7 +860,7 @@ export default function AdminCursos() {
                   <label htmlFor="curso-acesso" className="block text-sm font-semibold text-foreground mb-2">Modelo de Acesso / Precificação</label>
                   <select
                     id="curso-acesso" value={formData.isFree ? "free" : "paid"}
-                    onChange={(e) => setFormData({ ...formData, isFree: e.target.value === "free" })}
+                    onChange={(e) => setFormData({ ...formData, isFree: e.target.value === "free", price: e.target.value === "free" ? 0 : formData.price })}
                     className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-card text-card-foreground font-medium text-foreground"
                   >
                     <option value="free">Gratuito (Acesso Livre para Alunos)</option>

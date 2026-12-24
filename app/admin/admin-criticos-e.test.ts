@@ -28,11 +28,11 @@ describe("admin críticos (frente E)", () => {
     expect(page).toContain("Nenhuma cortesia nem compra registrada ainda");
   });
 
-  it("pessoas: cartões até lg, tabela com rolagem contida e papel com confirmação", () => {
+  it("pessoas: cartões até xl, tabela com rolagem contida e papel com confirmação", () => {
     const page = read("app/admin/usuarios/page.tsx");
     expect(page).toContain("lg:hidden");
-    expect(page).toContain("hidden overflow-x-auto lg:block");
-    expect(page).toContain("min-w-[68rem]");
+    expect(page).toContain("hidden overflow-x-auto xl:block");
+    expect(page).toContain("min-w-[60rem]");
     expect(page).toContain("pendingRole");
     expect(page).toContain("Trocar papel desta conta?");
     expect(page).not.toContain("user.cpf");
