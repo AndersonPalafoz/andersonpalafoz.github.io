@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" role="img"><rect width="720" height="405" fill="#F4F6FA"/><g font-family="Arial" text-anchor="middle"><text x="360" y="55" font-size="34" font-weight="bold" fill="#0B1F3A">Tell me about yourself</text>
+<g font-size="27" font-weight="bold" fill="white">
+<rect x="25" y="120" width="155" height="170" rx="18" fill="#0B1F3A"/><text x="102" y="185">1</text><text x="102" y="230" font-size="23">Present</text>
+<rect x="195" y="120" width="155" height="170" rx="18" fill="#B5121B"/><text x="272" y="185">2</text><text x="272" y="230" font-size="23">Experience</text>
+<rect x="365" y="120" width="155" height="170" rx="18" fill="#12325E"/><text x="442" y="185">3</text><text x="442" y="230" font-size="23">Strength</text>
+<rect x="535" y="120" width="155" height="170" rx="18" fill="#8F0E15"/><text x="612" y="185">4</text><text x="612" y="230" font-size="23">Why here?</text></g>
+<g font-size="34" fill="#14213D"><text x="187" y="215">›</text><text x="357" y="215">›</text><text x="527" y="215">›</text></g></g></svg>

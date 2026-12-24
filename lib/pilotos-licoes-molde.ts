@@ -96,7 +96,7 @@ export function pilotSkeletonGaps(skeletonLesson: PilotLessonSkeleton): string[]
   }
   // Conteúdo segue pendente por desenho: o molde não se declara pronto.
   gaps.push("conteúdo da lição não aprovado nem preenchido");
-  gaps.push("mídia só em brief, sem arquivo licenciado");
+  gaps.push("mídia licenciada registrada; binários aguardam upload e seleção segue sem aprovação");
   gaps.push("gabarito do professor a escrever em arquivo próprio, fora do material do aluno");
   return gaps;
 }
@@ -122,8 +122,13 @@ export function validateMediaLicenseRecord(
 ): string[] {
   if (!record) return ["ficha de licença ausente"];
   const errors: string[] = [];
-  for (const field of ["source", "author", "license", "url", "checkedAt", "why"] as const) {
+  const isOwnWork = /own-?work|obra própria/i.test(String(record.license || ""));
+  for (const field of ["source", "author", "license", "checkedAt", "why"] as const) {
     if (!record[field] || !String(record[field]).trim()) errors.push(`campo obrigatório vazio: ${field}`);
+  }
+  // URL da fonte é obrigatória para mídia externa; own-work não tem URL externa.
+  if (!isOwnWork && (!record.url || !String(record.url).trim())) {
+    errors.push("campo obrigatório vazio: url");
   }
   const license = String(record.license || "").toUpperCase();
   if (/\bNC\b|NON-?COMMERCIAL|NÃO COMERCIAL/.test(license)) errors.push("licença NC proibida");
