@@ -18,7 +18,7 @@ describe("aula: carregar, progresso, ESA, listening/speaking, materiais", () => 
     const page = read("app/cursos/[id]/aulas/[lessonId]/page.tsx");
     expect(page).toContain("Não foi possível carregar esta aula");
     expect(page).toContain("Tentar novamente");
-    expect(page).toContain("disabled={loadingProgress || !lesson}");
+    expect(page).toContain("disabled={loadingProgress || !lesson || (lessonContent.isEmpty && !completed)}");
     expect(page).toContain("EsaLessonMap");
     expect(page).toContain("ListeningPlayer");
     expect(page).toContain("AudioRecorder");
@@ -26,6 +26,6 @@ describe("aula: carregar, progresso, ESA, listening/speaking, materiais", () => 
   });
   it("progresso devolve o estado concluído confirmado pelo servidor", () => {
     const progress = read("app/api/lessons/[id]/progress/route.ts");
-    expect(progress).toContain("success: true, completed,");
+    expect(progress).toContain("completed: persistedCompleted");
   });
 });

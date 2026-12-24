@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, CheckCircle2, Download, Eye, ExternalLink, TrendingUp, Loader2, FileText, Video, PartyPopper, Share2, ShieldAlert, Trash2, Target, ClipboardCheck, RotateCcw, MessageSquare } from "lucide-react";
+import { ChevronLeft, CheckCircle2, Download, Eye, ExternalLink, TrendingUp, Loader2, FileText, PartyPopper, Share2, ShieldAlert, Trash2, Target, ClipboardCheck, RotateCcw, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -18,7 +18,9 @@ import { parseReadingMetadata, sanitizeReadingForStudent } from "@/lib/reading";
 import { WritingEditor } from "@/components/writing-editor";
 import { EsaLessonMap } from "@/components/esa-lesson-map";
 import { medalCelebrationMessage } from "@/lib/medal-celebration";
+import { shouldRetryCompletion } from "@/lib/lesson-completion";
 import { activityDescriptionText } from "@/lib/activity-text";
+import { assessLessonContent, lessonDisplayTitle } from "@/lib/lesson-content";
 
 interface SpeakingAttempt {
   id: number;
@@ -73,6 +75,7 @@ export default function LessonPageClient() {
   const [reloadKey, setReloadKey] = useState(0);
   const [lesson, setLesson] = useState<LessonData | null>(null);
   const [courseTitle, setCourseTitle] = useState("");
+  const [moduleTitle, setModuleTitle] = useState("");
   const [courseAudioUrl, setCourseAudioUrl] = useState<string | null>(null);
   const [materials, setMaterials] = useState<MaterialItem[]>([]);
   const [navigation, setNavigation] = useState<{ previous: { id: number; title: string } | null; next: { id: number; title: string } | null }>({ previous: null, next: null });
@@ -98,6 +101,7 @@ export default function LessonPageClient() {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const uploadRequestRef = useRef<XMLHttpRequest | null>(null);
+  const togglingCompleteRef = useRef(false);
   const [listeningAnswers, setListeningAnswers] = useState<Record<string, number>>({});
   const [listeningGrade, setListeningGrade] = useState<{ results: Array<{ questionId: string; correct: boolean; correctIndex: number; explanation: string | null }>; correctCount: number; total: number; transcript: string | null } | null>(null);
   const [answeringListening, setAnsweringListening] = useState(false);
@@ -125,6 +129,7 @@ export default function LessonPageClient() {
         const json = await res.json();
         setLesson(json.lesson);
         setCourseTitle(json.course?.title || "");
+        setModuleTitle(json.module?.title || "");
         setCourseAudioUrl(json.course?.audioUrl || null);
         setMaterials(json.materials || []);
         setNavigation(json.navigation || { previous: null, next: null });
@@ -190,8 +195,13 @@ export default function LessonPageClient() {
     setSavingNote(true);
     try {
       const response = await fetch("/api/notes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId: Number(lessonId), offerId: offerId ? Number(offerId) : undefined, note: personalNote }) });
-      if (!response.ok) throw new Error("Não foi possível salvar sua anotação.");
-      toast.success("Anotação salva para esta aula.");
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error || "Não foi possível salvar sua anotação.");
+      // Confirma o que o servidor guardou: preenchida tem que voltar preenchida.
+      if (personalNote.trim() && data?.note?.note !== personalNote.trim()) {
+        throw new Error("A anotação não foi guardada. Toque em salvar de novo.");
+      }
+      toast.success(personalNote.trim() ? "Anotação salva para esta aula." : "Anotação limpa.");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Erro ao salvar anotação."); } finally { setSavingNote(false); }
   };
 
@@ -223,33 +233,73 @@ export default function LessonPageClient() {
   };
 
   const handleToggleComplete = async () => {
+    // Toque duplo no A14 não dispara duas conclusões concorrentes.
+    if (togglingCompleteRef.current) return;
+    togglingCompleteRef.current = true;
+    const desired = !completed;
     setLoadingProgress(true);
-    try {
+    const postCompletion = async () => {
       const res = await fetch(`/api/lessons/${lessonId}/progress${courseContextQuery}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          completed: !completed,
+          completed: desired,
           // Reflexão só é conferida se a aula exigir evidência (padrão: não).
           reflection: window.localStorage.getItem(`esa-reflection-${lessonId}`) ?? "",
+          // Anotação preenchida vai junto e é guardada no servidor;
+          // vazia não apaga nada nem trava a conclusão.
+          note: personalNote,
         }),
       });
       const payload = await res.json().catch(() => ({}));
-      if (res.ok) {
-        setCompleted(typeof payload.completed === "boolean" ? payload.completed : !completed);
-        toast.success(!completed ? "Aula marcada como concluída com sucesso!" : "Aula marcada como pendente.");
-        const celebration = medalCelebrationMessage(payload);
-        if (celebration) toast.success(celebration, { duration: 20000, action: { label: "Ver medalhas", onClick: () => { router.push("/dashboard/perfil#medals-title"); } } });
-        if (payload.certificate?.downloadUrl) {
-          toast.success("Parabéns! 100% concluído: Seu certificado PDF foi emitido automaticamente.");
-          setCertificateCelebration(payload.certificate);
-        }
-      } else {
-        toast.error(payload.error || "Erro ao atualizar progresso da aula.");
+      return { res, payload };
+    };
+    try {
+      let attempt: Awaited<ReturnType<typeof postCompletion>> | null = null;
+      let networkFailed = false;
+      try {
+        attempt = await postCompletion();
+      } catch {
+        networkFailed = true;
       }
-    } catch {
-      toast.error("Erro de conexão com o servidor.");
+      // Falha transitória (rede/5xx): o POST é idempotente (estado
+      // desejado explícito), então uma nova tentativa é segura.
+      if (networkFailed || (attempt && shouldRetryCompletion(attempt.res.status) && !attempt.res.ok)) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        try {
+          attempt = await postCompletion();
+          networkFailed = false;
+        } catch {
+          networkFailed = true;
+        }
+      }
+      if (attempt?.res.ok) {
+        setCompleted(typeof attempt.payload.completed === "boolean" ? attempt.payload.completed : desired);
+        toast.success(desired ? "Aula marcada como concluída com sucesso!" : "Aula marcada como pendente.");
+        const celebration = medalCelebrationMessage(attempt.payload);
+        if (celebration) toast.success(celebration, { duration: 20000, action: { label: "Ver medalhas", onClick: () => { router.push("/dashboard/perfil#medals-title"); } } });
+        if (attempt.payload.certificate?.downloadUrl) {
+          toast.success("Parabéns! 100% concluído: Seu certificado PDF foi emitido automaticamente.");
+          setCertificateCelebration(attempt.payload.certificate);
+        }
+        return;
+      }
+      // Erro na resposta não prova que não gravou (conclusão
+      // intermitente): reconcilia com o servidor antes de mostrar erro.
+      const detailRes = await fetch(`/api/lessons/${lessonId}/detail${courseContextQuery}`, { cache: "no-store" }).catch(() => null);
+      if (detailRes?.ok) {
+        const detail = await detailRes.json().catch(() => null);
+        if (detail && typeof detail.completed === "boolean") {
+          setCompleted(detail.completed);
+          if (detail.completed === desired) {
+            toast.success(desired ? "Aula marcada como concluída com sucesso!" : "Aula marcada como pendente.");
+            return;
+          }
+        }
+      }
+      toast.error(networkFailed ? "Erro de conexão com o servidor." : attempt?.payload.error || "Erro ao atualizar progresso da aula.");
     } finally {
+      togglingCompleteRef.current = false;
       setLoadingProgress(false);
     }
   };
@@ -434,6 +484,24 @@ export default function LessonPageClient() {
 
   const listeningTask = listeningActivity?.metadata?.listening || null;
   const listeningQuestions = listeningTask?.questions || [];
+  // Aula-casca: só mostra seção com conteúdo real (nada de caixa preta de
+  // vídeo, ESA vazio, materiais 0 ou listening/speaking desabilitados).
+  const lessonContent = assessLessonContent({
+    title: lesson?.title,
+    description: lesson?.description,
+    content: lesson?.content,
+    videoUrl: lesson?.videoUrl,
+    audioUrl: lesson?.audioUrl,
+    pedagogy: lesson?.pedagogy,
+    activities: lessonActivities,
+    materialCount: materials.length,
+    courseAudioUrl,
+  });
+  const displayTitle = lessonDisplayTitle({ title: lesson?.title, order: lesson?.order, moduleTitle });
+  const hasListeningAudio = Boolean(lesson?.audioUrl || courseAudioUrl || listeningTask?.ttsText);
+  // Speaking aparece sempre (treino livre sem atividade): a seção
+  // prática não some em aula sem atividade cadastrada.
+  const hasPracticalActivities = true;
 
   const answerListening = async () => {
     if (!listeningActivity || answeringListening) return;
@@ -492,30 +560,31 @@ export default function LessonPageClient() {
       </header>
 
       <div className="container max-w-4xl mx-auto px-4 py-8 space-y-8">
-        <div className="bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center border border-border shadow-lg relative">
-          {lesson?.videoUrl ? (
-            <iframe src={lesson.videoUrl.includes("youtube.com") || lesson.videoUrl.includes("youtu.be") ? lesson.videoUrl.replace("watch?v=", "embed/") : lesson.videoUrl} className="w-full h-full border-0" title={lesson.title} allowFullScreen />
-          ) : (
-            <div className="text-center space-y-2 px-6">
-              <Video size={48} className="mx-auto text-primary animate-pulse" />
-              <p className="text-base font-bold text-white">Esta aula não tem vídeo</p>
-              <p className="text-base text-muted-foreground">Os materiais e as atividades estão abaixo.</p>
-            </div>
-          )}
-        </div>
+        {lesson?.videoUrl && (
+          <div className="bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center border border-border shadow-lg relative">
+            <iframe src={lesson.videoUrl.includes("youtube.com") || lesson.videoUrl.includes("youtu.be") ? lesson.videoUrl.replace("watch?v=", "embed/") : lesson.videoUrl} className="w-full h-full border-0" title={displayTitle} allowFullScreen />
+          </div>
+        )}
 
         <section className="surface-card space-y-6 p-5 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
             <div className="min-w-0">
               {lesson?.type && <span className="text-base font-bold uppercase tracking-wider text-primary">{lesson.type}</span>}
-              <h1 className="text-2xl font-extrabold text-foreground dark:text-foreground mt-1 break-words">{lesson?.title || "Aula"}</h1>
+              <h1 className="text-2xl font-extrabold text-foreground dark:text-foreground mt-1 break-words">{displayTitle}</h1>
               <p className="text-base text-muted-foreground mt-1">Minhas aulas</p>
             </div>
-            <Button onClick={handleToggleComplete} disabled={loadingProgress || !lesson} className={`gap-2 font-bold h-12 px-6 rounded-lg ${completed ? "bg-success-600 hover:bg-success-700 text-white" : ""}`}>
+            <Button onClick={handleToggleComplete} disabled={loadingProgress || !lesson || (lessonContent.isEmpty && !completed)} className={`gap-2 font-bold h-12 px-6 rounded-lg ${completed ? "bg-success-600 hover:bg-success-700 text-white" : ""}`}>
               <CheckCircle2 size={18} />
               {completed ? "Aula Concluída" : "Marcar como Concluída"}
             </Button>
           </div>
+
+          {lessonContent.isEmpty && (
+            <div role="status" className="rounded-lg border border-warn-300 bg-warn-50 p-5 text-base leading-6 text-warn-950 dark:border-warn-800 dark:bg-warn-950/35 dark:text-warn-100">
+              <p className="font-black">Esta aula ainda está sendo preparada.</p>
+              <p className="mt-1">O conteúdo dela ainda não foi publicado pelo professor, então não há vídeo, texto, atividades nem materiais aqui por enquanto — e ela não conta como concluída. Volte ao curso para seguir pelas outras aulas.</p>
+            </div>
+          )}
 
           {(lesson?.description || lesson?.content) && (
             <WordLookup onSaveVocabulary={appendVocabularyToNote}>
@@ -575,14 +644,13 @@ export default function LessonPageClient() {
             )}
           </div>
 
+          {materials.length > 0 && (
           <div className="border-t border-border pt-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-bold text-base text-foreground dark:text-foreground">Materiais Complementares da Aula ({materials.length})</h3>
               <span className="text-base font-semibold text-success-600 bg-success-50 px-2.5 py-1 rounded-full">Oficiais</span>
             </div>
-            {materials.length === 0 ? (
-              <p className="text-base text-muted-foreground py-3">Nenhum material extra anexado a esta aula ainda.</p>
-            ) : (
+            {(
               <div className="grid gap-3">
                 {materials.map((mat) => (
                   <div key={mat.id} className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl bg-muted/60 border border-border gap-4">
@@ -601,6 +669,7 @@ export default function LessonPageClient() {
               </div>
             )}
           </div>
+          )}
 
           {readingActivities.length > 0 && (
             <div className="border-t border-border pt-6 space-y-6">
@@ -611,9 +680,11 @@ export default function LessonPageClient() {
             </div>
           )}
 
+          {hasPracticalActivities && (
           <div className="border-t border-border pt-6 space-y-6">
-            <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas (Listening, Speaking & Writing)</h3>
+            <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas ({[listeningActivity && "Listening", speakingActivity ? "Speaking" : "Speaking (treino livre)"].filter(Boolean).join(" & ")})</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {listeningActivity && (
               <div className="p-6 rounded-lg bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-primary dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Compreensão Auditiva</span><span className="text-base text-muted-foreground dark:text-muted-foreground font-medium">Listening Exercise</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Ouça o áudio de referência</h4>
@@ -691,7 +762,7 @@ export default function LessonPageClient() {
                 )}
                 <Button
                   onClick={() => void updateListeningProgress(!listeningCompleted)}
-                  disabled={savingListening || !listeningActivity || (!listeningCompleted && listeningQuestions.length > 0 && !listeningGrade)}
+                  disabled={savingListening || !listeningActivity || (!listeningCompleted && !hasListeningAudio) || (!listeningCompleted && listeningQuestions.length > 0 && !listeningGrade)}
                   className={`min-h-11 w-full gap-2 rounded-lg font-bold text-base ${listeningCompleted ? "bg-success-600 hover:bg-success-700 text-white" : ""}`}
                   aria-pressed={listeningCompleted}
                 >
@@ -701,15 +772,16 @@ export default function LessonPageClient() {
                 {!listeningCompleted && listeningQuestions.length > 0 && !listeningGrade && (
                   <p className="text-base text-muted-foreground">Responda às perguntas para liberar a conclusão.</p>
                 )}
-                {!listeningActivity && (
-                  <p className="text-base text-muted-foreground">Nenhuma atividade de Listening está vinculada a esta aula ainda.</p>
+                {!hasListeningAudio && !listeningCompleted && (
+                  <p className="text-base text-muted-foreground">O áudio desta atividade ainda não foi vinculado pelo professor.</p>
                 )}
               </div>
+              )}
 
               <div className="p-6 rounded-lg bg-brand-50 dark:bg-primary/15 border border-brand-100 dark:border-primary/30 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-brand-600 dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-base text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">Speaking Ativo</span></div>
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-brand-600 dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-base text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">{speakingActivity ? "Speaking Ativo" : "Treino livre"}</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Grave sua voz e acompanhe suas tentativas</h4>
-                <p className="text-base text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Atividade de conversação guiada."}</p>
+                <p className="text-base text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Esta aula ainda não tem atividade de Speaking cadastrada. Você pode gravar em treino livre: ouvir a prévia e regravar quantas vezes quiser. Sem atividade, a gravação não é enviada nem salva; quando o professor cadastrar a atividade, o envio aparece aqui."}</p>
                 {activityDescriptionText(speakingActivity?.description) && (
                   <div className="rounded-lg border border-border bg-card/70 p-3">
                     <p className="text-base font-black uppercase tracking-wider text-muted-foreground">Orientação / frase-alvo</p>
@@ -727,13 +799,13 @@ export default function LessonPageClient() {
                   )}
                   <AudioRecorder
                     key={recorderKey}
-                    disabled={!speakingActivity || savingSpeaking}
+                    disabled={savingSpeaking}
                     onFileChange={setPending}
-                    recordLabel={speakingReview ? "Gravar nova tentativa orientada" : speakingHistory.length > 0 ? "Gravar nova tentativa" : "Gravar tentativa"}
-                    notice="Antes de gravar: ao enviar, sua gravação vai para o professor ouvir e avaliar (só ele e a administração autorizada têm acesso, por link temporário). Você ouve a prévia e pode regravar ou descartar antes de enviar; depois de enviada, pode excluir no histórico abaixo. Gravação de até 3 minutos."
+                    recordLabel={!speakingActivity ? "Gravar treino livre" : speakingReview ? "Gravar nova tentativa orientada" : speakingHistory.length > 0 ? "Gravar nova tentativa" : "Gravar tentativa"}
+                    notice={speakingActivity ? "Antes de gravar: ao enviar, sua gravação vai para o professor ouvir e avaliar (só ele e a administração autorizada têm acesso, por link temporário). Você ouve a prévia e pode regravar ou descartar antes de enviar; depois de enviada, pode excluir no histórico abaixo. Gravação de até 3 minutos." : "Treino livre: grave, ouça a prévia e regrave quantas vezes quiser. Sem atividade de Speaking nesta aula, nada é enviado nem salvo. Gravação de até 3 minutos."}
                   />
                   <label htmlFor="speaking-arquivo" className="block rounded-lg border border-dashed border-brand-100 bg-card/70 p-3 text-base text-muted-foreground">Ou escolha um arquivo de áudio (WebM, OGG, MP3, WAV ou MP4)
-                    <input id="speaking-arquivo" type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/mp4,.webm,.ogg,.mp3,.wav,.mp4,.m4a" disabled={!speakingActivity || savingSpeaking} onChange={(e) => { const f = e.target.files?.[0]; if (f) setPending(f); e.currentTarget.value = ""; }} className="mt-2 block min-h-11 w-full text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-2.5 file:text-base file:font-bold file:text-white" />
+                    <input id="speaking-arquivo" type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/wav,audio/mp4,.webm,.ogg,.mp3,.wav,.mp4,.m4a" disabled={savingSpeaking} onChange={(e) => { const f = e.target.files?.[0]; if (f) setPending(f); e.currentTarget.value = ""; }} className="mt-2 block min-h-11 w-full text-base file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-brand-600 file:px-3 file:py-2.5 file:text-base file:font-bold file:text-white" />
                   </label>
                   {pendingAudio && pendingAudioUrl && (
                     <div className="space-y-3 rounded-lg border border-border bg-card/70 p-3">
@@ -760,9 +832,13 @@ export default function LessonPageClient() {
                       )}
                       {uploadError && <p role="alert" className="text-base font-semibold leading-6 text-warn-800 dark:text-warn-200">{uploadError}</p>}
                       <div className="flex flex-col gap-2 sm:flex-row">
-                        <Button disabled={!speakingActivity || savingSpeaking} onClick={() => void submitSpeakingAudio()} className="min-h-11 flex-1 gap-2 rounded-lg bg-[#B5121B] text-base font-black text-white hover:bg-[#8F0E15]">
+                        {speakingActivity ? (
+                        <Button disabled={savingSpeaking} onClick={() => void submitSpeakingAudio()} className="min-h-11 flex-1 gap-2 rounded-lg bg-[#B5121B] text-base font-black text-white hover:bg-[#8F0E15]">
                           {savingSpeaking ? <><Loader2 size={16} className="animate-spin" /> Enviando…</> : "Enviar para o professor"}
                         </Button>
+                        ) : (
+                        <p role="status" className="flex min-h-11 flex-1 items-center rounded-lg border border-border bg-muted/50 px-4 py-2.5 text-base font-semibold leading-6 text-foreground">Treino livre: sem atividade de Speaking nesta aula, esta gravação não é enviada nem salva.</p>
+                        )}
                         {savingSpeaking ? (
                           <Button variant="outline" onClick={() => uploadRequestRef.current?.abort()} className="min-h-11 flex-1 rounded-lg text-base font-bold">Cancelar envio</Button>
                         ) : (
@@ -811,6 +887,7 @@ export default function LessonPageClient() {
               </div>
             </div>
           </div>
+          )}
           {writingActivity && (
             <div className="border-t border-border pt-6">
               <WritingEditor activityId={writingActivity.id} title={writingActivity.title} description={writingActivity.description} />

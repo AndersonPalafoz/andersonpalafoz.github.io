@@ -28,6 +28,8 @@ interface Lesson {
   };
   moduleTitle?: string;
   materialUrl?: string;
+  activityCount?: number;
+  completeness?: { isEmpty: boolean; missing: string[] };
 }
 
 export default function AdminAulasPage() {
@@ -502,6 +504,15 @@ export default function AdminAulasPage() {
                         <span className="text-xs font-bold uppercase text-primary bg-primary/5 px-2.5 py-0.5 rounded-full">
                           {lesson.moduleTitle || "Módulo Geral"}
                         </span>
+                        {lesson.completeness?.isEmpty ? (
+                          <span className="text-xs font-bold text-warn-800 bg-warn-100 dark:bg-warn-950/40 dark:text-warn-200 px-2.5 py-0.5 rounded-full">
+                            Sem conteúdo — aluno não conclui
+                          </span>
+                        ) : lesson.completeness && lesson.completeness.missing.length > 0 ? (
+                          <span className="text-xs font-semibold text-warn-700 bg-warn-50 dark:bg-warn-950/40 dark:text-warn-300 px-2.5 py-0.5 rounded-full">
+                            Falta: {lesson.completeness.missing.join(", ")}
+                          </span>
+                        ) : null}
                         {lesson.materialUrl && (
                           <span className="text-xs font-semibold text-success-700 bg-success-50 dark:bg-success-950/40 dark:text-success-300 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                             <FileText size={12} /> Material Anexado

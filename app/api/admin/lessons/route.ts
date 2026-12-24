@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getLessonPedagogy, withLessonPedagogy } from "@/lib/lesson-pedagogy";
-import { lessons, materials, modules } from "@/drizzle/schema";
+import { assessLessonContent } from "@/lib/lesson-content";
+import { activities, lessons, materials, modules } from "@/drizzle/schema";
 import { and, asc, eq, inArray } from "drizzle-orm";
 
 export async function POST(request: NextRequest) {
@@ -156,7 +157,14 @@ export async function GET(request: NextRequest) {
       const modLessons = await db.query.lessons.findMany({ where: eq(lessons.moduleId, mod.id), orderBy: asc(lessons.order) });
       for (const lesson of modLessons) {
         const linkedMaterials = await db.select().from(materials).where(eq(materials.lessonId, lesson.id));
-        allLessons.push({ ...lesson, pedagogy: getLessonPedagogy(lesson.content), moduleId: mod.id, moduleTitle: mod.title, materials: linkedMaterials, materialUrl: linkedMaterials[0]?.fileUrl || null });
+        const linkedActivities = await db.select({ id: activities.id, type: activities.type, esaStage: activities.esaStage }).from(activities).where(eq(activities.lessonId, lesson.id));
+        const completeness = assessLessonContent({
+          title: lesson.title, description: lesson.description, content: lesson.content,
+          videoUrl: lesson.videoUrl, audioUrl: lesson.audioUrl,
+          activities: linkedActivities,
+          materialCount: linkedMaterials.filter((material) => !material.deletedAt).length,
+        });
+        allLessons.push({ ...lesson, pedagogy: getLessonPedagogy(lesson.content), moduleId: mod.id, moduleTitle: mod.title, materials: linkedMaterials, materialUrl: linkedMaterials[0]?.fileUrl || null, activityCount: linkedActivities.length, completeness });
       }
     }
     return NextResponse.json({ lessons: allLessons, modules: courseModules });
