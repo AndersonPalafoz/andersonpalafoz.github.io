@@ -3,9 +3,11 @@
  * As imagens aprovadas ficam codificadas em texto em lib/brand-data e são
  * servidas como PNG/ICO por /api/brand, porque o conector GitHub usado nas
  * publicações só aceita arquivos UTF-8. Os caminhos antigos são reescritos
- * para a mesma rota em next.config.ts, e as URLs v2 de horizontal/compacta/
- * principal/ícone azul/favicon/apple-touch servem o desenho v3 transparente
- * (alias em app/api/brand/[asset]/route.ts).
+ * para a mesma rota em next.config.ts. As URLs v2-v4 de horizontal/
+ * compacta/principal servem o desenho v5 aprovado e os contornos v1-v4
+ * servem o v6 (aliases em app/api/brand/[asset]/route.ts; módulos v3 e
+ * contorno v1-v4 removidos). Ícone azul/favicon/apple-touch v2-v4 servem
+ * o desenho v3 vigente dessas variações.
  *
  * V2 intencionais (sem versão v3 gerada, variações aprovadas): monocromática,
  * fundo vermelho, símbolo fundo vermelho, ícone vermelho, ícone P branco em
