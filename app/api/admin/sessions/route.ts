@@ -1,4 +1,4 @@
-import { SUPER_ADMIN_EMAIL } from "@/lib/role-capabilities";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, inArray, or, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -13,7 +13,6 @@ import {
 } from "@/drizzle/schema";
 import { canManageCourseOffer, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 
-const GLOBAL_ROLES = new Set(["admin", "super_admin"]);
 const ATTENDANCE_STATUSES = new Set(["present", "absent", "justified"]);
 
 type SessionPayload = {
@@ -30,7 +29,10 @@ type SessionPayload = {
 };
 
 function hasGlobalAccess(session: AdminAuthSession) {
-  return session.user.email?.toLowerCase() === SUPER_ADMIN_EMAIL || GLOBAL_ROLES.has(session.user.role || "");
+  // Escopo global só por papel admin/superadmin (auditoria M9): o e-mail do
+  // superadmin, sozinho, nunca concede — conta rebaixada a professor volta
+  // ao escopo das próprias ofertas.
+  return isAdminRole(session.user.role);
 }
 
 async function getManagedOfferIds(userId: number) {

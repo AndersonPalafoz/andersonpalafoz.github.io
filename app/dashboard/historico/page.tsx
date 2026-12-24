@@ -292,7 +292,9 @@ export default function HistoricoAcademicoPage() {
           <button
             type="button"
             onClick={handleExportPDF}
-            className="inline-flex min-h-11 items-center gap-2 bg-[#B5121B] hover:bg-[#8F0E15] text-white font-black text-base px-5 py-3 rounded-lg shadow-md transition"
+            disabled={filteredGrades.length === 0}
+            title={filteredGrades.length === 0 ? "Nada para exportar no período selecionado" : undefined}
+            className="inline-flex min-h-11 items-center gap-2 bg-[#B5121B] hover:bg-[#8F0E15] text-white font-black text-base px-5 py-3 rounded-lg shadow-md transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={15} /> Exportar PDF
           </button>
@@ -326,7 +328,7 @@ export default function HistoricoAcademicoPage() {
           <h2 className="text-base font-black text-foreground dark:text-foreground flex items-center gap-2">
             <BookOpen size={18} className="text-primary" /> Desempenho por Disciplina / Curso
           </h2>
-          <span className="text-xs font-bold text-muted-foreground">{gradesByCourse.length} disciplina(s) ativa(s)</span>
+          <span className="text-xs font-bold text-muted-foreground">{gradesByCourse.length} {gradesByCourse.length === 1 ? "disciplina ativa" : "disciplinas ativas"}</span>
         </div>
 
         {gradesByCourse.length === 0 ? <p className="rounded-lg bg-muted/50 px-4 py-6 text-center text-base leading-6 text-muted-foreground dark:bg-muted/20">Nenhuma avaliação registrada no período selecionado. Quando uma nota for lançada, o desempenho por disciplina aparece aqui.</p> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -336,7 +338,7 @@ export default function HistoricoAcademicoPage() {
                 <span title={item.courseTitle} className="min-w-0 text-xs font-black text-foreground dark:text-foreground break-words">{item.courseTitle}</span>
                 <span className="shrink-0 bg-primary text-white font-black text-xs px-2.5 py-0.5 rounded-lg">{item.avg} pts</span>
               </div>
-              <p className="text-[11px] text-muted-foreground">{item.count} atividade(s) avaliada(s)</p>
+              <p className="text-[11px] text-muted-foreground">{item.count} {item.count === 1 ? "atividade avaliada" : "atividades avaliadas"}</p>
               <div className="w-full bg-muted dark:bg-muted h-1.5 rounded-full overflow-hidden" role="progressbar" aria-label={`Média em ${item.courseTitle}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(Number(item.avg) || 0, 100)} aria-valuetext={`${item.avg} pontos`}>
                 <div className="bg-primary h-full" style={{ width: `${Math.min(Number(item.avg) || 0, 100)}%` }} />
               </div>

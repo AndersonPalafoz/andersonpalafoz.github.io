@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { MateriaisVitrine, TOTAL_MATERIAIS_VITRINE } from "@/components/materiais-vitrine";
+import { MateriaisVitrine, NIVEIS_MATERIAIS_VITRINE, filtrarMateriaisVitrine } from "@/components/materiais-vitrine";
 import { LearningImagePilot } from "@/components/learning-image-pilot";
 
 const CATEGORY_ICONS: Record<string, typeof FileText> = {
@@ -105,13 +105,15 @@ export default function MateriaisPage() {
   }, [sessionStatus]);
 
   const filteredMaterials = materiais;
-  const niveis = facets.levels;
+  // Níveis da vitrine entram nos botões mesmo com a biblioteca do banco vazia.
+  const niveis = Array.from(new Set([...NIVEIS_MATERIAIS_VITRINE, ...facets.levels])).sort();
   const categorias = facets.categories;
-  // A vitrine (materiais em destaque) é estática e fica fora do banco;
-  // o contador precisa somá-la ao total da biblioteca para refletir
-  // tudo o que a página realmente exibe.
+  // A vitrine (materiais em destaque) é estática e fica fora do banco, mas
+  // participa da busca e do filtro de nível (B2): filtrar a lista estática
+  // no cliente junto com a do banco, em vez de escondê-la com filtro ativo.
   const filtroAtivo = searchQuery.trim() !== "" || selectedLevel !== "all" || selectedCategory !== "all";
-  const totalVitrineExibida = filtroAtivo ? 0 : TOTAL_MATERIAIS_VITRINE;
+  const vitrineFiltrada = filtrarMateriaisVitrine({ search: searchQuery, level: selectedLevel, category: selectedCategory });
+  const totalVitrineExibida = vitrineFiltrada.length;
   const totalDisponivel = meta.total + totalVitrineExibida;
 
   return (
@@ -154,7 +156,7 @@ export default function MateriaisPage() {
                   placeholder="Pesquisar material por título ou tema..."
                   className="w-full h-12 pl-12 pr-4 rounded-lg border border-border dark:border-border focus:border-primary focus:ring-2 focus:ring-primary/30 text-base transition bg-muted/50 dark:bg-muted dark:text-foreground"
                 />
-                <p id="material-search-hint" className="mt-2 text-base text-muted-foreground">Busca por título ou tema; Esc limpa a busca. Os materiais em destaque somem enquanto há filtro ativo.</p>
+                <p id="material-search-hint" className="mt-2 text-base text-muted-foreground">Busca por título ou tema, incluindo os materiais em destaque; Esc limpa a busca.</p>
               </div>
 
               <div className="flex flex-wrap gap-4 items-center justify-between pt-2">
@@ -224,8 +226,8 @@ export default function MateriaisPage() {
         </div>
       </section>
 
-      {/* A vitrine estática não participa da busca/filtros da biblioteca. */}
-      {!filtroAtivo && <MateriaisVitrine />}
+      {/* Vitrine filtrada pela mesma busca/nível da biblioteca (B2). */}
+      {vitrineFiltrada.length > 0 && <MateriaisVitrine items={vitrineFiltrada} />}
       {!filtroAtivo && <LearningImagePilot surfaces={["th", "sobrevivencia"]} />}
 
       <section className="py-16 px-4 md:px-8 lg:px-16 bg-muted/60 dark:bg-background">
@@ -265,9 +267,11 @@ export default function MateriaisPage() {
                 className="px-6 py-16 text-center"
               />
             </div>
-          ) : filteredMaterials.length === 0 && !filtroAtivo ? (
+          ) : filteredMaterials.length === 0 && vitrineFiltrada.length > 0 ? (
             <p className="border-y border-border py-6 text-base text-muted-foreground dark:text-muted-foreground">
-              Os materiais em destaque acima estão disponíveis para baixar ou comprar.
+              {filtroAtivo
+                ? "Os materiais em destaque acima correspondem à sua busca."
+                : "Os materiais em destaque acima estão disponíveis para baixar ou pedir pelo WhatsApp."}
             </p>
           ) : filteredMaterials.length === 0 ? (
             <EmptyState

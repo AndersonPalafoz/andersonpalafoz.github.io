@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { activities, courses } from "@/drizzle/schema";
 import { requireTeacherOrAdmin, canManageCourse } from "@/lib/admin-auth";
+import { getTeacherManagedCourseIds } from "@/lib/course-access";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
 import { parseEsaStage } from "@/lib/esa";
 import { parseWritingPromptConfig } from "@/lib/writing";
@@ -11,7 +13,18 @@ export async function GET() {
   const session = await requireTeacherOrAdmin();
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
-  const rows = await db.select({
+  // Escopo fail-closed (auditoria A2), igual a POST/DELETE desta rota e às
+  // rotas irmãs: admin/superadmin lista tudo; professor só lista as
+  // atividades (com metadata/gabarito) dos cursos que gerencia por vínculo
+  // explícito (dono/atribuído de oferta). Sem vínculo, lista vazia.
+  let managedCourseIds: number[] | null = null;
+  if (!isAdminRole(session.user.role)) {
+    if (!session.user.id) return NextResponse.json({ activities: [] });
+    managedCourseIds = await getTeacherManagedCourseIds(session.user.id);
+    if (managedCourseIds.length === 0) return NextResponse.json({ activities: [] });
+  }
+
+  const query = db.select({
     id: activities.id,
     courseId: activities.courseId,
     title: activities.title,
@@ -23,7 +36,10 @@ export async function GET() {
     dueDate: activities.dueDate,
     createdAt: activities.createdAt,
     courseTitle: courses.title,
-  }).from(activities).innerJoin(courses, eq(activities.courseId, courses.id)).orderBy(desc(activities.createdAt));
+  }).from(activities).innerJoin(courses, eq(activities.courseId, courses.id));
+  const rows = await (managedCourseIds
+    ? query.where(inArray(activities.courseId, managedCourseIds)).orderBy(desc(activities.createdAt))
+    : query.orderBy(desc(activities.createdAt)));
 
   return NextResponse.json({ activities: rows });
 }

@@ -13,8 +13,11 @@ describe("painel administrativo em smartphones", () => {
     expect(page).toContain('site-shell admin-dashboard-page py-4 sm:py-8');
     expect(page).not.toContain('site-shell admin-dashboard-page px-3');
     expect(page).toContain('grid-cols-2 gap-2 sm:grid-cols-2');
-    expect(page).toContain('order-2 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-1');
-    expect(page).toContain('order-1 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-2');
+    // Hierarquia D: atenção/pendências, depois pessoas e busca, e só então
+    // ensino com o gráfico — busca antes do gráfico também no celular.
+    expect(page.indexOf('id="admin-atencao"')).toBeLessThan(page.indexOf("<AdminSearchWidget />"));
+    expect(page.indexOf("<AdminSearchWidget />")).toBeLessThan(page.indexOf("<MonthlyActivityChart"));
+    expect(page).not.toContain("min-w-[45rem]");
   });
 
   it("mantém pendências densas e o mapa detalhado acessíveis sem excesso visual", () => {

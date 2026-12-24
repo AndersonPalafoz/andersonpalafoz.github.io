@@ -21,12 +21,29 @@ export async function GET(request: NextRequest) {
       ...(search ? [ilike(coupons.code, `%${search}%`)] : []),
       ...(status === "all" ? [] : [eq(coupons.active, status === "active")]),
     ];
-    const items = await db.select().from(coupons).where(filters.length ? and(...filters) : undefined).orderBy(desc(coupons.createdAt)).limit(pageSize).offset((page - 1) * pageSize);
-    return NextResponse.json({ coupons: items, pagination: { page, pageSize, hasMore: items.length === pageSize }, filters: { search, status } });
+    // limit+1: hasMore só é verdade quando existe de fato um próximo registro
+    // (com exatamente pageSize cupons, "Próxima" não leva a uma página vazia).
+    const rows = await db.select().from(coupons).where(filters.length ? and(...filters) : undefined).orderBy(desc(coupons.createdAt)).limit(pageSize + 1).offset((page - 1) * pageSize);
+    const items = rows.slice(0, pageSize);
+    return NextResponse.json({ coupons: items, pagination: { page, pageSize, hasMore: rows.length > pageSize }, filters: { search, status } });
   } catch (error) {
     console.error("Erro ao carregar cupons:", error);
     return NextResponse.json({ error: "Não foi possível carregar os cupons." }, { status: 500 });
   }
+}
+
+/**
+ * Interpreta a validade enviada pelo painel. A UI envia ISO com fuso
+ * (`new Date(datetime-local).toISOString()`, no fuso do navegador). Um valor
+ * "nu" de datetime-local (sem fuso) é interpretado em America/Bahia
+ * (UTC-3 fixo, sem horário de verão desde 2019), nunca no fuso do servidor.
+ */
+export function parseRedeemBy(value: unknown): Date | null {
+  if (value == null || value === "") return null;
+  const text = String(value).trim();
+  const naive = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(text);
+  const date = new Date(naive ? `${text.length === 16 ? `${text}:00` : text}-03:00` : text);
+  return Number.isFinite(date.getTime()) ? date : new Date(Number.NaN);
 }
 
 export async function POST(request: NextRequest) {
@@ -39,14 +56,15 @@ export async function POST(request: NextRequest) {
     const percentOff = body.percentOff === "" || body.percentOff == null ? null : Number(body.percentOff);
     const amountOff = body.amountOff === "" || body.amountOff == null ? null : Number(body.amountOff);
     const maxRedemptions = body.maxRedemptions === "" || body.maxRedemptions == null ? null : Number(body.maxRedemptions);
-    const redeemBy = body.redeemBy ? new Date(String(body.redeemBy)) : null;
+    // amountOff continua em centavos na API (inteiro); a UI pede em reais e converte.
+    const redeemBy = parseRedeemBy(body.redeemBy);
 
     // Promotion Code do Stripe aceita letras, dígitos e hífen (sem
     // sublinhado); validar aqui evita criar cupom que nunca seria digitável.
     if (!/^[A-Z0-9-]{3,64}$/.test(code)) return NextResponse.json({ error: "Use um código com 3 a 64 caracteres alfanuméricos ou hífen." }, { status: 400 });
     if ((percentOff == null) === (amountOff == null)) return NextResponse.json({ error: "Informe percentual ou valor fixo, mas não os dois." }, { status: 400 });
     if (percentOff != null && (!Number.isFinite(percentOff) || percentOff <= 0 || percentOff > 100)) return NextResponse.json({ error: "O percentual deve estar entre 0,01 e 100." }, { status: 400 });
-    if (amountOff != null && (!Number.isInteger(amountOff) || amountOff < 50)) return NextResponse.json({ error: "O valor fixo deve ser informado em centavos inteiros e ter no mínimo 50 centavos." }, { status: 400 });
+    if (amountOff != null && (!Number.isInteger(amountOff) || amountOff < 50)) return NextResponse.json({ error: "O valor fixo deve ser de pelo menos R$ 0,50." }, { status: 400 });
     if (maxRedemptions != null && (!Number.isInteger(maxRedemptions) || maxRedemptions < 1)) return NextResponse.json({ error: "O limite de resgates deve ser um inteiro positivo." }, { status: 400 });
     if (redeemBy && (!Number.isFinite(redeemBy.getTime()) || redeemBy.getTime() <= Date.now())) return NextResponse.json({ error: "A data de expiração deve estar no futuro." }, { status: 400 });
 
@@ -102,7 +120,7 @@ export async function POST(request: NextRequest) {
         createdBy: user.id,
       }).returning();
 
-      return NextResponse.json({ coupon: created, stripePromotionCodeId }, { status: 201 });
+      return NextResponse.json({ coupon: created, stripePromotionCodeId, synchronized: stripePromotionCodeId !== null }, { status: 201 });
     } catch (creationError) {
       // Rollback do que já foi criado no Stripe, sem adotar registro alheio
       // nem registrar o código privado em log.

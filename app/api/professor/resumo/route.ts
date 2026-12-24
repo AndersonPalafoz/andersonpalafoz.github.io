@@ -2,6 +2,7 @@ import { isAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { desc, eq, sql } from "drizzle-orm";
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { getTeacherManagedCourseIds } from "@/lib/course-access";
 import { db, getUserByEmail } from "@/lib/db";
 import { materialComments, materials, users, externalClasses, externalClassGrades, courses } from "@/drizzle/schema";
 
@@ -20,7 +21,7 @@ export async function GET() {
     }
 
     const [courseRows, allComments] = await Promise.all([
-      db.select({ id: courses.id, instructor: courses.instructor }).from(courses).catch(() => []),
+      db.select({ id: courses.id }).from(courses).catch(() => []),
       db.select({ 
         id: materialComments.id, 
         content: materialComments.content, 
@@ -39,9 +40,15 @@ export async function GET() {
         .catch(() => []),
     ]);
 
+    // Escopo só por vínculo explícito (auditoria A4): dono/atribuído de
+    // oferta do curso. Nunca pelo nome do instrutor (editável no perfil) nem
+    // pelo nome fixo do dono da plataforma — isso entregava os comentários
+    // pendentes (com nome/e-mail do aluno) de todos os cursos a qualquer
+    // professor. Sem vínculo, nenhum comentário de curso (fail closed).
     const visibleCourseIds = new Set(
-      (isAdminRole(user.role) ? courseRows : courseRows.filter((course) => course.instructor === "Anderson Palafoz" || course.instructor === user.name))
-        .map((course) => course.id)
+      isAdminRole(user.role)
+        ? courseRows.map((course) => course.id)
+        : await getTeacherManagedCourseIds(user.id),
     );
 
     const pendingQuestions = allComments.filter((comment) => 

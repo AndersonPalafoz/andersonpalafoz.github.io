@@ -77,10 +77,10 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={exportCSV} variant="outline" className="h-10 gap-2">
+      <Button onClick={exportCSV} disabled={students.length === 0} title={students.length === 0 ? "Nada para exportar ainda" : undefined} variant="outline" className="h-10 gap-2 disabled:opacity-50">
         <Download size={16} className="text-primary" /> Exportar CSV
       </Button>
-      <Button onClick={exportPDF} className="h-10 gap-2 bg-primary text-white hover:bg-primary/90">
+      <Button onClick={exportPDF} disabled={students.length === 0} title={students.length === 0 ? "Nada para exportar ainda" : undefined} className="h-10 gap-2 bg-primary text-white hover:bg-primary/90 disabled:opacity-50">
         <FileText size={16} /> Exportar PDF
       </Button>
     </div>

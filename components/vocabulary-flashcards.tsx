@@ -86,7 +86,7 @@ export function VocabularyFlashcards() {
       </div>
       <p className="text-base text-muted-foreground" aria-live="polite">
         {due.length > 0
-          ? `${due.length} palavra(s) para revisar hoje.`
+          ? due.length === 1 ? "1 palavra para revisar hoje." : `${due.length} palavras para revisar hoje.`
           : "Nenhuma revisão para hoje. Volte amanhã."}{" "}
         A lista fica neste aparelho; na aula, salvar também anexa à sua
         anotação da aula.

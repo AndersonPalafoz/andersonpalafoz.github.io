@@ -172,7 +172,7 @@ export default function DiretorioAlunosPage() {
         toast.success("Preview pronto: nada foi gravado ainda.");
       } else {
         toast.success(
-          `Importação concluída: ${data.imported} importado(s), ${data.updated} já existente(s), ${data.skipped} ignorado(s).`,
+          `Importação concluída: ${data.imported} ${data.imported === 1 ? "importado" : "importados"}, ${data.updated} ${data.updated === 1 ? "já existente" : "já existentes"}, ${data.skipped} ${data.skipped === 1 ? "ignorado" : "ignorados"}.`,
         );
         setPreview(null);
         setImportRows([]);
@@ -225,7 +225,7 @@ export default function DiretorioAlunosPage() {
               <select className={`${input} mt-1`} value={turma} onChange={(event) => setTurma(event.target.value)}>
                 <option value="">Todas as turmas</option>
                 {turmas.map((option) => (
-                  <option key={option.key} value={option.key}>{option.label} · {option.studentCount} aluno(s)</option>
+                  <option key={option.key} value={option.key}>{option.label} · {option.studentCount} {option.studentCount === 1 ? "aluno" : "alunos"}</option>
                 ))}
               </select>
             </label>
@@ -273,7 +273,7 @@ export default function DiretorioAlunosPage() {
         </section>
 
         <section className={card} aria-labelledby="lista">
-          <h2 id="lista" className="text-2xl font-bold">Alunos ({students.length})</h2>
+          <h2 id="lista" className="text-2xl font-bold">Alunos ({loading || error ? "—" : students.length})</h2>
           {loading ? (
             <p className="mt-3 flex items-center gap-2 text-base" role="status" aria-busy="true">
               <Loader2 className="animate-spin" size={20} aria-hidden="true" /> Carregando alunos…
@@ -330,12 +330,18 @@ export default function DiretorioAlunosPage() {
               <div key={dataset} className="space-y-2">
                 <p className="text-base font-bold">{label}</p>
                 <div className="flex gap-2">
-                  <a href={exportUrl(dataset, "csv")} className={`${ghostButton} flex-1`}>
-                    <Download size={18} aria-hidden="true" /> CSV
-                  </a>
-                  <a href={exportUrl(dataset, "xlsx")} className={`${ghostButton} flex-1`}>
-                    <Download size={18} aria-hidden="true" /> XLSX
-                  </a>
+                  {(["csv", "xlsx"] as const).map((format) => {
+                    const empty = loading || Boolean(error) || (dataset === "turmas" ? turmas.length === 0 : students.length === 0);
+                    return empty ? (
+                      <button key={format} type="button" disabled title="Nada para exportar com os filtros atuais" className={`${ghostButton} flex-1 cursor-not-allowed opacity-50`}>
+                        <Download size={18} aria-hidden="true" /> {format.toUpperCase()}
+                      </button>
+                    ) : (
+                      <a key={format} href={exportUrl(dataset, format)} className={`${ghostButton} flex-1`}>
+                        <Download size={18} aria-hidden="true" /> {format.toUpperCase()}
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -382,7 +388,7 @@ export default function DiretorioAlunosPage() {
           </div>
           {importFileName && (
             <p className="mt-3 text-base">
-              Arquivo: <strong className="break-all">{importFileName}</strong> · {importRows.length} linha(s) lida(s)
+              Arquivo: <strong className="break-all">{importFileName}</strong> · {importRows.length} {importRows.length === 1 ? "linha lida" : "linhas lidas"}
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
@@ -397,7 +403,7 @@ export default function DiretorioAlunosPage() {
           {preview && (
             <div className="mt-5 space-y-3">
               <p className="text-base font-bold">
-                Preview: {preview.validCount} linha(s) válida(s), {preview.errorCount} erro(s). Nada foi gravado ainda.
+                Preview: {preview.validCount} {preview.validCount === 1 ? "linha válida" : "linhas válidas"}, {preview.errorCount} {preview.errorCount === 1 ? "erro" : "erros"}. Nada foi gravado ainda.
               </p>
               {preview.errors.length > 0 && (
                 <ul className="space-y-1 text-base font-semibold text-primary">

@@ -42,8 +42,8 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
   const groupWidth = data.length > 0 ? chartWidth / data.length : chartWidth;
 
   return (
-    <div className="w-full min-w-0 overflow-x-auto py-2" tabIndex={0} role="img" aria-label={`Gráfico de matrículas e cursos criados por mês: ${data.map((item) => `${item.month}, ${item.enrollments} matrícula(s), ${item.coursesCreated || 0} curso(s)`).join("; ")}`}>
-      <div className="min-w-[45rem]">
+    <div className="w-full min-w-0 py-2" tabIndex={0} role="img" aria-label={`Gráfico de matrículas e cursos criados por mês: ${data.map((item) => `${item.month}, ${item.enrollments} matrícula(s), ${item.coursesCreated || 0} curso(s)`).join("; ")}`}>
+      <div className="min-w-0">
         <svg viewBox={`0 0 ${chartWidth} ${chartHeight + 40}`} className="block w-full max-w-full h-auto">
           <line x1="0" y1={chartHeight} x2={chartWidth} y2={chartHeight} stroke="currentColor" className="text-border" strokeWidth="1" />
           {data.map((item, index) => {
@@ -94,6 +94,19 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
             <span className="w-3.5 h-3.5 rounded-md bg-muted-foreground inline-block shadow-xs" /> Cursos Criados
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+
+function AdminGroupHeading({ step, title, description }: { step: string; title: string; description: string }) {
+  return (
+    <div className="flex min-w-0 items-start gap-3">
+      <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0B1F3A] text-base font-black text-white">{step}</span>
+      <div className="min-w-0">
+        <h2 className="break-words text-xl font-black leading-tight text-foreground sm:text-2xl">{title}</h2>
+        <p className="mt-1 break-words text-base leading-6 text-muted-foreground">{description}</p>
       </div>
     </div>
   );
@@ -234,6 +247,14 @@ export default function AdminDashboardPage() {
           </div>
         </section>
 
+        <nav aria-label="Ir para uma área do painel" className="flex min-w-0 flex-wrap gap-2">
+          {[["#admin-atencao", "Atenção"], ["#admin-pessoas", "Pessoas e acessos"], ["#admin-ensino", "Ensino"], ...(superadmin ? [["#admin-comercio", "Comércio"]] : []), ["#admin-sistema", "Sistema"]].map(([href, label]) => (
+            <a key={href} href={href} className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 text-base font-black text-foreground transition hover:border-[#B5121B]/50 hover:text-[#B5121B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] dark:hover:text-brand-300">{label}</a>
+          ))}
+        </nav>
+
+        <section id="admin-atencao" aria-label="Atenção e pendências" className="min-w-0 scroll-mt-24 space-y-4 sm:space-y-6">
+          <AdminGroupHeading step="1" title="Atenção e pendências" description="Primeiro o que espera decisão sua: próximo passo, filas e moderação." />
         {proximoPasso && (
           <section aria-label="Seu próximo passo" className="flex min-w-0 flex-col gap-4 rounded-lg border-l-8 border-l-[#B5121B] on-brand bg-[#0B1F3A] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="min-w-0">
@@ -248,10 +269,25 @@ export default function AdminDashboardPage() {
         )}
 
         <AdminActionCenter />
-        {superadmin && <SuperadminControlCenter />}
-        <AdminCapabilityMap isSuperadmin={superadmin} />
         <AdminModerationHub />
+        </section>
 
+        <section id="admin-pessoas" aria-label="Pessoas e acessos" className="min-w-0 scroll-mt-24 space-y-4 sm:space-y-6">
+          <AdminGroupHeading step="2" title="Pessoas e acessos" description="Encontre uma pessoa ou curso sem sair do painel." />
+          <div className="space-y-4 rounded-lg p-4 surface-card sm:p-8">
+            <h2 className="text-xl font-black text-foreground flex items-center gap-2">
+              <Users className="text-primary" size={22} />
+              Busca Administrativa Rápida
+            </h2>
+            <p className="text-base text-muted-foreground">
+              Encontre alunos, professores e registros por nome, CPF ou e-mail instantaneamente.
+            </p>
+            <AdminSearchWidget />
+          </div>
+        </section>
+
+        <section id="admin-ensino" aria-label="Ensino" className="min-w-0 scroll-mt-24 space-y-4 sm:space-y-6">
+          <AdminGroupHeading step="3" title="Ensino" description="Números da operação e evolução mês a mês." />
         {/* Cards de KPIs em estilo alinhado com a área do aluno */}
         <StudentStyleDashboardStats
           coursesCount={stats?.totalCourses || 0}
@@ -263,9 +299,7 @@ export default function AdminDashboardPage() {
           contextDescription="Monitore o crescimento acadêmico e acesse rapidamente as operações que exigem atenção."
         />
 
-        {/* Monitor de Vendas / Stripe & Matrículas */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-          <div className="order-2 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-1 lg:col-span-2">
+          <div className="space-y-4 rounded-lg p-4 surface-card sm:p-8">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2">
               <BarChart3 className="text-primary" size={22} />
               Evolução de Matrículas e Cursos Criados
@@ -283,20 +317,10 @@ export default function AdminDashboardPage() {
               <MonthlyActivityChart data={stats?.monthlyActivity || []} />
             )}
           </div>
+        </section>
 
-          <div className="order-1 space-y-4 rounded-lg p-4 surface-card sm:p-8 lg:order-2">
-            <h2 className="text-xl font-black text-foreground flex items-center gap-2">
-              <Users className="text-primary" size={22} />
-              Busca Administrativa Rápida
-            </h2>
-            <p className="text-base text-muted-foreground">
-              Encontre alunos, professores e registros por nome, CPF ou e-mail instantaneamente.
-            </p>
-            <AdminSearchWidget />
-          </div>
-        </div>
-
-        {superadmin && <div className="surface-card p-4 sm:p-8 rounded-lg space-y-4">
+        {superadmin && <AdminGroupHeading step="4" title="Comércio" description="Vendas, faturamento e matrículas pagas." />}
+        {superadmin && <div id="admin-comercio" className="surface-card scroll-mt-24 p-4 sm:p-8 rounded-lg space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Award className="text-brand-600" size={22} /> Monitor de Comércio e Faturamento</h2>
             <span className="rounded-lg bg-brand-50 px-3 py-1 text-base font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/40 dark:text-brand-100">Exclusivo</span>
@@ -308,6 +332,17 @@ export default function AdminDashboardPage() {
             topSellingCourses: [], recentPurchases: [], recentEnrollments: []
           }} />
         </div>}
+
+        <section id="admin-sistema" aria-label="Sistema e papéis" className="min-w-0 scroll-mt-24 space-y-4 sm:space-y-6">
+          <AdminGroupHeading step={superadmin ? "5" : "4"} title="Sistema e papéis" description="Controles exclusivos e o mapa de quem pode fazer o quê — referência, não tarefa do dia." />
+        {superadmin && <SuperadminControlCenter />}
+          <details className="group min-w-0 rounded-lg border border-border bg-card">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-black text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]"><span>Mapa de capacidades por papel (referência)</span><span aria-hidden="true" className="text-base font-black text-[#B5121B] transition group-open:rotate-45 dark:text-brand-300">+</span></summary>
+            <div className="border-t border-border p-3 sm:p-4">
+              <AdminCapabilityMap isSuperadmin={superadmin} />
+            </div>
+          </details>
+        </section>
       </div>
     </div>
   );

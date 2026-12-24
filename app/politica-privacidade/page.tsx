@@ -24,7 +24,8 @@ const sections: Section[] = [
     title: "2. Dados de Identificação e de conta",
     paragraphs: ["Coletamos apenas o necessário para prestar o serviço educacional e gerenciar a sua conta:"],
     bullets: [
-      "Dados de Identificação e contato: nome, nome social (se você informar), e-mail, telefone/WhatsApp, cidade/localização e uma breve bio, quando preenchidos no perfil.",
+      "Dados de Identificação e contato: nome, nome social (se você informar), e-mail, telefone/WhatsApp, cidade/localização e uma breve bio, quando preenchidos no perfil. O telefone é usado para contato sobre aulas, horários e pagamentos, e não é exibido para outros alunos.",
+      "Data de nascimento, somente quando ela for informada em cadastro, matrícula, ficha de turma ou importação de lista feita pela escola/professor. Ela serve para identificar o aluno, confirmar faixa etária e organizar turmas e certificados; se a data estiver errada ou não for mais necessária, você ou o responsável pode pedir correção ou exclusão.",
       "Foto de perfil (avatar), se você enviar uma.",
       "CPF, somente se você optar por preencher esse campo opcional do perfil. Ele aparece mascarado na tela, pode ser apagado por você a qualquer momento e não é exibido para outros alunos.",
       "Dados de acesso: se você entra com a conta Google, recebemos do Google o nome, o e-mail e a foto associados à conta, para identificar você; a sua senha do Google nunca é recebida por este site. Se você entra com e-mail e senha do próprio site, a senha fica guardada apenas de forma criptografada (hash), nunca em texto legível.",
@@ -40,6 +41,8 @@ const sections: Section[] = [
       "gravações e transcrições de Speaking (detalhes na seção 6);",
       "pontos, medalhas e sequência de estudos (gamificação). Seu nome, pontos e medalhas podem aparecer no ranking visível somente para alunos aprovados matriculados nos mesmos cursos que você; o ranking não é público na internet;",
       "mensagens enviadas pelo formulário de contato, pelo sistema de mensagens da plataforma e participações em fóruns, quando houver;",
+      "suas anotações de aula e, separadamente, anotações administrativas e pedagógicas registradas pelo professor ou pela administração sobre matrícula, turma, frequência, pagamento, certificado e acompanhamento. Se uma anotação sua for excluída pela administração, fica registrado quem excluiu e quando, para você saber o que aconteceu;",
+      "exportações internas em CSV ou planilha feitas pelo professor/administração para organizar alunos, presença, notas e turmas. Nessas exportações podem sair nome, e-mail, turma, presença, nota e feedback — inclusive de atividade de Speaking quando ela tiver nota/feedback. O áudio de Speaking e a transcrição não vão nesses arquivos CSV/planilha, e o CPF não sai na exportação geral de usuários;",
       "respostas do teste de nível e do pedido de aula experimental, para indicar o formato adequado e responder ao seu contato.",
     ],
   },
@@ -69,7 +72,7 @@ const sections: Section[] = [
     paragraphs: [
       "O microfone só é acessado quando você toca em gravar, e o navegador pede a sua permissão. Antes de enviar, você pode ouvir a prévia, regravar ou descartar; a página de treino livre não envia nem salva gravação alguma. Ao tocar em enviar, a gravação e a transcrição, quando houver, ficam guardadas em armazenamento privado.",
       "A gravação enviada só pode ser ouvida por você, pelo professor responsável e pela administração autorizada, por meio de links temporários que expiram; ela não é pública, não é usada para publicidade e não é enviada para serviço externo de análise de voz. A avaliação é do professor: não há nota automática inventada pelo sistema. O professor também pode responder com um áudio de feedback, guardado da mesma forma privada.",
-      "Você pode excluir suas gravações no histórico da atividade de Speaking ou pedir a exclusão pelos canais de contato. Para aluno menor de idade, o envio de gravações faz parte das atividades autorizadas pelo responsável legal (seção 8).",
+      "Você pode excluir suas gravações no histórico da atividade de Speaking ou pedir a exclusão pelos canais de contato. Para aluno menor de idade, o envio de gravações faz parte das atividades autorizadas pelo responsável legal (seção 8). Em exportação CSV/planilha de notas, pode sair apenas o registro acadêmico da atividade (título, nota/status, data e feedback do professor); a gravação em si e a transcrição não são incluídas nesse arquivo.",
     ],
   },
   {
@@ -114,8 +117,8 @@ const sections: Section[] = [
   {
     title: "11. Por quanto tempo guardamos (retenção)",
     paragraphs: [
-      "Guardamos seus dados enquanto a sua conta estiver ativa e enquanto forem necessários para as aulas, o acompanhamento pedagógico e o cumprimento do contrato. Registros de pagamento, certificado e outros documentos que a lei manda conservar podem ser mantidos pelo prazo exigido para fins fiscais, contábeis e de defesa de direitos, mesmo depois do encerramento da conta, com acesso restrito.",
-      "Gravações de Speaking e textos de atividades ficam enquanto forem úteis ao acompanhamento do aluno, até você excluí-los ou até a exclusão da conta. Ainda não há um prazo único e definitivo de retenção para todos os tipos de dado; quando ele for definido, será publicado nesta política. Enquanto isso, você pode pedir a exclusão a qualquer momento, como explicado na próxima seção.",
+      "Guardamos seus dados enquanto a sua conta estiver ativa e enquanto forem necessários para as aulas, o acompanhamento pedagógico e o cumprimento do contrato. Registros de pagamento (inclusive os identificadores e comprovantes recebidos do Stripe/Pix), certificado e outros documentos que a lei manda conservar podem ser mantidos pelo período necessário para fins fiscais, contábeis e de defesa de direitos, mesmo depois do encerramento da conta, com acesso restrito. Não prometemos aqui um prazo único para esses registros, porque ele depende do tipo de documento e da obrigação aplicável; em um pedido de exclusão, analisamos o seu caso, excluímos o que pode ser excluído e explicamos o que precisar ficar guardado e por quê, respeitados os seus direitos na LGPD.",
+      "Gravações de Speaking, transcrições, textos de atividades, CPF/telefone/data de nascimento informados e anotações administrativas ficam enquanto forem úteis ao acompanhamento do aluno e à administração das aulas, até você pedir a exclusão ou até a exclusão da conta, conforme a análise do pedido. Ainda não há um prazo único e definitivo de retenção para todos os tipos de dado; quando ele for definido, será publicado nesta política. Enquanto isso, você pode pedir acesso, correção ou exclusão a qualquer momento, como explicado na próxima seção, e respondemos indicando o que foi excluído e o que, se for o caso, precisa ser mantido por obrigação legal ou defesa de direitos.",
     ],
   },
   {

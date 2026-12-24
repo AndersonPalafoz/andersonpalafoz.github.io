@@ -4,7 +4,7 @@ import { requireSuperAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { adminAuditLogs } from "@/drizzle/schema";
 
-const ACTIONS = ["approve", "reject", "role_change", "soft_delete", "restore", "create"] as const;
+const ACTIONS = ["approve", "reject", "role_change", "soft_delete", "restore", "create", "payment_link_purchase"] as const;
 
 function extractOfferId(details: string | null) {
   if (!details) return null;

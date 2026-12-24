@@ -56,7 +56,7 @@ type NavigationItem = {
 // Reorganização Fase 2A por tarefa (23/12/2026): mesma lista de rotas,
 // agrupada pelo que a pessoa veio fazer — começar, estudar, conta/conquistas.
 const studentStartItems: NavigationItem[] = [
-  { href: "/dashboard", label: "Início", icon: BookOpen, exact: true },
+  { href: "/dashboard", label: "Minha área", mobileLabel: "Painel", icon: BookOpen, exact: true },
   { href: "/dashboard/atividades", label: "Atividades", mobileLabel: "Tarefas", icon: CheckSquare },
   { href: "/dashboard/calendario", label: "Calendário", mobileLabel: "Agenda", icon: Calendar },
   { href: "/dashboard/speaking", label: "Prática de speaking", icon: Mic },
@@ -119,7 +119,6 @@ const adminTodayItems: NavigationItem[] = [
 
 const adminTeachingItems: NavigationItem[] = [
   { href: "/admin/cursos", label: "Cursos", icon: BookOpen },
-  { href: "/professor/turmas-internas", label: "Turmas internas", icon: Layers3 },
   { href: "/admin/aulas", label: "Aulas e materiais de apoio", icon: BookOpen },
   { href: "/admin/materiais", label: "Materiais", icon: Library },
   { href: "/admin/avaliacoes", label: "Provas e questões", icon: ClipboardCheck },
@@ -213,6 +212,7 @@ export default function DashboardLayout({
   initialAvatarUrl?: string | null;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [currentHash, setCurrentHash] = useState("");
   const [wishlistCount, setWishlistCount] = useState(0);
   const [wishlistPulse, setWishlistPulse] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(initialAvatarUrl);
@@ -358,10 +358,21 @@ export default function DashboardLayout({
 
   const tourPanelRef = useModalA11y(showTour, closeTour);
 
-  const isActive = (href: string, exact?: boolean) =>
-    exact
-      ? pathname === href
-      : pathname === href || Boolean(pathname?.startsWith(href + "/"));
+  useEffect(() => {
+    const syncHash = () => setCurrentHash(window.location.hash);
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [pathname]);
+
+  const isActive = (href: string, exact?: boolean) => {
+    const [hrefPath, hrefHash] = href.split("#");
+    if (hrefHash) return pathname === hrefPath && currentHash === `#${hrefHash}`;
+    if (hrefPath === "/dashboard/perfil" && currentHash === "#medals-title") return false;
+    return exact
+      ? pathname === hrefPath
+      : pathname === hrefPath || Boolean(pathname?.startsWith(hrefPath + "/"));
+  };
 
   const actualRole = getEffectiveRole({ email: session?.user?.email, role: session?.user?.role });
   const canTeach = visibleRole === "professor" || visibleRole === "admin" || visibleRole === "superadmin";
@@ -385,7 +396,7 @@ export default function DashboardLayout({
     ...(visibleRole === "superadmin" ? [{ label: "Superadministração", items: superadminNavItems }] : []),
   ];
   const allNavItems = sections.flatMap((section) => section.items);
-  const activeTitle = allNavItems.find(item => isActive(item.href, item.exact))?.label || "Minha Área";
+  const activeTitle = [...allNavItems, ...publicNavItems].find(item => isActive(item.href, item.exact))?.label || "Minha Área";
   const shortRoleLabel = visibleRole === "superadmin" ? "Superadmin" : roleLabel(visibleRole);
   const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-700 text-white" : "bg-success-600 text-white";
   const pickNav = (items: NavigationItem[], hrefs: string[]) =>

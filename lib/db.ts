@@ -552,11 +552,20 @@ export async function updateCourse(id: number, data: Partial<CourseWriteData>) {
     unitPassingAverages,
     ...courseData
   } = data;
+  // Preço alterado invalida o Price do Stripe: sem isso o checkout cobra o
+  // valor antigo enquanto o site exibe o novo. O próximo checkout cria um
+  // Price novo a partir do preço atual (ensureCoursePrice).
+  let invalidateStripePrice = false;
+  if (price !== undefined) {
+    const current = await db.query.courses.findFirst({ where: eq(schema.courses.id, id) });
+    invalidateStripePrice = Boolean(current?.stripePriceId) && Math.round(Number(current?.price || 0) * 100) !== Math.round(price * 100);
+  }
   return await db
     .update(schema.courses)
     .set({
       ...courseData,
       ...(price !== undefined ? { price: price.toFixed(2) } : {}),
+      ...(invalidateStripePrice ? { stripePriceId: null } : {}),
       ...(googleDriveLinks !== undefined
         ? {
             googleDriveLinks:
@@ -691,6 +700,14 @@ export async function updateMaterial(
     if (key in data) allowed[key] = data[key];
   }
   if (allowed.audience === "professor") allowed.isPublic = false;
+  // Preço avulso alterado (ou removido) invalida o Price do Stripe, pelo
+  // mesmo motivo dos cursos: checkout não pode cobrar o valor antigo.
+  if ("price" in allowed) {
+    const current = await db.query.materials.findFirst({ where: eq(schema.materials.id, id) });
+    const currentCents = current?.price == null ? null : Math.round(Number(current.price) * 100);
+    const nextCents = allowed.price == null ? null : Math.round(Number(allowed.price) * 100);
+    if (current?.stripePriceId && currentCents !== nextCents) allowed.stripePriceId = null;
+  }
   return await db
     .update(schema.materials)
     .set({

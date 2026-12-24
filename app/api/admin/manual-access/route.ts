@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, asc, desc, eq, gt, ilike, isNull, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, isNull, or } from "drizzle-orm";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
 import { displayGrantReason, manualAccessSource } from "@/lib/manual-access";
@@ -85,7 +85,28 @@ export async function GET(request: NextRequest) {
       reason: displayGrantReason(grant.reason),
     }));
 
-    return NextResponse.json({ grants, users: studentRows, courses: courseRows, materials: materialRows });
+    // Diagnóstico do estado vazio: sem estas contagens, "nenhum curso"
+    // tanto pode ser catálogo todo gratuito quanto erro de carga, e a
+    // tela não tinha como explicar a diferença para o superadmin.
+    const [grantTotal, studentTotal, courseTotal, materialTotal] = await Promise.all([
+      db.select({ total: count() }).from(manualAccessGrants),
+      db.select({ total: count() }).from(users).where(and(isNull(users.deletedAt), eq(users.approvalStatus, "approved"), eq(users.role, "user"))),
+      db.select({ total: count() }).from(courses).where(isNull(courses.deletedAt)),
+      db.select({ total: count() }).from(materials).where(and(isNull(materials.deletedAt), eq(materials.isPublic, false))),
+    ]);
+    const meta = {
+      grantsTotal: grantTotal[0]?.total ?? 0,
+      grantsShown: grants.length,
+      grantsLimit: 100,
+      eligibleStudentsTotal: studentTotal[0]?.total ?? 0,
+      coursesTotal: courseTotal[0]?.total ?? 0,
+      paidCoursesTotal: courseRows.length,
+      nonPublicMaterialsTotal: materialTotal[0]?.total ?? 0,
+      materialsShown: materialRows.length,
+      materialsLimit: 300,
+    };
+
+    return NextResponse.json({ grants, users: studentRows, courses: courseRows, materials: materialRows, meta });
   } catch (error) {
     console.error("Erro ao carregar concessões manuais de acesso:", error);
     return NextResponse.json({ error: "Não foi possível carregar as concessões de acesso." }, { status: 500 });

@@ -9,6 +9,7 @@ import { useModalA11y } from "@/components/use-modal-a11y";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { escapeCsvCell } from "@/lib/csv";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface Course {
   id: number;
@@ -35,6 +36,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
     isOpen: false,
   });
   const deletePanelRef = useModalA11y(deleteModal.isOpen, () => setDeleteModal({ isOpen: false }));
+  const [pendingSoftDelete, setPendingSoftDelete] = useState<{ id: number; title: string; impactMessage?: string } | null>(null);
 
   useEffect(() => {
     if (openMenuId === null && statusDropdownId === null) return;
@@ -87,11 +89,18 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
     }
   };
 
-  const handleSoftDelete = async (id: number, title: string) => {
+  const handleSoftDelete = async (id: number, title: string, confirmImpact = false) => {
     try {
       setActionLoading(id);
-      const res = await fetch(`/api/admin/courses?id=${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Falha ao mover para a lixeira.");
+      const res = await fetch(`/api/admin/courses?id=${id}${confirmImpact ? "&confirmImpact=true" : ""}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data?.code === "COURSE_TRASH_CONFIRM_IMPACT") {
+          setPendingSoftDelete({ id, title, impactMessage: data.error });
+          return;
+        }
+        throw new Error(data?.error || "Falha ao mover para a lixeira.");
+      }
       
       const removedCourse = courses.find((c) => c.id === id);
       setCourses((prev) => prev.filter((c) => c.id !== id));
@@ -129,7 +138,10 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
     try {
       setActionLoading(id);
       const res = await fetch(`/api/admin/courses?id=${id}&permanent=true`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Falha ao excluir permanentemente o curso.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.error || "Falha ao excluir permanentemente o curso.");
+      }
       setCourses((prev) => prev.filter((c) => c.id !== id));
       toast.success(`Curso "${title}" excluído permanentemente do sistema.`);
     } catch (error) {
@@ -263,6 +275,8 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
           <Button
             variant="outline"
             size="sm"
+            disabled={filteredCourses.length === 0}
+            title={filteredCourses.length === 0 ? "Nada para exportar com os filtros atuais" : undefined}
             onClick={exportCSV}
             className="rounded-lg text-xs font-bold gap-1.5 border-border hover:bg-muted"
           >
@@ -271,6 +285,8 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
           <Button
             variant="outline"
             size="sm"
+            disabled={filteredCourses.length === 0}
+            title={filteredCourses.length === 0 ? "Nada para exportar com os filtros atuais" : undefined}
             onClick={exportPDF}
             className="rounded-lg text-xs font-bold gap-1.5 border-border hover:bg-muted"
           >
@@ -421,7 +437,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
                           <Edit2 size={13} className="text-brand-600" /> Alterar status do curso
                         </button>
                         <button
-                          onClick={() => void handleSoftDelete(course.id, course.title)}
+                          onClick={() => { setOpenMenuId(null); setPendingSoftDelete({ id: course.id, title: course.title }); }}
                           disabled={actionLoading === course.id}
                           role="menuitem" className="flex min-h-11 items-center gap-2 w-full px-3 py-2 text-base font-bold text-warn-700 dark:text-warn-300 hover:bg-warn-50 dark:hover:bg-warn-950/40 rounded-full transition text-left"
                         >
@@ -459,6 +475,17 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
         )}
       </div>
 
+      <ConfirmDialog
+        open={pendingSoftDelete !== null}
+        title="Enviar curso para a lixeira?"
+        description={pendingSoftDelete ? `${pendingSoftDelete.impactMessage ? `${pendingSoftDelete.impactMessage} ` : ""}O curso "${pendingSoftDelete.title}" sai do catálogo e quem está matriculado perde o acesso enquanto ele estiver na lixeira. Módulos, aulas e registros ficam guardados: dá para restaurar depois, e compra/certificado não são apagados por mover para a lixeira.` : ""}
+        confirmLabel={pendingSoftDelete?.impactMessage ? "Mover mesmo assim" : "Enviar para a lixeira"}
+        busyLabel="Enviando…"
+        busy={pendingSoftDelete !== null && actionLoading === pendingSoftDelete.id}
+        onCancel={() => setPendingSoftDelete(null)}
+        onConfirm={() => { const target = pendingSoftDelete; if (!target) return; const confirmed = Boolean(target.impactMessage); setPendingSoftDelete(null); void handleSoftDelete(target.id, target.title, confirmed); }}
+      />
+
       {/* Modal de Confirmação de Exclusão Definitiva */}
       {deleteModal.isOpen && (
         <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeleteModal({ isOpen: false }); }}>
@@ -468,7 +495,7 @@ export function ProfessorCoursesList({ initialCourses }: { initialCourses: Cours
               <h3 id="delete-course-title" className="text-lg font-black text-foreground">Exclusão Definitiva de Curso</h3>
             </div>
             <p id="delete-course-description" className="text-base text-muted-foreground leading-relaxed">
-              Tem certeza absoluta que deseja excluir permanentemente o curso <strong className="break-words text-foreground">&quot;{deleteModal.title}&quot;</strong>? Esta ação apagará todos os dados associados do banco de dados e não poderá ser desfeita.
+              Excluir definitivamente o curso <strong className="break-words text-foreground">&quot;{deleteModal.title}&quot;</strong>? Módulos e aulas dele somem junto e não dá para desfazer. Se houver matrícula, compra, cortesia ou certificado ligado ao curso, a exclusão definitiva fica bloqueada — nesse caso, use a lixeira, que é reversível.
             </p>
             <div className="flex flex-col-reverse gap-3 pt-4 border-t border-border sm:flex-row sm:items-center sm:justify-end">
               <Button

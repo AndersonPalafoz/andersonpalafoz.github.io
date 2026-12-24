@@ -38,6 +38,7 @@ export default function AdminAvaliacoesPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
   const [imageWidth, setImageWidth] = useState<string>("100%");
@@ -46,14 +47,17 @@ export default function AdminAvaliacoesPage() {
   const loadData = async () => {
     try {
       const [courseResponse, activityResponse] = await Promise.all([fetch("/api/courses", { cache: "no-store" }), fetch("/api/admin/activities", { cache: "no-store" })]);
-      const coursePayload = await courseResponse.json();
-      const activityPayload = await activityResponse.json();
+      const coursePayload = await courseResponse.json().catch(() => ({}));
+      const activityPayload = await activityResponse.json().catch(() => ({}));
       if (!courseResponse.ok) throw new Error(coursePayload.error || "Não foi possível carregar os cursos.");
       if (!activityResponse.ok) throw new Error(activityPayload.error || "Não foi possível carregar as avaliações.");
       setCourses(coursePayload.courses || []);
       setActivities(activityPayload.activities || []);
+      setLoadError(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível carregar a página.");
+      const message = error instanceof Error ? error.message : "Não foi possível carregar a página.";
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -80,7 +84,7 @@ export default function AdminAvaliacoesPage() {
       formData.append("file", file);
       formData.append("context", "assessment-image");
       const response = await fetch("/api/upload", { method: "POST", body: formData });
-      const payload = await response.json();
+      const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Não foi possível enviar a imagem.");
       setPendingImageUrl(payload.url);
       setImageWidth("100%");
@@ -111,7 +115,7 @@ export default function AdminAvaliacoesPage() {
     try {
       setSaving(true);
       const response = await fetch("/api/admin/activities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ courseId: Number(courseId), title, description, type, dueDate: dueDate || undefined }) });
-      const payload = await response.json();
+      const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Não foi possível salvar a avaliação.");
       toast.success("Prova ou atividade criada com conteúdo formatado.");
       setTitle(""); setCourseId(""); setDueDate("");
@@ -127,6 +131,11 @@ export default function AdminAvaliacoesPage() {
   return (
     <div className="min-h-screen bg-background pb-12">
       <header className="border-b border-border bg-card text-card-foreground"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Link href="/admin" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} /> Painel administrativo</Link><h1 className="text-3xl font-black tracking-tight text-foreground">Provas e atividades</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Eu crio as questões com formatação visual, imagens, vínculo com o curso e prazo de entrega.</p></div></header>
+      {loadError && (
+        <div role="alert" className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+          <p className="w-full rounded-lg border border-primary/25 bg-primary/5 p-4 text-base font-semibold text-primary">Não foi possível carregar cursos e avaliações: {loadError} Isso não quer dizer que não haja prova cadastrada, e salvar fica bloqueado até a lista carregar. <button type="button" onClick={() => void loadData()} className="ml-2 inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></p>
+        </div>
+      )}
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] sm:px-6">
         <form onSubmit={handleSave} className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6">
           <div className="mb-5"><p className="text-xs font-bold uppercase tracking-widest text-primary">Nova avaliação</p><h2 className="mt-1 text-xl font-black text-foreground">Editor de questão</h2></div>
@@ -139,11 +148,11 @@ export default function AdminAvaliacoesPage() {
               <div ref={editorRef} contentEditable suppressContentEditableWarning role="textbox" aria-label="Enunciado formatado da questão" data-placeholder="Escreva o enunciado, inclua exemplos, instruções, alternativas e imagens..." className="min-h-56 rounded-b-lg border border-border p-4 text-sm leading-7 outline-none focus:border-brand-500 focus:ring-2 focus:ring-primary/15 [&:empty]:before:text-muted-foreground [&:empty]:before:content-[attr(data-placeholder)]" />
               <p className="mt-2 text-xs text-muted-foreground">Imagens JPG, PNG, WEBP ou GIF de até 5 MB. Você poderá ajustar o tamanho antes de inserir.</p>
             </div>
-            <Button type="submit" disabled={saving || uploadingImage} className="h-11 w-full rounded-lg bg-primary font-bold text-white hover:bg-[#8F0E15]">{saving ? <Loader2 size={17} className="mr-2 animate-spin" /> : <Save size={17} className="mr-2" />} Salvar prova ou atividade</Button>
+            <Button type="submit" disabled={saving || uploadingImage || Boolean(loadError) || courses.length === 0} className="h-11 w-full rounded-lg bg-primary font-bold text-white hover:bg-[#8F0E15]">{saving ? <Loader2 size={17} className="mr-2 animate-spin" /> : <Save size={17} className="mr-2" />} Salvar prova ou atividade</Button>
           </div>
         </form>
 
-        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="mb-5"><p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Conteúdo publicado</p><h2 className="mt-1 text-xl font-black text-foreground">Avaliações recentes</h2></div><div className="space-y-3">{activities.map((activity) => <article key={activity.id} className="rounded-lg border border-border bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-black text-foreground">{activity.title}</h3><p className="mt-1 text-xs text-muted-foreground">{activity.courseTitle} · {activity.type}</p></div><span className="rounded-lg bg-primary/5 px-2.5 py-1 text-[11px] font-bold uppercase text-primary">{activity.dueDate ? `Prazo ${new Date(activity.dueDate).toLocaleDateString("pt-BR")}` : "Sem prazo"}</span></div><div className="prose prose-base mt-3 max-w-none break-words text-muted-foreground [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: safeActivityHtml(activity.description) }} /></article>)}{activities.length === 0 && <div className="empty-state">Nenhuma avaliação criada ainda.</div>}</div></section>
+        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="mb-5"><p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Conteúdo publicado</p><h2 className="mt-1 text-xl font-black text-foreground">Avaliações recentes</h2></div><div className="space-y-3">{activities.map((activity) => <article key={activity.id} className="rounded-lg border border-border bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-black text-foreground">{activity.title}</h3><p className="mt-1 text-xs text-muted-foreground">{activity.courseTitle} · {activity.type}</p></div><span className="rounded-lg bg-primary/5 px-2.5 py-1 text-[11px] font-bold uppercase text-primary">{activity.dueDate ? `Prazo ${new Date(activity.dueDate).toLocaleDateString("pt-BR")}` : "Sem prazo"}</span></div><div className="prose prose-base mt-3 max-w-none break-words text-muted-foreground [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: safeActivityHtml(activity.description) }} /></article>)}{activities.length === 0 && !loadError && <div className="empty-state">Nenhuma avaliação criada ainda.</div>}</div></section>
       </div>
 
       {pendingImageUrl && (

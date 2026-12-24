@@ -24,7 +24,7 @@ export default function PlanosPage() {
               title={
                 <>
                   Preços claros,
-                  <span className="text-primary dark:text-brand-300"> sem surpresa</span>
+                  <span className="text-[#FCA5A5]"> sem surpresa</span>
                 </>
               }
               lede="Preço aberto, do meu jeito: você vê formato, valor e condições antes de fechar. Material digital incluído, experimental gratuita antes de qualquer compromisso. Quer ser meu aluno? Fale comigo."

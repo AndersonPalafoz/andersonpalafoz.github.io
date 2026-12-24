@@ -70,14 +70,14 @@ function exportRows(records: StudentRecord[], dataset: Dataset): { headers: stri
   }
   return {
     headers: [
-      "aluno", "nome_social", "email", "telefone", "matricula", "status",
+      "aluno", "nome_social", "email", "matricula", "status",
       "turma", "tipo_curso", "presenca_percentual", "media_notas",
       "pagamento", "certificado_pendente", "ultima_atividade",
     ],
     rows: records.flatMap((record) => {
       if (!record.enrollments.length) {
         return [[
-          record.name, record.socialName, record.email, record.phone, record.studentIdNumber,
+          record.name, record.socialName, record.email, record.studentIdNumber,
           record.status, null, null, null, null, null,
           record.certificatePending ? "sim" : "não", record.lastActivityAt,
         ]];
@@ -86,7 +86,6 @@ function exportRows(records: StudentRecord[], dataset: Dataset): { headers: stri
         record.name,
         record.socialName,
         record.email,
-        record.phone,
         record.studentIdNumber,
         enrollment.status,
         enrollment.title,
@@ -104,7 +103,7 @@ function exportRows(records: StudentRecord[], dataset: Dataset): { headers: stri
 /**
  * Diretório da ficha única: lista deduplicada com filtros e exportação
  * CSV/XLSX (alunos, presença, notas, turmas). Escopo por vínculo do
- * professor; admin vê tudo.
+ * professor; admin vê tudo. Telefone não vai na exportação (M2).
  */
 export async function GET(request: NextRequest) {
   try {

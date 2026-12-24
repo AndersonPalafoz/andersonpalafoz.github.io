@@ -103,12 +103,18 @@ export default function NotesPage() {
             <p className="mt-2 text-muted-foreground dark:text-muted-foreground">Pesquise e organize observações feitas nas aulas.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={exportNotes} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-bold text-foreground hover:border-brand-500 hover:text-primary dark:border-border dark:text-muted-foreground">
+            <button type="button" onClick={exportNotes} disabled={loading || Boolean(loadError) || filtered.length === 0} title={filtered.length === 0 ? "Nada para exportar com a busca atual" : undefined} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-bold text-foreground hover:border-brand-500 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 dark:border-border dark:text-muted-foreground">
               <Download size={16} aria-hidden="true" /> Exportar texto
             </button>
-            <a href="/api/notes/export" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-[#8F0E15]">
-              <Download size={16} aria-hidden="true" /> Exportar PDF
-            </a>
+            {notes.length === 0 || loading || loadError ? (
+              <button type="button" disabled title="Nada para exportar ainda" className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white opacity-50">
+                <Download size={16} aria-hidden="true" /> Exportar PDF
+              </button>
+            ) : (
+              <a href="/api/notes/export" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-[#8F0E15]">
+                <Download size={16} aria-hidden="true" /> Exportar PDF
+              </a>
+            )}
           </div>
         </header>
 

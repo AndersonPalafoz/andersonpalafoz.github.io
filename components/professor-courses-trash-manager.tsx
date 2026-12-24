@@ -37,6 +37,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
   );
 
   const [trashError, setTrashError] = useState("");
+  const [trashLoaded, setTrashLoaded] = useState(false);
   const loadTrash = async () => {
     try {
       setLoadingTrash(true);
@@ -45,6 +46,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
       if (!res.ok) throw new Error(data?.error || "Erro ao carregar lixeira.");
       setTrash(Array.isArray(data) ? data : []);
       setTrashError("");
+      setTrashLoaded(true);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Erro ao carregar lixeira.";
       setTrashError(message);
@@ -53,12 +55,19 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
       setLoadingTrash(false);
     }
   };
-  const [pendingSoftDelete, setPendingSoftDelete] = useState<{ id: number; title: string } | null>(null);
-  const handleSoftDelete = async (id: number, title: string) => {
+  const [pendingSoftDelete, setPendingSoftDelete] = useState<{ id: number; title: string; impactMessage?: string } | null>(null);
+  const handleSoftDelete = async (id: number, title: string, confirmImpact = false) => {
     try {
       setActionLoading(id);
-      const res = await fetch(`/api/admin/courses?id=${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Erro ao enviar para a lixeira.");
+      const res = await fetch(`/api/admin/courses?id=${id}${confirmImpact ? "&confirmImpact=true" : ""}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data?.code === "COURSE_TRASH_CONFIRM_IMPACT") {
+          setPendingSoftDelete({ id, title, impactMessage: data.error });
+          return;
+        }
+        throw new Error(data?.error || "Erro ao enviar para a lixeira.");
+      }
       setCourses((prev) => prev.filter((c) => c.id !== id));
       toast.success(`Curso "${title}" enviado para a lixeira com sucesso!`);
       void loadTrash();
@@ -78,7 +87,10 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
         setActionLoading(id);
         if (permanent) {
           const res = await fetch(`/api/admin/courses?id=${id}&permanent=true`, { method: "DELETE" });
-          if (!res.ok) throw new Error("Falha ao excluir permanentemente.");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data?.error || "Falha ao excluir permanentemente.");
+          }
           setTrash((prev) => prev.filter((c) => c.id !== id));
           toast.success("Curso excluído permanentemente do sistema.");
         }
@@ -87,11 +99,11 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
           const results = await Promise.all(selectedIds.map((courseId) => fetch(`/api/admin/courses?id=${courseId}&permanent=true`, { method: "DELETE" })));
           if (results.some((res) => !res.ok)) throw new Error("Alguns cursos não puderam ser excluídos. Atualize a lixeira e tente de novo.");
           setTrash((prev) => prev.filter((c) => !selectedIds.includes(c.id)));
-          toast.success(`${selectedIds.length} cursos excluídos permanentemente.`);
+          toast.success(selectedIds.length === 1 ? "1 curso excluído permanentemente." : `${selectedIds.length} cursos excluídos permanentemente.`);
         } else {
           const results = await Promise.all(selectedIds.map((courseId) => fetch(`/api/admin/courses?id=${courseId}&restore=true`, { method: "DELETE" })));
           if (results.some((res) => !res.ok)) throw new Error("Alguns cursos não puderam ser restaurados. Atualize a lixeira e tente de novo.");
-          toast.success(`${selectedIds.length} cursos restaurados com sucesso!`);
+          toast.success(selectedIds.length === 1 ? "1 curso restaurado com sucesso!" : `${selectedIds.length} cursos restaurados com sucesso!`);
           window.location.reload();
         }
         setSelectedIds([]);
@@ -145,7 +157,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <h2 className="text-xl font-black text-foreground">Gestão e Lixeira de Cursos</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Envie cursos para a lixeira, restaure-os ou gerencie exclusões permanentes.</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Na lixeira, o curso sai do catálogo e o aluno matriculado perde o acesso, mas módulos e aulas ficam guardados para restaurar. Excluir definitivamente é outra ação, sem volta.</p>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" aria-pressed={activeTab === "active"} onClick={() => setActiveTab("active")}
@@ -159,7 +171,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
             }}
             className={`min-h-11 px-4 py-2 rounded-lg text-base font-bold transition flex items-center gap-1.5 ${activeTab === "trash" ? "bg-primary text-white shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
-            <Trash2 size={13} /> Lixeira ({trash.length})
+            <Trash2 size={13} /> Lixeira ({trashLoaded && !trashError ? trash.length : "—"})
           </button>
         </div>
       </div>
@@ -247,7 +259,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
           ) : filteredTrash.length === 0 ? (
             <div className="text-center py-10 space-y-2">
               <AlertCircle size={32} className="mx-auto text-muted-foreground opacity-50" />
-              <p className="text-sm text-muted-foreground">Nenhum curso encontrado na lixeira para os filtros aplicados.</p>
+              <p className="text-sm text-muted-foreground">{trash.length === 0 ? "A lixeira está vazia." : "Nenhum curso da lixeira corresponde à busca ou ao nível selecionado."}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -308,7 +320,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
               <h3 id="confirm-delete-course-title" className="text-lg font-black text-foreground">{confirmModal.permanent ? "Confirmação de Exclusão Permanente" : "Confirmar restauração"}</h3>
             </div>
             <p id="confirm-delete-course-description" className="text-base text-muted-foreground leading-relaxed">
-              {confirmModal.type === "single" ? `Tem certeza absoluta que deseja excluir permanentemente o curso "${confirmModal.title}"? Esta ação removerá todos os registros do banco de dados e não poderá ser desfeita.` : confirmModal.permanent ? `Tem certeza absoluta que deseja excluir permanentemente os ${selectedIds.length} cursos selecionados? Esta ação não poderá ser desfeita.` : `Restaurar os ${selectedIds.length} cursos selecionados para a lista de cursos ativos?`}
+              {confirmModal.type === "single" ? `Excluir definitivamente o curso "${confirmModal.title}"? Módulos e aulas dele somem junto e não dá para desfazer. Se houver matrícula, compra, cortesia ou certificado ligado a ele, a exclusão fica bloqueada e o curso continua na lixeira.` : confirmModal.permanent ? `Excluir definitivamente ${selectedIds.length === 1 ? "o curso selecionado" : `os ${selectedIds.length} cursos selecionados`}? Não dá para desfazer, e curso com matrícula, compra, cortesia ou certificado fica bloqueado e continua na lixeira.` : `Restaurar ${selectedIds.length === 1 ? "o curso selecionado" : `os ${selectedIds.length} cursos selecionados`} para a lista de cursos ativos? Quem está matriculado volta a ter acesso.`}
             </p>
             <div className="flex flex-col-reverse gap-3 pt-4 border-t border-border sm:flex-row sm:items-center sm:justify-end">
               <Button
@@ -328,7 +340,7 @@ export function ProfessorCoursesTrashManager({ initialCourses }: { initialCourse
           </div>
         </div>
       )}
-      <ConfirmDialog open={pendingSoftDelete !== null} title="Enviar para a lixeira?" description={pendingSoftDelete ? `Deseja enviar o curso "${pendingSoftDelete.title}" para a lixeira?` : ""} confirmLabel="Enviar para a lixeira" busyLabel="Enviando…" busy={pendingSoftDelete !== null && actionLoading === pendingSoftDelete.id} onCancel={() => setPendingSoftDelete(null)} onConfirm={() => { const target = pendingSoftDelete; setPendingSoftDelete(null); if (target) void handleSoftDelete(target.id, target.title); }} />
+      <ConfirmDialog open={pendingSoftDelete !== null} title="Enviar curso para a lixeira?" description={pendingSoftDelete ? `${pendingSoftDelete.impactMessage ? `${pendingSoftDelete.impactMessage} ` : ""}O curso "${pendingSoftDelete.title}" sai do catálogo e quem está matriculado perde o acesso enquanto ele estiver na lixeira. Módulos, aulas e registros ficam guardados: dá para restaurar depois, e compra/certificado não são apagados por mover para a lixeira.` : ""} confirmLabel={pendingSoftDelete?.impactMessage ? "Mover mesmo assim" : "Enviar para a lixeira"} busyLabel="Enviando…" busy={pendingSoftDelete !== null && actionLoading === pendingSoftDelete.id} onCancel={() => setPendingSoftDelete(null)} onConfirm={() => { const target = pendingSoftDelete; if (!target) return; const confirmed = Boolean(target.impactMessage); setPendingSoftDelete(null); void handleSoftDelete(target.id, target.title, confirmed); }} />
     </div>
   );
 }

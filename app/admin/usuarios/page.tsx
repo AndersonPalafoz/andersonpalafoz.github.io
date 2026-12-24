@@ -30,7 +30,6 @@ interface User {
   id: number;
   name: string | null;
   socialName: string | null;
-  cpf: string | null;
   email: string | null;
   role: Role;
   approvalStatus: ApprovalStatus;
@@ -177,6 +176,11 @@ export default function UsuariosPage() {
     }
   };
 
+  // Troca de papel nunca é um clique só: o select abre confirmação com
+  // de/para e consequência; cancelar mantém o papel atual (select é
+  // controlado por user.role, então nada muda na tela até confirmar).
+  const [pendingRole, setPendingRole] = useState<{ user: User; role: Role } | null>(null);
+  const roleLabels: Record<Role, string> = { user: "Aluno", professor: "Professor", admin: "Administrador", super_admin: "Superadministrador" };
   const [pendingDelete, setPendingDelete] = useState<User | null>(null);
   const [pendingPermanentDelete, setPendingPermanentDelete] = useState<User | null>(null);
   const handleDelete = async (user: User) => {
@@ -228,14 +232,11 @@ export default function UsuariosPage() {
 
   const filteredUsers = useMemo(() => {
     const rawQuery = query.trim().toLowerCase();
-    const cleanQueryQuery = rawQuery.replace(/\D/g, "");
     return users.filter((user) => {
-      const cleanUserCpf = (user.cpf || "").replace(/\D/g, "");
-      const matchesCpf = cleanQueryQuery.length > 0 && cleanUserCpf.includes(cleanQueryQuery);
-      const matchesText = !rawQuery || [user.name, user.socialName, user.email, user.phone]
+      // Sem busca por CPF: a API não envia CPF para esta tela (privacidade).
+      const matchesQuery = !rawQuery || [user.name, user.socialName, user.email, user.phone]
         .filter(Boolean)
         .some((value) => value!.toLowerCase().includes(rawQuery));
-      const matchesQuery = !rawQuery || matchesText || matchesCpf;
       const matchesRole = roleFilter === "all" || user.role === roleFilter;
       const matchesStatus = statusFilter === "all"
         || (statusFilter === "deleted" ? Boolean(user.deletedAt) : !user.deletedAt && user.approvalStatus === statusFilter);
@@ -300,8 +301,8 @@ export default function UsuariosPage() {
 
         <section className="overflow-hidden rounded-lg border border-border dark:border-border bg-white dark:bg-card shadow-sm">
           <div className="flex flex-col gap-4 border-b border-border dark:border-border p-5 lg:flex-row lg:items-center lg:justify-between">
-            <label className="relative block flex-1 lg:max-w-sm"><span className="sr-only">Pesquisar usuários</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" /><input value={query} onChange={(event) => { setQuery(event.target.value); setCurrentPage(1); }} placeholder="Buscar por nome, CPF, email ou telefone" className="h-11 w-full rounded-lg border border-border dark:border-border pl-10 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
-            <div className="w-full md:hidden">
+            <label className="relative block flex-1 lg:max-w-sm"><span className="sr-only">Pesquisar usuários</span><Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" /><input value={query} onChange={(event) => { setQuery(event.target.value); setCurrentPage(1); }} placeholder="Buscar por nome, email ou telefone" className="h-11 w-full rounded-lg border border-border dark:border-border pl-10 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
+            <div className="w-full lg:hidden">
               <details className="group rounded-lg border border-border dark:border-border bg-muted/60 dark:bg-card/60 p-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-black text-foreground">Filtros e ferramentas <span className="rounded-lg bg-white dark:bg-card px-2 py-1 text-[10px] text-muted-foreground dark:text-muted-foreground">{[roleFilter !== "all", statusFilter !== "all"].filter(Boolean).length} ativo(s)</span></summary>
                 <div className="mt-3 grid gap-2">
@@ -311,7 +312,7 @@ export default function UsuariosPage() {
                 </div>
               </details>
             </div>
-            <div className="hidden flex-wrap gap-2 md:flex">
+            <div className="hidden flex-wrap gap-2 lg:flex">
               <select aria-label="Filtrar usuários por papel" value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value as "all" | Role); setCurrentPage(1); }} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os papéis</option><option value="user">Alunos</option><option value="professor">Professores</option>{isSuperadmin && <option value="admin">Administradores</option>}</select>
               <select aria-label="Filtrar usuários por status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as StatusFilter); setCurrentPage(1); }} className="h-11 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm text-foreground dark:text-muted-foreground outline-none focus:border-primary"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="approved">Aprovados</option><option value="rejected">Recusados</option><option value="deleted">Excluídos</option></select>
               <button type="button" onClick={() => void fetchUsers()} className="inline-flex h-11 items-center gap-2 rounded-lg border border-border dark:border-border px-3 text-sm font-semibold text-foreground dark:text-muted-foreground transition hover:border-primary hover:text-primary" aria-label="Atualizar lista"><RefreshCw size={16} />Atualizar</button>
@@ -325,7 +326,7 @@ export default function UsuariosPage() {
             <div className="empty-state px-6 py-16"><UserRound size={32} className="mx-auto text-muted-foreground dark:text-muted-foreground" /><p className="mt-3 font-semibold text-foreground dark:text-foreground">Nenhum usuário encontrado</p><p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Ajuste os filtros ou aguarde novos cadastros.</p></div>
           ) : (
             <>
-              <div className="divide-y divide-border dark:divide-border md:hidden">
+              <div className="divide-y divide-border dark:divide-border lg:hidden">
                 {paginatedUsers.map((user) => {
                   const isPrincipal = isSuperadminAccount({ email: user.email, role: user.role });
                   const isBusy = busyId === user.id;
@@ -341,7 +342,7 @@ export default function UsuariosPage() {
                         <span className={`shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold ${statusClasses(user.approvalStatus, user.deletedAt)}`}>{user.deletedAt ? "Excluído" : statusLabels[user.approvalStatus]}</span>
                       </div>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <label className="text-[10px] font-black uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">Papel<select value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="mt-1 h-11 w-full rounded-lg border border-border dark:border-border bg-white dark:bg-card px-2 text-xs font-semibold text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></label>
+                        <label className="text-[10px] font-black uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">Papel<select value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => { const role = event.target.value as Role; if (role !== user.role) setPendingRole({ user, role }); }} className="mt-1 h-11 w-full rounded-lg border border-border dark:border-border bg-white dark:bg-card px-2 text-xs font-semibold text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></label>
                         {user.role === "user" ? <label className="text-[10px] font-black uppercase tracking-wide text-muted-foreground dark:text-muted-foreground">Professor responsável<select value={user.teacherId ?? ""} disabled={isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { teacherId: event.target.value ? Number(event.target.value) : null }, "Professor responsável atualizado.")} className="mt-1 h-11 w-full rounded-lg border border-border dark:border-border bg-white dark:bg-card px-2 text-xs font-semibold text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:bg-muted"><option value="">Nenhum</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name || teacher.email}</option>)}</select></label> : <div className="rounded-lg bg-muted/60 dark:bg-card/60 px-3 py-2 text-[11px] text-muted-foreground dark:text-muted-foreground">Sem professor responsável</div>}
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -369,8 +370,8 @@ export default function UsuariosPage() {
                   );
                 })}
               </div>
-              <div className="hidden overflow-x-auto md:block">
-                <table className="data-table dashboard-history-table w-full table-fixed text-left">
+              <div className="hidden overflow-x-auto lg:block" tabIndex={0} role="region" aria-label="Tabela de usuários (role para o lado se precisar)">
+                <table className="data-table w-full min-w-[68rem] table-fixed text-left">
                   <colgroup><col className="w-[25%]" /><col className="w-[12%]" /><col className="w-[16%]" /><col className="w-[8%]" /><col className="w-[10%]" /><col className="w-[9%]" /><col className="w-[20%]" /></colgroup>
                 <thead className="bg-muted/60 dark:bg-card/60 text-xs uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><tr><th className="px-3 py-4 font-semibold">Usuário</th><th className="px-3 py-4 font-semibold">Papel</th><th className="px-3 py-4 font-semibold">Professor Responsável</th><th className="px-3 py-4 font-semibold">Ofertas</th><th className="px-3 py-4 font-semibold">Acesso</th><th className="px-3 py-4 font-semibold">Cadastro</th><th className="px-3 py-4 text-right font-semibold">Ações</th></tr></thead>
                 <tbody className="divide-y divide-border dark:divide-border">
@@ -378,8 +379,8 @@ export default function UsuariosPage() {
                     const isPrincipal = isSuperadminAccount({ email: user.email, role: user.role });
                     const isBusy = busyId === user.id;
                     return <tr key={user.id} className={user.deletedAt ? "bg-muted/60 dark:bg-card/40" : "hover:bg-muted/60 dark:hover:bg-stone-800/50"}>
-                      <td data-label="Usuário" className="break-words px-3 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 font-semibold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div><div><p className="font-semibold text-foreground dark:text-foreground">{user.name || "Sem nome"}{isPrincipal && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="ml-2 rounded-full bg-warn-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}</p><p className="break-all text-sm text-muted-foreground dark:text-muted-foreground">{user.email || "E-mail não informado"}</p></div></div></td>
-                      <td data-label="Papel" className="px-3 py-4"><select aria-label={`Papel de ${user.name || user.email || "usuário"}`} value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { role: event.target.value }, "Papel atualizado com sucesso.")} className="h-11 w-full min-w-0 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></td>
+                      <td data-label="Usuário" className="min-w-0 break-words px-3 py-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 font-semibold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0"><p className="break-words font-semibold text-foreground dark:text-foreground">{user.name || "Sem nome"}{isPrincipal && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="ml-2 rounded-full bg-warn-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}</p><p className="break-all text-sm text-muted-foreground dark:text-muted-foreground">{user.email || "E-mail não informado"}</p></div></div></td>
+                      <td data-label="Papel" className="px-3 py-4"><select aria-label={`Papel de ${user.name || user.email || "usuário"}`} value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => { const role = event.target.value as Role; if (role !== user.role) setPendingRole({ user, role }); }} className="h-11 w-full min-w-0 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></td>
                       <td data-label="Professor Responsável" className="px-3 py-4">{user.role === "user" ? (<select aria-label={`Professor responsável por ${user.name || user.email || "usuário"}`} value={user.teacherId ?? ""} disabled={isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { teacherId: event.target.value ? Number(event.target.value) : null }, "Professor responsável atualizado.")} className="h-11 w-full min-w-0 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="">Nenhum</option>{teachers.map((t) => (<option key={t.id} value={t.id}>{t.name || t.email}</option>))}</select>) : (<span className="text-xs text-muted-foreground dark:text-muted-foreground">—</span>)}</td>
                       <td data-label="Ofertas" className="px-3 py-4"><span className="inline-flex rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">{user.offerCount || 0}</span></td>
                       <td data-label="Acesso" className="px-3 py-4"><span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold ${statusClasses(user.approvalStatus, user.deletedAt)}`}>{user.deletedAt ? "Excluído" : statusLabels[user.approvalStatus]}</span></td>
@@ -425,6 +426,18 @@ export default function UsuariosPage() {
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={pendingRole !== null}
+        title="Trocar papel desta conta?"
+        description={pendingRole ? `${pendingRole.user.name || pendingRole.user.email || "Esta conta"} sai de ${roleLabels[pendingRole.user.role]} para ${roleLabels[pendingRole.role]}. ${pendingRole.role === "admin" ? "Administrador gerencia alunos, professores, cursos e aprovações." : pendingRole.role === "professor" ? "Professor acessa a área do professor e os cursos vinculados a ele." : "Aluno perde o acesso às áreas de professor/administração."} A troca vale na hora, fica registrada na auditoria e pode ser desfeita trocando de volta.` : ""}
+        confirmLabel={pendingRole ? `Tornar ${roleLabels[pendingRole.role]}` : "Confirmar"}
+        busyLabel="Trocando…"
+        busy={pendingRole !== null && busyId === pendingRole.user.id}
+        requireText={pendingRole?.role === "admin" ? (pendingRole.user.email || undefined) : undefined}
+        requireTextLabel="Promoção a administrador: digite o e-mail da conta para confirmar"
+        onCancel={() => setPendingRole(null)}
+        onConfirm={() => { const target = pendingRole; setPendingRole(null); if (target) void updateUser(target.user.id, { role: target.role }, `Papel atualizado para ${roleLabels[target.role]}.`); }}
+      />
       <ConfirmDialog open={pendingDelete !== null} title="Excluir conta?" description={pendingDelete ? `Excluir logicamente a conta de ${pendingDelete.name || pendingDelete.email}? O histórico será preservado.` : ""} confirmLabel="Excluir conta" busyLabel="Excluindo…" busy={pendingDelete !== null && busyId === pendingDelete.id} onCancel={() => setPendingDelete(null)} onConfirm={() => { const target = pendingDelete; setPendingDelete(null); if (target) void handleDelete(target); }} />
       <ConfirmDialog open={pendingPermanentDelete !== null} title="Excluir definitivamente?" description={pendingPermanentDelete ? `Isso vai apagar PERMANENTEMENTE a conta e os dados pessoais de ${pendingPermanentDelete.name || pendingPermanentDelete.email} (progresso, notas, avaliações, mensagens, etc.). Essa ação não pode ser desfeita.` : ""} confirmLabel="Excluir definitivamente" busyLabel="Excluindo…" busy={pendingPermanentDelete !== null && busyId === pendingPermanentDelete.id} requireText={pendingPermanentDelete?.email || undefined} requireTextLabel="Digite o e-mail da conta para confirmar" onCancel={() => setPendingPermanentDelete(null)} onConfirm={() => { const target = pendingPermanentDelete; setPendingPermanentDelete(null); if (target) void handlePermanentDelete(target); }} />
     </div>

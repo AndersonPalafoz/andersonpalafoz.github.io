@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { SuperadminOnlyNotice } from "@/components/superadmin-only-notice";
 
-type ActivityAction = "approve" | "reject" | "role_change" | "soft_delete" | "restore" | "create";
+type ActivityAction = "approve" | "reject" | "role_change" | "soft_delete" | "restore" | "create" | "payment_link_purchase";
 type ActivityFilter = "all" | ActivityAction;
 
 interface Activity {
@@ -39,6 +39,7 @@ const actionLabels: Record<ActivityAction, string> = {
   soft_delete: "Conta excluída",
   restore: "Conta recuperada",
   create: "Conta criada",
+  payment_link_purchase: "Compra por link (entrega manual)",
 };
 
 const actionStyles: Record<ActivityAction, string> = {
@@ -48,6 +49,7 @@ const actionStyles: Record<ActivityAction, string> = {
   soft_delete: "bg-muted text-foreground",
   restore: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300",
   create: "bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200",
+  payment_link_purchase: "bg-brand-50 text-brand-700 dark:bg-stone-900/40 dark:text-brand-200",
 };
 
 function ActionIcon({ action }: { action: ActivityAction }) {
@@ -125,6 +127,7 @@ export default function AdminActivitiesPage() {
             <option value="approve">Aprovações</option>
             <option value="reject">Recusas</option>
             <option value="role_change">Alterações de papel</option>
+            <option value="payment_link_purchase">Compras por link de pagamento</option>
             <option value="soft_delete">Exclusões lógicas</option>
             <option value="restore">Recuperações</option>
             <option value="create">Criações</option>

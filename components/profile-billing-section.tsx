@@ -140,10 +140,10 @@ export function ProfileBillingSection() {
           <h3 className="font-bold text-foreground text-base">Histórico de Faturamento e Recibos Stripe</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={handleExportCSV} variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-bold border-border">
+          <Button onClick={handleExportCSV} disabled={filteredPurchases.length === 0} title={filteredPurchases.length === 0 ? "Nenhum recibo para exportar com os filtros atuais" : undefined} variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-bold border-border disabled:opacity-50">
             <Download size={13} /> Exportar CSV
           </Button>
-          <Button onClick={() => void handleExportPDF()} variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-bold border-border">
+          <Button onClick={() => void handleExportPDF()} disabled={filteredPurchases.length === 0} title={filteredPurchases.length === 0 ? "Nenhum recibo para exportar com os filtros atuais" : undefined} variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-bold border-border disabled:opacity-50">
             <Printer size={13} /> Exportar PDF
           </Button>
           <span className="text-xs font-bold bg-muted px-3 py-1 rounded-full text-muted-foreground">{filteredPurchases.length} de {purchases.length}</span>

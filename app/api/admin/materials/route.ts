@@ -1,4 +1,4 @@
-import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -16,10 +16,10 @@ import {
 import { requireTeacherOrAdmin, canManageCourse, canManageMaterial, type AdminAuthSession } from "@/lib/admin-auth";
 import { validateMaterialLayerFields } from "@/lib/course-layers";
 
-const isGlobalAdmin = (session: AdminAuthSession) => {
-  const email = session.user.email?.toLowerCase();
-  return email === SUPER_ADMIN_EMAIL || isAdminRole(session.user.role);
-};
+// Escopo global só por papel admin/superadmin (auditoria M9): o e-mail do
+// superadmin, sozinho, nunca concede — conta rebaixada a professor volta
+// ao escopo dos próprios materiais.
+const isGlobalAdmin = (session: AdminAuthSession) => isAdminRole(session.user.role);
 
 function getScopeId(session: AdminAuthSession) {
   return isGlobalAdmin(session) ? undefined : session.user.id;

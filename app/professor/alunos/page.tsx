@@ -144,7 +144,7 @@ export default function ProfessorAlunosPage() {
                   <div>
                     <h2 className="break-words font-bold text-foreground dark:text-foreground">{student.socialName || student.name || "Aluno sem nome"}</h2>
                     <p className="break-all text-base text-muted-foreground dark:text-muted-foreground">{student.email || "Sem conta vinculada"}</p>
-                    <p className="sr-only" aria-live="polite">{filteredStudents.length} aluno(s) na lista</p><div className="mt-2 flex flex-wrap gap-2 text-base">
+                    <p className="sr-only" aria-live="polite">{filteredStudents.length} {filteredStudents.length === 1 ? "aluno" : "alunos"} na lista</p><div className="mt-2 flex flex-wrap gap-2 text-base">
                       <span className="rounded-lg bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">{student.courseOfferStudentId ? `Matrícula acadêmica: ${student.courseOfferStudentId}` : "Sem matrícula registrada"}</span>
                       <span className={`rounded-lg px-2 py-1 font-semibold ${student.userId ? "border border-border bg-muted text-success-700 dark:border-border dark:bg-card dark:text-success-300" : "border border-border bg-muted text-warn-700 dark:border-border dark:bg-card dark:text-warn-300"}`}>{student.userId ? "Conta vinculada" : "Sem conta no site"}</span>
                       {student.studentIdNumber && <span className="rounded-lg bg-muted px-2 py-1 font-semibold text-muted-foreground dark:bg-muted dark:text-muted-foreground">Registro: {student.studentIdNumber}</span>}

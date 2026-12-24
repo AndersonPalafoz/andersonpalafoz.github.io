@@ -23,6 +23,7 @@ const eventLabels: Record<string, string> = {
   activity_complete: "Atividade concluída",
   course_enroll: "Matrícula",
   role_change: "Alteração de papel",
+  legacy_fallback_read: "Leitura de compatibilidade",
 };
 
 function formatDetails(value: string | null) {
@@ -114,7 +115,7 @@ export default function AdminAccessAuditPage() {
 
       <form onSubmit={applyFilters} className="surface-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <label className="text-xs font-bold text-muted-foreground">Usuário ou email<input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Buscar email" className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" /></label>
-        <select aria-label="Filtrar por tipo de evento" value={eventType} onChange={(event) => setEventType(event.target.value)} className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground"><option value="">Todos os eventos</option><option value="login">Login</option><option value="material_submission">Envio de material</option><option value="activity_complete">Atividade concluída</option><option value="course_enroll">Matrícula</option><option value="role_change">Alteração de papel</option></select>
+        <select aria-label="Filtrar por tipo de evento" value={eventType} onChange={(event) => setEventType(event.target.value)} className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground"><option value="">Todos os eventos</option><option value="login">Login</option><option value="material_submission">Envio de material</option><option value="activity_complete">Atividade concluída</option><option value="course_enroll">Matrícula</option><option value="role_change">Alteração de papel</option><option value="legacy_fallback_read">Leitura de compatibilidade</option></select>
         <label className="text-xs font-bold text-muted-foreground">De<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" /></label>
         <label className="text-xs font-bold text-muted-foreground">Até<input type="date" value={to} onChange={(event) => setTo(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" /></label>
         <button type="submit" className="self-end rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-[#8F0E15]">Aplicar filtros</button>

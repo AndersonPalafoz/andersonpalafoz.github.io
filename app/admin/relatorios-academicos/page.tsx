@@ -326,7 +326,8 @@ export default function AcademicReportsPage() {
               <button
                 type="button"
                 onClick={handleExportCSV}
-                disabled={!data?.reports}
+                disabled={!data?.reports?.length}
+                title={!data?.reports?.length ? "Nada para exportar ainda" : undefined}
                 className="btn-secondary min-h-11 px-4 py-2 text-xs disabled:opacity-50"
               >
                 <Download size={14} /> Exportar Excel (CSV)
@@ -334,7 +335,9 @@ export default function AcademicReportsPage() {
               <button
                 type="button"
                 onClick={handleExportPDF}
-                className="btn-secondary min-h-11 px-4 py-2 text-xs"
+                disabled={!data?.reports?.length}
+                title={!data?.reports?.length ? "Nada para exportar ainda" : undefined}
+                className="btn-secondary min-h-11 px-4 py-2 text-xs disabled:opacity-50"
               >
                 <Download size={14} /> Exportar PDF (Imprimir)
               </button>
@@ -567,7 +570,7 @@ export default function AcademicReportsPage() {
                           <p className="font-black text-foreground">{r.studentName}</p>
                           <p className="text-[11px] text-muted-foreground">{r.studentEmail}</p>
                         </td>
-                        <td className="px-4 py-4 font-bold text-foreground">{r.enrolledCoursesCount} curso(s)</td>
+                        <td className="px-4 py-4 font-bold text-foreground">{r.enrolledCoursesCount} {r.enrolledCoursesCount === 1 ? "curso" : "cursos"}</td>
                         <td className="px-4 py-4 font-black text-success-600">{r.averageGrade}</td>
                         <td className="px-4 py-4 font-bold text-foreground">{r.attendanceRate}</td>
                         <td className="px-4 py-4">

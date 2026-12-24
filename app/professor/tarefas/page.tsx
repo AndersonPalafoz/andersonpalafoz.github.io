@@ -108,6 +108,7 @@ export default function TeacherTasksPage() {
 
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [exportingFormat, setExportingFormat] = useState<"csv" | "pdf" | null>(null);
+  const [offersError, setOffersError] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -123,13 +124,13 @@ export default function TeacherTasksPage() {
       setLoading(true);
       setLoadError(null);
       const [coursesRes, actRes, offersRes] = await Promise.all([fetch("/api/professor/courses"), fetch(taskEndpoint, { cache: "no-store" }), fetch("/api/course-offers", { cache: "no-store" })]);
-      const coursesJson = await coursesRes.json();
+      const coursesJson = await coursesRes.json().catch(() => ({}));
       const offersJson = await offersRes.json().catch(() => ({}));
       if (!coursesRes.ok) throw new Error(coursesJson.error || "Não foi possível carregar os cursos.");
       setCourses(Array.isArray(coursesJson) ? coursesJson : coursesJson.courses || []);
-      if (offersRes.ok) setOffers(Array.isArray(offersJson) ? offersJson : offersJson.offers || []);
+      if (offersRes.ok) { setOffers(Array.isArray(offersJson) ? offersJson : offersJson.offers || []); setOffersError(false); } else { setOffersError(true); }
       if (actRes.ok) {
-        const actJson = await actRes.json();
+        const actJson = await actRes.json().catch(() => { throw new Error("A resposta das tarefas veio incompleta. Tente novamente."); });
         const list = (actJson.activities || actJson || []).map((a: any) => ({
           ...a,
           tag: typeof a.tag === "string" ? a.tag : null,
@@ -421,7 +422,7 @@ export default function TeacherTasksPage() {
     link.download = getTasksExportFilename("csv", { offerId, classId });
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success(`${exportRows.length} tarefa(s) exportada(s) para CSV.`);
+    toast.success(exportRows.length === 1 ? "1 tarefa exportada para CSV." : `${exportRows.length} tarefas exportadas para CSV.`);
   };
 
   const exportToPDF = async () => {
@@ -433,7 +434,7 @@ export default function TeacherTasksPage() {
     try {
       const bytes = await createTablePdf("Relatório de tarefas — Anderson Palafoz", TASK_EXPORT_HEADERS as unknown as string[], exportRows.map((row) => [row.id, row.title, row.type, row.course, row.dueDate, row.status, row.tag]));
       downloadPdf(bytes, getTasksExportFilename("pdf", { offerId, classId }));
-      toast.success(`${exportRows.length} tarefa(s) exportada(s) para PDF.`);
+      toast.success(exportRows.length === 1 ? "1 tarefa exportada para PDF." : `${exportRows.length} tarefas exportadas para PDF.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível gerar o PDF.");
     } finally {
@@ -469,14 +470,16 @@ export default function TeacherTasksPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={exportToCSV}
-              disabled={exportingFormat !== null}
+              disabled={exportingFormat !== null || loading || Boolean(loadError) || filteredActivities.length === 0}
+              title={filteredActivities.length === 0 ? "Nada para exportar com os filtros atuais" : undefined}
               className="inline-flex min-h-11 items-center px-4 py-2 rounded-lg bg-success-600 hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <Download size={14} aria-hidden="true" /> Exportar CSV
             </button>
             <button
               onClick={exportToPDF}
-              disabled={exportingFormat !== null}
+              disabled={exportingFormat !== null || loading || Boolean(loadError) || filteredActivities.length === 0}
+              title={filteredActivities.length === 0 ? "Nada para exportar com os filtros atuais" : undefined}
               className="inline-flex min-h-11 items-center px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold text-xs transition inline-flex items-center gap-1.5"
             >
               <FileText size={14} aria-hidden="true" /> {exportingFormat === "pdf" ? "Gerando PDF…" : "Exportar PDF"}
@@ -487,11 +490,18 @@ export default function TeacherTasksPage() {
           </div>
         </header>
 
+        {offersError && !loadError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary/5 p-4 text-base font-semibold text-primary">
+            <span>Não foi possível carregar as ofertas para o filtro. As tarefas acima continuam valendo; o filtro de oferta é que ficou indisponível.</span>
+            <button type="button" onClick={() => void fetchData()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button>
+          </div>
+        )}
+
         {/* Barra de Progresso Geral */}
         <div className={`p-5 sm:p-6 rounded-lg border shadow-sm space-y-3 bg-white border-border dark:bg-muted`}>
           <div className="flex flex-wrap justify-between items-center gap-2 text-base font-bold">
             <span>Progresso Geral da Conclusão de Tarefas</span>
-            <span className="text-primary">{completedCount} de {totalCount} concluídas ({progressPercentage}%)</span>
+            <span className="text-primary">{completedCount} de {totalCount} {totalCount === 1 ? "concluída" : "concluídas"} ({progressPercentage}%)</span>
           </div>
           <div className="w-full bg-muted dark:bg-muted h-3 rounded-full overflow-hidden" role="progressbar" aria-valuenow={progressPercentage} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso geral de conclusão de tarefas">
             <div className="bg-primary h-full transition-all duration-500" style={{ width: `${progressPercentage}%` }} />

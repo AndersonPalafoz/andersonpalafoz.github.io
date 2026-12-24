@@ -172,27 +172,52 @@ async function refreshStripeProductBrand(stripe: Stripe, productId?: string | nu
   }
 }
 
+/**
+ * O Price armazenado ainda corresponde ao preço atual cadastrado? Preço
+ * alterado no admin invalida `stripePriceId`, mas esta conferência é a
+ * retaguarda para qualquer outro caminho de edição: reutilizar um Price com
+ * valor divergente cobraria o preço antigo exibindo o novo.
+ */
+async function storedPriceMatches(stripe: Stripe, priceId: string, amountInCents: number): Promise<boolean> {
+  try {
+    const price = await stripe.prices.retrieve(priceId);
+    return price.active && price.currency === "brl" && price.unit_amount === amountInCents;
+  } catch {
+    return false;
+  }
+}
+
+async function archiveStripePrice(stripe: Stripe, priceId: string | null | undefined) {
+  if (!priceId) return;
+  try {
+    await stripe.prices.update(priceId, { active: false });
+  } catch (error) {
+    console.error("Stripe price archive error:", error instanceof Error ? error.message : "unknown_error");
+  }
+}
+
 export async function ensureCoursePrice(course: Course) {
   const stripe = getStripe();
-  if (course.stripePriceId) {
+  const amountInCents = Math.round(Number(course.price || 0) * 100);
+  if (!Number.isFinite(amountInCents) || amountInCents < 50) throw new Error("O preço do curso deve ser de pelo menos R$ 0,50.");
+  if (course.stripePriceId && (await storedPriceMatches(stripe, course.stripePriceId, amountInCents))) {
     await refreshStripeProductBrand(stripe, course.stripeProductId);
     return course.stripePriceId;
   }
-  const amountInCents = Math.round(Number(course.price || 0) * 100);
-  if (!Number.isFinite(amountInCents) || amountInCents < 50) throw new Error("O preço do curso deve ser de pelo menos R$ 0,50.");
 
-  const product = await stripe.products.create({
+  const productId = course.stripeProductId ?? (await stripe.products.create({
     name: course.title,
     description: course.description || `Curso de inglês ${course.level}`,
     images: stripeBrandImageUrls(),
     metadata: { course_id: String(course.id), level: course.level },
-  });
+  })).id;
   const price = await stripe.prices.create({
-    product: product.id,
+    product: productId,
     currency: "brl",
     unit_amount: amountInCents,
   });
-  await db.update(courses).set({ stripeProductId: product.id, stripePriceId: price.id, updatedAt: new Date() }).where(eq(courses.id, course.id));
+  await db.update(courses).set({ stripeProductId: productId, stripePriceId: price.id, updatedAt: new Date() }).where(eq(courses.id, course.id));
+  await archiveStripePrice(stripe, course.stripePriceId);
   return price.id;
 }
 
@@ -217,25 +242,26 @@ export function materialPriceInCents(material: Pick<Material, "price">): number 
  */
 export async function ensureMaterialPrice(material: Material) {
   const stripe = getStripe();
-  if (material.stripePriceId) {
+  const amountInCents = materialPriceInCents(material);
+  if (!Number.isFinite(amountInCents) || amountInCents < 50) throw new Error("O material ainda não tem preço definido para venda avulsa.");
+  if (material.stripePriceId && (await storedPriceMatches(stripe, material.stripePriceId, amountInCents))) {
     await refreshStripeProductBrand(stripe, material.stripeProductId);
     return material.stripePriceId;
   }
-  const amountInCents = materialPriceInCents(material);
-  if (!Number.isFinite(amountInCents) || amountInCents < 50) throw new Error("O material ainda não tem preço definido para venda avulsa.");
 
-  const product = await stripe.products.create({
+  const productId = material.stripeProductId ?? (await stripe.products.create({
     name: `Material: ${material.title}`,
     description: material.description || `Material de inglês ${material.level}`,
     images: stripeBrandImageUrls(),
     metadata: { material_id: String(material.id), level: material.level },
-  });
+  })).id;
   const price = await stripe.prices.create({
-    product: product.id,
+    product: productId,
     currency: "brl",
     unit_amount: amountInCents,
   });
-  await db.update(materials).set({ stripeProductId: product.id, stripePriceId: price.id, updatedAt: new Date() }).where(eq(materials.id, material.id));
+  await db.update(materials).set({ stripeProductId: productId, stripePriceId: price.id, updatedAt: new Date() }).where(eq(materials.id, material.id));
+  await archiveStripePrice(stripe, material.stripePriceId);
   return price.id;
 }
 
