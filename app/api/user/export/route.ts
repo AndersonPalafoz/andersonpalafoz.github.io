@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { readLimitedJsonObject, stringField } from "@/lib/api-body";
+import { verifyPassword } from "@/lib/password";
 import {
   certificates,
   enrollments,
@@ -20,14 +22,30 @@ export const dynamic = "force-dynamic";
 /**
  * Exportação dos dados da própria conta (autoatendimento de privacidade).
  * Só a conta autenticada, sem hash de senha, sem URLs assinadas de áudio e
- * sem dados de terceiros.
+ * sem dados de terceiros. Conta com senha exige a senha atual
+ * (reautenticação): sessão aberta sozinha não baixa CPF/telefone/
+ * transcrições. Conta só-Google/sem senha segue só com a sessão até
+ * existir fluxo próprio de reautenticação (gate registrado).
  */
-export async function GET() {
+export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return NextResponse.json({ error: "Não autenticado." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   const auth = await requireApprovedUser();
   if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
   const user = auth.user;
+  const parsed = await readLimitedJsonObject(request, 4096).catch(() => null);
+  const currentPassword = parsed?.ok ? stringField(parsed.value, "currentPassword") : "";
+  if (user.passwordHash) {
+    if (!(await allowLimitedRequest("user-reauth", String(user.id), 10))) {
+      return NextResponse.json({ error: "Muitas tentativas. Tente novamente mais tarde." }, { status: 429, headers: { "Cache-Control": "private, no-store" } });
+    }
+    if (!currentPassword || !verifyPassword(currentPassword, user.passwordHash)) {
+      return NextResponse.json(
+        { error: "Informe sua senha atual para baixar seus dados.", code: "reauth_required" },
+        { status: 403, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+  }
   if (!(await allowLimitedRequest("user-data-export", String(user.id), 5))) {
     return NextResponse.json({ error: "Muitas exportações em pouco tempo. Tente novamente mais tarde." }, { status: 429, headers: { "Cache-Control": "private, no-store" } });
   }

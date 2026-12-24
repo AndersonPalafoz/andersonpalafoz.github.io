@@ -6,6 +6,9 @@ import { users, courseOfferStudents } from "@/drizzle/schema";
 import { and, desc, eq, ilike, isNull, ne, not, or } from "drizzle-orm";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/admin-auth";
+import { readLimitedJsonObject } from "@/lib/api-body";
+
+const NO_STORE = { "Cache-Control": "private, no-store" };
 
 const VALID_ROLES = ["user", "professor", "admin"] as const;
 const VALID_APPROVAL_STATUSES = ["pending", "approved", "rejected"] as const;
@@ -39,12 +42,14 @@ function serializeUser(user: typeof users.$inferSelect, offerCount = 0) {
 }
 
 // GET /api/admin/users - Lista usuários, incluindo contas pendentes e excluídas logicamente.
-export async function GET() {
+// Paginação opcional (?limit=1..1000&offset=0); sem parâmetros, teto de 1000
+// e `total` na resposta para a tela saber se há mais.
+export async function GET(request?: NextRequest) {
   try {
     const session = await requireAdmin();
 
     if (!session) {
-      return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403 });
+      return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403, headers: NO_STORE });
     }
     const hasGlobalGovernance = isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole });
 
@@ -64,10 +69,19 @@ export async function GET() {
     const visibleUsers = hasGlobalGovernance
       ? allUsers
       : allUsers.filter((user) => !isAdminRole(user.role) && user.email?.toLowerCase() !== SUPER_ADMIN_EMAIL);
-    return NextResponse.json({ users: visibleUsers.map((user) => serializeUser(user, offerCounts.get(user.id) || 0)) });
+    const params = new URL(request?.url ?? "http://localhost/api/admin/users").searchParams;
+    const rawLimit = Number(params.get("limit"));
+    const rawOffset = Number(params.get("offset"));
+    const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 1000;
+    const offset = Number.isInteger(rawOffset) && rawOffset > 0 ? rawOffset : 0;
+    const page = visibleUsers.slice(offset, offset + limit);
+    return NextResponse.json(
+      { users: page.map((user) => serializeUser(user, offerCounts.get(user.id) || 0)), total: visibleUsers.length, limit, offset },
+      { headers: NO_STORE },
+    );
   } catch (error) {
     console.error("Error fetching users:", error);
-    return NextResponse.json({ error: "Não foi possível carregar os usuários." }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar os usuários." }, { status: 500, headers: NO_STORE });
   }
 }
 
@@ -77,32 +91,36 @@ export async function PUT(request: NextRequest) {
     const session = await requireAdmin();
 
     if (!session) {
-      return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403 });
+      return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403, headers: NO_STORE });
     }
     const hasGlobalGovernance = isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole });
 
-    const body = await request.json();
+    const parsed = await readLimitedJsonObject(request, 8192);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status, headers: NO_STORE });
+    }
+    const body = parsed.value;
     const userId = parseUserId(body.userId);
 
     if (!userId) {
-      return NextResponse.json({ error: "userId inválido." }, { status: 400 });
+      return NextResponse.json({ error: "userId inválido." }, { status: 400, headers: NO_STORE });
     }
 
     const targetUser = await db.query.users.findFirst({ where: eq(users.id, userId) });
 
     if (!targetUser) {
-      return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
+      return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404, headers: NO_STORE });
     }
 
     const isProtectedAccount = targetUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL || isSuperAdminRole(targetUser.role);
 
     if (!hasGlobalGovernance && (isProtectedAccount || isAdminRole(targetUser.role))) {
-      return NextResponse.json({ error: "Administradores só podem gerenciar alunos e professores." }, { status: 403 });
+      return NextResponse.json({ error: "Administradores só podem gerenciar alunos e professores." }, { status: 403, headers: NO_STORE });
     }
 
     if (body.action === "restore") {
       if (isProtectedAccount) {
-        return NextResponse.json({ error: "A conta principal não precisa de recuperação." }, { status: 400 });
+        return NextResponse.json({ error: "A conta principal não precisa de recuperação." }, { status: 400, headers: NO_STORE });
       }
 
       const restoredUser = await db
@@ -119,40 +137,48 @@ export async function PUT(request: NextRequest) {
         details: hasGlobalGovernance ? "Conta recuperada pelo superadministrador." : "Conta recuperada por administrador.",
       });
 
-      return NextResponse.json({ message: "Usuário recuperado.", user: serializeUser(restoredUser[0]) });
+      return NextResponse.json({ message: "Usuário recuperado.", user: serializeUser(restoredUser[0]) }, { headers: NO_STORE });
     }
 
     const updates: Partial<typeof users.$inferInsert> = { updatedAt: new Date() };
 
     if (body.role !== undefined) {
       if (!VALID_ROLES.includes(body.role as Role)) {
-        return NextResponse.json({ error: "Papel inválido." }, { status: 400 });
+        return NextResponse.json({ error: "Papel inválido." }, { status: 400, headers: NO_STORE });
       }
-      if (!hasGlobalGovernance && isAdminRole(body.role)) {
-        return NextResponse.json({ error: "Somente o superadministrador pode promover uma conta a administrador." }, { status: 403 });
+      if (!hasGlobalGovernance && isAdminRole(body.role as Role)) {
+        return NextResponse.json({ error: "Somente o superadministrador pode promover uma conta a administrador." }, { status: 403, headers: NO_STORE });
       }
       if (isProtectedAccount && body.role !== targetUser.role) {
-        return NextResponse.json({ error: "O super-admin principal não pode perder esse papel." }, { status: 403 });
+        return NextResponse.json({ error: "O super-admin principal não pode perder esse papel." }, { status: 403, headers: NO_STORE });
       }
       updates.role = body.role as Role;
     }
 
     if (body.approvalStatus !== undefined) {
       if (!VALID_APPROVAL_STATUSES.includes(body.approvalStatus as ApprovalStatus)) {
-        return NextResponse.json({ error: "Status de aprovação inválido." }, { status: 400 });
+        return NextResponse.json({ error: "Status de aprovação inválido." }, { status: 400, headers: NO_STORE });
       }
       if (isProtectedAccount && body.approvalStatus !== "approved") {
-        return NextResponse.json({ error: "A conta principal deve permanecer aprovada." }, { status: 403 });
+        return NextResponse.json({ error: "A conta principal deve permanecer aprovada." }, { status: 403, headers: NO_STORE });
       }
       updates.approvalStatus = body.approvalStatus as ApprovalStatus;
     }
 
+    const FIELD_CAPS = { name: 180, phone: 32, location: 120, bio: 1000 } as const;
     for (const field of ["name", "phone", "location", "bio"] as const) {
       if (body[field] !== undefined) {
         if (body[field] !== null && typeof body[field] !== "string") {
-          return NextResponse.json({ error: `Campo ${field} inválido.` }, { status: 400 });
+          return NextResponse.json({ error: `Campo ${field} inválido.` }, { status: 400, headers: NO_STORE });
         }
-        updates[field] = body[field] === null ? null : body[field].trim();
+        const value = body[field] === null ? null : (body[field] as string).trim();
+        if (value !== null && value.length > FIELD_CAPS[field]) {
+          return NextResponse.json(
+            { error: `Campo ${field} excede ${FIELD_CAPS[field]} caracteres.` },
+            { status: 400, headers: NO_STORE },
+          );
+        }
+        updates[field] = value;
       }
     }
 
@@ -187,10 +213,10 @@ export async function PUT(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ message: "Usuário atualizado.", user: serializeUser(updatedUser[0]) });
+    return NextResponse.json({ message: "Usuário atualizado.", user: serializeUser(updatedUser[0]) }, { headers: NO_STORE });
   } catch (error) {
     console.error("Error updating user:", error);
-    return NextResponse.json({ error: "Não foi possível atualizar o usuário." }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível atualizar o usuário." }, { status: 500, headers: NO_STORE });
   }
 }
 
@@ -202,7 +228,7 @@ export async function DELETE(request: NextRequest) {
     const session = await requireAdmin();
 
     if (!session) {
-      return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403 });
+      return NextResponse.json({ error: "Acesso restrito à administração." }, { status: 403, headers: NO_STORE });
     }
     const hasGlobalGovernance = isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole });
 
@@ -211,30 +237,30 @@ export async function DELETE(request: NextRequest) {
     const permanent = url.searchParams.get("permanent") === "true";
 
     if (!userId) {
-      return NextResponse.json({ error: "userId inválido." }, { status: 400 });
+      return NextResponse.json({ error: "userId inválido." }, { status: 400, headers: NO_STORE });
     }
 
     const targetUser = await db.query.users.findFirst({ where: eq(users.id, userId) });
 
     if (!targetUser) {
-      return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
+      return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404, headers: NO_STORE });
     }
 
     if (targetUser.email?.toLowerCase() === SUPER_ADMIN_EMAIL || isSuperAdminRole(targetUser.role)) {
-      return NextResponse.json({ error: "A conta principal não pode ser excluída." }, { status: 403 });
+      return NextResponse.json({ error: "A conta principal não pode ser excluída." }, { status: 403, headers: NO_STORE });
     }
     if (!hasGlobalGovernance && isAdminRole(targetUser.role)) {
-      return NextResponse.json({ error: "Administradores não podem excluir outras contas administrativas." }, { status: 403 });
+      return NextResponse.json({ error: "Administradores não podem excluir outras contas administrativas." }, { status: 403, headers: NO_STORE });
     }
 
     if (permanent) {
       if (!hasGlobalGovernance) {
-        return NextResponse.json({ error: "A exclusão definitiva é exclusiva do superadministrador." }, { status: 403 });
+        return NextResponse.json({ error: "A exclusão definitiva é exclusiva do superadministrador." }, { status: 403, headers: NO_STORE });
       }
       if (!targetUser.deletedAt) {
         return NextResponse.json(
           { error: "Exclua o usuário logicamente primeiro (ele precisa estar na lixeira) antes de excluir definitivamente." },
-          { status: 400 },
+          { status: 400, headers: NO_STORE },
         );
       }
 
@@ -242,7 +268,7 @@ export async function DELETE(request: NextRequest) {
         await deleteUserPermanently(userId);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Não foi possível excluir o usuário definitivamente.";
-        return NextResponse.json({ error: message }, { status: 409 });
+        return NextResponse.json({ error: message }, { status: 409, headers: NO_STORE });
       }
 
       await logAdminActivity({
@@ -253,7 +279,7 @@ export async function DELETE(request: NextRequest) {
         details: "Conta e dados pessoais excluídos definitivamente pelo super-admin.",
       });
 
-      return NextResponse.json({ message: "Usuário excluído definitivamente." });
+      return NextResponse.json({ message: "Usuário excluído definitivamente." }, { headers: NO_STORE });
     }
 
     const deletedUser = await db
@@ -270,9 +296,9 @@ export async function DELETE(request: NextRequest) {
       details: hasGlobalGovernance ? "Conta excluída logicamente pelo superadministrador." : "Conta excluída logicamente por administrador.",
     });
 
-    return NextResponse.json({ message: "Usuário excluído logicamente.", user: serializeUser(deletedUser[0]) });
+    return NextResponse.json({ message: "Usuário excluído logicamente.", user: serializeUser(deletedUser[0]) }, { headers: NO_STORE });
   } catch (error) {
     console.error("Error deleting user:", error);
-    return NextResponse.json({ error: "Não foi possível excluir o usuário." }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível excluir o usuário." }, { status: 500, headers: NO_STORE });
   }
 }

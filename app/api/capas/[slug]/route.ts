@@ -18,7 +18,7 @@ type CoverSlug = keyof typeof loaders;
 const decodedCache = new Map<CoverSlug, Uint8Array<ArrayBuffer>>();
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await context.params;
@@ -31,11 +31,21 @@ export async function GET(
     bytes = Uint8Array.from(Buffer.from(base64, "base64"));
     decodedCache.set(slug as CoverSlug, bytes);
   }
+  // Imutável só para URL versionada (?v=N em lib/material-covers.ts);
+  // slug sem versão revalida em 1 dia, para capa trocada não prender (B17).
+  const versioned = new URL(request.url).searchParams.has("v");
+  const etag = `W/"${slug}-${bytes.length}"`;
+  if (request.headers.get("if-none-match") === etag) {
+    return new Response(null, { status: 304, headers: { ETag: etag } });
+  }
   return new Response(bytes, {
     headers: {
       "Content-Type": "image/jpeg",
       "Content-Length": String(bytes.length),
-      "Cache-Control": "public, max-age=31536000, immutable",
+      ETag: etag,
+      "Cache-Control": versioned
+        ? "public, max-age=31536000, immutable"
+        : "public, max-age=86400, stale-while-revalidate=604800",
     },
   });
 }

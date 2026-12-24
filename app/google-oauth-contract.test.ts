@@ -28,8 +28,9 @@ describe("Google OAuth safety contract", () => {
 
   it("explains consent failures without claiming that Workspace data was imported", () => {
     const login = read("app/login/page.tsx");
-    expect(login).toContain("O Google recusou o consentimento");
-    expect(login).toContain("usuário de teste");
+    // B12 (24/12): texto acionável para o aluno, detalhe interno fora da tela.
+    expect(login).toContain("Não foi possível entrar com o Google agora");
+    expect(login).not.toContain("Google Cloud Console");
     expect(login).toContain("window.history.replaceState");
   });
 });

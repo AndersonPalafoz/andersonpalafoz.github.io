@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, ListOrdered } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { BlogArticleBody } from "@/components/blog-article-body";
-import { BlogArticleComments } from "@/components/blog-article-comments";
+import dynamic from "next/dynamic";
+
+// Comentários/progresso: ilha abaixo da dobra, fora do bundle inicial (B8).
+const BlogArticleComments = dynamic(() => import("@/components/blog-article-comments").then((m) => m.BlogArticleComments));
 import { BlogCover } from "@/components/blog-cover";
 import { WordLookup } from "@/components/word-lookup";
 import { articleHeadings } from "@/lib/blog-text";

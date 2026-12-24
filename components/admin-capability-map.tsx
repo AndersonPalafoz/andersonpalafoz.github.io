@@ -11,7 +11,7 @@ const teachingOperations = [
 ];
 
 const globalOperations = [
-  { label: "Escopo global", detail: "Visualiza e opera registros de todos os professores, turmas e cursos.", href: "/admin/relatorios-academicos", icon: Globe2 },
+  { label: "Visão de tudo", detail: "Vejo e opero os registros de todos os professores, turmas e cursos.", href: "/admin/relatorios-academicos", icon: Globe2 },
   { label: "Permissões e acessos", detail: "Quem pode ver, editar e aprovar o quê.", href: "/admin/usuarios", icon: ShieldCheck },
   { label: "Conteúdo acadêmico", detail: "Edita cursos, módulos, materiais, avaliações e modelos reutilizáveis.", href: "/admin/cursos", icon: BookOpenCheck },
   { label: "Certificação oficial", detail: "Consulta certificados emitidos automaticamente e validações públicas.", href: "/admin/certificados", icon: FileSignature },
@@ -19,7 +19,7 @@ const globalOperations = [
 
 const superadminOperations = [
   { label: "Stripe e cupons", detail: "Administra descontos, campanhas e dados financeiros sensíveis.", href: "/admin/cupons", icon: BadgePercent },
-  { label: "Auditoria", detail: "Consulta eventos persistidos para rastrear acessos e mudanças críticas.", href: "/admin/auditoria", icon: ShieldCheck },
+  { label: "Auditoria", detail: "Consulto quem entrou e o que mudou de importante.", href: "/admin/auditoria", icon: ShieldCheck },
   { label: "Atividades", detail: "Histórico de aprovações, papéis e exclusões de contas.", href: "/admin/atividades", icon: CheckSquare },
   { label: "Matrículas", detail: "Vincula e desvincula alunos dos cursos internos.", href: "/admin/matriculas", icon: ClipboardCheck },
   { label: "Liberação de acesso", detail: "Libera curso ou material pago como cortesia, com justificativa.", href: "/admin/liberacao-acesso", icon: Shield },
@@ -62,11 +62,11 @@ export function AdminCapabilityMap({ isSuperadmin = false }: { isSuperadmin?: bo
       <div className="border-b border-border/70 bg-muted/60 p-5 dark:bg-stone-900/30 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="section-kicker">Matriz operacional</p>
+            <p className="section-kicker">Referência de papéis</p>
             <h2 id="admin-capability-map-title" className="mt-1 text-xl font-black text-foreground">{isSuperadmin ? "Hierarquia de operações da plataforma" : "O que cada papel pode fazer"}</h2>
             <p className="mt-1 max-w-3xl text-base leading-relaxed text-muted-foreground">{isSuperadmin ? "Superadministração reúne as capacidades de administrador e professor, com ferramentas adicionais de finanças e auditoria." : "O administrador pode executar as operações do professor, mas trabalha com visão transversal, controle de todos os registros e ações administrativas adicionais."}</p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-base font-black uppercase tracking-wide text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-300"><ShieldCheck size={14} /> Escopo global</span>
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-base font-black uppercase tracking-wide text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-300"><ShieldCheck size={14} /> Visão de tudo</span>
         </div>
       </div>
       <details className="group border-t border-border/70 md:hidden">

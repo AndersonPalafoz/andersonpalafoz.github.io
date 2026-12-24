@@ -1,10 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 
-export function SiteFrame({ children }: { children: React.ReactNode }) {
+export function SiteFrame({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
   const pathname = usePathname();
   const isProtectedPanel = Boolean(pathname?.startsWith("/dashboard") || pathname?.startsWith("/professor") || pathname?.startsWith("/admin"));
 
@@ -17,7 +16,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-white">Pular para o conteúdo</a>
       <Navbar />
       <main id="conteudo" tabIndex={-1} className="min-h-[100dvh] min-w-0 scroll-mt-24 overflow-x-clip pt-[5rem]">{children}</main>
-      <Footer />
+      {footer}
     </>
   );
 }

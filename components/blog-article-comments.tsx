@@ -49,11 +49,18 @@ export function BlogArticleComments({
   const [readProgress, setReadProgress] = useState(0);
 
   useEffect(() => {
-    function onScroll() {
+    let ticking = false;
+    function update() {
       const total = document.documentElement.scrollHeight - window.innerHeight;
       setReadProgress(total > 0 ? Math.min(100, Math.round((window.scrollY / total) * 100)) : 0);
+      ticking = false;
     }
-    onScroll();
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);

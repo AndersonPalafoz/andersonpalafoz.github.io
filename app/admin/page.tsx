@@ -10,7 +10,6 @@ import { AdminSearchWidget } from "@/components/admin-search-widget";
 import { StudentStyleDashboardStats } from "@/components/student-style-dashboard-stats";
 import { AdminCommerceMonitor, type AdminCommerceData } from "@/components/admin-commerce-monitor";
 import { AdminActionCenter } from "@/components/admin-action-center";
-import { AdminModerationHub } from "@/components/admin-moderation-hub";
 import { AdminCapabilityMap } from "@/components/admin-capability-map";
 import { useRolePreview } from "@/components/role-preview";
 import { SuperadminControlCenter } from "@/components/superadmin-control-center";
@@ -210,8 +209,8 @@ export default function AdminDashboardPage() {
     { href: "/admin/certificados", label: "Certificados", mobile: true, tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-300" },
     { href: "/professor/turmas-internas", label: "Turmas internas", mobile: true, tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300" },
     ...(superadmin ? [
-      { href: "/admin/cupons", label: "Stripe e cupons", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
-      { href: "/admin/auditoria", label: "Auditoria", mobile: false, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
+      { href: "/admin/cupons", label: "Stripe e cupons", mobile: true, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
+      { href: "/admin/auditoria", label: "Auditoria", mobile: true, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
       { href: "/admin/matriculas", label: "Matrículas", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
       { href: "/admin/liberacao-acesso", label: "Liberação de acesso", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
     ] : []),
@@ -286,7 +285,6 @@ export default function AdminDashboardPage() {
         )}
 
         <AdminActionCenter />
-        <AdminModerationHub />
         </section>
 
         <section id="admin-pessoas" aria-label="Pessoas e acessos" className="min-w-0 scroll-mt-24 space-y-4 sm:space-y-6">
@@ -308,12 +306,13 @@ export default function AdminDashboardPage() {
         {/* Cards de KPIs em estilo alinhado com a área do aluno */}
         <StudentStyleDashboardStats
           coursesCount={stats?.totalCourses || 0}
-          studentsCount={stats?.totalUsers || 0}
+          studentsCount={stats?.roleCounts?.student || 0}
           materialsCount={stats?.totalMaterials || 0}
           enrollmentsCount={stats?.totalEnrollments || 0}
           isLoading={loading}
+          links={{ coursesCount: "/admin/cursos", studentsCount: "/admin/usuarios", materialsCount: "/admin/materiais", enrollmentsCount: superadmin ? "/admin/matriculas" : "/admin/relatorios-academicos" }}
           contextLabel="Administração da plataforma"
-          contextDescription="Monitore o crescimento acadêmico e acesse rapidamente as operações que exigem atenção."
+          contextDescription="Eu acompanho aqui cursos, alunos, materiais e matrículas — cada número abre a fila dele."
         />
 
           <div className="space-y-4 rounded-lg p-4 surface-card sm:p-8">
@@ -340,7 +339,6 @@ export default function AdminDashboardPage() {
         {superadmin && <div id="admin-comercio" className="surface-card scroll-mt-24 p-4 sm:p-8 rounded-lg space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Award className="text-brand-600" size={22} /> Monitor de Comércio e Faturamento</h2>
-            <span className="rounded-lg bg-brand-50 px-3 py-1 text-base font-black uppercase tracking-wide text-brand-700 dark:bg-stone-900/40 dark:text-brand-100">Exclusivo</span>
           </div>
           <p className="text-base text-muted-foreground">Acompanhe o status do Stripe, faturamento consolidado, cupons ativos e transações recentes.</p>
           <AdminCommerceMonitor data={stats?.commerce || {

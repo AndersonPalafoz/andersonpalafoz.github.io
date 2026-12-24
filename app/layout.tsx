@@ -2,8 +2,13 @@ import "./globals.css";
 import "./accessibility.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SessionProviderWrapper } from "@/components/session-provider";
-import { ToastProvider } from "@/components/toast-provider";
-import { InactivityMonitor } from "@/components/inactivity-monitor";
+import dynamic from "next/dynamic";
+import { Footer } from "@/components/footer";
+
+// Ilhas que o visitante deslogado não usa de imediato: fora do bundle
+// inicial das rotas públicas (B8). Toast/Inactivity só agem após interação/login.
+const ToastProvider = dynamic(() => import("@/components/toast-provider").then((m) => m.ToastProvider));
+const InactivityMonitor = dynamic(() => import("@/components/inactivity-monitor").then((m) => m.InactivityMonitor));
 import { SiteFrame } from "@/components/site-frame";
 import type { Metadata } from "next";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
@@ -80,6 +85,7 @@ export default function RootLayout({
               try {
                 const mode = localStorage.getItem("themeMode");
                 const root = document.documentElement;
+                root.classList.add("js");
                 root.classList.remove("dark", "high-contrast");
                 if (mode === "contrast") {
                   root.classList.add("high-contrast", "dark");
@@ -87,7 +93,9 @@ export default function RootLayout({
                   root.classList.add("dark");
                 } else if (mode === "light") {
                   // O estado limpo representa o modo claro.
-                } else if (mode === "system") {
+                } else {
+                  // Sem preferência salva vale o sistema já no primeiro
+                  // paint (B15): nada de flash claro -> escuro.
                   if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
                     root.classList.add("dark");
                   }
@@ -101,7 +109,7 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }} />
         <SessionProviderWrapper>
           <ThemeProvider>
-            <SiteFrame>{children}</SiteFrame>
+            <SiteFrame footer={<Footer />}>{children}</SiteFrame>
             <ToastProvider />
             <InactivityMonitor />
             <PrivacyAwareSpeedInsights />

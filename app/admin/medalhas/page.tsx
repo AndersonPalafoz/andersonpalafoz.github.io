@@ -94,6 +94,7 @@ export default function AdminMedalsPage() {
   const [grantedList, setGrantedList] = useState<GrantedMedalRecord[]>([]);
   const [allUsers, setAllUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Form state
   const [selectedUserId, setSelectedUserId] = useState<string>("");
@@ -151,10 +152,12 @@ export default function AdminMedalsPage() {
       const res = await fetch("/api/admin/medals");
       if (!res.ok) throw new Error("Falha ao carregar dados de medalhas");
       const data = await res.json();
+      setLoadError(null);
       setCatalog(data.catalog || []);
       setGrantedList(data.grantedList || []);
       setAllUsers(data.allUsers || []);
     } catch (err) {
+      setLoadError("Não foi possível carregar as medalhas.");
       toast.error("Erro ao carregar o gerenciador de medalhas.");
     } finally {
       setLoading(false);
@@ -303,6 +306,7 @@ export default function AdminMedalsPage() {
           </div>
         </section>
 
+        {loadError && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-base font-bold text-brand-800 dark:bg-primary/15 dark:text-brand-300"><p className="min-w-0 flex-1">{loadError} Isso não quer dizer que o catálogo esteja vazio.</p><button type="button" onClick={() => { setLoading(true); void fetchData(); }} className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-card px-4 py-2 text-base font-black text-primary hover:bg-primary/5">Tentar de novo</button></div>}
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: "Medalhas no catálogo", value: catalog.length, icon: Award, tone: "text-primary bg-primary/5 dark:bg-brand-950/30 dark:text-brand-300" },
@@ -434,14 +438,14 @@ export default function AdminMedalsPage() {
             <div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} /><input value={catalogQuery} onChange={(event) => setCatalogQuery(event.target.value)} placeholder="Pesquisar por medalha ou critério" aria-label="Pesquisar medalhas" className="min-h-11 w-full rounded-xl border border-border bg-background py-2 pl-10 pr-10 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary" />{catalogQuery && <button type="button" onClick={() => setCatalogQuery("")} className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Limpar pesquisa de medalhas"><X size={15} /></button>}</div>
             <select value={catalogCategory} onChange={(event) => setCatalogCategory(event.target.value)} aria-label="Filtrar medalhas por categoria" className="min-h-11 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"><option value="all">Todas as categorias</option>{catalogCategories.map((category) => <option key={category} value={category}>{CATEGORY_META[category]?.label || category}</option>)}</select>
           </div>
-          {catalog.length === 0 ? (
+          {catalog.length === 0 && !loadError ? (
             <div className="rounded-lg border border-dashed border-border bg-card p-5 sm:p-8 text-center shadow-sm">
               <p className="text-base font-black text-foreground">Nenhuma medalha cadastrada</p>
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
                 O catálogo real está vazio. Cadastre e aprove as medalhas institucionais antes de concedê-las aos alunos; nenhuma medalha fictícia é criada automaticamente.
               </p>
             </div>
-          ) : filteredCatalog.length === 0 ? <div className="rounded-lg border border-dashed border-border bg-card p-5 sm:p-8 text-center text-sm text-muted-foreground">Nenhuma medalha corresponde à pesquisa ou à categoria selecionada.</div> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ) : loadError && catalog.length === 0 ? null : filteredCatalog.length === 0 ? <div className="rounded-lg border border-dashed border-border bg-card p-5 sm:p-8 text-center text-sm text-muted-foreground">Nenhuma medalha corresponde à pesquisa ou à categoria selecionada.</div> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {catalogPagination.pageItems.map((medal) => (
               <div key={medal.code} className="surface-card interactive-card flex flex-col justify-between rounded-lg p-6">
                 <div>

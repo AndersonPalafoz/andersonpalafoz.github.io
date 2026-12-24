@@ -1,4 +1,7 @@
-export const dynamic = "force-dynamic";
+// Catálogo com cache de 300s (unstable_cache abaixo); a parte
+// personalizada (comprados/matriculados/salvos) ainda lê a sessão no
+// servidor, então a rota segue dinâmica por requisição logada (B6).
+export const revalidate = 300;
 import { publicMetadata } from "@/lib/seo";
 
 import Link from "next/link";
@@ -179,7 +182,7 @@ export default async function CursosPage() {
       <section id="trilhas" className="scroll-mt-24 border-y border-border bg-muted/60 px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
-            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">3 · Trilhas por nível</p>
+            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">2 · Trilhas por nível</p>
             <h2 id="trilhas-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
             <p className="mt-4 leading-7 text-muted-foreground">As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito e confirme na experimental online de cerca de 30 minutos.</p>
           </div>
@@ -210,7 +213,7 @@ export default async function CursosPage() {
       <section id="catalogo-cursos" className="scroll-mt-24 bg-white px-4 py-20 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12">
-            <span className="section-kicker">{cursos.length > 0 ? "2 · Formatos e catálogo" : "2 · Formatos e trilhas"}</span>
+            <span className="section-kicker">{cursos.length > 0 ? "3 · Formatos e catálogo" : "3 · Formatos e trilhas"}</span>
             <h2 className="mt-4 text-4xl font-black text-foreground dark:text-foreground md:text-5xl">
               Escolha como estudar
             </h2>

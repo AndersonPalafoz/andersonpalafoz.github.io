@@ -1,10 +1,11 @@
 import { HomepageExperience } from "@/components/homepage-experience";
+import { publicMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = publicMetadata({
   title: "Professor de Inglês em Salvador e Online | Anderson Palafoz",
   description: "Aulas de inglês do A1 ao B2 com professor licenciado pela UFBA: individual online, presencial em Salvador e turma online. Teste de nível e experimental gratuitos.",
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 export default function HomePage() {
   return (

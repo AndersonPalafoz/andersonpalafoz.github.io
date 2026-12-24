@@ -110,6 +110,9 @@ export async function POST(request: NextRequest) {
         mode: "payment",
         line_items: [{ price: priceId, quantity: 1 }],
         customer_email: user.email || undefined,
+        // Sem Customer, a contagem do limite de 1 resgate por usuário
+        // (countUserCouponRedemptions) não encontra a sessão guest.
+        customer_creation: "always",
         client_reference_id: String(user.id),
         allow_promotion_codes: true,
         metadata: { user_id: String(user.id), course_id: String(course.id), ...(offer ? { offer_id: String(offer.id) } : {}), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },
@@ -143,6 +146,9 @@ export async function POST(request: NextRequest) {
         mode: "payment",
         line_items: [{ price: priceId, quantity: 1 }],
         customer_email: user.email || undefined,
+        // Sem Customer, a contagem do limite de 1 resgate por usuário
+        // (countUserCouponRedemptions) não encontra a sessão guest.
+        customer_creation: "always",
         client_reference_id: String(user.id),
         allow_promotion_codes: true,
         metadata: { user_id: String(user.id), material_id: String(material.id), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },

@@ -21,7 +21,6 @@ export interface LimitedJsonMessages {
   invalid?: string;
 }
 
-const encoder = new TextEncoder();
 
 export async function readLimitedJsonObject(
   request: Request,
@@ -36,14 +35,37 @@ export async function readLimitedJsonObject(
     return { ok: false, status: 413, error: tooLarge };
   }
 
+  // Leitura em fluxo com corte no teto: corpo sem Content-Length (ou com
+  // cabeçalho mentiroso) nunca é materializado inteiro na memória antes
+  // da medição — para de ler e cancela o fluxo ao passar do limite.
   let rawBody: string;
   try {
-    rawBody = await request.text();
+    if (!request.body) {
+      rawBody = await request.text();
+      if (new TextEncoder().encode(rawBody).byteLength > maxBytes) {
+        return { ok: false, status: 413, error: tooLarge };
+      }
+    } else {
+      const reader = request.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => undefined);
+          return { ok: false, status: 413, error: tooLarge };
+        }
+        chunks.push(value);
+      }
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) { merged.set(chunk, offset); offset += chunk.byteLength; }
+      rawBody = new TextDecoder().decode(merged);
+    }
   } catch {
     return { ok: false, status: 400, error: invalid };
-  }
-  if (encoder.encode(rawBody).byteLength > maxBytes) {
-    return { ok: false, status: 413, error: tooLarge };
   }
 
   let body: unknown;

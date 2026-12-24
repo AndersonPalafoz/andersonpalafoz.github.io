@@ -38,6 +38,7 @@ function ArticleMeta({ article, light = false }: { article: BlogArticle; light?:
       <time dateTime={article.published ? new Date(article.published).toISOString() : undefined}>
         {formatDate(article.published)}
       </time>
+      <span className="sr-only">, </span>
       <span aria-hidden="true" className="text-primary dark:text-brand-300">
         /
       </span>

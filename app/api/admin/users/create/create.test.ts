@@ -8,6 +8,11 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next-auth/next", () => ({ getServerSession: mocks.getServerSession }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
+vi.mock("@/lib/contact-rate-limit", () => ({ allowLimitedRequest: vi.fn(async () => true) }));
+vi.mock("@/lib/admin-audit", () => ({
+  ADMIN_AUDIT_ACTIONS: { CREATE: "create" },
+  logAdminActivity: vi.fn(async () => undefined),
+}));
 vi.mock("@/lib/db", () => ({
   db: {
     query: { users: { findFirst: mocks.findFirst } },

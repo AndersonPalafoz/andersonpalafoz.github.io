@@ -33,7 +33,7 @@ interface StudentPortalEnrollment {
   materials: Array<{
     id: number;
     title: string;
-    fileUrl: string;
+    downloadUrl: string;
     description: string | null;
   }>;
   attendanceStats: {
@@ -186,7 +186,7 @@ export default function MeusCursosExternosPage() {
                       {materials.map(m => (
                         <a
                           key={m.id}
-                          href={/^https:\/\//i.test(m.fileUrl) ? m.fileUrl : undefined} aria-disabled={!/^https:\/\//i.test(m.fileUrl)}
+                          href={m.downloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-4 rounded-lg border border-border dark:border-border hover:border-primary dark:hover:border-brand-500 bg-muted/60 dark:bg-muted/60 transition flex items-start gap-3 group"

@@ -104,9 +104,9 @@ const teacherClassItems: NavigationItem[] = [
 ];
 
 const teacherContentItems: NavigationItem[] = [
-  { href: "/professor/cursos", label: "Meus cursos", icon: BookOpen },
+  { href: "/professor/cursos", label: "Cursos que leciono", icon: BookOpen },
   { href: "/professor/materiais", label: "Meus materiais", icon: Library },
-  { href: "/professor/certificados", label: "Certificados", icon: Award },
+  { href: "/professor/certificados", label: "Certificados dos alunos", icon: Award },
 ];
 
 const teacherNavItems: NavigationItem[] = [...teacherTodayItems, ...teacherClassItems, ...teacherContentItems];
@@ -119,23 +119,23 @@ const adminTodayItems: NavigationItem[] = [
 ];
 
 const adminTeachingItems: NavigationItem[] = [
-  { href: "/admin/cursos", label: "Cursos", icon: BookOpen },
+  { href: "/admin/cursos", label: "Cursos do catálogo", icon: BookOpen },
   { href: "/admin/aulas", label: "Aulas e materiais de apoio", icon: BookOpen },
-  { href: "/admin/materiais", label: "Materiais", icon: Library },
+  { href: "/admin/materiais", label: "Materiais da biblioteca", icon: Library },
   { href: "/admin/avaliacoes", label: "Provas e questões", icon: ClipboardCheck },
-  { href: "/admin/certificados", label: "Certificados", mobileLabel: "Certifs.", icon: FileSignature },
-  { href: "/admin/medalhas", label: "Medalhas", mobileLabel: "Medalhas", icon: Award },
+  { href: "/admin/certificados", label: "Certificados emitidos", mobileLabel: "Certificados", icon: FileSignature },
+  { href: "/admin/medalhas", label: "Medalhas do sistema", mobileLabel: "Medalhas", icon: Award },
 ];
 
 const adminCommunityItems: NavigationItem[] = [
   { href: "/admin/blog", label: "Conteúdo e blog", mobileLabel: "Blog", icon: FileText },
   { href: "/admin/forum", label: "Moderação do fórum", icon: MessagesSquare },
   { href: "/admin/reviews", label: "Moderação de comentários", icon: Star },
-  { href: "/admin/anotacoes", label: "Anotações", icon: FileText },
+  { href: "/admin/anotacoes", label: "Anotações dos alunos", icon: FileText },
 ];
 
 const adminFollowItems: NavigationItem[] = [
-  { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatório", icon: BarChart3 },
+  { href: "/admin/relatorios-academicos", label: "Relatórios", mobileLabel: "Relatórios", icon: BarChart3 },
   { href: "/professor/alunos/diretorio", label: "Diretório e ficha única", mobileLabel: "Diretório", icon: Users },
 ];
 
@@ -159,11 +159,16 @@ const superadminNavItems: NavigationItem[] = [
   { href: "/admin/liberacao-acesso", label: "Liberação de acesso", icon: Shield },
 ];
 
+// Mesmo recorte da navbar pública (F9): logado também alcança Planos e
+// Teste de nível sem sair do painel. Fórum/gramática seguem fora até
+// decisão do Anderson sobre dar entrada a eles (F7).
 const publicNavItems: NavigationItem[] = [
   { href: "/", label: "Início", icon: Home, exact: true },
   { href: "/sobre", label: "Sobre", icon: User },
   { href: "/cursos", label: "Cursos", icon: GraduationCap },
+  { href: "/planos", label: "Planos", icon: WalletCards },
   { href: "/materiais", label: "Materiais", icon: Library },
+  { href: "/teste-de-nivel", label: "Teste de nível", icon: ClipboardCheck },
   { href: "/blog", label: "Blog", icon: FileText },
   { href: "/contato", label: "Contato", icon: MessageSquare },
 ];
@@ -397,6 +402,16 @@ export default function DashboardLayout({
     ] : []),
     ...(visibleRole === "superadmin" ? [{ label: "Superadministração", items: superadminNavItems }] : []),
   ];
+  // D3/D15: a área da rota atual vem primeiro; as demais ficam recolhidas
+  // (só o cabeçalho), sem remover nenhum item. "Mais" no mobile abre esta
+  // mesma lista já ordenada/recolhida, não as 13 seções abertas.
+  const currentArea = pathname?.startsWith("/admin") ? "Administração"
+    : pathname?.startsWith("/professor") ? "Docência"
+    : "Aluno";
+  const areaOf = (label: string) => label.startsWith("Administração") || label === "Superadministração" ? "Administração"
+    : label.startsWith("Docência") ? "Docência" : "Aluno";
+  const orderedSections = [...sections].sort((a, b) =>
+    Number(areaOf(b.label) === currentArea) - Number(areaOf(a.label) === currentArea));
   const allNavItems = sections.flatMap((section) => section.items);
   // Só o destino mais específico acende: /professor/alunos não fica ativo
   // junto com /professor/alunos/diretorio, nem /dashboard com subrotas.
@@ -491,7 +506,7 @@ export default function DashboardLayout({
         {actualRole === "superadmin" && <div className="border-b border-border/70 px-4 py-3"><RolePreviewToolbar /></div>}
 
         <nav className="flex-1 space-y-4 overflow-y-auto p-4">
-          {sections.map((section) => (
+          {orderedSections.map((section) => (
             <section key={section.label} className="space-y-1.5" aria-label={section.label}>
               <div className="flex items-center justify-between px-3">
                 <button type="button" aria-expanded={isSectionOpen(section.label)} onClick={() => setOpenSections((current) => ({ ...current, [section.label]: !isSectionOpen(section.label) }))} className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 text-left">
@@ -499,7 +514,6 @@ export default function DashboardLayout({
                   <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-white/85 transition-transform ${isSectionOpen(section.label) ? "rotate-180" : ""}`} />
                 </button>
                 <span className="flex items-center gap-2">
-                  {section.label === "Superadministração" && <span className="rounded-md bg-white/10 px-2 py-0.5 text-base font-black uppercase tracking-wide text-white">Exclusivo</span>}
                   {section.label === "Docência — hoje" && <button type="button" onClick={() => setShowTour(true)} className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-white/85 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" title="Ver orientação da navegação" aria-label="Ver orientação da navegação"><HelpCircle size={20} aria-hidden="true" /></button>}
                 </span>
               </div>
@@ -521,10 +535,12 @@ export default function DashboardLayout({
           ))}
           <section className="space-y-1.5 border-t border-border/70 pt-4" aria-label="Menu principal do site">
             <div className="px-3">
-              <p className="text-base font-black uppercase tracking-[0.04em] text-muted-foreground">Menu principal do site</p>
-              <p className="mt-1 px-0 text-base leading-relaxed text-muted-foreground">Acesse as páginas públicas sem sair do painel.</p>
+              <button type="button" aria-expanded={Boolean(openSections["Menu principal do site"])} onClick={() => setOpenSections((current) => ({ ...current, "Menu principal do site": !current["Menu principal do site"] }))} className="flex min-h-11 w-full items-center justify-between gap-2 text-left">
+                <span className="text-base font-black uppercase tracking-[0.04em] text-muted-foreground">Menu principal do site</span>
+                <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-muted-foreground transition-transform ${openSections["Menu principal do site"] ? "rotate-180" : ""}`} />
+              </button>
             </div>
-            {publicNavItems.map((item) => {
+            {openSections["Menu principal do site"] && publicNavItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
               return (

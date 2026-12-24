@@ -22,9 +22,11 @@ export default function LoginPage() {
     if (!error) return;
 
     const isGoogleConsentError = ["AccessDenied", "OAuthCallback", "OAuthSignin"].includes(error);
+    // Detalhe interno só no console; para o aluno, texto acionável (B12).
+    console.error("Login: erro de autenticação", error);
     toast.error(
       isGoogleConsentError
-        ? "O Google recusou o consentimento. Se a conexão continuar bloqueada, adicione seu e-mail como usuário de teste no Google Cloud Console ou entre com e-mail e senha."
+        ? "Não foi possível entrar com o Google agora. Tente de novo ou entre com e-mail e senha; se continuar, me chame no WhatsApp."
         : "Não foi possível concluir a autenticação. Tente novamente ou use e-mail e senha.",
       { duration: 9000 },
     );
@@ -87,12 +89,12 @@ export default function LoginPage() {
   return (
     <div className="site-shell flex min-h-screen flex-col justify-center bg-muted/60 px-4 py-12 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <Link href="/" className="text-base font-semibold text-primary hover:underline flex items-center gap-1 mb-6 justify-center dark:text-brand-300">
+        <Link href="/" className="text-base font-semibold text-primary hover:underline flex min-h-11 items-center gap-1 mb-6 justify-center dark:text-brand-300">
           <ArrowLeft size={16} /> Voltar para a Página Inicial
         </Link>
         <span className="brand-logo mx-auto mb-5 block w-fit max-w-full px-3 py-2.5">
-          <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={100} priority className="h-auto w-[min(78vw,340px)] max-w-full object-contain dark:hidden" />
-          <Image src={BRAND_ASSETS.compactOutline} alt="" aria-hidden="true" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={100} priority className="hidden h-auto w-[min(78vw,340px)] max-w-full object-contain dark:block" />
+          <Image src={BRAND_ASSETS.compact} alt="Anderson Palafoz — Professor de Inglês" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={85} priority className="h-auto w-[min(78vw,340px)] max-w-full object-contain dark:hidden" />
+          <Image src={BRAND_ASSETS.compactOutline} alt="" aria-hidden="true" width={820} height={200} sizes="(max-width: 436px) 78vw, 340px" quality={85} className="hidden h-auto w-[min(78vw,340px)] max-w-full object-contain dark:block" />
         </span>
         <h1 className="text-center text-3xl font-black tracking-tight text-foreground">
           {authMode === "forgot" ? "Recuperar Acesso" : "Entre na sua área"}
@@ -114,6 +116,7 @@ export default function LoginPage() {
                 <input
                   id="login-forgot-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -127,7 +130,7 @@ export default function LoginPage() {
               </Button>
 
               <div className="text-center pt-2">
-                <button type="button" onClick={() => setAuthMode("login")} className="text-base text-primary font-bold hover:underline dark:text-brand-300">
+                <button type="button" onClick={() => setAuthMode("login")} className="inline-flex min-h-11 items-center text-base text-primary font-bold hover:underline dark:text-brand-300">
                   Voltar ao Login
                 </button>
               </div>
@@ -139,6 +142,7 @@ export default function LoginPage() {
                 <input
                   id="login-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -150,13 +154,14 @@ export default function LoginPage() {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label htmlFor="login-password" className="block text-base font-semibold uppercase text-muted-foreground">Senha</label>
-                  <button type="button" onClick={() => setAuthMode("forgot")} className="text-base text-primary font-semibold hover:underline dark:text-brand-300">
+                  <button type="button" onClick={() => setAuthMode("forgot")} className="inline-flex min-h-11 items-center text-base text-primary font-semibold hover:underline dark:text-brand-300">
                     Esqueceu a senha?
                   </button>
                 </div>
                 <input
                   id="login-password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -170,10 +175,10 @@ export default function LoginPage() {
               </Button>
 
               <div className="pt-2 flex justify-between items-center text-base">
-                <button type="button" onClick={() => setAuthMode("login")} className="text-muted-foreground hover:underline">
+                <button type="button" onClick={() => setAuthMode("login")} className="inline-flex min-h-11 items-center text-muted-foreground hover:underline">
                   Voltar às opções
                 </button>
-                <Link href="/cadastro" className="text-primary font-bold hover:underline dark:text-brand-300">
+                <Link href="/cadastro" className="inline-flex min-h-11 items-center text-primary font-bold hover:underline dark:text-brand-300">
                   Criar uma conta
                 </Link>
               </div>
@@ -223,7 +228,7 @@ export default function LoginPage() {
 
           <div className="border-t border-border/70 pt-5 text-center text-base leading-6 text-muted-foreground">
             <p>Use um e-mail cadastrado ou entre com o Google para continuar.</p>
-            <Link href="/cadastro" className="mt-2 inline-block font-bold text-primary hover:underline dark:text-brand-300">Ainda não tem conta? Cadastre-se</Link>
+            <Link href="/cadastro" className="mt-2 inline-flex min-h-11 items-center font-bold text-primary hover:underline dark:text-brand-300">Ainda não tem conta? Cadastre-se</Link>
           </div>
         </div>
       </div>

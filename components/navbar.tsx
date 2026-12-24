@@ -7,8 +7,11 @@ import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState, useRef } from "react";
 import { Heart, Menu, X, LogIn, LayoutDashboard, LogOut, User, Receipt, Moon, Sun, Eye, Check, Palette, Laptop, CalendarCheck2, Home } from "lucide-react";
 import { track } from "@vercel/analytics";
-import { NotificationBell } from "@/components/notification-bell";
-import { StreakBadge } from "@/components/streak-badge";
+import dynamic from "next/dynamic";
+
+// Só aparecem logado: fora do bundle inicial do visitante (B8).
+const NotificationBell = dynamic(() => import("@/components/notification-bell").then((m) => m.NotificationBell), { ssr: false });
+const StreakBadge = dynamic(() => import("@/components/streak-badge").then((m) => m.StreakBadge), { ssr: false });
 import { BRAND_ASSETS } from "@/lib/brand-assets";
 
 const navLinks = [
@@ -35,7 +38,7 @@ export function Navbar() {
   const themeDropdownRef = useRef<HTMLDivElement>(null);
   const mobileThemeDropdownRef = useRef<HTMLDivElement>(null);
 
-  const [themeMode, setThemeMode] = useState<"light" | "dark" | "system" | "contrast">("light");
+  const [themeMode, setThemeMode] = useState<"light" | "dark" | "system" | "contrast">("system");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,6 +52,18 @@ export function Navbar() {
     if (!isOpen) return;
     const previousBodyOverflow = document.body.style.overflow;
     const previousHtmlOverflow = document.documentElement.style.overflow;
+    const trapTab = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const nav = document.querySelector('nav[aria-label="Navegação principal"]');
+      if (!nav) return;
+      const focusable = Array.from(nav.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+        .filter((el) => el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setIsOpen(false);
@@ -58,8 +73,10 @@ export function Navbar() {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", trapTab);
 
     return () => {
+      window.removeEventListener("keydown", trapTab);
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", closeOnEscape);
@@ -67,9 +84,13 @@ export function Navbar() {
   }, [isOpen]);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => { setScrolled(window.scrollY > 20); ticking = false; });
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -101,21 +122,8 @@ export function Navbar() {
     };
   }, []);
 
-  // Atalho de teclado Alt+C para Alto Contraste
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key.toLowerCase() === "c") {
-        e.preventDefault();
-        setThemeMode((prev) => {
-          const next = prev === "contrast" ? "system" : "contrast";
-          applyTheme(next);
-          return next;
-        });
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  // Sem atalho global Alt+C (B15): colidia com atalhos do usuário/leitor
+  // de tela; alto contraste fica no menu de tema.
 
   const applyTheme = (mode: "light" | "dark" | "system" | "contrast", notify = true) => {
     setThemeMode(mode);
@@ -126,7 +134,7 @@ export function Navbar() {
 
     if (mode === "contrast") {
       root.classList.add("high-contrast", "dark");
-      if (notify) setToastMessage("Modo de Alto Contraste ativado (Atalho: Alt+C).");
+      if (notify) setToastMessage("Modo de Alto Contraste ativado.");
     } else if (mode === "dark") {
       root.classList.add("dark");
       if (notify) setToastMessage("Modo Escuro ativado.");
@@ -147,6 +155,7 @@ export function Navbar() {
   useEffect(() => {
     const storedMode = localStorage.getItem("themeMode") as "light" | "dark" | "system" | "contrast" | null;
     if (storedMode) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza o estado com o tema já aplicado pelo script inline/localStorage
       applyTheme(storedMode, false);
     } else {
       applyTheme("system", false);
@@ -183,6 +192,21 @@ export function Navbar() {
     };
   }, [session]);
 
+
+  // Setas/Home/End nos menus (role=menu promete esse comportamento — B16).
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])'));
+    if (!items.length) return;
+    event.preventDefault();
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    const next = event.key === "Home" ? 0
+      : event.key === "End" ? items.length - 1
+      : event.key === "ArrowDown" ? (current + 1) % items.length
+      : (current - 1 + items.length) % items.length;
+    items[next]?.focus();
+  };
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     if (href === "/cursos") return ["/cursos", "/objetivos", "/salvador", "/niveis"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -211,7 +235,7 @@ export function Navbar() {
                 width={820}
                 height={200}
                 sizes="(max-width: 379px) 118px, (max-width: 639px) 150px, (max-width: 1279px) 168px, 188px"
-                quality={100}
+                quality={85}
                 priority
                 className="h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[188px] dark:hidden"
               />
@@ -222,13 +246,12 @@ export function Navbar() {
                 width={820}
                 height={200}
                 sizes="(max-width: 379px) 118px, (max-width: 639px) 150px, (max-width: 1279px) 168px, 188px"
-                quality={100}
-                priority
-                className="hidden h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[188px] dark:block"
+                quality={85}
+                                className="hidden h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[188px] dark:block"
               />
             </Link>
 
-            <div className={`hidden shrink-0 items-center gap-0.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-1`} aria-label="Navegação principal">
+            <div className={`hidden shrink-0 items-center gap-0.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-1`}>
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}
             </div>
 
@@ -250,7 +273,7 @@ export function Navbar() {
                 </button>
 
                 {themeDropdownOpen && (
-                  <div id="theme-menu" role="menu" aria-label="Tema e acessibilidade" className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
+                  <div id="theme-menu" role="menu" onKeyDown={handleMenuKeyDown} aria-label="Tema e acessibilidade" className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
                     <button
                       type="button"
                       role="menuitemradio" aria-checked={themeMode === "light"} onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }}
@@ -277,7 +300,7 @@ export function Navbar() {
                       role="menuitemradio" aria-checked={themeMode === "contrast"} onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }}
                       className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "contrast" ? "bg-primary/10 dark:bg-brand-950/80 text-brand-900 dark:text-brand-200" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}
                     >
-                      <Eye size={15} aria-hidden="true" /> Alto Contraste (Alt+C)
+                      <Eye size={15} aria-hidden="true" /> Alto Contraste
                     </button>
                   </div>
                 )}
@@ -317,7 +340,7 @@ export function Navbar() {
                   </button>
 
                   {userDropdownOpen && (
-                    <div id="account-menu" role="menu" aria-label="Menu da conta" className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95">
+                    <div id="account-menu" role="menu" onKeyDown={handleMenuKeyDown} aria-label="Menu da conta" className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95">
                       <div className="px-3 py-2 border-b border-border dark:border-border">
                         <p className="truncate text-base font-bold text-foreground">{session.user?.name || "Usuário"}</p>
                         <p className="break-all text-base text-muted-foreground">{session.user?.email}</p>
@@ -372,11 +395,11 @@ export function Navbar() {
                   <Palette size={17} className="text-primary dark:text-brand-300" />
                 </button>
                 {themeDropdownOpen && (
-                  <div id="theme-menu-mobile" role="menu" aria-label="Tema e acessibilidade" className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
+                  <div id="theme-menu-mobile" role="menu" onKeyDown={handleMenuKeyDown} aria-label="Tema e acessibilidade" className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 space-y-1">
                     <button type="button" role="menuitemradio" aria-checked={themeMode === "light"} onClick={() => { applyTheme("light"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "light" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Sun size={15} aria-hidden="true" /> Modo Claro</button>
                     <button type="button" role="menuitemradio" aria-checked={themeMode === "dark"} onClick={() => { applyTheme("dark"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "dark" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Moon size={15} aria-hidden="true" /> Modo Escuro</button>
                     <button type="button" role="menuitemradio" aria-checked={themeMode === "system"} onClick={() => { applyTheme("system"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "system" ? "bg-primary/5 dark:bg-primary/15 text-primary dark:text-brand-300" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Laptop size={15} aria-hidden="true" /> Automático</button>
-                    <button type="button" role="menuitemradio" aria-checked={themeMode === "contrast"} onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "contrast" ? "bg-primary/10 dark:bg-brand-950/80 text-brand-900 dark:text-brand-200" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Eye size={15} aria-hidden="true" /> Alto Contraste (Alt+C)</button>
+                    <button type="button" role="menuitemradio" aria-checked={themeMode === "contrast"} onClick={() => { applyTheme("contrast"); setThemeDropdownOpen(false); }} className={`flex w-full items-center gap-2.5 min-h-11 rounded-xl px-3 py-2 text-base font-bold transition-colors ${themeMode === "contrast" ? "bg-primary/10 dark:bg-brand-950/80 text-brand-900 dark:text-brand-200" : "text-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-[#404040]"}`}><Eye size={15} aria-hidden="true" /> Alto Contraste</button>
                   </div>
                 )}
               </div>
@@ -386,7 +409,7 @@ export function Navbar() {
             </div>
           </div>
 
-          {isOpen && <div id="mobile-navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
+          {isOpen && <div id="mobile-navigation" role="navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
             {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
             <div className="grid gap-1 min-[560px]:grid-cols-2">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}

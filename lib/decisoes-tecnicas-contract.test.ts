@@ -26,7 +26,7 @@ describe("decisões técnicas seguras (23/12/2026)", () => {
       "https://fonts.googleapis.com",
       "https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https: wss:",
+      "connect-src 'self' https:",
       "worker-src 'self' blob:",
     ]) {
       expect(config).toContain(directive);

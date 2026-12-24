@@ -5,7 +5,7 @@ import { rateLimited } from "@/lib/apis/rate-limit";
 /** Desafio anti-spam: sem cookie, sem dado pessoal, validade de 10 min. */
 export async function GET(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-  if (ip && rateLimited({ ip, route: "antispam", limit: 30 })) {
+  if (rateLimited({ ip, route: "antispam", limit: 30 })) {
     return NextResponse.json({ error: "Espere um minuto e tente de novo." },
       { status: 429 });
   }

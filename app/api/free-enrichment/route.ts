@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCulturalQuiz, getDailySentence, searchLicensedImages } from "@/lib/free-enrichment";
+import { rateLimited } from "@/lib/apis/rate-limit";
 
 /**
  * Fase 6: quiz cultural, frase do dia e imagens licenciadas — fontes
@@ -7,6 +8,10 @@ import { getCulturalQuiz, getDailySentence, searchLicensedImages } from "@/lib/f
  * pessoal é enviado às APIs (só o termo de busca de imagem, quando pedido).
  */
 export async function GET(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  if (rateLimited({ ip, route: "free-enrichment", limit: 60 })) {
+    return NextResponse.json({ error: "Muitas buscas seguidas. Espere um minuto." }, { status: 429 });
+  }
   const kind = request.nextUrl.searchParams.get("kind") ?? "daily";
   const cacheHeaders = { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" };
   try {

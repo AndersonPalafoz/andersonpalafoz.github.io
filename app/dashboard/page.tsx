@@ -257,7 +257,7 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <div className="surface-card overflow-hidden rounded-lg">
-            <div className="space-y-3 p-4 md:hidden">
+            <div className="space-y-3 p-4 lg:hidden">
               {learnerEnrollments.map((enr) => {
                 const pct = Math.min(100, Math.max(0, enr.progress ?? 0));
                 const isCompleted = pct >= 100 || enr.status === "completed";
@@ -265,7 +265,7 @@ export default async function DashboardPage() {
                 return <article key={enr.id} className="rounded-lg border border-border/70 bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-black text-foreground">{enr.course?.title || `Curso #${enr.courseId}`}</p><p className="mt-1 text-xs font-semibold uppercase text-muted-foreground">{enr.course?.level || "Geral"} · Matrícula em {formattedDate}</p></div><span className={`max-w-full break-words rounded-lg px-2.5 py-1 text-base font-black uppercase tracking-wide ${isCompleted ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : "bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300"}`}>{isCompleted ? "Concluído" : "Em andamento"}</span></div><div className="mt-4"><div className="flex justify-between text-xs font-bold text-muted-foreground"><span>Progresso</span><span className="text-primary">{pct}%</span></div><div role="progressbar" aria-label={`Progresso de ${enr.course?.title || `Curso ${enr.courseId}`}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div></div><Button asChild variant="outline" className="mt-4 min-h-11 w-full"><Link href={`/cursos/${enr.courseId}${enr.offerIds?.[0] ? `?offerId=${enr.offerIds[0]}` : ""}`}>Acessar curso</Link></Button></article>;
               })}
             </div>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="dashboard-history-table w-full text-left text-sm">
                 <thead className="bg-muted/55 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>

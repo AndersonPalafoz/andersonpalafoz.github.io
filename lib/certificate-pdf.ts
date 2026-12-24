@@ -27,7 +27,8 @@ const PAGE_HEIGHT = 595;
 const MARGIN = 72;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 const RED = rgb(181 / 255, 18 / 255, 27 / 255); // #B5121B
-const NAVY = rgb(23 / 255, 54 / 255, 93 / 255);
+// Navy da paleta aprovada (#0B1F3A); vermelho #B5121B acima.
+const NAVY = rgb(11 / 255, 31 / 255, 58 / 255);
 const INK = rgb(0.13, 0.15, 0.18);
 const MUTED = rgb(0.36, 0.39, 0.43);
 const LIGHT_LINE = rgb(0.86, 0.88, 0.91);

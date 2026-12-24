@@ -22,6 +22,7 @@ interface ContactMessageItem {
 export default function AdminMessagesPage() {
   const [messages, setMessages] = useState<ContactMessageItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedMessage, setSelectedMessage] = useState<ContactMessageItem | null>(null);
   const [replyText, setReplyText] = useState("");
   const [replying, setReplying] = useState(false);
@@ -37,8 +38,10 @@ export default function AdminMessagesPage() {
       }
       const data = await res.json();
       setMessages(data.messages || []);
+      setLoadError(null);
     } catch (err) {
       console.error(err);
+      setLoadError("Não foi possível carregar as mensagens de contato.");
       toast.error("Erro ao carregar mensagens de contato.");
     } finally {
       setLoading(false);
@@ -128,7 +131,7 @@ export default function AdminMessagesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card text-card-foreground p-8 rounded-lg shadow-sm border border-border">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Link href="/admin" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+              <Link href="/admin" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary hover:underline">
                 <ArrowLeft size={16} /> Voltar ao Painel Admin
               </Link>
             </div>
@@ -141,7 +144,7 @@ export default function AdminMessagesPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-lg bg-primary/10 dark:bg-brand-950/50 px-4 py-2 text-sm font-bold text-primary dark:text-brand-300">
+            <span className="inline-flex items-center gap-2 rounded-lg bg-primary/10 dark:bg-brand-950/50 px-4 py-2 text-base font-bold text-primary dark:text-brand-300">
               <Mail size={16} /> {unreadCount} {unreadCount === 1 ? "não lida" : "não lidas"}
             </span>
           </div>
@@ -157,7 +160,7 @@ export default function AdminMessagesPage() {
               placeholder="Buscar por nome, email, assunto ou termo..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-11 pl-10 pr-4 rounded-lg border border-border bg-card text-card-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm"
+              className="w-full h-11 pl-10 pr-4 rounded-lg border border-border bg-card text-card-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 text-base"
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
@@ -187,14 +190,20 @@ export default function AdminMessagesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* List */}
           <div className="lg:col-span-5 bg-card border border-border rounded-lg shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-border bg-muted/40 font-bold text-sm text-foreground flex items-center justify-between">
+            <div className="p-4 border-b border-border bg-muted/40 font-bold text-base text-foreground flex items-center justify-between">
               <span>Mensagens Recebidas</span>
-              <span className="text-xs text-muted-foreground">{filteredMessages.length} {filteredMessages.length === 1 ? "mensagem exibida" : "mensagens exibidas"}</span>
+              <span className="text-base text-muted-foreground">{filteredMessages.length} {filteredMessages.length === 1 ? "mensagem exibida" : "mensagens exibidas"}</span>
             </div>
             {loading ? (
               <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">
                 <Loader2 className="animate-spin text-primary" size={24} />
                 <span>Carregando mensagens...</span>
+              </div>
+            ) : loadError && messages.length === 0 ? (
+              <div role="alert" className="p-8 text-center">
+                <p className="font-bold text-primary">{loadError}</p>
+                <p className="mt-1 text-base text-muted-foreground">Isso não quer dizer que não haja mensagens.</p>
+                <button type="button" onClick={() => void fetchMessages()} className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-primary/40 px-4 py-2 font-bold text-primary hover:bg-primary/5">Tentar de novo</button>
               </div>
             ) : filteredMessages.length === 0 ? (
               <div className="empty-state p-12">
@@ -214,18 +223,18 @@ export default function AdminMessagesPage() {
                     className={`block w-full p-4 text-left transition hover:bg-muted/50 ${selectedMessage?.id === msg.id ? "bg-primary/5 dark:bg-brand-950/30 border-l-4 border-primary" : ""} ${!msg.isRead ? "font-semibold bg-accent/20" : ""}`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="min-w-0 truncate text-sm text-foreground">{msg.name}</span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="min-w-0 truncate text-base text-foreground">{msg.name}</span>
+                      <span className="text-base text-muted-foreground">
                         {new Date(msg.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-foreground truncate mb-1">{msg.subject}</h4>
-                    <p className="text-xs text-muted-foreground line-clamp-1">{msg.message}</p>
+                    <h4 className="text-base font-bold text-foreground truncate mb-1">{msg.subject}</h4>
+                    <p className="text-base text-muted-foreground line-clamp-1">{msg.message}</p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-lg font-bold ${msg.isRead ? "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" : "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300"}`}>
+                      <span className={`text-base px-2 py-0.5 rounded-lg font-bold ${msg.isRead ? "bg-success-100 text-success-800 dark:bg-success-950/60 dark:text-success-300" : "bg-primary/10 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300"}`}>
                         {msg.isRead ? "Lida" : "Nova"}
                       </span>
-                      <span className="min-w-0 truncate text-xs text-muted-foreground">{msg.email}</span>
+                      <span className="min-w-0 truncate text-base text-muted-foreground">{msg.email}</span>
                     </div>
                   </button>
                 ))}
@@ -240,9 +249,9 @@ export default function AdminMessagesPage() {
               <div className="space-y-6">
                 <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-primary">Detalhes da Mensagem</span>
+                    <span className="text-base font-semibold uppercase tracking-wider text-primary">Detalhes da Mensagem</span>
                     <h2 className="mt-1 break-words text-2xl font-bold text-foreground">{selectedMessage.subject}</h2>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted-foreground">
                       <span className="flex items-center gap-1.5 font-medium text-foreground"><User size={16} className="text-primary" /> {selectedMessage.name}</span>
                       <span className="flex items-center gap-1.5"><Mail size={16} className="text-primary" /> <a href={`mailto:${selectedMessage.email}`} className="break-all text-primary hover:underline">{selectedMessage.email}</a></span>
                     </div>
@@ -256,7 +265,7 @@ export default function AdminMessagesPage() {
                     </button>
                     <button
                       onClick={() => setSelectedMessage(null)}
-                      aria-label="Fechar mensagem selecionada" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-sm font-bold text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label="Fechar mensagem selecionada" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-base font-bold text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <X size={16} aria-hidden="true" />
                     </button>
@@ -264,13 +273,13 @@ export default function AdminMessagesPage() {
                 </div>
 
                 <div className="bg-muted/40 p-6 rounded-lg border border-border/60 space-y-3">
-                  <span className="text-xs font-semibold text-muted-foreground block">Mensagem enviada em {new Date(selectedMessage.createdAt).toLocaleString("pt-BR")}:</span>
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">{selectedMessage.message}</p>
+                  <span className="text-base font-semibold text-muted-foreground block">Mensagem enviada em {new Date(selectedMessage.createdAt).toLocaleString("pt-BR")}:</span>
+                  <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-foreground">{selectedMessage.message}</p>
                 </div>
                 {selectedMessage.adminReply && (
                   <div className="rounded-lg border border-success-200 bg-success-50 p-6 dark:border-success-900/60 dark:bg-success-950/20">
-                    <span className="text-xs font-semibold text-success-800 dark:text-success-300 block">Resposta interna registrada{selectedMessage.repliedAt ? ` em ${new Date(selectedMessage.repliedAt).toLocaleString("pt-BR")}` : ""}:</span>
-                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-success-950 dark:text-success-100">{selectedMessage.adminReply}</p>
+                    <span className="text-base font-semibold text-success-800 dark:text-success-300 block">Resposta interna registrada{selectedMessage.repliedAt ? ` em ${new Date(selectedMessage.repliedAt).toLocaleString("pt-BR")}` : ""}:</span>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-base leading-relaxed text-success-950 dark:text-success-100">{selectedMessage.adminReply}</p>
                   </div>
                 )}
 
@@ -280,7 +289,7 @@ export default function AdminMessagesPage() {
                     <Reply size={18} className="text-primary" /> Registrar resposta interna
                   </h3>
                   <div>
-                    <label htmlFor="reply-text" className="block text-xs font-semibold text-muted-foreground mb-1">
+                    <label htmlFor="reply-text" className="block text-base font-semibold text-muted-foreground mb-1">
                       Resposta para a mensagem de {selectedMessage.name} (visível no painel)
                     </label>
                     <textarea
@@ -290,7 +299,7 @@ export default function AdminMessagesPage() {
                       onChange={(e) => setReplyText(e.target.value)}
                       placeholder="Escreva sua resposta profissional..."
                       required
-                      className="w-full rounded-lg border border-border bg-background p-4 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 resize-y"
+                      className="w-full rounded-lg border border-border bg-background p-4 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 resize-y"
                     />
                   </div>
                   <div className="flex justify-end gap-3">
@@ -315,7 +324,7 @@ export default function AdminMessagesPage() {
               <div className="py-20 text-center text-muted-foreground space-y-3">
                 <MessageSquare size={48} className="mx-auto text-muted-foreground/40" />
                 <h3 className="text-lg font-bold text-foreground">Nenhuma mensagem selecionada</h3>
-                <p className="text-sm max-w-sm mx-auto">Selecione uma mensagem na lista ao lado para ver o conteúdo completo e registrar uma resposta interna.</p>
+                <p className="text-base max-w-sm mx-auto">Selecione uma mensagem na lista ao lado para ver o conteúdo completo e registrar uma resposta interna.</p>
               </div>
             )}
           </div>

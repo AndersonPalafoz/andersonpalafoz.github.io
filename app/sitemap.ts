@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getCourses } from "@/lib/db";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 import { getPublicArticles, getPublicMaterials } from "@/lib/public-content";
+import { MATERIAIS_VITRINE_SLUGS } from "@/lib/materiais-vitrine-slugs";
 
 export const revalidate = 3600;
 
@@ -42,12 +43,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: validDate(route.lastModified),
   }));
 
+  // Vitrine estática: página própria por material (B10).
+  for (const slug of MATERIAIS_VITRINE_SLUGS) {
+    entries.push({
+      url: `${BASE_URL}/materiais/vitrine/${slug}`,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    });
+  }
+
   const [articlesResult, materialsResult, coursesResult] = await Promise.allSettled([
     getPublicArticles(),
     getPublicMaterials(),
     getCourses(),
   ]);
 
+  if (articlesResult.status === "rejected") {
+    // Falha não some em silêncio (B10): sitemap parcial fica registrado.
+    console.error("Sitemap: falha ao carregar artigos", articlesResult.reason);
+  }
   if (articlesResult.status === "fulfilled") {
     for (const article of articlesResult.value.articles) {
       if (!article.published || !article.slug) continue;
@@ -60,6 +74,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  if (materialsResult.status === "rejected") {
+    // Falha não some em silêncio (B10): sitemap parcial fica registrado.
+    console.error("Sitemap: falha ao carregar materiais", materialsResult.reason);
+  }
   if (materialsResult.status === "fulfilled") {
     for (const material of materialsResult.value.materials) {
       entries.push({
@@ -71,6 +89,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  if (coursesResult.status === "rejected") {
+    // Falha não some em silêncio (B10): sitemap parcial fica registrado.
+    console.error("Sitemap: falha ao carregar cursos", coursesResult.reason);
+  }
   if (coursesResult.status === "fulfilled") {
     for (const course of coursesResult.value) {
       if (Number(course.courseType) === 4 || course.category === "Curso Externo / Avulso" || !isLearnerVisibleCourse(course)) continue;

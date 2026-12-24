@@ -101,9 +101,7 @@ function PaymentSuccessContent() {
               {retrying ? <Loader2 className="animate-spin" size={15} aria-hidden="true" /> : null}
               {retrying ? "Verificando..." : "Tentar novamente"}
             </Button>
-            <Link href="/dashboard/compras" className="flex-1">
-              <Button variant="outline" className="w-full">Ver histórico de compras</Button>
-            </Link>
+            <Button asChild variant="outline" className="w-full"><Link href="/dashboard/compras" className="flex-1">Ver histórico de compras</Link></Button>
           </div>
         </div>
       </div>
@@ -151,14 +149,12 @@ function PaymentSuccessContent() {
           <ShieldCheck size={14} aria-hidden="true" /> Sessão e titularidade verificadas
         </div>
         <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-          <Link href={data.course ? `/cursos/${data.course.id}` : "/dashboard/cursos"} className="flex-1">
-            <Button className="h-12 w-full gap-2 rounded-lg bg-primary font-semibold text-white shadow-md shadow-primary/20 hover:bg-primary/90">
+          <Button asChild className="h-12 w-full gap-2 rounded-lg bg-primary font-semibold text-white shadow-md shadow-primary/20 hover:bg-primary/90">
+            <Link href={data.course ? `/cursos/${data.course.id}` : "/dashboard/cursos"} className="flex-1">
               {hasEnrollment ? "Acessar curso" : "Ir para meus cursos"} <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          </Link>
-          <Link href="/dashboard/compras" className="flex-1">
-            <Button variant="outline" className="h-12 w-full rounded-lg font-semibold">Histórico de compras</Button>
-          </Link>
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-12 w-full rounded-lg font-semibold"><Link href="/dashboard/compras" className="flex-1">Histórico de compras</Link></Button>
         </div>
         <p className="pt-2 text-xs text-muted-foreground dark:text-muted-foreground">O recibo detalhado permanece disponível no histórico de compras da sua conta.</p>
       </div>

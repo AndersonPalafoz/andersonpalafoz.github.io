@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, desc, eq, gte, ilike, lte } from "drizzle-orm";
+import { and, count, desc, eq, gte, ilike, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { eventLogs } from "@/drizzle/schema";
 import { requireSuperAdmin } from "@/lib/admin-auth";
@@ -12,12 +12,16 @@ function parseInteger(value: string | null, fallback: number) {
   return Number.isInteger(numberValue) && numberValue >= 0 ? numberValue : fallback;
 }
 
+// Datas do filtro são dias em America/Bahia (UTC-3, sem horário de verão):
+// "de hoje" começa à meia-noite de Salvador e "até hoje" termina às 23h59
+// locais — em UTC puro os eventos da noite sumiam da auditoria (F5).
 function parseDate(value: string | null, endOfDay = false) {
   if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  if (endOfDay) date.setUTCHours(23, 59, 59, 999);
-  return date;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+  const date = day
+    ? new Date(`${day}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}-03:00`)
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 export async function GET(request: NextRequest) {
@@ -47,16 +51,24 @@ export async function GET(request: NextRequest) {
       ...(from ? [gte(eventLogs.createdAt, from)] : []),
       ...(to ? [lte(eventLogs.createdAt, to)] : []),
     ];
-    const events = await db.query.eventLogs.findMany({
-      where: filters.length ? and(...filters) : undefined,
-      orderBy: [desc(eventLogs.createdAt)],
-      limit,
-      offset,
-    });
+    const where = filters.length ? and(...filters) : undefined;
+    // limit+1: "Próxima" só quando há próximo registro de fato; total
+    // para o painel mostrar quantas páginas existem (F12).
+    const [rows, totalRows] = await Promise.all([
+      db.query.eventLogs.findMany({
+        where,
+        orderBy: [desc(eventLogs.createdAt)],
+        limit: limit + 1,
+        offset,
+      }),
+      db.select({ value: count() }).from(eventLogs).where(where),
+    ]);
+    const events = rows.slice(0, limit);
+    const total = totalRows[0]?.value ?? events.length;
 
-    return NextResponse.json({ events, pagination: { limit, offset, hasMore: events.length === limit }, eventTypes: EVENT_TYPES, filters: { eventType, userSearch, from: params.get("from") || "", to: params.get("to") || "" } });
+    return NextResponse.json({ events, pagination: { limit, offset, total, hasMore: rows.length > limit }, eventTypes: EVENT_TYPES, filters: { eventType, userSearch, from: params.get("from") || "", to: params.get("to") || "" } });
   } catch (error) {
     console.error("Error loading access audit logs:", error);
-    return NextResponse.json({ error: "Não foi possível carregar os logs reais de acesso." }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível carregar a auditoria de acessos." }, { status: 500 });
   }
 }
