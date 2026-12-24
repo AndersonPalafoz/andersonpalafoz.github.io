@@ -367,7 +367,7 @@ export default function AcademicReportsPage() {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            <strong>Compromisso contra dados falsos:</strong> Todos os registros exibidos abaixo provêm diretamente do banco relacional Neon e de chamadas ativas ao Google Workspace. Clique em qualquer aluno para abrir o modal de detalhes individuais.
+            <strong>Compromisso contra dados falsos:</strong> Todos os registros exibidos abaixo vêm diretamente dos registros do site e das turmas vinculadas ao Google Workspace. Clique em qualquer aluno para abrir o modal de detalhes individuais.
           </p>
         </div>
 
@@ -387,7 +387,7 @@ export default function AcademicReportsPage() {
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Total de Alunos Reais</p>
               <p className="mt-2 text-3xl font-black text-foreground">{data ? data.summary.totalStudents : "—"}</p>
-              <p className="text-xs text-muted-foreground mt-1">Contas ativas na base Neon</p>
+              <p className="text-xs text-muted-foreground mt-1">Contas ativas no site</p>
             </div>
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Importados do Classroom</p>

@@ -45,10 +45,15 @@ export function DashboardPdfExport({
         ["Data de Emissão", new Date().toLocaleDateString("pt-BR")],
       ];
 
+      // Resumo + cursos no mesmo relatório: antes as linhas dos cursos
+      // eram montadas e descartadas, e o PDF saía sem curso nenhum.
+      const courseRows = rows.length > 0
+        ? [["Curso", "Nível · situação · progresso"], ...rows.map(([title, level, status, progress]) => [title, `${level} · ${status} · ${progress}`])]
+        : [["Curso", "Nenhum curso matriculado ainda"]];
       const pdfBytes = await createTablePdf(
         `Relatório de Progresso Acadêmico — ${userName}`,
         ["Indicador / Métrica", "Detalhe / Valor Atual"],
-        summaryRows
+        [...summaryRows, ...courseRows]
       );
 
       downloadPdf(pdfBytes, `relatorio-progresso-${userName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}.pdf`);
@@ -61,8 +66,10 @@ export function DashboardPdfExport({
   };
 
   const handleShareLinkedIn = () => {
+    const certificados = certificatesCount === 1 ? "1 certificado" : `${certificatesCount} certificados`;
+    const cursos = enrollmentsCount === 1 ? "1 curso ativo" : `${enrollmentsCount} cursos ativos`;
     const text = encodeURIComponent(
-      `Estou evoluindo meus estudos de inglês na Plataforma Anderson Palafoz! Já conclui ${certificatesCount} certificado(s) e mantenho ${enrollmentsCount} curso(s) ativo(s) com acompanhamento acadêmico. #EnglishLearning #AndersonPalafoz`
+      `Estou evoluindo meus estudos de inglês com Anderson Palafoz! Já concluí ${certificados} e mantenho ${cursos} com acompanhamento. #EnglishLearning #AndersonPalafoz`
     );
     const url = encodeURIComponent(window.location.origin);
     const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}&summary=${text}`;
@@ -75,7 +82,8 @@ export function DashboardPdfExport({
       <button
         type="button"
         onClick={handleExport}
-        disabled={loading}
+        disabled={loading || enrollmentsCount === 0}
+        title={enrollmentsCount === 0 ? "Nada para exportar ainda: nenhum curso matriculado" : undefined}
         className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#0B1F3A] bg-white px-4 py-2.5 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white disabled:opacity-50 dark:bg-transparent dark:text-white dark:hover:bg-white dark:hover:text-[#0B1F3A]"
       >
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
@@ -85,7 +93,9 @@ export function DashboardPdfExport({
       <button
         type="button"
         onClick={handleShareLinkedIn}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-transparent px-4 py-2.5 text-base font-bold text-muted-foreground transition hover:border-[#0A66C2] hover:text-[#0A66C2]"
+        disabled={certificatesCount === 0}
+        title={certificatesCount === 0 ? "Conclua um curso para compartilhar seu certificado" : undefined}
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-transparent px-4 py-2.5 text-base font-bold text-muted-foreground transition hover:border-[#0A66C2] hover:text-[#0A66C2] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Share2 size={15} /> Compartilhar no LinkedIn
       </button>

@@ -38,12 +38,19 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
   const [trashMaterials, setTrashMaterials] = useState<Material[]>([]);
   const [activeTab, setActiveTab] = useState<"materials" | "trash">("materials");
   const [loading, setLoading] = useState(true);
-  const [loadingTrash, setLoadingTrash] = useState(false);
+  const [loadingTrash, setLoadingTrash] = useState(true);
   const [selectedTrashIds, setSelectedTrashIds] = useState<number[]>([]);
   const [batchLoading, setBatchLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trashError, setTrashError] = useState<string | null>(null);
   const [offersError, setOffersError] = useState(false);
+  // Já carregou uma vez? Sem isto, erro numa recarga apagava a lista boa
+  // da tela e o contador virava "—" como se nunca tivesse carregado.
+  const [materialsLoadedFilter, setMaterialsLoadedFilter] = useState<string | null>(null);
+  const [trashLoaded, setTrashLoaded] = useState(false);
+  // Lista boa só vale para o filtro em que ela carregou: trocar de oferta
+  // e falhar não pode mostrar o contador/lista do filtro anterior.
+  const materialsLoaded = materialsLoadedFilter === offerFilter;
   const [errorDetails, setErrorDetails] = useState<HttpErrorDescription | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -90,6 +97,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
         throw new Error(details.message);
       }
       setMaterials(Array.isArray(data) ? data : data.materials || []);
+      setMaterialsLoadedFilter(offerFilter);
       setError(null);
       setErrorDetails(null);
     } catch (err) {
@@ -110,6 +118,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
         throw new Error(details.message);
       }
       setTrashMaterials(Array.isArray(data) ? data : data.materials || []);
+      setTrashLoaded(true);
       setTrashError(null);
     } catch (err) {
       setTrashError(err instanceof Error ? err.message : "Não foi possível carregar a lixeira de materiais.");
@@ -216,26 +225,33 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
 
   const handleDelete = (material: Material) => setMaterialToDelete(material);
 
-  const confirmDelete = async () => {
+  const [deleteImpact, setDeleteImpact] = useState<string | null>(null);
+  const confirmDelete = async (confirmImpact = false) => {
     if (!materialToDelete) return;
     try {
-      const res = await fetch(`/api/admin/materials?id=${materialToDelete.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/materials?id=${materialToDelete.id}${confirmImpact ? "&confirmImpact=true" : ""}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (data.code === "MATERIAL_TRASH_CONFIRM_IMPACT") {
+          // Cortesia ativa: mostra o impacto e espera o "mover mesmo assim".
+          setDeleteImpact(data.error || "Este material tem cortesia de acesso ativa.");
+          return;
+        }
         const details = describeHttpError(res.status, data.error);
         setErrorDetails(details);
         throw new Error(details.message);
       }
       setErrorDetails(null);
+      setDeleteImpact(null);
       setMaterials((current) => current.filter((m) => m.id !== materialToDelete.id));
       toast.success("Material movido para a lixeira com sucesso.");
       setMaterialToDelete(null);
       fetchMaterials();
       fetchTrash();
     } catch (error) {
+      // Erro mantém o modal aberto para tentar de novo (antes o finally
+      // fechava e o erro sumia).
       toast.error(errMessage(error));
-    } finally {
-      setMaterialToDelete(null);
     }
   };
 
@@ -255,7 +271,10 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
     try {
       setDeletingPermanent(true);
       const res = await fetch(`/api/admin/materials?id=${id}&permanent=true`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Falha ao excluir permanentemente.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Falha ao excluir permanentemente.");
+      }
       toast.success("Material excluído permanentemente do sistema.");
       setTrashMaterialToPermanentDelete(null);
       fetchTrash();
@@ -324,7 +343,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           </button>
         </div>
 
-        {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível carregar os materiais: {error} Isso não quer dizer que não haja material cadastrado.</span><button type="button" onClick={() => void fetchMaterials()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
+        {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível carregar os materiais: {error} {materialsLoaded ? "A lista abaixo é a última que carregou e pode estar desatualizada." : "Isso não quer dizer que não haja material cadastrado."}</span><button type="button" onClick={() => void fetchMaterials()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
+        {trashError && trashLoaded && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível atualizar a lixeira: {trashError} A lista da lixeira é a última que carregou e pode estar desatualizada.</span><button type="button" onClick={() => void fetchTrash()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
         {offersError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível carregar as ofertas para o filtro. A lista de materiais continua disponível sem esse filtro.</span><button type="button" onClick={loadOffers} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
 
         {showForm && (
@@ -531,26 +551,28 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                   onClick={() => setActiveTab("materials")}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "materials" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  Ativos ({loading || error ? "—" : materials.length})
+                  Ativos ({(loading || error) && !materialsLoaded ? "—" : materials.length})
                 </button>
                 <button
                   onClick={() => { setActiveTab("trash"); fetchTrash(); }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  Lixeira ({loadingTrash || trashError ? "—" : trashMaterials.length})
+                  Lixeira ({(loadingTrash || trashError) && !trashLoaded ? "—" : trashMaterials.length})
                 </button>
               </div>
             </div>
           </div>
 
           {activeTab === "materials" ? (
-            loading ? (
+            loading && !materialsLoaded ? (
               <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
                 <Loader2 className="animate-spin text-brand-600" size={32} />
                 <p className="text-muted-foreground font-medium">Carregando materiais...</p>
               </div>
-            ) : error ? (
+            ) : error && !materialsLoaded ? (
               <div role="alert" className="p-12 text-center text-primary font-medium"><p>Não foi possível carregar os materiais. Isso não quer dizer que a biblioteca esteja vazia.</p><button type="button" onClick={() => void fetchMaterials()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#B5121B] px-5 py-2 font-bold text-white">Tentar novamente</button></div>
+            ) : materials.length === 0 && error ? (
+              <div role="alert" className="p-12 text-center text-primary font-medium"><p>A última carga que funcionou estava vazia, mas a atualização falhou — isso não confirma que não haja material. Use “Tentar novamente” no aviso acima.</p></div>
             ) : materials.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <FileText size={48} className="mx-auto text-muted-foreground" />
@@ -605,13 +627,15 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
               </div>
             )
           ) : (
-            loadingTrash ? (
+            loadingTrash && !trashLoaded ? (
               <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
                 <Loader2 className="animate-spin text-brand-600" size={32} />
                 <p className="text-muted-foreground font-medium">Carregando lixeira...</p>
               </div>
-            ) : trashError ? (
+            ) : trashError && !trashLoaded ? (
               <div role="alert" className="p-12 text-center text-primary font-medium"><p>Não foi possível carregar a lixeira: {trashError} Isso não quer dizer que ela esteja vazia.</p><button type="button" onClick={() => void fetchTrash()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#B5121B] px-5 py-2 font-bold text-white">Tentar novamente</button></div>
+            ) : trashMaterials.length === 0 && trashError ? (
+              <div role="alert" className="p-12 text-center text-primary font-medium"><p>A última carga que funcionou estava vazia, mas a atualização falhou — isso não confirma que a lixeira esteja vazia. Use “Tentar novamente” no aviso acima.</p></div>
             ) : trashMaterials.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <FileText size={48} className="mx-auto text-muted-foreground" />
@@ -720,7 +744,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           <div ref={deletePanelRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="delete-material-title" aria-describedby="delete-material-description" className="modal-panel outline-none w-full max-w-md rounded-2xl bg-card text-card-foreground p-6 shadow-2xl">
             <h2 id="delete-material-title" className="text-xl font-black text-foreground">Mover material para a lixeira?</h2>
             <p id="delete-material-description" className="mt-2 text-base leading-6 text-muted-foreground">O material <strong>{materialToDelete.title}</strong> será arquivado e poderá ser restaurado posteriormente na aba da lixeira.</p>
-            <div className="mt-6 flex flex-wrap justify-end gap-3"><button type="button" onClick={() => setMaterialToDelete(null)} className="min-h-11 rounded-lg border-2 border-[#0B1F3A] px-4 py-2 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Cancelar</button><button type="button" onClick={() => void confirmDelete()} className="min-h-11 rounded-lg bg-[#B5121B] px-4 py-2 text-base font-bold text-white transition hover:bg-[#8F0E15]">Mover para lixeira</button></div>
+            {deleteImpact && <p role="alert" className="mt-3 rounded-lg border border-primary/25 bg-primary/5 p-3 text-base font-bold text-primary">{deleteImpact}</p>}
+            <div className="mt-6 flex flex-wrap justify-end gap-3"><button type="button" onClick={() => { setDeleteImpact(null); setMaterialToDelete(null); }} className="min-h-11 rounded-lg border-2 border-[#0B1F3A] px-4 py-2 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Cancelar</button><button type="button" onClick={() => void confirmDelete(Boolean(deleteImpact))} className="min-h-11 rounded-lg bg-[#B5121B] px-4 py-2 text-base font-bold text-white transition hover:bg-[#8F0E15]">{deleteImpact ? "Mover mesmo assim" : "Mover para lixeira"}</button></div>
           </div>
         </div>
       )}

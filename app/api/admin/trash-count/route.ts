@@ -1,66 +1,76 @@
 import { isAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { getTeacherManagedCourseIds } from "@/lib/course-access";
 import { db } from "@/lib/db";
-import { courses, externalClasses, materials, users } from "@/drizzle/schema";
-import { isNotNull, and, eq } from "drizzle-orm";
+import { courses, externalClasses, materials } from "@/drizzle/schema";
+import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
 
+/**
+ * Contadores da lixeira com o mesmo escopo das listagens: administração
+ * vê tudo; professor vê só cursos que gerencia por vínculo explícito,
+ * materiais de sua autoria e turmas externas suas. Antes o contador de
+ * cursos casava pelo nome do instrutor (editável), o de materiais
+ * contava a lixeira inteira para qualquer professor e qualquer erro
+ * virava "0" com HTTP 200 — contador zerado fingindo lixeira vazia.
+ */
 export async function GET() {
   try {
-    const admin = await requireAdmin();
+    const admin = await requireTeacherOrAdmin();
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const email = admin.user.email?.toLowerCase();
     // Escopo global só por papel admin/superadmin (auditoria M9): o e-mail
     // do superadmin, sozinho, nunca concede.
     const isGlobal = isAdminRole(admin.user.role);
-    const instructorFilter = !isGlobal ? admin.user.name || email : null;
 
     let trashCoursesCount = 0;
     let trashClassesCount = 0;
     let trashMaterialsCount = 0;
 
-    if (instructorFilter) {
-      const cList = await db.query.courses.findMany({
-        where: and(isNotNull(courses.deletedAt), eq(courses.instructor, instructorFilter)),
-      });
-      trashCoursesCount = cList.length;
-
-      const userDb = await db.query.users.findFirst({ where: eq(users.email, email || "") });
-      if (userDb) {
-        const clList = await db.query.externalClasses.findMany({
-          where: and(isNotNull(externalClasses.deletedAt), eq(externalClasses.teacherId, userDb.id)),
-        });
-        trashClassesCount = clList.length;
-      }
-
-      const mList = await db.query.materials.findMany({
-        where: isNotNull(materials.deletedAt),
-      });
-      trashMaterialsCount = mList.length;
+    if (isGlobal) {
+      const [courseRows, classRows, materialRows] = await Promise.all([
+        db.select({ total: count() }).from(courses).where(isNotNull(courses.deletedAt)),
+        db.select({ total: count() }).from(externalClasses).where(isNotNull(externalClasses.deletedAt)),
+        db.select({ total: count() }).from(materials).where(isNotNull(materials.deletedAt)),
+      ]);
+      trashCoursesCount = courseRows[0]?.total ?? 0;
+      trashClassesCount = classRows[0]?.total ?? 0;
+      trashMaterialsCount = materialRows[0]?.total ?? 0;
     } else {
-      const cList = await db.query.courses.findMany({
-        where: isNotNull(courses.deletedAt),
-      });
-      trashCoursesCount = cList.length;
-
-      const clList = await db.query.externalClasses.findMany({
-        where: isNotNull(externalClasses.deletedAt),
-      });
-      trashClassesCount = clList.length;
-
-      const mList = await db.query.materials.findMany({
-        where: isNotNull(materials.deletedAt),
-      });
-      trashMaterialsCount = mList.length;
+      const teacherId = admin.user.id;
+      if (!teacherId) {
+        return NextResponse.json({ error: "Sessão de professor sem identificador." }, { status: 403 });
+      }
+      const managedCourseIds = await getTeacherManagedCourseIds(teacherId);
+      const [courseRows, classRows, materialRows] = await Promise.all([
+        managedCourseIds.length > 0
+          ? db
+              .select({ total: count() })
+              .from(courses)
+              .where(and(isNotNull(courses.deletedAt), inArray(courses.id, managedCourseIds)))
+          : Promise.resolve([{ total: 0 }]),
+        db
+          .select({ total: count() })
+          .from(externalClasses)
+          .where(and(isNotNull(externalClasses.deletedAt), eq(externalClasses.teacherId, teacherId))),
+        db
+          .select({ total: count() })
+          .from(materials)
+          .where(and(isNotNull(materials.deletedAt), eq(materials.instructorId, teacherId))),
+      ]);
+      trashCoursesCount = courseRows[0]?.total ?? 0;
+      trashClassesCount = classRows[0]?.total ?? 0;
+      trashMaterialsCount = materialRows[0]?.total ?? 0;
     }
 
     const totalTrash = trashCoursesCount + trashClassesCount + trashMaterialsCount;
     return NextResponse.json({ total: totalTrash, courses: trashCoursesCount, classes: trashClassesCount, materials: trashMaterialsCount });
   } catch (error) {
     console.error("Erro ao computar contagem da lixeira:", error);
-    return NextResponse.json({ total: 0, courses: 0, classes: 0, materials: 0 });
+    // Erro não é zero: a tela mostra "—"/tentar novamente, nunca finge
+    // lixeira vazia.
+    return NextResponse.json({ error: "Não foi possível contar os itens da lixeira." }, { status: 500 });
   }
 }

@@ -9,6 +9,7 @@ import { ASSESSMENT_HTML_CONFIG } from "@/lib/assessment-html";
 import { Button } from "@/components/ui/button";
 import { useModalA11y } from "@/components/use-modal-a11y";
 import { buildAssessmentImageHtml } from "@/lib/assessment-image";
+import { activityTypeLabel } from "@/lib/activity-text";
 
 interface Course { id: number; title: string; level: string; }
 interface Activity { id: number; courseId: number; title: string; description: string | null; type: string; dueDate: string | null; courseTitle: string; }
@@ -152,7 +153,7 @@ export default function AdminAvaliacoesPage() {
           </div>
         </form>
 
-        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="mb-5"><p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Conteúdo publicado</p><h2 className="mt-1 text-xl font-black text-foreground">Avaliações recentes</h2></div><div className="space-y-3">{activities.map((activity) => <article key={activity.id} className="rounded-lg border border-border bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-black text-foreground">{activity.title}</h3><p className="mt-1 text-xs text-muted-foreground">{activity.courseTitle} · {activity.type}</p></div><span className="rounded-lg bg-primary/5 px-2.5 py-1 text-[11px] font-bold uppercase text-primary">{activity.dueDate ? `Prazo ${new Date(activity.dueDate).toLocaleDateString("pt-BR")}` : "Sem prazo"}</span></div><div className="prose prose-base mt-3 max-w-none break-words text-muted-foreground [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: safeActivityHtml(activity.description) }} /></article>)}{activities.length === 0 && !loadError && <div className="empty-state">Nenhuma avaliação criada ainda.</div>}</div></section>
+        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="mb-5"><p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Conteúdo publicado</p><h2 className="mt-1 text-xl font-black text-foreground">Avaliações recentes</h2></div><div className="space-y-3">{activities.map((activity) => <article key={activity.id} className="rounded-lg border border-border bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-black text-foreground">{activity.title}</h3><p className="mt-1 text-xs text-muted-foreground">{activity.courseTitle} · {activityTypeLabel(activity.type)}</p></div><span className="rounded-lg bg-primary/5 px-2.5 py-1 text-[11px] font-bold uppercase text-primary">{activity.dueDate ? `Prazo ${new Date(activity.dueDate).toLocaleDateString("pt-BR")}` : "Sem prazo"}</span></div><div className="prose prose-base mt-3 max-w-none break-words text-muted-foreground [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: safeActivityHtml(activity.description) }} /></article>)}{activities.length === 0 && !loadError && <div className="empty-state">Nenhuma avaliação criada ainda.</div>}</div></section>
       </div>
 
       {pendingImageUrl && (

@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   displayGrantReason,
+  escapeIlikeTerm,
   isStripePurchaseGrant,
+  MANUAL_ACCESS_REASON_MAX,
   manualAccessSource,
 } from "./manual-access";
 
@@ -24,6 +26,17 @@ describe("cortesia × compra paga", () => {
       "Compra paga via Stripe",
     );
     expect(displayGrantReason("Bolsa de estudos")).toBe("Bolsa de estudos");
+  });
+});
+
+describe("busca e justificativa da liberação", () => {
+  it("curinga digitado é texto literal, não amplia a busca", () => {
+    expect(escapeIlikeTerm("100%_\\")).toBe("100\\%\\_\\\\");
+    expect(escapeIlikeTerm("ana maria")).toBe("ana maria");
+  });
+
+  it("justificativa tem teto", () => {
+    expect(MANUAL_ACCESS_REASON_MAX).toBe(500);
   });
 });
 
@@ -63,6 +76,11 @@ describe("contrato da liberação de acesso", () => {
     expect(postSource).toContain("já tem esta cortesia liberada");
     expect(postSource).not.toContain("error.message");
     expect(deleteSource).not.toContain("error.message");
+  });
+
+  it("busca escapa curinga e justificativa tem teto no servidor", () => {
+    expect(postSource).toContain("escapeIlikeTerm(userQuery)");
+    expect(postSource).toContain("reason.length > MANUAL_ACCESS_REASON_MAX");
   });
 
   it("cortesia é permanente até revogar e a tela diz isso", () => {

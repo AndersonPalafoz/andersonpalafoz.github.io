@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useModalA11y } from "@/components/use-modal-a11y";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
+import { personOptionLabel } from "@/lib/person-label";
 
 interface StudentOption {
   id: number;
@@ -224,7 +225,7 @@ export default function AdminEnrollmentsPage() {
               Aluno
               <select value={studentId} onChange={(event) => setStudentId(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-border dark:border-border bg-card text-card-foreground px-3 text-sm font-normal text-foreground dark:text-foreground outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-primary/15">
                 <option value="">Selecione um aluno</option>
-                {data?.students.map((student) => <option key={student.id} value={student.id}>{student.name || student.email || `Usuário #${student.id}`} — {student.approvalStatus === "approved" ? "Aprovado" : "Acesso pendente"}</option>)}
+                {data?.students.map((student) => <option key={student.id} value={student.id}>{personOptionLabel(student)} — {student.approvalStatus === "approved" ? "Aprovado" : "Acesso pendente"}</option>)}
               </select>
             </label>
             <label className="block text-sm font-semibold text-foreground dark:text-muted-foreground">

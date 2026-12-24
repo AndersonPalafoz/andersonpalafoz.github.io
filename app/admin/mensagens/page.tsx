@@ -189,7 +189,7 @@ export default function AdminMessagesPage() {
           <div className="lg:col-span-5 bg-card border border-border rounded-lg shadow-sm overflow-hidden">
             <div className="p-4 border-b border-border bg-muted/40 font-bold text-sm text-foreground flex items-center justify-between">
               <span>Mensagens Recebidas</span>
-              <span className="text-xs text-muted-foreground">{filteredMessages.length} exibidas</span>
+              <span className="text-xs text-muted-foreground">{filteredMessages.length} {filteredMessages.length === 1 ? "mensagem exibida" : "mensagens exibidas"}</span>
             </div>
             {loading ? (
               <div className="p-12 text-center text-muted-foreground flex flex-col items-center gap-2">

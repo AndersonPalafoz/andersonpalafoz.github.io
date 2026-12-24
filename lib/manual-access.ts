@@ -26,3 +26,14 @@ export function displayGrantReason(reason: string | null | undefined): string {
   if (isStripePurchaseGrant(reason)) return "Compra paga via Stripe";
   return reason?.trim() || "Cortesia do superadministrador";
 }
+
+/** Teto da justificativa de cortesia (auditoria lê, não é redação). */
+export const MANUAL_ACCESS_REASON_MAX = 500;
+
+/**
+ * Escapa curingas do ILIKE: buscar "%" ou "_" é texto literal do aluno,
+ * não pode ampliar a busca para todo mundo.
+ */
+export function escapeIlikeTerm(term: string): string {
+  return term.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}

@@ -25,7 +25,7 @@ export function GrammarDrill() {
           {GRAMMAR_DRILL_EXEMPLAR.length} frases curtas, correção na hora e
           link para revisar a estrutura.{" "}
           <span className="font-semibold">
-            Exemplar (molde) em revisão do professor — os guias completos
+            Exemplo em revisão do professor — os guias completos
             ficam em Materiais.
           </span>
         </p>

@@ -64,8 +64,8 @@ const studentStartItems: NavigationItem[] = [
 ];
 
 const studentStudyItems: NavigationItem[] = [
-  { href: "/dashboard/cursos", label: "Cursos", icon: BookOpen },
-  { href: "/dashboard/meus-cursos", label: "Meus cursos", icon: GraduationCap },
+  { href: "/dashboard/cursos", label: "Meus cursos", icon: BookOpen },
+  { href: "/dashboard/meus-cursos", label: "Turmas externas", icon: GraduationCap },
   { href: "/dashboard/turmas-internas", label: "Minhas turmas", icon: Layers3 },
   { href: "/dashboard/aluno-externo", label: "Área externa", icon: GraduationCap },
   { href: "/dashboard/biblioteca", label: "Biblioteca", icon: Library },
@@ -92,7 +92,7 @@ const teacherTodayItems: NavigationItem[] = [
   { href: "/professor", label: "Visão docente", mobileLabel: "Painel", icon: GraduationCap, exact: true },
   { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
   { href: "/professor/writing", label: "Writing", icon: ClipboardCheck },
-  { href: "/professor/pilotos", label: "Pilotos (molde)", icon: ClipboardCheck },
+  { href: "/professor/pilotos", label: "Molde de lições", icon: ClipboardCheck },
   { href: "/professor/progresso-aulas", label: "Progresso de aulas", icon: BarChart3 },
 ];
 

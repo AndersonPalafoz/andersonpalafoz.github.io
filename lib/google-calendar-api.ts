@@ -15,6 +15,9 @@ export interface GoogleCalendarEvent {
   end: string;
   description?: string | null;
   location?: string | null;
+  htmlLink?: string | null;
+  meetingLink?: string | null;
+  allDay?: boolean;
   source: "google";
 }
 
@@ -48,54 +51,63 @@ export async function getGoogleCalendarAccess(req: NextRequest) {
 }
 
 export async function fetchGoogleCalendarEvents(accessToken: string, timeMin: Date, timeMax: Date): Promise<GoogleCalendarEvent[]> {
-  const params = new URLSearchParams({
-    singleEvents: "true",
-    orderBy: "startTime",
-    maxResults: "250",
-    timeMin: timeMin.toISOString(),
-    timeMax: timeMax.toISOString(),
-  });
-  const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    cache: "no-store",
-  });
-  const payload = await response.json().catch(() => null) as { items?: Array<Record<string, unknown>>; error?: { message?: string } } | null;
-  if (!response.ok) {
-    const errorMsg = payload?.error?.message || "";
-    if (response.status === 403 && (errorMsg.includes("has not been used in project") || errorMsg.includes("disabled"))) {
-      throw new GoogleCalendarError("INSUFFICIENT_SCOPE", "A Google Calendar API está desativada neste projeto do Google Cloud. Ative-a em https://console.developers.google.com/apis/api/calendar-json.googleapis.com/overview");
+  const events: GoogleCalendarEvent[] = [];
+  let pageToken: string | undefined;
+  // Pagina até 4 páginas (1000 eventos) para não truncar em silêncio nos 250.
+  for (let page = 0; page < 4; page += 1) {
+    const params = new URLSearchParams({
+      singleEvents: "true",
+      orderBy: "startTime",
+      maxResults: "250",
+      timeMin: timeMin.toISOString(),
+      timeMax: timeMax.toISOString(),
+      ...(pageToken ? { pageToken } : {}),
+    });
+    const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    const payload = await response.json().catch(() => null) as { items?: Array<Record<string, unknown>>; nextPageToken?: string; error?: { message?: string } } | null;
+    if (!response.ok) {
+      const errorMsg = payload?.error?.message || "";
+      if (response.status === 403 && (errorMsg.includes("has not been used in project") || errorMsg.includes("disabled"))) {
+        throw new GoogleCalendarError("INSUFFICIENT_SCOPE", "A Google Calendar API está desativada neste projeto do Google Cloud. Ative-a em https://console.developers.google.com/apis/api/calendar-json.googleapis.com/overview");
+      }
+      if (response.status === 401 || response.status === 403) {
+        throw new GoogleCalendarError(response.status === 403 ? "INSUFFICIENT_SCOPE" : "NOT_CONNECTED", errorMsg || "O Google Calendar recusou a consulta.");
+      }
+      throw new GoogleCalendarError("API_ERROR", errorMsg || "Não foi possível consultar o Google Calendar.");
     }
-    if (response.status === 401 || response.status === 403) {
-      throw new GoogleCalendarError(response.status === 403 ? "INSUFFICIENT_SCOPE" : "NOT_CONNECTED", errorMsg || "O Google Calendar recusou a consulta.");
+    for (const item of payload?.items || []) {
+      if (item.status === "cancelled") continue;
+      const startData = (item.start || {}) as { dateTime?: string; date?: string };
+      const endData = (item.end || {}) as { dateTime?: string; date?: string };
+      const start = startData.dateTime || startData.date;
+      const end = endData.dateTime || endData.date || start;
+      const id = typeof item.id === "string" ? item.id : null;
+      const title = typeof item.summary === "string" && item.summary.trim() ? item.summary : "Sem título";
+      if (!id || !start) continue;
+      const conference = (item.conferenceData || {}) as { entryPoints?: Array<{ entryPointType?: string; uri?: string }> };
+      const meetingLink = typeof item.hangoutLink === "string"
+        ? item.hangoutLink
+        : conference.entryPoints?.find((entry) => entry.entryPointType === "video" && entry.uri)?.uri ?? null;
+      events.push({
+        id: `google-${id}`,
+        title,
+        start,
+        end: end || start,
+        description: typeof item.description === "string" ? item.description : null,
+        location: typeof item.location === "string" ? item.location : null,
+        htmlLink: typeof item.htmlLink === "string" ? item.htmlLink : null,
+        meetingLink,
+        allDay: Boolean(startData.date && !startData.dateTime),
+        source: "google" as const,
+      });
     }
-    throw new GoogleCalendarError("API_ERROR", errorMsg || "Não foi possível consultar o Google Calendar.");
+    pageToken = payload?.nextPageToken;
+    if (!pageToken) break;
   }
-
-  const rawEvents = (payload?.items || []).flatMap((item) => {
-    const startData = (item.start || {}) as { dateTime?: string; date?: string };
-    const endData = (item.end || {}) as { dateTime?: string; date?: string };
-    const start = startData.dateTime || startData.date;
-    const end = endData.dateTime || endData.date || start;
-    const id = typeof item.id === "string" ? item.id : null;
-    const title = typeof item.summary === "string" ? item.summary : "Sem título";
-    if (!id || !start) return [];
-    return [{
-      id: `google-${id}`,
-      title,
-      start,
-      end: end || start,
-      description: typeof item.description === "string" ? item.description : null,
-      location: typeof item.location === "string" ? item.location : null,
-      source: "google" as const,
-    }];
-  });
-
-  // Filtrar apenas eventos da plataforma Anderson Palafoz ou termos educacionais relevantes
-  const platformKeywords = ["anderson", "palafoz", "inglês", "ingles", "aula", "curso", "tarefa", "quiz", "speaking", "simal", "ufba", "megaworks", "deadline", "prazo"];
-  const filtered = rawEvents.filter((ev) => {
-    const text = `${ev.title} ${ev.description || ""} ${ev.location || ""}`.toLowerCase();
-    return platformKeywords.some((kw) => text.includes(kw)) || text.includes("[ap]") || text.includes("#andersonpalafoz");
-  });
-
-  return filtered;
+  // Sem filtro por palavra-chave: evento do aluno é evento, mesmo sem
+  // "aula/inglês" no título (filtro antigo escondia evento real).
+  return events;
 }

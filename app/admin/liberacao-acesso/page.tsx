@@ -67,6 +67,7 @@ export default function AdminManualAccessPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [meta, setMeta] = useState<ManualAccessMeta | null>(null);
+  const [loadedOnce, setLoadedOnce] = useState(false);
   const [saving, setSaving] = useState(false);
   const [revokingId, setRevokingId] = useState<number | null>(null);
 
@@ -96,6 +97,7 @@ export default function AdminManualAccessPage() {
       setCoursesList(data.courses || []);
       setMaterialsList(data.materials || []);
       setMeta(data.meta || null);
+      setLoadedOnce(true);
       setLoadError(null);
     } catch (error) {
       // Erro de carga NÃO é estado vazio: sem isto, uma falha da API
@@ -145,6 +147,17 @@ export default function AdminManualAccessPage() {
   }, [grants, historySearchQuery, typeFilter, sortBy]);
 
   const [pendingRevoke, setPendingRevoke] = useState<GrantRecord | null>(null);
+  const selectedItemId = itemType === "course" ? selectedCourseId : selectedMaterialId;
+  const canSubmit = Boolean(selectedUserId && selectedItemId && reason.trim().length >= 3) && !loadError && !saving;
+  const missingForSubmit = loadError
+    ? "Recarregue os dados antes de liberar: as listas podem estar desatualizadas."
+    : !selectedUserId
+      ? "Falta selecionar o aluno aprovado."
+      : !selectedItemId
+        ? itemType === "course" ? "Falta selecionar o curso pago." : "Falta selecionar o material exclusivo."
+        : reason.trim().length < 3
+          ? "Falta a justificativa (mínimo de 3 caracteres)."
+          : null;
   const handleRevoke = async (grant: GrantRecord) => {
     if (grant.source === "compra") return;
     try {
@@ -252,7 +265,7 @@ export default function AdminManualAccessPage() {
                 <Search className="absolute left-3 top-3 text-muted-foreground" size={15} />
                 <Input id="lib-busca-aluno" type="search" value={userSearchQuery} onChange={(e) => setUserSearchQuery(e.target.value)} placeholder="Digite para buscar aluno aprovado..." className="pl-9 text-base" />
               </div>
-              <select aria-label="Aluno aprovado selecionado" value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
+              <select aria-label="Aluno aprovado selecionado" disabled={Boolean(loadError)} value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                 <option value="">{filteredUsers.length === 0 ? "Nenhum aluno aprovado encontrado..." : "Selecione o aluno na lista..."}</option>
                 {filteredUsers.map((u) => <option key={u.id} value={u.id}>{u.name || "Sem nome"} ({u.email})</option>)}
               </select>
@@ -271,7 +284,7 @@ export default function AdminManualAccessPage() {
             {itemType === "course" ? (
               <div>
                 <label htmlFor="lib-curso" className="mb-1 block text-base font-bold text-muted-foreground">Curso Pago</label>
-                <select id="lib-curso" value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
+                <select id="lib-curso" disabled={Boolean(loadError)} value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o curso...</option>
                   {coursesList.map((c) => <option key={c.id} value={c.id}>{c.title} {c.price ? `(R$ ${c.price})` : ""}</option>)}
                 </select>
@@ -282,7 +295,7 @@ export default function AdminManualAccessPage() {
             ) : (
               <div>
                 <label htmlFor="lib-material" className="mb-1 block text-base font-bold text-muted-foreground">Material Exclusivo</label>
-                <select id="lib-material" value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
+                <select id="lib-material" disabled={Boolean(loadError)} value={selectedMaterialId} onChange={(e) => setSelectedMaterialId(e.target.value)} className="w-full h-11 rounded-lg border border-border bg-background px-3 text-base font-semibold" required>
                   <option value="">Selecione o material...</option>
                   {materialsList.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
                 </select>
@@ -297,18 +310,19 @@ export default function AdminManualAccessPage() {
 
             <div>
               <label htmlFor="lib-justificativa" className="mb-1 block text-base font-bold text-muted-foreground">Justificativa / Motivo (Obrigatório para Auditoria)</label>
-              <Input id="lib-justificativa" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex: Cortesia institucional, bolsa de estudos..." required />
+              <Input id="lib-justificativa" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder="Ex: Cortesia institucional, bolsa de estudos..." required />
             </div>
 
             <div className="rounded-lg bg-muted/50 p-3 text-base leading-relaxed text-muted-foreground"><ShieldCheck className="mb-1 text-success-600" size={16} /> O acesso entra na hora na conta do aluno e vale até revogar. A operação fica registrada na auditoria.</div>
-            <Button type="submit" disabled={saving} className="w-full gap-2 bg-primary font-bold text-white hover:bg-[#8F0E15]">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar cortesia"}</Button>
+            {missingForSubmit && <p className="text-base leading-relaxed text-muted-foreground" role="status">{missingForSubmit}</p>}
+            <Button type="submit" disabled={!canSubmit} className="w-full gap-2 bg-primary font-bold text-white hover:bg-[#8F0E15] disabled:opacity-50">{saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {saving ? "Liberando..." : "Liberar cortesia"}</Button>
           </form>
         </section>
 
         <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="font-black">Histórico de cortesias e compras</h2><p className="text-base text-muted-foreground">Cortesia pode revogar. Compra paga fica — reembolso é outro fluxo.</p></div>
-            <span className="rounded-lg bg-primary/5 px-3 py-1 text-base font-black text-primary">{filteredGrants.length} de {grants.length}</span>
+            <span className="rounded-lg bg-primary/5 px-3 py-1 text-base font-black text-primary">{loadError && !loadedOnce ? "—" : `${filteredGrants.length} de ${grants.length}`}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

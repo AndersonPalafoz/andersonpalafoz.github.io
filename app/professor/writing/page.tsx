@@ -101,7 +101,7 @@ export default function ProfessorWritingPage() {
           <PenLine size={24} aria-hidden /> Correções de Writing
         </h1>
         <p className="mt-1 text-base text-muted-foreground">
-          Entregas aguardando correção primeiro. Rubrica é molde de 5 níveis: deixe “não avaliado”
+          Entregas aguardando correção primeiro. Rubrica de referência com 5 níveis: deixe “não avaliado”
           quando não quiser julgar um critério. Nota em branco significa sem nota — nunca vira zero.
         </p>
       </header>
