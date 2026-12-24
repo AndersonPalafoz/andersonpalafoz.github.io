@@ -1,9 +1,10 @@
 import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getCourses, getTrashCourses, createCourse, updateCourse, softDeleteCourse, restoreCourse, deleteCourse } from "@/lib/db";
+import { getCourses, getTrashCourses, getCourseById, createCourse, updateCourse, softDeleteCourse, restoreCourse, deleteCourse } from "@/lib/db";
 import { requireTeacherOrAdmin, canManageCourse } from "@/lib/admin-auth";
 import { validateCourseTypeFields } from "@/lib/course-types";
+import { ESP_AREAS, validateCoursePurposeFields, validatePurposeModality } from "@/lib/course-purposes";
 import { classifyCourseContext, COURSE_CONTEXT_IDS, type CourseContextId } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
 
@@ -38,6 +39,20 @@ const coursePayloadSchema = z.object({
   courseType: z.number().int().min(1).max(5).optional(),
   externalRedirectUrl: z.string().trim().max(1000).optional().nullable(),
   syncModality: z.enum(["none", "online_individual", "online_group", "presencial"]).optional(),
+  // Finalidade pedagógica (migração 0094). Classificar/publicar é da
+  // administração (recomendação D14): professor propõe, não grava.
+  purpose: z.enum(["tradicional", "fins_especificos"]).nullable().optional(),
+  espArea: z.enum(ESP_AREAS.map((area) => area.id) as [string, ...string[]]).nullable().optional(),
+  targetOutcome: z.string().trim().max(2000).nullable().optional(),
+  syllabus: z.object({
+    summary: z.string().trim().max(4000).optional(),
+    generalObjectives: z.array(z.string().trim().min(1).max(500)).max(30).optional(),
+    expectedOutcome: z.string().trim().max(2000).optional(),
+    methodology: z.string().trim().max(8000).optional(),
+    assessment: z.string().trim().max(8000).optional(),
+    references: z.array(z.string().trim().min(1).max(1000)).max(50).optional(),
+    version: z.number().int().min(1).max(10000).optional(),
+  }).nullable().optional(),
   // Contexto real explícito (preço/regra). null/vazio = sugestão pelo nome.
   contextId: z.enum(COURSE_CONTEXT_IDS as [CourseContextId, ...CourseContextId[]]).nullable().optional(),
 });
@@ -61,6 +76,12 @@ function parsePayload(payload: unknown, partial = false) {
 
   const typeError = validateCourseTypeFields(parsed.data);
   if (typeError) return { error: typeError };
+  if (!partial) {
+    const purposeError = validateCoursePurposeFields(parsed.data) || validatePurposeModality(parsed.data);
+    if (purposeError) return { error: purposeError };
+  }
+  // Na edição parcial, finalidade × área são completadas com o valor
+  // atual do curso no PUT antes de validar o par.
   return { data: parsed.data };
 }
 
@@ -115,6 +136,13 @@ export async function POST(request: NextRequest) {
 
     const { contextId, ...courseData } = payload.data;
     const isProfessor = admin.user.role === "professor";
+    if (isProfessor) {
+      // Classificação de finalidade/plano de curso é da administração (D14).
+      delete courseData.purpose;
+      delete courseData.espArea;
+      delete courseData.targetOutcome;
+      delete courseData.syllabus;
+    }
     // Professor cria curso gratuito, sem contexto institucional nem
     // redirecionamento externo; preço/contexto são decisão da administração.
     const course = await createCourse({
@@ -162,11 +190,28 @@ export async function PUT(request: NextRequest) {
     const { contextId, ...courseData } = payload.data;
     const isProfessor = admin.user.role === "professor";
     if (isProfessor) {
-      // Professor nunca troca o instrutor nem define preço/contexto/redirect.
+      // Professor nunca troca o instrutor nem define preço/contexto/redirect
+      // nem classifica finalidade/plano de curso (D14).
       delete courseData.instructor;
+      delete courseData.purpose;
+      delete courseData.espArea;
+      delete courseData.targetOutcome;
+      delete courseData.syllabus;
       courseData.price = 0;
       courseData.isFree = true;
       courseData.externalRedirectUrl = null;
+    }
+    if (!isProfessor && (courseData.purpose !== undefined || courseData.espArea !== undefined || courseData.courseType !== undefined || courseData.syncModality !== undefined)) {
+      // Edição parcial: finalidade × área validam juntas com o valor atual.
+      const current = await getCourseById(id);
+      const purpose = courseData.purpose !== undefined ? courseData.purpose : current?.purpose ?? null;
+      const espArea = courseData.espArea !== undefined ? courseData.espArea : current?.espArea ?? null;
+      const purposeError = validateCoursePurposeFields({ purpose, espArea }) || validatePurposeModality({ purpose, courseType: courseData.courseType ?? current?.courseType, syncModality: courseData.syncModality ?? current?.syncModality });
+      if (purposeError) {
+        return NextResponse.json({ error: purposeError, code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
+      }
+      courseData.purpose = purpose as typeof courseData.purpose;
+      courseData.espArea = (purpose === "fins_especificos" ? espArea : null) as typeof courseData.espArea;
     }
     const course = await updateCourse(id, courseData as unknown as Parameters<typeof updateCourse>[1]);
     if (!isProfessor && contextId !== undefined) {

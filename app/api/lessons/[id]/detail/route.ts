@@ -7,7 +7,8 @@ import { activities, coursePurchases as schemaCoursePurchases, enrollments as sc
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
 import { hasCourseContentAccess, hasCourseEnrollmentAccess } from "@/lib/course-access";
-import { isSuperAdminRole } from "@/lib/role-capabilities";
+import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
+import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
 
 async function signedLessonAudio(value: string | null | undefined) {
   if (!value) return value;
@@ -133,7 +134,19 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         imageUrl: course.imageUrl, courseType: course.courseType,
         audioUrl: await signedLessonAudio(course.audioUrl),
       },
-      materials: lessonMaterials.map(({ fileUrl: _fileUrl, ...material }) => material),
+      // Camadas: aluno nunca recebe material do professor (gabarito etc.)
+      // nem campo interno; admin e professor autor veem a camada deles.
+      materials: lessonMaterials
+        .filter((material) =>
+          effectiveAudience(material) === "aluno" ||
+          isAdminRole(activeUser?.role) ||
+          (activeUser?.role === "professor" && material.instructorId === activeUser.id),
+        )
+        .map(({ fileUrl: _fileUrl, ...material }) =>
+          isAdminRole(activeUser?.role) || activeUser?.role === "professor"
+            ? material
+            : sanitizeForStudent(material as unknown as Record<string, unknown>),
+        ),
       activities: lessonActivities,
       navigation,
       completed: progressRecord?.completed === 1,

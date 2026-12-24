@@ -32,6 +32,15 @@ export async function POST(
       : null;
     const user = foundUser && !foundUser.deletedAt && foundUser.approvalStatus === "approved" && !foundUser.mustChangePassword ? foundUser : null;
 
+    // Material marcado como não baixável (D30) é só visualização na
+    // plataforma para o aluno; professor autor/admin continua baixando.
+    const isStaff = user?.role === "admin" || user?.role === "super_admin" || (user?.role === "professor" && material.instructorId === user.id);
+    if (material.downloadable === false && !isStaff) {
+      return NextResponse.json(
+        { error: "Este material é só para visualização na plataforma." },
+        { status: 403 }
+      );
+    }
     if (await hasMaterialAccess(user ?? null, material)) {
       if (!material.fileUrl) {
         return NextResponse.json({ error: "Arquivo ainda não disponível para este material." }, { status: 404 });

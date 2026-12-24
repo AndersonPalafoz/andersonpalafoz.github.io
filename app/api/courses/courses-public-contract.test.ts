@@ -10,7 +10,14 @@ describe("public courses and waitlist contracts", () => {
     const getSection = route.slice(route.indexOf("export async function GET"));
 
     expect(getSection).toContain("where(isNull(courses.deletedAt))");
-    expect(getSection).toContain("{ courses: courseList.filter(isLearnerVisibleCourse) }");
+    expect(getSection).toContain(".filter(isLearnerVisibleCourse)");
+    expect(getSection).toContain("{ courses: visible }");
+    // Finalidade/modalidade são etiqueta pública; o plano de curso inteiro
+    // (syllabus) nunca sai cru — só o resumo público.
+    expect(getSection).toContain("purposeLabel");
+    expect(getSection).toContain("displayModalityLabel");
+    expect(getSection).toContain("planSummary: publicCoursePlanSummary");
+    expect(getSection).toContain("({ syllabus, ...course })");
     expect(getSection).toContain("s-maxage=60");
     for (const privateField of ["stripeProductId", "stripePriceId", "googleDriveLinks", "externalRedirectUrl", "deletedAt: courses.deletedAt"]) {
       expect(getSection).not.toContain(privateField);

@@ -1,9 +1,18 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { asc, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses } from "@/drizzle/schema";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
+import {
+  COURSE_PURPOSE_DEFINITIONS,
+  deriveDisplayModality,
+  DISPLAY_MODALITY_LABELS,
+  getEspAreaLabel,
+  isCoursePurpose,
+  isEspArea,
+} from "@/lib/course-purposes";
+import { publicCoursePlanSummary, type CoursePlan } from "@/lib/course-layers";
 
 export async function POST(request: Request) {
   const session = await requireTeacherOrAdmin();
@@ -24,7 +33,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     // Projeção pública: IDs do Stripe, links do Drive, redirecionamento externo
     // e campos internos nunca saem nesta rota sem autenticação.
@@ -52,6 +61,11 @@ export async function GET() {
         hasUnits: courses.hasUnits,
         unitCount: courses.unitCount,
         courseType: courses.courseType,
+        syncModality: courses.syncModality,
+        purpose: courses.purpose,
+        espArea: courses.espArea,
+        targetOutcome: courses.targetOutcome,
+        syllabus: courses.syllabus,
         createdAt: courses.createdAt,
         updatedAt: courses.updatedAt,
       })
@@ -59,8 +73,33 @@ export async function GET() {
       .where(isNull(courses.deletedAt))
       .orderBy(asc(courses.id))
       .limit(100);
+    // Filtros da vitrine (Fase 5, só etiqueta): finalidade, área ESP e
+    // modalidade exibida derivada. Curso não classificado não entra em
+    // filtro de finalidade — nada é reclassificado automaticamente.
+    const purposeFilter = request.nextUrl.searchParams.get("purpose");
+    const espAreaFilter = request.nextUrl.searchParams.get("espArea");
+    const modalityFilter = request.nextUrl.searchParams.get("modalidade");
+    const visible = courseList
+      .filter(isLearnerVisibleCourse)
+      .map(({ syllabus, ...course }) => {
+        const displayModality = deriveDisplayModality(course);
+        return {
+          ...course,
+          purposeLabel: isCoursePurpose(course.purpose)
+            ? COURSE_PURPOSE_DEFINITIONS[course.purpose].label
+            : null,
+          espAreaLabel: getEspAreaLabel(course.espArea),
+          displayModality,
+          displayModalityLabel: DISPLAY_MODALITY_LABELS[displayModality],
+          // Resumo público do plano de curso; o documento inteiro é interno.
+          planSummary: publicCoursePlanSummary((syllabus ?? null) as CoursePlan | null),
+        };
+      })
+      .filter((course) => !purposeFilter || (isCoursePurpose(purposeFilter) && course.purpose === purposeFilter))
+      .filter((course) => !espAreaFilter || (isEspArea(espAreaFilter) && course.espArea === espAreaFilter))
+      .filter((course) => !modalityFilter || course.displayModality === modalityFilter);
     return NextResponse.json(
-      { courses: courseList.filter(isLearnerVisibleCourse) },
+      { courses: visible },
       { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
     );
   } catch (error) {
