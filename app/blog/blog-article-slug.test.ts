@@ -19,11 +19,12 @@ describe("Blog individual article route contract", () => {
     expect(page).toContain("export const revalidate = 300");
   });
 
-  it("corpo no servidor com sanitização isomórfica e sumário compartilhado", () => {
+  it("corpo no servidor sem jsdom, HTML cru escapado e sumário compartilhado", () => {
     const body = read("components/blog-article-body.tsx");
     expect(body).not.toContain('"use client"');
-    expect(body).toContain("isomorphic-dompurify");
-    expect(body).toContain("marked");
+    expect(body).toContain("renderBlogMarkdownOnServer");
+    expect(body).not.toContain("isomorphic-dompurify");
+    expect(read("lib/blog-markdown-server.ts")).toContain("escapeHtml");
     const text = read("lib/blog-text.ts");
     expect(text).toContain("export function headingId");
     expect(text).toContain("export function articleHeadings");
