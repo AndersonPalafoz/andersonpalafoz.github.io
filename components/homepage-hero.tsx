@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { CONTACT_PHONE_DISPLAY, CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
-import { HomepageCredibilityStrip } from "./homepage-credibility-strip";
+import { CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
 
 const heroImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image.png-DHzkUiPGb3OUjAUkPWCLcSA2y2n0jv.webp";
 
@@ -45,18 +44,8 @@ export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson P
             </Link>
           </div>
           <p className="mt-4 text-base leading-7 text-[#595959] dark:text-[#C4C4C4]">
-            A experimental é online, dura cerca de 30 min e não tem compromisso — é só chamar no WhatsApp {CONTACT_PHONE_DISPLAY}.
-          </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-base text-[#595959] dark:text-[#C4C4C4]">
-            Não sabe seu nível?{" "}
-            <Link
-              href="/teste-de-nivel"
-              onClick={() => track("homepage_cta_click", { action: "level-test", placement: "hero" })}
-              className="inline-flex min-h-11 items-center rounded-lg font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
-            >
-              Faça o teste gratuito
-            </Link>
-            .
+            Licenciado em Letras pela UFBA · A1 ao B2 · Experimental online de cerca de 30 min, sem compromisso.{" "}
+            <Link href="/teste-de-nivel" onClick={() => track("homepage_cta_click", { action: "level-test", placement: "hero" })} className="inline-flex min-h-11 items-center rounded-lg font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200">Teste de nível gratuito</Link>
           </p>
         </div>
 
@@ -74,7 +63,6 @@ export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson P
           </div>
         </div>
       </div>
-      <HomepageCredibilityStrip />
     </section>
   );
 }

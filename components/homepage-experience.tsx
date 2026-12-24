@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, MessageCircle, X } from "lucide-react";
 import { track } from "@vercel/analytics";
-import { CONTACT_PHONE_DISPLAY, CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
+import { CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
 import { HomepageHero } from "./homepage-hero";
 import { HomepageOfferStrip } from "./homepage-offer-strip";
 
@@ -14,29 +14,13 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 }
 
 const lessonSteps = [
-  {
-    title: "Descubro seu nível",
-    text: "Antes de começar, a gente identifica onde você está: teste de nível gratuito, conversa sobre o seu objetivo e a sua rotina.",
-  },
-  {
-    title: "Você aquece e estuda em contexto",
-    text: "Cada aula começa com um aquecimento e depois estuda vocabulário e gramática dentro de situações reais, com material que eu mesmo escrevo — nada de lista solta para decorar.",
-  },
-  {
-    title: "Você usa o inglês falando",
-    text: "A aula termina com conversa de verdade: falar, ouvir e escrever no seu ritmo, com a minha correção na hora.",
-  },
+  { title: "Descubro seu nível", text: "Teste gratuito e conversa sobre seu objetivo e sua rotina." },
+  { title: "Você estuda em contexto", text: "Vocabulário e gramática em situações reais, com material meu." },
+  { title: "Você fala de verdade", text: "Conversa em toda aula, com correção na hora e no seu ritmo." },
 ];
 
-/*
- * Home enxuta em 5 blocos:
- * 1) hero + credibilidade em uma linha (HomepageHero)
- * 2) formatos de aula sem valores (HomepageOfferStrip)
- * 3) como é a aula — ESA + progresso + "Aprenda brincando" fundidos
- * 4) materiais (capas) + blog (children, vindo do servidor)
- * 5) aula experimental em faixa vermelha
- */
-export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, children }: { heroTitle: string; heroEyebrow?: string; heroSubtitle?: string; children?: ReactNode }) {
+/* Home essencial: hero, formatos, como é a aula, experimental. Sem valores. */
+export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle }: { heroTitle: string; heroEyebrow?: string; heroSubtitle?: string }) {
   const cookieConsentMissing = useSyncExternalStore(
     () => () => undefined,
     () => !document.cookie.split("; ").some((item) => item.startsWith("site-cookie-consent=")),
@@ -82,40 +66,9 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
         <HomepageOfferStrip />
       </Reveal>
 
-      <section aria-labelledby="homepage-objectives-title" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 lg:px-12">
-        <div className="grid gap-6 border-t-2 border-primary pt-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-          <div>
-            <p className="section-kicker mb-3">Por onde começar</p>
-            <h2 id="homepage-objectives-title" className="text-3xl font-black tracking-tight text-[#0B1F3A] dark:text-[#F3F4F6] sm:text-4xl">Para qual objetivo?</h2>
-            <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">Escolha o caminho mais parecido com o seu momento. A aula experimental ajuda a confirmar o nível e o formato.</p>
-          </div>
-          <ul className="divide-y divide-border border-y border-border">
-            {[
-              ["Trabalho e entrevista", "/objetivos/trabalho-e-entrevista", "Apresentar-se, responder perguntas e falar do seu trabalho sem travar."],
-              ["Viagem e conversação", "/objetivos/viagem-e-conversacao", "Pedir informação, resolver imprevisto e conversar com quem você encontrar."],
-              ["Jovens e reforço escolar", "/objetivos/jovens-e-reforco-escolar", "Acompanhar a escola e ganhar confiança para falar, não só para a prova."],
-              ["Começar do zero", "/objetivos/comecar-do-zero", "Primeiras frases úteis desde a primeira aula, sem vergonha de errar."],
-            ].map(([label, href, detail]) => (
-              <li key={href}>
-                <Link href={href} onClick={() => track("homepage_cta_click", { action: "objective", placement: label })} className="group flex min-h-14 items-center justify-between gap-4 rounded-lg py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                  <span className="min-w-0">
-                    <span className="block text-lg font-black text-[#0B1F3A] transition group-hover:text-primary dark:text-[#F3F4F6] dark:group-hover:text-brand-300">{label}</span>
-                    <span className="mt-0.5 block text-base leading-6 text-muted-foreground">{detail}</span>
-                  </span>
-                  <ArrowRight size={19} aria-hidden="true" className="shrink-0 text-primary transition group-hover:translate-x-1 dark:text-brand-300" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="mt-5 text-base leading-7 text-muted-foreground">
-          Também há páginas próprias para <Link href="/salvador" className="inline-flex min-h-11 items-center rounded-lg font-bold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300">aulas em Salvador e online</Link> e para entender os <Link href="/niveis" className="inline-flex min-h-11 items-center rounded-lg font-bold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300">níveis A1–B2</Link>.
-        </p>
-      </section>
-
       {/* Bloco 3 — como é a aula (ESA + progresso + Aprenda brincando) */}
       <Reveal>
-        <section aria-labelledby="homepage-lesson-title" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12">
+        <section aria-labelledby="homepage-lesson-title" className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-12">
           <div className="grid gap-6 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
             <div>
               <p className="section-kicker mb-3">Aprenda brincando</p>
@@ -123,9 +76,7 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
                 Como é a aula
               </h2>
             </div>
-            <p className="max-w-xl text-base leading-7 text-muted-foreground">
-              Você fala inglês em toda aula, não só estuda regra. História, prática guiada e conversa real fazem o inglês acontecer sem peso, do A1 ao B2 — com estrutura e objetivo, não só diversão.
-            </p>
+            <p className="max-w-xl text-base leading-7 text-muted-foreground">História, prática guiada e conversa real — aprender brincando, com estrutura.</p>
           </div>
 
           <ol className="mt-9 max-w-3xl divide-y divide-border border-y border-border">
@@ -140,22 +91,9 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
             ))}
           </ol>
 
-          <p className="mt-6 max-w-3xl text-base leading-7 text-muted-foreground">
-            <strong className="font-black text-foreground">Seu progresso, sempre visível.</strong>{" "}
-            Depois da matrícula e da liberação do acesso, sua área do aluno mostra nível, andamento das atividades, áudios e tarefas da aula e a próxima aula — sem aplicativo novo para baixar. Ao concluir um nível do meu curso, você recebe um certificado de conclusão com o nível alcançado (não é certificação oficial de proficiência).{" "}
-            <Link
-              href="/sobre"
-              onClick={() => track("homepage_cta_click", { action: "about", placement: "lesson" })}
-              className="inline-flex min-h-11 items-center gap-1 rounded-lg font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200"
-            >
-              Conheça minha história <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </p>
+          <p className="mt-6 text-base leading-7 text-muted-foreground">Progresso visível na sua área do aluno e certificado ao concluir um nível. <Link href="/sobre" onClick={() => track("homepage_cta_click", { action: "about", placement: "lesson" })} className="inline-flex min-h-11 items-center gap-1 rounded-lg font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200">Conheça minha história <ArrowRight size={16} aria-hidden="true" /></Link></p>
         </section>
       </Reveal>
-
-      {/* Bloco 4 — materiais (capas) + blog */}
-      {children}
 
       {/* Bloco 5 — aula experimental */}
       <Reveal>
@@ -167,7 +105,7 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle, child
                 Experimente uma aula antes de decidir.
               </h2>
               <p className="mt-4 max-w-xl text-base leading-7 text-white">
-                Uma conversa online de cerca de 30 minutos, pelo WhatsApp ({CONTACT_PHONE_DISPLAY}) ou Google Meet, sem compromisso: a gente identifica seu nível, conversa sobre seus objetivos e você já sai com uma primeira orientação de estudo. Quer ser meu aluno? Fale comigo!
+                Online, cerca de 30 minutos, sem compromisso: nível, objetivo e uma primeira orientação de estudo.
               </p>
             </div>
             <div className="flex flex-col gap-3">
