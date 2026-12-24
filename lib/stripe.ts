@@ -3,6 +3,9 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses, materials, type Course, type Material } from "@/drizzle/schema";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
+import { isSettledPaymentStatus, resolveSessionDiscounts } from "@/lib/stripe-coupons";
+
+export { getSessionCouponIds } from "@/lib/stripe-coupons";
 
 let stripeClient: Stripe | null = null;
 
@@ -98,35 +101,21 @@ export function getExpectedStripeLivemode(): boolean | null {
   return null;
 }
 
-function couponIdOf(value: string | Stripe.Coupon | null | undefined): string | null {
-  if (!value) return null;
-  return typeof value === "string" ? value : value.id;
-}
-
-/** IDs dos cupons do Stripe aplicados a uma sessão de checkout. */
-export function getSessionCouponIds(session: Stripe.Checkout.Session): string[] {
-  const ids: string[] = [];
-  for (const discount of session.discounts ?? []) {
-    const couponId = couponIdOf(discount.coupon);
-    if (couponId) ids.push(couponId);
-  }
-  return ids;
-}
-
 /**
- * Conta quantas sessões de checkout pagas de um cliente já resgataram um
- * cupom, para o limite por usuário. Fonte de verdade é o Stripe: o
+ * Conta quantas sessões de checkout liquidadas de um cliente já resgataram
+ * um cupom, para o limite por usuário. Fonte de verdade é o Stripe: o
  * `coursePurchases` local não registra qual cupom foi usado (sem mudança de
- * schema), então a contagem lista as sessões do cliente.
+ * schema), então a contagem lista as sessões do cliente, resolvendo cada
+ * `promotion_code` para o cupom subjacente (o código digitado na página do
+ * Stripe não aparece como cupom direto na sessão). Sessão de cupom integral
+ * (`no_payment_required` com total zero) também conta como resgate.
  *
  * Limites conhecidos: só a primeira página (até 100 sessões) por cliente é
  * contada, e a lista é por `customer` do Stripe — um usuário sem `customer`
- * ainda (nunca pagou) conta zero. A condição de corrida entre a validação no
- * checkout e a confirmação no webhook é mitigada pelo segundo controle no
- * webhook (que recusa o cumprimento quando o limite já estourou); duas
- * sessões simultâneas do mesmo usuário/cupom ainda podem passar nas duas
- * checagens antes de qualquer pagamento — sem uma tabela de resgates com
- * restrição única não há como eliminar essa janela.
+ * ainda (nunca pagou) conta zero. Duas sessões simultâneas do mesmo
+ * usuário/cupom ainda podem passar antes de qualquer liquidação — sem uma
+ * tabela de resgates com restrição única não há como eliminar essa janela;
+ * o webhook recusa o cumprimento quando um resgate anterior já liquidou.
  */
 export async function countUserCouponRedemptions(
   stripe: Stripe,
@@ -155,8 +144,10 @@ export async function countUserCouponRedemptions(
     });
     for (const session of sessions.data) {
       if (session.id === input.excludeSessionId) continue;
-      if (session.payment_status !== "paid") continue;
-      if (getSessionCouponIds(session).includes(input.stripeCouponId)) count += 1;
+      if (!isSettledPaymentStatus(session.payment_status, session.amount_total)) continue;
+      if (!(session.discounts?.length)) continue;
+      const discounts = await resolveSessionDiscounts(stripe, session);
+      if (discounts.some((discount) => discount.couponId === input.stripeCouponId)) count += 1;
     }
   }
   return count;

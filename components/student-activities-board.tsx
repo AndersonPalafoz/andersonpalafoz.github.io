@@ -19,6 +19,16 @@ export type StudentActivityItem = {
   teacherFeedback: string | null;
   submittedAt: string | null;
   completedAt: string | null;
+  skill?: string | null;
+};
+
+const skillLabel: Record<string, string> = {
+  writing: "Writing",
+  speaking: "Speaking",
+  listening: "Listening",
+  quiz: "Quiz",
+  exercise: "Exercício",
+  assignment: "Tarefa",
 };
 
 const statusMeta: Record<ActivityStatus, { label: string; className: string }> = {
@@ -45,13 +55,13 @@ function formatDate(value: string | null) {
 
 export function StudentActivitiesBoard({ activities }: { activities: StudentActivityItem[] }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | ActivityStatus | "feedback">("all");
+  const [filter, setFilter] = useState<"all" | ActivityStatus | "feedback" | "writing">("all");
   const filteredActivities = useMemo(() => {
     const term = query.trim().toLowerCase();
     return [...activities]
       .filter((activity) => {
         const matchesText = !term || `${activity.title} ${activity.description || ""}`.toLowerCase().includes(term);
-        const matchesFilter = filter === "all" || (filter === "feedback" ? Boolean(activity.teacherFeedback) : activity.status === filter);
+        const matchesFilter = filter === "all" || (filter === "feedback" ? Boolean(activity.teacherFeedback) : filter === "writing" ? activity.skill === "writing" : activity.status === filter);
         return matchesText && matchesFilter;
       })
       .sort((left, right) => {
@@ -80,7 +90,7 @@ export function StudentActivitiesBoard({ activities }: { activities: StudentActi
         </div>
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_13rem]">
           <label className="relative block"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} className="field-control w-full pl-9 text-base" placeholder="Buscar atividade ou instrução" aria-label="Buscar atividades" /></label>
-          <label className="relative block"><Filter className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" size={15} /><select aria-label="Filtrar atividades por status" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="field-control w-full appearance-none pl-9 text-base"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="in_progress">Em andamento</option><option value="completed">Concluídas</option><option value="feedback">Com feedback</option></select></label>
+          <label className="relative block"><Filter className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground" size={15} /><select aria-label="Filtrar atividades por status" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="field-control w-full appearance-none pl-9 text-base"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="in_progress">Em andamento</option><option value="completed">Concluídas</option><option value="feedback">Com feedback</option><option value="writing">Writing</option></select></label>
         </div>
       </section>
 
@@ -93,7 +103,7 @@ export function StudentActivitiesBoard({ activities }: { activities: StudentActi
             const meta = statusMeta[activity.status];
             return <article key={activity.id} className="surface-card min-w-0 space-y-4 rounded-lg p-5 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-2.5 py-1 text-base font-black uppercase tracking-wide ${meta.className}`}>{meta.label}</span>{due && <span className={`rounded-full border px-2.5 py-1 text-base font-black uppercase tracking-wide ${due.className}`}>{due.label}</span>}</div><h3 className="mt-3 break-words text-lg font-black text-foreground dark:text-foreground">{activity.title}</h3>{activity.description && <WordLookup compact><p className="mt-2 max-w-3xl whitespace-pre-wrap break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">{activity.description}</p></WordLookup>}</div>
+                <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-2.5 py-1 text-base font-black uppercase tracking-wide ${meta.className}`}>{meta.label}</span>{activity.skill && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-base font-black uppercase tracking-wide text-primary">{skillLabel[activity.skill] ?? activity.skill}</span>}{due && <span className={`rounded-full border px-2.5 py-1 text-base font-black uppercase tracking-wide ${due.className}`}>{due.label}</span>}</div><h3 className="mt-3 break-words text-lg font-black text-foreground dark:text-foreground">{activity.title}</h3>{activity.description && <WordLookup compact><p className="mt-2 max-w-3xl whitespace-pre-wrap break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">{activity.description}</p></WordLookup>}</div>
                 <div className="shrink-0 text-left text-base sm:text-right"><p className="font-bold text-muted-foreground dark:text-muted-foreground">Prazo</p><p className="mt-1 font-semibold text-foreground dark:text-foreground">{formatDate(activity.dueDate)}</p></div>
               </div>
               <div className="grid gap-3 border-t border-border dark:border-border pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"><div className="min-w-0">{activity.score !== null && <p className="text-base font-bold text-success-700 dark:text-success-300">Avaliação registrada: {activity.score}%</p>}{activity.teacherFeedback && (() => { const fb = parseStructuredFeedback(activity.teacherFeedback); return <div className="mt-2 rounded-2xl border border-success-200 bg-success-50/70 p-3 text-base text-success-950 dark:border-success-900/60 dark:bg-success-950/25 dark:text-success-100"><p className="text-base font-black uppercase tracking-wide text-success-700 dark:text-success-300">Feedback do professor</p>{fb.text && <p className="mt-1 whitespace-pre-wrap break-words leading-6">{fb.text}</p>}{fb.structure && <p className="mt-2 leading-6"><strong>Estrutura trabalhada:</strong> {fb.structure}</p>}{fb.reviewHref && <Link href={fb.reviewHref} className="mt-1 inline-flex min-h-11 items-center font-bold underline underline-offset-4">Revisar esta estrutura →</Link>}</div>; })()}{activity.submittedAt && <p className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Entrega registrada em {formatDate(activity.submittedAt)}.</p>}</div>{activity.courseId && <Link href={`/cursos/${activity.courseId}`} className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary/25 px-4 text-base font-bold text-primary transition hover:bg-primary/5 dark:border-primary/30 dark:text-brand-300 dark:hover:bg-primary/15">Abrir curso</Link>}</div>

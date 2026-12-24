@@ -10,11 +10,8 @@ import { ProfileInactivitySettings } from "@/components/profile-inactivity-setti
 import { ProfileMedalsGallery } from "@/components/profile-medals-gallery";
 import { ProfileLearningHistoryAndCertificates } from "@/components/profile-learning-history-and-certificates";
 
-const ROLE_LABEL: Record<string, string> = {
-  admin: "Administrador",
-  professor: "Professor",
-  user: "Aluno",
-};
+import { getEffectiveRole, roleLabel } from "@/lib/role-capabilities";
+import { ProfilePrivacySection } from "@/components/profile-privacy-section";
 
 export const metadata = { title: "Meu Perfil | Anderson Palafoz" };
 
@@ -30,7 +27,7 @@ export default async function PerfilPage() {
         <p className="text-muted-foreground dark:text-muted-foreground">Gerencie suas informações pessoais e visualize suas conquistas</p>
       </header>
 
-      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-border bg-muted px-4 py-3 text-sm font-black text-primary transition hover:border-primary/25 hover:bg-muted dark:border-border dark:hover:bg-muted dark:bg-card dark:text-brand-300 md:hidden">
+      <Link href="#medals-title" className="surface-card flex min-h-12 items-center justify-between gap-3 border border-border bg-muted px-4 py-3 text-base font-black text-primary transition hover:border-primary/25 hover:bg-muted dark:border-border dark:hover:bg-muted dark:bg-card dark:text-brand-300 md:hidden">
         <span className="inline-flex min-w-0 items-center gap-2"><Award size={18} aria-hidden="true" className="shrink-0" /> <span>Ver minhas medalhas e emblemas</span></span>
         <span aria-hidden="true">→</span>
       </Link>
@@ -55,24 +52,24 @@ export default async function PerfilPage() {
               <h2 className="break-words font-bold text-foreground dark:text-foreground text-lg">
                 {dbUser?.name ?? session?.user?.name ?? "Aluno"}
               </h2>
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-                {ROLE_LABEL[session?.user?.role ?? "user"] ?? "Aluno"}
+              <p className="text-base text-muted-foreground dark:text-muted-foreground">
+                {roleLabel(getEffectiveRole({ email: dbUser?.email ?? session?.user?.email, role: (dbUser?.role ?? session?.user?.role) as never }))}
               </p>
             </div>
             {dbUser?.location && (
-              <p className="break-words text-sm text-muted-foreground dark:text-muted-foreground">{dbUser.location}</p>
+              <p className="break-words text-base text-muted-foreground dark:text-muted-foreground">{dbUser.location}</p>
             )}
           </div>
 
           <div className="p-6 rounded-lg border border-border dark:border-border bg-white dark:bg-card space-y-4">
-            <h3 className="font-bold text-foreground dark:text-foreground text-sm">Conta</h3>
+            <h3 className="font-bold text-foreground dark:text-foreground text-base">Conta</h3>
             <div className="flex items-center gap-3">
               <Mail size={16} aria-hidden="true" className="text-primary flex-shrink-0" />
-              <p className="min-w-0 break-all text-sm text-foreground dark:text-muted-foreground">{session?.user?.email}</p>
+              <p className="min-w-0 break-all text-base text-foreground dark:text-muted-foreground">{session?.user?.email}</p>
             </div>
             <div className="flex items-center gap-3">
               <ShieldCheck size={16} aria-hidden="true" className="text-primary flex-shrink-0" />
-              <p className="text-sm text-foreground dark:text-muted-foreground">{session?.user?.provider === "google" ? "Conectado via Google" : "Conectado por e-mail"}</p>
+              <p className="text-base text-foreground dark:text-muted-foreground">{session?.user?.provider === "google" ? "Conectado via Google" : "Conectado por e-mail"}</p>
             </div>
           </div>
 
@@ -97,6 +94,7 @@ export default async function PerfilPage() {
           <ProfileLearningHistoryAndCertificates />
           <ProfileNotesSection />
           <ProfileBillingSection />
+          <ProfilePrivacySection />
         </div>
       </div>
     </main>

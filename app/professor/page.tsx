@@ -103,6 +103,8 @@ export default async function TeacherDashboardPage() {
               <Link href="/professor/alunos/diretorio" className="inline-flex min-h-11 items-center hover:text-[#8F0E15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Diretório e ficha única</Link>
               <Link href="/professor/progresso-aulas" className="inline-flex min-h-11 items-center hover:text-[#8F0E15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Aulas e speaking</Link>
               <Link href="/professor/tarefas" className="inline-flex min-h-11 items-center hover:text-[#8F0E15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Tarefas</Link>
+              <Link href="/professor/writing" className="inline-flex min-h-11 items-center hover:text-[#8F0E15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Writing</Link>
+              <Link href="/professor/pilotos" className="inline-flex min-h-11 items-center hover:text-[#8F0E15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Pilotos (molde)</Link>
               <Link href="/professor/certificados" className="inline-flex min-h-11 items-center hover:text-[#8F0E15] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">Certificados</Link>
             </div>
           </div>

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { getNewUnreadMedalNotifications, type StudentNotification } from "@/lib/medal-notifications";
 
 const SESSION_KEY = "ap_seen_medal_notification_ids_v1";
-const POLLING_INTERVAL_MS = 10_000;
+const POLLING_INTERVAL_MS = 60_000; // celebração imediata vem de awardedMedals; polling é só rede de segurança (bateria/dados no A14)
 
 function readSeenIds() {
   try {
@@ -45,7 +45,7 @@ export function MedalNotificationAlert() {
       setAnnouncement(status);
       toast.success(title, {
         description,
-        duration: 8_000,
+        duration: 20_000,
         action: { label: "Ver no perfil", onClick: () => router.push("/dashboard/perfil#medals-title") },
       });
     };

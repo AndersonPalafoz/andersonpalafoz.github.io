@@ -1,4 +1,4 @@
-# Anderson Palafoz Platform
+# Anderson Palafoz — Professor de Inglês
 
 Plataforma educacional completa para ensino de inglês com área pública e privada para alunos.
 
@@ -88,7 +88,7 @@ pnpm start
 
 - **GitHub**: https://github.com/AndersonPalafoz/andersonpalafoz.github.io
 - **Vercel**: https://vercel.com/palafozanderson-2076s-projects/andersonpalafoz
-- **Preview**: https://andersonedu-ccizmxek.manus.space
+- **Preview**: https://andersonpalafoz.vercel.app
 
 ## 📄 Licença
 

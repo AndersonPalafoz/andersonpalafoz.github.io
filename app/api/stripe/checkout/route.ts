@@ -4,16 +4,14 @@ import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { courses, enrollments, materials, courseOffers, coupons } from "@/drizzle/schema";
+import { courses, enrollments, materials, courseOffers } from "@/drizzle/schema";
 import { effectiveAudience } from "@/lib/course-layers";
 import {
   ensureCoursePrice,
   ensureMaterialPrice,
   getStripe,
   getStripeOrigin,
-  countUserCouponRedemptions,
   materialPriceInCents,
-  MAX_COUPON_REDEMPTIONS_PER_USER,
   StripeConfigurationError,
 } from "@/lib/stripe";
 import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/course-contexts";
@@ -31,64 +29,17 @@ function isPrivilegedForExternalClass(sessionRole: string | undefined | null, db
   return sessionRole === "admin" || sessionRole === "super_admin" || dbRole === "admin" || dbRole === "super_admin";
 }
 
-type CouponValidation =
-  | { ok: true; discount: { coupon: string }; code: string }
-  | { ok: false; status: number; error: string };
-
 /**
- * Valida um cupom informado pelo cliente antes de criar a sessão do Stripe:
- * existe e está ativo no banco, não expirou, o cupom correspondente no Stripe
- * é válido e ainda tem resgates globais, e o usuário ainda não atingiu o
- * limite por cliente (1 resgate por usuário por cupom — política do servidor;
- * não há coluna de limite por usuário no schema, por isso o valor é fixo).
- *
- * O desconto validado é aplicado pelo servidor (`discounts: [{ coupon }]`);
- * o Stripe não permite `discounts` e `allow_promotion_codes` na mesma sessão.
- * Sem código informado, o cliente pode digitar um código promocional na
- * página do Stripe (`allow_promotion_codes`) — esse caminho é controlado no
- * webhook, que recusa o cumprimento quando o limite por cliente já estourou.
+ * Subtotal esperado da sessão, lido do preço do Stripe que será cobrado.
+ * Vai nos metadados para o webhook recalcular subtotal/desconto/total e
+ * recusar qualquer divergência — inclusive desconto de cupom estranho.
  */
-async function validateCouponForCheckout(
-  stripe: ReturnType<typeof getStripe>,
-  user: { id: number; email: string | null },
-  rawCode: unknown,
-): Promise<CouponValidation> {
-  const code = String(rawCode || "").trim().toUpperCase();
-  if (!/^[A-Z0-9_-]{3,64}$/.test(code)) {
-    return { ok: false, status: 400, error: "Código de cupom inválido." };
+async function expectedSubtotalCents(stripe: ReturnType<typeof getStripe>, priceId: string): Promise<number> {
+  const price = await stripe.prices.retrieve(priceId);
+  if (!price.active || price.currency !== "brl" || !Number.isInteger(price.unit_amount) || (price.unit_amount as number) < 50) {
+    throw new Error("Preço do Stripe inválido para checkout em BRL.");
   }
-
-  const localCoupon = await db.query.coupons.findFirst({ where: eq(coupons.code, code) });
-  if (!localCoupon) return { ok: false, status: 404, error: "Cupom não encontrado." };
-  if (!localCoupon.active) return { ok: false, status: 422, error: "Este cupom está inativo." };
-  if (localCoupon.redeemBy && localCoupon.redeemBy.getTime() <= Date.now()) {
-    return { ok: false, status: 422, error: "Este cupom expirou." };
-  }
-
-  let stripeCoupon;
-  try {
-    stripeCoupon = await stripe.coupons.retrieve(localCoupon.stripeCouponId);
-  } catch {
-    console.error("[Stripe Checkout] cupom local sem correspondente no Stripe", { code, stripeCouponId: localCoupon.stripeCouponId });
-    return { ok: false, status: 422, error: "Este cupom está indisponível no momento." };
-  }
-  if (!stripeCoupon.valid) return { ok: false, status: 422, error: "Este cupom não é mais válido." };
-  if (
-    localCoupon.maxRedemptions != null &&
-    stripeCoupon.times_redeemed >= localCoupon.maxRedemptions
-  ) {
-    return { ok: false, status: 409, error: "O limite de resgates deste cupom foi atingido." };
-  }
-
-  const priorRedemptions = await countUserCouponRedemptions(stripe, {
-    userEmail: user.email,
-    stripeCouponId: stripeCoupon.id,
-  });
-  if (priorRedemptions >= MAX_COUPON_REDEMPTIONS_PER_USER) {
-    return { ok: false, status: 409, error: "Este cupom já foi usado por você." };
-  }
-
-  return { ok: true, discount: { coupon: stripeCoupon.id }, code };
+  return price.unit_amount as number;
 }
 
 export async function POST(request: NextRequest) {
@@ -102,9 +53,6 @@ export async function POST(request: NextRequest) {
     const { session, user } = auth;
     if (!(await allowLimitedRequest("checkout-user", String(user.id), 15))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
     const body = await request.json();
-    if (body.couponCode !== undefined && body.couponCode !== null && String(body.couponCode).trim() !== "") {
-      if (!(await allowLimitedRequest("coupon-user", String(user.id), 10))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
-    }
     const courseId = body.courseId ? Number(body.courseId) : null;
     const offerId = body.offerId ? Number(body.offerId) : null;
     const materialId = body.materialId ? Number(body.materialId) : null;
@@ -114,19 +62,10 @@ export async function POST(request: NextRequest) {
     const stripe = getStripe();
     const origin = getStripeOrigin(request);
 
-    // Cupom opcional informado pelo cliente: validado no servidor antes da
-    // sessão. Sem ele, o campo de código promocional do Stripe continua
-    // disponível na página de pagamento.
-    let validatedCoupon: { discount: { coupon: string }; code: string } | null = null;
-    if (body.couponCode !== undefined && body.couponCode !== null && String(body.couponCode).trim() !== "") {
-      const validation = await validateCouponForCheckout(stripe, user, body.couponCode);
-      if (!validation.ok) return NextResponse.json({ error: validation.error }, { status: validation.status });
-      validatedCoupon = validation;
-    }
-    const discountParams = validatedCoupon
-      ? { discounts: [validatedCoupon.discount], allow_promotion_codes: false }
-      : { allow_promotion_codes: true };
-
+    // Cupons são privados: nenhum código é aceito nem divulgado por esta
+    // API (sem oráculo de existência). O cliente digita o código somente na
+    // página do Stripe (`allow_promotion_codes`); o webhook valida o cupom
+    // local, o limite por usuário e os totais antes de liberar o acesso.
     if (courseId) {
       const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
       if (course?.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
@@ -164,13 +103,14 @@ export async function POST(request: NextRequest) {
       if (existingEnrollment && !offer) return NextResponse.json({ enrolled: true, courseId: course.id, message: "Você já tem acesso a este curso." }, { status: 409 });
 
       const priceId = await ensureCoursePrice(course);
+      const subtotalCents = await expectedSubtotalCents(stripe, priceId);
       const checkout = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: priceId, quantity: 1 }],
         customer_email: user.email || undefined,
         client_reference_id: String(user.id),
-        ...discountParams,
-        metadata: { user_id: String(user.id), course_id: String(course.id), ...(offer ? { offer_id: String(offer.id) } : {}), customer_email: user.email || "", customer_name: user.name || "" },
+        allow_promotion_codes: true,
+        metadata: { user_id: String(user.id), course_id: String(course.id), ...(offer ? { offer_id: String(offer.id) } : {}), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },
         success_url: `${origin}/pagamento/sucesso?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/cursos/${course.id}${offer ? `?offerId=${offer.id}&checkout=cancelled` : "?checkout=cancelled"}`,
       });
@@ -195,14 +135,15 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Este material ainda não tem preço definido para venda avulsa." }, { status: 422 });
       }
       const priceId = await ensureMaterialPrice(material);
+      const subtotalCents = await expectedSubtotalCents(stripe, priceId);
 
       const checkout = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: priceId, quantity: 1 }],
         customer_email: user.email || undefined,
         client_reference_id: String(user.id),
-        ...discountParams,
-        metadata: { user_id: String(user.id), material_id: String(material.id), customer_email: user.email || "", customer_name: user.name || "" },
+        allow_promotion_codes: true,
+        metadata: { user_id: String(user.id), material_id: String(material.id), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },
         success_url: `${origin}/pagamento/sucesso?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/materiais/${material.id}?checkout=cancelled`,
       });

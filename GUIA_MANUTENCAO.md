@@ -1,4 +1,4 @@
-# Guia de Manutenção e Operação - Anderson Palafoz Platform
+# Guia de Manutenção e Operação - Anderson Palafoz — Professor de Inglês
 
 Procedimentos para manter, atualizar e gerenciar a plataforma.
 
@@ -48,7 +48,7 @@ Quando a plataforma é iniciada pela primeira vez:
    - Deploy para produção
 
 5. **Verificação Pós-Deploy**
-   - Acessar https://andersonedu-ccizmxek.manus.space
+   - Acessar https://andersonpalafoz.vercel.app
    - Testar funcionalidades críticas
    - Verificar logs de erro
 
@@ -166,7 +166,7 @@ VALUES ('CEFR Guide', 'cefr-guide', 'Conteúdo do artigo...', 'Educação', 8, T
 2. Criar projeto
 3. Habilitar Google+ API
 4. Criar credenciais OAuth 2.0
-5. Adicionar redirect URI: `https://andersonedu-ccizmxek.manus.space/api/oauth/callback`
+5. Adicionar redirect URI: `https://andersonpalafoz.vercel.app/api/auth/callback/google`
 
 **Rotação de Credenciais**
 - Gere novas credenciais a cada 6 meses

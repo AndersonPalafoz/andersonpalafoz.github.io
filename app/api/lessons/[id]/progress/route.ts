@@ -5,7 +5,8 @@ import { issueCertificateIfEligible } from "@/lib/certificate-service";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { awardLessonCompletionXp, checkAndAwardStreakBonus, LESSON_COMPLETION_XP } from "@/lib/gamification";
-import { courses, eventLogs, lessonProgress, lessons, modules } from "@/drizzle/schema";
+import { activities, courses, eventLogs, lessonProgress, lessons, modules, speakingAttempts, userActivityProgress, writingAttempts } from "@/drizzle/schema";
+import { evaluateEvidence, parseEvidenceConfig } from "@/lib/esa";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { awardMedalIfEligible } from "@/lib/medal-awards";
@@ -38,6 +39,60 @@ export async function POST(
       : null;
     if (!(await hasCourseProgressAccess(user, course))) {
       return NextResponse.json({ error: "Matricule-se no curso para registrar progresso e certificado." }, { status: 403 });
+    }
+
+    // Fase 5: evidência mínima só trava quando configurada explicitamente
+    // na aula (evidenceConfig.required). Padrão desligado: concluir e
+    // certificado seguem como antes, sem decisão nova presumida (D-E1).
+    if (completed) {
+      const evidenceConfig = parseEvidenceConfig(lesson.evidenceConfig);
+      if (evidenceConfig.required) {
+        const lessonActivities = await db.query.activities.findMany({
+          where: eq(activities.lessonId, lessonId),
+          columns: { id: true, type: true },
+        });
+        const activityIds = lessonActivities.map((activity) => activity.id);
+        const [speaking, writing, progressRows] = activityIds.length
+          ? await Promise.all([
+              db.query.speakingAttempts.findFirst({
+                where: and(eq(speakingAttempts.userId, userId), inArray(speakingAttempts.activityId, activityIds)),
+                columns: { id: true },
+              }),
+              db.query.writingAttempts.findFirst({
+                where: and(
+                  eq(writingAttempts.userId, userId),
+                  inArray(writingAttempts.activityId, activityIds),
+                  inArray(writingAttempts.status, ["submitted", "feedback", "rewrite_requested"]),
+                ),
+                columns: { id: true },
+              }),
+              db.query.userActivityProgress.findMany({
+                where: and(eq(userActivityProgress.userId, userId), inArray(userActivityProgress.activityId, activityIds)),
+                columns: { activityId: true, status: true },
+              }),
+            ])
+          : [null, null, []];
+        const typeById = new Map(lessonActivities.map((activity) => [activity.id, activity.type]));
+        const completedTypes = new Set(
+          progressRows.filter((row) => row.status === "completed").map((row) => typeById.get(row.activityId)),
+        );
+        const evidence = evaluateEvidence(evidenceConfig, {
+          reflection: typeof body.reflection === "string" && body.reflection.trim().length >= 3,
+          speaking: Boolean(speaking),
+          writing: Boolean(writing),
+          listening: completedTypes.has("listening"),
+          quiz: completedTypes.has("quiz"),
+        });
+        if (!evidence.canComplete) {
+          return NextResponse.json(
+            {
+              error: `Para concluir esta aula, ainda falta evidência: ${evidence.missing.join(", ")}.`,
+              missingEvidence: evidence.missing,
+            },
+            { status: 409 },
+          );
+        }
+      }
     }
 
     const previousProgress = await getUserLessonProgress(userId, lessonId);

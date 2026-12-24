@@ -2,18 +2,24 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { fulfillCoursePurchase, fulfillMaterialPurchase } from "@/lib/db";
 import { db } from "@/lib/db";
-import { users, courses, courseOffers, materials } from "@/drizzle/schema";
+import { users, courses, courseOffers, materials, coupons } from "@/drizzle/schema";
 import { and, eq } from "drizzle-orm";
 import { isSuperAdminRole } from "@/lib/role-capabilities";
 import { revokeStripePurchaseAccess } from "@/lib/stripe-refund";
 import {
   getStripe,
   getExpectedStripeLivemode,
-  getSessionCouponIds,
   countUserCouponRedemptions,
   MAX_COUPON_REDEMPTIONS_PER_USER,
   StripeConfigurationError,
 } from "@/lib/stripe";
+import {
+  isSettledPaymentStatus,
+  resolveSessionDiscounts,
+  validateCheckoutTotals,
+  validateLocalCoupon,
+  type CouponDiscount,
+} from "@/lib/stripe-coupons";
 
 export const runtime = "nodejs";
 
@@ -22,28 +28,6 @@ const EXPECTED_CURRENCY = "brl";
 function priceIdOf(price: string | Stripe.Price | null | undefined): string | null {
   if (!price) return null;
   return typeof price === "string" ? price : price.id;
-}
-
-/**
- * Confere via API do Stripe se algum cupom aplicado à sessão tem desconto
- * integral (percent_off == 100). Fonte de verdade é o cupom no Stripe, não
- * os metadados da sessão. Falha de consulta = sem desconto validado.
- */
-async function hasValidatedFullDiscount(stripe: Stripe, session: Stripe.Checkout.Session): Promise<boolean> {
-  for (const couponId of getSessionCouponIds(session)) {
-    try {
-      const coupon = await stripe.coupons.retrieve(couponId);
-      if (coupon.percent_off === 100) return true;
-    } catch (error) {
-      console.error("[Stripe Webhook] não foi possível validar o cupom da sessão", {
-        sessionId: session.id,
-        couponId,
-        error: error instanceof Error ? error.message : "erro desconhecido",
-      });
-      return false;
-    }
-  }
-  return false;
 }
 
 function errorResponse(code: string, message: string, status: number) {
@@ -102,7 +86,10 @@ export async function POST(request: Request) {
       event.type === "checkout.session.async_payment_succeeded"
     ) {
       const eventSession = event.data.object as Stripe.Checkout.Session;
-      if (eventSession.payment_status !== "paid") {
+      // Liquidada = paga ou, com cupom de 100%, sem pagamento devido e
+      // total zero (`no_payment_required`). Qualquer outro estado aguarda
+      // a confirmação assíncrona e nunca cumpre.
+      if (!isSettledPaymentStatus(eventSession.payment_status, eventSession.amount_total)) {
         return NextResponse.json({ received: true });
       }
 
@@ -111,7 +98,7 @@ export async function POST(request: Request) {
       const session = await stripe.checkout.sessions.retrieve(eventSession.id, {
         expand: ["discounts"],
       });
-      if (session.payment_status !== "paid") {
+      if (!isSettledPaymentStatus(session.payment_status, session.amount_total)) {
         return NextResponse.json({ received: true });
       }
       const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 100 });
@@ -166,17 +153,17 @@ export async function POST(request: Request) {
         );
       }
 
-      // Valor, moeda e itens: exatamente 1 item, quantidade 1, moeda BRL, e o
-      // total da sessão precisa bater com a soma dos itens (já com desconto).
-      // Cupom integral (100%): a sessão é marcada como paga com total zero.
-      // Permitir total zero SOMENTE com desconto integral validado no Stripe;
-      // sem ele, a exigência de total > 0 continua valendo. O preço/priceId
-      // continua sendo conferido abaixo, como em qualquer sessão.
-      const zeroTotalWithFullDiscount =
-        session.amount_total === 0 &&
-        (await hasValidatedFullDiscount(stripe, session));
-      if (session.currency !== EXPECTED_CURRENCY || typeof session.amount_total !== "number" || (session.amount_total <= 0 && !zeroTotalWithFullDiscount)) {
-        console.error("[Stripe Webhook] moeda ou total da sessão inesperado", { eventId: event.id, sessionId: session.id, currency: session.currency, amountTotal: session.amount_total });
+      // Valor, moeda e itens: exatamente 1 item, quantidade 1, moeda BRL.
+      // Subtotal/desconto/total são recalculados e conferidos abaixo; total
+      // zero só passa com desconto integral de cupom local validado.
+      const amountDiscount = session.total_details?.amount_discount ?? (session.discounts?.length ? null : 0);
+      if (
+        session.currency !== EXPECTED_CURRENCY ||
+        !Number.isInteger(session.amount_total) || (session.amount_total as number) < 0 ||
+        !Number.isInteger(session.amount_subtotal) || (session.amount_subtotal as number) <= 0 ||
+        !Number.isInteger(amountDiscount) || (amountDiscount as number) < 0
+      ) {
+        console.error("[Stripe Webhook] moeda ou valores da sessão inesperados", { eventId: event.id, sessionId: session.id, currency: session.currency, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
         return errorResponse(
           "STRIPE_AMOUNT_MISMATCH",
           "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
@@ -192,13 +179,14 @@ export async function POST(request: Request) {
         );
       }
       const [lineItem] = lineItems.data;
-      const lineItemsTotal = lineItems.data.reduce((sum, item) => sum + item.amount_total, 0);
       if (
         lineItem.quantity !== 1 ||
         lineItem.currency !== EXPECTED_CURRENCY ||
-        lineItemsTotal !== session.amount_total
+        lineItem.amount_subtotal !== session.amount_subtotal ||
+        lineItem.amount_discount !== amountDiscount ||
+        lineItem.amount_total !== session.amount_total
       ) {
-        console.error("[Stripe Webhook] quantidade, moeda ou total dos itens divergente", { eventId: event.id, sessionId: session.id, quantity: lineItem.quantity, currency: lineItem.currency, lineItemsTotal, amountTotal: session.amount_total });
+        console.error("[Stripe Webhook] quantidade, moeda ou valores dos itens divergentes", { eventId: event.id, sessionId: session.id, quantity: lineItem.quantity, currency: lineItem.currency, itemSubtotal: lineItem.amount_subtotal, itemDiscount: lineItem.amount_discount, itemTotal: lineItem.amount_total, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
         return errorResponse(
           "STRIPE_AMOUNT_MISMATCH",
           "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
@@ -206,22 +194,135 @@ export async function POST(request: Request) {
         );
       }
 
-      // Limite por cliente no cupom (retaguarda para códigos digitados na
-      // página do Stripe, que o checkout não vê antes da sessão). O limite
-      // global é aplicado pelo próprio Stripe no resgate. Se o usuário já
-      // resgatou este cupom antes, NÃO cumprir: o pagamento já foi capturado
-      // e o caso precisa de revisão manual (reembolso ou concessão manual).
+      // Subtotal esperado: metadados gravados pelo checkout
+      // (`expected_subtotal_cents`/`expected_currency`), conferidos contra o
+      // preço unitário do item. Sessões anteriores aos metadados usam o
+      // preço unitário; sem nenhuma das duas fontes, recusar.
+      const metadataSubtotalRaw = session.metadata?.expected_subtotal_cents;
+      const metadataSubtotal = metadataSubtotalRaw === undefined ? null : Number(metadataSubtotalRaw);
+      const unitAmount = lineItem.price && typeof lineItem.price === "object" ? lineItem.price.unit_amount : null;
+      if (
+        (session.metadata?.expected_currency !== undefined && session.metadata.expected_currency !== EXPECTED_CURRENCY) ||
+        (metadataSubtotal !== null && (!Number.isInteger(metadataSubtotal) || metadataSubtotal <= 0)) ||
+        (metadataSubtotal !== null && unitAmount !== null && metadataSubtotal !== unitAmount)
+      ) {
+        console.error("[Stripe Webhook] subtotal esperado divergente", { eventId: event.id, sessionId: session.id, metadataSubtotal, unitAmount });
+        return errorResponse(
+          "STRIPE_AMOUNT_MISMATCH",
+          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
+          422,
+        );
+      }
+      const expectedSubtotalCents = metadataSubtotal ?? unitAmount;
+      if (expectedSubtotalCents === null) {
+        console.error("[Stripe Webhook] sem subtotal esperado para conferir", { eventId: event.id, sessionId: session.id });
+        return errorResponse(
+          "STRIPE_AMOUNT_MISMATCH",
+          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
+          422,
+        );
+      }
+
+      // Cupom privado: o desconto aplicado (digitado na página do Stripe via
+      // promotion code) precisa resolver para um cupom local ativo, não
+      // expirado na criação da sessão e com percentual/valor idênticos.
+      // Cupom estranho (criado direto no Stripe), divergente ou múltiplo
+      // recusa o cumprimento para revisão manual.
+      let resolvedDiscounts;
+      try {
+        resolvedDiscounts = await resolveSessionDiscounts(stripe, session);
+      } catch (error) {
+        console.error("[Stripe Webhook] desconto da sessão não resolvível; cumprimento recusado", { eventId: event.id, sessionId: session.id, error: error instanceof Error ? error.message : "erro desconhecido" });
+        return errorResponse(
+          "STRIPE_COUPON_INVALID",
+          "O pagamento foi recebido, mas o desconto aplicado não pôde ser validado. O caso será revisado manualmente.",
+          422,
+        );
+      }
+      let validatedDiscount: CouponDiscount | null = null;
+      if (resolvedDiscounts.length > 1) {
+        console.error("[Stripe Webhook] múltiplos descontos na sessão; cumprimento recusado", { eventId: event.id, sessionId: session.id, discountCount: resolvedDiscounts.length });
+        return errorResponse(
+          "STRIPE_COUPON_INVALID",
+          "O pagamento foi recebido, mas o desconto aplicado não pôde ser validado. O caso será revisado manualmente.",
+          422,
+        );
+      }
+      if (resolvedDiscounts.length === 1) {
+        const [resolved] = resolvedDiscounts;
+        const localCoupon = await db.query.coupons.findFirst({
+          where: eq(coupons.stripeCouponId, resolved.couponId),
+        });
+        if (!localCoupon) {
+          console.error("[Stripe Webhook] cupom estranho sem registro local; cumprimento recusado", { eventId: event.id, sessionId: session.id, stripeCouponId: resolved.couponId });
+          return errorResponse(
+            "STRIPE_COUPON_INVALID",
+            "O pagamento foi recebido, mas o desconto aplicado não é um cupom válido desta plataforma. O caso será revisado manualmente.",
+            422,
+          );
+        }
+        let stripeCoupon;
+        try {
+          stripeCoupon = await stripe.coupons.retrieve(resolved.couponId);
+        } catch (error) {
+          console.error("[Stripe Webhook] cupom local sem correspondente no Stripe; cumprimento recusado", { eventId: event.id, sessionId: session.id, stripeCouponId: resolved.couponId, error: error instanceof Error ? error.message : "erro desconhecido" });
+          return errorResponse(
+            "STRIPE_COUPON_INVALID",
+            "O pagamento foi recebido, mas o desconto aplicado não pôde ser validado. O caso será revisado manualmente.",
+            422,
+          );
+        }
+        const validation = validateLocalCoupon({
+          local: localCoupon,
+          stripeCoupon,
+          promotionCode: resolved.promotionCode,
+          sessionCreatedAtSeconds: session.created,
+        });
+        if (!validation.ok) {
+          console.error("[Stripe Webhook] cupom local divergente do aplicado; cumprimento recusado", { eventId: event.id, sessionId: session.id, stripeCouponId: resolved.couponId, reason: validation.reason });
+          return errorResponse(
+            "STRIPE_COUPON_INVALID",
+            "O pagamento foi recebido, mas o desconto aplicado não é um cupom válido desta plataforma. O caso será revisado manualmente.",
+            422,
+          );
+        }
+        validatedDiscount = validation.discount;
+      }
+
+      // Recalcular subtotal/desconto/total: sem cupom validado, qualquer
+      // desconto é estranho; com cupom, o desconto precisa ser exatamente o
+      // percentual/valor local sobre o subtotal esperado.
+      const totals = validateCheckoutTotals({
+        expectedSubtotalCents,
+        amountSubtotal: session.amount_subtotal,
+        amountDiscount,
+        amountTotal: session.amount_total,
+        discount: validatedDiscount,
+        discountCount: resolvedDiscounts.length,
+      });
+      if (!totals.ok) {
+        console.error("[Stripe Webhook] totais da sessão divergem do recálculo", { eventId: event.id, sessionId: session.id, reason: totals.reason, expectedSubtotalCents, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
+        return errorResponse(
+          "STRIPE_AMOUNT_MISMATCH",
+          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
+          422,
+        );
+      }
+
+      // Limite por cliente no cupom: se o usuário já resgatou este cupom em
+      // sessão liquidada anterior (paga ou integral sem pagamento), NÃO
+      // cumprir — o caso precisa de revisão manual. O limite global é
+      // aplicado pelo próprio Stripe no resgate.
       const stripeCustomerId = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
-      const couponIds = getSessionCouponIds(session);
-      for (const stripeCouponId of couponIds) {
+      for (const resolved of resolvedDiscounts) {
         const priorRedemptions = await countUserCouponRedemptions(stripe, {
           stripeCustomerId,
           userEmail: user.email,
-          stripeCouponId,
+          stripeCouponId: resolved.couponId,
           excludeSessionId: session.id,
         });
         if (priorRedemptions >= MAX_COUPON_REDEMPTIONS_PER_USER) {
-          console.error("[Stripe Webhook] cupom já resgatado por este usuário; cumprimento recusado", { eventId: event.id, sessionId: session.id, userId, stripeCouponId, priorRedemptions });
+          console.error("[Stripe Webhook] cupom já resgatado por este usuário; cumprimento recusado", { eventId: event.id, sessionId: session.id, userId, stripeCouponId: resolved.couponId, priorRedemptions });
           return errorResponse(
             "STRIPE_COUPON_LIMIT_EXCEEDED",
             "O pagamento foi recebido, mas este cupom já havia sido usado por você. O caso será revisado manualmente.",

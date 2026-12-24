@@ -1522,3 +1522,16 @@ a, button, input, select, textarea, summary,
   .blog-article-body tbody td { padding: 0.65rem 0.8rem; }
   .blog-article-body h2 { font-size: 1.7rem; }
 }
+
+/* Fase 6 (acessibilidade): quem pede menos movimento no aparelho não recebe
+   animação/transição decorativa; rolagem suave também desliga. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

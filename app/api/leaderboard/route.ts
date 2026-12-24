@@ -3,7 +3,7 @@ import { and, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { enrollments, lessonProgress, medalsCatalog, userActivityProgress, userGamificationPoints, userMedals, users } from "@/drizzle/schema";
+import { enrollments, lessonProgress, userActivityProgress, userGamificationPoints, userMedals, users } from "@/drizzle/schema";
 import { calculateStreakDays, isApprovedStudentSession } from "@/lib/gamification";
 
 export const dynamic = "force-dynamic";
@@ -48,9 +48,10 @@ export async function GET() {
       peerIds.length ? db.select({ userId: userGamificationPoints.userId, points: userGamificationPoints.points })
         .from(userGamificationPoints)
         .where(inArray(userGamificationPoints.userId, peerIds)) : Promise.resolve([]),
+      // Sem innerJoin no catálogo do banco: medalha piloto (código em
+      // lib/medal-pilot-catalog.ts) também conta no ranking.
       peerIds.length ? db.select({ userId: userMedals.userId, medalCode: userMedals.medalCode })
         .from(userMedals)
-        .innerJoin(medalsCatalog, eq(userMedals.medalCode, medalsCatalog.code))
         .where(inArray(userMedals.userId, peerIds)) : Promise.resolve([]),
       peerIds.length ? db.select({ userId: lessonProgress.userId, completedAt: lessonProgress.completedAt })
         .from(lessonProgress)

@@ -102,16 +102,23 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const allCourseActivities = await db.query.activities.findMany({
       where: eq(activities.courseId, lessonModule?.courseId || 0),
     });
-    const taggedActivities = allCourseActivities.filter((activity) => {
-      const metadata = activity.metadata as { lessonId?: number } | null;
-      return metadata?.lessonId === lessonId;
-    });
-    // Atividade de curso sem vínculo com aula não se repete em todas: fica
-    // só na primeira aula, até ser vinculada explicitamente a uma aula.
+    // Fase 5: vínculo explícito activities.lessonId manda; metadata.lessonId
+    // é só leitura legada até o backfill da migração aditiva. Quando o curso
+    // já usa vínculo explícito, atividade sem vínculo não se repete na
+    // primeira aula (fim da gambiarra); curso totalmente legado mantém o
+    // comportamento antigo para não esconder atividade existente.
+    const activityLessonId = (activity: (typeof allCourseActivities)[number]) =>
+      activity.lessonId ?? (activity.metadata as { lessonId?: number } | null)?.lessonId ?? null;
+    const taggedActivities = allCourseActivities.filter(
+      (activity) => activityLessonId(activity) === lessonId,
+    );
+    const courseUsesExplicitLink = allCourseActivities.some(
+      (activity) => activityLessonId(activity) !== null,
+    );
     const lessonActivities = taggedActivities.length > 0
       ? taggedActivities
-      : lessonIndex === 0
-        ? allCourseActivities.filter((activity) => !(activity.metadata as { lessonId?: number } | null)?.lessonId)
+      : !courseUsesExplicitLink && lessonIndex === 0
+        ? allCourseActivities.filter((activity) => activityLessonId(activity) === null)
         : [];
 
     const progressRecord = activeUser

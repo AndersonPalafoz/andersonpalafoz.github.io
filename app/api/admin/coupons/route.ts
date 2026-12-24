@@ -41,74 +41,89 @@ export async function POST(request: NextRequest) {
     const maxRedemptions = body.maxRedemptions === "" || body.maxRedemptions == null ? null : Number(body.maxRedemptions);
     const redeemBy = body.redeemBy ? new Date(String(body.redeemBy)) : null;
 
-    if (!/^[A-Z0-9_-]{3,64}$/.test(code)) return NextResponse.json({ error: "Use um código com 3 a 64 caracteres alfanuméricos, hífen ou sublinhado." }, { status: 400 });
+    // Promotion Code do Stripe aceita letras, dígitos e hífen (sem
+    // sublinhado); validar aqui evita criar cupom que nunca seria digitável.
+    if (!/^[A-Z0-9-]{3,64}$/.test(code)) return NextResponse.json({ error: "Use um código com 3 a 64 caracteres alfanuméricos ou hífen." }, { status: 400 });
     if ((percentOff == null) === (amountOff == null)) return NextResponse.json({ error: "Informe percentual ou valor fixo, mas não os dois." }, { status: 400 });
     if (percentOff != null && (!Number.isFinite(percentOff) || percentOff <= 0 || percentOff > 100)) return NextResponse.json({ error: "O percentual deve estar entre 0,01 e 100." }, { status: 400 });
-    if (amountOff != null && (!Number.isFinite(amountOff) || amountOff < 50)) return NextResponse.json({ error: "O valor fixo deve ser informado em centavos e ter no mínimo 50 centavos." }, { status: 400 });
+    if (amountOff != null && (!Number.isInteger(amountOff) || amountOff < 50)) return NextResponse.json({ error: "O valor fixo deve ser informado em centavos inteiros e ter no mínimo 50 centavos." }, { status: 400 });
     if (maxRedemptions != null && (!Number.isInteger(maxRedemptions) || maxRedemptions < 1)) return NextResponse.json({ error: "O limite de resgates deve ser um inteiro positivo." }, { status: 400 });
     if (redeemBy && (!Number.isFinite(redeemBy.getTime()) || redeemBy.getTime() <= Date.now())) return NextResponse.json({ error: "A data de expiração deve estar no futuro." }, { status: 400 });
 
     const existing = await db.query.coupons.findFirst({ where: eq(coupons.code, code) });
     if (existing) return NextResponse.json({ error: "Já existe um cupom com esse código." }, { status: 409 });
 
+    // Criação atômica nos três registros (Coupon, Promotion Code e banco):
+    // o código é privado e só existe como Promotion Code digitável na
+    // página do Stripe. O Coupon NÃO usa o código como ID nem em metadados
+    // (o ID do cupom aparece em sessões/recibos e vazaria o código), nenhum
+    // registro preexistente no Stripe é adotado, e qualquer falha desfaz o
+    // que já foi criado em vez de responder sucesso parcial.
     const stripe = getStripe();
-    const stripeCoupon = await stripe.coupons.create({
-      id: code,
-      duration: "once",
-      percent_off: percentOff ?? undefined,
-      amount_off: amountOff ?? undefined,
-      currency: amountOff != null ? "brl" : undefined,
-      max_redemptions: maxRedemptions ?? undefined,
-      redeem_by: redeemBy ? Math.floor(redeemBy.getTime() / 1000) : undefined,
-      metadata: { created_by: String(user.id), code },
-    });
-
-    // O cliente digita códigos promocionais no Checkout (`allow_promotion_codes`),
-    // e o Stripe só aceita códigos de Promotion Code — um Coupon sozinho é
-    // backend-driven e não é digitável. Sem este passo, o código criado aqui
-    // nunca aplicaria desconto na página do Stripe. O limite global é
-    // replicado no Promotion Code para valer também no resgate digitado.
+    let stripeCouponId: string | null = null;
     let stripePromotionCodeId: string | null = null;
     try {
+      const stripeCoupon = await stripe.coupons.create({
+        duration: "once",
+        percent_off: percentOff ?? undefined,
+        amount_off: amountOff ?? undefined,
+        currency: amountOff != null ? "brl" : undefined,
+        max_redemptions: maxRedemptions ?? undefined,
+        redeem_by: redeemBy ? Math.floor(redeemBy.getTime() / 1000) : undefined,
+        metadata: { created_by: String(user.id) },
+      });
+      stripeCouponId = stripeCoupon.id;
+
+      // O cliente digita códigos promocionais no Checkout
+      // (`allow_promotion_codes`), e o Stripe só aceita códigos de
+      // Promotion Code — um Coupon sozinho não é digitável. Limite global
+      // e expiração são replicados aqui para valerem no resgate digitado.
+      // Limite por cliente (1 resgate por usuário por cupom, política do
+      // servidor em lib/stripe.ts) é validado no webhook, pois o código só
+      // é conhecido na página do Stripe.
       const stripePromotionCode = await stripe.promotionCodes.create({
         code,
         promotion: { type: "coupon", coupon: stripeCoupon.id },
         active: true,
         max_redemptions: maxRedemptions ?? undefined,
+        expires_at: redeemBy ? Math.floor(redeemBy.getTime() / 1000) : undefined,
       });
       stripePromotionCodeId = stripePromotionCode.id;
-    } catch (promotionCodeError) {
-      const existing = await stripe.promotionCodes.list({ code, limit: 1 }).catch(() => null);
-      stripePromotionCodeId = existing?.data[0]?.id ?? null;
-      if (!stripePromotionCodeId) {
-        console.error("Não foi possível criar o código promocional do cupom no Stripe; o desconto só valerá por aplicação direta no servidor.", {
-          code,
-          stripeCouponId: stripeCoupon.id,
-          error: promotionCodeError instanceof Error ? promotionCodeError.message : "unknown_error",
-        });
+
+      const [created] = await db.insert(coupons).values({
+        code,
+        stripeCouponId: stripeCoupon.id,
+        percentOff: percentOff == null ? null : String(percentOff),
+        amountOff: amountOff == null ? null : String(amountOff),
+        currency: "brl",
+        maxRedemptions,
+        redeemBy,
+        active: true,
+        createdBy: user.id,
+      }).returning();
+
+      return NextResponse.json({ coupon: created, stripePromotionCodeId }, { status: 201 });
+    } catch (creationError) {
+      // Rollback do que já foi criado no Stripe, sem adotar registro alheio
+      // nem registrar o código privado em log.
+      if (stripePromotionCodeId) {
+        await stripe.promotionCodes.update(stripePromotionCodeId, { active: false }).catch(() => null);
       }
+      if (stripeCouponId) {
+        await stripe.coupons.del(stripeCouponId).catch(() => null);
+      }
+      console.error("Erro ao criar cupom; registros parciais desfeitos.", {
+        stripeCouponId,
+        stripePromotionCodeId,
+        error: creationError instanceof Error ? creationError.message : "unknown_error",
+      });
+      return NextResponse.json(
+        { error: "Não foi possível criar o cupom. Nenhum registro parcial foi mantido; confira se o código já não existe no Stripe e tente novamente." },
+        { status: 502 },
+      );
     }
-
-    // Limite por cliente: 1 resgate por usuário por cupom (política do servidor,
-    // `MAX_COUPON_REDEMPTIONS_PER_USER` em lib/stripe.ts). Não há coluna para
-    // esse limite no schema, por isso ele é fixo e validado no checkout (código
-    // informado) e no webhook (código digitado no Stripe). O limite global
-    // (`maxRedemptions`) continua sendo o do Stripe.
-    const [created] = await db.insert(coupons).values({
-      code,
-      stripeCouponId: stripeCoupon.id,
-      percentOff: percentOff == null ? null : String(percentOff),
-      amountOff: amountOff == null ? null : String(amountOff),
-      currency: "brl",
-      maxRedemptions,
-      redeemBy,
-      active: true,
-      createdBy: user.id,
-    }).returning();
-
-    return NextResponse.json({ coupon: created, stripePromotionCodeId }, { status: 201 });
   } catch (error) {
-    console.error("Erro ao criar cupom:", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível criar o cupom." }, { status: 500 });
+    console.error("Erro ao criar cupom:", error instanceof Error ? error.message : "unknown_error");
+    return NextResponse.json({ error: "Não foi possível criar o cupom." }, { status: 500 });
   }
 }

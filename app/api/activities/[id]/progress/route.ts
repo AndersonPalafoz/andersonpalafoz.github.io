@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { activities, courses, eventLogs, userActivityProgress } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
+import { awardMedalIfEligible } from "@/lib/medal-awards";
 
 function activityIdFrom(params: { id: string }) {
   const value = Number(params.id);
@@ -95,5 +96,22 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }
   }
 
-  return NextResponse.json({ success: true, completed, pointsAwarded, progress });
+  const awardedMedals: string[] = [];
+  if (completed && activity.type === "listening") {
+    // Escuta em Prática: 3 atividades de listening DIFERENTES concluídas.
+    const distinctListening = await db.selectDistinct({ activityId: userActivityProgress.activityId })
+      .from(userActivityProgress)
+      .innerJoin(activities, eq(userActivityProgress.activityId, activities.id))
+      .where(and(
+        eq(userActivityProgress.userId, user.id),
+        eq(userActivityProgress.status, "completed"),
+        eq(activities.type, "listening"),
+      ));
+    if (distinctListening.length >= 3) {
+      const medal = await awardMedalIfEligible({ userId: user.id, medalCode: "escuta-em-pratica" });
+      if (medal.awarded) awardedMedals.push(medal.medal.medalCode);
+    }
+  }
+
+  return NextResponse.json({ success: true, completed, pointsAwarded, awardedMedals, progress });
 }

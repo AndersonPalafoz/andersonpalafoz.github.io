@@ -18,6 +18,13 @@ import { StreakCelebrationModal } from "@/components/streak-celebration-modal";
 import { MedalNotificationAlert } from "@/components/medal-notification-alert";
 import { DashboardPdfExport } from "./dashboard-pdf-export";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
+import dynamicImport from "next/dynamic";
+
+// Fase 6: card gratuito fora do bundle inicial do dashboard (A14).
+const FreeEnrichmentCard = dynamicImport(
+  () => import("@/components/free-enrichment-card").then((mod) => mod.FreeEnrichmentCard),
+  { loading: () => null },
+);
 
 export const dynamic = "force-dynamic";
 
@@ -167,6 +174,8 @@ export default async function DashboardPage() {
 
       {/* Banner de Notificações de Notas do Google Classroom */}
       <ClassroomGradesNotificationBanner />
+
+      <FreeEnrichmentCard />
 
       <section aria-label="Resumo acadêmico" className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {metrics.map(({ label, value, icon: Icon, href, action, tone }) => (

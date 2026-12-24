@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import { Download, ShieldAlert } from "lucide-react";
+
+export function ProfilePrivacySection() {
+  const [confirmText, setConfirmText] = useState("");
+  const [showDelete, setShowDelete] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+
+  async function requestDeletion() {
+    if (confirmText !== "EXCLUIR" || sending) return;
+    setSending(true);
+    setFeedback(null);
+    try {
+      const response = await fetch("/api/user/delete-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: confirmText }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Não foi possível registrar a solicitação.");
+      setFeedback(payload.message || "Solicitação registrada.");
+      setShowDelete(false);
+      setConfirmText("");
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Não foi possível registrar a solicitação.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <section className="surface-card space-y-5 p-6 sm:p-8" aria-labelledby="privacy-title">
+      <div>
+        <h2 id="privacy-title" className="text-xl font-black text-foreground">Privacidade e seus dados</h2>
+        <p className="mt-2 text-base leading-7 text-muted-foreground">
+          Você pode baixar uma cópia dos dados da sua conta ou solicitar a exclusão dela.
+          A solicitação não apaga a conta na hora: ela é registrada para análise da administração.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <a
+          href="/api/user/export"
+          download
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <Download size={18} aria-hidden="true" /> Exportar meus dados
+        </a>
+        <button
+          type="button"
+          onClick={() => setShowDelete((current) => !current)}
+          aria-expanded={showDelete}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#B5121B] px-5 py-3 text-base font-black text-[#B5121B] transition hover:bg-[#B5121B]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"
+        >
+          <ShieldAlert size={18} aria-hidden="true" /> Solicitar exclusão da conta
+        </button>
+      </div>
+      {showDelete && (
+        <div className="space-y-3 rounded-2xl border border-[#B5121B]/40 bg-[#B5121B]/5 p-5">
+          <p className="text-base leading-7 text-foreground">
+            Para confirmar o pedido, digite <strong>EXCLUIR</strong>. Sua conta continua ativa
+            até a administração efetivar a exclusão.
+          </p>
+          <label htmlFor="delete-confirm" className="block text-base font-bold text-foreground">Confirmação</label>
+          <input
+            id="delete-confirm"
+            type="text"
+            autoComplete="off"
+            value={confirmText}
+            onChange={(event) => setConfirmText(event.target.value)}
+            className="min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-base text-foreground focus:border-[#B5121B] focus:outline-none focus:ring-2 focus:ring-[#B5121B]/20"
+          />
+          <button
+            type="button"
+            disabled={confirmText !== "EXCLUIR" || sending}
+            onClick={() => void requestDeletion()}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {sending ? "Registrando..." : "Registrar solicitação de exclusão"}
+          </button>
+        </div>
+      )}
+      {feedback && <p role="status" className="text-base font-semibold leading-7 text-foreground">{feedback}</p>}
+    </section>
+  );
+}

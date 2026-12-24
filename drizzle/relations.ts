@@ -6,6 +6,7 @@ import {
   activities,
   userActivityProgress,
   speakingAttempts,
+  writingAttempts,
   certificates,
   progress,
   coursePurchases,
@@ -22,6 +23,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   certificates: many(certificates),
   activityProgress: many(userActivityProgress),
   speakingAttempts: many(speakingAttempts),
+  writingAttempts: many(writingAttempts),
   purchases: many(coursePurchases),
   wishlist: many(wishlistItems),
   savedMaterialBookmarks: many(savedMaterials),
@@ -82,6 +84,7 @@ export const activitiesRelations = relations(activities, ({ one, many }) => ({
   }),
   progress: many(userActivityProgress),
   speakingAttempts: many(speakingAttempts),
+  writingAttempts: many(writingAttempts),
 }));
 
 export const userActivityProgressRelations = relations(
@@ -105,6 +108,17 @@ export const speakingAttemptsRelations = relations(speakingAttempts, ({ one }) =
   }),
   activity: one(activities, {
     fields: [speakingAttempts.activityId],
+    references: [activities.id],
+  }),
+}));
+
+export const writingAttemptsRelations = relations(writingAttempts, ({ one }) => ({
+  user: one(users, {
+    fields: [writingAttempts.userId],
+    references: [users.id],
+  }),
+  activity: one(activities, {
+    fields: [writingAttempts.activityId],
     references: [activities.id],
   }),
 }));

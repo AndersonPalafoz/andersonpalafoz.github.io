@@ -5,7 +5,7 @@ import { useLocalStorageSnapshot } from "@/lib/use-local-storage-snapshot";
 import { Eye, RotateCcw } from "lucide-react";
 import type { EffectiveRole } from "@/lib/role-capabilities";
 
-type PreviewRole = "admin" | "professor";
+type PreviewRole = "admin" | "professor" | "student";
 
 type RolePreviewState = {
   actualRole: EffectiveRole;
@@ -20,13 +20,20 @@ const STORAGE_KEY = "ap-role-preview";
 
 export function RolePreviewProvider({ actualRole, enabled, children }: { actualRole: EffectiveRole; enabled: boolean; children: React.ReactNode }) {
   const storedRole = useLocalStorageSnapshot(STORAGE_KEY);
-  const previewRole = storedRole === "admin" || storedRole === "professor" ? storedRole : null;
+  const previewRole = storedRole === "admin" || storedRole === "professor" || storedRole === "student" ? storedRole : null;
 
   const setPreviewRole = useCallback((role: PreviewRole | null) => {
     if (!enabled) return;
     if (role) window.localStorage.setItem(STORAGE_KEY, role);
     else window.localStorage.removeItem(STORAGE_KEY);
     window.dispatchEvent(new Event("ap:local-storage-changed"));
+    // Auditoria + trava somente leitura (aluno) no servidor; a prévia visual
+    // não concede nem retira permissão real.
+    void fetch("/api/admin/role-preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role }),
+    }).catch(() => undefined);
   }, [enabled]);
 
   const value = useMemo<RolePreviewState>(() => ({
@@ -64,10 +71,11 @@ export function RolePreviewToolbar() {
           <option value="superadmin">Superadmin</option>
           <option value="admin">Admin</option>
           <option value="professor">Professor</option>
+          <option value="student">Aluno (somente leitura)</option>
         </select>
         {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/15" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
       </label>
-      {previewRole && <p className="mt-2 text-base leading-snug text-white/80">Modo visual: sua sessão e as permissões reais permanecem inalteradas.</p>}
+      {previewRole && <p className="mt-2 text-base leading-snug text-white/80">{previewRole === "student" ? "Ver como aluno: somente leitura — nenhuma ação é feita em nome do aluno e a entrada/saída fica registrada." : "Modo visual: sua sessão e as permissões reais permanecem inalteradas."}</p>}
     </div>
   );
 }

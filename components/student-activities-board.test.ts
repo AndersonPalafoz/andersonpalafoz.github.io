@@ -5,7 +5,7 @@ const source = readFileSync(new URL("./student-activities-board.tsx", import.met
 
 describe("fila de atividades do aluno", () => {
   it("oferece busca, filtros e feedback docente sem inventar estados", () => {
-    expect(source).toContain('const [filter, setFilter] = useState<"all" | ActivityStatus | "feedback">("all")');
+    expect(source).toContain('const [filter, setFilter] = useState<"all" | ActivityStatus | "feedback" | "writing">("all")');
     expect(source).toContain("Feedback do professor");
     expect(source).toContain("Próximos prazos");
     expect(source).toContain("Abrir curso");

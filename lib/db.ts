@@ -177,7 +177,7 @@ export async function updateUserProfile(
     phone: string | null;
     location: string | null;
     bio: string | null;
-    avatarUrl: string;
+    avatarUrl: string | null;
   }>
 ) {
   // Retorna SOMENTE campos seguros de perfil. Nunca devolva a linha inteira:
