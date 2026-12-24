@@ -148,7 +148,7 @@ describe("áreas internas: fonte, menu e estados", () => {
     expect(styles).toContain("overscroll-behavior-x: contain");
   });
 
-  it("menu inclui órfãs principais e meus-cursos sem duplicar relatórios", () => {
+  it("menu inclui órfãs principais e meus-cursos; relatórios com entradas distintas (F7)", () => {
     const shell = read("app/dashboard/dashboard-shell.tsx");
     for (const href of [
       "/dashboard/anotacoes",
@@ -162,7 +162,10 @@ describe("áreas internas: fonte, menu e estados", () => {
     ]) {
       expect(shell).toContain(`href: "${href}"`);
     }
-    expect(shell).not.toContain('href: "/admin/relatorios"');
+    // F7 (24/12/2026): estatísticas gerais e relatórios acadêmicos são
+    // telas diferentes — cada uma com entrada própria, sem duplicar rótulo.
+    expect(shell).toContain('href: "/admin/relatorios", label: "Estatísticas gerais"');
+    expect(shell).toContain('href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos"');
     // Fase 2A: meus-cursos voltou ao menu do aluno (Meus estudos), uma vez só.
     expect(shell.match(/href: "\/dashboard\/meus-cursos"/g)).toHaveLength(1);
     expect(shell).not.toContain("backdrop-blur");

@@ -7,6 +7,7 @@ import { MATERIAIS_VITRINE } from "@/components/materiais-vitrine";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { publicMetadata } from "@/lib/seo";
+import { PAYMENT_LINK_NOTA } from "@/lib/payment-links-vitrine";
 
 /**
  * Página própria de cada material da vitrine (B10): URL compartilhável e
@@ -77,6 +78,7 @@ export default async function MaterialVitrinePage({
           </p>
 
           {material.preco ? (
+            <>
             <TrackedWhatsAppLink
               placement="materiais-vitrine-pagina"
               action="comprar"
@@ -87,6 +89,8 @@ export default async function MaterialVitrinePage({
             >
               <MessageCircle size={16} aria-hidden="true" /> Pedir pelo WhatsApp
             </TrackedWhatsAppLink>
+            <p className="mt-3 max-w-xl text-base leading-6 text-muted-foreground">{PAYMENT_LINK_NOTA}</p>
+            </>
           ) : (
             <a
               href={material.href}

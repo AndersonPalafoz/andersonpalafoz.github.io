@@ -22,6 +22,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Error fetching message count:", error);
-    return NextResponse.json({ unread: 0, total: 0 });
+    // Erro não é zero: contador zerado fingiria caixa de entrada vazia.
+    return NextResponse.json({ error: "Não foi possível contar as mensagens." }, { status: 500 });
   }
 }

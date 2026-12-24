@@ -22,6 +22,7 @@ const resources = [
   // Rotas públicas de suporte: <Link href="/faq" /> e <Link href="/politica-privacidade" />
   ["Perguntas frequentes", "/faq"],
   ["Teste de nível gratuito", "/teste-de-nivel"],
+  ["Fórum de dúvidas", "/forum"],
   ["Verificar certificado", "/verificar"],
   ["Política de Privacidade", "/politica-privacidade"],
   ["Termos e condições", "/termos"],
