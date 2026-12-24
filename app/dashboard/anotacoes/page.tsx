@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, FileText, Loader2, Search, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 type Note = {
   id: number;
@@ -39,6 +40,8 @@ export default function NotesPage() {
     () => notes.filter((note) => `${note.lesson?.title || ""} ${note.note}`.toLowerCase().includes(query.toLowerCase())),
     [notes, query],
   );
+
+  const pagination = useListPagination(filtered, 20, [query]);
 
   async function save(note: Note) {
     setSavingId(note.id);
@@ -121,7 +124,7 @@ export default function NotesPage() {
           <div className="empty-state p-6 sm:p-10"><FileText className="mx-auto mb-3 text-muted-foreground dark:text-muted-foreground" aria-hidden="true" /><h2 className="text-lg font-black text-foreground">{notes.length === 0 ? "Você ainda não possui anotações salvas" : "Nenhuma anotação para esta busca"}</h2><p className="mx-auto mt-2 max-w-lg text-base leading-6 text-muted-foreground">{notes.length === 0 ? "As anotações que você fizer nas aulas aparecem aqui para pesquisar e exportar." : "Tente outro termo ou limpe a busca para ver todas as anotações."}</p>{notes.length > 0 && <button type="button" onClick={() => setQuery("")} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar busca</button>}</div>
         ) : (
           <div className="space-y-4">
-            {filtered.map((note) => (
+            {pagination.pageItems.map((note) => (
               <article key={note.id} className="rounded-lg border border-border bg-white p-5 shadow-sm dark:border-border dark:bg-card">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -140,6 +143,7 @@ export default function NotesPage() {
                 )}
               </article>
             ))}
+            <ListPagination {...pagination} onPageChange={pagination.setPage} itemLabel="anotações" />
           </div>
         )}
       </main>

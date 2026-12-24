@@ -1,10 +1,11 @@
-# Blog semanal — proposta de rotina e temas (NÃO confirmado)
+# Blog semanal — temas propostos para a rotina do site
 
-> **Status: proposta para o Anderson aprovar, ajustar ou recusar.**
-> Nada aqui foi confirmado por ele, nenhum texto novo foi escrito e nada
-> foi publicado. A rotina só começa se ele disser que quer, no ritmo que
-> ele escolher. Enquanto não houver esse "sim", este arquivo é só uma
-> proposta guardada no repositório.
+> **Status (23/12/2026): rotina semanal autorizada por Anderson para rodar
+> sem ele — preparar, conferir e propor.** Publicação continua com gate:
+> nenhum post, material ou preço vai ao ar sem aprovação explícita dele,
+> item a item. O fluxo completo (checklist, gate, itens dele) está em
+> `docs/rotina-semanal-site.md`; este arquivo guarda a lista de temas.
+> Nenhum texto novo foi escrito e nada foi publicado a partir daqui.
 
 ## Por que um post por semana (se ele quiser)
 
@@ -60,8 +61,9 @@ Estudo e prova:
 11. Como estudar inglês 20 minutos por dia sem aplicativo pago.
 12. Leitura em inglês: entender o texto sem traduzir palavra por palavra.
 
-Cada tema é só título e ângulo — o conteúdo de cada post só é escrito
-depois que ele aprovar o tema da semana.
+Cada tema é só título e ângulo — o rascunho pode ser preparado pela rotina,
+mas só é publicado depois que ele aprovar o texto (gate em
+`docs/rotina-semanal-site.md`).
 
 ## Regras que valem para todo post
 
@@ -77,11 +79,10 @@ depois que ele aprovar o tema da semana.
 - Tudo grátis: publicar no blog que já existe no site, sem ferramenta
   paga nova.
 
-## O que falta para começar (decisão dele)
+## Decisões dele que seguem abertas (não travam a rotina)
 
-- [ ] Ele aprova a rotina? Semanal ou quinzenal?
-- [ ] Dia da semana para publicar e dia para ele revisar o rascunho.
-- [ ] Ele quer reaproveitar nas redes ou só blog?
-- [ ] Primeiro tema da lista (ou outro que ele prefira).
+- [ ] Reaproveitar o tema nas redes ou só blog?
+- [ ] Tema preferido para a primeira proposta (ou seguir a ordem da lista).
 
-Sem essas respostas, nada é escrito nem publicado.
+A rotina roda às segundas ~09:33 propondo e conferindo; sem aprovação
+explícita dele, nada é publicado.

@@ -6,6 +6,7 @@ import { CertificateShareButton } from "@/components/certificate-share-button";
 import { CertificateVerificationQr } from "@/components/certificate-verification-qr";
 import { EmptyState } from "@/components/empty-state";
 import { toast } from "sonner";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 type CertificateItem = {
   id: number;
@@ -85,6 +86,8 @@ export function StudentCertificatesGallery() {
         return sortOrder === "newest" ? -difference : difference;
       });
   }, [certificates, levelFilter, searchQuery, sortOrder]);
+
+  const pagination = useListPagination(filteredCertificates, 20, [searchQuery, levelFilter, sortOrder]);
 
   async function handleDownloadAll() {
     if (certificates.length === 0 || batchDownloading) return;
@@ -211,7 +214,7 @@ export function StudentCertificatesGallery() {
         />
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
-          {filteredCertificates.map(cert => {
+          {pagination.pageItems.map(cert => {
             const downloadUrl = cert.downloadUrl || cert.certificateUrl;
             const shareUrl = cert.certificateCode
               ? `/verificar/${encodeURIComponent(cert.certificateCode)}`
@@ -288,6 +291,9 @@ export function StudentCertificatesGallery() {
               </article>
             );
           })}
+          <div className="md:col-span-2">
+            <ListPagination {...pagination} onPageChange={pagination.setPage} itemLabel="certificados" />
+          </div>
         </div>
       )}
     </div>
