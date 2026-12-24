@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, FileText, Loader, Search, ShieldAlert, Trash2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 interface StudentOption {
   id: number;
@@ -45,6 +46,8 @@ export default function AdminNotesPage() {
       .catch(() => { setStudentsError(true); toast.error("Não foi possível carregar a lista de alunos."); })
       .finally(() => setLoadingStudents(false));
   }, []);
+
+  const pagination = useListPagination(notes, 20, [selectedStudentId]);
 
   const filteredStudents = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -166,7 +169,7 @@ export default function AdminNotesPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {notes.map((note) => (
+                {pagination.pageItems.map((note) => (
                   <article key={note.id} className="surface-card space-y-3 rounded-lg p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -200,6 +203,7 @@ export default function AdminNotesPage() {
                     )}
                   </article>
                 ))}
+                <ListPagination {...pagination} onPageChange={pagination.setPage} itemLabel="anotações" />
               </div>
             )}
           </div>

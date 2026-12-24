@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import * as XLSX from "xlsx";
 import { loadStudentRecords, type StudentRecord } from "@/lib/student-record-server";
 import { applyStudentRecordFilters, toCsv } from "@/lib/student-record";
 import { COURSE_CONTEXTS } from "@/lib/course-contexts";
@@ -139,10 +138,10 @@ export async function GET(request: NextRequest) {
           },
         });
       }
-      const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, sheet, dataset);
-      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" }) as Buffer;
+      // Lazy: o escritor XLSX só carrega no pedido de exportação,
+      // nunca no caminho JSON/CSV desta rota.
+      const { writeXlsx } = await import("@/lib/xlsx-lite");
+      const buffer = writeXlsx(headers, rows, dataset);
       return new NextResponse(new Uint8Array(buffer), {
         headers: {
           "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

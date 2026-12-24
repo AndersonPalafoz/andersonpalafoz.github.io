@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Award, Download, RotateCcw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 type IssuedCertificate = {
   id: number;
@@ -95,6 +96,8 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
     );
   }, [certificates, search]);
 
+  const pagination = useListPagination(filtered, 20, [search]);
+
   return (
     <section className="space-y-5" aria-labelledby="certificados-emitidos">
       <div className="rounded-lg border border-border bg-card p-5 shadow-sm sm:p-6">
@@ -149,7 +152,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
         </div>
       ) : (
         <div className="grid gap-4">
-          {filtered.map(certificate => (
+          {pagination.pageItems.map(certificate => (
             <article
               key={certificate.id}
               className="rounded-lg border border-border bg-card p-5 shadow-sm sm:p-6"
@@ -206,6 +209,7 @@ export function CertificateIssuedList({ teacherView = false }: { teacherView?: b
               </div>
             </article>
           ))}
+          <ListPagination {...pagination} onPageChange={pagination.setPage} itemLabel="certificados" />
         </div>
       )}
       <ConfirmDialog open={pendingToggle !== null} title={pendingToggle?.revoked ? "Reativar certificado?" : "Revogar certificado?"} description={pendingToggle ? `Deseja ${pendingToggle.revoked ? "reativar" : "revogar"} o certificado de ${pendingToggle.studentName}?` : ""} confirmLabel={pendingToggle?.revoked ? "Reativar certificado" : "Revogar certificado"} busyLabel="Aguarde…" busy={pendingToggle !== null && busyId === pendingToggle.id} onCancel={() => setPendingToggle(null)} onConfirm={() => { const certificate = pendingToggle; setPendingToggle(null); if (certificate) void toggleRevoked(certificate); }} />
