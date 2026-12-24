@@ -119,8 +119,8 @@ export function ProfileBillingSection() {
             <div className="h-5 w-56 bg-muted rounded-lg" />
           </div>
           <div className="flex gap-2">
-            <div className="h-8 w-24 bg-muted rounded-xl" />
-            <div className="h-8 w-24 bg-muted rounded-xl" />
+            <div className="min-h-11 w-24 bg-muted rounded-xl" />
+            <div className="min-h-11 w-24 bg-muted rounded-xl" />
           </div>
         </div>
         <div className="h-20 bg-muted/40 rounded-xl" />
@@ -140,20 +140,20 @@ export function ProfileBillingSection() {
           <h3 className="font-bold text-foreground text-base">Histórico de Faturamento e Recibos Stripe</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={handleExportCSV} disabled={filteredPurchases.length === 0} title={filteredPurchases.length === 0 ? "Nenhum recibo para exportar com os filtros atuais" : undefined} variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-bold border-border disabled:opacity-50">
+          <Button onClick={handleExportCSV} disabled={filteredPurchases.length === 0} title={filteredPurchases.length === 0 ? "Nenhum recibo para exportar com os filtros atuais" : undefined} variant="outline" size="sm" className="min-h-11 gap-1.5 text-base font-bold border-border disabled:opacity-50">
             <Download size={13} /> Exportar CSV
           </Button>
-          <Button onClick={() => void handleExportPDF()} disabled={filteredPurchases.length === 0} title={filteredPurchases.length === 0 ? "Nenhum recibo para exportar com os filtros atuais" : undefined} variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-bold border-border disabled:opacity-50">
+          <Button onClick={() => void handleExportPDF()} disabled={filteredPurchases.length === 0} title={filteredPurchases.length === 0 ? "Nenhum recibo para exportar com os filtros atuais" : undefined} variant="outline" size="sm" className="min-h-11 gap-1.5 text-base font-bold border-border disabled:opacity-50">
             <Printer size={13} /> Exportar PDF
           </Button>
-          <span className="text-xs font-bold bg-muted px-3 py-1 rounded-full text-muted-foreground">{filteredPurchases.length} de {purchases.length}</span>
+          <span className="text-base font-bold bg-muted px-3 py-1 rounded-full text-muted-foreground">{filteredPurchases.length} de {purchases.length}</span>
         </div>
       </div>
 
       {/* Filtros por Data e Status */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-muted/40 p-4 rounded-xl border border-border/60">
         <div>
-          <label htmlFor="billing-status-filter" className="block text-[11px] font-bold text-muted-foreground uppercase mb-1">Status</label>
+          <label htmlFor="billing-status-filter" className="block text-base font-bold text-muted-foreground uppercase mb-1">Status</label>
           <select id="billing-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-base font-semibold text-foreground">
             <option value="all">Todos os status</option>
             <option value="paid">Pago (Paid)</option>
@@ -161,11 +161,11 @@ export function ProfileBillingSection() {
           </select>
         </div>
         <div>
-          <label htmlFor="billing-start-date" className="block text-[11px] font-bold text-muted-foreground uppercase mb-1">Data Inicial</label>
+          <label htmlFor="billing-start-date" className="block text-base font-bold text-muted-foreground uppercase mb-1">Data Inicial</label>
           <Input id="billing-start-date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="bg-background" />
         </div>
         <div>
-          <label htmlFor="billing-end-date" className="block text-[11px] font-bold text-muted-foreground uppercase mb-1">Data Final</label>
+          <label htmlFor="billing-end-date" className="block text-base font-bold text-muted-foreground uppercase mb-1">Data Final</label>
           <Input id="billing-end-date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="bg-background" />
         </div>
       </div>
@@ -173,7 +173,7 @@ export function ProfileBillingSection() {
       {loadError ? (
         <div role="alert" className="space-y-3 py-8 text-center"><h4 className="text-base font-black text-foreground">Não foi possível consultar seus recibos</h4><p className="mx-auto max-w-md text-base leading-6 text-muted-foreground">{loadError} Isso não quer dizer que não haja compras registradas.</p><button type="button" onClick={() => { setLoading(true); setLoadError(null); setReloadCount((count) => count + 1); }} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Tentar novamente</button></div>
       ) : filteredPurchases.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-8 text-center">{purchases.length === 0 ? "Nenhum recibo registrado nesta conta ainda." : "Nenhum recibo encontrado para os filtros selecionados."}</p>
+        <p className="text-base text-muted-foreground py-8 text-center">{purchases.length === 0 ? "Nenhum recibo registrado nesta conta ainda." : "Nenhum recibo encontrado para os filtros selecionados."}</p>
       ) : (
         <div className="space-y-3">
           {filteredPurchases.map((p) => {
@@ -181,21 +181,21 @@ export function ProfileBillingSection() {
             return (
               <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-border/70 bg-muted/30">
                 <div>
-                  <h4 className="break-words font-bold text-foreground text-sm">{p.course.title}</h4>
-                  <p className="text-xs text-muted-foreground mt-0.5">Comprado em {p.purchasedAt ? new Date(p.purchasedAt).toLocaleDateString("pt-BR") : "data não verificada"} • Status: <span className={`font-semibold uppercase ${p.payment ? "text-success-700 dark:text-success-300" : "text-warn-700 dark:text-warn-300"}`}>{p.payment?.paymentStatus || "Pagamento não verificado"}</span></p>{p.paymentError && <p className="mt-1 text-[11px] text-warn-700 dark:text-warn-300">{p.paymentError}</p>}
+                  <h4 className="break-words font-bold text-foreground text-base">{p.course.title}</h4>
+                  <p className="text-base text-muted-foreground mt-0.5">Comprado em {p.purchasedAt ? new Date(p.purchasedAt).toLocaleDateString("pt-BR") : "data não verificada"} • Status: <span className={`font-semibold uppercase ${p.payment ? "text-success-700 dark:text-success-300" : "text-warn-700 dark:text-warn-300"}`}>{p.payment?.paymentStatus || "Pagamento não verificado"}</span></p>{p.paymentError && <p className="mt-1 text-base text-warn-700 dark:text-warn-300">{p.paymentError}</p>}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap justify-end">
-                  <span className="text-sm font-black text-foreground mr-2">{amount}</span>
+                  <span className="text-base font-black text-foreground mr-2">{amount}</span>
                   <Button
                     onClick={() => void handleDownloadSingleReceiptPDF(p)}
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 text-xs font-bold border-border"
+                    className="min-h-11 gap-1.5 text-base font-bold border-border"
                   >
                     <Download size={13} /> Baixar Recibo PDF
                   </Button>
                   {p.payment?.receiptUrl && (
-                    <a href={p.payment.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-xs font-bold text-white transition hover:bg-primary/90">
+                    <a href={p.payment.receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-base font-bold text-white transition hover:bg-primary/90">
                       Stripe <ExternalLink size={13} />
                     </a>
                   )}
