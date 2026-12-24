@@ -56,7 +56,8 @@ export function LevelTestQuiz() {
     if (current + 1 < total) {
       setCurrent(current + 1);
     } else {
-      track("level_test_completed", { score });
+      // Sem score no analytics (B14): pontuação é desempenho do visitante.
+      track("level_test_completed");
       setFinished(true);
     }
   };

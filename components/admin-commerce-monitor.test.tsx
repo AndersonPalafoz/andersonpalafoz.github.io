@@ -46,7 +46,8 @@ describe("AdminCommerceMonitor", () => {
 
   it("exibe vendas, curso e aluno matriculado no painel existente", () => {
     render(<AdminCommerceMonitor data={data} />);
-    expect(screen.getByRole("heading", { name: /monitoramento comercial e acadêmico/i })).toBeDefined();
+    // D4: título único fica na página; o componente não repete título.
+    expect(screen.queryByRole("heading", { name: /monitoramento comercial/i })).toBeNull();
     expect(screen.getAllByText("Aluno Teste").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Curso de Inglês").length).toBeGreaterThan(0);
     expect(screen.getByText(/vendas pagas/i)).toBeDefined();

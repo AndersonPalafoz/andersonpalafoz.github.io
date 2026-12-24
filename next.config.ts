@@ -26,6 +26,14 @@ const nextConfig: NextConfig = {
     // aparelho baixa degrau maior que isso.
     deviceSizes: [540, 640, 720, 750, 828, 1080, 1200, 1920],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Capas versionadas da vitrine (/api/capas/*.jpg?v=1, B17): o Next 16
+    // exige localPatterns para imagem local com query. O padrão /** sem
+    // query preserva todas as imagens locais atuais; ao subir a versão de
+    // uma capa (lib/material-covers.ts), adicione o novo ?v=N aqui.
+    localPatterns: [
+      { pathname: "/**", search: "" },
+      { pathname: "/api/capas/**", search: "?v=1" },
+    ],
     remotePatterns: [
       { protocol: "https", hostname: "hebbkx1anhila5yf.public.blob.vercel-storage.com", pathname: "/**" },
       { protocol: "https", hostname: "img.youtube.com", pathname: "/vi/**" },
@@ -48,13 +56,20 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
           // Isola a janela de aberturas cross-origin sem quebrar popup de
           // login/pagamento (allow-popups mantém o fluxo atual).
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           {
+            // Report-Only de propósito: promover a efetiva exige nonce nos
+            // scripts inline do Next + coleta de relatórios em preview
+            // (gate). Etapa segura já aplicada: sem 'unsafe-eval' em
+            // produção (só o dev do Next precisa) e sem wss: (o site não
+            // abre WebSocket). 'unsafe-inline' e img/media/connect https:
+            // ficam até a etapa de nonce/allowlist com relatórios reais —
+            // apertar às cegas quebraria checkout/login/mídia do banco.
             key: "Content-Security-Policy-Report-Only",
             value: [
               "default-src 'self'",
@@ -62,12 +77,12 @@ const nextConfig: NextConfig = {
               "object-src 'none'",
               "frame-ancestors 'self'",
               "form-action 'self' https://checkout.stripe.com",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com",
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://js.stripe.com`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "img-src 'self' data: blob: https:",
               "media-src 'self' blob: https:",
               "font-src 'self' data: https://fonts.gstatic.com",
-              "connect-src 'self' https: wss:",
+              "connect-src 'self' https:",
               "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.youtube.com https://www.youtube-nocookie.com",
               "worker-src 'self' blob:",
               "manifest-src 'self'",

@@ -146,46 +146,38 @@ export function AdminSearchWidget() {
 
   if (loading) {
     return (
-      <div className="surface-card p-6 sm:p-8 flex items-center justify-center gap-3">
+      <div className="flex items-center justify-center gap-3 py-6">
         <Loader2 className="animate-spin text-primary" size={24} />
-        <span className="text-xs sm:text-sm font-semibold text-muted-foreground">Carregando motor de busca administrativa...</span>
+        <span className="text-base text-base font-semibold text-muted-foreground">Carregando a busca…</span>
       </div>
     );
   }
 
   return (
-    <div className="surface-card p-4 sm:p-8 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-            <Search className="text-primary shrink-0" size={20} /> Motor de Busca Ampliado & Mobile
-          </h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Pesquise por professores, alunos e cursos com transições fluidas e otimização para celular.
-          </p>
-        </div>
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <button
             aria-pressed={filterCategory === "all"} onClick={() => handleCategoryChange("all")}
-            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-base font-bold transition ${filterCategory === "all" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Todos
           </button>
           <button
             aria-pressed={filterCategory === "teachers"} onClick={() => handleCategoryChange("teachers")}
-            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "teachers" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-base font-bold transition ${filterCategory === "teachers" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Professores ({teachers.length})
           </button>
           <button
             aria-pressed={filterCategory === "students"} onClick={() => handleCategoryChange("students")}
-            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-base font-bold transition ${filterCategory === "students" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Alunos ({students.length})
           </button>
           <button
             aria-pressed={filterCategory === "courses"} onClick={() => handleCategoryChange("courses")}
-            className={`min-h-11 rounded-full px-3 py-2 text-center text-xs font-bold transition ${filterCategory === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            className={`min-h-11 rounded-full px-3 py-2 text-center text-base font-bold transition ${filterCategory === "courses" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
           >
             Cursos ({courses.length})
           </button>
@@ -202,7 +194,7 @@ export function AdminSearchWidget() {
           value={query}
           onChange={(e) => handleQueryChange(e.target.value)}
           placeholder="Busque por nome, email ou título do curso..."
-          className="w-full rounded-2xl border border-border bg-background pl-11 pr-10 py-3.5 text-xs sm:text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+          className="w-full rounded-2xl border border-border bg-background pl-11 pr-10 py-3.5 text-base text-base font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
         />
         {query && (
           <button
@@ -215,7 +207,7 @@ export function AdminSearchWidget() {
       </div>
 
       {hasActiveFilters && (
-        <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+        <div className="flex items-center justify-between text-base text-muted-foreground px-1">
           <span>Filtro ativo: <strong className="text-foreground">{{ all: "Todos", teachers: "Professores", students: "Alunos", courses: "Cursos" }[filterCategory]}</strong></span>
           <button type="button" onClick={clearSearch} className="inline-flex min-h-11 items-center font-bold text-primary hover:underline">Limpar filtros</button>
         </div>
@@ -228,7 +220,7 @@ export function AdminSearchWidget() {
           <div className="absolute inset-0 bg-background/60 backdrop-blur-xs z-10 flex items-center justify-center rounded-2xl">
             <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-card border border-border shadow-lg">
               <Loader2 className="animate-spin text-primary" size={16} />
-              <span className="text-xs font-bold text-foreground">Atualizando resultados...</span>
+              <span className="text-base font-bold text-foreground">Atualizando resultados...</span>
             </div>
           </div>
         )}
@@ -237,7 +229,7 @@ export function AdminSearchWidget() {
         {filterCategory !== "students" && filterCategory !== "courses" && (
           <div className="space-y-3 flex flex-col justify-between p-4 rounded-2xl border border-border/60 bg-muted/20">
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-3">
+              <h3 className="text-base font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-3">
                 <GraduationCap size={14} className="text-primary" /> Professores ({filteredTeachers.length})
               </h3>
               {isPending ? (
@@ -253,18 +245,18 @@ export function AdminSearchWidget() {
                   ))}
                 </div>
               ) : filteredTeachers.length === 0 ? (
-                <p className="text-xs text-muted-foreground p-4 bg-muted/30 rounded-xl border border-border/50 text-center">Nenhum professor encontrado.</p>
+                <p className="text-base text-muted-foreground p-4 bg-muted/30 rounded-xl border border-border/50 text-center">Nenhum professor encontrado.</p>
               ) : (
                 <div className="space-y-2">
                   {paginatedTeachers.map((t) => (
                     <div key={t.id} className="p-3.5 rounded-xl border border-border/70 bg-background flex items-center justify-between hover:border-primary/25 transition shadow-xs">
                       <div className="min-w-0 pr-2">
-                        <h4 className="text-xs font-black text-foreground truncate">{t.name || "Professor"}</h4>
-                        <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{t.email}</p>
+                        <h4 className="text-base font-black text-foreground truncate">{t.name || "Professor"}</h4>
+                        <p className="text-base text-muted-foreground mt-0.5 truncate">{t.email}</p>
                       </div>
                       <Link
                         href="/admin/usuarios"
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-warn-500/10 px-3 py-2 text-[11px] font-bold text-warn-700 transition hover:bg-warn-500 hover:text-white dark:text-warn-300"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-warn-500/10 px-3 py-2 text-base font-bold text-warn-700 transition hover:bg-warn-500 hover:text-white dark:text-warn-300"
                       >
                         Gerenciar
                       </Link>
@@ -274,7 +266,7 @@ export function AdminSearchWidget() {
               )}
             </div>
             {filteredTeachers.length > ITEMS_PER_PAGE && (
-              <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/50 text-xs">
+              <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/50 text-base">
                 <span className="text-muted-foreground">Pág. {teacherPage} de {Math.ceil(filteredTeachers.length / ITEMS_PER_PAGE)}</span>
                 <div className="flex items-center gap-1">
                   <button
@@ -301,7 +293,7 @@ export function AdminSearchWidget() {
         {filterCategory !== "teachers" && filterCategory !== "courses" && (
           <div className="space-y-3 flex flex-col justify-between p-4 rounded-2xl border border-border/60 bg-muted/20">
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-3">
+              <h3 className="text-base font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-3">
                 <Users size={14} className="text-primary" /> Alunos ({filteredStudents.length})
               </h3>
               {isPending ? (
@@ -317,18 +309,18 @@ export function AdminSearchWidget() {
                   ))}
                 </div>
               ) : filteredStudents.length === 0 ? (
-                <p className="text-xs text-muted-foreground p-4 bg-muted/30 rounded-xl border border-border/50 text-center">Nenhum aluno encontrado.</p>
+                <p className="text-base text-muted-foreground p-4 bg-muted/30 rounded-xl border border-border/50 text-center">Nenhum aluno encontrado.</p>
               ) : (
                 <div className="space-y-2">
                   {paginatedStudents.map((s) => (
                     <div key={s.id} className="p-3.5 rounded-xl border border-border/70 bg-background flex items-center justify-between hover:border-primary/25 transition shadow-xs">
                       <div className="min-w-0 pr-2">
-                        <h4 className="text-xs font-black text-foreground truncate">{s.name || "Aluno"}</h4>
-                        <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{s.email}</p>
+                        <h4 className="text-base font-black text-foreground truncate">{s.name || "Aluno"}</h4>
+                        <p className="text-base text-muted-foreground mt-0.5 truncate">{s.email}</p>
                       </div>
                       <Link
                         href="/admin/usuarios"
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-primary/10 px-3 py-2 text-[11px] font-bold text-primary transition hover:bg-primary hover:text-white"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-primary/10 px-3 py-2 text-base font-bold text-primary transition hover:bg-primary hover:text-white"
                       >
                         Gerenciar
                       </Link>
@@ -338,7 +330,7 @@ export function AdminSearchWidget() {
               )}
             </div>
             {filteredStudents.length > ITEMS_PER_PAGE && (
-              <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/50 text-xs">
+              <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/50 text-base">
                 <span className="text-muted-foreground">Pág. {studentPage} de {Math.ceil(filteredStudents.length / ITEMS_PER_PAGE)}</span>
                 <div className="flex items-center gap-1">
                   <button
@@ -365,7 +357,7 @@ export function AdminSearchWidget() {
         {filterCategory !== "teachers" && filterCategory !== "students" && (
           <div className="space-y-3 flex flex-col justify-between p-4 rounded-2xl border border-border/60 bg-muted/20">
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-3">
+              <h3 className="text-base font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 mb-3">
                 <BookOpen size={14} className="text-primary" /> Cursos ({filteredCourses.length})
               </h3>
               {isPending ? (
@@ -381,18 +373,18 @@ export function AdminSearchWidget() {
                   ))}
                 </div>
               ) : filteredCourses.length === 0 ? (
-                <p className="text-xs text-muted-foreground p-4 bg-muted/30 rounded-xl border border-border/50 text-center">Nenhum curso encontrado.</p>
+                <p className="text-base text-muted-foreground p-4 bg-muted/30 rounded-xl border border-border/50 text-center">Nenhum curso encontrado.</p>
               ) : (
                 <div className="space-y-2">
                   {paginatedCourses.map((c) => (
                     <div key={c.id} className="p-3.5 rounded-xl border border-border/70 bg-background flex items-center justify-between hover:border-primary/25 transition shadow-xs">
                       <div className="min-w-0 pr-2">
-                        <h4 className="text-xs font-black text-foreground truncate">{c.title}</h4>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">Nível {c.level}</p>
+                        <h4 className="text-base font-black text-foreground truncate">{c.title}</h4>
+                        <p className="text-base text-muted-foreground mt-0.5">Nível {c.level}</p>
                       </div>
                       <Link
                         href={`/cursos/${c.id}`}
-                        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-primary/10 px-3 py-2 text-[11px] font-bold text-primary transition hover:bg-primary hover:text-white"
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-primary/10 px-3 py-2 text-base font-bold text-primary transition hover:bg-primary hover:text-white"
                       >
                         Ver <ArrowRight size={12} />
                       </Link>
@@ -402,7 +394,7 @@ export function AdminSearchWidget() {
               )}
             </div>
             {filteredCourses.length > ITEMS_PER_PAGE && (
-              <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/50 text-xs">
+              <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/50 text-base">
                 <span className="text-muted-foreground">Pág. {coursePage} de {Math.ceil(filteredCourses.length / ITEMS_PER_PAGE)}</span>
                 <div className="flex items-center gap-1">
                   <button

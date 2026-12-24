@@ -1,3 +1,5 @@
+import Image from "next/image";
+import Link from "next/link";
 import { Download, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
@@ -14,7 +16,10 @@ type MaterialDestaque = {
   /** Só materiais gratuitos têm href direto (download). Pagos: pedido pelo WhatsApp. */
   href?: string;
   uso: string;
-  slug?: string;
+  /** Slug da página própria em /materiais/vitrine/[slug] (B10). */
+  slug: string;
+  /** Tamanho real do PDF gratuito, para quem baixa em dados móveis (B9). */
+  tamanhoArquivo?: string;
 };
 
 export const MATERIAIS_VITRINE: MaterialDestaque[] = [
@@ -26,6 +31,8 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
     capa: MATERIAL_COVER_URLS.guiaSobrevivencia,
     preco: null as string | null,
     href: "/materiais/guia-de-sobrevivencia-em-ingles-a1.pdf",
+    slug: "guia-de-sobrevivencia-em-ingles",
+    tamanhoArquivo: "~491 KB",
     uso: "Para quem vai viajar e quer se virar no aeroporto, hotel e restaurante.",
   },
   {
@@ -36,6 +43,8 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
     capa: MATERIAL_COVER_URLS.frasesDiaADia,
     preco: null,
     href: "/materiais/50-frases-para-o-dia-a-dia-a1-a2.pdf",
+    slug: "50-frases-para-o-dia-a-dia",
+    tamanhoArquivo: "~449 KB",
     uso: "Para começar a falar da rotina sem decorar regra solta.",
   },
   {
@@ -66,6 +75,8 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
     capa: MATERIAL_COVER_URLS.trabalhoMensagens,
     preco: null,
     href: "/materiais/ingles-no-trabalho-mensagens-emails-a2.pdf",
+    slug: "ingles-no-trabalho-mensagens-e-emails",
+    tamanhoArquivo: "~1,1 MB",
     uso: "Para responder mensagens e e-mails de trabalho sem travar.",
   },
   {
@@ -86,6 +97,8 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
     capa: MATERIAL_COVER_URLS.guiaPronunciaTh,
     preco: null,
     href: "/materiais/guia-pronuncia-th-a1-b2.pdf",
+    slug: "guia-de-pronuncia-do-th",
+    tamanhoArquivo: "~438 KB",
     uso: "Para destravar o som que mais entrega o brasileiro falando inglês.",
   },
   {
@@ -96,6 +109,8 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
     capa: MATERIAL_COVER_URLS.guiaTemposPassado,
     preco: null,
     href: "/materiais/guia-tempos-verbais-passado-a2-b1.pdf",
+    slug: "guia-tempos-verbais-passado",
+    tamanhoArquivo: "~463 KB",
     uso: "Para parar de misturar os passados e contar histórias com segurança.",
   },
   {
@@ -106,6 +121,8 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
     capa: MATERIAL_COVER_URLS.guiaVerbosModais,
     preco: null,
     href: "/materiais/guia-verbos-modais-b1-b2.pdf",
+    slug: "guia-verbos-modais",
+    tamanhoArquivo: "~459 KB",
     uso: "Para pedir, obrigar, aconselhar e supor sem soar traduzido.",
   },
   {
@@ -116,6 +133,8 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
     capa: MATERIAL_COVER_URLS.guiaSintaxeAvancada,
     preco: null,
     href: "/materiais/guia-sintaxe-avancada-subjuntivo-c1-c2.pdf",
+    slug: "guia-sintaxe-avancada-e-subjuntivo",
+    tamanhoArquivo: "~463 KB",
     uso: "Para avançado que quer escrever e falar com precisão fina.",
   },
 ];
@@ -168,13 +187,12 @@ export function MateriaisVitrine({ items = MATERIAIS_VITRINE }: { items?: Materi
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((m) => (
             <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.capa} alt={`Capa de ${m.titulo}`} width={1200} height={400} className="aspect-[3/1] w-full object-cover" loading="lazy" decoding="async" />
+              <Image src={m.capa} alt={`Capa de ${m.titulo}`} width={1200} height={400} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px" className="aspect-[3/1] w-full object-cover" loading="lazy" />
               <div className="flex flex-1 flex-col p-6">
               <span className="text-base font-bold uppercase text-primary">
-                {m.nivel} · {m.paginas} páginas · PDF
+                {m.nivel} · {m.paginas} páginas · PDF{m.tamanhoArquivo ? ` · ${m.tamanhoArquivo}` : ""}
               </span>
-              <h3 className="mt-2 break-words text-lg font-bold leading-snug">{m.titulo}</h3>
+              <h3 className="mt-2 break-words text-lg font-bold leading-snug"><Link href={`/materiais/vitrine/${m.slug}`} className="inline-flex min-h-11 items-center hover:text-primary hover:underline dark:hover:text-brand-300">{m.titulo}</Link></h3>
               <p className="mt-2 text-base leading-7 text-muted-foreground dark:text-muted-foreground">{m.descricao}</p>
               <p className="mt-2 flex-1 text-base font-semibold text-foreground">{m.uso}</p>
               <p className="mt-4 text-xl font-bold text-[#0B1F3A] dark:text-foreground">{m.preco ?? "Gratuito"}</p>
@@ -191,9 +209,10 @@ export function MateriaisVitrine({ items = MATERIAIS_VITRINE }: { items?: Materi
                 <a
                   href={m.href}
                   download
+                  aria-label={`Baixar grátis: ${m.titulo} (PDF${m.tamanhoArquivo ? `, ${m.tamanhoArquivo}` : ""})`}
                   className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-2.5 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"
                 >
-                  <Download size={16} aria-hidden="true" /> Baixar grátis
+                  <Download size={16} aria-hidden="true" /> Baixar grátis{m.tamanhoArquivo ? ` (${m.tamanhoArquivo})` : ""}
                 </a>
               )}
               {m.preco && m.slug ? <SuperAdminMaterialPreviewButton slug={m.slug} /> : null}

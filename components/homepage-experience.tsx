@@ -30,13 +30,21 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle }: { h
   const cookieVisible = cookieConsentMissing && !cookieDismissed;
 
   useEffect(() => {
+    const elements = document.querySelectorAll(".home-reveal");
+    // Fallback (B4): sem IntersectionObserver, ou se ele nunca disparar
+    // no aparelho, tudo aparece — conteúdo nunca fica invisível.
+    const revealAll = () => elements.forEach((element) => element.classList.add("is-visible"));
+    if (!("IntersectionObserver" in window)) { revealAll(); return; }
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("is-visible")), { threshold: 0.12 });
-    document.querySelectorAll(".home-reveal").forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    elements.forEach((element) => observer.observe(element));
+    const fallback = window.setTimeout(revealAll, 2500);
+    return () => { observer.disconnect(); window.clearTimeout(fallback); };
   }, []);
 
-  const closeCookies = (value: "accepted" | "dismissed") => {
-    document.cookie = `site-cookie-consent=${value}; max-age=31536000; path=/; SameSite=Lax`;
+  // Aviso honesto (B5): a medição agregada não depende de aceite, então
+  // não há botão "Aceitar" prometendo escolha — fechar só dispensa o aviso.
+  const closeCookies = () => {
+    document.cookie = `site-cookie-consent=dismissed; max-age=31536000; path=/; SameSite=Lax`;
     setCookieDismissed(true);
   };
 
@@ -47,12 +55,12 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle }: { h
           <div className="flex flex-col gap-1 px-5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-8 lg:px-12">
             <p id="cookie-consent-title" className="min-w-0 text-base leading-6 text-[#737373] dark:text-[#A3A3A3]">
               <span className="hidden font-black text-[#333333] dark:text-foreground sm:inline">Sua privacidade importa. </span>
-              Usamos cookies essenciais; visitas e cliques públicos são medidos de forma agregada.
+              Usamos cookies essenciais para o site funcionar. Visitas e cliques públicos são medidos de forma agregada, sem cookies de publicidade — fechar este aviso só esconde o aviso.
             </p>
             <div className="flex shrink-0 items-center justify-end gap-1">
               <Link href="/politica-privacidade" className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-base font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:text-brand-300 dark:hover:bg-primary/15">Saiba mais</Link>
-              <button type="button" aria-label="Fechar aviso de cookies" onClick={() => closeCookies("dismissed")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-primary/5 hover:text-[#333333] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:hover:bg-[#262626] dark:hover:text-white" title="Fechar"><X size={16} aria-hidden="true" /></button>
-              <button type="button" onClick={() => closeCookies("accepted")} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:bg-[#B5121B]">Aceitar</button>
+              <button type="button" aria-label="Fechar aviso de cookies" onClick={closeCookies} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-primary/5 hover:text-[#333333] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:hover:bg-[#262626] dark:hover:text-white" title="Fechar"><X size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={closeCookies} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:bg-[#B5121B]">Entendi</button>
             </div>
           </div>
         </aside>

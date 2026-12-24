@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { publicMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_URL } from "@/lib/contact";
 
-export const metadata = {
+export const metadata = publicMetadata({
   title: "Termos e condições | Anderson Palafoz",
   description:
     "Termos e condições das aulas, cursos, materiais e área do aluno de Anderson Palafoz, Professor de Inglês, em linguagem direta.",
-  alternates: { canonical: "/termos" },
-};
+  path: "/termos",
+});
 
 type Section = { title: string; paragraphs: string[]; bullets?: string[] };
 
@@ -56,7 +57,7 @@ const sections: Section[] = [
   {
     title: "7. Materiais e prazo de entrega do PDF pago",
     paragraphs: [
-      "O material digital das aulas está incluído; impresso tem adicional de R$ 5 por aula. Materiais avulsos pagos da vitrine são entregues em PDF por e-mail em até 1 dia útil após a confirmação do pagamento pelo Stripe. Se a entrega falhar ou o arquivo vier com defeito, fale comigo pelo WhatsApp ou e-mail: reenvio o arquivo ou, se não for possível entregar, devolvo o valor pago por esse material.",
+      "O material digital das aulas está incluído; impresso tem adicional de R$ 5 por aula. Materiais avulsos pagos da vitrine são pedidos pelo WhatsApp: eu envio o link de pagamento e, após a confirmação do pagamento, entrego o PDF por e-mail em até 1 dia útil. Se a entrega falhar ou o arquivo vier com defeito, fale comigo pelo WhatsApp ou e-mail: reenvio o arquivo ou, se não for possível entregar, devolvo o valor pago por esse material.",
     ],
   },
   {
@@ -166,10 +167,10 @@ export default function TermosPage() {
         </div>
         <p className="text-base leading-7 text-muted-foreground">
           Falar comigo:{" "}
-          <a href={CONTACT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline dark:text-brand-300">WhatsApp</a>
+          <a href={CONTACT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">WhatsApp</a>
           {" "}ou{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-primary hover:underline dark:text-brand-300">{CONTACT_EMAIL}</a>
-          . Veja também <Link href="/planos" className="font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>, <Link href="/faq" className="font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e <Link href="/politica-privacidade" className="font-bold text-primary hover:underline dark:text-brand-300">política de privacidade</Link>.
+          <a href={`mailto:${CONTACT_EMAIL}`} className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">{CONTACT_EMAIL}</a>
+          . Veja também <Link href="/planos" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>, <Link href="/faq" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e <Link href="/politica-privacidade" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">política de privacidade</Link>.
         </p>
       </div>
     </div>

@@ -76,7 +76,7 @@ describe("navegação lateral unificada", () => {
 
   it("mantém as medalhas acessíveis por atalho do aluno, menu completo administrativo e perfil", () => {
     expect(shell).toContain('href: "/dashboard/perfil#medals-title", label: "Medalhas"');
-    expect(shell).toContain('href: "/admin/medalhas", label: "Medalhas"');
+    expect(shell).toContain('href: "/admin/medalhas", label: "Medalhas do sistema"');
     expect(shell).toContain("mobileOverflowItems");
     expect(shell).toContain('pickNav(studentNavItems, ["/dashboard", "/dashboard/cursos", "/dashboard/atividades", "/dashboard/calendario"])');
     expect(profilePage).toContain('href="#medals-title"');
@@ -108,7 +108,8 @@ describe("navegação lateral unificada", () => {
   it("oferece o menu principal público dentro do drawer mobile do dashboard", () => {
     expect(shell).toContain("const publicNavItems");
     expect(shell).toContain('aria-label="Menu principal do site"');
-    expect(shell).toContain("Acesse as páginas públicas sem sair do painel.");
+    // Integração 24/12: menu público recolhível (admin D3/D15), sem a frase de ajuda antiga.
+    expect(shell).toContain('aria-expanded={Boolean(openSections["Menu principal do site"])}');
     expect(shell).toContain('href: "/sobre", label: "Sobre"');
     expect(shell).toContain('href: "/cursos", label: "Cursos"');
     expect(shell).toContain('href: "/materiais", label: "Materiais"');

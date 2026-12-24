@@ -194,7 +194,7 @@ export default function PlanosPage() {
             </ul>
             <p className="mt-4 text-base leading-6 text-muted-foreground">
               O certificado é de conclusão do meu curso, não certificação oficial de proficiência.{" "}
-              <Link href="/verificar" className="font-bold text-primary hover:underline dark:text-brand-300">Verificar um certificado</Link>
+              <Link href="/verificar" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">Verificar um certificado</Link>
             </p>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function PlanosPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 max-w-3xl text-base leading-6 text-muted-foreground">Veja também as <Link href="/faq" className="font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e os <Link href="/termos" className="font-bold text-primary hover:underline dark:text-brand-300">termos e condições</Link>.</p>
+          <p className="mt-6 max-w-3xl text-base leading-6 text-muted-foreground">Veja também as <Link href="/faq" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e os <Link href="/termos" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">termos e condições</Link>.</p>
         </div>
       </section>
 
@@ -246,7 +246,7 @@ export default function PlanosPage() {
                 <span className="min-w-0">
                   <span className="block font-black text-foreground dark:text-foreground">{title}</span>
                   <span className="mt-1 block text-base leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
-                  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined} className="mt-2 inline-flex items-center gap-1 text-base font-bold text-primary hover:text-brand-800 dark:text-white dark:hover:text-brand-200">
+                  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined} className="mt-2 inline-flex min-h-11 items-center gap-1 text-base font-bold text-primary hover:text-brand-800 dark:text-white dark:hover:text-brand-200">
                     {linkLabel}
                     <ArrowRight size={14} aria-hidden="true" />
                   </a>
@@ -274,7 +274,7 @@ export default function PlanosPage() {
               </details>
             ))}
           </div>
-          <p className="mt-6 leading-6 text-muted-foreground">Todas as respostas em <Link href="/faq" className="font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link>.</p>
+          <p className="mt-6 leading-6 text-muted-foreground">Todas as respostas em <Link href="/faq" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link>.</p>
         </div>
       </section>
 

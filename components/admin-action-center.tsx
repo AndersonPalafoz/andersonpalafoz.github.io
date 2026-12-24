@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, CheckCircle2, FileSignature, Loader2, MessageSquare, ShieldCheck, Users, CalendarDays, ClipboardList, Mic2, GraduationCap } from "lucide-react";
+import { AlertCircle, ArrowRight, BookOpen, CheckCircle2, FileSignature, Loader2, MessageSquare, ShieldCheck, Star, Users, CalendarDays, ClipboardList, Mic2, GraduationCap } from "lucide-react";
 
 type PendingCounts = {
   users: number;
@@ -29,6 +29,7 @@ export function AdminActionCenter() {
   const [partialError, setPartialError] = useState(false);
   const [filter, setFilter] = useState<PendingFilter>("all");
   const [sort, setSort] = useState<PendingSort>("priority");
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -56,7 +57,7 @@ export function AdminActionCenter() {
     };
     void loadCounts();
     return () => { mounted = false; };
-  }, []);
+  }, [reload]);
 
   const total = useMemo(() => Object.values(counts).reduce((sum, value) => sum + value, 0), [counts]);
   const items = useMemo(() => [
@@ -64,6 +65,8 @@ export function AdminActionCenter() {
     { key: "certificates", category: "records" as const, label: "Certificados", description: "Registros sem PDF disponível", count: counts.certificates, href: "/admin/certificados", icon: FileSignature, tone: "red" },
     { key: "forum", category: "communication" as const, label: "Moderação do fórum", description: "Tópicos aguardando revisão", count: counts.forum, href: "/admin/forum", icon: MessageSquare, tone: "violet" },
     { key: "messages", category: "communication" as const, label: "Mensagens recebidas", description: "Contatos ainda não lidos", count: counts.messages, href: "/admin/mensagens", icon: AlertCircle, tone: "blue" },
+    { key: "reviews", category: "communication" as const, label: "Avaliações de cursos", description: "Escolha um curso para responder avaliações", count: null, href: "/admin/reviews", icon: Star, tone: "amber" },
+    { key: "blog-comments", category: "communication" as const, label: "Comentários do blog", description: "Revisar conversas e respostas editoriais", count: null, href: "/admin/reviews?mode=articles", icon: BookOpen, tone: "emerald" },
     { key: "external-classes", category: "academic" as const, label: "Turmas externas", description: "Calendário, alunos, notas e frequência", count: null, href: "/professor/turmas-externas", icon: CalendarDays, tone: "emerald" },
     { key: "tasks", category: "academic" as const, label: "Tarefas e prazos", description: "Criar, duplicar, revisar e corrigir atividades", count: null, href: "/professor/tarefas", icon: ClipboardList, tone: "indigo" },
     { key: "speaking", category: "academic" as const, label: "Speaking e progresso", description: "Avaliar gravações e acompanhar evolução", count: null, href: "/professor/progresso-aulas", icon: Mic2, tone: "cyan" },
@@ -84,7 +87,7 @@ export function AdminActionCenter() {
           <div>
             <p className="text-base font-black uppercase tracking-[0.18em] text-primary dark:text-brand-300">Central de Pendências</p>
             <h2 className="mt-1 text-xl font-black text-foreground">O que precisa da sua atenção</h2>
-            <p className="mt-1 text-base leading-relaxed text-muted-foreground">Filtre e priorize os atalhos operacionais com base nos registros reais do painel.</p>
+            <p className="mt-1 text-base leading-relaxed text-muted-foreground">Pendências, moderação e comunicação num lugar só — o que espera decisão sua vem primeiro.</p>
           </div>
         </div>
         <div className="flex min-h-11 items-center gap-2 rounded-lg border border-border/70 bg-background/80 px-3 py-2 text-base font-black text-foreground">
@@ -92,7 +95,7 @@ export function AdminActionCenter() {
           {loading ? "Atualizando" : partialError ? "Consulta parcial" : total > 0 ? `${total} pendência(s)` : "Tudo em dia"}
         </div>
       </div>
-      {partialError && !loading && <p role="alert" className="border-b border-border/70 bg-warn-50 px-5 py-3 text-base font-semibold text-warn-900 dark:bg-warn-950/30 dark:text-warn-100">Algumas filas não puderam ser consultadas agora; os números podem estar incompletos.</p>}
+      {partialError && !loading && <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-border/70 bg-warn-50 px-5 py-3 text-base font-semibold text-warn-900 dark:bg-warn-950/30 dark:text-warn-100"><p className="min-w-0 flex-1">Algumas filas não puderam ser consultadas agora; os números podem estar incompletos.</p><button type="button" onClick={() => { setLoading(true); setReload((value) => value + 1); }} className="inline-flex min-h-11 items-center rounded-lg border border-warn-300 bg-card px-4 py-2 text-base font-black text-warn-900 hover:bg-warn-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] dark:text-warn-100">Tentar de novo</button></div>}
       <div className="flex flex-col gap-3 border-b border-border/70 bg-background/35 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5" aria-label="Filtros das pendências">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {pendingFilters.map((option) => <button key={option.value} type="button" onClick={() => setFilter(option.value)} aria-pressed={filter === option.value} className={`min-h-11 rounded-lg px-3 text-base font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${filter === option.value ? "bg-primary text-white shadow-sm shadow-primary/20" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:text-primary dark:hover:text-brand-300"}`}>{option.label}</button>)}
@@ -106,7 +109,7 @@ export function AdminActionCenter() {
         </label>
       </div>
       <div className="grid grid-cols-2 gap-2.5 p-3 sm:gap-3 sm:p-5 lg:grid-cols-4">
-        {visibleItems.length === 0 ? <p className="empty-state col-span-2 text-sm text-muted-foreground lg:col-span-4">Não há pendências nesta categoria.</p> : visibleItems.map(item => {
+        {visibleItems.length === 0 ? <p className="empty-state col-span-2 text-base text-muted-foreground lg:col-span-4">Não há pendências nesta categoria.</p> : visibleItems.map(item => {
           const Icon = item.icon;
           const toneClasses = item.tone === "amber" ? "border-warn-200 bg-warn-50/70 text-warn-900 dark:border-warn-900/50 dark:bg-warn-950/20 dark:text-warn-100" : item.tone === "violet" ? "border-brand-100 bg-brand-50/70 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/20 dark:text-brand-50" : item.tone === "blue" ? "border-brand-100 bg-brand-50/70 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/20 dark:text-brand-50" : item.tone === "emerald" ? "border-success-200 bg-success-50/70 text-success-900 dark:border-success-900/50 dark:bg-success-950/20 dark:text-success-100" : item.tone === "indigo" ? "border-brand-100 bg-brand-50/70 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/20 dark:text-brand-50" : item.tone === "cyan" ? "border-brand-100 bg-brand-50/70 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/20 dark:text-brand-50" : item.tone === "orange" ? "border-warn-200 bg-warn-50/70 text-warn-900 dark:border-warn-900/50 dark:bg-warn-950/20 dark:text-warn-100" : "border-primary/25 bg-primary/5 text-brand-900 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100";
           return (

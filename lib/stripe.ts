@@ -165,6 +165,10 @@ async function refreshStripeProductBrand(stripe: Stripe, productId?: string | nu
   const images = stripeBrandImageUrls();
   if (!images.length) return;
   try {
+    // Capa posta de propósito no produto (ex.: material pago) não é
+    // sobrescrita pela logo a cada checkout: só grava marca se vazio.
+    const product = await stripe.products.retrieve(productId);
+    if (product.images?.length) return;
     await stripe.products.update(productId, { images });
   } catch (error) {
     // Marca no checkout nunca pode impedir a compra.

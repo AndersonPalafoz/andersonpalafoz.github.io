@@ -11,13 +11,16 @@ import {
 import { and, eq, isNull, or } from "drizzle-orm";
 import { countAttendanceStatuses } from "@/lib/attendance-rule";
 
+export const dynamic = "force-dynamic";
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
 export async function GET() {
   try {
     const auth = await requireApprovedUser();
     if (!auth) {
       return NextResponse.json(
         { error: "Acesso restrito a contas aprovadas." },
-        { status: 403 },
+        { status: 403, headers: NO_STORE },
       );
     }
     const { user } = auth;
@@ -49,6 +52,7 @@ export async function GET() {
 
     const enrollments = [];
     for (const { externalClassId, ...student } of studentRecords) {
+      if (student.status === "inactive") continue;
       const [cls] = await db
         .select({
           id: externalClasses.id,
@@ -59,7 +63,7 @@ export async function GET() {
           description: externalClasses.description,
         })
         .from(externalClasses)
-        .where(eq(externalClasses.id, externalClassId))
+        .where(and(eq(externalClasses.id, externalClassId), isNull(externalClasses.deletedAt)))
         .limit(1);
       if (!cls) continue;
 
@@ -74,15 +78,20 @@ export async function GET() {
         })
         .from(externalClassGrades)
         .where(eq(externalClassGrades.studentId, student.id));
-      const materials = await db
+      const materialRows = await db
         .select({
           id: externalClassMaterials.id,
           title: externalClassMaterials.title,
-          fileUrl: externalClassMaterials.fileUrl,
           description: externalClassMaterials.description,
         })
         .from(externalClassMaterials)
         .where(eq(externalClassMaterials.externalClassId, cls.id));
+      // A URL crua do arquivo nunca vai ao cliente: o download passa pela
+      // rota autenticada, que confere o vínculo com a turma a cada acesso.
+      const materials = materialRows.map((material) => ({
+        ...material,
+        downloadUrl: `/api/aluno/portal/materials/${material.id}/download`,
+      }));
       const attendanceRows = await db
         .select({ attendanceData: externalClassAttendance.attendanceData })
         .from(externalClassAttendance)
@@ -117,9 +126,9 @@ export async function GET() {
       });
     }
 
-    return NextResponse.json({ success: true, enrollments });
+    return NextResponse.json({ success: true, enrollments }, { headers: NO_STORE });
   } catch (error) {
     console.error("Erro ao carregar portal do aluno:", error);
-    return NextResponse.json({ error: "Erro interno ao carregar dados do aluno." }, { status: 500 });
+    return NextResponse.json({ error: "Erro interno ao carregar dados do aluno." }, { status: 500, headers: NO_STORE });
   }
 }

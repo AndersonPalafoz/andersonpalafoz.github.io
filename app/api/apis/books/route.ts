@@ -6,7 +6,7 @@ const CACHE = "public, s-maxage=86400, stale-while-revalidate=604800";
 
 export async function GET(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-  if (ip && rateLimited({ ip, route: "books", limit: 30 })) {
+  if (rateLimited({ ip, route: "books", limit: 30 })) {
     return NextResponse.json({ error: "Muitas buscas seguidas. Espere um minuto." },
       { status: 429 });
   }

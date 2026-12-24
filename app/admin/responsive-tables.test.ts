@@ -5,11 +5,11 @@ import { resolve } from "node:path";
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
 describe("tabelas administrativas em smartphones", () => {
-  it("mantém relatórios completos em cartões móveis e em tabela a partir do desktop", () => {
+  it("mantém relatórios em cartões até lg e em tabela a partir de lg (faixa 768–1024)", () => {
     const page = read("app/admin/relatorios/page.tsx");
 
-    expect(page).toContain('space-y-3 md:hidden');
-    expect(page).toContain('hidden overflow-x-auto md:block');
+    expect(page).toContain('space-y-3 lg:hidden');
+    expect(page).toContain('hidden overflow-x-auto lg:block');
     expect(page).toContain('Nenhum aluno encontrado para os filtros atuais.');
     expect(page).toContain('Nenhum professor encontrado para os filtros atuais.');
     expect(page).toContain('Nenhum curso encontrado para os filtros atuais.');

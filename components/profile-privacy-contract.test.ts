@@ -26,7 +26,10 @@ describe("perfis: selo, CPF, privacidade e ver como aluno", () => {
     expect(section).toContain("/api/user/export");
     expect(section).toContain("EXCLUIR");
     expect(exportRoute).toContain("requireApprovedUser");
-    expect(exportRoute).not.toContain("passwordHash");
+    // Reautenticação (M11): senha atual conferida, hash nunca exportado.
+    expect(exportRoute).toContain("verifyPassword(currentPassword, user.passwordHash)");
+    expect(exportRoute).not.toContain("passwordHash: user.passwordHash");
+    expect(deleteRoute).toContain("verifyPassword(currentPassword, user.passwordHash)");
     expect(deleteRoute).toContain('body.confirm !== "EXCLUIR"');
     expect(deleteRoute).toContain("account_delete_request");
   });

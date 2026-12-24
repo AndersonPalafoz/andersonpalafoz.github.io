@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { publicMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_URL } from "@/lib/contact";
 
-export const metadata = {
+export const metadata = publicMetadata({
   title: "Política de Privacidade | Anderson Palafoz",
   description:
     "Como Anderson Palafoz, Professor de Inglês, trata dados pessoais: conta, aulas, Speaking, pagamentos Stripe/Pix, cookies, analytics e seus direitos na LGPD.",
-  alternates: { canonical: "/politica-privacidade" },
-};
+  path: "/politica-privacidade",
+});
 
 type Section = { title: string; paragraphs: string[]; bullets?: string[] };
 

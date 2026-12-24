@@ -108,9 +108,7 @@ export default function ReceiptDetailPage() {
               {retrying ? <Loader2 className="animate-spin" size={15} aria-hidden="true" /> : null}
               {retrying ? "Verificando..." : "Tentar novamente"}
             </Button>
-            <Link href="/dashboard/compras" className="flex-1">
-              <Button variant="outline" className="w-full">Voltar às compras</Button>
-            </Link>
+            <Button asChild variant="outline" className="w-full"><Link href="/dashboard/compras" className="flex-1">Voltar às compras</Link></Button>
           </div>
         </div>
       </div>
@@ -188,11 +186,9 @@ export default function ReceiptDetailPage() {
           <Button onClick={handlePrint} className="h-12 flex-1 gap-2 rounded-lg bg-primary font-semibold text-white shadow-md hover:bg-primary/90">
             <Printer size={18} aria-hidden="true" /> Imprimir / salvar PDF
           </Button>
-          <Link href="/dashboard/compras" className="flex-1">
-            <Button variant="outline" className="h-12 w-full gap-2 rounded-lg font-semibold">
+          <Button asChild variant="outline" className="h-12 w-full gap-2 rounded-lg font-semibold"><Link href="/dashboard/compras" className="flex-1">
               <ArrowLeft size={16} aria-hidden="true" /> Voltar às compras
-            </Button>
-          </Link>
+            </Link></Button>
         </footer>
       </article>
     </div>

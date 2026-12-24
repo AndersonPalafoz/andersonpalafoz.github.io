@@ -40,7 +40,7 @@ export function Footer() {
                 width={1024}
                 height={335}
                 sizes="(max-width: 639px) 168px, 196px"
-                quality={100}
+                quality={85}
                 className="h-auto w-[168px] max-w-full object-contain sm:w-[196px] dark:hidden"
               />
               <Image
@@ -50,7 +50,7 @@ export function Footer() {
                 width={1024}
                 height={335}
                 sizes="(max-width: 639px) 168px, 196px"
-                quality={100}
+                quality={85}
                 className="hidden h-auto w-[168px] max-w-full object-contain sm:w-[196px] dark:block"
               />
             </Link>

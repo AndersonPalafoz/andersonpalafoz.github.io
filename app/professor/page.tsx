@@ -209,7 +209,7 @@ export default async function TeacherDashboardPage() {
               action={<Link href="/professor/alunos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver solicitações de alunos <ArrowRight size={16} aria-hidden="true" /></Link>}
             />
           )}
-          {data.recentStudents.length > 0 && <div className="space-y-3 md:hidden">
+          {data.recentStudents.length > 0 && <div className="space-y-3 lg:hidden">
             {data.recentStudents.map((student) => (
               <article key={student.id} className="rounded-lg border border-border dark:border-border bg-background p-4 shadow-sm">
                 <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="break-all text-base text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="shrink-0 rounded-lg bg-primary/5 px-2 py-1 text-base font-black text-primary">{roleLabel(student.role)}</span></div>
@@ -217,7 +217,7 @@ export default async function TeacherDashboardPage() {
               </article>
             ))}
           </div>}
-          {data.recentStudents.length > 0 && <div className="hidden overflow-x-auto md:block">
+          {data.recentStudents.length > 0 && <div className="hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-sm text-muted-foreground dark:text-muted-foreground">
               <caption className="sr-only">Alunos ativos recentes: nome, e-mail, função e último acesso</caption>
               <thead className="border-b border-border dark:border-border text-xs uppercase text-muted-foreground dark:text-muted-foreground font-semibold">

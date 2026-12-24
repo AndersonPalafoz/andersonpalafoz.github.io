@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { isAdminRole } from "@/lib/role-capabilities";
+import { readLimitedJsonObject, stringField } from "@/lib/api-body";
+import { verifyPassword } from "@/lib/password";
 import { notifications, users } from "@/drizzle/schema";
 
 export const dynamic = "force-dynamic";
@@ -25,12 +27,27 @@ export async function POST(request: Request) {
   if (isAdminRole(user.role)) {
     return NextResponse.json({ error: "Contas administrativas não usam este fluxo. Fale com o superadministrador." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
   }
-  const body = await request.json().catch(() => null);
-  if (!body || body.confirm !== "EXCLUIR") {
+  const parsed = await readLimitedJsonObject(request, 4096);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status, headers: { "Cache-Control": "private, no-store" } });
+  }
+  const body = parsed.value;
+  if (body.confirm !== "EXCLUIR") {
     return NextResponse.json({ error: 'Para confirmar, digite EXCLUIR.' }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
   }
   if (!(await allowLimitedRequest("user-delete-request", String(user.id), 3))) {
     return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429, headers: { "Cache-Control": "private, no-store" } });
+  }
+  // Conta com senha exige a senha atual além de digitar EXCLUIR; conta
+  // só-Google/sem senha segue com sessão + confirmação até fluxo próprio.
+  if (user.passwordHash) {
+    const currentPassword = stringField(body, "currentPassword");
+    if (!currentPassword || !verifyPassword(currentPassword, user.passwordHash)) {
+      return NextResponse.json(
+        { error: "Informe sua senha atual para solicitar a exclusão.", code: "reauth_required" },
+        { status: 403, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
   }
 
   const existing = await db.query.notifications.findFirst({

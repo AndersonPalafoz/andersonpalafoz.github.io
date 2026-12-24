@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpDown, Filter, Layers, Search } from "lucide-react";
 import { WishlistToggle } from "@/components/course-engagement";
@@ -15,6 +16,19 @@ import {
 import { CalendarDays, GraduationCap } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { isCourseFree } from "@/lib/course-pricing";
+
+
+// next/image (srcset p/ o A14 — B18) só para URL local ou host da allowlist
+// do next.config; URL livre de outro host segue <img> lazy, sem quebrar.
+const OPTIMIZABLE_HOSTS = new Set([
+  "hebbkx1anhila5yf.public.blob.vercel-storage.com",
+  "img.youtube.com",
+  "lh3.googleusercontent.com",
+]);
+function isOptimizableImage(url: string) {
+  if (url.startsWith("/")) return true;
+  try { return OPTIMIZABLE_HOSTS.has(new URL(url).hostname); } catch { return false; }
+}
 
 type CatalogCourse = {
   id: number;
@@ -219,8 +233,12 @@ export function CourseCatalog({
             return (
               <article key={course.id} className="surface-card interactive-card group flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-6">
                 {course.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- capa de curso com URL livre cadastrada, fora da allowlist do next/image
-                  <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" decoding="async" width={352} height={224} className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-28 sm:w-44" />
+                  isOptimizableImage(course.imageUrl) ? (
+                    <Image src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" width={352} height={224} sizes="(max-width: 639px) 100vw, 176px" className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-28 sm:w-44" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element -- capa com URL livre fora da allowlist do next/image
+                    <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" decoding="async" width={352} height={224} className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-28 sm:w-44" />
+                  )
                 ) : (
                   <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-lg bg-primary text-3xl font-black text-white sm:h-28 sm:w-44 dark:bg-[#B5121B]" aria-hidden="true">
                     {course.level}

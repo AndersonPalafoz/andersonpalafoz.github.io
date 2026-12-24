@@ -66,3 +66,26 @@ describe("stringField", () => {
     expect(stringField(body, "ausente")).toBe("");
   });
 });
+
+describe("readLimitedJsonObject em fluxo (M7)", () => {
+  it("corta a leitura ao passar do teto sem consumir o fluxo inteiro", async () => {
+    let pulls = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls += 1;
+        controller.enqueue(new TextEncoder().encode("a".repeat(512)));
+        if (pulls > 50) controller.close();
+      },
+    });
+    const request = new Request("http://localhost/api/teste", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: stream,
+      // @ts-expect-error duplex é exigido pelo fetch do Node para corpo em fluxo
+      duplex: "half",
+    });
+    const result = await readLimitedJsonObject(request, 1024);
+    expect(result).toMatchObject({ ok: false, status: 413 });
+    expect(pulls).toBeLessThan(10);
+  });
+});

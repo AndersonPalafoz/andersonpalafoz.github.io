@@ -5,9 +5,41 @@ import { Download, ShieldAlert } from "lucide-react";
 
 export function ProfilePrivacySection() {
   const [confirmText, setConfirmText] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [showDelete, setShowDelete] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  async function exportData() {
+    if (exporting) return;
+    setExporting(true);
+    setFeedback(null);
+    try {
+      const response = await fetch("/api/user/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword }),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error || "Não foi possível baixar seus dados.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "meus-dados-anderson-palafoz.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      setCurrentPassword("");
+      setFeedback("Arquivo baixado. Guarde-o em local seguro.");
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Não foi possível baixar seus dados.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function requestDeletion() {
     if (confirmText !== "EXCLUIR" || sending) return;
@@ -17,13 +49,14 @@ export function ProfilePrivacySection() {
       const response = await fetch("/api/user/delete-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirm: confirmText }),
+        body: JSON.stringify({ confirm: confirmText, currentPassword }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Não foi possível registrar a solicitação.");
       setFeedback(payload.message || "Solicitação registrada.");
       setShowDelete(false);
       setConfirmText("");
+      setCurrentPassword("");
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : "Não foi possível registrar a solicitação.");
     } finally {
@@ -40,14 +73,31 @@ export function ProfilePrivacySection() {
           A solicitação não apaga a conta na hora: ela é registrada para análise da administração.
         </p>
       </div>
+      <div className="space-y-2">
+        <label htmlFor="privacy-current-password" className="block text-base font-bold text-foreground">
+          Senha atual (se sua conta usa senha)
+        </label>
+        <input
+          id="privacy-current-password"
+          type="password"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+          className="min-h-11 w-full max-w-md rounded-xl border border-border bg-background px-3 py-2.5 text-base text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+        />
+        <p className="text-base leading-7 text-muted-foreground">
+          Para baixar seus dados ou solicitar a exclusão, quem entra com e-mail e senha confirma a senha atual. Quem entra só com o Google pode deixar em branco.
+        </p>
+      </div>
       <div className="flex flex-wrap gap-3">
-        <a
-          href="/api/user/export"
-          download
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={() => void exportData()}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-base font-black text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Download size={18} aria-hidden="true" /> Baixar meus dados (JSON)
-        </a>
+          <Download size={18} aria-hidden="true" /> {exporting ? "Preparando..." : "Baixar meus dados (JSON)"}
+        </button>
         <button
           type="button"
           onClick={() => setShowDelete((current) => !current)}

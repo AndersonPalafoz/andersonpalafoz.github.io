@@ -40,7 +40,7 @@ export function LearningImage({ image }: { image: LearningImageData }) {
       {image.credit} · Fonte:{" "}
       <a
         href={image.sourceUrl}
-        className="font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300"
+        className="inline-touch-link break-all font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300"
       >
         {image.sourceUrl}
       </a>{" "}
