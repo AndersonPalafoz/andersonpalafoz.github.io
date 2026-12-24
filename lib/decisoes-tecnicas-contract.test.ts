@@ -10,10 +10,15 @@ describe("decisões técnicas seguras (23/12/2026)", () => {
     expect(read("components.json")).toContain('"css": "app/globals.css"');
   });
 
-  it("CSP é somente Report-Only, sem bloquear Stripe/Google/YouTube/fontes/imagens", () => {
+  it("CSP efetiva (diretivas do Report-Only) + Report-Only estrita com coleta", () => {
     const config = read("next.config.ts");
+    expect(config).toContain('key: "Content-Security-Policy",');
     expect(config).toContain("Content-Security-Policy-Report-Only");
-    expect(config).not.toContain('{ key: "Content-Security-Policy",');
+    expect(config).toContain("connect-src 'self'");
+    expect(config.match(/report-uri \/api\/csp-report/g)).toHaveLength(2);
+    expect(config).toContain("Reporting-Endpoints");
+    // 'unsafe-eval' só em development, nas duas políticas.
+    expect(config.match(/NODE_ENV === "development" \? " 'unsafe-eval'"/g)).toHaveLength(2);
     for (const directive of [
       "default-src 'self'",
       "object-src 'none'",
@@ -53,5 +58,34 @@ describe("decisões técnicas seguras (23/12/2026)", () => {
     expect(pagination).toContain("min-h-11");
     expect(pagination).toContain("text-base");
     expect(pagination).not.toContain("text-sm");
+  });
+
+  it("redirects legados permanentes, destino real e sem cadeia", () => {
+    const config = read("next.config.ts");
+    expect(config).not.toContain("permanent: false");
+    const redirects = [...config.matchAll(/\{ source: "([^"]+)", destination: "([^"]+)", permanent: true \}/g)]
+      .map((m) => ({ source: m[1], destination: m[2] }));
+    for (const [source, destination] of [
+      ["/objetivos", "/cursos"],
+      ["/experimental", "/contato#experimental"],
+      ["/certificado", "/verificar"],
+    ]) {
+      expect(redirects).toContainEqual({ source, destination });
+    }
+    const sources = new Set(redirects.map((r) => r.source));
+    for (const r of redirects) {
+      const path = r.destination.split("#")[0];
+      expect(sources.has(path)).toBe(false);
+      expect(existsSync(join(process.cwd(), "app", path, "page.tsx"))).toBe(true);
+    }
+  });
+
+  it("medição respeita Do Not Track e Global Privacy Control", () => {
+    for (const file of ["components/privacy-aware-analytics.tsx", "components/speed-insights.tsx"]) {
+      const source = read(file);
+      expect(source).toContain("doNotTrack");
+      expect(source).toContain("globalPrivacyControl");
+    }
+    expect(existsSync(join(process.cwd(), "app/api/csp-report/route.ts"))).toBe(true);
   });
 });

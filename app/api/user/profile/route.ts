@@ -5,6 +5,7 @@ import { getUserByEmail, updateUserProfile } from "@/lib/db";
 import { uploadAvatar } from "@/lib/avatar";
 import { UploadValidationError } from "@/lib/upload-content";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { decideCpfUpdate } from "@/lib/gates-evidencia-2fa-leaderboard-cpf";
 
 // Só campos de perfil seguros vão para a resposta. Nunca devolva a linha
 // inteira do usuário (ela inclui passwordHash e outros campos sensíveis).
@@ -33,8 +34,8 @@ function serializeProfileUser(user: {
 }
 
 // Validação do perfil no servidor (o formulário já valida, mas a API não
-// pode confiar nele): tetos de tamanho, CPF com dígito verificador e
-// campo opcional vazio/null limpa o valor gravado (null), em vez de ignorar.
+// pode confiar nele): tetos de tamanho e campo opcional vazio/null limpa
+// o valor gravado (null), em vez de ignorar. CPF novo não é coletado.
 const PROFILE_FIELD_LIMITS = {
   name: { label: "Nome", max: 160 },
   socialName: { label: "Nome social", max: 160 },
@@ -44,21 +45,6 @@ const PROFILE_FIELD_LIMITS = {
 } as const;
 
 type ProfileTextField = keyof typeof PROFILE_FIELD_LIMITS;
-
-function isValidCpfDigits(digits: string) {
-  if (digits.length !== 11 || /^(\d)\1+$/.test(digits)) return false;
-  for (const size of [9, 10]) {
-    let sum = 0;
-    for (let i = 0; i < size; i++) sum += Number(digits[i]) * (size + 1 - i);
-    const check = (sum * 10) % 11 % 10;
-    if (check !== Number(digits[size])) return false;
-  }
-  return true;
-}
-
-function formatCpf(digits: string) {
-  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
-}
 
 export async function GET() {
   try {
@@ -168,18 +154,18 @@ export async function PUT(request: Request) {
     }
 
     if ("cpf" in body) {
+      // Coleta de CPF novo pausada (decisão 24/12/2026, collectNewCpf:false):
+      // apagar sempre pode, igual/ausente mantém, novo/alterado é recusado
+      // sem gravar nada. CPF já gravado não é apagado por esta regra.
       const value = body.cpf;
-      if (value === null || (typeof value === "string" && value.trim().length === 0)) {
-        update.cpf = null;
-      } else if (typeof value !== "string" || !/^[0-9.\-\s]+$/.test(value.trim())) {
+      if (value !== null && typeof value !== "string") {
         return NextResponse.json({ error: "Informe um CPF válido com 11 dígitos." }, { status: 400 });
-      } else {
-        const digits = value.replace(/\D/g, "");
-        if (!isValidCpfDigits(digits)) {
-          return NextResponse.json({ error: "Informe um CPF válido com 11 dígitos." }, { status: 400 });
-        }
-        update.cpf = formatCpf(digits); // grava formatado: 000.000.000-00 (14)
       }
+      const decision = decideCpfUpdate({ existing: currentUser.cpf, incoming: value });
+      if (decision.action === "reject-new-collection") {
+        return NextResponse.json({ error: decision.error }, { status: 403 });
+      }
+      if (decision.action === "clear") update.cpf = null;
     }
 
     const updated = await updateUserProfile(currentUser.id, update);

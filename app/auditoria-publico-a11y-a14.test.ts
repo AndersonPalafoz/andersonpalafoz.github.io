@@ -15,10 +15,13 @@ describe("auditoria público/A11Y/A14 (24/12/2026)", () => {
     expect(read("app/layout.tsx")).toContain('root.classList.add("js")');
   });
 
-  it("B5: aviso de cookies honesto, sem botão Aceitar", () => {
-    const home = read("components/homepage-experience.tsx");
-    expect(home).not.toContain(">Aceitar</button>");
-    expect(home).toContain("fechar este aviso só esconde o aviso");
+  it("B5: aviso de cookies honesto no site inteiro, sem botão Aceitar", () => {
+    const notice = read("components/cookie-notice.tsx");
+    expect(notice).not.toContain(">Aceitar</button>");
+    expect(notice).toContain("fechar este aviso só esconde o aviso");
+    expect(notice).toContain("SameSite=Lax; Secure");
+    expect(read("app/layout.tsx")).toContain("<CookieNotice />");
+    expect(read("components/homepage-experience.tsx")).not.toContain("site-cookie-consent");
   });
 
   it("B6: /cursos sem force-dynamic e numeração em ordem", () => {
