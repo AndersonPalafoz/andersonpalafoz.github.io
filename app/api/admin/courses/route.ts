@@ -1,12 +1,16 @@
-import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
+import { isAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCourses, getTrashCourses, getCourseById, createCourse, updateCourse, softDeleteCourse, restoreCourse, deleteCourse } from "@/lib/db";
 import { requireTeacherOrAdmin, canManageCourse } from "@/lib/admin-auth";
+import { getTeacherManagedCourseIds } from "@/lib/course-access";
 import { validateCourseTypeFields } from "@/lib/course-types";
 import { ESP_AREAS, validateCoursePurposeFields, validatePurposeModality } from "@/lib/course-purposes";
 import { classifyCourseContext, COURSE_CONTEXT_IDS, type CourseContextId } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
+import { describeCourseDeletionImpact, getCourseDeletionImpact } from "@/lib/course-deletion-impact";
+import { db } from "@/lib/db";
+import { adminActivityLogs } from "@/drizzle/schema";
 
 const coursePayloadSchema = z.object({
   title: z.string().trim().min(1, "O título do curso é obrigatório.").max(255),
@@ -95,16 +99,29 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const mode = searchParams.get("mode");
 
-    const email = admin.user.email?.toLowerCase();
-    const isGlobal = email === SUPER_ADMIN_EMAIL || isAdminRole(admin.user.role);
-    const instructorFilter = !isGlobal ? admin.user.name || email : null;
+    // Escopo global só por papel admin/superadmin (auditoria M9): o e-mail
+    // do superadmin, sozinho, nunca concede — conta rebaixada a professor
+    // volta ao escopo de professor. E professor só lista (inclusive a
+    // lixeira) os cursos que gerencia por vínculo explícito, dono/atribuído
+    // de oferta (auditoria A4) — nunca pelo nome do instrutor, que é
+    // editável no perfil e permitia assumir curso alheio renomeando-se.
+    const isGlobal = isAdminRole(admin.user.role);
+    const managedCourseIds = isGlobal
+      ? null
+      : new Set(admin.user.id ? await getTeacherManagedCourseIds(admin.user.id) : []);
 
     if (mode === "trash") {
-      const trash = await getTrashCourses(instructorFilter);
-      return NextResponse.json(isGlobal ? trash : trash.map((course) => stripSensitiveCourseFields(course as unknown as Record<string, unknown>)));
+      const trash = await getTrashCourses(null);
+      const visibleTrash = managedCourseIds
+        ? trash.filter((course) => managedCourseIds.has(course.id))
+        : trash;
+      return NextResponse.json(isGlobal ? visibleTrash : visibleTrash.map((course) => stripSensitiveCourseFields(course as unknown as Record<string, unknown>)));
     }
 
-    const courses = await getCourses(instructorFilter);
+    const allCourses = await getCourses(null);
+    const courses = managedCourseIds
+      ? allCourses.filter((course) => managedCourseIds.has(course.id))
+      : allCourses;
     const assignments = await loadContextAssignments();
     return NextResponse.json(courses.map((course) => {
       const visible = isGlobal ? course : stripSensitiveCourseFields(course as unknown as Record<string, unknown>);
@@ -260,8 +277,50 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "A exclusão definitiva de cursos é exclusiva do superadministrador." }, { status: 403 });
     }
     if (restore) return NextResponse.json(await restoreCourse(courseId));
-    if (permanent) return NextResponse.json(await deleteCourse(courseId));
-    return NextResponse.json(await softDeleteCourse(courseId));
+
+    // Curso com aluno/comprador nunca some em silêncio. Lixeira (reversível)
+    // exige confirmação reforçada com as contagens; exclusão definitiva é
+    // bloqueada enquanto houver matrícula, compra, cortesia ou certificado
+    // (enrollments/cortesias cairiam em cascata e compras travariam na FK).
+    const impact = await getCourseDeletionImpact(courseId);
+    if (permanent && impact.total > 0) {
+      return NextResponse.json(
+        {
+          error: `Exclusão definitiva bloqueada: este curso tem ${describeCourseDeletionImpact(impact)}. Mantenha-o na lixeira ou resolva os vínculos antes.`,
+          code: "COURSE_DELETE_BLOCKED_BY_ENROLLMENTS",
+          impact,
+        },
+        { status: 409 },
+      );
+    }
+    if (!permanent && impact.total > 0 && searchParams.get("confirmImpact") !== "true") {
+      return NextResponse.json(
+        {
+          error: `Este curso tem ${describeCourseDeletionImpact(impact)}. Quem está matriculado perde o acesso enquanto ele estiver na lixeira.`,
+          code: "COURSE_TRASH_CONFIRM_IMPACT",
+          impact,
+        },
+        { status: 409 },
+      );
+    }
+
+    const result = permanent ? await deleteCourse(courseId) : await softDeleteCourse(courseId);
+    try {
+      await db.insert(adminActivityLogs).values({
+        userId: admin.user.id || null,
+        userEmail: admin.user.email || "admin",
+        userName: admin.user.name || "Administrador",
+        action: permanent ? "permanent_delete" : "soft_delete",
+        targetType: "course",
+        targetIds: String(courseId),
+        details: impact.total > 0
+          ? `Curso ${permanent ? "excluído definitivamente" : "movido para a lixeira com confirmação reforçada"}; vínculos: ${describeCourseDeletionImpact(impact)}.`
+          : `Curso ${permanent ? "excluído definitivamente" : "movido para a lixeira"} sem vínculos de aluno.`,
+      });
+    } catch (logErr) {
+      console.error("Erro ao registrar auditoria de exclusão de curso:", logErr);
+    }
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Error deleting course:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível alterar a lixeira do curso.", code: "COURSE_DELETE_FAILED" }, { status: 500 });

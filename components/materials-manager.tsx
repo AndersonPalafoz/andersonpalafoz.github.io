@@ -42,6 +42,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
   const [selectedTrashIds, setSelectedTrashIds] = useState<number[]>([]);
   const [batchLoading, setBatchLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [trashError, setTrashError] = useState<string | null>(null);
+  const [offersError, setOffersError] = useState(false);
   const [errorDetails, setErrorDetails] = useState<HttpErrorDescription | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -68,9 +70,13 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
   const [deletingPermanent, setDeletingPermanent] = useState(false);
   const permDeletePanelRef = useModalA11y(Boolean(trashMaterialToPermanentDelete), () => { if (!deletingPermanent) setTrashMaterialToPermanentDelete(null); });
 
-  useEffect(() => {
-    void getCourseOffers().then(setOffers).catch((error) => console.warn("Não foi possível carregar as ofertas para filtrar materiais.", error));
+  const loadOffers = useCallback(() => {
+    void getCourseOffers()
+      .then((loaded) => { setOffers(loaded); setOffersError(false); })
+      .catch(() => setOffersError(true));
   }, []);
+
+  useEffect(() => { loadOffers(); }, [loadOffers]);
 
   const fetchMaterials = useCallback(async () => {
     try {
@@ -97,12 +103,16 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
     try {
       setLoadingTrash(true);
       const res = await fetch("/api/admin/materials?mode=trash", { cache: "no-store" });
-      const data = await res.json().catch(() => ([]));
-      if (res.ok) {
-        setTrashMaterials(Array.isArray(data) ? data : data.materials || []);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const details = describeHttpError(res.status, data.error);
+        setErrorDetails(details);
+        throw new Error(details.message);
       }
+      setTrashMaterials(Array.isArray(data) ? data : data.materials || []);
+      setTrashError(null);
     } catch (err) {
-      console.error("Erro ao carregar lixeira de materiais:", err);
+      setTrashError(err instanceof Error ? err.message : "Não foi possível carregar a lixeira de materiais.");
     } finally {
       setLoadingTrash(false);
     }
@@ -268,7 +278,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Falha na operação em lote.");
-      toast.success(`Operação em lote realizada com sucesso em ${selectedTrashIds.length} material(is)!`);
+      toast.success(selectedTrashIds.length === 1 ? "Operação em lote realizada com sucesso em 1 material!" : `Operação em lote realizada com sucesso em ${selectedTrashIds.length} materiais!`);
       setSelectedTrashIds([]);
       fetchMaterials();
       fetchTrash();
@@ -314,7 +324,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           </button>
         </div>
 
-        {error && <div role="alert" className="p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold">{error}</div>}
+        {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível carregar os materiais: {error} Isso não quer dizer que não haja material cadastrado.</span><button type="button" onClick={() => void fetchMaterials()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
+        {offersError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível carregar as ofertas para o filtro. A lista de materiais continua disponível sem esse filtro.</span><button type="button" onClick={loadOffers} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
 
         {showForm && (
           <div className="bg-card text-card-foreground p-5 sm:p-8 rounded-lg border border-border shadow-sm">
@@ -520,13 +531,13 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                   onClick={() => setActiveTab("materials")}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "materials" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  Ativos ({materials.length})
+                  Ativos ({loading || error ? "—" : materials.length})
                 </button>
                 <button
                   onClick={() => { setActiveTab("trash"); fetchTrash(); }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  Lixeira ({trashMaterials.length})
+                  Lixeira ({loadingTrash || trashError ? "—" : trashMaterials.length})
                 </button>
               </div>
             </div>
@@ -539,11 +550,11 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                 <p className="text-muted-foreground font-medium">Carregando materiais...</p>
               </div>
             ) : error ? (
-              <div className="p-12 text-center text-primary font-medium">{error}</div>
+              <div role="alert" className="p-12 text-center text-primary font-medium"><p>Não foi possível carregar os materiais. Isso não quer dizer que a biblioteca esteja vazia.</p><button type="button" onClick={() => void fetchMaterials()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#B5121B] px-5 py-2 font-bold text-white">Tentar novamente</button></div>
             ) : materials.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <FileText size={48} className="mx-auto text-muted-foreground" />
-                <p className="text-muted-foreground font-medium">Nenhum material cadastrado ainda.</p>
+                <p className="text-muted-foreground font-medium">{offerFilter !== "all" ? "Nenhum material neste contexto. Troque o filtro de oferta para ver os demais." : "Nenhum material cadastrado ainda."}</p>
               </div>
             ) : (
               <div className="divide-y divide-border/70">
@@ -599,6 +610,8 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                 <Loader2 className="animate-spin text-brand-600" size={32} />
                 <p className="text-muted-foreground font-medium">Carregando lixeira...</p>
               </div>
+            ) : trashError ? (
+              <div role="alert" className="p-12 text-center text-primary font-medium"><p>Não foi possível carregar a lixeira: {trashError} Isso não quer dizer que ela esteja vazia.</p><button type="button" onClick={() => void fetchTrash()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#B5121B] px-5 py-2 font-bold text-white">Tentar novamente</button></div>
             ) : trashMaterials.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <FileText size={48} className="mx-auto text-muted-foreground" />
@@ -629,7 +642,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                       {selectedTrashIds.length === trashMaterials.length ? "Desmarcar Todos" : "Selecionar Todos"}
                     </button>
                     <span className="px-3 py-1 rounded-full bg-brand-50 dark:bg-stone-900/60 text-brand-700 dark:text-brand-200 text-xs font-black">
-                      {selectedTrashIds.length} item(ns) selecionado(s)
+                      {selectedTrashIds.length} {selectedTrashIds.length === 1 ? "item selecionado" : "itens selecionados"}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -731,7 +744,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           </div>
         </div>
       )}
-      <ConfirmDialog open={pendingBatchAction !== null} title={pendingBatchAction === "restore" ? "Restaurar materiais?" : "Excluir materiais permanentemente?"} description={pendingBatchAction ? `Tem certeza que deseja ${pendingBatchAction === "restore" ? "restaurar" : "excluir permanentemente"} ${selectedTrashIds.length} material(is) selecionado(s)?${pendingBatchAction === "permanent_delete" ? " Essa ação não pode ser desfeita." : ""}` : ""} confirmLabel={pendingBatchAction === "restore" ? "Restaurar materiais" : "Excluir permanentemente"} busyLabel="Processando…" busy={batchLoading} onCancel={() => setPendingBatchAction(null)} onConfirm={() => { const action = pendingBatchAction; setPendingBatchAction(null); if (action) void handleBatchAction(action); }} />
+      <ConfirmDialog open={pendingBatchAction !== null} title={pendingBatchAction === "restore" ? "Restaurar materiais?" : "Excluir materiais permanentemente?"} description={pendingBatchAction ? `Tem certeza que deseja ${pendingBatchAction === "restore" ? "restaurar" : "excluir permanentemente"} ${selectedTrashIds.length} ${selectedTrashIds.length === 1 ? "material selecionado" : "materiais selecionados"}?${pendingBatchAction === "permanent_delete" ? " Essa ação não pode ser desfeita." : ""}` : ""} confirmLabel={pendingBatchAction === "restore" ? "Restaurar materiais" : "Excluir permanentemente"} busyLabel="Processando…" busy={batchLoading} onCancel={() => setPendingBatchAction(null)} onConfirm={() => { const action = pendingBatchAction; setPendingBatchAction(null); if (action) void handleBatchAction(action); }} />
     </div>
   );
 }

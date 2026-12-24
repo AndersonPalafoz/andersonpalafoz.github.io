@@ -387,6 +387,13 @@
     color: #EF9E9E;
   }
 
+  /* Hero marinho (#0B1F3A): o vermelho do kicker reprova no contraste
+     (1,9:1); rosa claro #FCA5A5 passa (8,7:1), mesmo tom do título de Cursos. */
+  .on-brand .section-kicker {
+    color: #FCA5A5;
+    border-left-color: #FCA5A5;
+  }
+
   .surface-card {
     border: 1px solid var(--line-soft);
     border-radius: var(--radius);

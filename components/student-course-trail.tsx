@@ -3,6 +3,8 @@
 /**
  * Trilha do aluno (Fase 2): consome só a projeção sanitizada do servidor.
  * Sessão em rascunho, roteiro e material do professor não chegam aqui.
+ * Material baixável não traz URL crua (M4): o botão chama a rota de
+ * download (POST), que confere acesso e devolve o caminho assinado.
  */
 
 import { useEffect, useState } from "react";
@@ -37,7 +39,7 @@ interface StudentTrail {
       description: string | null;
       phase: SessionPhase | null;
       downloadable: boolean;
-      fileUrl: string | null;
+      downloadPath: string | null;
       altText: string | null;
     }>;
     activities: Array<{
@@ -57,6 +59,29 @@ export function StudentCourseTrail({ courseId }: { courseId: number }) {
   const [data, setData] = useState<StudentTrail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  const handleDownload = async (materialId: number, downloadPath: string) => {
+    setDownloadingId(materialId);
+    setDownloadError(null);
+    try {
+      const response = await fetch(downloadPath, { method: "POST" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.fileUrl) {
+        throw new Error(payload.error || "Arquivo ainda não disponível para este material.");
+      }
+      window.open(payload.fileUrl, "_blank", "noopener,noreferrer");
+    } catch (downloadFetchError: unknown) {
+      setDownloadError(
+        downloadFetchError instanceof Error
+          ? downloadFetchError.message
+          : "Erro ao verificar autorização de download.",
+      );
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -159,11 +184,17 @@ export function StudentCourseTrail({ courseId }: { courseId: number }) {
                   <ul className="mt-2 space-y-2">
                     {session.materials.map((material) => (
                       <li key={material.id} className="text-base">
-                        {material.downloadable && material.fileUrl ? (
-                          <a href={material.fileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold text-primary hover:underline">
+                        {material.downloadable && material.downloadPath ? (
+                          <button
+                            type="button"
+                            aria-busy={downloadingId === material.id}
+                            disabled={downloadingId === material.id}
+                            onClick={() => handleDownload(material.id, material.downloadPath!)}
+                            className="inline-flex min-h-11 items-center text-left font-bold text-primary hover:underline disabled:opacity-60"
+                          >
                             {material.title}
                             <span className="sr-only"> (abre em nova aba)</span>
-                          </a>
+                          </button>
                         ) : (
                           <span className="font-bold">{material.title}</span>
                         )}
@@ -176,6 +207,11 @@ export function StudentCourseTrail({ courseId }: { courseId: number }) {
                       </li>
                     ))}
                   </ul>
+                  {downloadError && (
+                    <p role="alert" className="mt-2 text-base font-semibold text-primary">
+                      {downloadError}
+                    </p>
+                  )}
                 </div>
               )}
               {session.activities.length > 0 && (

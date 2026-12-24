@@ -1,4 +1,4 @@
-import { Download, MessageCircle, ShoppingCart } from "lucide-react";
+import { Download, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { MATERIAL_COVER_URLS } from "@/lib/material-covers";
@@ -11,12 +11,13 @@ type MaterialDestaque = {
   descricao: string;
   capa: string;
   preco: string | null;
-  href: string;
+  /** Só materiais gratuitos têm href direto (download). Pagos: pedido pelo WhatsApp. */
+  href?: string;
   uso: string;
   slug?: string;
 };
 
-const MATERIAIS: MaterialDestaque[] = [
+export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   {
     titulo: "Guia de Sobrevivência em Inglês",
     nivel: "A1",
@@ -44,7 +45,6 @@ const MATERIAIS: MaterialDestaque[] = [
     descricao: "Sua rotina de verdade em inglês: 60+ exercícios com gabarito, leitura de um dia em Salvador e os erros que mais entregam o brasileiro.",
     capa: MATERIAL_COVER_URLS.workbookPresentSimple,
     preco: "R$ 19,90",
-    href: "https://buy.stripe.com/00w5kEf5D7Ebfjn0RI6Na01",
     slug: "workbook-present-simple",
     uso: "Para A1–A2 que trava na rotina e no presente simples.",
   },
@@ -55,7 +55,6 @@ const MATERIAIS: MaterialDestaque[] = [
     descricao: "Apresentação de 60 segundos, método STAR com exemplos concretos e simulação completa para você treinar em voz alta por 7 dias.",
     capa: MATERIAL_COVER_URLS.entrevistas,
     preco: "R$ 29,90",
-    href: "https://buy.stripe.com/cNiaEY8Hfe2z9Z32ZQ6Na02",
     slug: "entrevistas",
     uso: "Para quem tem entrevista em inglês e precisa treinar em voz alta.",
   },
@@ -76,7 +75,6 @@ const MATERIAIS: MaterialDestaque[] = [
     descricao: "Teoria curta do passado, 20 verbos essenciais, exercícios com gabarito, leitura de um dia em Salvador e produção guiada da sua história.",
     capa: MATERIAL_COVER_URLS.workbookPastSimple,
     preco: "R$ 24,90",
-    href: "https://buy.stripe.com/9B6fZi6z7gaH6MRfMC6Na03",
     slug: "workbook-past-simple",
     uso: "Para contar o que aconteceu e sair do presente o tempo todo.",
   },
@@ -122,18 +120,53 @@ const MATERIAIS: MaterialDestaque[] = [
   },
 ];
 
-export const TOTAL_MATERIAIS_VITRINE = MATERIAIS.length;
+export const TOTAL_MATERIAIS_VITRINE = MATERIAIS_VITRINE.length;
 
-export function MateriaisVitrine() {
+/** Níveis individuais cobertos pela vitrine (expande faixas como "A1–A2"). */
+export const NIVEIS_MATERIAIS_VITRINE: string[] = Array.from(
+  new Set(MATERIAIS_VITRINE.flatMap((m) => m.nivel.split(/[–-]/).map((n) => n.trim()))),
+).sort();
+
+function normalizar(texto: string): string {
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/**
+ * A vitrine participa da busca/filtros da página de Materiais (B2): busca
+ * por título/descrição/uso/nível (sem acento) e filtro por nível (faixa
+ * "A1–A2" casa com A1 e com A2). Categoria é taxonomia da biblioteca do
+ * banco; a vitrine não tem categoria, então filtro de categoria a exclui.
+ */
+export function filtrarMateriaisVitrine(filtros: {
+  search?: string;
+  level?: string;
+  category?: string;
+}): MaterialDestaque[] {
+  const termo = normalizar((filtros.search || "").trim());
+  return MATERIAIS_VITRINE.filter((m) => {
+    if (filtros.category && filtros.category !== "all") return false;
+    if (filtros.level && filtros.level !== "all") {
+      const niveis = m.nivel.split(/[–-]/).map((n) => n.trim());
+      if (!niveis.includes(filtros.level)) return false;
+    }
+    if (termo) {
+      const alvo = normalizar(`${m.titulo} ${m.descricao} ${m.uso} ${m.nivel}`);
+      if (!termo.split(/\s+/).every((palavra) => alvo.includes(palavra))) return false;
+    }
+    return true;
+  });
+}
+
+export function MateriaisVitrine({ items = MATERIAIS_VITRINE }: { items?: MaterialDestaque[] } = {}) {
   return (
     <section className="py-16 px-4 md:px-8 lg:px-16">
       <div className="max-w-7xl mx-auto w-full">
         <h2 className="text-3xl font-bold text-[#0B1F3A] dark:text-foreground">Materiais em destaque</h2>
         <p className="mt-2 max-w-3xl text-base leading-7 text-muted-foreground dark:text-muted-foreground">
-          Material que eu mesmo escrevo para os meus alunos. Os gratuitos você baixa agora, inteiros e sem cadastro. Nos pagos, o preço está no cartão, o pagamento é pelo Stripe e eu envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo? Me chama no WhatsApp.
+          Material que eu mesmo escrevo para os meus alunos. Os gratuitos você baixa agora, inteiros e sem cadastro. Nos pagos, o preço está no cartão: me chama no WhatsApp para comprar que eu te passo o link de pagamento e envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo? Também é por lá.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {MATERIAIS.map((m) => (
+          {items.map((m) => (
             <article key={m.titulo} className="surface-card flex flex-col overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={m.capa} alt={`Capa de ${m.titulo}`} width={1200} height={400} className="aspect-[3/1] w-full object-cover" loading="lazy" decoding="async" />
@@ -146,14 +179,14 @@ export function MateriaisVitrine() {
               <p className="mt-2 flex-1 text-base font-semibold text-foreground">{m.uso}</p>
               <p className="mt-4 text-xl font-bold text-[#0B1F3A] dark:text-foreground">{m.preco ?? "Gratuito"}</p>
               {m.preco ? (
-                <a
-                  href={m.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <TrackedWhatsAppLink
+                  placement="materiais-vitrine"
+                  action="comprar"
+                  href={buildWhatsAppUrl(`Olá, Anderson!\n\nQuero comprar "${m.titulo}" (${m.preco}). Pode me passar o link de pagamento?`)}
                   className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-2.5 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"
                 >
-                  <ShoppingCart size={16} aria-hidden="true" /> Comprar agora
-                </a>
+                  <MessageCircle size={16} aria-hidden="true" /> Pedir pelo WhatsApp
+                </TrackedWhatsAppLink>
               ) : (
                 <a
                   href={m.href}

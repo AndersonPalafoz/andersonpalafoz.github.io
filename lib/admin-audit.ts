@@ -10,6 +10,7 @@ export const ADMIN_AUDIT_ACTIONS = {
   RESTORE: "restore",
   CREATE: "create",
   ROLE_PREVIEW: "role_preview",
+  PAYMENT_LINK_PURCHASE: "payment_link_purchase",
 } as const;
 
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[keyof typeof ADMIN_AUDIT_ACTIONS];

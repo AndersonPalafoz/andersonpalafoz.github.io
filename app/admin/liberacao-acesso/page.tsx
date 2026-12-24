@@ -46,6 +46,18 @@ interface MaterialRecord {
   isPublic: boolean;
 }
 
+interface ManualAccessMeta {
+  grantsTotal: number;
+  grantsShown: number;
+  grantsLimit: number;
+  eligibleStudentsTotal: number;
+  coursesTotal: number;
+  paidCoursesTotal: number;
+  nonPublicMaterialsTotal: number;
+  materialsShown: number;
+  materialsLimit: number;
+}
+
 export default function AdminManualAccessPage() {
   const { user, isLoading: authLoading } = useAuth();
   const [grants, setGrants] = useState<GrantRecord[]>([]);
@@ -53,6 +65,8 @@ export default function AdminManualAccessPage() {
   const [coursesList, setCoursesList] = useState<CourseRecord[]>([]);
   const [materialsList, setMaterialsList] = useState<MaterialRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [meta, setMeta] = useState<ManualAccessMeta | null>(null);
   const [saving, setSaving] = useState(false);
   const [revokingId, setRevokingId] = useState<number | null>(null);
 
@@ -81,7 +95,12 @@ export default function AdminManualAccessPage() {
       setUsersList(data.users || []);
       setCoursesList(data.courses || []);
       setMaterialsList(data.materials || []);
+      setMeta(data.meta || null);
+      setLoadError(null);
     } catch (error) {
+      // Erro de carga NÃO é estado vazio: sem isto, uma falha da API
+      // deixava a tela igualzinha a "não há nada para liberar".
+      setLoadError(error instanceof Error ? error.message : "Falha ao carregar liberações de acesso.");
       toast.error(error instanceof Error ? error.message : "Falha ao carregar liberações de acesso.");
     } finally {
       setLoading(false);
@@ -217,6 +236,13 @@ export default function AdminManualAccessPage() {
       </header>
 
       <div className="page-container grid gap-6 py-8 lg:grid-cols-[420px_1fr]">
+        {loadError && (
+          <div role="alert" className="rounded-lg border border-primary/30 bg-primary/5 p-5 text-base leading-relaxed lg:col-span-2">
+            <p className="font-black">Não consegui carregar os dados de liberação.</p>
+            <p className="mt-1 text-muted-foreground">{loadError} As listas abaixo podem estar vazias por causa dessa falha — não é confirmação de que não há aluno, curso ou cortesia.</p>
+            <button type="button" onClick={() => void loadData(userSearchQuery)} className="mt-3 inline-flex min-h-11 items-center rounded-lg border-2 border-[#0B1F3A] px-4 text-base font-bold text-[#0B1F3A] dark:border-[#9DB8DD] dark:text-[#9DB8DD]">Tentar carregar de novo</button>
+          </div>
+        )}
         <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/5 text-primary"><KeyRound size={20} /></div><div><h2 className="font-black">Novo acesso liberado</h2><p className="text-base text-muted-foreground">Atribuição direta</p></div></div>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -230,6 +256,11 @@ export default function AdminManualAccessPage() {
                 <option value="">{filteredUsers.length === 0 ? "Nenhum aluno aprovado encontrado..." : "Selecione o aluno na lista..."}</option>
                 {filteredUsers.map((u) => <option key={u.id} value={u.id}>{u.name || "Sem nome"} ({u.email})</option>)}
               </select>
+              {filteredUsers.length === 0 && !loadError && (
+                <p className="mt-2 text-base leading-relaxed text-muted-foreground">{userSearchQuery.trim()
+                  ? "Nenhum aluno aprovado bate com essa busca. Só aparece aqui quem já tem conta aprovada como aluno — cadastro pendente, professor e administrador ficam fora."
+                  : `Nenhum aluno elegível${meta ? ` (${meta.eligibleStudentsTotal} aluno(s) aprovado(s) no total)` : ""}. Cortesia é só para conta aprovada com papel de aluno; aprove o cadastro em Usuários antes.`}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -244,6 +275,9 @@ export default function AdminManualAccessPage() {
                   <option value="">Selecione o curso...</option>
                   {coursesList.map((c) => <option key={c.id} value={c.id}>{c.title} {c.price ? `(R$ ${c.price})` : ""}</option>)}
                 </select>
+                {coursesList.length === 0 && !loadError && (
+                  <p className="mt-2 text-base leading-relaxed text-muted-foreground">Nenhum curso pago para liberar{meta ? `: dos ${meta.coursesTotal} curso(s) fora da lixeira, ${meta.paidCoursesTotal} está(ão) como pago(s) com preço acima de zero` : ""}. Curso gratuito já é aberto para leitura e não precisa de cortesia. Para liberar um curso, ele precisa estar marcado como pago, com preço, em Cursos.</p>
+                )}
               </div>
             ) : (
               <div>
@@ -252,6 +286,12 @@ export default function AdminManualAccessPage() {
                   <option value="">Selecione o material...</option>
                   {materialsList.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
                 </select>
+                {materialsList.length === 0 && !loadError && (
+                  <p className="mt-2 text-base leading-relaxed text-muted-foreground">Nenhum material exclusivo para liberar{meta ? ` (${meta.nonPublicMaterialsTotal} material(is) não público(s) fora da lixeira)` : ""}. Material público já é aberto e não precisa de cortesia.</p>
+                )}
+                {meta && meta.nonPublicMaterialsTotal > meta.materialsShown && (
+                  <p className="mt-2 text-base leading-relaxed text-muted-foreground">Mostrando {meta.materialsShown} de {meta.nonPublicMaterialsTotal} materiais não públicos (limite da lista).</p>
+                )}
               </div>
             )}
 
@@ -291,8 +331,17 @@ export default function AdminManualAccessPage() {
             </div>
           </div>
 
+          {meta && meta.grantsTotal > meta.grantsShown && (
+            <p className="text-base leading-relaxed text-muted-foreground">Mostrando as {meta.grantsShown} liberações mais recentes de {meta.grantsTotal}. Cortesia mais antiga que isso não aparece aqui para revogar.</p>
+          )}
           {filteredGrants.length === 0 ? (
-            <div className="empty-state p-12">Nenhum registro encontrado com os filtros atuais.</div>
+            <div className="empty-state p-12 text-base leading-relaxed">
+              {loadError
+                ? "Histórico não carregou — veja o aviso acima e tente de novo."
+                : grants.length === 0
+                  ? "Nenhuma cortesia nem compra registrada ainda. Quando você liberar um acesso no formulário ao lado, ele aparece aqui e pode ser revogado nesta tela."
+                  : "Nenhum registro encontrado com os filtros atuais. Limpe a busca ou troque o tipo para ver o histórico inteiro."}
+            </div>
           ) : (
             <div className="space-y-3 pt-2">
               {filteredGrants.map((g) => (

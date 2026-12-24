@@ -286,9 +286,10 @@ export function teacherTrailProjection(
 /**
  * Visão do aluno: só sessão pronta, só objetivo do aluno, só material do
  * aluno (filtro por audiência + sanitize), atividade sem metadado interno.
- * Material não baixável perde a URL do arquivo (D30: PDF de estudo é
- * baixável; o que o professor marcar como não baixável é só visualização
- * pela rota de download, que confere a mesma regra no servidor).
+ * A URL crua do arquivo NUNCA vai neste payload (M4): material baixável
+ * ganha só `downloadPath`, o caminho da rota de download (POST), que
+ * confere acesso e devolve token assinado curto para o proxy — igual ao
+ * resto da plataforma. Material não baixável não ganha caminho (D30).
  */
 export function studentTrailProjection(
   sessions: readonly TrailSessionRow[],
@@ -324,7 +325,11 @@ export function studentTrailProjection(
             printInClass: material.printInClass,
             downloadable: material.downloadable,
             altText: material.altText,
-            fileUrl: material.downloadable ? material.fileUrl : null,
+            fileUrl: null,
+            downloadPath:
+              material.downloadable && material.fileUrl
+                ? `/api/materials/${material.id}/download`
+                : null,
           }),
         ),
         activities: (activitiesBySession.get(session.id) ?? []).map((activity) => ({

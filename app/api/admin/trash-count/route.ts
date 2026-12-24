@@ -1,4 +1,4 @@
-import { SUPER_ADMIN_EMAIL, isAdminRole } from "@/lib/role-capabilities";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -13,7 +13,9 @@ export async function GET() {
     }
 
     const email = admin.user.email?.toLowerCase();
-    const isGlobal = email === SUPER_ADMIN_EMAIL || isAdminRole(admin.user.role);
+    // Escopo global só por papel admin/superadmin (auditoria M9): o e-mail
+    // do superadmin, sozinho, nunca concede.
+    const isGlobal = isAdminRole(admin.user.role);
     const instructorFilter = !isGlobal ? admin.user.name || email : null;
 
     let trashCoursesCount = 0;

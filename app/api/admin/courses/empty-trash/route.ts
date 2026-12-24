@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db, getTrashCourses, deleteCourse } from "@/lib/db";
 import { adminActivityLogs } from "@/drizzle/schema";
+import { getCourseDeletionImpact } from "@/lib/course-deletion-impact";
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,7 +22,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, count: 0, message: "A lixeira já está vazia." });
     }
 
-    const ids = trashCourses.map((c) => c.id);
+    // Esvaziar não apaga curso com aluno/comprador: esses ficam na
+    // lixeira e são devolvidos em `skipped` para a tela avisar.
+    const ids: number[] = [];
+    const skipped: number[] = [];
+    for (const course of trashCourses) {
+      const impact = await getCourseDeletionImpact(course.id);
+      if (impact.total > 0) skipped.push(course.id);
+      else ids.push(course.id);
+    }
     for (const id of ids) {
       await deleteCourse(id);
     }
@@ -34,13 +43,13 @@ export async function POST(request: NextRequest) {
         action: "empty_trash",
         targetType: "course",
         targetIds: ids.join(","),
-        details: `Lixeira esvaziada completamente: ${ids.length} curso(s) excluído(s) permanentemente.`,
+        details: `Lixeira esvaziada: ${ids.length} curso(s) excluído(s) permanentemente; ${skipped.length} mantido(s) por ter(em) matrícula/compra/cortesia/certificado (${skipped.join(",")}).`,
       });
     } catch (logErr) {
       console.error("Erro ao registrar log de auditoria ao esvaziar lixeira:", logErr);
     }
 
-    return NextResponse.json({ success: true, count: ids.length });
+    return NextResponse.json({ success: true, count: ids.length, skipped });
   } catch (error) {
     console.error("Erro ao esvaziar lixeira:", error);
     return NextResponse.json({ error: "Falha ao esvaziar lixeira." }, { status: 500 });

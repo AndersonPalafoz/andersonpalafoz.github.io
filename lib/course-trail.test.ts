@@ -118,6 +118,22 @@ describe("studentTrailProjection — gabarito nunca vaza", () => {
       [],
     );
     expect(projection[0]?.materials?.[0]?.fileUrl).toBeNull();
+    expect(projection[0]?.materials?.[0]?.downloadPath).toBeNull();
+  });
+
+  it("material baixável não entrega fileUrl crua: só o caminho do download (M4)", () => {
+    const projection = studentTrailProjection([session()], [material()], []);
+    const projected = projection[0]?.materials?.[0];
+    expect(projected?.fileUrl).toBeNull();
+    expect(projected?.downloadPath).toBe("/api/materials/100/download");
+    expect(JSON.stringify(projection)).not.toContain("example.com");
+    // Sem arquivo vinculado não há caminho de download.
+    const semArquivo = studentTrailProjection(
+      [session()],
+      [material({ fileUrl: null })],
+      [],
+    );
+    expect(semArquivo[0]?.materials?.[0]?.downloadPath).toBeNull();
   });
 });
 

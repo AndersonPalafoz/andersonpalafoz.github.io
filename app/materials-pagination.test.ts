@@ -46,7 +46,7 @@ describe("Public materials pagination contract", () => {
     expect(page).toContain("Carregar mais materiais");
     expect(page).toContain("loadingMore");
     expect(page).toContain("Exibindo {filteredMaterials.length + totalVitrineExibida} de {totalDisponivel} materiais");
-    expect(page).toContain("{!filtroAtivo && <MateriaisVitrine />}");
+    expect(page).toContain("<MateriaisVitrine items={vitrineFiltrada} />");
     expect(page).toContain("{totalDisponivel} materiais disponíveis");
     expect(page).toContain("const totalDisponivel = meta.total + totalVitrineExibida");
     expect(page).toContain('role="alert"');

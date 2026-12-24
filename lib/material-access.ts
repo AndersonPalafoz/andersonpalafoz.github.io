@@ -9,7 +9,11 @@ import {
   manualAccessGrants,
   materials,
 } from "@/drizzle/schema";
-import { hasCourseEnrollmentAccess, type CourseAccessUser } from "@/lib/course-access";
+import {
+  getTeacherManagedCourseIds,
+  hasCourseEnrollmentAccess,
+  type CourseAccessUser,
+} from "@/lib/course-access";
 import { effectiveAudience, TEACHER_ONLY_KINDS } from "@/lib/course-layers";
 import { isAdminRole } from "@/lib/role-capabilities";
 
@@ -38,12 +42,19 @@ function canAccessTeacherMaterial(
   return user.role === "professor" && material.instructorId === user.id;
 }
 
-function isPrivileged(user: CourseAccessUser): boolean {
+/**
+ * Só admin/superadmin tem escopo global. Professor NÃO é privilegiado por
+ * papel (auditoria A5): material do aluno de curso alheio exige o mesmo
+ * vínculo de qualquer aluno (matrícula/compra/cortesia) ou vínculo
+ * explícito de gestão do curso (dono/atribuído de oferta, via
+ * `hasCourseEnrollmentAccess`).
+ */
+function isGlobalAdmin(user: CourseAccessUser): boolean {
   return Boolean(
     user &&
       !user.deletedAt &&
       user.approvalStatus === "approved" &&
-      (user.role === "admin" || user.role === "super_admin" || user.role === "professor"),
+      isAdminRole(user.role),
   );
 }
 
@@ -63,7 +74,7 @@ export async function hasMaterialAccess(
   if (isTeacherMaterial(material)) return canAccessTeacherMaterial(user, material);
   if (material.isPublic) return true;
   if (!user || user.deletedAt || user.approvalStatus !== "approved") return false;
-  if (isPrivileged(user)) return true;
+  if (isGlobalAdmin(user)) return true;
   if (material.instructorId === user.id) return true;
 
   const manualGrant = await db.query.manualAccessGrants.findFirst({
@@ -113,6 +124,11 @@ export async function getAccessibleCourseIds(user: CourseAccessUser): Promise<nu
       .where(and(eq(courseOfferStudents.userId, user.id), isNull(courseOffers.deletedAt))),
   ]);
 
+  // Professor também lista o material do aluno dos cursos que gerencia por
+  // vínculo explícito (dono/atribuído de oferta) — nunca de todos os cursos.
+  const managedCourseIds =
+    user.role === "professor" ? await getTeacherManagedCourseIds(user.id) : [];
+
   return Array.from(
     new Set(
       [
@@ -120,6 +136,7 @@ export async function getAccessibleCourseIds(user: CourseAccessUser): Promise<nu
         ...purchaseRows.filter((row) => row.fulfilledAt).map((row) => row.courseId),
         ...grantRows.map((row) => row.courseId),
         ...offerRows.filter((row) => row.status !== "cancelled").map((row) => row.courseId),
+        ...managedCourseIds,
       ].filter((id): id is number => id !== null && Number.isInteger(id) && id > 0),
     ),
   );
@@ -138,26 +155,34 @@ export async function getManuallyGrantedMaterialIds(user: CourseAccessUser): Pro
 }
 
 export function materialAccessWhere(user: CourseAccessUser, courseIds: number[], materialIds: number[]) {
-  // Admin/superadmin vê tudo; professor vê material do aluno e o próprio
-  // material do professor — nunca o gabarito de outro professor na lista.
-  if (user && !user.deletedAt && user.approvalStatus === "approved" && isAdminRole(user.role)) {
+  // Admin/superadmin vê tudo. Professor NÃO vê todo material do aluno
+  // (auditoria A5): só público, o dos cursos vinculados (matrícula/compra/
+  // cortesia/gestão explícita — `getAccessibleCourseIds`), o liberado
+  // manualmente e o próprio material (inclusive do professor, como autor)
+  // — nunca o gabarito nem o material do aluno de outro professor/curso.
+  if (isGlobalAdmin(user)) {
     return isNull(materials.deletedAt);
   }
   const studentMaterial = and(
     or(isNull(materials.audience), eq(materials.audience, "aluno")),
     or(isNull(materials.kind), notInArray(materials.kind, [...TEACHER_ONLY_KINDS])),
   );
-  if (isPrivileged(user) && user) {
-    return and(
-      isNull(materials.deletedAt),
-      or(studentMaterial, eq(materials.instructorId, user.id)),
-    );
-  }
   const conditions = [eq(materials.isPublic, true)];
   if (courseIds.length > 0) conditions.push(inArray(materials.courseId, courseIds));
   if (materialIds.length > 0) conditions.push(inArray(materials.id, materialIds));
-  if (user && !user.deletedAt && user.approvalStatus === "approved") {
-    conditions.push(eq(materials.instructorId, user.id));
+  const approvedUser =
+    user && !user.deletedAt && user.approvalStatus === "approved" ? user : null;
+  if (approvedUser?.role === "professor") {
+    return and(
+      isNull(materials.deletedAt),
+      or(
+        and(studentMaterial, or(...conditions)),
+        eq(materials.instructorId, approvedUser.id),
+      ),
+    );
+  }
+  if (approvedUser) {
+    conditions.push(eq(materials.instructorId, approvedUser.id));
   }
   return and(isNull(materials.deletedAt), studentMaterial, or(...conditions));
 }

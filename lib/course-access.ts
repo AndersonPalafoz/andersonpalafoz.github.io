@@ -3,10 +3,12 @@ import { db } from "@/lib/db";
 import {
   courseOffers,
   courseOfferStudents,
+  courseOfferTeacherAssignments,
   coursePurchases,
   enrollments,
   manualAccessGrants,
 } from "@/drizzle/schema";
+import { isAdminRole } from "@/lib/role-capabilities";
 
 export type CourseAccessCourse = {
   id: number;
@@ -30,8 +32,47 @@ export function isCourseFree(course: CourseAccessCourse): boolean {
   return course.isFree === true || Number(course.price || 0) <= 0;
 }
 
+/**
+ * Só admin/superadmin tem escopo global. Professor NÃO é privilegiado por
+ * papel (auditoria A5): sem vínculo explícito com o curso, ele é tratado
+ * como qualquer aluno — precisa de matrícula/compra/cortesia.
+ */
 function isPrivilegedRole(role?: string | null): boolean {
-  return role === "admin" || role === "super_admin" || role === "professor";
+  return isAdminRole(role);
+}
+
+/**
+ * Cursos que o professor gerencia por vínculo explícito: dono
+ * (`ownerTeacherId`) ou atribuído (`courseOfferTeacherAssignments`) de uma
+ * oferta não excluída do curso — mesmo critério fail-closed de
+ * `canManageCourse` (lib/admin-auth.ts). Nome do instrutor nunca é vínculo:
+ * é editável no perfil e permitiria assumir curso alheio renomeando-se.
+ * Sem oferta vinculada, o conjunto é vazio (fail closed).
+ */
+export async function getTeacherManagedCourseIds(userId: number): Promise<number[]> {
+  if (!Number.isInteger(userId) || userId <= 0) return [];
+  const [owned, assignments] = await Promise.all([
+    db.query.courseOffers.findMany({
+      where: and(eq(courseOffers.ownerTeacherId, userId), isNull(courseOffers.deletedAt)),
+      columns: { id: true, courseId: true },
+    }),
+    db.query.courseOfferTeacherAssignments.findMany({
+      where: eq(courseOfferTeacherAssignments.teacherId, userId),
+      columns: { offerId: true },
+    }),
+  ]);
+  const ids = new Set<number>(owned.map((offer) => offer.courseId));
+  const assignedOfferIds = assignments
+    .map((assignment) => assignment.offerId)
+    .filter((offerId) => !owned.some((offer) => offer.id === offerId));
+  if (assignedOfferIds.length > 0) {
+    const assigned = await db.query.courseOffers.findMany({
+      where: and(inArray(courseOffers.id, assignedOfferIds), isNull(courseOffers.deletedAt)),
+      columns: { courseId: true },
+    });
+    assigned.forEach((offer) => ids.add(offer.courseId));
+  }
+  return [...ids].filter((id) => Number.isInteger(id) && id > 0);
 }
 
 function isActiveApprovedUser(user: CourseAccessUser): boolean {
@@ -39,9 +80,12 @@ function isActiveApprovedUser(user: CourseAccessUser): boolean {
 }
 
 /**
- * Vínculo real do aluno com o curso: matrícula ativa/concluída, compra
- * cumprida, liberação manual ou matrícula não cancelada numa oferta.
- * A simples existência de uma linha de compra ainda não cumprida não basta.
+ * Vínculo real com o curso: matrícula ativa/concluída, compra cumprida,
+ * liberação manual ou matrícula não cancelada numa oferta. Professor só
+ * entra sem matrícula no curso onde tem vínculo explícito de gestão
+ * (dono/atribuído de oferta — `getTeacherManagedCourseIds`); admin e
+ * superadmin têm escopo global. A simples existência de uma linha de
+ * compra ainda não cumprida não basta.
  */
 export async function hasCourseEnrollmentAccess(
   user: CourseAccessUser,
@@ -49,6 +93,11 @@ export async function hasCourseEnrollmentAccess(
 ): Promise<boolean> {
   if (!course || course.deletedAt || !isActiveApprovedUser(user) || !user) return false;
   if (isPrivilegedRole(user.role)) return true;
+  if (user.role === "professor") {
+    const managedCourseIds = await getTeacherManagedCourseIds(user.id);
+    if (managedCourseIds.includes(course.id)) return true;
+    // Professor sem vínculo neste curso cai nas regras de aluno abaixo.
+  }
 
   const [enrollment, purchase, manualGrant] = await Promise.all([
     db.query.enrollments.findFirst({

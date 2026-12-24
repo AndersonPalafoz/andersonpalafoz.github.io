@@ -31,7 +31,7 @@ export default async function ProfessorCoursesPage() {
               <h1 className="mt-2 flex flex-wrap items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl"><BookOpen className="shrink-0 text-primary" size={32} aria-hidden="true" /> Meus cursos</h1>
               <p className="mt-2 max-w-2xl text-base leading-6 text-muted-foreground dark:text-muted-foreground">Crie e acompanhe cursos sob sua responsabilidade. O status, a lixeira e as ações permanecem restritos aos seus próprios cursos.</p>
             </div>
-            <span className="self-start rounded-lg border border-border bg-muted px-3 py-2 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300 sm:self-auto">{courses.length} curso(s) no seu escopo</span>
+            <span className="self-start rounded-lg border border-border bg-muted px-3 py-2 text-xs font-bold text-primary dark:border-border dark:bg-card dark:text-brand-300 sm:self-auto">{courses.length} {courses.length === 1 ? "curso" : "cursos"} no seu escopo</span>
           </div>
         </header>
         <TeacherCourseStudio initialCourses={courses.map((course) => ({ id: course.id, title: course.title, level: course.level, category: course.category, modules: course.modules ?? 0, isFree: course.isFree ?? true, price: Number(course.price ?? 0) }))} />

@@ -205,7 +205,10 @@ export default function AdminCursos() {
     try {
       setDeletingCourse(true);
       const response = await fetch(`/api/admin/courses?id=${id}&permanent=true`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Falha ao excluir permanentemente.");
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Falha ao excluir permanentemente.");
+      }
       toast.success("Curso excluído permanentemente do sistema.");
       setTrashCourseToPermanentDelete(null);
       fetchTrash();
@@ -247,6 +250,9 @@ export default function AdminCursos() {
   }, [courses, levelFilter, typeFilter, modalityFilter, purposeFilter, searchTerm]);
 
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
+  // Contagens devolvidas pelo servidor (409) quando o curso tem aluno:
+  // o modal mostra o impacto e só então libera o "mover mesmo assim".
+  const [deleteImpact, setDeleteImpact] = useState<{ activeEnrollments: number; completedEnrollments: number; fulfilledPurchases: number; manualGrants: number; certificates: number } | null>(null);
   const [trashCourseToPermanentDelete, setTrashCourseToPermanentDelete] = useState<Course | null>(null);
   const [showEmptyTrashModal, setShowEmptyTrashModal] = useState(false);
   const [deletingCourse, setDeletingCourse] = useState(false);
@@ -261,7 +267,7 @@ export default function AdminCursos() {
       const res = await fetch("/api/admin/courses/empty-trash", { method: "POST" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Falha ao esvaziar lixeira.");
-      toast.success(`Lixeira esvaziada com sucesso! ${json.count || 0} curso(s) excluído(s).`);
+      toast.success(`Lixeira esvaziada: ${json.count || 0} curso(s) excluído(s).${Array.isArray(json.skipped) && json.skipped.length > 0 ? ` ${json.skipped.length} curso(s) com matrícula/compra/certificado foram mantidos na lixeira.` : ""}`);
       setShowEmptyTrashModal(false);
       setSelectedTrashIds([]);
       fetchCourses();
@@ -274,17 +280,24 @@ export default function AdminCursos() {
     }
   };
 
-  const confirmDeleteCourse = async () => {
+  const confirmDeleteCourse = async (confirmImpact = false) => {
     if (!courseToDelete) return;
     try {
       setDeletingCourse(true);
-      const response = await fetch(`/api/admin/courses?id=${courseToDelete.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/admin/courses?id=${courseToDelete.id}${confirmImpact ? "&confirmImpact=true" : ""}`, { method: "DELETE" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (data.code === "COURSE_TRASH_CONFIRM_IMPACT" && data.impact) {
+          // Não é erro final: mostra as contagens no modal e espera a
+          // confirmação reforçada ("Mover mesmo assim").
+          setDeleteImpact(data.impact);
+          return;
+        }
         const details = describeHttpError(response.status, data.error);
         setErrorDetails(details);
         throw new Error(details.message);
       }
+      setDeleteImpact(null);
       const deletedId = courseToDelete.id;
       setCourses(courses.filter((c) => c.id !== deletedId));
       setErrorDetails(null);
@@ -1138,7 +1151,7 @@ export default function AdminCursos() {
                         <Edit2 size={14} /> Editar
                       </button>
                       <button
-                        onClick={() => setCourseToDelete(course)}
+                        onClick={() => { setDeleteImpact(null); setCourseToDelete(course); }}
                         className="px-4 py-2 rounded-lg bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary/15 dark:text-brand-300 font-semibold text-xs transition flex items-center gap-1.5"
                       >
                         <Trash2 size={14} /> Excluir
@@ -1300,18 +1313,31 @@ export default function AdminCursos() {
                 <Trash2 size={24} />
               </div>
               <div>
-                <h2 id="delete-course-title" className="text-lg font-bold text-foreground">Excluir curso permanentemente?</h2>
-                <p className="text-xs text-muted-foreground">Esta ação não pode ser desfeita.</p>
+                <h2 id="delete-course-title" className="text-lg font-bold text-foreground">Mover curso para a lixeira?</h2>
+                <p className="text-base text-muted-foreground">Dá para restaurar na aba Lixeira. A exclusão definitiva é outra ação, lá dentro.</p>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Você está prestes a excluir o curso <strong className="text-foreground">{courseToDelete.title}</strong>. Todos os módulos, aulas e registros associados também serão removidos do sistema.
+            <p className="text-base text-muted-foreground leading-relaxed">
+              O curso <strong className="text-foreground">{courseToDelete.title}</strong> sai do catálogo e <strong className="text-foreground">quem está matriculado perde o acesso</strong> enquanto ele estiver na lixeira. Módulos, aulas e registros ficam guardados e voltam se você restaurar.
             </p>
+            {deleteImpact && (
+              <div role="alert" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-base leading-relaxed text-foreground">
+                <p className="font-black">Este curso tem aluno vinculado:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {deleteImpact.activeEnrollments > 0 && <li>{deleteImpact.activeEnrollments} matrícula(s) ativa(s)</li>}
+                  {deleteImpact.completedEnrollments > 0 && <li>{deleteImpact.completedEnrollments} matrícula(s) concluída(s)</li>}
+                  {deleteImpact.fulfilledPurchases > 0 && <li>{deleteImpact.fulfilledPurchases} compra(s) paga(s) no Stripe</li>}
+                  {deleteImpact.manualGrants > 0 && <li>{deleteImpact.manualGrants} cortesia(s) liberada(s)</li>}
+                  {deleteImpact.certificates > 0 && <li>{deleteImpact.certificates} certificado(s) emitido(s)</li>}
+                </ul>
+                <p className="mt-2">Mover para a lixeira não apaga compra nem certificado, mas corta o acesso na hora. A exclusão definitiva fica bloqueada enquanto esses vínculos existirem.</p>
+              </div>
+            )}
             <div className="flex flex-col-reverse gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 disabled={deletingCourse}
-                onClick={() => setCourseToDelete(null)}
+                onClick={() => { setCourseToDelete(null); setDeleteImpact(null); }}
                 className="min-h-11 rounded-lg border border-border px-4 py-2.5 text-base font-bold text-foreground hover:bg-muted/60 transition disabled:opacity-50"
               >
                 Cancelar
@@ -1319,11 +1345,11 @@ export default function AdminCursos() {
               <button
                 type="button"
                 disabled={deletingCourse}
-                onClick={confirmDeleteCourse}
+                onClick={() => void confirmDeleteCourse(Boolean(deleteImpact))}
                 className="btn-destructive min-h-11 px-5 py-2.5 text-base font-bold disabled:opacity-50"
               >
                 {deletingCourse && <Loader2 className="animate-spin" size={14} />}
-                {deletingCourse ? "Excluindo..." : "Sim, excluir curso"}
+                {deletingCourse ? "Movendo..." : deleteImpact ? "Mover mesmo assim" : "Mover para a lixeira"}
               </button>
             </div>
           </div>

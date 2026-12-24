@@ -48,8 +48,10 @@ import {
 /**
  * Agregação da ficha única no servidor. Permissão fail-closed: admin vê
  * tudo; professor só o que tem vínculo explícito (oferta dono/atribuído,
- * turma externa dono/atribuído, aluno com teacherId dele ou solicitação
- * pendente — mesmo alcance da lista de alunos já publicada).
+ * turma externa dono/atribuído ou aluno com teacherId dele). Solicitação
+ * pendente sem vínculo NÃO entra para professor qualquer (M2): quem vê
+ * pendente é admin (quem aprova) ou o professor responsável (teacherId);
+ * pendente já matriculado numa turma do professor entra pela matrícula.
  * Sem migration: a unificação é de leitura, sobre as tabelas existentes.
  */
 
@@ -313,8 +315,7 @@ export async function loadStudentRecords(): Promise<{
   }
   for (const enrollment of enrollmentRows) union.add(nodeOf.user(enrollment.userId));
   for (const user of visibleUsers) {
-    const standalone =
-      isAdmin || user.teacherId === actorId || (user.requestedRole === "student" && user.approvalStatus === "pending");
+    const standalone = isAdmin || user.teacherId === actorId;
     if (standalone) union.add(nodeOf.user(user.id));
     const identity = emailNameIdentity(user.email, user.name);
     if (identity && (standalone || offerStudents.some((s) => s.userId === user.id) || externalStudentRows.some((s) => s.userId === user.id))) {
@@ -341,8 +342,7 @@ export async function loadStudentRecords(): Promise<{
   for (const student of externalStudentRows) bucketFor(nodeOf.external(student.id)).externalIds.add(student.id);
   for (const enrollment of enrollmentRows) bucketFor(nodeOf.user(enrollment.userId)).userIds.add(enrollment.userId);
   for (const user of visibleUsers) {
-    const standalone =
-      isAdmin || user.teacherId === actorId || (user.requestedRole === "student" && user.approvalStatus === "pending");
+    const standalone = isAdmin || user.teacherId === actorId;
     if (standalone) bucketFor(nodeOf.user(user.id)).userIds.add(user.id);
   }
   // Vínculos declarados nas matrículas também identificam a conta.

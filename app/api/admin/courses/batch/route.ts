@@ -4,6 +4,7 @@ import { requireAdmin, canManageCourse } from "@/lib/admin-auth";
 import { db, restoreCourse, softDeleteCourse, deleteCourse } from "@/lib/db";
 import { adminActivityLogs, courses } from "@/drizzle/schema";
 import { inArray } from "drizzle-orm";
+import { describeCourseDeletionImpact, getCourseDeletionImpact } from "@/lib/course-deletion-impact";
 
 const VALID_ACTIONS = ["restore", "permanent_delete", "soft_delete"] as const;
 const MAX_BATCH_COURSES = 100;
@@ -46,6 +47,27 @@ export async function POST(request: NextRequest) {
     }
     if (action === "permanent_delete" && targets.some((course) => !course.deletedAt)) {
       return NextResponse.json({ error: "Exclua o curso logicamente primeiro (ele precisa estar na lixeira) antes de excluir definitivamente." }, { status: 400 });
+    }
+    // Lote não contorna a guarda da exclusão individual: definitiva com
+    // matrícula/compra/cortesia/certificado é recusada inteira, e mandar
+    // para a lixeira em lote exige a mesma confirmação reforçada.
+    if (action !== "restore") {
+      const blocked: string[] = [];
+      for (const id of ids) {
+        const impact = await getCourseDeletionImpact(id);
+        if (impact.total > 0) blocked.push(`curso ${id}: ${describeCourseDeletionImpact(impact)}`);
+      }
+      if (blocked.length > 0 && (action === "permanent_delete" || body?.confirmImpact !== true)) {
+        return NextResponse.json(
+          {
+            error: action === "permanent_delete"
+              ? `Exclusão definitiva bloqueada (${blocked.join("; ")}). Mantenha na lixeira ou resolva os vínculos antes.`
+              : `Confirme o impacto antes de mover para a lixeira (${blocked.join("; ")}). Quem está matriculado perde o acesso enquanto estiver na lixeira.`,
+            code: action === "permanent_delete" ? "COURSE_DELETE_BLOCKED_BY_ENROLLMENTS" : "COURSE_TRASH_CONFIRM_IMPACT",
+          },
+          { status: 409 },
+        );
+      }
     }
     for (const id of ids) {
       if (!(await canManageCourse(admin, id))) {

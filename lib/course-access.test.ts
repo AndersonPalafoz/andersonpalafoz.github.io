@@ -8,12 +8,13 @@ vi.mock("@/lib/db", () => ({
       manualAccessGrants: { findFirst: vi.fn() },
       courseOffers: { findMany: vi.fn() },
       courseOfferStudents: { findFirst: vi.fn() },
+      courseOfferTeacherAssignments: { findMany: vi.fn() },
     },
   },
 }));
 
 import { db } from "@/lib/db";
-import { hasCourseContentAccess, hasCourseEnrollmentAccess, hasCourseProgressAccess, isCourseFree } from "./course-access";
+import { getTeacherManagedCourseIds, hasCourseContentAccess, hasCourseEnrollmentAccess, hasCourseProgressAccess, isCourseFree } from "./course-access";
 
 // Fase 2B expandida: regra de acesso a curso (fundação dos cursos) sem teste
 // direto. Banco é mock: nenhum dado real, nenhuma conexão.
@@ -25,6 +26,7 @@ const gratuito = { id: 4, isFree: true, price: "0", deletedAt: null };
 beforeEach(() => {
   for (const tabela of Object.values(query)) for (const fn of Object.values(tabela)) fn.mockReset().mockResolvedValue(undefined);
   query.courseOffers.findMany.mockResolvedValue([]);
+  query.courseOfferTeacherAssignments.findMany.mockResolvedValue([]);
 });
 
 describe("isCourseFree", () => {
@@ -49,11 +51,51 @@ describe("acesso ao conteúdo", () => {
     await expect(hasCourseContentAccess({ ...aluno, deletedAt: new Date() }, pago)).resolves.toBe(false);
   });
 
-  it("papéis privilegiados aprovados acessam sem matrícula", async () => {
-    for (const role of ["admin", "super_admin", "professor"]) {
+  it("só admin/superadmin acessam sem matrícula; professor não é privilegiado (A5)", async () => {
+    for (const role of ["admin", "super_admin"]) {
       await expect(hasCourseEnrollmentAccess({ ...aluno, role }, pago), role).resolves.toBe(true);
     }
     expect(query.enrollments.findFirst).not.toHaveBeenCalled();
+
+    // Professor sem vínculo explícito com o curso pago: negado (fail closed).
+    await expect(hasCourseEnrollmentAccess({ ...aluno, role: "professor" }, pago)).resolves.toBe(false);
+    await expect(hasCourseContentAccess({ ...aluno, role: "professor" }, pago)).resolves.toBe(false);
+  });
+
+  it("professor com vínculo explícito (dono ou atribuído de oferta) acessa o curso", async () => {
+    const professor = { ...aluno, role: "professor" };
+    // Dono de oferta do curso pago (id 3).
+    query.courseOffers.findMany.mockResolvedValue([{ id: 9, courseId: 3 }]);
+    await expect(hasCourseEnrollmentAccess(professor, pago)).resolves.toBe(true);
+
+    // Atribuído a oferta do curso: primeira chamada (dono) vazia, segunda
+    // (ofertas atribuídas) devolve o curso.
+    query.courseOffers.findMany
+      .mockReset()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ courseId: 3 }]);
+    query.courseOfferTeacherAssignments.findMany.mockResolvedValue([{ offerId: 9 }]);
+    await expect(hasCourseEnrollmentAccess(professor, pago)).resolves.toBe(true);
+
+    // Vínculo em OUTRO curso não libera este.
+    query.courseOffers.findMany.mockReset().mockResolvedValue([{ id: 10, courseId: 99 }]);
+    query.courseOfferTeacherAssignments.findMany.mockResolvedValue([]);
+    await expect(hasCourseEnrollmentAccess(professor, pago)).resolves.toBe(false);
+  });
+
+  it("professor sem vínculo ainda entra como aluno se matriculado", async () => {
+    query.enrollments.findFirst.mockResolvedValue({ id: 1, status: "active" });
+    await expect(hasCourseEnrollmentAccess({ ...aluno, role: "professor" }, pago)).resolves.toBe(true);
+  });
+
+  it("getTeacherManagedCourseIds junta dono e atribuído, sem duplicar; id inválido é vazio", async () => {
+    query.courseOffers.findMany
+      .mockReset()
+      .mockResolvedValueOnce([{ id: 9, courseId: 3 }, { id: 10, courseId: 4 }])
+      .mockResolvedValueOnce([{ courseId: 4 }, { courseId: 5 }]);
+    query.courseOfferTeacherAssignments.findMany.mockResolvedValue([{ offerId: 10 }, { offerId: 11 }]);
+    await expect(getTeacherManagedCourseIds(7)).resolves.toEqual([3, 4, 5]);
+    await expect(getTeacherManagedCourseIds(0)).resolves.toEqual([]);
   });
 
   it("matrícula ativa/concluída, compra cumprida ou liberação manual liberam", async () => {
