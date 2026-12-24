@@ -43,6 +43,7 @@ const CATEGORY_META: Record<string, { label: string; description: string; tone: 
   academic: { label: "Acadêmica", description: "Evidência ligada ao desenvolvimento de uma competência.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
   achievement: { label: "Conquista", description: "Marco relevante alcançado no percurso do aluno.", tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200" },
   streak: { label: "Constância", description: "Regularidade e compromisso contínuo com os estudos.", tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100" },
+  mastery: { label: "Domínio", description: "Consolidação mensurável: curso concluído, certificado ou volume de prática.", tone: "border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-200" },
 };
 
 const ICON_OPTIONS = ["🏅", "🌟", "🚀", "🧠", "✍️", "🎧", "🗣️", "🤝"];

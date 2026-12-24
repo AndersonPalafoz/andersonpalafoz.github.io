@@ -11,6 +11,7 @@ import {
   sanitizeReadingForStudent,
 } from "@/lib/reading";
 import { activities, courses, userActivityProgress } from "@/drizzle/schema";
+import { awardEligibleMedals } from "@/lib/medal-evaluate";
 
 /**
  * Reading interativo (Fase 3, sem migração): atividade existente com
@@ -115,7 +116,9 @@ export async function POST(
     });
   }
 
-  return NextResponse.json(grade, {
-    headers: { "Cache-Control": "private, no-store" },
-  });
+  const awardedMedals = await awardEligibleMedals(user.id);
+  return NextResponse.json(
+    { ...grade, awardedMedals },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

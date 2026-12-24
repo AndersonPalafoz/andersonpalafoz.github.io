@@ -150,6 +150,9 @@ export async function checkAndAwardStreakBonus(userId: number): Promise<{ streak
   if (currentStreak >= 7) { // reavalia sempre: marco antigo/revogação não pode travar a medalha
     await awardMedalIfEligible({ userId, medalCode: "constancia-na-trilha" });
   }
+  if (currentStreak >= 30) {
+    await awardMedalIfEligible({ userId, medalCode: "constancia-de-um-mes" });
+  }
   // streakDays guarda o maior marco já verificado/premiado (nunca regride):
   // regredir permitiria premiar o mesmo marco de novo após uma pausa.
   // A sequência ATUAL é sempre recalculada das datas (calculateStreakDays).

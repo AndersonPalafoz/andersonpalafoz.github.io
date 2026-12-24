@@ -5,14 +5,15 @@ import { resolve } from "node:path";
 const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), "utf8");
 
 describe("integração dos pilotos de medalhas", () => {
-  it("concede os pilotos nos fluxos de aula e speaking", () => {
+  it("concede nos fluxos de aula e speaking pelo avaliador central", () => {
     const lessonRoute = read("app/api/lessons/[id]/progress/route.ts");
     const speakingRoute = read("app/api/speaking/attempts/route.ts");
-    expect(lessonRoute).toContain('medalCode: "primeiro-passo"');
-    expect(lessonRoute).toContain('medalCode: "trilha-iniciada"');
-    expect(speakingRoute).toContain('medalCode: "voz-em-pratica"');
-    expect(lessonRoute).toContain("awardMedalIfEligible");
-    expect(speakingRoute).toContain("awardMedalIfEligible");
+    const triggers = read("lib/medal-triggers.ts");
+    expect(lessonRoute).toContain("awardEligibleMedals");
+    expect(speakingRoute).toContain("awardEligibleMedals");
+    for (const code of ["primeiro-passo", "trilha-iniciada", "voz-em-pratica"]) {
+      expect(triggers).toContain(`"${code}"`);
+    }
   });
 
   it("exige justificativa nas concessões manuais", () => {
@@ -65,10 +66,20 @@ describe("gatilhos e celebração (correção 24/12)", () => {
   it("liga Voz Confiante e Escuta em Prática por atividades distintas", () => {
     const speakingRoute = read("app/api/speaking/attempts/route.ts");
     const activityRoute = read("app/api/activities/[id]/progress/route.ts");
-    expect(speakingRoute).toContain('medalCode: "voz-confiante"');
-    expect(speakingRoute).toContain("selectDistinct");
-    expect(activityRoute).toContain('medalCode: "escuta-em-pratica"');
+    const counts = read("lib/medal-counts.ts");
+    const triggers = read("lib/medal-triggers.ts");
+    expect(speakingRoute).toContain("awardEligibleMedals");
+    expect(activityRoute).toContain("awardEligibleMedals");
     expect(activityRoute).toContain("awardedMedals");
+    expect(counts).toContain("selectDistinct");
+    expect(triggers).toContain('"voz-confiante": 3');
+    expect(triggers).toContain('"escuta-em-pratica": 3');
+  });
+
+  it("writing e reading também celebram medalha no evento", () => {
+    expect(read("app/api/writing/attempts/route.ts")).toContain("awardEligibleMedals");
+    expect(read("app/api/activities/[id]/reading/route.ts")).toContain("awardEligibleMedals");
+    expect(read("app/api/user/medals/route.ts")).toContain("newlyAwarded");
   });
 
   it("celebra na tela da aula e reduz o polling", () => {

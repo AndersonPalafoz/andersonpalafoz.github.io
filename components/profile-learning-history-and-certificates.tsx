@@ -111,14 +111,14 @@ export function ProfileLearningHistoryAndCertificates() {
               <h3 className="font-bold text-foreground text-base">
                 Histórico de Aprendizado
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Cursos matriculados, andamento e progresso geral
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/meus-cursos"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline dark:text-brand-300"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-base font-bold text-primary hover:underline dark:text-brand-300"
           >
             Ver todos <ArrowRight size={14} />
           </Link>
@@ -133,10 +133,10 @@ export function ProfileLearningHistoryAndCertificates() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h4 className="break-words font-bold text-foreground text-sm">
+                    <h4 className="break-words font-bold text-foreground text-base">
                       {enrol.course?.title}
                     </h4>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-base text-muted-foreground">
                       Nível:{" "}
                       <span className="font-semibold text-foreground">
                         {enrol.course?.level || "Geral"}
@@ -144,7 +144,7 @@ export function ProfileLearningHistoryAndCertificates() {
                     </p>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-base font-bold ${
                       enrol.progress >= 100
                         ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300"
                         : "bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-200"
@@ -170,12 +170,12 @@ export function ProfileLearningHistoryAndCertificates() {
         ) : (
           <div className="text-center py-8 bg-muted/60 rounded-xl border border-dashed border-border">
             <BookOpen className="mx-auto text-muted-foreground mb-2" size={32} />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               Você ainda não se matriculou em nenhum curso.
             </p>
             <Link
               href="/cursos"
-              className="mt-3 inline-flex min-h-11 items-center bg-primary text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-primary/90 transition"
+              className="mt-3 inline-flex min-h-11 items-center bg-primary text-white text-base font-bold px-4 py-2 rounded-full hover:bg-primary/90 transition"
             >
               Explorar Cursos
             </Link>
@@ -194,14 +194,14 @@ export function ProfileLearningHistoryAndCertificates() {
               <h3 className="font-bold text-foreground text-base">
                 Certificados e Conquistas
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Seu certificado é gerado automaticamente ao concluir o curso
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/certificados"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline dark:text-brand-300"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-base font-bold text-primary hover:underline dark:text-brand-300"
           >
             Galeria completa <ArrowRight size={14} />
           </Link>
@@ -216,11 +216,11 @@ export function ProfileLearningHistoryAndCertificates() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="break-words font-bold text-foreground text-sm">
+                    <h4 className="break-words font-bold text-foreground text-base">
                       {cert.course?.title || "Curso não registrado"}
                     </h4>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-base text-muted-foreground">
                     Concluído em{" "}
                     {new Date(cert.issuedAt).toLocaleDateString("pt-BR")}
                   </p>
@@ -238,7 +238,7 @@ export function ProfileLearningHistoryAndCertificates() {
                       <Download size={16} /> Baixar PDF
                     </a>
                   ) : (
-                    <span className="text-center text-xs italic text-muted-foreground">
+                    <span className="text-center text-base italic text-muted-foreground">
                       PDF não encontrado neste registro
                     </span>
                   )}
@@ -256,7 +256,7 @@ export function ProfileLearningHistoryAndCertificates() {
         ) : (
           <div className="text-center py-8 bg-muted/60 rounded-xl border border-dashed border-border">
             <Award className="mx-auto text-muted-foreground mb-2" size={32} />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               Nenhum certificado emitido ainda. Conclua os módulos para
               conquistar o seu!
             </p>

@@ -92,6 +92,29 @@ export function ProfileForm({
     };
   }, []);
 
+  // CPF revelado volta a mascarar sozinho.
+  useEffect(() => {
+    if (!cpfRevealed || !cpf) return;
+    const timer = window.setTimeout(() => setCpfRevealed(false), 30000);
+    return () => window.clearTimeout(timer);
+  }, [cpfRevealed, cpf]);
+
+  const dirty = name !== initialName || socialName !== initialSocialName ||
+    phone !== formatPhone(initialPhone) || location !== initialLocation || bio !== initialBio || cpfTouched;
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const resetForm = () => {
+    setName(initialName); setSocialName(initialSocialName); setCpf(formatCpf(initialCpf));
+    setCpfTouched(false); setCpfRevealed(!initialCpf); setPhone(formatPhone(initialPhone));
+    setLocation(initialLocation); setBio(initialBio); setFeedback(null); setCpfError(null);
+  };
+
   const handleAvatarSelect = (file: File | undefined) => {
     setAvatarError(null);
     setFeedback(null);
@@ -146,6 +169,7 @@ export function ProfileForm({
   };
 
   const handleRemoveAvatar = async () => {
+    if (!window.confirm("Remover sua foto de perfil?")) return;
     setAvatarError(null);
     setFeedback(null);
     try {
@@ -188,7 +212,7 @@ export function ProfileForm({
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || "Falha ao salvar");
       }
-      setFeedback({ type: "success", text: "Perfil atualizado com sucesso." });
+      setCpfTouched(false); setCpfRevealed(false); setFeedback({ type: "success", text: "Perfil atualizado com sucesso." });
       router.refresh();
     } catch (err) {
       setFeedback({
@@ -238,6 +262,9 @@ export function ProfileForm({
                 <button type="button" onClick={() => void handleRemoveAvatar()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-base font-semibold text-foreground transition hover:border-[#B5121B] hover:text-[#B5121B]">
                   Remover foto
                 </button>
+              )}
+              {avatarFile && (
+                <button type="button" onClick={() => { setAvatarFile(null); setAvatarPreview(avatarUrl); if (fileInputRef.current) fileInputRef.current.value = ""; }} className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 py-2.5 text-base font-semibold text-foreground">Cancelar foto</button>
               )}
               {avatarFile && (
                 <button
@@ -298,10 +325,14 @@ export function ProfileForm({
 
         {feedback && <p className={feedback.type === "success" ? "text-base font-medium text-success-700 dark:text-success-300" : "text-base font-medium text-primary dark:text-brand-300"} role={feedback.type === "success" ? "status" : "alert"}>{feedback.text}</p>}
 
-        <button type="submit" disabled={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-50 sm:w-auto">
-          {saving && <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />}
-          {saving ? "Salvando..." : "Salvar Alterações"}
-        </button>
+        <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center">
+          <p aria-live="polite" className="min-w-0 flex-1 text-base font-semibold text-muted-foreground">{dirty ? "Você tem alterações não salvas." : "Nenhuma alteração pendente."}</p>
+          {dirty && <button type="button" onClick={resetForm} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-5 py-2.5 text-base font-bold text-foreground">Desfazer</button>}
+          <button type="submit" disabled={saving || !dirty} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-6 py-2.5 text-base font-black text-white transition hover:bg-[#8F0E15] disabled:cursor-not-allowed disabled:opacity-50">
+            {saving && <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />}
+            {saving ? "Salvando..." : "Salvar alterações"}
+          </button>
+        </div>
       </form>
     </div>
   );

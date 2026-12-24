@@ -5,6 +5,7 @@ import { activities, courses, userActivityProgress, writingAttempts } from "@/dr
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { awardEligibleMedals } from "@/lib/medal-evaluate";
 import {
   countWords,
   parseWritingPromptConfig,
@@ -167,7 +168,8 @@ export async function POST(request: NextRequest) {
       return created;
     });
 
-    return NextResponse.json({ success: true, attempt }, noStore);
+    const awardedMedals = await awardEligibleMedals(auth.user.id);
+    return NextResponse.json({ success: true, attempt, awardedMedals }, noStore);
   } catch (error) {
     console.error("Error submitting writing attempt:", error);
     return NextResponse.json({ error: "Não foi possível entregar o texto." }, { status: 500 });

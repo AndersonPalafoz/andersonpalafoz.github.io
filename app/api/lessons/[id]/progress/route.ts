@@ -9,7 +9,7 @@ import { activities, courses, eventLogs, lessonProgress, lessons, modules, speak
 import { evaluateEvidence, parseEvidenceConfig } from "@/lib/esa";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
-import { awardMedalIfEligible } from "@/lib/medal-awards";
+import { awardEligibleMedals } from "@/lib/medal-evaluate";
 
 export async function POST(
   request: Request,
@@ -121,29 +121,6 @@ export async function POST(
       });
     }
 
-    let awardedMedals: string[] = [];
-    if (completed) {
-      const lessonModule = lessonModuleForAccess;
-      if (lessonModule) {
-        const courseModules = await db.select({ id: modules.id }).from(modules).where(eq(modules.courseId, lessonModule.courseId));
-        const courseModuleIds = courseModules.map((row) => row.id);
-        const courseLessons = courseModuleIds.length
-          ? await db.select({ id: lessons.id }).from(lessons).where(inArray(lessons.moduleId, courseModuleIds))
-          : [];
-        const completedLessons = await db.select({ id: lessonProgress.id })
-          .from(lessonProgress)
-          .where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.completed, 1), inArray(lessonProgress.lessonId, courseLessons.map((row) => row.id))));
-        if (completedLessons.length >= 1) {
-          const firstStep = await awardMedalIfEligible({ userId, medalCode: "primeiro-passo" });
-          if (firstStep.awarded) awardedMedals.push(firstStep.medal.medalCode);
-        }
-        if (courseLessons.length > 0 && completedLessons.length / courseLessons.length >= 0.25) {
-          const started = await awardMedalIfEligible({ userId, medalCode: "trilha-iniciada" });
-          if (started.awarded) awardedMedals.push(started.medal.medalCode);
-        }
-      }
-    }
-
     let certificate = null;
     if (completed) {
       const lessonModule = lessonModuleForAccess;
@@ -162,6 +139,9 @@ export async function POST(
           downloadUrl: `/api/certificates/${certificate.id}/download`,
         }
       : null;
+    // Avaliador central depois do certificado: metade/curso concluído e
+    // conquista certificada entram na mesma celebração.
+    const awardedMedals = completed ? await awardEligibleMedals(userId) : [];
     return NextResponse.json({ success: true, certificate: safeCertificate, pointsAwarded, awardedMedals });
   } catch (error) {
     console.error("Error updating lesson progress:", error);
