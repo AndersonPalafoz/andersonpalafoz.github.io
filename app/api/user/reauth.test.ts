@@ -46,7 +46,10 @@ describe("reautenticação em exportar/excluir (M11)", () => {
     vi.clearAllMocks();
     mocks.allowLimitedRequest.mockResolvedValue(true);
     mocks.getServerSession.mockResolvedValue({ user: { email: passwordUser.email } });
-    mocks.requireApprovedUser.mockResolvedValue({ user: passwordUser });
+    mocks.requireApprovedUser.mockResolvedValue({
+      user: passwordUser,
+      session: { user: { email: passwordUser.email, provider: "credentials" } },
+    });
   });
 
   it("exportar sem a senha atual é recusado mesmo com sessão aprovada", async () => {
@@ -65,6 +68,32 @@ describe("reautenticação em exportar/excluir (M11)", () => {
     expect(response.status).toBe(403);
     expect((await response.json()).code).toBe("reauth_required");
     expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("conta só-Google sem reauth recente não exporta nem exclui só com a sessão", async () => {
+    const googleUser = { ...passwordUser, passwordHash: null };
+    mocks.requireApprovedUser.mockResolvedValue({
+      user: googleUser,
+      session: { user: { email: googleUser.email, provider: "google" } },
+    });
+    const exportResponse = await exportPost(jsonRequest({}));
+    expect(exportResponse.status).toBe(403);
+    expect((await exportResponse.json()).code).toBe("google_reauth_required");
+    const deleteResponse = await deletePost(jsonRequest({ confirm: "EXCLUIR" }));
+    expect(deleteResponse.status).toBe(403);
+    expect((await deleteResponse.json()).code).toBe("google_reauth_required");
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("conta só-Google com reauth expirada continua recusada", async () => {
+    const googleUser = { ...passwordUser, passwordHash: null };
+    mocks.requireApprovedUser.mockResolvedValue({
+      user: googleUser,
+      session: { user: { email: googleUser.email, provider: "google", reauthAt: Date.now() - 11 * 60_000 } },
+    });
+    const response = await exportPost(jsonRequest({}));
+    expect(response.status).toBe(403);
+    expect((await response.json()).code).toBe("google_reauth_required");
   });
 
   it("excluir com corpo gigante é cortado pelo limite (M7)", async () => {

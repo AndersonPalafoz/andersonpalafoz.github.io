@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { readLimitedJsonObject, stringField } from "@/lib/api-body";
-import { verifyPassword } from "@/lib/password";
+import { checkSensitiveReauth } from "@/lib/reauth";
 import {
   certificates,
   enrollments,
@@ -22,10 +22,10 @@ export const dynamic = "force-dynamic";
 /**
  * Exportação dos dados da própria conta (autoatendimento de privacidade).
  * Só a conta autenticada, sem hash de senha, sem URLs assinadas de áudio e
- * sem dados de terceiros. Conta com senha exige a senha atual
- * (reautenticação): sessão aberta sozinha não baixa CPF/telefone/
- * transcrições. Conta só-Google/sem senha segue só com a sessão até
- * existir fluxo próprio de reautenticação (gate registrado).
+ * sem dados de terceiros. Exige reautenticação recente (lib/reauth.ts):
+ * senha atual ou login Google recente com senha digitada de novo
+ * (prompt=login+max_age=0). Sessão aberta sozinha não baixa
+ * CPF/telefone/transcrições, inclusive em conta só-Google.
  */
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
@@ -35,16 +35,27 @@ export async function POST(request: Request) {
   const user = auth.user;
   const parsed = await readLimitedJsonObject(request, 4096).catch(() => null);
   const currentPassword = parsed?.ok ? stringField(parsed.value, "currentPassword") : "";
-  if (user.passwordHash) {
+  if (user.passwordHash && currentPassword) {
     if (!(await allowLimitedRequest("user-reauth", String(user.id), 10))) {
       return NextResponse.json({ error: "Muitas tentativas. Tente novamente mais tarde." }, { status: 429, headers: { "Cache-Control": "private, no-store" } });
     }
-    if (!currentPassword || !verifyPassword(currentPassword, user.passwordHash)) {
-      return NextResponse.json(
-        { error: "Informe sua senha atual para baixar seus dados.", code: "reauth_required" },
-        { status: 403, headers: { "Cache-Control": "private, no-store" } },
-      );
-    }
+  }
+  const reauth = checkSensitiveReauth({
+    passwordHash: user.passwordHash,
+    currentPassword,
+    provider: auth.session.user.provider,
+    reauthAt: auth.session.user.reauthAt,
+  });
+  if (!reauth.ok) {
+    return NextResponse.json(
+      {
+        error: reauth.code === "google_reauth_required"
+          ? "Confirme sua identidade com o Google para baixar seus dados."
+          : "Informe sua senha atual ou confirme com o Google para baixar seus dados.",
+        code: reauth.code,
+      },
+      { status: 403, headers: { "Cache-Control": "private, no-store" } },
+    );
   }
   if (!(await allowLimitedRequest("user-data-export", String(user.id), 5))) {
     return NextResponse.json({ error: "Muitas exportações em pouco tempo. Tente novamente mais tarde." }, { status: 429, headers: { "Cache-Control": "private, no-store" } });

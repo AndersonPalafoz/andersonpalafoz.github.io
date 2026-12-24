@@ -116,6 +116,27 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 
 /**
+ * Convite de professor (migração 0100; runtime também garante a tabela de
+ * forma idempotente em lib/teacher-invite.ts). Só concede o papel
+ * `professor` no aceite autenticado com o mesmo e-mail; token guardado
+ * apenas como SHA-256, expira em 7 dias, uso único e revogável.
+ */
+export const teacherInvites = pgTable("teacher_invites", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 320 }).notNull(),
+  name: varchar("name", { length: 180 }).notNull(),
+  tokenHash: varchar("tokenHash", { length: 128 }).notNull().unique(),
+  invitedByEmail: varchar("invitedByEmail", { length: 320 }).notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  acceptedAt: timestamp("acceptedAt"),
+  acceptedUserId: integer("acceptedUserId").references(() => users.id, { onDelete: "set null" }),
+  revokedAt: timestamp("revokedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type TeacherInvite = typeof teacherInvites.$inferSelect;
+
+/**
  * Estado de segurança por usuário, em tabela separada de propósito: coluna
  * nova em `users` quebraria toda consulta completa antes da migração aplicar
  * em produção (foi o que aconteceu com materials.price). `sessionVersion`
