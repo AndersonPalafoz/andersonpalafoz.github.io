@@ -25,6 +25,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 vi.mock("@/lib/stripe", () => ({ getStripe: () => mocks.stripe }));
+vi.mock("@/lib/admin-audit", () => ({ ADMIN_AUDIT_ACTIONS: { CREATE: "create", SOFT_DELETE: "soft_delete" }, logAdminActivity: vi.fn(async () => {}) }));
 vi.mock("@/lib/superadmin-user", () => ({
   requireSuperAdminUser: async () => ({ id: 1, email: "admin@example.com" }),
 }));

@@ -41,9 +41,26 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
   const chartWidth = 720;
   const groupWidth = data.length > 0 ? chartWidth / data.length : chartWidth;
 
+  const chartLabel = `Gráfico de matrículas e cursos criados por mês: ${data.map((item) => `${item.month}, ${item.enrollments} matrícula(s), ${item.coursesCreated || 0} curso(s)`).join("; ")}`;
   return (
-    <div className="w-full min-w-0 py-2" tabIndex={0} role="img" aria-label={`Gráfico de matrículas e cursos criados por mês: ${data.map((item) => `${item.month}, ${item.enrollments} matrícula(s), ${item.coursesCreated || 0} curso(s)`).join("; ")}`}>
-      <div className="min-w-0">
+    <div className="w-full min-w-0 py-2">
+      {/* Celular: lista de barras HTML com texto real a 16px. O SVG de
+          720 unidades encolhia os rótulos para ~7–9px em 320–412px. */}
+      <ul className="monthly-chart-mobile space-y-3 sm:hidden">
+        {data.map((item, index) => (
+          <li key={index} className="min-w-0">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-base font-bold text-foreground">
+              <span className="uppercase">{item.month}</span>
+              <span className="font-semibold text-muted-foreground">{item.enrollments} matrícula(s) · {item.coursesCreated || 0} curso(s)</span>
+            </p>
+            <div aria-hidden="true" className="mt-1.5 space-y-1">
+              <div className="h-3 rounded bg-muted"><div className="h-3 rounded bg-brand-600" style={{ width: `${Math.max(item.enrollments > 0 ? 4 : 0, (item.enrollments / maxValue) * 100)}%` }} /></div>
+              <div className="h-3 rounded bg-muted"><div className="h-3 rounded bg-muted-foreground" style={{ width: `${Math.max((item.coursesCreated || 0) > 0 ? 4 : 0, ((item.coursesCreated || 0) / maxValue) * 100)}%` }} /></div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="monthly-chart-desktop hidden min-w-0 sm:block" role="img" aria-label={chartLabel}>
         <svg viewBox={`0 0 ${chartWidth} ${chartHeight + 40}`} className="block w-full max-w-full h-auto">
           <line x1="0" y1={chartHeight} x2={chartWidth} y2={chartHeight} stroke="currentColor" className="text-border" strokeWidth="1" />
           {data.map((item, index) => {
@@ -86,7 +103,8 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
             );
           })}
         </svg>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-base font-bold text-muted-foreground sm:gap-x-8">
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-base font-bold text-muted-foreground sm:gap-x-8">
           <div className="flex items-center gap-2">
             <span className="w-3.5 h-3.5 rounded-md bg-primary inline-block shadow-xs" /> Matrículas Realizadas
           </div>
@@ -94,7 +112,6 @@ function MonthlyActivityChart({ data }: { data: Stats["monthlyActivity"] }) {
             <span className="w-3.5 h-3.5 rounded-md bg-muted-foreground inline-block shadow-xs" /> Cursos Criados
           </div>
         </div>
-      </div>
     </div>
   );
 }
@@ -280,7 +297,7 @@ export default function AdminDashboardPage() {
               Busca Administrativa Rápida
             </h2>
             <p className="text-base text-muted-foreground">
-              Encontre alunos, professores e registros por nome, CPF ou e-mail instantaneamente.
+              Encontre alunos, professores e cursos por nome, e-mail ou título do curso.
             </p>
             <AdminSearchWidget />
           </div>

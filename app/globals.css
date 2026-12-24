@@ -859,8 +859,10 @@ a, button, input, select, textarea, summary,
     max-width: 100%;
   }
 
+  /* Atalhos do admin em 2 colunas também no celular (A14): 1 coluna
+     empilhava 8 botões e empurrava Atenção abaixo da dobra. */
   .admin-action-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .dashboard-content .snap-x {
@@ -952,7 +954,10 @@ a, button, input, select, textarea, summary,
 }
 
 @media (max-width: 420px) {
-  .admin-action-grid,
+  .admin-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .teacher-action-grid {
     grid-template-columns: minmax(0, 1fr);
   }

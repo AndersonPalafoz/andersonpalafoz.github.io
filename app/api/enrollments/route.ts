@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { notifyStudentAndTeacher } from "@/lib/email";
 import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
+import { projectCourseForLearner } from "@/lib/course-projection";
 
 export async function POST(request: Request) {
   try {
@@ -99,7 +100,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: CLOSED_ENROLLMENT_MESSAGE }, { status: 403 });
       }
     }
-    const isCourseFree = courseRecord.isFree === true;
+    const isCourseFree = courseRecord.isFree === true && Number(courseRecord.price || 0) <= 0;
 
     if (!isCourseFree) {
       const [grant, purchase] = await Promise.all([
@@ -240,9 +241,12 @@ export async function GET() {
       );
     }
 
+    if (user[0].deletedAt || user[0].approvalStatus !== "approved" || user[0].mustChangePassword) {
+      return NextResponse.json({ error: "Conta sem acesso autorizado." }, { status: 403 });
+    }
     const userId = user[0].id;
 
-    // Listar inscrições do usuário
+    // Listar inscrições do usuário (curso projetado: sem Drive/Stripe/redirect)
     const userEnrollments = await db
       .select({
         id: enrollments.id,
@@ -251,7 +255,19 @@ export async function GET() {
         status: enrollments.status,
         enrolledAt: enrollments.enrolledAt,
         completedAt: enrollments.completedAt,
-        course: courses,
+        course: {
+          id: courses.id,
+          title: courses.title,
+          level: courses.level,
+          description: courses.description,
+          category: courses.category,
+          instructor: courses.instructor,
+          modality: courses.modality,
+          isFree: courses.isFree,
+          price: courses.price,
+          imageUrl: courses.imageUrl,
+          courseType: courses.courseType,
+        },
       })
       .from(enrollments)
       .leftJoin(courses, eq(enrollments.courseId, courses.id))
@@ -270,8 +286,9 @@ export async function GET() {
     }
     return NextResponse.json(userEnrollments.map((enrollment) => ({
       ...enrollment,
+      course: projectCourseForLearner(enrollment.course),
       offerIds: offerIdsByCourse.get(enrollment.courseId) ?? [],
-    })));
+    })), { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Erro ao buscar inscrições:", error);
     return NextResponse.json(

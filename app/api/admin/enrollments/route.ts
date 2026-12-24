@@ -15,8 +15,8 @@ function parsePositiveInteger(value: unknown) {
 
 function serializeEnrollment(row: {
   enrollment: typeof enrollments.$inferSelect;
-  student: typeof users.$inferSelect;
-  course: typeof courses.$inferSelect;
+  student: Pick<typeof users.$inferSelect, "id" | "name" | "email" | "approvalStatus">;
+  course: Pick<typeof courses.$inferSelect, "id" | "title" | "level">;
 }) {
   return {
     id: row.enrollment.id,
@@ -68,8 +68,8 @@ export async function GET() {
         .orderBy(courses.title),
       db.select({
         enrollment: enrollments,
-        student: users,
-        course: courses,
+        student: { id: users.id, name: users.name, email: users.email, approvalStatus: users.approvalStatus },
+        course: { id: courses.id, title: courses.title, level: courses.level },
       })
         .from(enrollments)
         .innerJoin(users, eq(enrollments.userId, users.id))
@@ -171,7 +171,11 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Matrícula inválida." }, { status: 400 });
     }
 
-    const row = await db.select({ enrollment: enrollments, student: users, course: courses })
+    const row = await db.select({
+        enrollment: enrollments,
+        student: { id: users.id, name: users.name, email: users.email, approvalStatus: users.approvalStatus },
+        course: { id: courses.id, title: courses.title, level: courses.level },
+      })
       .from(enrollments)
       .innerJoin(users, eq(enrollments.userId, users.id))
       .innerJoin(courses, eq(enrollments.courseId, courses.id))

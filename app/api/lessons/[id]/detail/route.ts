@@ -7,7 +7,7 @@ import { stripReadingAnswersFromMetadata } from "@/lib/reading";
 import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, lessons, materials, lessonProgress, modules, userActivityProgress, users } from "@/drizzle/schema";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
-import { hasCourseContentAccess, hasCourseEnrollmentAccess } from "@/lib/course-access";
+import { getTeacherManagedCourseIds, hasCourseContentAccess, hasCourseEnrollmentAccess } from "@/lib/course-access";
 import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
 import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
 import { stripListeningSecretsFromMetadata } from "@/lib/listening-task";
@@ -52,10 +52,13 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     if (!lessonModule || !course) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });
 
     const isExternalCourse = course?.courseType === 4;
-    // Papel privilegiado vem do papel no banco (resolvido no JWT), nunca
-    // da comparação de e-mail.
-    const isPrivilegedUser = activeUser?.role === "admin" || isSuperAdminRole(activeUser?.role) || activeUser?.role === "professor";
-    let hasExternalCourseAccess = !isExternalCourse || isPrivilegedUser;
+    // N6: professor NÃO é privilegiado por papel, nem em curso externo.
+    // Só admin ou professor com vínculo explícito de gestão neste curso
+    // (dono/atribuído de oferta) lê a aula fora das regras de aluno.
+    const isAdminUser = activeUser?.role === "admin" || isSuperAdminRole(activeUser?.role);
+    const managesCourse = Boolean(activeUser && (isAdminUser ||
+      (activeUser.role === "professor" && (await getTeacherManagedCourseIds(activeUser.id)).includes(course.id))));
+    let hasExternalCourseAccess = !isExternalCourse || managesCourse;
 
     if (isExternalCourse && !hasExternalCourseAccess && activeUser) {
       hasExternalCourseAccess = await hasCourseEnrollmentAccess(
@@ -149,10 +152,10 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         .filter((material) =>
           effectiveAudience(material) === "aluno" ||
           isAdminRole(activeUser?.role) ||
-          (activeUser?.role === "professor" && material.instructorId === activeUser.id),
+          (activeUser?.role === "professor" && (material.instructorId === activeUser.id || managesCourse)),
         )
         .map(({ fileUrl: _fileUrl, ...material }) =>
-          isAdminRole(activeUser?.role) || activeUser?.role === "professor"
+          isAdminRole(activeUser?.role) || (activeUser?.role === "professor" && managesCourse)
             ? material
             : sanitizeForStudent(material as unknown as Record<string, unknown>),
         ),

@@ -18,6 +18,19 @@ describe("painel administrativo em smartphones", () => {
     expect(page.indexOf('id="admin-atencao"')).toBeLessThan(page.indexOf("<AdminSearchWidget />"));
     expect(page.indexOf("<AdminSearchWidget />")).toBeLessThan(page.indexOf("<MonthlyActivityChart"));
     expect(page).not.toContain("min-w-[45rem]");
+    // Gráfico legível no celular: lista HTML, SVG só de sm para cima.
+    expect(page).toContain("monthly-chart-mobile space-y-3 sm:hidden");
+    expect(page).toContain("monthly-chart-desktop hidden min-w-0 sm:block");
+    // Busca não promete CPF (a API não busca CPF; privacidade).
+    expect(page).not.toContain("CPF");
+    expect(page).toContain("nome, e-mail ou título do curso");
+  });
+
+  it("CSS não desfaz as 2 colunas dos atalhos no celular", () => {
+    const globalStyles = read("app/globals.css");
+    expect(globalStyles).toContain(".admin-action-grid {\n    grid-template-columns: repeat(2, minmax(0, 1fr));");
+    expect(globalStyles).not.toMatch(/\.admin-action-grid,?\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+    expect(globalStyles).toContain(".teacher-action-grid {\n    grid-template-columns: minmax(0, 1fr);");
   });
 
   it("mantém pendências densas e o mapa detalhado acessíveis sem excesso visual", () => {

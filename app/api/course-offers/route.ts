@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { courses, users } from "@/drizzle/schema";
 import { db } from "@/lib/db";
-import { requireTeacherOrAdmin } from "@/lib/admin-auth";
-import { createCourseOffer, listCourseOffers } from "@/lib/course-offer-service";
+import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { createCourseOffer, createCourseOfferWithNewCourse, listCourseOffers } from "@/lib/course-offer-service";
+import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { validateCourseOfferDuration } from "@/lib/course-offer-duration";
 import { classifyCourseContext, isCourseContextId } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
+    const newCourseInput = body.newCourse && typeof body.newCourse === "object" ? body.newCourse : null;
     const courseId = Number(body.courseId);
     const offerName = String(body.offerName ?? "").trim();
     const academicTerm = String(body.academicTerm ?? "").trim();
@@ -52,7 +54,12 @@ export async function POST(request: NextRequest) {
     if (institution?.toLowerCase() === "simal") {
       return NextResponse.json({ error: "Turmas SIMAL devem ser criadas na área de turmas externas." }, { status: 400 });
     }
-    if (!Number.isInteger(courseId) || courseId <= 0 || !offerName || !academicTerm) {
+    const newCourseTitle = newCourseInput ? String(newCourseInput.title ?? "").trim() : "";
+    const newCourseLevel = newCourseInput ? String(newCourseInput.level ?? "").trim() : "";
+    if (newCourseInput && (newCourseTitle.length < 3 || newCourseTitle.length > 255 || !newCourseLevel || newCourseLevel.length > 50)) {
+      return NextResponse.json({ error: "Informe título (3–255 caracteres) e nível do novo curso." }, { status: 400 });
+    }
+    if ((!newCourseInput && (!Number.isInteger(courseId) || courseId <= 0)) || !offerName || !academicTerm) {
       return NextResponse.json({ error: "Curso, nome da oferta e período acadêmico são obrigatórios." }, { status: 400 });
     }
     const duration = validateCourseOfferDuration(body);
@@ -65,21 +72,36 @@ export async function POST(request: NextRequest) {
     if (body.contextId !== undefined && body.contextId !== null && !isCourseContextId(body.contextId)) {
       return NextResponse.json({ error: "Contexto de curso inválido." }, { status: 400 });
     }
-    const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-    if (!course) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
-
     const globalAdmin = GLOBAL_ROLES.has(user.role);
-    const ownerTeacherId = globalAdmin && Number.isInteger(Number(body.ownerTeacherId)) ? Number(body.ownerTeacherId) : user.id;
+    // N1: criar oferta concede gestão do curso (canManageCourse). Em curso
+    // existente, professor só cria se já gerencia o curso por vínculo
+    // explícito; curso novo entra junto com a oferta, em transação.
+    // Sem isto qualquer professor assumia curso pago/alheio criando oferta.
+    if (!newCourseInput) {
+      const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
+      if (!course || course.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
+      if (!globalAdmin && !(await canManageCourse(session, courseId))) {
+        return NextResponse.json({ error: "Professor só pode criar oferta em curso que já gerencia. Peça a um administrador para vincular você ao curso." }, { status: 403 });
+      }
+    }
+    if (!globalAdmin && body.contextId !== undefined && body.contextId !== null) {
+      return NextResponse.json({ error: "Contexto do curso é definido pela administração." }, { status: 403 });
+    }
+    const ownerTeacherId = globalAdmin && Number.isInteger(Number(body.ownerTeacherId)) && Number(body.ownerTeacherId) > 0 ? Number(body.ownerTeacherId) : user.id;
     if (!globalAdmin && ownerTeacherId !== user.id) {
       return NextResponse.json({ error: "Professor não pode criar oferta em nome de outro usuário." }, { status: 403 });
     }
-    const offer = await createCourseOffer({
-      courseId,
+    if (globalAdmin && ownerTeacherId !== user.id) {
+      const owner = await db.query.users.findFirst({ where: eq(users.id, ownerTeacherId) });
+      if (!owner || owner.deletedAt || owner.approvalStatus !== "approved" || !["professor", "admin", "super_admin"].includes(owner.role)) {
+        return NextResponse.json({ error: "Professor responsável inválido." }, { status: 400 });
+      }
+    }
+    const offerPayload = {
       sourceExternalClassId: null,
       institution: body.institution ? String(body.institution).trim() : null,
       offerName,
       academicTerm,
-      ownerTeacherId,
       description: body.description ? String(body.description).trim() : null,
       classDays: body.classDays ? String(body.classDays).trim() : null,
       classTime: body.classTime ? String(body.classTime).trim() : null,
@@ -100,9 +122,28 @@ export async function POST(request: NextRequest) {
       passingAverage: body.passingAverage !== undefined ? String(body.passingAverage).replace(",", ".") : "6",
       unitPassingAverages: body.unitPassingAverages ? String(body.unitPassingAverages) : null,
       gradeStatus: "open",
-      status: body.status === "published" ? "published" : "draft",
+      // Professor cria rascunho; publicar é passo consciente depois.
+      status: globalAdmin && body.status === "published" ? "published" : "draft",
+    };
+    const offer = newCourseInput
+      ? await createCourseOfferWithNewCourse(
+          {
+            title: newCourseTitle,
+            level: newCourseLevel,
+            category: newCourseInput.category ? String(newCourseInput.category).trim().slice(0, 120) : null,
+            description: newCourseInput.description ? String(newCourseInput.description).trim().slice(0, 4000) : null,
+            instructor: user.name || user.email || "Professor",
+          },
+          { ...offerPayload, ownerTeacherId },
+        )
+      : await createCourseOffer({ ...offerPayload, courseId, ownerTeacherId });
+    await logAdminActivity({
+      adminEmail: user.email || "professor",
+      action: ADMIN_AUDIT_ACTIONS.CREATE,
+      targetName: offer.offerName,
+      details: `Oferta ${offer.id} criada para o curso ${offer.courseId} (dono ${ownerTeacherId}, status ${offer.status}${newCourseInput ? ", curso novo" : ""}).`,
     });
-    if (body.contextId !== undefined) {
+    if (globalAdmin && body.contextId !== undefined) {
       await setContextAssignment({ entityType: "offer", entityId: offer.id, contextId: body.contextId, updatedBy: user.id });
     }
     return NextResponse.json({ offer: { ...offer, contextId: body.contextId ?? null } }, { status: 201 });

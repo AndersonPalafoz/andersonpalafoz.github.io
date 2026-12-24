@@ -30,6 +30,7 @@ export default function AdminCouponsPage() {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deactivatingId, setDeactivatingId] = useState<number | null>(null);
+  const [syncing, setSyncing] = useState(false);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"all" | "active" | "inactive">("all");
   const [page, setPage] = useState(1);
@@ -122,6 +123,24 @@ export default function AdminCouponsPage() {
     }
   };
 
+  const handleSync = async () => {
+    try {
+      setSyncing(true);
+      const response = await fetch("/api/admin/coupons/sync", { method: "POST" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Não foi possível sincronizar os cupons.");
+      toast.success(
+        `Sincronizado com o Stripe: ${payload.imported} importado(s), ${payload.updated} atualizado(s), ${payload.deactivated} inativado(s)` +
+          `${payload.conflicts ? `, ${payload.conflicts} conflito(s) para conferir` : ""}.`,
+      );
+      await loadCoupons();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível sincronizar os cupons.");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   if (!authLoading && (!user || !isSuperadmin)) return <SuperadminOnlyNotice area="Stripe e cupons" />;
   if (authLoading || (loading && !hasLoaded)) {
     return <div className="site-shell flex min-h-screen items-center justify-center gap-3" role="status" aria-label="Carregando cupons"><Loader2 className="animate-spin text-primary" size={34} aria-hidden="true" /><p className="text-base font-semibold text-muted-foreground">Carregando cupons…</p></div>;
@@ -134,7 +153,10 @@ export default function AdminCouponsPage() {
           <Link href="/admin" className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Painel administrativo</Link>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div><p className="text-xs font-black uppercase tracking-[0.2em] text-brand-700 dark:text-brand-200">Superadmin · Descontos e pagamentos (Stripe)</p><h1 className="mt-2 text-3xl font-black tracking-tight">Cupons e descontos</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Eu crio os códigos de desconto e acompanho aqui. Nenhum cupom de demonstração é criado automaticamente.</p><span className="mt-3 inline-flex rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-100">Acesso financeiro exclusivo</span></div>
-            <Button variant="outline" onClick={() => void loadCoupons()} className="gap-2"><RefreshCw size={15} /> Atualizar</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => void handleSync()} disabled={syncing} className="min-h-11 gap-2">{syncing ? <Loader2 className="animate-spin" size={15} /> : <RefreshCw size={15} />} Sincronizar com Stripe</Button>
+              <Button variant="outline" onClick={() => void loadCoupons()} className="min-h-11 gap-2"><RefreshCw size={15} /> Atualizar</Button>
+            </div>
           </div>
         </div>
       </header>
@@ -143,7 +165,7 @@ export default function AdminCouponsPage() {
         <section className="mb-6 grid gap-3 rounded-lg border border-brand-100 bg-brand-50/70 p-4 dark:border-stone-800/60 dark:bg-stone-900/20 sm:grid-cols-3 sm:p-5" aria-label="Fluxo seguro de cupons">
           <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">1 · Configurar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Escolha um desconto percentual ou fixo; os dois não podem coexistir.</p></div>
           <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">2 · Limitar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Defina resgates e validade quando a campanha exigir controle.</p></div>
-          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">3 · Acompanhar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Desative cupons quando necessário; a operação é sincronizada com Stripe.</p></div>
+          <div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700 dark:text-brand-200">3 · Acompanhar</p><p className="mt-1 text-xs font-semibold text-stone-900 dark:text-brand-50">Cupom criado no painel do Stripe só libera acesso depois de sincronizar aqui. Desative quando necessário.</p></div>
         </section>
         <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
         <section className="rounded-lg border border-border bg-card p-6 shadow-sm">

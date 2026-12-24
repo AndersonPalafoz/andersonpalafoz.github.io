@@ -159,6 +159,11 @@ export async function POST(request: NextRequest) {
       delete courseData.espArea;
       delete courseData.targetOutcome;
       delete courseData.syllabus;
+      delete courseData.googleDriveLinks;
+      delete courseData.courseType;
+      delete courseData.modality;
+      delete courseData.syncModality;
+      delete courseData.externalRedirectUrl;
     }
     // Professor cria curso gratuito, sem contexto institucional nem
     // redirecionamento externo; preço/contexto são decisão da administração.
@@ -176,10 +181,10 @@ export async function POST(request: NextRequest) {
     if (!isProfessor && contextId !== undefined) {
       await setContextAssignment({ entityType: "course", entityId: course[0].id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
     }
-    return NextResponse.json([{ ...course[0], contextId: isProfessor ? null : contextId ?? null }], { status: 201 });
+    return NextResponse.json([{ ...(isProfessor ? stripSensitiveCourseFields(course[0] as unknown as Record<string, unknown>) : course[0]), contextId: isProfessor ? null : contextId ?? null }], { status: 201 });
   } catch (error) {
     console.error("Error creating course:", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível criar o curso.", code: "COURSE_CREATE_FAILED" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível criar o curso.", code: "COURSE_CREATE_FAILED" }, { status: 500 });
   }
 }
 
@@ -208,15 +213,22 @@ export async function PUT(request: NextRequest) {
     const isProfessor = admin.user.role === "professor";
     if (isProfessor) {
       // Professor nunca troca o instrutor nem define preço/contexto/redirect
-      // nem classifica finalidade/plano de curso (D14).
+      // nem classifica finalidade/plano de curso (D14). Campos de preço são
+      // IGNORADOS (N3): zerar price/isFree abria o paywall de curso pago
+      // gerenciado ao editar qualquer campo. Drive/tipo/modalidade também
+      // são da administração.
       delete courseData.instructor;
       delete courseData.purpose;
       delete courseData.espArea;
       delete courseData.targetOutcome;
       delete courseData.syllabus;
-      courseData.price = 0;
-      courseData.isFree = true;
-      courseData.externalRedirectUrl = null;
+      delete courseData.price;
+      delete courseData.isFree;
+      delete courseData.externalRedirectUrl;
+      delete courseData.googleDriveLinks;
+      delete courseData.courseType;
+      delete courseData.modality;
+      delete courseData.syncModality;
     }
     if (!isProfessor && (courseData.purpose !== undefined || courseData.espArea !== undefined || courseData.courseType !== undefined || courseData.syncModality !== undefined)) {
       // Edição parcial: finalidade × área validam juntas com o valor atual.
@@ -240,10 +252,10 @@ export async function PUT(request: NextRequest) {
         );
       }
     }
-    return NextResponse.json([{ ...course[0], contextId: isProfessor ? null : contextId ?? null }]);
+    return NextResponse.json([{ ...(isProfessor ? stripSensitiveCourseFields(course[0] as unknown as Record<string, unknown>) : course[0]), contextId: isProfessor ? null : contextId ?? null }]);
   } catch (error) {
     console.error("Error updating course:", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível atualizar o curso.", code: "COURSE_UPDATE_FAILED" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível atualizar o curso.", code: "COURSE_UPDATE_FAILED" }, { status: 500 });
   }
 }
 
@@ -323,6 +335,6 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(result);
   } catch (error) {
     console.error("Error deleting course:", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível alterar a lixeira do curso.", code: "COURSE_DELETE_FAILED" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível alterar a lixeira do curso.", code: "COURSE_DELETE_FAILED" }, { status: 500 });
   }
 }

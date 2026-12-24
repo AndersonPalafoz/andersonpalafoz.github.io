@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
-import { courseOfferTeacherAssignments, courseOffers, type CourseOffer, type InsertCourseOffer } from "@/drizzle/schema";
+import { courseOfferTeacherAssignments, courseOffers, courses, type CourseOffer, type InsertCourseOffer } from "@/drizzle/schema";
 import { db } from "@/lib/db";
 
 export type CourseOfferPayload = Omit<InsertCourseOffer, "id" | "createdAt" | "updatedAt" | "deletedAt">;
@@ -71,4 +71,39 @@ export async function restoreCourseOffer(offerId: number): Promise<CourseOffer |
     .where(eq(courseOffers.id, offerId))
     .returning();
   return offer;
+}
+
+export type NewCourseForOffer = {
+  title: string;
+  level: string;
+  category?: string | null;
+  description?: string | null;
+  instructor: string;
+};
+
+/**
+ * Curso novo + primeira oferta na mesma transação (reauditoria N1).
+ * Sem isto, o professor criava um curso órfão (sem vínculo) e depois
+ * precisava da rota que permitia assumir qualquer curso existente.
+ * O curso nasce gratuito: preço continua decisão da administração.
+ */
+export async function createCourseOfferWithNewCourse(
+  newCourse: NewCourseForOffer,
+  payload: Omit<CourseOfferPayload, "courseId">,
+): Promise<CourseOffer> {
+  return db.transaction(async (tx) => {
+    const [course] = await tx.insert(courses).values({
+      title: newCourse.title,
+      level: newCourse.level,
+      category: newCourse.category ?? null,
+      description: newCourse.description ?? null,
+      instructor: newCourse.instructor,
+      isFree: true,
+      price: "0",
+    }).returning({ id: courses.id });
+    if (!course) throw new Error("Não foi possível criar o curso.");
+    const [offer] = await tx.insert(courseOffers).values({ ...payload, courseId: course.id }).returning();
+    if (!offer) throw new Error("Não foi possível criar a oferta.");
+    return offer;
+  });
 }

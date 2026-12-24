@@ -24,11 +24,21 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   const offerId = await getContext(context);
   if (!offerId) return NextResponse.json({ error: "ID de oferta inválido." }, { status: 400 });
   if (!await canReadCourseOffer(session, offerId)) return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
-  const assignments = await db.query.courseOfferTeacherAssignments.findMany({
-    where: eq(courseOfferTeacherAssignments.offerId, offerId),
-    with: { teacher: true },
-  });
-  return NextResponse.json({ assignments });
+  // Projeção mínima (N2): a linha crua de users traz passwordHash, CPF,
+  // telefone e IDs internos — nunca sai da API.
+  const rows = await db
+    .select({
+      id: courseOfferTeacherAssignments.id,
+      offerId: courseOfferTeacherAssignments.offerId,
+      teacherId: courseOfferTeacherAssignments.teacherId,
+      assignedBy: courseOfferTeacherAssignments.assignedBy,
+      createdAt: courseOfferTeacherAssignments.createdAt,
+      teacher: { id: users.id, name: users.name, socialName: users.socialName, email: users.email },
+    })
+    .from(courseOfferTeacherAssignments)
+    .innerJoin(users, eq(courseOfferTeacherAssignments.teacherId, users.id))
+    .where(eq(courseOfferTeacherAssignments.offerId, offerId));
+  return NextResponse.json({ teachers: rows, assignments: rows }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
