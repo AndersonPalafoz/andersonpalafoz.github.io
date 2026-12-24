@@ -45,7 +45,12 @@ function PaymentSuccessContent() {
       if (!response.ok) {
         throw new Error(payload?.error || "Não foi possível confirmar o pagamento.");
       }
-      if (payload?.session?.paymentStatus !== "paid") {
+      // Cupom de 100%: o Stripe liquida como `no_payment_required` com
+      // total zero, não como `paid`. Só esse caso dispensa o `paid`.
+      const settled =
+        payload?.session?.paymentStatus === "paid" ||
+        (payload?.session?.paymentStatus === "no_payment_required" && payload?.session?.amountTotal === 0);
+      if (!settled) {
         throw new Error("O Stripe ainda não confirmou o pagamento desta sessão.");
       }
       setData(payload as PaymentData);

@@ -36,10 +36,11 @@ describe("Stripe checkout and fulfillment for course types 1 and 2", () => {
     const dbSource = fs.readFileSync(dbLibPath, "utf8");
 
     // Confirmação assíncrona (Pix) entra no mesmo bloco validado do
-    // completed, que exige payment_status === "paid" antes de cumprir.
+    // completed, que exige sessão liquidada (`paid`, ou cupom de 100% como
+    // `no_payment_required` com total zero) antes de cumprir.
     expect(webhookSource).toContain("checkout.session.async_payment_succeeded");
-    expect(webhookSource).toContain('eventSession.payment_status !== "paid"');
-    expect(webhookSource).toContain('session.payment_status !== "paid"');
+    expect(webhookSource).toContain("isSettledPaymentStatus(eventSession.payment_status, eventSession.amount_total)");
+    expect(webhookSource).toContain("isSettledPaymentStatus(session.payment_status, session.amount_total)");
 
     // Falha assíncrona é registrada e respondida sem fulfillment.
     const failedBlock = webhookSource.slice(

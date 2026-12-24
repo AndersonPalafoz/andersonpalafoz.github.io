@@ -16,7 +16,9 @@ describe("payment auxiliary layouts", () => {
     expect(successPage).toContain("Sessão de pagamento não encontrada");
     expect(successPage).toContain("Tentar novamente");
     expect(successPage).toContain("role=\"status\"");
-    expect(successPage).toContain('payload?.session?.paymentStatus !== "paid"');
+    // Pago ou cupom de 100% (`no_payment_required` com total zero).
+    expect(successPage).toContain('payload?.session?.paymentStatus === "paid"');
+    expect(successPage).toContain('payload?.session?.paymentStatus === "no_payment_required" && payload?.session?.amountTotal === 0');
   });
 
   it("keeps checkout-session ownership enforced by the authenticated database user", () => {
