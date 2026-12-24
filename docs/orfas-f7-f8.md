@@ -35,8 +35,9 @@ Mantidas sem UI, com guarda conferida, aguardando decisão específica
 - `/api/apis/books`, `/api/apis/dictionary`, `/api/apis/images` — proxies públicos com rate
   limit das APIs gratuitas aprovadas, ainda sem consumidor; manter
   até o plano de uso (palavra clicável usa outra rota).
-- `/api/leaderboard` — expõe nome de colegas da mesma turma; UI só com
-  decisão de privacidade.
+- `/api/leaderboard` — ranking desligado em 24/12/2026: aluno aprovado
+  recebe 404 antes de qualquer consulta ao banco, sem nome/XP de colega;
+  sem sessão continua 401. UI só com decisão de privacidade.
 - `/api/messages` — mensagens diretas já endurecidas (rate limit,
   escape de HTML, só aprovados); UI própria é decisão de produto.
 

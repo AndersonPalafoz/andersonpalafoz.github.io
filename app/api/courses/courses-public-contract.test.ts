@@ -34,12 +34,14 @@ describe("public courses and waitlist contracts", () => {
     expect(route).toContain("isNull(courses.deletedAt)");
   });
 
-  it("keeps CSP in report-only mode while violations are observed", () => {
+  it("CSP efetiva com diretivas atuais + Report-Only estrita coletando", () => {
     const config = read("next.config.ts");
 
+    expect(config).toContain('key: "Content-Security-Policy",');
     expect(config).toContain("Content-Security-Policy-Report-Only");
     expect(config).toContain("object-src 'none'");
     expect(config).toContain("frame-ancestors 'self'");
-    expect(config).not.toContain('{ key: "Content-Security-Policy",');
+    expect(config).toContain("connect-src 'self'");
+    expect(config.match(/report-uri \/api\/csp-report/g)).toHaveLength(2);
   });
 });

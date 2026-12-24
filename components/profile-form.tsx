@@ -25,22 +25,6 @@ const formatCpf = (value: string) => {
     .replace(/(\d{3})(\d{1,2})/, "$1-$2");
 };
 
-const isValidCpf = (cpfStr: string) => {
-  const clean = (cpfStr || "").replace(/\D/g, "");
-  if (clean.length !== 11 || /^(\d)\1+$/.test(clean)) return false;
-  let sum = 0;
-  for (let i = 0; i < 9; i++) sum += parseInt(clean.charAt(i), 10) * (10 - i);
-  let rev = 11 - (sum % 11);
-  if (rev === 10 || rev === 11) rev = 0;
-  if (rev !== parseInt(clean.charAt(9), 10)) return false;
-  sum = 0;
-  for (let i = 0; i < 10; i++) sum += parseInt(clean.charAt(i), 10) * (11 - i);
-  rev = 11 - (sum % 11);
-  if (rev === 10 || rev === 11) rev = 0;
-  if (rev !== parseInt(clean.charAt(10), 10)) return false;
-  return true;
-};
-
 const formatPhone = (value: string) => {
   const digits = (value || "").replace(/\D/g, "").slice(0, 11);
   if (digits.length > 10) {
@@ -68,7 +52,7 @@ export function ProfileForm({
   const [name, setName] = useState(initialName);
   const [socialName, setSocialName] = useState(initialSocialName);
   const [cpf, setCpf] = useState(formatCpf(initialCpf));
-  const [cpfRevealed, setCpfRevealed] = useState(!initialCpf);
+  const [cpfRevealed, setCpfRevealed] = useState(false);
   const [cpfTouched, setCpfTouched] = useState(false);
   const cpfDigits = cpf.replace(/\D/g, "");
   const maskedCpf = cpfDigits.length === 11 ? `***.***.***-${cpfDigits.slice(9)}` : cpf;
@@ -111,7 +95,7 @@ export function ProfileForm({
 
   const resetForm = () => {
     setName(initialName); setSocialName(initialSocialName); setCpf(formatCpf(initialCpf));
-    setCpfTouched(false); setCpfRevealed(!initialCpf); setPhone(formatPhone(initialPhone));
+    setCpfTouched(false); setCpfRevealed(false); setPhone(formatPhone(initialPhone));
     setLocation(initialLocation); setBio(initialBio); setFeedback(null); setCpfError(null);
   };
 
@@ -193,12 +177,6 @@ export function ProfileForm({
     e.preventDefault();
     setFeedback(null);
 
-    const cleanCpf = cpf.replace(/\D/g, "");
-    if (cpfTouched && cleanCpf.length > 0 && !isValidCpf(cleanCpf)) {
-      setCpfError("CPF inválido. Por favor, verifique os números digitados.");
-      document.getElementById("profile-cpf")?.focus();
-      return;
-    }
     setCpfError(null);
 
     setSaving(true);
@@ -299,10 +277,11 @@ export function ProfileForm({
           <div>
             <label htmlFor="profile-cpf" className="mb-1.5 block text-base font-medium text-foreground dark:text-muted-foreground">CPF (opcional)</label>
             <div className="flex gap-2">
-              <input id="profile-cpf" type="text" inputMode="numeric" autoComplete="off" aria-invalid={Boolean(cpfError)} aria-describedby={cpfError ? "profile-cpf-error" : "profile-cpf-help"} value={cpfRevealed ? cpf : maskedCpf} readOnly={!cpfRevealed} onChange={(e) => { setCpf(formatCpf(e.target.value)); setCpfTouched(true); setCpfError(null); }} placeholder="000.000.000-00" maxLength={14} className="min-h-11 w-full min-w-0 flex-1 rounded-xl border border-border px-3 py-2.5 text-base font-mono aria-[invalid=true]:border-[#B5121B] dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+              <input id="profile-cpf" type="text" inputMode="numeric" autoComplete="off" aria-invalid={Boolean(cpfError)} aria-describedby={cpfError ? "profile-cpf-error" : "profile-cpf-help"} value={cpfRevealed ? cpf : maskedCpf} readOnly placeholder="Coleta pausada" maxLength={14} className="min-h-11 w-full min-w-0 flex-1 rounded-xl border border-border px-3 py-2.5 text-base font-mono aria-[invalid=true]:border-[#B5121B] dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
               {cpf && <button type="button" onClick={() => setCpfRevealed((current) => !current)} aria-pressed={cpfRevealed} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-border px-4 text-base font-bold text-foreground transition hover:border-primary/25 hover:text-primary">{cpfRevealed ? "Ocultar" : "Mostrar"}</button>}
+              {cpf && <button type="button" onClick={() => { setCpf(""); setCpfTouched(true); setCpfRevealed(false); setCpfError(null); }} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-border px-4 text-base font-bold text-foreground transition hover:border-[#B5121B] hover:text-[#B5121B]">Apagar</button>}
             </div>
-            <p id="profile-cpf-help" className="mt-1.5 text-base leading-6 text-muted-foreground">Campo opcional: você pode deixar em branco ou apagar o valor. Nesta tela ele fica mascarado até você tocar em Mostrar.</p>
+            <p id="profile-cpf-help" className="mt-1.5 text-base leading-6 text-muted-foreground">A coleta de CPF novo está pausada. Se já houver um valor gravado, ele fica mascarado até você tocar em Mostrar, e você pode apagá-lo a qualquer momento.</p>
             {cpfError && <p id="profile-cpf-error" role="alert" className="mt-1.5 text-base font-semibold text-primary dark:text-brand-300">{cpfError}</p>}
           </div>
           <div>

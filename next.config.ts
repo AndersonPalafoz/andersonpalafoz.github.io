@@ -63,14 +63,13 @@ const nextConfig: NextConfig = {
           // login/pagamento (allow-popups mantém o fluxo atual).
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           {
-            // Report-Only de propósito: promover a efetiva exige nonce nos
-            // scripts inline do Next + coleta de relatórios em preview
-            // (gate). Etapa segura já aplicada: sem 'unsafe-eval' em
-            // produção (só o dev do Next precisa) e sem wss: (o site não
-            // abre WebSocket). 'unsafe-inline' e img/media/connect https:
-            // ficam até a etapa de nonce/allowlist com relatórios reais —
-            // apertar às cegas quebraria checkout/login/mídia do banco.
-            key: "Content-Security-Policy-Report-Only",
+            // Efetiva (24/12/2026): mesmas diretivas do período Report-Only.
+            // 'unsafe-inline' fica: scripts inline do Next (RSC/tema/JSON-LD),
+            // janelas de impressão e style={{}} do React dependem dele; nonce
+            // exigiria layout dinâmico (custo no A14/cache) — etapa futura.
+            // Sem 'unsafe-eval' em produção. img/media/connect https: ficam até
+            // a coleta da Report-Only estrita provar a allowlist fechada.
+            key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
               "base-uri 'self'",
@@ -86,8 +85,36 @@ const nextConfig: NextConfig = {
               "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.youtube.com https://www.youtube-nocookie.com",
               "worker-src 'self' blob:",
               "manifest-src 'self'",
+              "report-uri /api/csp-report",
+              "report-to csp",
             ].join("; "),
           },
+          {
+            // Candidata estrita, só relatório: sem hosts sem uso (Stripe.js e
+            // Google Fonts não carregam no cliente), connect só same-origin e
+            // img/media só hosts conhecidos. Apertar a efetiva só com 2-4
+            // semanas de relatórios limpos em /api/csp-report.
+            key: "Content-Security-Policy-Report-Only",
+            value: [
+              "default-src 'self'",
+              "base-uri 'self'",
+              "object-src 'none'",
+              "frame-ancestors 'self'",
+              "form-action 'self' https://checkout.stripe.com",
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https://hebbkx1anhila5yf.public.blob.vercel-storage.com https://img.youtube.com https://lh3.googleusercontent.com https://*.supabase.co https://upload.wikimedia.org",
+              "media-src 'self' blob: https://hebbkx1anhila5yf.public.blob.vercel-storage.com https://*.supabase.co https://api.dictionaryapi.dev https://api.opendictionary.dev https://upload.wikimedia.org",
+              "font-src 'self' data:",
+              "connect-src 'self'",
+              "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+              "worker-src 'self' blob:",
+              "manifest-src 'self'",
+              "report-uri /api/csp-report",
+              "report-to csp",
+            ].join("; "),
+          },
+          { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
         ],
       },
       {
@@ -114,13 +141,13 @@ const nextConfig: NextConfig = {
       { source: "/courses", destination: "/cursos", permanent: true },
       { source: "/materials", destination: "/materiais", permanent: true },
       { source: "/contact", destination: "/contato", permanent: true },
-      { source: "/objetivos", destination: "/cursos", permanent: false },
-      { source: "/experimental", destination: "/contato#experimental", permanent: false },
+      { source: "/objetivos", destination: "/cursos", permanent: true },
+      { source: "/experimental", destination: "/contato#experimental", permanent: true },
       { source: "/precos", destination: "/planos", permanent: true },
       { source: "/valores", destination: "/planos", permanent: true },
       { source: "/teste", destination: "/teste-de-nivel", permanent: true },
       { source: "/entrar", destination: "/login", permanent: true },
-      { source: "/certificado", destination: "/verificar", permanent: false },
+      { source: "/certificado", destination: "/verificar", permanent: true },
       { source: "/dashboard/courses", destination: "/dashboard/cursos", permanent: true },
       { source: "/dashboard/activities", destination: "/dashboard/atividades", permanent: true },
       { source: "/dashboard/library", destination: "/dashboard/biblioteca", permanent: true },

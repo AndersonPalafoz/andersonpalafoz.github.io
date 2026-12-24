@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { ArrowRight, MessageCircle, X } from "lucide-react";
+import { useEffect } from "react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
 import { HomepageHero } from "./homepage-hero";
@@ -21,14 +21,6 @@ const lessonSteps = [
 
 /* Home essencial: hero, formatos, como é a aula, experimental. Sem valores. */
 export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle }: { heroTitle: string; heroEyebrow?: string; heroSubtitle?: string }) {
-  const cookieConsentMissing = useSyncExternalStore(
-    () => () => undefined,
-    () => !document.cookie.split("; ").some((item) => item.startsWith("site-cookie-consent=")),
-    () => false,
-  );
-  const [cookieDismissed, setCookieDismissed] = useState(false);
-  const cookieVisible = cookieConsentMissing && !cookieDismissed;
-
   useEffect(() => {
     const elements = document.querySelectorAll(".home-reveal");
     // Fallback (B4): sem IntersectionObserver, ou se ele nunca disparar
@@ -41,31 +33,8 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle }: { h
     return () => { observer.disconnect(); window.clearTimeout(fallback); };
   }, []);
 
-  // Aviso honesto (B5): a medição agregada não depende de aceite, então
-  // não há botão "Aceitar" prometendo escolha — fechar só dispensa o aviso.
-  const closeCookies = () => {
-    document.cookie = `site-cookie-consent=dismissed; max-age=31536000; path=/; SameSite=Lax`;
-    setCookieDismissed(true);
-  };
-
   return (
     <div className="homepage overflow-x-clip bg-white text-[#333333] dark:bg-background dark:text-[#F3F4F6]">
-      {cookieVisible && (
-        <aside aria-labelledby="cookie-consent-title" className="mx-auto w-full max-w-7xl border-b border-[#E5E7EB] bg-[#FFFFFF] dark:border-[#404040] dark:bg-[#262626]">
-          <div className="flex flex-col gap-1 px-5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-8 lg:px-12">
-            <p id="cookie-consent-title" className="min-w-0 text-base leading-6 text-[#737373] dark:text-[#A3A3A3]">
-              <span className="hidden font-black text-[#333333] dark:text-foreground sm:inline">Sua privacidade importa. </span>
-              Usamos cookies essenciais para o site funcionar. Visitas e cliques públicos são medidos de forma agregada, sem cookies de publicidade — fechar este aviso só esconde o aviso.
-            </p>
-            <div className="flex shrink-0 items-center justify-end gap-1">
-              <Link href="/politica-privacidade" className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-base font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:text-brand-300 dark:hover:bg-primary/15">Saiba mais</Link>
-              <button type="button" aria-label="Fechar aviso de cookies" onClick={closeCookies} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-primary/5 hover:text-[#333333] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:hover:bg-[#262626] dark:hover:text-white" title="Fechar"><X size={16} aria-hidden="true" /></button>
-              <button type="button" onClick={closeCookies} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-base font-black text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 dark:bg-[#B5121B]">Entendi</button>
-            </div>
-          </div>
-        </aside>
-      )}
-
       {/* Bloco 1 — hero + credibilidade */}
       <HomepageHero title={heroTitle} eyebrow={heroEyebrow} subtitle={heroSubtitle} />
 

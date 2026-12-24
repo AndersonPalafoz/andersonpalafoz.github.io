@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { enrollments, lessonProgress, userActivityProgress, userGamificationPoints, userMedals, users } from "@/drizzle/schema";
 import { calculateStreakDays, isApprovedStudentSession } from "@/lib/gamification";
+import { LEADERBOARD_GATE } from "@/lib/gates-evidencia-2fa-leaderboard-cpf";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,12 @@ export async function GET() {
     const session = await getServerSession(authOptions);
     if (!isApprovedStudentSession(session) || !session?.user?.email) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+    }
+
+    // Ranking desligado (decisão 24/12/2026): 404 antes de qualquer
+    // consulta ao banco — nenhum nome/XP de colega sai por esta rota.
+    if (!LEADERBOARD_GATE.enabled) {
+      return NextResponse.json({ error: "Ranking não disponível." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
     }
 
     const currentUser = await db.query.users.findFirst({

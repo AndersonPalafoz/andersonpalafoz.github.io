@@ -14,6 +14,7 @@ import type { Metadata } from "next";
 import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { PrivacyAwareSpeedInsights } from "@/components/speed-insights";
 import { PrivacyAwareAnalytics } from "@/components/privacy-aware-analytics";
+import { CookieNotice } from "@/components/cookie-notice";
 import { safeJsonLd } from "@/lib/json-ld";
 import { andersonPersonSchema, LATTES_URL, LINKEDIN_URL } from "@/lib/seo";
 
@@ -109,6 +110,7 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }} />
         <SessionProviderWrapper>
           <ThemeProvider>
+            <CookieNotice />
             <SiteFrame footer={<Footer />}>{children}</SiteFrame>
             <ToastProvider />
             <InactivityMonitor />

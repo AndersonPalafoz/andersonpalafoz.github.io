@@ -4,12 +4,14 @@ import { useState } from "react";
 import { signOut } from "next-auth/react";
 import { KeyRound, LogOut, ShieldCheck } from "lucide-react";
 import { ProfileInactivitySettings } from "@/components/profile-inactivity-settings";
+import { twoFactorState } from "@/lib/gates-evidencia-2fa-leaderboard-cpf";
 
 export function ProfileSecuritySection({ provider, lastSignedIn }: { provider?: string | null; lastSignedIn?: string | null }) {
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const viaGoogle = provider === "google";
+  const twoFactor = twoFactorState(provider);
+  const viaGoogle = twoFactor.mode === "google-account";
 
   async function revokeAll() {
     setSending(true); setError(null);
