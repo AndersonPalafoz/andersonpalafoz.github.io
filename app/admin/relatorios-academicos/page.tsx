@@ -5,7 +5,7 @@ import { isAdminRole } from "@/lib/role-capabilities";
 import { useCallback, useState, useEffect } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { redirect } from "next/navigation";
-import { CheckCircle2, RefreshCw, Loader2, ArrowLeft, ShieldCheck, Database, Download, BarChart3, Eye, X } from "lucide-react";
+import { CheckCircle2, Loader2, ArrowLeft, ShieldCheck, Database, Download, BarChart3, Eye, X } from "lucide-react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useModalA11y } from "@/components/use-modal-a11y";
@@ -27,19 +27,11 @@ interface ReportItem {
 }
 
 interface ReportData {
-  classroomSyncStatus: {
-    connected: boolean;
-    lastSyncTime: string;
-    sourceBadge: string;
-    totalSyncedCourses: number;
-    totalSyncedAssignments: number;
-  };
   academicDataStatus: {
     gradesAvailable: boolean;
   };
   summary: {
     totalStudents: number;
-    classroomImportedCount: number;
     localCreatedCount: number;
     averagePlatformGrade: string;
   };
@@ -70,14 +62,12 @@ export default function AcademicReportsPage() {
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [sourceFilter, setSourceFilter] = useState<"all" | "classroom" | "local">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [offerFilter, setOfferFilter] = useState("all");
   const [offers, setOffers] = useState<CourseOffer[]>([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [page, setPage] = useState(1);
-  const [syncing, setSyncing] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Modal State
@@ -92,7 +82,6 @@ export default function AcademicReportsPage() {
       setLoading(true);
       setErrorMessage(null);
       const params = new URLSearchParams({
-        source: sourceFilter,
         status: statusFilter,
         page: page.toString(),
         ...(offerFilter !== "all" ? { offerId: offerFilter } : {}),
@@ -118,7 +107,7 @@ export default function AcademicReportsPage() {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [endDate, offerFilter, page, sourceFilter, startDate, statusFilter]);
+  }, [endDate, offerFilter, page, startDate, statusFilter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -165,33 +154,6 @@ export default function AcademicReportsPage() {
       toast.error("Não foi possível carregar os detalhes deste aluno.", { description: "Tente novamente em alguns instantes." });
     } finally {
       setLoadingStudent(false);
-    }
-  };
-
-  const handleSyncClassroom = async () => {
-    setSyncing(true);
-    setToastMessage(null);
-    try {
-      const res = await fetch("/api/admin/classroom-sync", { method: "POST" });
-      const json = await res.json();
-
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || "Falha ao sincronizar com o Google Classroom.");
-      }
-
-      setToastMessage({
-        type: "success",
-        text: `${json.message} (${json.stats.syncedCourses} turmas, ${json.stats.syncedAssignments} atividades).`,
-      });
-      await fetchReports();
-    } catch (err: any) {
-      setToastMessage({
-        type: "error",
-        text: err.message || "Erro ao conectar com a API do Google Classroom.",
-      });
-    } finally {
-      setSyncing(false);
-      setTimeout(() => setToastMessage(null), 6000);
     }
   };
 
@@ -341,40 +303,31 @@ export default function AcademicReportsPage() {
               >
                 <Download size={14} /> Exportar PDF (Imprimir)
               </button>
-              <button
-                type="button"
-                onClick={handleSyncClassroom}
-                disabled={syncing}
-                className="btn-primary min-h-11 px-4 py-2 text-xs disabled:opacity-50"
-              >
-                <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
-                {syncing ? "Sincronizando..." : "Sincronizar Classroom"}
-              </button>
             </div>
           </div>
         </section>
       </div>
 
       <div className="page-container py-8 sm:py-12 space-y-8">
-        {/* Provability Banner / Classroom Audit Response */}
+        {/* Auditoria de integridade */}
         <div className="surface-card p-6 border-l-4 border-l-brand-600 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-base font-black text-foreground flex items-center gap-2">
               <ShieldCheck className="text-primary" size={20} /> Auditoria de Integridade
             </h2>
             <span className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-bold ${errorMessage ? "border-primary/25 bg-primary/10 text-primary dark:text-brand-300" : loading ? "border-warn-500/20 bg-warn-500/10 text-warn-700 dark:text-warn-300" : "border-success-500/20 bg-success-500/10 text-success-600"}`}>
-              <CheckCircle2 size={14} /> {errorMessage ? "Consulta indisponível" : loading ? "Consultando dados..." : data?.classroomSyncStatus.sourceBadge || "Dados verificados"}
+              <CheckCircle2 size={14} /> {errorMessage ? "Consulta indisponível" : loading ? "Consultando dados..." : "Dados verificados"}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            <strong>Compromisso contra dados falsos:</strong> Todos os registros exibidos abaixo vêm diretamente dos registros do site e das turmas vinculadas ao Google Workspace. Clique em qualquer aluno para abrir o modal de detalhes individuais.
+            <strong>Compromisso contra dados falsos:</strong> Todos os registros exibidos abaixo vêm diretamente dos registros do site. Clique em qualquer aluno para abrir o modal de detalhes individuais.
           </p>
         </div>
 
         {/* Summary Metric Cards with Skeleton Loaders */}
         {loading && !data ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
               <div key={i} role="presentation" className="surface-card p-5 space-y-3 animate-pulse">
                 <div className="h-3 bg-muted rounded w-24" />
                 <div className="h-8 bg-muted rounded w-16" />
@@ -383,16 +336,11 @@ export default function AcademicReportsPage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Total de Alunos Reais</p>
               <p className="mt-2 text-3xl font-black text-foreground">{data ? data.summary.totalStudents : "—"}</p>
               <p className="text-xs text-muted-foreground mt-1">Contas ativas no site</p>
-            </div>
-            <div className="surface-card p-5">
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Importados do Classroom</p>
-              <p className="mt-2 text-3xl font-black text-primary">{data ? data.summary.classroomImportedCount : "—"}</p>
-              <p className="text-xs text-primary font-semibold mt-1">Sincronizados via API</p>
             </div>
             <div className="surface-card p-5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Criados Internamente</p>
@@ -410,7 +358,7 @@ export default function AcademicReportsPage() {
         {/* Visual Summary Charts Section with Skeleton Loader */}
         <div className="surface-card p-6 sm:p-8 space-y-4">
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-            <BarChart3 className="text-primary" size={18} /> Resumo Gráfico de Alunos e Origens
+            <BarChart3 className="text-primary" size={18} /> Resumo Gráfico de Alunos
           </h3>
           {loading && !data ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 animate-pulse">
@@ -421,20 +369,6 @@ export default function AcademicReportsPage() {
             <div className="rounded-lg border border-dashed border-brand-300 bg-primary/5 p-5 text-sm text-primary dark:border-brand-900/50 dark:text-brand-300">O gráfico ficará disponível assim que a consulta real for concluída com sucesso.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-              <div className="p-4 rounded-lg bg-muted/40 border border-border/60 space-y-2">
-                <div className="flex justify-between text-xs font-bold text-foreground">
-                  <span>Google Classroom</span>
-                  <span>{data?.summary.classroomImportedCount || 0} alunos</span>
-                </div>
-                <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all duration-500"
-                    style={{
-                      width: `${data?.summary.totalStudents ? ((data.summary.classroomImportedCount / data.summary.totalStudents) * 100).toFixed(0) : 0}%`,
-                    }}
-                  />
-                </div>
-              </div>
               <div className="p-4 rounded-lg bg-muted/40 border border-border/60 space-y-2">
                 <div className="flex justify-between text-xs font-bold text-foreground">
                   <span>Plataforma Local</span>
@@ -456,25 +390,12 @@ export default function AcademicReportsPage() {
         {/* Filters and Table Section with Skeleton Loader */}
         <div className="surface-card p-6 sm:p-8 space-y-6">
           {data?.context && <div className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">Oferta: {data.context.offerName} · {data.context.academicTerm}</div>}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label htmlFor="academic-report-offer" className="block text-xs font-bold text-muted-foreground mb-1">Oferta / Coorte</label>
               <select id="academic-report-offer" value={offerFilter} onChange={(e) => { setOfferFilter(e.target.value); setPage(1); }} className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary">
                 <option value="all">Todas as ofertas</option>
                 {offers.filter((offer) => !offer.deletedAt).map((offer) => <option key={offer.id} value={offer.id}>{offer.offerName} · {offer.academicTerm}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="academic-report-source" className="block text-xs font-bold text-muted-foreground mb-1">Origem dos Dados</label>
-              <select
-                id="academic-report-source"
-                value={sourceFilter}
-                onChange={(e) => { setSourceFilter(e.target.value as any); setPage(1); }}
-                className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary"
-              >
-                <option value="all">Todas as Origens</option>
-                <option value="classroom">Google Classroom</option>
-                <option value="local">Plataforma Local</option>
               </select>
             </div>
             <div>
@@ -534,7 +455,7 @@ export default function AcademicReportsPage() {
                   <article key={r.id} className="rounded-lg border border-border/70 bg-background p-4 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><p className="truncate font-black text-foreground">{r.studentName}</p><p className="truncate text-[11px] text-muted-foreground">{r.studentEmail}</p></div>
-                      <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${r.dataSource === "Google Classroom" ? "border-primary/25 bg-primary/10 text-primary" : "border-brand-500/20 bg-brand-500/10 text-brand-600"}`}>{r.dataSource}</span>
+                      <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold border-brand-500/20 bg-brand-500/10 text-brand-600`}>{r.dataSource}</span>
                     </div>
                     <div className="mt-4 grid grid-cols-1 gap-2 text-center sm:grid-cols-3">
                       <div className="rounded-lg bg-muted/50 p-2"><span className="block text-[10px] font-bold uppercase text-muted-foreground">Cursos</span><strong className="text-sm text-foreground">{r.enrolledCoursesCount}</strong></div>
@@ -574,11 +495,7 @@ export default function AcademicReportsPage() {
                         <td className="px-4 py-4 font-black text-success-600">{r.averageGrade}</td>
                         <td className="px-4 py-4 font-bold text-foreground">{r.attendanceRate}</td>
                         <td className="px-4 py-4">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
-                            r.dataSource === "Google Classroom"
-                              ? "bg-primary/10 text-primary border border-primary/25"
-                              : "bg-brand-500/10 text-brand-600 border border-brand-500/20"
-                          }`}>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500/10 text-brand-600 border border-brand-500/20">
                             <Database size={12} /> {r.dataSource}
                           </span>
                         </td>

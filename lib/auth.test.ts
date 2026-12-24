@@ -84,7 +84,7 @@ describe("NextAuth role persistence", () => {
     expect(errorSpy).toHaveBeenCalledOnce();
   });
 
-  it("never stores a Google refresh token and only stores access token for Calendar readonly", async () => {
+  it("never stores a Google refresh or access token, even with a legacy Calendar scope", async () => {
     mocks.findFirst.mockResolvedValue({ id: 42, role: "user", approvalStatus: "approved", deletedAt: null, avatarUrl: null });
 
     const basic = await jwtCallback?.({
@@ -103,8 +103,8 @@ describe("NextAuth role persistence", () => {
       account: { provider: "google", access_token: "cal", refresh_token: "nunca", scope: "openid https://www.googleapis.com/auth/calendar.readonly", expires_at: 9999999999 },
     } as any);
     expect(calendar?.refreshToken).toBeUndefined();
-    expect(calendar?.accessToken).toBe("cal");
-    expect(calendar?.scope).toContain("calendar.readonly");
+    expect(calendar?.accessToken).toBeUndefined();
+    expect(calendar?.scope).toBeUndefined();
   });
 
   it("clears legacy Google access claims and provider when the session is invalidated", async () => {

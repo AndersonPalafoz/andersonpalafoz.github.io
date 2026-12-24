@@ -69,6 +69,8 @@ export default function LessonPageClient() {
   const courseContextQuery = offerId ? `?offerId=${encodeURIComponent(offerId)}` : "";
 
   const [loadingInitial, setLoadingInitial] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [lesson, setLesson] = useState<LessonData | null>(null);
   const [courseTitle, setCourseTitle] = useState("");
   const [courseAudioUrl, setCourseAudioUrl] = useState<string | null>(null);
@@ -114,8 +116,12 @@ export default function LessonPageClient() {
     const loadLesson = async () => {
       try {
         setLoadingInitial(true);
-        const res = await fetch(`/api/lessons/${lessonId}/detail${courseContextQuery}`);
-        if (!res.ok) throw new Error("Não foi possível carregar os dados da aula.");
+        setLoadError(null);
+        const res = await fetch(`/api/lessons/${lessonId}/detail${courseContextQuery}`, { cache: "no-store" });
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new Error(body?.error || "Não foi possível carregar os dados da aula.");
+        }
         const json = await res.json();
         setLesson(json.lesson);
         setCourseTitle(json.course?.title || "");
@@ -170,13 +176,15 @@ export default function LessonPageClient() {
           }
         }
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Não foi possível carregar os dados da aula.");
+        const message = err instanceof Error ? err.message : "Não foi possível carregar os dados da aula.";
+        setLoadError(message);
+        toast.error(message);
       } finally {
         setLoadingInitial(false);
       }
     };
     void loadLesson();
-  }, [lessonId, courseContextQuery, offerQuery]);
+  }, [lessonId, courseContextQuery, offerQuery, reloadKey]);
 
   const savePersonalNote = async () => {
     setSavingNote(true);
@@ -226,9 +234,9 @@ export default function LessonPageClient() {
           reflection: window.localStorage.getItem(`esa-reflection-${lessonId}`) ?? "",
         }),
       });
-      const payload = await res.json();
+      const payload = await res.json().catch(() => ({}));
       if (res.ok) {
-        setCompleted(!completed);
+        setCompleted(typeof payload.completed === "boolean" ? payload.completed : !completed);
         toast.success(!completed ? "Aula marcada como concluída com sucesso!" : "Aula marcada como pendente.");
         const celebration = medalCelebrationMessage(payload);
         if (celebration) toast.success(celebration, { duration: 20000, action: { label: "Ver medalhas", onClick: () => { router.push("/dashboard/perfil#medals-title"); } } });
@@ -455,6 +463,23 @@ export default function LessonPageClient() {
     );
   }
 
+  if (loadError && !lesson) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-foreground dark:bg-background">
+        <section role="alert" className="surface-card w-full max-w-xl space-y-4 p-6 text-center">
+          <h1 className="text-xl font-black">Não foi possível carregar esta aula</h1>
+          <p className="text-base leading-6 text-muted-foreground">{loadError}</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <Button onClick={() => setReloadKey((key) => key + 1)} className="min-h-11 gap-2 text-base font-bold">
+              <RotateCcw size={16} /> Tentar novamente
+            </Button>
+            <Link href={`/cursos/${courseId}${courseContextQuery}`} className="btn-secondary inline-flex min-h-11 items-center justify-center text-base font-bold">Voltar ao curso</Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border bg-white shadow-sm dark:border-border dark:bg-card">
@@ -486,7 +511,7 @@ export default function LessonPageClient() {
               <h1 className="text-2xl font-extrabold text-foreground dark:text-foreground mt-1 break-words">{lesson?.title || "Aula"}</h1>
               <p className="text-base text-muted-foreground mt-1">Minhas aulas</p>
             </div>
-            <Button onClick={handleToggleComplete} disabled={loadingProgress} className={`gap-2 font-bold h-12 px-6 rounded-lg ${completed ? "bg-success-600 hover:bg-success-700 text-white" : ""}`}>
+            <Button onClick={handleToggleComplete} disabled={loadingProgress || !lesson} className={`gap-2 font-bold h-12 px-6 rounded-lg ${completed ? "bg-success-600 hover:bg-success-700 text-white" : ""}`}>
               <CheckCircle2 size={18} />
               {completed ? "Aula Concluída" : "Marcar como Concluída"}
             </Button>

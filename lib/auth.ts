@@ -1,4 +1,3 @@
-import { isAdminRole } from "@/lib/role-capabilities";
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -8,19 +7,11 @@ import { eventLogs, users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { getAuthSecret } from "./auth-secret";
 import { allowLimitedRequest, getRequestIp } from "./contact-rate-limit";
-import { hasClassroomReadonlyScope, persistClassroomConnection } from "./google-classroom-oauth";
 import { ensureSuperAdminRole } from "./super-admin-schema";
 import { getSessionVersion, isSessionVersionCurrent } from "./session-version";
 
-// Único escopo do Google cujo access token pode viver no JWT da sessão
-// (autorização explícita na página do calendário). Login básico e demais
-// escopos não guardam access token; refresh token nunca é guardado.
-const GOOGLE_CALENDAR_READONLY_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
-
-function hasCalendarReadonlyScope(scope: unknown) {
-  return typeof scope === "string" && scope.split(/\s+/).includes(GOOGLE_CALENDAR_READONLY_SCOPE);
-}
-
+// Nenhum access token do Google vive no JWT da sessão (integrações do
+// Google Workspace removidas em 24/12/2026). Refresh token nunca é guardado.
 function clearGoogleAccessClaims(token: Record<string, unknown>) {
   delete token.accessToken;
   delete token.accessTokenExpires;
@@ -48,7 +39,6 @@ export const authOptions: NextAuthOptions = {
       authorization: {
         params: {
           // Login básico não solicita escopos do Google Workspace.
-          // Calendar/Classroom devem ser autorizados em fluxos explícitos para não bloquear o acesso da conta.
           prompt: "select_account",
           response_type: "code",
           scope: "openid email profile"
@@ -112,21 +102,6 @@ export const authOptions: NextAuthOptions = {
             .returning();
         }
 
-        if (account?.provider === "google" && account.scope && hasClassroomReadonlyScope(account.scope)) {
-          const classroomUser = await db.query.users.findFirst({
-            where: eq(users.email, user.email),
-            columns: { id: true },
-          });
-          if (classroomUser?.id && account.providerAccountId) {
-            await persistClassroomConnection({
-              userId: classroomUser.id,
-              googleAccountId: account.providerAccountId,
-              googleEmail: user.email,
-              account,
-              authorizedRole: isAdminRole(existingUser?.role) ? "admin" : existingUser?.role === "professor" ? "teacher" : "student",
-            });
-          }
-        }
 
         return true;
       } catch (error) {
@@ -174,24 +149,10 @@ export const authOptions: NextAuthOptions = {
 
       if (account) {
         token.provider = account.provider;
-        if (
-          account.provider === "google" &&
-          account.access_token &&
-          hasCalendarReadonlyScope(account.scope)
-        ) {
-          token.accessToken = account.access_token;
-          token.accessTokenExpires = account.expires_at ? account.expires_at * 1000 : undefined;
-          token.scope = account.scope;
-        } else {
-          // Sem o escopo de leitura do Calendar, nenhum access token do
-          // Google é guardado (nem sobra um de autorização anterior).
-          clearGoogleAccessClaims(token);
-        }
-      } else if (!hasCalendarReadonlyScope(token.scope)) {
-        // Token legado com access token de outro escopo (ou sem escopo):
-        // limpa na primeira renovação da sessão.
-        clearGoogleAccessClaims(token);
       }
+      // Limpa qualquer access token do Google, inclusive legado de sessões
+      // emitidas quando integrações do Google ainda eram conectadas.
+      clearGoogleAccessClaims(token);
 
       if (token.email) {
         try {

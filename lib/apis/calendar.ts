@@ -1,7 +1,6 @@
 /**
- * Calendário sem cadastro e sem API: arquivo .ics (RFC 5545) para baixar
- * e link "adicionar ao Google Calendar". Nenhum dado sai do servidor;
- * o aluno decide se importa. Horário em America/Bahia (UTC-3, sem
+ * Calendário sem cadastro e sem API: arquivo .ics (RFC 5545) para baixar.
+ * Nenhum dado sai do servidor; o aluno decide se importa. Horário em America/Bahia (UTC-3, sem
  * horário de verão) convertido para UTC no .ics.
  */
 import { cleanText } from "./http.ts";
@@ -66,14 +65,3 @@ export function buildIcs(event: CalendarEvent, now: Date = new Date()): string {
   return lines.map(foldIcsLine).join("\r\n") + "\r\n";
 }
 
-export function googleCalendarUrl(event: CalendarEvent): string {
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: cleanText(event.title, 140),
-    dates: `${icsUtc(event.start)}/${icsUtc(event.end)}`,
-    ctz: "America/Bahia",
-  });
-  if (event.description) params.set("details", cleanText(event.description, 500));
-  if (event.location) params.set("location", cleanText(event.location, 160));
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}

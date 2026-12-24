@@ -5,7 +5,6 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { activities, classSessions, enrollments, userActivityProgress } from "@/drizzle/schema";
-import { fetchGoogleCalendarEvents, getGoogleCalendarAccess, GoogleCalendarError } from "@/lib/google-calendar-api";
 
 export const dynamic = "force-dynamic";
 
@@ -87,25 +86,9 @@ async function getDatabaseEvents(userId: number, from: Date, to: Date) {
 async function buildCalendarPayload(request: NextRequest, userId: number) {
   const { from, to } = parseWindow(request);
   const databaseEvents = await getDatabaseEvents(userId, from, to);
-  let googleEvents: Awaited<ReturnType<typeof fetchGoogleCalendarEvents>> = [];
-  let googleStatus: { connected: boolean; message?: string; code?: string } = { connected: false, message: "Conta Google não conectada a esta sessão." };
-
-  try {
-    const { accessToken } = await getGoogleCalendarAccess(request);
-    googleEvents = await fetchGoogleCalendarEvents(accessToken, from, to);
-    googleStatus = { connected: true };
-  } catch (error) {
-    if (error instanceof GoogleCalendarError) {
-      googleStatus = { connected: false, code: error.code, message: error.message };
-    } else {
-      googleStatus = { connected: false, code: "API_ERROR", message: "Não foi possível consultar o Google Calendar." };
-    }
-  }
-
   return {
-    eventos: [...databaseEvents, ...googleEvents.map((event) => ({ ...event, status: "Evento do Google Calendar", kind: "google" as const }))].sort((a, b) => a.start.localeCompare(b.start)),
-    sources: { database: databaseEvents.length, google: googleEvents.length },
-    google: googleStatus,
+    eventos: databaseEvents,
+    sources: { database: databaseEvents.length },
     window: { from: from.toISOString(), to: to.toISOString() },
     fetchedAt: new Date().toISOString(),
   };

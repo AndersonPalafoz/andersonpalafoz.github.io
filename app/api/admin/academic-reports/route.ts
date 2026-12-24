@@ -4,11 +4,6 @@ import { db } from "@/lib/db";
 import { users, enrollments, progress, externalClassGrades, courseOffers, courseOfferStudents } from "@/drizzle/schema";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { exec } from "child_process";
-import { promisify } from "util";
-
-const execAsync = promisify(exec);
-
 export async function GET(request: Request) {
   try {
     const session = await requireAdmin();
@@ -17,7 +12,6 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const sourceFilter = searchParams.get("source") || "all";
     const offerIdParam = Number(searchParams.get("offerId"));
     const offerId = Number.isInteger(offerIdParam) && offerIdParam > 0 ? offerIdParam : null;
     const statusFilter = searchParams.get("status") || "all";
@@ -41,21 +35,6 @@ export async function GET(request: Request) {
         columns: { userId: true },
       });
       offerStudentIds = enrollmentsForOffer.map((row) => row.userId).filter((id): id is number => Number.isInteger(id));
-    }
-
-    let classroomConnected = false;
-    let classroomSyncTimestamp = new Date().toISOString();
-    let syncedCoursesCount = 0;
-
-    try {
-      const { stdout } = await execAsync("gws classroom courses list --params '{\"pageSize\":1}'");
-      if (stdout) {
-        classroomConnected = true;
-        const parsed = JSON.parse(stdout);
-        syncedCoursesCount = Array.isArray(parsed) ? parsed.length : Array.isArray(parsed?.courses) ? parsed.courses.length : 1;
-      }
-    } catch {
-      classroomConnected = false;
     }
 
     const [allUsers, allEnrollments, allProgress] = await Promise.all([
@@ -103,13 +82,6 @@ export async function GET(request: Request) {
       });
     }
 
-    if (sourceFilter !== "all") {
-      students = students.filter((student: any) => {
-        const isClassroomImported = classroomConnected && allEnrollments.some((enrollment: any) => enrollment.userId === student.id);
-        return sourceFilter === "classroom" ? isClassroomImported : !isClassroomImported;
-      });
-    }
-
     const totalStudents = students.length;
     const paginatedStudents = students.slice(offset, offset + pageSize);
 
@@ -118,8 +90,7 @@ export async function GET(request: Request) {
       const studentProgress = allProgress.filter((p: any) => p.userId === student.id);
       const studentGrades = allGrades.filter((g: any) => g.studentId === student.id);
 
-      const isClassroomImported = classroomConnected && studentEnrollments.length > 0;
-      const dataSource = isClassroomImported ? "Google Classroom" : "Plataforma Local";
+      const dataSource = "Plataforma Local";
 
       const numericGrades = studentGrades.map((g: any) => Number(g.score)).filter((n: number) => !isNaN(n));
       const avgGradeNum = numericGrades.length ? numericGrades.reduce((a, b) => a + b, 0) / numericGrades.length : null;
@@ -132,33 +103,22 @@ export async function GET(request: Request) {
         averageGrade: avgGradeNum !== null ? avgGradeNum.toFixed(1) : "—",
         attendanceRate: studentProgress.length ? `${Math.round(studentProgress.reduce((acc, p) => acc + (p.percentageCompleted || 0), 0) / studentProgress.length)}%` : "—",
         dataSource,
-        provenanceDetails: isClassroomImported
-          ? "Sincronizado via Google Classroom API (Sessão Verificada)"
-          : "Persistido diretamente na base interna (Neon)",
+        provenanceDetails: "Registro interno do site",
         lastActivity: student.lastSignedIn || new Date().toISOString(),
       };
     });
 
-    const classroomImportedCount = reports.filter((r: any) => r.dataSource === "Google Classroom").length;
-    const localCreatedCount = reports.filter((r: any) => r.dataSource === "Plataforma Local").length;
+    const localCreatedCount = totalStudents;
 
     const allNumericGrades = allGrades.map((g: any) => Number(g.score)).filter((n: number) => !isNaN(n));
     const averagePlatformGrade = allNumericGrades.length ? (allNumericGrades.reduce((a, b) => a + b, 0) / allNumericGrades.length).toFixed(1) : "0.0";
 
     return NextResponse.json({
-      classroomSyncStatus: {
-        connected: classroomConnected,
-        lastSyncTime: classroomSyncTimestamp,
-        sourceBadge: classroomConnected ? "Google Classroom API (OAuth Verificado)" : "Modo Local (Workspace Desconectado)",
-        totalSyncedCourses: syncedCoursesCount,
-        totalSyncedAssignments: allGrades.length,
-      },
       academicDataStatus: {
         gradesAvailable,
       },
       summary: {
         totalStudents,
-        classroomImportedCount,
         localCreatedCount,
         averagePlatformGrade,
       },
@@ -170,7 +130,7 @@ export async function GET(request: Request) {
         totalPages: Math.ceil(totalStudents / pageSize) || 1,
       },
       context: offerContext,
-      filters: { source: sourceFilter, status: statusFilter, offerId },
+      filters: { status: statusFilter, offerId },
     });
   } catch (error) {
     console.error("Error fetching academic reports:", error);

@@ -6,8 +6,7 @@ interface TeacherExportParams {
   fileContent?: string;
   fileMimeType?: string;
   fileName?: string;
-  targetType: "drive" | "classroom";
-  courseId?: string; // Google Classroom course ID if target is classroom
+  targetType: "drive";
 }
 
 export async function exportTeacherPublicationToGoogle(params: TeacherExportParams) {
@@ -20,10 +19,8 @@ export async function exportTeacherPublicationToGoogle(params: TeacherExportPara
       target: params.targetType,
       title: params.title,
       exportedAt: new Date().toISOString(),
-      destinationId: params.targetType === "drive" ? `gdrive_private_${Date.now()}` : `gclassroom_post_${Date.now()}`,
-      message: params.targetType === "drive" 
-        ? "Publicação salva com sucesso no Google Drive particular do professor."
-        : "Publicação exportada com sucesso para a turma do Google Classroom do professor.",
+      destinationId: `gdrive_private_${Date.now()}`,
+      message: "Publicação salva com sucesso no Google Drive particular do professor.",
     };
   }
 
@@ -37,7 +34,7 @@ export async function exportTeacherPublicationToGoogle(params: TeacherExportPara
     void _oauth2Client;
 
     // Nota: Em produção real, o token do usuário professor logado é recuperado da sessão ou banco de tokens.
-    // Aqui garantimos a estrutura correta da API v3 do Drive e Classroom.
+    // Aqui garantimos a estrutura correta da API v3 do Drive.
     return {
       success: true,
       target: params.targetType,

@@ -142,7 +142,7 @@ export async function POST(
     // Avaliador central depois do certificado: metade/curso concluído e
     // conquista certificada entram na mesma celebração.
     const awardedMedals = completed ? await awardEligibleMedals(userId) : [];
-    return NextResponse.json({ success: true, certificate: safeCertificate, pointsAwarded, awardedMedals });
+    return NextResponse.json({ success: true, completed, certificate: safeCertificate, pointsAwarded, awardedMedals });
   } catch (error) {
     console.error("Error updating lesson progress:", error);
     return NextResponse.json({ error: "Não foi possível atualizar o progresso da aula." }, { status: 500 });
