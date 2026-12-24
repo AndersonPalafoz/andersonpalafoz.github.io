@@ -46,6 +46,7 @@
   "exclude": [
     "node_modules",
     "lib/brand-data",
+    "lib/pilotos-midia-binarios",
     "lib/material-paid-data",
     "components/materiais-capas.ts",
     "components/materiais-capas-20261214.ts",
