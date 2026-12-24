@@ -7,10 +7,12 @@
  * tarefa, alt e crédito visível. Nenhum NC, ND ou BY-SA.
  *
  * Arquivos de texto (SVG e trecho em domínio público) vivem em
- * `public/pilotos-midia/` junto do registro de direitos. Os binários
- * (MP3/MP4/JPG) ainda não estão no repositório: o conector GitHub só
- * envia texto UTF-8, então eles aguardam upload binário (git ou storage)
- * — `inRepo: false` e nenhum player quebrado é renderizado enquanto isso.
+ * `public/pilotos-midia/` junto do registro de direitos. Os 8 binários
+ * (5 MP3, 2 MP4, 1 JPG) entraram em 24/12/2026 codificados em base64 em
+ * `lib/pilotos-midia-binarios/` (o conector GitHub só envia texto UTF-8)
+ * e só são servidos pela rota autenticada de professor
+ * `/api/professor/pilotos-midia/<id>` — fora de `public/`, sem URL
+ * pública e fora do payload do aluno até Anderson aprovar o molde.
  *
  * Voz sintética dos áudios é molde de estudo; voz humana de Anderson é
  * decisão dele. Nada aqui aprova conteúdo, libera ao aluno ou define preço.
@@ -26,8 +28,10 @@ export type PilotMediaItem = {
   pilot: "tradicional" | "esp" | "geral";
   level: string;
   fileName: string;
-  /** URL pública quando o arquivo já está no repo; null = aguardando upload binário. */
+  /** URL pública (só texto/SVG em public/); binário do molde é null aqui. */
   publicPath: string | null;
+  /** Rota autenticada de professor para binário do molde; null nos demais. */
+  teacherPath: string | null;
   plannedPath: string;
   inRepo: boolean;
   bytes: number;
@@ -55,8 +59,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A1",
     "fileName": "a1-aud-1-apresentacao.mp3",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/a1-aud-1-apresentacao.mp3",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/A1-AUD-1",
+    "plannedPath": "lib/pilotos-midia-binarios/a1-aud-1-apresentacao.ts",
+    "inRepo": true,
     "bytes": 214039,
     "sha256": "8cb8db0f1f0d3c5e461096d7a69b68ac1373a7ce616088fb2ae59e2268967994",
     "source": "Roteiro original do piloto A1; voz sintética local flite/ffmpeg",
@@ -78,8 +83,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A1",
     "fileName": "a1-aud-2-palavras.mp3",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/a1-aud-2-palavras.mp3",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/A1-AUD-2",
+    "plannedPath": "lib/pilotos-midia-binarios/a1-aud-2-palavras.ts",
+    "inRepo": true,
     "bytes": 131492,
     "sha256": "3a1bf092a0d33e25a32983ddac8b1fde2e1ede03a269bccd2bd433f0526ea849",
     "source": "Roteiro original do piloto A1; flite local",
@@ -101,8 +107,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A2-B1",
     "fileName": "esp-aud-1-entrevista.mp3",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/esp-aud-1-entrevista.mp3",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/ESP-AUD-1",
+    "plannedPath": "lib/pilotos-midia-binarios/esp-aud-1-entrevista.ts",
+    "inRepo": true,
     "bytes": 295123,
     "sha256": "715f0204ca3280018f4858e0cb286bbd7b9d962265d52ebd19aa528c838cd4c5",
     "source": "Roteiro fictício original do piloto ESP; flite local",
@@ -124,8 +131,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A2-B1",
     "fileName": "esp-aud-2-palavras.mp3",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/esp-aud-2-palavras.mp3",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/ESP-AUD-2",
+    "plannedPath": "lib/pilotos-midia-binarios/esp-aud-2-palavras.ts",
+    "inRepo": true,
     "bytes": 160540,
     "sha256": "509b4f9187f2dbc16d9d89043950a9604928d497a9db7e17e980b89fd713c7c4",
     "source": "Roteiro original do piloto ESP; flite local",
@@ -147,8 +155,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A1-B1",
     "fileName": "ambiente-sala-aula-20s.mp3",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/ambiente-sala-aula-20s.mp3",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/AMB-1",
+    "plannedPath": "lib/pilotos-midia-binarios/ambiente-sala-aula-20s.ts",
+    "inRepo": true,
     "bytes": 120599,
     "sha256": "fcacb579668ddd7b38301dd82e5382474c0b7d83383aa28ff1b2e83f0acc2ca9",
     "source": "Wikimedia Commons / PDSounds",
@@ -170,8 +179,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A1",
     "fileName": "a1-video-apresentacao.mp4",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/a1-video-apresentacao.mp4",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/A1-VID-1",
+    "plannedPath": "lib/pilotos-midia-binarios/a1-video-apresentacao.ts",
+    "inRepo": true,
     "bytes": 217875,
     "sha256": "9f6b86f3dbd9647fcabda1fe7f7c8adffd33cdd8a1310044712d95aa22aa0ca7",
     "source": "Diagrama e áudio próprios",
@@ -193,8 +203,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A2-B1",
     "fileName": "esp-video-entrevista.mp4",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/esp-video-entrevista.mp4",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/ESP-VID-1",
+    "plannedPath": "lib/pilotos-midia-binarios/esp-video-entrevista.ts",
+    "inRepo": true,
     "bytes": 364067,
     "sha256": "83ed2f5ead2f9b5ef55555a625dc6f691a11bfdc9592b15c65a2a8fe2bda8446",
     "source": "Foto CC BY 2.0 + áudio próprio",
@@ -216,6 +227,7 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A1",
     "fileName": "a1-img-1-encontro.svg",
     "publicPath": "/pilotos-midia/a1-img-1-encontro.svg",
+    "teacherPath": null,
     "plannedPath": "public/pilotos-midia/a1-img-1-encontro.svg",
     "inRepo": true,
     "bytes": 696,
@@ -239,6 +251,7 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A1",
     "fileName": "a1-img-2-palavras.svg",
     "publicPath": "/pilotos-midia/a1-img-2-palavras.svg",
+    "teacherPath": null,
     "plannedPath": "public/pilotos-midia/a1-img-2-palavras.svg",
     "inRepo": true,
     "bytes": 1098,
@@ -262,8 +275,9 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A2-B1",
     "fileName": "esp-img-1-job-interview-720.jpg",
     "publicPath": null,
-    "plannedPath": "public/pilotos-midia/esp-img-1-job-interview-720.jpg",
-    "inRepo": false,
+    "teacherPath": "/api/professor/pilotos-midia/ESP-IMG-1",
+    "plannedPath": "lib/pilotos-midia-binarios/esp-img-1-job-interview-720.ts",
+    "inRepo": true,
     "bytes": 35589,
     "sha256": "33ee245e6a022082b9fc8be627ddbf5c4bbf5246c5f12cac0e347502a16546e1",
     "source": "Wikimedia Commons",
@@ -285,6 +299,7 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "A2-B1",
     "fileName": "esp-img-2-estrutura.svg",
     "publicPath": "/pilotos-midia/esp-img-2-estrutura.svg",
+    "teacherPath": null,
     "plannedPath": "public/pilotos-midia/esp-img-2-estrutura.svg",
     "inRepo": true,
     "bytes": 1079,
@@ -308,6 +323,7 @@ export const PILOT_MEDIA_ITEMS: PilotMediaItem[] = [
     "level": "B1 (trecho autêntico, apoio de vocabulário)",
     "fileName": "alice-trecho-b1.txt",
     "publicPath": "/pilotos-midia/alice-trecho-b1.txt",
+    "teacherPath": null,
     "plannedPath": "public/pilotos-midia/alice-trecho-b1.txt",
     "inRepo": true,
     "bytes": 1801,
@@ -349,7 +365,8 @@ export function pilotMediaLicenseVetoes(): Record<string, string[]> {
 /**
  * Projeção segura para uma futura tela do aluno: só o que o aluno pode ver.
  * Sem gabarito, sem transcrição, sem resposta — esses campos nem existem no
- * registro. Itens sem arquivo no repo ficam fora até o upload binário.
+ * registro. Só itens com URL pública entram: os 8 binários do molde ficam
+ * fora (rota de professor) até Anderson aprovar conteúdo e liberação.
  */
 export function pilotMediaStudentPayload() {
   return PILOT_MEDIA_ITEMS.filter((item) => item.inRepo && item.publicPath).map((item) => ({
