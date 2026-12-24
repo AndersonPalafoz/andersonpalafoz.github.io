@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft, CheckCircle2, Download, Eye, ExternalLink, TrendingUp, Loader2, FileText, Video, PartyPopper, Share2, ShieldAlert, Trash2, Target, ClipboardCheck, RotateCcw, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,9 @@ import { DownloadMaterialButton } from "@/components/download-material-button";
 import { WordLookup } from "@/components/word-lookup";
 import { ReadingPlayer } from "@/components/reading-player";
 import { parseReadingMetadata, sanitizeReadingForStudent } from "@/lib/reading";
+import { WritingEditor } from "@/components/writing-editor";
+import { EsaLessonMap } from "@/components/esa-lesson-map";
+import { medalCelebrationMessage } from "@/lib/medal-celebration";
 
 interface SpeakingAttempt {
   id: number;
@@ -49,10 +52,14 @@ interface LessonData {
     learningObjectives: string[];
     evidenceOfLearning: string[];
   };
+  esaStage?: string | null;
+  reflectionPrompt?: string | null;
+  evidenceConfig?: unknown;
 }
 
 export default function LessonPageClient() {
   const params = useParams();
+  const router = useRouter();
   const courseId = params.id as string;
   const lessonId = params.lessonId as string;
   const searchParams = useSearchParams();
@@ -95,6 +102,8 @@ export default function LessonPageClient() {
   const [attemptToDelete, setAttemptToDelete] = useState<SpeakingAttempt | null>(null);
   const [deletingAttempt, setDeletingAttempt] = useState(false);
   const [readingActivities, setReadingActivities] = useState<Array<{ id: number; title: string; reading: ReturnType<typeof sanitizeReadingForStudent> }>>([]);
+  const [writingActivity, setWritingActivity] = useState<{ id: number; title: string; description: string | null } | null>(null);
+  const [lessonActivities, setLessonActivities] = useState<Array<{ id: number; title: string; type: string; esaStage?: string | null; metadata?: unknown }>>([]);
   const [speakingHistory, setSpeakingHistory] = useState<SpeakingAttempt[]>([]);
   const [latestFeedback, setLatestFeedback] = useState<(SpeakingAttempt & { previousScore: number | null; improvement: number | null }) | null>(null);
   const [speakingReview, setSpeakingReview] = useState<{ feedback: string | null; audioUrl: string | null } | null>(null);
@@ -128,6 +137,8 @@ export default function LessonPageClient() {
           .map((a: any) => ({ ...a, reading: sanitizeReadingForStudent(a.reading) }));
         setReadingActivities(readingActs);
 
+        setLessonActivities(json.activities ?? []);
+        setWritingActivity(json.activities?.find((a: any) => a.type === "writing") ?? null);
         const listeningAct = json.activities?.find((a: any) => a.type === "listening");
         if (listeningAct) {
           setListeningActivity(listeningAct);
@@ -208,12 +219,18 @@ export default function LessonPageClient() {
       const res = await fetch(`/api/lessons/${lessonId}/progress${courseContextQuery}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: !completed }),
+        body: JSON.stringify({
+          completed: !completed,
+          // Reflexão só é conferida se a aula exigir evidência (padrão: não).
+          reflection: window.localStorage.getItem(`esa-reflection-${lessonId}`) ?? "",
+        }),
       });
       const payload = await res.json();
       if (res.ok) {
         setCompleted(!completed);
         toast.success(!completed ? "Aula marcada como concluída com sucesso!" : "Aula marcada como pendente.");
+        const celebration = medalCelebrationMessage(payload);
+        if (celebration) toast.success(celebration, { duration: 20000, action: { label: "Ver medalhas", onClick: () => { router.push("/dashboard/perfil#medals-title"); } } });
         if (payload.certificate?.downloadUrl) {
           toast.success("Parabéns! 100% concluído: Seu certificado PDF foi emitido automaticamente.");
           setCertificateCelebration(payload.certificate);
@@ -243,6 +260,8 @@ export default function LessonPageClient() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Não foi possível atualizar o Listening.");
       setListeningCompleted(completed);
+      const listeningCelebration = medalCelebrationMessage(payload);
+      if (listeningCelebration) toast.success(listeningCelebration, { duration: 20000, action: { label: "Ver medalhas", onClick: () => { router.push("/dashboard/perfil#medals-title"); } } });
       if (completed) {
         toast.success("Parabéns! Atividade de Listening concluída.", {
           action: {
@@ -311,6 +330,8 @@ export default function LessonPageClient() {
       setPending(null);
       setRecorderKey((key) => key + 1);
       setTranscriptText("");
+      const speakingCelebration = medalCelebrationMessage(payload);
+      if (speakingCelebration) toast.success(speakingCelebration, { duration: 20000, action: { label: "Ver medalhas", onClick: () => { router.push("/dashboard/perfil#medals-title"); } } });
       toast.success("Gravação enviada para o professor. Aguardando avaliação.", {
         action: {
           label: "Desfazer",
@@ -511,6 +532,14 @@ export default function LessonPageClient() {
             </section>
           )}
 
+          <EsaLessonMap
+            lessonId={Number(lessonId)}
+            activities={lessonActivities}
+            reflectionPrompt={lesson?.reflectionPrompt}
+            evidenceConfig={lesson?.evidenceConfig}
+            evidenceProvided={{ listening: listeningCompleted, speaking: speakingHistory.length > 0 }}
+          />
+
           <div className="border-t border-border pt-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold text-base text-foreground dark:text-foreground">Minhas anotações</h3><span className="text-base font-semibold text-muted-foreground">Salvas por aula</span></div>
             {noteDeletedByAdminAt ? (
@@ -557,7 +586,7 @@ export default function LessonPageClient() {
           )}
 
           <div className="border-t border-border pt-6 space-y-6">
-            <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas (Listening & Speaking)</h3>
+            <h3 className="font-bold text-lg text-foreground dark:text-foreground">Atividades Práticas (Listening, Speaking & Writing)</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-6 rounded-lg bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-primary dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Compreensão Auditiva</span><span className="text-base text-muted-foreground dark:text-muted-foreground font-medium">Listening Exercise</span></div>
@@ -756,6 +785,11 @@ export default function LessonPageClient() {
               </div>
             </div>
           </div>
+          {writingActivity && (
+            <div className="border-t border-border pt-6">
+              <WritingEditor activityId={writingActivity.id} title={writingActivity.title} description={writingActivity.description} />
+            </div>
+          )}
           <nav className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:justify-between" aria-label="Navegação entre aulas">
             {navigation.previous ? <Link href={`/cursos/${courseId}/aulas/${navigation.previous.id}${courseContextQuery}`} className="btn-secondary inline-flex min-h-12 items-center justify-center break-words text-center">← Aula anterior: {navigation.previous.title}</Link> : <span />}
             {navigation.next && <Link href={`/cursos/${courseId}/aulas/${navigation.next.id}${courseContextQuery}`} className="btn-primary inline-flex min-h-12 items-center justify-center break-words text-center">Próxima aula: {navigation.next.title} →</Link>}

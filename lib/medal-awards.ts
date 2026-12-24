@@ -32,13 +32,16 @@ export async function awardMedalIfEligible(input: AwardMedalInput): Promise<Awar
   if (existing) return { awarded: false, reason: "already-awarded" };
 
   try {
+    // onConflictDoNothing() sem alvo: seguro antes e depois do índice único
+    // (gate separado); com o índice, corrida vira retorno vazio, sem duplicar
+    // concessão nem notificação.
     const inserted = await db.insert(userMedals).values({
       userId: input.userId,
       medalCode: input.medalCode,
       awardedBy: input.awardedBy ?? null,
       grantType: input.grantType ?? "automatic",
       notes: input.notes ?? null,
-    }).returning();
+    }).onConflictDoNothing().returning();
     const created = inserted[0];
     if (!created) return { awarded: false, reason: "already-awarded" };
 

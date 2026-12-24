@@ -18,49 +18,64 @@ const STREAK_BONUSES = new Map<number, number>([
 const STREAK_MILESTONES = [...STREAK_BONUSES.keys()].sort((a, b) => a - b);
 
 /**
- * Faixas de nível por pontos acumulados, no estilo CEFR usado no restante da
- * plataforma. Os limites são deliberadamente amplos no início (onde XP por
+ * Faixas por pontos acumulados (constância/participação). NÃO são nível de
+ * inglês medido nem CEFR: quem mede nível é o teste de nível/avaliação.
+ * Os limites são deliberadamente amplos no início (onde XP por
  * aula/atividade domina) e mais espaçados depois (onde bônus de sequência
  * passam a pesar mais).
  */
 const LEVEL_TIERS: ReadonlyArray<{ minPoints: number; level: string }> = [
-  { minPoints: 3000, level: "Master (C2)" },
-  { minPoints: 1500, level: "Advanced (C1)" },
-  { minPoints: 700, level: "Upper Intermediate (B2)" },
-  { minPoints: 300, level: "Intermediate (B1)" },
-  { minPoints: 100, level: "Beginner (A2)" },
-  { minPoints: 0, level: "Explorer (A1)" },
+  { minPoints: 3000, level: "Mestre" },
+  { minPoints: 1500, level: "Avançado" },
+  { minPoints: 700, level: "Intermediário Alto" },
+  { minPoints: 300, level: "Intermediário" },
+  { minPoints: 100, level: "Iniciante" },
+  { minPoints: 0, level: "Explorador" },
 ];
 
 export function computeLevelForPoints(points: number): string {
   const tier = LEVEL_TIERS.find((t) => points >= t.minPoints);
-  return tier?.level ?? "Explorer (A1)";
+  return tier?.level ?? "Explorador";
 }
 
 const LOOKBACK_DAYS = 365;
 
-function utcDateKey(date: Date) {
-  return date.toISOString().slice(0, 10);
+export const STREAK_TIME_ZONE = "America/Bahia";
+
+const bahiaDayFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: STREAK_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Dia civil do aluno em America/Bahia (estudar 22h-23h59 em Salvador conta naquele dia). */
+export function bahiaDateKey(date: Date): string {
+  return bahiaDayFormat.format(date); // YYYY-MM-DD
 }
 
-function shiftUtcDate(date: Date, days: number) {
-  const shifted = new Date(date);
+function shiftDateKey(key: string, days: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const shifted = new Date(Date.UTC(y, m - 1, d));
   shifted.setUTCDate(shifted.getUTCDate() + days);
-  return shifted;
+  return shifted.toISOString().slice(0, 10);
 }
 
+/**
+ * Sequência de dias civis (America/Bahia) com estudo, terminando hoje ou
+ * ontem (ontem mantém a sequência viva até o fim de hoje, sem punir quem
+ * ainda não estudou hoje).
+ */
 export function calculateStreakDays(activityDates: readonly (Date | null | undefined)[], today = new Date()) {
   const validDates = (activityDates || []).filter((d): d is Date => d instanceof Date && !isNaN(d.getTime()));
-  const dateKeys = new Set(validDates.map(utcDateKey));
-  const currentDay = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+  const dateKeys = new Set(validDates.map(bahiaDateKey));
+  let cursor = bahiaDateKey(today);
+  if (!dateKeys.has(cursor)) cursor = shiftDateKey(cursor, -1);
   let streak = 0;
-  let cursor = currentDay;
-
-  while (dateKeys.has(utcDateKey(cursor))) {
+  while (dateKeys.has(cursor)) {
     streak += 1;
-    cursor = shiftUtcDate(cursor, -1);
+    cursor = shiftDateKey(cursor, -1);
   }
-
   return streak;
 }
 
@@ -132,10 +147,13 @@ export async function checkAndAwardStreakBonus(userId: number): Promise<{ streak
   if (bonusAwarded > 0) {
     await awardCompletionXp(userId, bonusAwarded);
   }
-  if (currentStreak >= 7 && previouslyCheckedStreak < 7) {
+  if (currentStreak >= 7) { // reavalia sempre: marco antigo/revogação não pode travar a medalha
     await awardMedalIfEligible({ userId, medalCode: "constancia-na-trilha" });
   }
-  if (currentStreak !== previouslyCheckedStreak) {
+  // streakDays guarda o maior marco já verificado/premiado (nunca regride):
+  // regredir permitiria premiar o mesmo marco de novo após uma pausa.
+  // A sequência ATUAL é sempre recalculada das datas (calculateStreakDays).
+  if (currentStreak > previouslyCheckedStreak) {
     await db.update(userGamificationPoints).set({ streakDays: currentStreak }).where(eq(userGamificationPoints.userId, userId));
   }
 

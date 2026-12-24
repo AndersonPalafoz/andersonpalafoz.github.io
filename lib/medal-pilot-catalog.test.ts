@@ -13,6 +13,7 @@ describe("catálogo piloto de medalhas", () => {
       "mestre-da-gramatica",
       "voz-confiante",
       "escrita-em-destaque",
+      "escuta-em-pratica",
       "colaborador-da-turma",
     ]);
   });
@@ -30,5 +31,13 @@ describe("catálogo piloto de medalhas", () => {
     expect(isPilotMedalCode("voz-em-pratica")).toBe(true);
     expect(getPilotMedal("nao-existe")).toBeNull();
     expect(isPilotMedalCode("nao-existe")).toBe(false);
+  });
+});
+
+describe("critérios honestos", () => {
+  it("não promete gatilho automático sem fonte de dado", () => {
+    for (const code of ["explorador-do-vocabulario", "mestre-da-gramatica", "escrita-em-destaque"]) {
+      expect(getPilotMedal(code)?.requirement).toContain("Reconhecimento do professor");
+    }
   });
 });

@@ -126,6 +126,7 @@ export async function PUT(request: Request) {
     }
 
     const update: {
+      avatarUrl?: string | null;
       name?: string;
       socialName?: string | null;
       cpf?: string | null;
@@ -156,6 +157,14 @@ export async function PUT(request: Request) {
         );
       }
       update[field] = trimmed;
+    }
+
+    if ("avatarUrl" in body) {
+      // Só remover a foto por este caminho; trocar foto é o upload multipart.
+      if (body.avatarUrl !== null) {
+        return NextResponse.json({ error: "Para trocar a foto, use o envio de imagem." }, { status: 400 });
+      }
+      update.avatarUrl = null;
     }
 
     if ("cpf" in body) {

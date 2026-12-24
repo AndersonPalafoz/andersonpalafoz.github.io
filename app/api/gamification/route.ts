@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { lessonProgress, userActivityProgress, userGamificationPoints, users } from "@/drizzle/schema";
-import { calculateStreakDays } from "@/lib/gamification";
+import { calculateStreakDays, computeLevelForPoints } from "@/lib/gamification";
 
 export const dynamic = "force-dynamic";
 
@@ -58,10 +58,10 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       points: pointsRecord?.points ?? 0,
-      level: pointsRecord?.level ?? null,
+      level: computeLevelForPoints(pointsRecord?.points ?? 0),
       streakDays,
       hasPersistedGamificationRecord: Boolean(pointsRecord),
-      isNewRecord: Boolean(pointsRecord && streakDays > pointsRecord.streakDays),
+      isNewRecord: false, // streakDays gravado é marco premiado, não recorde comparável; não repetir celebração
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Error fetching gamification points:", error);

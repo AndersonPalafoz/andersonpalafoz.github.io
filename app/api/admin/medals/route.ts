@@ -69,6 +69,10 @@ export async function POST(request: Request) {
       }
       const existing = await db.query.medalsCatalog.findFirst({ where: eq(medalsCatalog.code, code) });
       if (existing || getPilotMedal(code)) return NextResponse.json({ error: "Já existe uma medalha com este código." }, { status: 409 });
+      const normalizedTitle = title.toLocaleLowerCase("pt-BR");
+      if (PILOT_MEDALS.some((medal) => medal.title.toLocaleLowerCase("pt-BR") === normalizedTitle)) {
+        return NextResponse.json({ error: "Já existe uma medalha piloto com este título. Escolha um título diferente para não confundir o aluno." }, { status: 409 });
+      }
       const [created] = await db.insert(medalsCatalog).values({ code, title, description, icon, category, requirement }).returning();
       return NextResponse.json({ success: true, medal: created }, { status: 201 });
     }

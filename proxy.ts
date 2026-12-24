@@ -24,6 +24,21 @@ export async function proxy(request: NextRequest) {
   });
 
   const pathname = request.nextUrl.pathname;
+  // "Ver como aluno" somente leitura: com o cookie de prévia (gravado pela
+  // rota auditada de superadmin), mutações em /api são bloqueadas no
+  // servidor. Sair da prévia (a própria rota) continua permitido.
+  if (
+    pathname.startsWith("/api/") &&
+    pathname !== "/api/admin/role-preview" &&
+    request.cookies.get("ap_role_preview")?.value === "student" &&
+    !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
+    hasAdminRole(token?.role)
+  ) {
+    return NextResponse.json(
+      { error: 'Modo "ver como aluno" é somente leitura. Saia da visualização para fazer alterações.' },
+      { status: 403, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
   const isAdminRoute = pathname.startsWith("/admin");
   const isDashboardRoute = pathname.startsWith("/dashboard");
   const isProfessorRoute = pathname.startsWith("/professor");
@@ -71,5 +86,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/dashboard/:path*", "/professor/:path*"],
+  matcher: ["/admin/:path*", "/dashboard/:path*", "/professor/:path*", "/api/:path*"],
 };

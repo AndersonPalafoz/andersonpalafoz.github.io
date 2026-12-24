@@ -25,6 +25,7 @@ export default async function AtividadesPage() {
     teacherFeedback: item.teacherFeedback ?? null,
     submittedAt: item.submittedAt ? new Date(item.submittedAt).toISOString() : null,
     completedAt: item.completedAt ? new Date(item.completedAt).toISOString() : null,
+    skill: item.activity?.type ?? null,
   }));
 
   return (

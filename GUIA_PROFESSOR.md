@@ -1,4 +1,4 @@
-# Guia do Professor - Anderson Palafoz Platform
+# Guia do Professor - Anderson Palafoz — Professor de Inglês
 
 Bem-vindo! Este guia explica como usar a plataforma educacional de forma prática e simples.
 
@@ -7,7 +7,7 @@ Bem-vindo! Este guia explica como usar a plataforma educacional de forma prátic
 ## 🏠 Acessando a Plataforma
 
 ### URL Pública
-**https://andersonedu-ccizmxek.manus.space**
+**https://andersonpalafoz.vercel.app**
 
 A plataforma está sempre disponível online. Você pode acessar de qualquer dispositivo (computador, tablet, celular).
 

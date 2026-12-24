@@ -60,3 +60,29 @@ describe("integração dos pilotos de medalhas", () => {
     expect(alert).toContain("aria-live=\"polite\"");
   });
 });
+
+describe("gatilhos e celebração (correção 24/12)", () => {
+  it("liga Voz Confiante e Escuta em Prática por atividades distintas", () => {
+    const speakingRoute = read("app/api/speaking/attempts/route.ts");
+    const activityRoute = read("app/api/activities/[id]/progress/route.ts");
+    expect(speakingRoute).toContain('medalCode: "voz-confiante"');
+    expect(speakingRoute).toContain("selectDistinct");
+    expect(activityRoute).toContain('medalCode: "escuta-em-pratica"');
+    expect(activityRoute).toContain("awardedMedals");
+  });
+
+  it("celebra na tela da aula e reduz o polling", () => {
+    const lessonPage = read("app/cursos/[id]/aulas/[lessonId]/page.tsx");
+    const alert = read("components/medal-notification-alert.tsx");
+    expect(lessonPage).toContain("medalCelebrationMessage(payload)");
+    expect(alert).toContain("60_000");
+  });
+
+  it("galeria em pt-BR, 16px, progresso e sem galeria morta", () => {
+    const gallery = read("components/profile-medals-gallery.tsx");
+    expect(gallery).toContain("medalCategoryLabel");
+    expect(gallery).toContain('role="progressbar"');
+    expect(gallery).not.toContain("text-xs");
+    expect(() => read("components/expanded-medals-gallery.tsx")).toThrow();
+  });
+});

@@ -37,6 +37,9 @@ export const activityTypeEnum = pgEnum("activity_type", [
   "assignment",
   "speaking",
   "listening",
+  // Fase 4 (writing): valor adicionado pela migração aditiva separada
+  // docs/migrations-pendentes/0096_fases4_6_writing_esa.sql (gate próprio).
+  "writing",
 ]);
 export const progressStatusEnum = pgEnum("progress_status", [
   "pending",
@@ -416,6 +419,12 @@ export const activities = pgTable("activities", {
   phase: varchar("phase", { length: 16 }),
   required: boolean("required").notNull().default(true),
   graded: boolean("graded").notNull().default(false),
+  // Fase 5 (ESA): etapa declarada engage|study|activate; nula = não declarada
+  // (a tela infere pelo tipo só para exibição, sem gravar inferência).
+  esaStage: varchar("esaStage", { length: 16 }),
+  // Vínculo explícito atividade↔aula/sessão (fim da gambiarra metadata.lessonId;
+  // a migração faz backfill a partir do metadata existente).
+  lessonId: integer("lessonId"),
   metadata: jsonb("metadata")
     .$type<{
       tag?: string;
@@ -423,6 +432,14 @@ export const activities = pgTable("activities", {
       subtasks?: Array<{ id: string; title: string; completed: boolean }>;
       attachments?: Array<{ id: string; name: string; url: string }>;
       order?: number;
+      lessonId?: number;
+      esaStage?: "engage" | "study" | "activate";
+      writing?: {
+        genre?: string | null;
+        objective?: string | null;
+        minWords?: number | null;
+        maxWords?: number | null;
+      };
     }>()
     .default({}),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -487,6 +504,49 @@ export const speakingAttempts = pgTable(
 
 export type SpeakingAttempt = typeof speakingAttempts.$inferSelect;
 export type InsertSpeakingAttempt = typeof speakingAttempts.$inferInsert;
+
+/**
+ * Writing attempts (Fase 4) - histórico não destrutivo de textos e feedback.
+ * Rascunho de autosave é a linha attemptNumber=0/status='draft'; entregar
+ * converte o rascunho na próxima versão numerada, sem apagar versões
+ * anteriores. score nulo = sem nota (nunca 0 nem padrão); rubric é o molde
+ * de 5 níveis de lib/writing.ts e não gera nota.
+ */
+export const writingAttempts = pgTable(
+  "writing_attempts",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("userId").notNull(),
+    activityId: integer("activityId").notNull(),
+    attemptNumber: integer("attemptNumber").notNull().default(0),
+    status: varchar("status", { length: 32 }).notNull().default("draft"),
+    bodyText: text("bodyText").notNull().default(""),
+    wordCount: integer("wordCount").notNull().default(0),
+    teacherFeedback: text("teacherFeedback"),
+    rubric: jsonb("rubric").$type<{
+      taskCoherence: number | null;
+      vocabulary: number | null;
+      grammar: number | null;
+      spelling: number | null;
+    } | null>(),
+    score: integer("score"),
+    submittedAt: timestamp("submittedAt"),
+    feedbackAt: timestamp("feedbackAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+  },
+  table => ({
+    writingAttemptIdentity: uniqueIndex("writing_attempt_identity_idx").on(
+      table.userId,
+      table.activityId,
+      table.attemptNumber
+    ),
+    writingQueue: index("writing_attempts_queue_idx").on(table.status, table.submittedAt),
+  })
+);
+
+export type WritingAttempt = typeof writingAttempts.$inferSelect;
+export type InsertWritingAttempt = typeof writingAttempts.$inferInsert;
 
 /**
  * Modules table - Módulos de um curso
@@ -556,6 +616,15 @@ export const lessons = pgTable("lessons", {
   duration: integer("duration"), // em minutos
   order: integer("order").notNull(),
   content: text("content"), // conteúdo em markdown
+  // Fase 5 (ESA): etapa predominante da aula/sessão, reflexão final curta e
+  // evidência mínima configurável. evidenceConfig nulo/desligado é o padrão:
+  // concluir e certificado NÃO travam sem decisão explícita (D-E1).
+  esaStage: varchar("esaStage", { length: 16 }),
+  reflectionPrompt: text("reflectionPrompt"),
+  evidenceConfig: jsonb("evidenceConfig").$type<{
+    required: boolean;
+    kinds: Array<"reflection" | "speaking" | "writing" | "listening" | "quiz">;
+  } | null>(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });

@@ -91,6 +91,8 @@ const studentNavItems: NavigationItem[] = [...studentLearnItems, ...studentAccou
 const teacherTodayItems: NavigationItem[] = [
   { href: "/professor", label: "Visão docente", mobileLabel: "Painel", icon: GraduationCap, exact: true },
   { href: "/professor/tarefas", label: "Tarefas", icon: ClipboardCheck },
+  { href: "/professor/writing", label: "Writing", icon: ClipboardCheck },
+  { href: "/professor/pilotos", label: "Pilotos (molde)", icon: ClipboardCheck },
   { href: "/professor/progresso-aulas", label: "Progresso de aulas", icon: BarChart3 },
 ];
 

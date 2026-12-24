@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { activities, courses } from "@/drizzle/schema";
 import { requireTeacherOrAdmin, canManageCourse } from "@/lib/admin-auth";
 import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
+import { parseEsaStage } from "@/lib/esa";
+import { parseWritingPromptConfig } from "@/lib/writing";
 
 export async function GET() {
   const session = await requireTeacherOrAdmin();
@@ -15,6 +17,9 @@ export async function GET() {
     title: activities.title,
     description: activities.description,
     type: activities.type,
+    esaStage: activities.esaStage,
+    lessonId: activities.lessonId,
+    metadata: activities.metadata,
     dueDate: activities.dueDate,
     createdAt: activities.createdAt,
     courseTitle: courses.title,
@@ -32,8 +37,11 @@ export async function POST(request: NextRequest) {
       courseId?: number;
       title?: string;
       description?: string;
-      type?: "quiz" | "exercise" | "assignment" | "speaking";
+      type?: "quiz" | "exercise" | "assignment" | "speaking" | "listening" | "writing";
       dueDate?: string;
+      esaStage?: string;
+      lessonId?: number;
+      writing?: { genre?: string; objective?: string; minWords?: number; maxWords?: number };
     };
     if (!body.courseId || !body.title?.trim() || !body.description?.trim() || !body.type) {
       return NextResponse.json({ error: "Curso, título, enunciado e tipo são obrigatórios." }, { status: 400 });
@@ -52,6 +60,11 @@ export async function POST(request: NextRequest) {
       // renderização sanitiza de novo (defesa em profundidade).
       description: sanitizeAssessmentHtml(body.description),
       type: body.type,
+      esaStage: parseEsaStage(body.esaStage),
+      lessonId: Number.isInteger(body.lessonId) && Number(body.lessonId) > 0 ? Number(body.lessonId) : null,
+      metadata: body.type === "writing"
+        ? { writing: parseWritingPromptConfig({ writing: body.writing }) }
+        : {},
       dueDate: body.dueDate ? new Date(body.dueDate) : null,
     }).returning();
 

@@ -135,12 +135,22 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const awardedMedals: string[] = [];
     const medalResult = await awardMedalIfEligible({ userId: user.id, medalCode: "voz-em-pratica" });
+    if (medalResult.awarded) awardedMedals.push(medalResult.medal.medalCode);
+    // Voz Confiante: 3 atividades de speaking DIFERENTES (reenvio da mesma não conta).
+    const distinctSpeaking = await db.selectDistinct({ activityId: speakingAttempts.activityId })
+      .from(speakingAttempts)
+      .where(eq(speakingAttempts.userId, user.id));
+    if (distinctSpeaking.length >= 3) {
+      const confident = await awardMedalIfEligible({ userId: user.id, medalCode: "voz-confiante" });
+      if (confident.awarded) awardedMedals.push(confident.medal.medalCode);
+    }
 
     return NextResponse.json({
       success: true,
       pointsAwarded,
-      awardedMedals: medalResult.awarded ? [medalResult.medal.medalCode] : [],
+      awardedMedals,
       attempt: await signedAttempt(attempt),
       comparison: null,
     }, { headers: { "Cache-Control": "private, no-store" } });

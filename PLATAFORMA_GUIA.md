@@ -1,8 +1,8 @@
-# Anderson Palafoz Platform - Guia Completo
+# Anderson Palafoz — Professor de Inglês - Guia Completo
 
 ## 📋 Visão Geral
 
-A **Anderson Palafoz Platform** é uma plataforma educacional moderna e responsiva desenvolvida para o professor Anderson Palafoz. Oferece uma experiência pública para exploração de cursos e materiais, além de um dashboard privado para alunos autenticados.
+A **Anderson Palafoz — Professor de Inglês** é uma plataforma educacional moderna e responsiva desenvolvida para o professor Anderson Palafoz. Oferece uma experiência pública para exploração de cursos e materiais, além de um dashboard privado para alunos autenticados.
 
 **Stack Técnico:**
 - **Frontend**: Next.js 19 + React + TypeScript + Tailwind CSS 4 + shadcn/ui
@@ -290,7 +290,7 @@ system.health            // Health check
 ## 🚀 Deployment
 
 ### Vercel
-- **URL**: https://andersonedu-ccizmxek.manus.space
+- **URL**: https://andersonpalafoz.vercel.app
 - **Branch**: main
 - **Auto-deploy**: Ativado (push para main = deploy automático)
 - **Environment**: Production

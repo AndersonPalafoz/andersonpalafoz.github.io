@@ -9,6 +9,7 @@ export const ADMIN_AUDIT_ACTIONS = {
   PERMANENT_DELETE: "permanent_delete",
   RESTORE: "restore",
   CREATE: "create",
+  ROLE_PREVIEW: "role_preview",
 } as const;
 
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[keyof typeof ADMIN_AUDIT_ACTIONS];

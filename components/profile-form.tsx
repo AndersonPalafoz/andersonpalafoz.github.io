@@ -68,6 +68,10 @@ export function ProfileForm({
   const [name, setName] = useState(initialName);
   const [socialName, setSocialName] = useState(initialSocialName);
   const [cpf, setCpf] = useState(formatCpf(initialCpf));
+  const [cpfRevealed, setCpfRevealed] = useState(!initialCpf);
+  const [cpfTouched, setCpfTouched] = useState(false);
+  const cpfDigits = cpf.replace(/\D/g, "");
+  const maskedCpf = cpfDigits.length === 11 ? `***.***.***-${cpfDigits.slice(9)}` : cpf;
   const [phone, setPhone] = useState(formatPhone(initialPhone));
   const [location, setLocation] = useState(initialLocation);
   const [bio, setBio] = useState(initialBio);
@@ -141,12 +145,32 @@ export function ProfileForm({
     }
   };
 
+  const handleRemoveAvatar = async () => {
+    setAvatarError(null);
+    setFeedback(null);
+    try {
+      const response = await fetch("/api/user/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ avatarUrl: null }),
+      });
+      if (!response.ok) throw new Error("Não foi possível remover a foto.");
+      setAvatarUrl("");
+      setAvatarPreview("");
+      setAvatarFile(null);
+      setFeedback({ type: "success", text: "Foto de perfil removida." });
+      router.refresh();
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : "Erro ao remover a foto.");
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
 
     const cleanCpf = cpf.replace(/\D/g, "");
-    if (cleanCpf.length > 0 && !isValidCpf(cleanCpf)) {
+    if (cpfTouched && cleanCpf.length > 0 && !isValidCpf(cleanCpf)) {
       setCpfError("CPF inválido. Por favor, verifique os números digitados.");
       document.getElementById("profile-cpf")?.focus();
       return;
@@ -158,7 +182,7 @@ export function ProfileForm({
       const response = await fetch("/api/user/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, socialName, cpf, phone, location, bio }),
+        body: JSON.stringify(cpfTouched ? { name, socialName, cpf, phone, location, bio } : { name, socialName, phone, location, bio }),
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -196,9 +220,9 @@ export function ProfileForm({
 
           <div className="min-w-0 flex-1">
             <h4 id="avatar-title" className="text-base font-semibold text-foreground dark:text-foreground">Foto de perfil</h4>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">Use uma imagem clara para identificar sua conta. JPG, PNG ou WebP de até 2 MB.</p>
+            <p className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">Use uma imagem clara para identificar sua conta. JPG, PNG ou WebP de até 2 MB.</p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <label htmlFor="avatar-file" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-semibold dark:border-border dark:bg-muted text-foreground transition dark:text-foreground hover:border-primary/25 hover:text-primary dark:hover:border-brand-700 dark:hover:text-brand-300 focus-within:ring-2 focus-within:ring-primary/30">
+              <label htmlFor="avatar-file" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-base font-semibold dark:border-border dark:bg-muted text-foreground transition dark:text-foreground hover:border-primary/25 hover:text-primary dark:hover:border-brand-700 dark:hover:text-brand-300 focus-within:ring-2 focus-within:ring-primary/30">
                 <Camera size={16} aria-hidden="true" />
                 Escolher foto
               </label>
@@ -210,19 +234,24 @@ export function ProfileForm({
                 className="sr-only"
                 onChange={(event) => handleAvatarSelect(event.target.files?.[0])}
               />
+              {avatarUrl && !avatarFile && (
+                <button type="button" onClick={() => void handleRemoveAvatar()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-base font-semibold text-foreground transition hover:border-[#B5121B] hover:text-[#B5121B]">
+                  Remover foto
+                </button>
+              )}
               {avatarFile && (
                 <button
                   type="button"
                   onClick={handleAvatarUpload}
                   disabled={uploadingAvatar}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-base font-semibold text-white transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
                 >
                   {uploadingAvatar ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
                   {uploadingAvatar ? "Enviando foto..." : "Salvar foto"}
                 </button>
               )}
             </div>
-            {avatarError && <p className="mt-3 text-sm font-medium text-primary dark:text-brand-300" role="alert">{avatarError}</p>}
+            {avatarError && <p className="mt-3 text-base font-medium text-primary dark:text-brand-300" role="alert">{avatarError}</p>}
           </div>
         </div>
       </section>
@@ -230,40 +259,44 @@ export function ProfileForm({
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="profile-name" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">Nome Completo</label>
+            <label htmlFor="profile-name" className="mb-1.5 block text-base font-medium text-foreground dark:text-muted-foreground">Nome Completo</label>
             <input id="profile-name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="min-h-11 w-full rounded-xl border border-border px-3 py-2.5 text-base dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" required />
           </div>
           <div>
-            <label htmlFor="profile-socialName" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">Nome Social (Opcional)</label>
+            <label htmlFor="profile-socialName" className="mb-1.5 block text-base font-medium text-foreground dark:text-muted-foreground">Nome Social (Opcional)</label>
             <input id="profile-socialName" type="text" value={socialName} onChange={(e) => setSocialName(e.target.value)} placeholder="Como prefere ser chamado" className="min-h-11 w-full rounded-xl border border-border px-3 py-2.5 text-base dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="profile-cpf" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">CPF</label>
-            <input id="profile-cpf" type="text" inputMode="numeric" autoComplete="off" aria-invalid={Boolean(cpfError)} aria-describedby={cpfError ? "profile-cpf-error" : undefined} value={cpf} onChange={(e) => { setCpf(formatCpf(e.target.value)); setCpfError(null); }} placeholder="000.000.000-00" maxLength={14} className="min-h-11 w-full rounded-xl border border-border px-3 py-2.5 font-mono aria-[invalid=true]:border-[#B5121B] dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+            <label htmlFor="profile-cpf" className="mb-1.5 block text-base font-medium text-foreground dark:text-muted-foreground">CPF (opcional)</label>
+            <div className="flex gap-2">
+              <input id="profile-cpf" type="text" inputMode="numeric" autoComplete="off" aria-invalid={Boolean(cpfError)} aria-describedby={cpfError ? "profile-cpf-error" : "profile-cpf-help"} value={cpfRevealed ? cpf : maskedCpf} readOnly={!cpfRevealed} onChange={(e) => { setCpf(formatCpf(e.target.value)); setCpfTouched(true); setCpfError(null); }} placeholder="000.000.000-00" maxLength={14} className="min-h-11 w-full min-w-0 flex-1 rounded-xl border border-border px-3 py-2.5 text-base font-mono aria-[invalid=true]:border-[#B5121B] dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+              {cpf && <button type="button" onClick={() => setCpfRevealed((current) => !current)} aria-pressed={cpfRevealed} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-border px-4 text-base font-bold text-foreground transition hover:border-primary/25 hover:text-primary">{cpfRevealed ? "Ocultar" : "Mostrar"}</button>}
+            </div>
+            <p id="profile-cpf-help" className="mt-1.5 text-base leading-6 text-muted-foreground">Campo opcional: você pode deixar em branco ou apagar o valor. Nesta tela ele fica mascarado até você tocar em Mostrar.</p>
             {cpfError && <p id="profile-cpf-error" role="alert" className="mt-1.5 text-base font-semibold text-primary dark:text-brand-300">{cpfError}</p>}
           </div>
           <div>
-            <label htmlFor="profile-phone" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">Celular / WhatsApp</label>
+            <label htmlFor="profile-phone" className="mb-1.5 block text-base font-medium text-foreground dark:text-muted-foreground">Celular / WhatsApp (opcional)</label>
             <input id="profile-phone" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="(11) 99999-9999" maxLength={15} className="min-h-11 w-full rounded-xl border border-border px-3 py-2.5 text-base font-mono dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="profile-location" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">Localização</label>
+            <label htmlFor="profile-location" className="mb-1.5 block text-base font-medium text-foreground dark:text-muted-foreground">Localização (opcional)</label>
             <input id="profile-location" type="text" autoComplete="address-level2" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Cidade, Estado" className="min-h-11 w-full rounded-xl border border-border px-3 py-2.5 text-base dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
           </div>
         </div>
 
         <div>
-          <label htmlFor="profile-bio" className="mb-1.5 block text-sm font-medium text-foreground dark:text-muted-foreground">Bio</label>
+          <label htmlFor="profile-bio" className="mb-1.5 block text-base font-medium text-foreground dark:text-muted-foreground">Bio (opcional)</label>
           <textarea id="profile-bio" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} placeholder="Conte um pouco sobre você" className="min-h-11 w-full rounded-xl border border-border px-3 py-2.5 text-base dark:border-border dark:bg-card dark:text-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
         </div>
 
-        {feedback && <p className={feedback.type === "success" ? "text-sm font-medium text-success-700 dark:text-success-300" : "text-sm font-medium text-primary dark:text-brand-300"} role={feedback.type === "success" ? "status" : "alert"}>{feedback.text}</p>}
+        {feedback && <p className={feedback.type === "success" ? "text-base font-medium text-success-700 dark:text-success-300" : "text-base font-medium text-primary dark:text-brand-300"} role={feedback.type === "success" ? "status" : "alert"}>{feedback.text}</p>}
 
         <button type="submit" disabled={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-50 sm:w-auto">
           {saving && <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />}
