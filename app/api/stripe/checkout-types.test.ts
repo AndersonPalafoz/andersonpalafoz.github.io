@@ -9,7 +9,7 @@ const dbLibPath = path.join(process.cwd(), "lib/db.ts");
 describe("Stripe checkout and fulfillment for course types 1 and 2", () => {
   it("rejects free courses on paid checkout route", () => {
     const source = fs.readFileSync(checkoutRoutePath, "utf8");
-    expect(source).toContain("if (course.isFree) return NextResponse.json({ error: \"Este curso é gratuito.\" }");
+    expect(source).toContain("if (isCourseFree(course)) return NextResponse.json({ error: \"Este curso é gratuito.\" }");
   });
 
   it("validates and transports the optional offer context", () => {

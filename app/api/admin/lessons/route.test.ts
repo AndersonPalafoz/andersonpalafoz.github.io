@@ -83,7 +83,7 @@ describe("POST /api/admin/lessons — validações de criação", () => {
   it("criação válida no módulo do curso continua funcionando (201)", async () => {
     const response = await POST(post({ courseId: 3, moduleId: 7, title: "Aula 1", duration: 30, order: 2 }));
     expect(response.status).toBe(201);
-    const lesson = insertValues.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    const lesson = insertValues.mock.calls[insertValues.mock.calls.length - 1]?.[0] as Record<string, unknown>;
     expect(lesson.moduleId).toBe(7);
     expect(lesson.duration).toBe(30);
     expect(lesson.order).toBe(2);

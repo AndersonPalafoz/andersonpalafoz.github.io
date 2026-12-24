@@ -32,11 +32,11 @@ beforeEach(() => {
 describe("isCourseFree", () => {
   it("o preço manda: isFree=true com preço > 0 é pago; preço zerado é gratuito", () => {
     expect(isCourseFree(gratuito)).toBe(true);
-    expect(isCourseFree({ id: 1, isFree: false, price: 0 })).toBe(true);
-    expect(isCourseFree({ id: 1, isFree: null, price: null })).toBe(true);
+    expect(isCourseFree({ isFree: false, price: 0 })).toBe(true);
+    expect(isCourseFree({ isFree: null, price: null })).toBe(true);
     expect(isCourseFree(pago)).toBe(false);
     // Correção 24/12/2026: antes vazava conteúdo de graça e não vendia.
-    expect(isCourseFree({ id: 1, isFree: true, price: "100.00" })).toBe(false);
+    expect(isCourseFree({ isFree: true, price: "100.00" })).toBe(false);
   });
 });
 
