@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   A1_COURSE,
+  A1_DECISIONS,
   A1_SESSIONS,
   A1_UNITS,
   a1CourseGaps,
@@ -59,9 +60,25 @@ describe("curso A1 semipresencial 1 ano, 2h/semana (molde)", () => {
     expect(student).not.toContain("planB");
   });
 
+  it("decisões D0–D6 pendentes, recomendada não é aprovação nem preço", () => {
+    expect(A1_DECISIONS.map((d) => d.id)).toEqual(["D0", "D1", "D2", "D3", "D4", "D5", "D6"]);
+    for (const decision of A1_DECISIONS) {
+      expect(decision.status).toBe("PENDENTE_DECISAO_ANDERSON");
+      expect(decision.recommended.length).toBeGreaterThan(20);
+      expect(decision.alternatives.length).toBeGreaterThan(10);
+      expect(decision.impact.length).toBeGreaterThan(10);
+    }
+    expect(A1_COURSE.priceBrl).toBeNull();
+    expect(A1_COURSE.status).toBe("MOLDE_NAO_APROVADO");
+    const student = JSON.stringify(a1StudentProjection());
+    expect(student).not.toContain("PENDENTE_DECISAO_ANDERSON");
+    expect(student).not.toContain("Recomendada");
+  });
+
   it("lacunas honestas incluem preço e mídia pendente", () => {
     const gaps = a1CourseGaps().join(" ");
     expect(gaps).toContain("preço não definido");
     expect(gaps).toContain("brief");
+    expect(gaps).toContain("D0–D6");
   });
 });
