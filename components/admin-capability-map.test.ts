@@ -9,7 +9,7 @@ describe("AdminCapabilityMap", () => {
     expect(source).toContain("Tarefas e prazos");
     expect(source).toContain("Aulas e speaking");
     expect(source).toContain("Poderes adicionais do administrador");
-    expect(source).toContain("Escopo global");
+    expect(source).toContain("Visão de tudo");
   });
 
   it("inclui os controles exclusivos quando a visão é de superadministração", () => {
