@@ -26,10 +26,14 @@ describe("perfis: selo, CPF, privacidade e ver como aluno", () => {
     expect(section).toContain("/api/user/export");
     expect(section).toContain("EXCLUIR");
     expect(exportRoute).toContain("requireApprovedUser");
-    // Reautenticação (M11): senha atual conferida, hash nunca exportado.
-    expect(exportRoute).toContain("verifyPassword(currentPassword, user.passwordHash)");
-    expect(exportRoute).not.toContain("passwordHash: user.passwordHash");
-    expect(deleteRoute).toContain("verifyPassword(currentPassword, user.passwordHash)");
+    // Reautenticação: senha atual ou Google recente (lib/reauth.ts),
+    // hash nunca exportado; conta só-Google não passa só com a sessão.
+    expect(exportRoute).toContain("checkSensitiveReauth");
+    expect(exportRoute).toContain("google_reauth_required");
+    expect(exportRoute).not.toMatch(/profile:\s*\{[^}]*passwordHash/);
+    expect(deleteRoute).toContain("checkSensitiveReauth");
+    expect(section).toContain('prompt: "login"');
+    expect(section).toContain('max_age: "0"');
     expect(deleteRoute).toContain('body.confirm !== "EXCLUIR"');
     expect(deleteRoute).toContain("account_delete_request");
   });

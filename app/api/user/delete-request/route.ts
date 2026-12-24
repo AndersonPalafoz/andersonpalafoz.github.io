@@ -7,7 +7,7 @@ import { requireApprovedUser } from "@/lib/admin-auth";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { isAdminRole } from "@/lib/role-capabilities";
 import { readLimitedJsonObject, stringField } from "@/lib/api-body";
-import { verifyPassword } from "@/lib/password";
+import { checkSensitiveReauth } from "@/lib/reauth";
 import { notifications, users } from "@/drizzle/schema";
 
 export const dynamic = "force-dynamic";
@@ -38,16 +38,25 @@ export async function POST(request: Request) {
   if (!(await allowLimitedRequest("user-delete-request", String(user.id), 3))) {
     return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429, headers: { "Cache-Control": "private, no-store" } });
   }
-  // Conta com senha exige a senha atual além de digitar EXCLUIR; conta
-  // só-Google/sem senha segue com sessão + confirmação até fluxo próprio.
-  if (user.passwordHash) {
-    const currentPassword = stringField(body, "currentPassword");
-    if (!currentPassword || !verifyPassword(currentPassword, user.passwordHash)) {
-      return NextResponse.json(
-        { error: "Informe sua senha atual para solicitar a exclusão.", code: "reauth_required" },
-        { status: 403, headers: { "Cache-Control": "private, no-store" } },
-      );
-    }
+  // Além de digitar EXCLUIR, exige reautenticação recente (lib/reauth.ts):
+  // senha atual ou login Google recente; sessão aberta sozinha não basta,
+  // inclusive em conta só-Google/sem senha.
+  const reauth = checkSensitiveReauth({
+    passwordHash: user.passwordHash,
+    currentPassword: stringField(body, "currentPassword"),
+    provider: auth.session.user.provider,
+    reauthAt: auth.session.user.reauthAt,
+  });
+  if (!reauth.ok) {
+    return NextResponse.json(
+      {
+        error: reauth.code === "google_reauth_required"
+          ? "Confirme sua identidade com o Google para solicitar a exclusão."
+          : "Informe sua senha atual ou confirme com o Google para solicitar a exclusão.",
+        code: reauth.code,
+      },
+      { status: 403, headers: { "Cache-Control": "private, no-store" } },
+    );
   }
 
   const existing = await db.query.notifications.findFirst({

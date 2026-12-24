@@ -22,6 +22,7 @@ import { personOptionLabel } from "@/lib/person-label";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { AdminTeacherInvites } from "@/components/admin-teacher-invites";
 
 type Role = "user" | "professor" | "admin" | "super_admin";
 type ApprovalStatus = "pending" | "approved" | "rejected";
@@ -280,7 +281,7 @@ export default function UsuariosPage() {
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-semibold text-foreground dark:text-foreground">Criar conta administrativamente</h2>
-                <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Contas criadas por você entram aprovadas; alunos começam com 0% de progresso.</p>
+                <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">Contas criadas por você entram aprovadas; alunos começam com 0% de progresso. Professor entra por convite, logo abaixo.</p>
               </div>
               <button type="button" onClick={() => setShowCreateForm(false)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar formulário">
                 <X size={18} />
@@ -289,11 +290,13 @@ export default function UsuariosPage() {
             <div className="grid gap-4 md:grid-cols-3">
               <label className="text-sm font-medium text-foreground dark:text-muted-foreground">Nome<input required value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} className="mt-2 h-12 w-full rounded-lg border border-border dark:border-border px-3 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
               <label className="text-sm font-medium text-foreground dark:text-muted-foreground">E-mail<input required type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} className="mt-2 h-12 w-full rounded-lg border border-border dark:border-border px-3 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
-              <label className="text-sm font-medium text-foreground dark:text-muted-foreground">Papel<select value={formData.role} onChange={(event) => setFormData({ ...formData, role: event.target.value as Role })} className="mt-2 h-12 w-full rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}</select></label>
+              <label className="text-sm font-medium text-foreground dark:text-muted-foreground">Papel<select value={formData.role} onChange={(event) => setFormData({ ...formData, role: event.target.value as Role })} className="mt-2 h-12 w-full rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="user">Aluno</option>{isSuperadmin && <option value="admin">Administrador</option>}</select></label>
             </div>
             <div className="mt-5 flex justify-end"><Button type="submit" disabled={creating} className="bg-primary text-white hover:bg-[#8F0E15]">{creating ? "Criando…" : "Criar conta"}</Button></div>
           </form>
         )}
+
+        <AdminTeacherInvites />
 
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-lg border border-warn-200 bg-warn-50 p-5 dark:border-warn-900/50 dark:bg-warn-950/30"><div className="flex items-center justify-between"><span className="text-sm font-medium text-warn-800 dark:text-warn-200">Aguardando análise</span><Clock3 size={19} className="text-warn-700 dark:text-warn-300" /></div><p className="mt-2 text-3xl font-bold text-warn-900 dark:text-warn-100">{pendingCount}</p></div>

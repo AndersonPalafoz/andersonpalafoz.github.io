@@ -27,6 +27,7 @@ function invalidateToken(token: Record<string, unknown>) {
   token.mustChangePassword = undefined;
   clearGoogleAccessClaims(token);
   delete token.provider;
+  delete token.reauthAt;
   token.deletedAt = new Date().toISOString();
 }
 
@@ -125,6 +126,9 @@ export const authOptions: NextAuthOptions = {
         if (token.provider) {
           session.user.provider = token.provider as string;
         }
+        if (typeof token.reauthAt === "number") {
+          session.user.reauthAt = token.reauthAt;
+        }
         if (token.avatarUrl) {
           session.user.avatarUrl = token.avatarUrl as string;
           session.user.image = token.avatarUrl as string;
@@ -136,7 +140,7 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
 
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, profile }) {
       // Refresh token nunca fica no JWT: apaga inclusive o legado de
       // sessões emitidas antes desta regra.
       delete token.refreshToken;
@@ -149,6 +153,17 @@ export const authOptions: NextAuthOptions = {
 
       if (account) {
         token.provider = account.provider;
+        // Reautenticação recente (ações sensíveis, lib/reauth.ts): só conta
+        // quando o Google confirma o instante em que a pessoa digitou a
+        // senha (`auth_time`, devolvido no fluxo prompt=login+max_age=0).
+        // Login Google comum/SSO silencioso não renova a reautenticação.
+        // Login por senha acabou de digitar a senha: conta como recente.
+        const authTime = (profile as { auth_time?: unknown } | undefined)?.auth_time;
+        if (account.provider === "google" && typeof authTime === "number" && authTime > 0) {
+          token.reauthAt = authTime * 1000;
+        } else if (account.provider === "credentials") {
+          token.reauthAt = Date.now();
+        }
       }
       // Limpa qualquer access token do Google, inclusive legado de sessões
       // emitidas quando integrações do Google ainda eram conectadas.

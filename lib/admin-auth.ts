@@ -11,6 +11,8 @@ export interface AdminAuthSession {
     name?: string | null;
     email?: string | null;
     role?: string;
+    provider?: string;
+    reauthAt?: number;
   };
 }
 

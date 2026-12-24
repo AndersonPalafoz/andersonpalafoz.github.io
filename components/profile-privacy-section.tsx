@@ -1,9 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { Download, ShieldAlert } from "lucide-react";
+import { useEffect, useState } from "react";
+import { signIn, useSession } from "next-auth/react";
+import { Download, ShieldAlert, ShieldCheck } from "lucide-react";
 
 export function ProfilePrivacySection() {
+  const { data: session } = useSession();
+  const reauthAt = session?.user?.reauthAt;
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNow(Date.now()), 0);
+    return () => window.clearTimeout(timer);
+  }, [reauthAt]);
+  const googleConfirmed = session?.user?.provider === "google"
+    && typeof reauthAt === "number"
+    && now !== null
+    && now - reauthAt <= 10 * 60 * 1000;
   const [confirmText, setConfirmText] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [showDelete, setShowDelete] = useState(false);
@@ -86,8 +98,27 @@ export function ProfilePrivacySection() {
           className="min-h-11 w-full max-w-md rounded-xl border border-border bg-background px-3 py-2.5 text-base text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
         <p className="text-base leading-7 text-muted-foreground">
-          Para baixar seus dados ou solicitar a exclusão, quem entra com e-mail e senha confirma a senha atual. Quem entra só com o Google pode deixar em branco.
+          Para baixar seus dados ou solicitar a exclusão, confirme que é você: senha atual
+          ou confirmação recente com o Google (você digita a senha do Google de novo).
+          Sessão aberta sozinha não basta.
         </p>
+        {googleConfirmed ? (
+          <p role="status" className="flex items-center gap-2 text-base font-semibold text-foreground">
+            <ShieldCheck size={18} aria-hidden="true" /> Identidade confirmada com o Google. Você já pode baixar ou solicitar a exclusão.
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void signIn(
+              "google",
+              { callbackUrl: "/dashboard/perfil" },
+              { prompt: "login", max_age: "0", ...(session?.user?.email ? { login_hint: session.user.email } : {}) },
+            )}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-5 py-3 text-base font-bold text-foreground transition hover:border-primary/40"
+          >
+            <ShieldCheck size={18} aria-hidden="true" /> Confirmar com o Google
+          </button>
+        )}
       </div>
       <div className="flex flex-wrap gap-3">
         <button

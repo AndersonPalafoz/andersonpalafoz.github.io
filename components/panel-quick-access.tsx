@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpen, BriefcaseBusiness, FileSignature, GraduationCap, LayoutDashboard, Users, WalletCards } from "lucide-react";
+import { BarChart3, BookOpen, BriefcaseBusiness, FileSignature, GraduationCap, LayoutDashboard, UserPlus, Users, WalletCards } from "lucide-react";
 import { RolePreviewToolbar, useRolePreview } from "@/components/role-preview";
 
 type QuickAccessItem = { href: string; label: string; icon: typeof LayoutDashboard; superadminOnly?: boolean };
@@ -10,6 +10,7 @@ type QuickAccessItem = { href: string; label: string; icon: typeof LayoutDashboa
 const baseItems: QuickAccessItem[] = [
   { href: "/admin", label: "Admin", icon: LayoutDashboard },
   { href: "/admin/usuarios", label: "Pessoas", icon: Users },
+  { href: "/admin/usuarios#convite-professor", label: "Convidar professor", icon: UserPlus },
   { href: "/admin/cursos", label: "Cursos", icon: BookOpen },
   { href: "/admin/certificados", label: "Certificados", icon: FileSignature },
   { href: "/admin/relatorios-academicos", label: "Relatórios", icon: BarChart3 },

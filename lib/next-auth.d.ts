@@ -11,6 +11,8 @@ declare module "next-auth" {
       image?: string | null;
       avatarUrl?: string | null;
       provider?: string;
+      /** Instante (ms) da reautenticação Google recente (auth_time). */
+      reauthAt?: number;
     } & DefaultSession["user"];
   }
 
@@ -30,6 +32,7 @@ declare module "next-auth/jwt" {
     approvalStatus?: "pending" | "approved" | "rejected";
     mustChangePassword?: boolean;
     sessionVersion?: number;
+    reauthAt?: number;
     deletedAt?: string | null;
     picture?: string | null;
     avatarUrl?: string | null;
