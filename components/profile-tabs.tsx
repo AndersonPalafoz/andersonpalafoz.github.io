@@ -10,7 +10,8 @@ export function ProfileTabs({ tabs }: { tabs: ProfileTab[] }) {
 
   useEffect(() => {
     const fromHash = () => {
-      const id = window.location.hash.replace("#", "");
+      const raw = window.location.hash.replace("#", "");
+      const id = raw === "medals-title" ? "conquistas" : raw;
       if (tabs.some((tab) => tab.id === id)) setActive(id);
     };
     fromHash();

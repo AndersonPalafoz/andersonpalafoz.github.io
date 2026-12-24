@@ -40,6 +40,7 @@ export default async function PerfilPage() {
               {session?.user?.email && <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"><Mail size={16} aria-hidden="true" /><span className="break-all">{session.user.email}</span></span>}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"><ShieldCheck size={16} aria-hidden="true" />{session?.user?.provider === "google" ? "Google" : "E-mail e senha"}</span>
               {dbUser?.location && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"><MapPin size={16} aria-hidden="true" />{dbUser.location}</span>}
+              <a href="#medals-title" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 font-black text-[#0B1F3A] transition hover:bg-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Ver minhas medalhas e emblemas</a>
             </div>
           </div>
         </div>
