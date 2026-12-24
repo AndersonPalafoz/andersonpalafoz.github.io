@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" role="img"><rect width="720" height="405" fill="#F4F6FA"/><g font-family="Arial" font-size="30" font-weight="bold" fill="#14213D" text-anchor="middle">
+<rect x="30" y="90" width="120" height="220" rx="18" fill="white" stroke="#0B1F3A"/><text x="90" y="190" font-size="58">✋</text><text x="90" y="270">hello</text>
+<rect x="170" y="90" width="120" height="220" rx="18" fill="white" stroke="#0B1F3A"/><text x="230" y="190" font-size="58">🏷</text><text x="230" y="270">name</text>
+<rect x="310" y="90" width="120" height="220" rx="18" fill="white" stroke="#B5121B"/><text x="370" y="190" font-size="58">📍</text><text x="370" y="270">from</text>
+<rect x="450" y="90" width="120" height="220" rx="18" fill="white" stroke="#0B1F3A"/><text x="510" y="190" font-size="58">🧑‍🏫</text><text x="510" y="270" font-size="25">teacher</text>
+<rect x="590" y="90" width="120" height="220" rx="18" fill="white" stroke="#0B1F3A"/><text x="650" y="190" font-size="58">🎒</text><text x="650" y="270" font-size="25">student</text></g></svg>

@@ -12,6 +12,10 @@ import {
   pilotSkeletonGaps,
   pilotTotalMinutes,
 } from "@/lib/pilotos-licoes-molde";
+import {
+  PILOT_MEDIA_ITEMS,
+  PILOT_MEDIA_KIND_LABELS,
+} from "@/lib/pilotos-midia-licenciada";
 
 export const metadata = {
   title: "Pilotos de lição (molde) | Anderson Palafoz",
@@ -64,6 +68,7 @@ export default function ProfessorPilotosPage() {
               ["#pilotos-molde", "Os dois pilotos"],
               ["#fluxo-aprovacao", "Fluxo de aprovação"],
               ["#checklist-aprovacao", "Checklist"],
+              ["#midia-licenciada", "Mídia licenciada"],
               ["#regras-formato", "Regras L1–L3"],
               ["#glossario", "Glossário"],
             ].map(([href, label]) => (
@@ -197,6 +202,101 @@ export default function ProfessorPilotosPage() {
               Voltar à visão docente
             </Link>
           </div>
+        </section>
+
+
+        <section id="midia-licenciada" aria-labelledby="midia-titulo" className={sectionCard}>
+          <h2 id="midia-titulo" className="text-xl font-black">
+            Mídia licenciada dos pilotos (molde)
+          </h2>
+          <p className="text-base text-muted-foreground">
+            Pacote registrado em 24/12/2026: {PILOT_MEDIA_ITEMS.length} itens own-work, domínio
+            público ou CC BY — nenhum NC, ND ou BY-SA. Imagens SVG e o trecho em domínio público já
+            estão no site, com o registro de direitos junto em{" "}
+            <a className="font-bold underline underline-offset-4" href="/pilotos-midia/REGISTRO-MIDIA.json">
+              REGISTRO-MIDIA.json
+            </a>
+            . Áudios, vídeos e a foto aguardam upload binário (o envio pelo conector só aceita
+            texto); enquanto isso, nenhum player quebrado aparece aqui. A voz sintética dos áudios
+            é molde de estudo — voz humana é decisão sua. Nada disto aprova o conteúdo nem libera
+            ao aluno.
+          </p>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {PILOT_MEDIA_ITEMS.map((item) => (
+              <li key={item.id} className="space-y-2 rounded-lg border border-border p-4">
+                <p className="text-base font-black">
+                  {item.id} · {PILOT_MEDIA_KIND_LABELS[item.kind]} · {item.level}
+                </p>
+                {item.inRepo && item.publicPath && item.kind === "imagem" ? (
+                  <figure className="space-y-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.publicPath}
+                      alt={item.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full rounded-lg"
+                    />
+                    <figcaption className="text-base text-muted-foreground">
+                      {item.task} — {item.visibleCredit}
+                    </figcaption>
+                  </figure>
+                ) : item.inRepo && item.publicPath && item.kind === "audio" ? (
+                  <figure className="space-y-1">
+                    <audio controls preload="none" src={item.publicPath} aria-label={item.alt} className="w-full" />
+                    <figcaption className="text-base text-muted-foreground">
+                      {item.task} — {item.visibleCredit}
+                    </figcaption>
+                  </figure>
+                ) : item.inRepo && item.publicPath && item.kind === "video" ? (
+                  <figure className="space-y-1">
+                    <video controls preload="none" src={item.publicPath} aria-label={item.alt} className="w-full rounded-lg" />
+                    <figcaption className="text-base text-muted-foreground">
+                      {item.task} — {item.visibleCredit}
+                    </figcaption>
+                  </figure>
+                ) : item.inRepo && item.publicPath ? (
+                  <p className="text-base">
+                    <a className="font-bold underline underline-offset-4" href={item.publicPath}>
+                      Abrir o texto ({item.alt})
+                    </a>
+                  </p>
+                ) : (
+                  <p className="text-base font-bold text-[#8F0E15] dark:text-[#FCA5A5]">
+                    Arquivo aguardando upload binário para {item.plannedPath} — sem player até o
+                    arquivo existir no site.
+                  </p>
+                )}
+                <p className="text-base text-muted-foreground">
+                  <span className="font-black text-foreground">Tarefa:</span> {item.task}
+                </p>
+                <p className="text-base text-muted-foreground">
+                  <span className="font-black text-foreground">Porquê:</span> {item.why}
+                </p>
+                <p className="text-base text-muted-foreground">
+                  <span className="font-black text-foreground">Crédito:</span> {item.visibleCredit}
+                  {" · "}
+                  {item.licenseUrl ? (
+                    <a className="font-bold underline underline-offset-4" href={item.licenseUrl}>
+                      {item.license}
+                    </a>
+                  ) : (
+                    item.license
+                  )}
+                  {item.sourceUrl ? (
+                    <>
+                      {" · "}
+                      <a className="font-bold underline underline-offset-4" href={item.sourceUrl}>
+                        fonte
+                      </a>
+                    </>
+                  ) : null}
+                  {" · conferido em "}
+                  {item.checkedAt}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="regras-formato" aria-labelledby="regras-titulo" className={sectionCard}>

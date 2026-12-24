@@ -33,3 +33,24 @@ estrutura; o conteúdo continua fora do site até Anderson aprovar.
   ficha de licença conferida arquivo a arquivo e aprovação.
 - Nenhuma migração nova por causa dos pilotos; publicação segue gate
   separado, junto do lote fases 4–6/medalhas.
+
+## Mídia licenciada incluída (24/12/2026)
+
+- `lib/pilotos-midia-licenciada.ts` — registro dos 12 itens do pacote
+  `site-midia-direitos-20261224` (own-work, domínio público ou CC BY;
+  nenhum NC/ND/BY-SA), com fonte, autor, licença, URL quando externa,
+  data, modificações, nível, porquê, tarefa, alt, crédito visível,
+  bytes e sha256. `pilotMediaLicenseVetoes()` roda a ficha de licença
+  em todos; `pilotMediaStudentPayload()` projeta só o que uma futura
+  tela do aluno pode ver (sem gabarito/transcrição, `preload="none"`).
+- `public/pilotos-midia/` — SVG próprios, trecho de Alice em domínio
+  público e `REGISTRO-MIDIA.json/.csv` junto dos arquivos.
+- Página `/professor/pilotos` ganhou a seção "Mídia licenciada dos
+  pilotos (molde)": imagem com alt/legenda/crédito, áudio/vídeo com
+  `preload="none"` quando o arquivo existir.
+- Binários (5 MP3, 2 MP4, 1 JPG) aguardam upload binário para
+  `public/pilotos-midia/` ou storage: o conector GitHub só envia texto
+  UTF-8. Enquanto isso `inRepo: false`, sem player quebrado e fora do
+  payload do aluno. Voz sintética é molde; voz humana é decisão de
+  Anderson. Conteúdo segue molde não aprovado, sem preço e sem
+  liberação ao aluno.
