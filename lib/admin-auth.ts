@@ -109,7 +109,7 @@ function isDbAdmin(dbUser: { role: string }) {
  * `courses` ou tabela de atribuições) e (b) a criação de curso passe a
  * gravá-lo. Ver o relatório da Frente B.
  */
-export async function canManageCourse(session: AdminAuthSession, courseId: number): Promise<boolean> {
+export async function canManageCourse(session: AdminAuthSession, courseId: number, options?: { includeDeleted?: boolean }): Promise<boolean> {
   const email = session.user.email?.toLowerCase();
   if (!email) return false;
 
@@ -119,7 +119,9 @@ export async function canManageCourse(session: AdminAuthSession, courseId: numbe
   if (dbUser.role !== "professor") return false;
 
   const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-  if (!course || course.deletedAt) return false;
+  // Lixeira: restaurar/excluir definitivamente o próprio curso exige
+  // enxergar o curso excluído (includeDeleted), como já fazia material.
+  if (!course || (course.deletedAt && !options?.includeDeleted)) return false;
 
   // Vínculo explícito via ofertas do curso (não via nome do instrutor).
   const offers = await db.query.courseOffers.findMany({

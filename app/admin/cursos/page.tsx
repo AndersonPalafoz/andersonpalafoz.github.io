@@ -81,6 +81,7 @@ export default function AdminCursos() {
   const [trashCategoryFilter, setTrashCategoryFilter] = useState<string>("all");
   const [trashCourses, setTrashCourses] = useState<Course[]>([]);
   const [loadingTrash, setLoadingTrash] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
   const [selectedTrashIds, setSelectedTrashIds] = useState<number[]>([]);
   const [batchLoading, setBatchLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -146,11 +147,17 @@ export default function AdminCursos() {
       setLoadingTrash(true);
       const response = await fetch("/api/admin/courses?mode=trash", { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
-      if (response.ok) {
-        setTrashCourses(Array.isArray(data) ? data : []);
+      if (!response.ok) {
+        const details = describeHttpError(response.status, data.error);
+        setErrorDetails(details);
+        throw new Error(details.message);
       }
+      setTrashCourses(Array.isArray(data) ? data : []);
+      setTrashError(null);
     } catch (err) {
-      console.error("Erro ao carregar lixeira de cursos:", err);
+      // Erro de carga não é lixeira vazia: contador vira "—" e a aba
+      // mostra o erro com "Tentar novamente".
+      setTrashError(err instanceof Error ? err.message : "Não foi possível carregar a lixeira de cursos.");
     } finally {
       setLoadingTrash(false);
     }
@@ -1038,7 +1045,7 @@ export default function AdminCursos() {
                     aria-pressed={activeTab === "trash"} onClick={() => { setActiveTab("trash"); fetchTrash(); }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeTab === "trash" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                   >
-                    Lixeira ({trashCourses.length})
+                    Lixeira ({loadingTrash || trashError ? "—" : trashCourses.length})
                   </button>
                 </div>
                 {activeTab === "courses" && (
@@ -1166,6 +1173,11 @@ export default function AdminCursos() {
               <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
                 <Loader2 className="animate-spin text-primary" size={32} />
                 <p className="text-muted-foreground font-medium">Carregando lixeira...</p>
+              </div>
+            ) : trashError ? (
+              <div role="alert" className="p-12 text-center text-primary font-medium">
+                <p>Não foi possível carregar a lixeira: {trashError} Isso não quer dizer que ela esteja vazia.</p>
+                <button type="button" onClick={() => void fetchTrash()} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#B5121B] px-5 py-2 font-bold text-white">Tentar novamente</button>
               </div>
             ) : trashCourses.length === 0 ? (
               <div className="empty-state p-12 space-y-3">

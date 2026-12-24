@@ -38,6 +38,7 @@ export default function SpeakingPracticePage() {
             <AudioRecorder onFileChange={() => undefined} recordLabel="Gravar treino" notice="A gravação fica só nesta página, no seu aparelho. Ao sair, ela some. Limite de 3 minutos por gravação." />
             {selected && <Link href={`/cursos/${selected.courseId}`} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-[#0B1F3A] px-5 py-3 text-center text-base font-black text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Abrir o curso para enviar tentativa ao professor</Link>}
           </div></section>}
+      {!loading && activities.length === 0 && <section className="surface-card space-y-4 p-5 sm:p-8"><p className="rounded-lg border border-warn-300 bg-warn-50 px-4 py-3 text-center text-base font-black text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-200">Treino livre — esta gravação não é enviada nem salva</p><AudioRecorder onFileChange={() => undefined} recordLabel="Gravar treino" notice="A gravação fica só nesta página, no seu aparelho. Ao sair, ela some. Limite de 3 minutos por gravação." /></section>}
     </div>
   );
 }

@@ -48,6 +48,12 @@ export async function POST(request: NextRequest) {
     if (action === "permanent_delete" && targets.some((course) => !course.deletedAt)) {
       return NextResponse.json({ error: "Exclua o curso logicamente primeiro (ele precisa estar na lixeira) antes de excluir definitivamente." }, { status: 400 });
     }
+    if (action === "restore" && targets.some((course) => !course.deletedAt)) {
+      return NextResponse.json({ error: "Só cursos que estão na lixeira podem ser restaurados." }, { status: 409 });
+    }
+    if (action === "soft_delete" && targets.some((course) => course.deletedAt)) {
+      return NextResponse.json({ error: "Um ou mais cursos selecionados já estão na lixeira." }, { status: 409 });
+    }
     // Lote não contorna a guarda da exclusão individual: definitiva com
     // matrícula/compra/cortesia/certificado é recusada inteira, e mandar
     // para a lixeira em lote exige a mesma confirmação reforçada.
@@ -70,7 +76,7 @@ export async function POST(request: NextRequest) {
       }
     }
     for (const id of ids) {
-      if (!(await canManageCourse(admin, id))) {
+      if (!(await canManageCourse(admin, id, { includeDeleted: action !== "soft_delete" }))) {
         return NextResponse.json({ error: `Forbidden: professor não possui permissão para gerenciar o curso ID ${id}.` }, { status: 403 });
       }
     }

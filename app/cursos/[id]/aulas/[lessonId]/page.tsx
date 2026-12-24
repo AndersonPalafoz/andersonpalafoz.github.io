@@ -18,6 +18,7 @@ import { parseReadingMetadata, sanitizeReadingForStudent } from "@/lib/reading";
 import { WritingEditor } from "@/components/writing-editor";
 import { EsaLessonMap } from "@/components/esa-lesson-map";
 import { medalCelebrationMessage } from "@/lib/medal-celebration";
+import { activityDescriptionText } from "@/lib/activity-text";
 
 interface SpeakingAttempt {
   id: number;
@@ -591,7 +592,7 @@ export default function LessonPageClient() {
               <div className="p-6 rounded-lg bg-primary/5 dark:bg-primary/15 border border-primary/25 dark:border-primary/30 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-primary dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Compreensão Auditiva</span><span className="text-base text-muted-foreground dark:text-muted-foreground font-medium">Listening Exercise</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Ouça o áudio de referência</h4>
-                <p className="text-base text-muted-foreground leading-relaxed">{listeningActivity?.description || "Pratique a escuta ativa acompanhando o diálogo principal da aula. Você pode ouvir quantas vezes quiser."}</p>
+                <p className="text-base text-muted-foreground leading-relaxed">{activityDescriptionText(listeningActivity?.description) || "Pratique a escuta ativa acompanhando o diálogo principal da aula. Você pode ouvir quantas vezes quiser."}</p>
                 <ListeningPlayer
                   audioUrl={lesson?.audioUrl || courseAudioUrl}
                   ttsText={listeningTask?.ttsText}
@@ -684,10 +685,10 @@ export default function LessonPageClient() {
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-base font-bold uppercase tracking-wider text-brand-600 dark:text-brand-200 bg-white dark:bg-black/20 px-3 py-1 rounded-full shadow-xs">Prática de Pronúncia</span><span className="text-base text-success-600 font-bold bg-success-50 px-2 py-0.5 rounded-full">Speaking Ativo</span></div>
                 <h4 className="font-bold text-foreground dark:text-foreground text-base">Grave sua voz e acompanhe suas tentativas</h4>
                 <p className="text-base text-muted-foreground leading-relaxed">{speakingActivity ? speakingActivity.title : "Atividade de conversação guiada."}</p>
-                {speakingActivity?.description && (
+                {activityDescriptionText(speakingActivity?.description) && (
                   <div className="rounded-lg border border-border bg-card/70 p-3">
                     <p className="text-base font-black uppercase tracking-wider text-muted-foreground">Orientação / frase-alvo</p>
-                    <p className="mt-1 whitespace-pre-wrap text-base font-semibold leading-6 text-foreground">{speakingActivity.description}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-base font-semibold leading-6 text-foreground">{activityDescriptionText(speakingActivity?.description)}</p>
                   </div>
                 )}
                 <div className="pt-2 space-y-3">

@@ -14,6 +14,32 @@ describe("erro de carga não vira vazio", () => {
     expect(manager).not.toContain('console.error("Erro ao carregar lixeira de materiais:"');
   });
 
+  it("materiais: contador não nasce zerado nem some em erro de recarga", () => {
+    const manager = read("components/materials-manager.tsx");
+    // Lixeira começa carregando: contador "—", não 0, antes da 1ª carga.
+    expect(manager).toContain("useState(true)");
+    expect(manager).toContain("loadingTrash");
+    // Erro depois de carga boa mantém lista/contador do mesmo filtro.
+    expect(manager).toContain("materialsLoadedFilter");
+    expect(manager).toContain("materialsLoadedFilter === offerFilter");
+    expect(manager).toContain('(loading || error) && !materialsLoaded ? "—" : materials.length');
+    expect(manager).toContain('(loadingTrash || trashError) && !trashLoaded ? "—" : trashMaterials.length');
+    expect(manager).toContain("pode estar desatualizada");
+    // Vazio obsoleto + erro não vira "nenhum material cadastrado".
+    expect(manager).toContain("materials.length === 0 && error");
+    expect(manager).toContain("trashMaterials.length === 0 && trashError");
+  });
+
+  it("liberação: contador e botão não fingem estado em erro/sem seleção", () => {
+    const page = read("app/admin/liberacao-acesso/page.tsx");
+    expect(page).toContain('loadError && !loadedOnce ? "—"');
+    expect(page).toContain("const canSubmit");
+    expect(page).toContain("disabled={!canSubmit}");
+    expect(page).toContain("Falta selecionar o aluno aprovado.");
+    expect(page).toContain("Recarregue os dados antes de liberar");
+    expect(page).toContain("maxLength={500}");
+  });
+
   it("tarefas do professor avisam quando o filtro de ofertas falha", () => {
     const tarefas = read("app/professor/tarefas/page.tsx");
     expect(tarefas).toContain("offersError");

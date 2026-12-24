@@ -4,7 +4,7 @@ import { getUserByEmail, db } from "@/lib/db";
 import { materials } from "@/drizzle/schema";
 import { getAccessibleCourseIds, getManuallyGrantedMaterialIds, materialAccessWhere } from "@/lib/material-access";
 import { materialProgress } from "@/drizzle/schema";
-import { eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import Link from "next/link";
@@ -29,10 +29,12 @@ export default async function BibliotecaPage() {
       category: materials.category,
       level: materials.level,
       downloads: materials.downloads,
+      description: materials.description,
     })
     .from(materials)
-    .where(materialAccessWhere(user ?? null, courseIds, materialIds));
-  const completedRows = user ? await db.select({ materialId: materialProgress.materialId }).from(materialProgress).where(eq(materialProgress.userId, user.id)) : [];
+    .where(materialAccessWhere(user ?? null, courseIds, materialIds))
+    .orderBy(asc(materials.title), asc(materials.id));
+  const completedRows = user ? await db.select({ materialId: materialProgress.materialId }).from(materialProgress).where(and(eq(materialProgress.userId, user.id), eq(materialProgress.completed, true))) : [];
   const completedMaterialIds = new Set(completedRows.map((row) => row.materialId));
 
   return (
@@ -42,7 +44,7 @@ export default async function BibliotecaPage() {
       </div>
 
       {materiais.length === 0 ? (
-        <EmptyState icon={<FileText size={24} aria-hidden="true" />} title="Nenhum material disponível no momento" description="Nenhum material público ou liberado para a sua conta foi encontrado. Materiais de um curso aparecem depois que o acesso é liberado." action={<Link href="/dashboard/cursos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver meus cursos <ArrowRight size={16} aria-hidden="true" /></Link>} />
+        <EmptyState icon={<FileText size={24} aria-hidden="true" />} title="Nenhum material disponível no momento" description="Nenhum material liberado para a sua conta foi encontrado aqui. Os materiais públicos e pagos da vitrine ficam em Materiais; material de curso aparece aqui depois que o acesso é liberado." action={<Link href="/materiais" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver materiais <ArrowRight size={16} aria-hidden="true" /></Link>} />
       ) : (
         <div className="space-y-3">
           {materiais.map((material) => (
@@ -58,10 +60,11 @@ export default async function BibliotecaPage() {
                   <h3 className="break-words font-black text-foreground dark:text-foreground">
                     {material.title}
                   </h3>
-                  <p className="break-words text-sm text-muted-foreground dark:text-muted-foreground">
+                  <p className="break-words text-base text-muted-foreground dark:text-muted-foreground">
                     {material.category} • Nível {material.level} • {material.downloads} downloads
                   </p>
-                  {completedMaterialIds.has(material.id) && <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-success-700 dark:text-success-300"><CheckCircle2 size={14} /> Material concluído</span>}
+                  {material.description && <p className="mt-1 break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">{material.description}</p>}
+                  {completedMaterialIds.has(material.id) && <span className="mt-2 inline-flex items-center gap-1 text-base font-bold text-success-700 dark:text-success-300"><CheckCircle2 size={14} /> Material concluído</span>}
                 </div>
               </div>
 

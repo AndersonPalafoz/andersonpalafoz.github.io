@@ -4,6 +4,7 @@ import { requireTeacherOrAdmin, canManageMaterial } from "@/lib/admin-auth";
 import { db, restoreMaterial, softDeleteMaterial, deleteMaterial } from "@/lib/db";
 import { adminActivityLogs, materials } from "@/drizzle/schema";
 import { inArray } from "drizzle-orm";
+import { describeMaterialDeletionImpact, getMaterialDeletionImpact } from "@/lib/material-deletion-impact";
 
 const MAX_BATCH_MATERIALS = 100;
 
@@ -43,6 +44,32 @@ export async function POST(request: NextRequest) {
     }
     if (action === "permanent_delete" && targets.some((material) => !material.deletedAt)) {
       return NextResponse.json({ error: "Exclua o material logicamente primeiro (ele precisa estar na lixeira) antes de excluir definitivamente." }, { status: 400 });
+    }
+    if (action === "restore" && targets.some((material) => !material.deletedAt)) {
+      return NextResponse.json({ error: "Só materiais que estão na lixeira podem ser restaurados." }, { status: 409 });
+    }
+    if (action === "soft_delete" && targets.some((material) => material.deletedAt)) {
+      return NextResponse.json({ error: "Um ou mais materiais selecionados já estão na lixeira." }, { status: 409 });
+    }
+    // Lote não contorna a guarda individual: cortesia bloqueia o
+    // definitivo e exige confirmação reforçada para ir à lixeira.
+    if (action !== "restore") {
+      const blocked: string[] = [];
+      for (const id of ids) {
+        const impact = await getMaterialDeletionImpact(id);
+        if (impact.blockingTotal > 0) blocked.push(`material ${id}: ${describeMaterialDeletionImpact(impact)}`);
+      }
+      if (blocked.length > 0 && (action === "permanent_delete" || body?.confirmImpact !== true)) {
+        return NextResponse.json(
+          {
+            error: action === "permanent_delete"
+              ? `Exclusão definitiva bloqueada (${blocked.join("; ")}). Mantenha na lixeira ou revogue as cortesias antes.`
+              : `Confirme o impacto antes de mover para a lixeira (${blocked.join("; ")}). Quem recebeu cortesia perde o acesso enquanto estiver na lixeira.`,
+            code: action === "permanent_delete" ? "MATERIAL_DELETE_BLOCKED_BY_GRANTS" : "MATERIAL_TRASH_CONFIRM_IMPACT",
+          },
+          { status: 409 },
+        );
+      }
     }
     // Sem operação parcial fora de escopo: professor só age nos próprios.
     for (const id of ids) {

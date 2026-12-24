@@ -15,6 +15,8 @@ import {
 } from "@/lib/db";
 import { requireTeacherOrAdmin, canManageCourse, canManageMaterial, type AdminAuthSession } from "@/lib/admin-auth";
 import { validateMaterialLayerFields } from "@/lib/course-layers";
+import { describeMaterialDeletionImpact, getMaterialDeletionImpact } from "@/lib/material-deletion-impact";
+import { materials } from "@/drizzle/schema";
 
 // Escopo global só por papel admin/superadmin (auditoria M9): o e-mail do
 // superadmin, sozinho, nunca concede — conta rebaixada a professor volta
@@ -170,7 +172,32 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden: professores só podem gerenciar seus próprios materiais." }, { status: 403 });
     }
 
+    // Estado da lixeira + vínculos validados no servidor (mesma regra
+    // dos cursos): definitivo/restaurar só a partir da lixeira, lixeira
+    // repetida não reinicia o prazo, cortesia bloqueia o definitivo e
+    // exige confirmação reforçada para ir à lixeira.
+    const [target] = await db.select({ id: materials.id, deletedAt: materials.deletedAt }).from(materials).where(eq(materials.id, materialId)).limit(1);
+    if (!target) return NextResponse.json({ error: "Material não encontrado.", code: "MATERIAL_NOT_FOUND" }, { status: 404 });
+    if ((permanent || restore) && !target.deletedAt) {
+      return NextResponse.json({ error: "Este material não está na lixeira. Mova-o para a lixeira antes de restaurar ou excluir definitivamente.", code: "MATERIAL_NOT_IN_TRASH" }, { status: 409 });
+    }
+    if (!permanent && !restore && target.deletedAt) {
+      return NextResponse.json({ error: "Este material já está na lixeira.", code: "MATERIAL_ALREADY_IN_TRASH" }, { status: 409 });
+    }
     if (restore) return NextResponse.json(await restoreMaterial(materialId));
+    const impact = await getMaterialDeletionImpact(materialId);
+    if (permanent && impact.blockingTotal > 0) {
+      return NextResponse.json(
+        { error: `Exclusão definitiva bloqueada: este material tem ${describeMaterialDeletionImpact(impact)}. Mantenha-o na lixeira ou revogue as cortesias antes.`, code: "MATERIAL_DELETE_BLOCKED_BY_GRANTS", impact },
+        { status: 409 },
+      );
+    }
+    if (!permanent && impact.blockingTotal > 0 && searchParams.get("confirmImpact") !== "true") {
+      return NextResponse.json(
+        { error: `Este material tem ${describeMaterialDeletionImpact(impact)}. Quem recebeu cortesia perde o acesso enquanto ele estiver na lixeira.`, code: "MATERIAL_TRASH_CONFIRM_IMPACT", impact },
+        { status: 409 },
+      );
+    }
     if (permanent) return NextResponse.json(await deleteMaterial(materialId));
     return NextResponse.json(await softDeleteMaterial(materialId));
   } catch (error) {

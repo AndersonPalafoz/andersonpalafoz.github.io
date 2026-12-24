@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, asc, count, desc, eq, gt, ilike, isNull, or } from "drizzle-orm";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
-import { displayGrantReason, manualAccessSource } from "@/lib/manual-access";
+import { displayGrantReason, escapeIlikeTerm, MANUAL_ACCESS_REASON_MAX, manualAccessSource } from "@/lib/manual-access";
 import {
   adminAuditLogs,
   coursePurchases,
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       eq(users.approvalStatus, "approved"),
       eq(users.role, "user"),
       userQuery
-        ? or(ilike(users.name, `%${userQuery}%`), ilike(users.email, `%${userQuery}%`))
+        ? or(ilike(users.name, `%${escapeIlikeTerm(userQuery)}%`), ilike(users.email, `%${escapeIlikeTerm(userQuery)}%`))
         : undefined,
     );
 
@@ -134,6 +134,7 @@ export async function POST(request: NextRequest) {
     if (!courseId && !materialId) return NextResponse.json({ error: "Selecione um curso ou um material para liberar." }, { status: 400 });
     if (courseId && materialId) return NextResponse.json({ error: "Selecione apenas um item por vez (curso ou material)." }, { status: 400 });
     if (reason.length < 3) return NextResponse.json({ error: "Informe uma justificativa válida para a liberação." }, { status: 400 });
+    if (reason.length > MANUAL_ACCESS_REASON_MAX) return NextResponse.json({ error: `Justificativa longa demais (máximo de ${MANUAL_ACCESS_REASON_MAX} caracteres). Resuma o motivo da cortesia.` }, { status: 400 });
 
     const targetUser = await db.query.users.findFirst({ where: eq(users.id, userId) });
     if (!targetUser || targetUser.deletedAt) {

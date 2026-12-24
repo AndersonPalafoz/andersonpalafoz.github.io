@@ -10,7 +10,8 @@ import { classifyCourseContext, COURSE_CONTEXT_IDS, type CourseContextId } from 
 import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
 import { describeCourseDeletionImpact, getCourseDeletionImpact } from "@/lib/course-deletion-impact";
 import { db } from "@/lib/db";
-import { adminActivityLogs } from "@/drizzle/schema";
+import { adminActivityLogs, courses } from "@/drizzle/schema";
+import { eq } from "drizzle-orm";
 
 const coursePayloadSchema = z.object({
   title: z.string().trim().min(1, "O título do curso é obrigatório.").max(255),
@@ -280,13 +281,26 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "O ID do curso é inválido.", code: "COURSE_ID_INVALID" }, { status: 400 });
     }
 
-    const allowed = await canManageCourse(admin, courseId);
+    const allowed = await canManageCourse(admin, courseId, { includeDeleted: restore || permanent });
     if (!allowed) {
       return NextResponse.json({ error: "Professores só podem gerenciar seus próprios cursos.", code: "COURSE_FORBIDDEN" }, { status: 403 });
     }
 
     if (permanent && !isSuperadmin({ email: admin.user.email, role: admin.user.role as StoredRole })) {
       return NextResponse.json({ error: "A exclusão definitiva de cursos é exclusiva do superadministrador." }, { status: 403 });
+    }
+    // Estado da lixeira validado no servidor: definitivo/restaurar só a
+    // partir da lixeira; mandar de novo para a lixeira não reinicia o
+    // prazo de 30 dias nem finge sucesso.
+    const [target] = await db.select({ id: courses.id, deletedAt: courses.deletedAt }).from(courses).where(eq(courses.id, courseId)).limit(1);
+    if (!target) {
+      return NextResponse.json({ error: "Curso não encontrado.", code: "COURSE_NOT_FOUND" }, { status: 404 });
+    }
+    if ((permanent || restore) && !target.deletedAt) {
+      return NextResponse.json({ error: "Este curso não está na lixeira. Mova-o para a lixeira antes de restaurar ou excluir definitivamente.", code: "COURSE_NOT_IN_TRASH" }, { status: 409 });
+    }
+    if (!permanent && !restore && target.deletedAt) {
+      return NextResponse.json({ error: "Este curso já está na lixeira.", code: "COURSE_ALREADY_IN_TRASH" }, { status: 409 });
     }
     if (restore) return NextResponse.json(await restoreCourse(courseId));
 

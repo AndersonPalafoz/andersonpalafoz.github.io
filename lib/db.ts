@@ -12,6 +12,7 @@ import {
 } from "@/lib/course-types";
 import { validateCoursePurposeFields, type CoursePurpose, type EspArea } from "@/lib/course-purposes";
 import { validateMaterialLayerFields, type CoursePlan } from "@/lib/course-layers";
+import { enrollmentProgressPercent } from "@/lib/enrollment-progress";
 
 // O template pode fornecer DATABASE_URL apontando para TiDB/MySQL. Esta aplicação
 // usa Drizzle + postgres-js, portanto o DSN Neon precisa ter precedência.
@@ -229,8 +230,60 @@ export async function getUserEnrollments(userId: number) {
     current.push(row.offerId);
     offerIdsByCourse.set(row.courseId, current);
   }
+  // Progresso derivado das aulas concluídas (mesma conta do
+  // getResumeLesson): a coluna enrollments.progress nem sempre é
+  // atualizada, e dashboard/histórico/perfil/exportação divergiam
+  // (9% no topo, 0% na tabela). Uma conta só, na origem.
+  const courseIds = [...new Set(enrollments.map((enrollment) => enrollment.courseId))];
+  const totalLessonsByCourse = new Map<number, number>();
+  const completedLessonsByCourse = new Map<number, number>();
+  if (courseIds.length > 0) {
+    try {
+      const courseModules = await db.query.modules.findMany({
+        where: inArray(schema.modules.courseId, courseIds),
+      });
+      const courseIdByModule = new Map(courseModules.map((courseModule) => [courseModule.id, courseModule.courseId]));
+      const lessonRows = courseModules.length > 0
+        ? await db.query.lessons.findMany({
+            where: inArray(schema.lessons.moduleId, courseModules.map((courseModule) => courseModule.id)),
+          })
+        : [];
+      const courseIdByLesson = new Map<number, number>();
+      for (const lesson of lessonRows) {
+        const courseId = lesson.moduleId ? courseIdByModule.get(lesson.moduleId) : undefined;
+        if (!courseId) continue;
+        courseIdByLesson.set(lesson.id, courseId);
+        totalLessonsByCourse.set(courseId, (totalLessonsByCourse.get(courseId) ?? 0) + 1);
+      }
+      if (lessonRows.length > 0) {
+        const completedRows = await db.query.lessonProgress.findMany({
+          where: and(
+            eq(schema.lessonProgress.userId, userId),
+            inArray(schema.lessonProgress.lessonId, lessonRows.map((lesson) => lesson.id)),
+          ),
+        });
+        for (const row of completedRows) {
+          if (row.completed !== 1) continue;
+          const courseId = courseIdByLesson.get(row.lessonId);
+          if (!courseId) continue;
+          completedLessonsByCourse.set(courseId, (completedLessonsByCourse.get(courseId) ?? 0) + 1);
+        }
+      }
+    } catch (error) {
+      console.warn(
+        "[DB] Progresso derivado indisponível; usando a coluna gravada.",
+        error instanceof Error ? error.message : "erro desconhecido",
+      );
+    }
+  }
   return enrollments.map((enrollment) => ({
     ...enrollment,
+    progress: enrollmentProgressPercent({
+      storedProgress: enrollment.progress,
+      completedLessons: completedLessonsByCourse.get(enrollment.courseId) ?? 0,
+      totalLessons: totalLessonsByCourse.get(enrollment.courseId) ?? 0,
+      status: enrollment.status,
+    }),
     offerIds: offerIdsByCourse.get(enrollment.courseId) ?? [],
   }));
 }
