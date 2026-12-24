@@ -40,6 +40,88 @@ export function a1DisplayModality() {
   });
 }
 
+/**
+ * Decisões D0–D6 do A1 (24/12/2026): painel interno só do professor.
+ * "Recomendada" é proposta pronta para Anderson responder
+ * "recomendadas em tudo" ou ajustar item a item — nada aqui está
+ * aprovado, e o "Faça" dele não aprova preço, modalidade nem
+ * conteúdo. Sem preço novo, sem vitrine, sem aluno, sem gabarito.
+ */
+export interface A1Decision {
+  id: "D0" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6";
+  title: string;
+  status: "PENDENTE_DECISAO_ANDERSON";
+  recommended: string;
+  alternatives: string;
+  impact: string;
+}
+
+export const A1_DECISIONS: A1Decision[] = [
+  {
+    id: "D0",
+    title: "Núcleo único do curso",
+    status: "PENDENTE_DECISAO_ANDERSON",
+    recommended:
+      "12 unidades × 8 sessões = 96h nas modalidades; modalidade muda só a entrega. Este molde (10u/80h) seria refeito para 12/96 antes de importar no banco.",
+    alternatives: "10u/80h (reescreve banco/provas/materiais) ou núcleos diferentes por modalidade (não recomendado).",
+    impact: "Define carga do certificado (96h), banco de 252 itens, 17 provas e materiais num núcleo só.",
+  },
+  {
+    id: "D1",
+    title: "EAD pleno × assistido",
+    status: "PENDENTE_DECISAO_ANDERSON",
+    recommended:
+      "Assistido na primeira turma, dentro das 2h/semana: 1 sessão assíncrona + 1 encontro online ao vivo. EAD pleno não lança agora.",
+    alternatives: "Pleno (2 assíncronas) ou pleno + clínica quinzenal/mensal com carga extra declarada.",
+    impact: "Define calendário/chamada do encontro, teto de turma e fila de correção de speaking/writing.",
+  },
+  {
+    id: "D2",
+    title: "Preço e enquadramento por modalidade",
+    status: "PENDENTE_DECISAO_ANDERSON",
+    recommended:
+      "Só valores já seus/publicados: turma assistida na turma online vigente e trilha particular nos valores vigentes por hora/pacote. Pleno e turma presencial/semipresencial não lançam; “turmas só online” fica mantida.",
+    alternatives: "Preço próprio para o pleno ou turma presencial/semipresencial com local/tamanho/valor novos — decisão sua, nada presumido.",
+    impact: "Só depois do seu ok e dos portões de conteúdo/mídia existiria vitrine/produto no Stripe. Até lá, preço null.",
+  },
+  {
+    id: "D3",
+    title: "Voz dos áudios",
+    status: "PENDENTE_DECISAO_ANDERSON",
+    recommended:
+      "Sua voz nos textos-modelo e palavras-alvo (1 gravação por unidade); sintética só em drill repetitivo identificado. A voz sintética da U1 é só molde de estudo.",
+    alternatives: "Sintética em tudo ou outra voz humana licenciada.",
+    impact: "Mídia só own-work/domínio público/CC BY com ficha; nunca NC; ND só sem adaptar; BY-SA só com seu ok.",
+  },
+  {
+    id: "D4",
+    title: "Evidência mínima do certificado",
+    status: "PENDENTE_DECISAO_ANDERSON",
+    recommended:
+      "Pacote de evidências: pelo menos 9/12 unidades com speaking + writing corrigidos, prova final realizada e participação ≥ 75% dos encontros ao vivo. Nota vazia nunca vira 0.",
+    alternatives: "Só conclusão da trilha (certifica clique) ou só prova final.",
+    impact: "Certificado verificável de 96h (D0); sua assinatura continua pendente de você mandar.",
+  },
+  {
+    id: "D5",
+    title: "Rubrica de writing (e speaking)",
+    status: "PENDENTE_DECISAO_ANDERSON",
+    recommended:
+      "Rubricas separadas, 4 critérios × 0–5, feedback + 1 reescrita/regravação. Writing: tarefa, vocabulário, gramática-alvo, organização/ortografia. Speaking troca ortografia por pronúncia inteligível.",
+    alternatives: "Rubrica única atual ou escala menor 0–2 por critério.",
+    impact: "Rubrica é material do professor; aluno vê nota/feedback, nunca gabarito.",
+  },
+  {
+    id: "D6",
+    title: "Aprovação unidade a unidade",
+    status: "PENDENTE_DECISAO_ANDERSON",
+    recommended:
+      "U1 como piloto completo para seu ok, depois lotes U2–U4, U5–U8 e U9–U12 com o mesmo critério de aceite.",
+    alternatives: "Aprovar em outra ordem/lotes — ok continua expresso por lote.",
+    impact: "Aprovar conteúdo não libera aluno nem abre turma; abertura é decisão expressa separada.",
+  },
+];
+
 export type A1Skill = "listening" | "speaking" | "reading" | "writing" | "grammar" | "vocabulary";
 export type A1EsaStage = "engage" | "study" | "activate";
 
@@ -278,6 +360,8 @@ export const A1_LICENSED_MEDIA_REFS = [
 /** Lacunas honestas do molde: nada aqui se declara pronto para vender. */
 export function a1CourseGaps(): string[] {
   return [
+    "decisões D0–D6 pendentes de Anderson (painel nesta página); recomendada não é aprovada",
+    "núcleo deste molde (10u/80h) diverge do seed 12u/96h até D0 decidir",
     "preço não definido (decisão de Anderson; molde sem valor)",
     "conteúdo fino das 80 sessões a aprovar/preencher por Anderson",
     "áudios/textos/imagens das unidades 2–10 só em brief, sem arquivo licenciado",
