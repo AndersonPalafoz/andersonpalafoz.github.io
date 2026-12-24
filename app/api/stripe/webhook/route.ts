@@ -82,7 +82,25 @@ export async function POST(request: Request) {
       );
     }
 
-    if (event.type === "checkout.session.completed") {
+    // Pix e outros métodos assíncronos podem concluir a sessão ainda não
+    // paga; a confirmação posterior chega em async_payment_succeeded e
+    // precisa passar exatamente pelas mesmas validações e pelo mesmo
+    // fulfillment idempotente (por stripeCheckoutSessionId/concessão) do
+    // completed. Falha assíncrona nunca concede acesso.
+    if (event.type === "checkout.session.async_payment_failed") {
+      const failedSession = event.data.object as Stripe.Checkout.Session;
+      console.error("[Stripe Webhook] pagamento assíncrono falhou; acesso não concedido", {
+        eventId: event.id,
+        sessionId: failedSession.id,
+        paymentStatus: failedSession.payment_status,
+      });
+      return NextResponse.json({ received: true });
+    }
+
+    if (
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
+    ) {
       const eventSession = event.data.object as Stripe.Checkout.Session;
       if (eventSession.payment_status !== "paid") {
         return NextResponse.json({ received: true });
