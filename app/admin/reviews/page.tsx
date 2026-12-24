@@ -6,6 +6,7 @@ import { ChevronLeft, Eye, EyeOff, Loader2, MessageCircle, RotateCcw, Send, Star
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ListPagination, useListPagination } from "@/components/list-pagination";
 
 type Course = { id: number; title: string };
 type Article = { id: number; title: string };
@@ -123,6 +124,8 @@ export default function AdminReviewsPage() {
     }
   };
 
+  const pagination = useListPagination(reviews, 20, [mode, courseId, articleId]);
+
   return (
     <div className="min-h-screen bg-background pb-12 text-foreground">
       <header className="border-b border-border bg-card text-card-foreground">
@@ -237,7 +240,7 @@ export default function AdminReviewsPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {reviews.map((review) => (
+            {pagination.pageItems.map((review) => (
               <article key={review.id} className="rounded-lg border border-border bg-card p-5 shadow-sm text-card-foreground">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
@@ -300,6 +303,7 @@ export default function AdminReviewsPage() {
                 </div>
               </article>
             ))}
+            <ListPagination {...pagination} onPageChange={pagination.setPage} itemLabel="avaliações e comentários" />
           </div>
         )}
       </div>

@@ -54,7 +54,7 @@ export function ListPagination({ page, totalPages, total, pageSize, onPageChange
       </button>
       <p className="text-center text-base text-muted-foreground" aria-live="polite">
         Página <strong className="text-foreground">{page}</strong> de {totalPages}
-        <span className="block text-sm sm:inline"> · mostrando {from}–{to} de {total} {itemLabel}</span>
+        <span className="block text-base sm:inline"> · mostrando {from}–{to} de {total} {itemLabel}</span>
       </p>
       <button type="button" className={buttonClass} disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} aria-label={`Próxima página de ${itemLabel}`}>
         Próxima <ChevronRight size={18} aria-hidden="true" />

@@ -121,11 +121,10 @@ export default function DiretorioAlunosPage() {
     setPreview(null);
     setImportFileName(file.name);
     try {
-      if (/\.xlsx?$/i.test(file.name)) {
-        const XLSX = await import("xlsx");
-        const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
+      if (/\.xlsx$/i.test(file.name)) {
+        // Lazy: o leitor XLSX só entra no bundle ao importar arquivo.
+        const { readXlsxRows } = await import("@/lib/xlsx-lite");
+        const rows = readXlsxRows(await file.arrayBuffer());
         setImportRows(rows);
         toast.success(`${rows.length} linhas lidas de ${file.name}. Confira o preview antes de gravar.`);
       } else {
@@ -373,7 +372,7 @@ export default function DiretorioAlunosPage() {
               <input
                 className={`${input} mt-1 py-2`}
                 type="file"
-                accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) void readImportFile(file);
