@@ -9,6 +9,7 @@ import { describeHttpError, type HttpErrorDescription } from "@/lib/error-codes"
 import { COURSE_TYPE_OPTIONS, getCourseTypeDefinition, getSyncModalityLabel, validateCourseTypeFields, type SyncModality } from "@/lib/course-types";
 import { getCourseOffers } from "@/lib/course-offer-client";
 import { COURSE_CONTEXTS } from "@/lib/course-contexts";
+import { COURSE_PURPOSE_OPTIONS, ESP_AREAS, getEspAreaLabel, validateCoursePurposeFields } from "@/lib/course-purposes";
 import { useModalA11y } from "@/components/use-modal-a11y";
 import type { CourseOffer } from "@/lib/course-offer-types";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -44,6 +45,18 @@ interface Course {
   gradingScope?: "course" | "unit" | string;
   passingAverage?: string | number;
   unitPassingAverages?: string | null;
+  purpose?: string | null;
+  espArea?: string | null;
+  targetOutcome?: string | null;
+  syllabus?: {
+    summary?: string;
+    generalObjectives?: string[];
+    expectedOutcome?: string;
+    methodology?: string;
+    assessment?: string;
+    references?: string[];
+    version?: number;
+  } | null;
 }
 
 export default function AdminCursos() {
@@ -61,6 +74,7 @@ export default function AdminCursos() {
   const [levelFilter, setLevelFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [modalityFilter, setModalityFilter] = useState("all");
+  const [purposeFilter, setPurposeFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<"courses" | "trash">("courses");
@@ -98,6 +112,13 @@ export default function AdminCursos() {
     contextId: "" as string,
     externalRedirectUrl: "",
     syncModality: "none" as SyncModality,
+    purpose: "",
+    espArea: "",
+    targetOutcome: "",
+    planSummary: "",
+    planObjectives: "",
+    planMethodology: "",
+    planAssessment: "",
   });
 
   const fetchCourses = async () => {
@@ -213,12 +234,17 @@ export default function AdminCursos() {
       const matchesModality = modalityFilter === "all" || (course.syncModality || "none") === modalityFilter;
       if (!matchesModality) return false;
 
+      const matchesPurpose =
+        purposeFilter === "all" ||
+        (purposeFilter === "nao_classificado" ? !course.purpose : course.purpose === purposeFilter);
+      if (!matchesPurpose) return false;
+
       if (!query) return true;
       return [course.title, course.category, course.instructor, course.description]
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase("pt-BR").includes(query));
     });
-  }, [courses, levelFilter, typeFilter, modalityFilter, searchTerm]);
+  }, [courses, levelFilter, typeFilter, modalityFilter, purposeFilter, searchTerm]);
 
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
   const [trashCourseToPermanentDelete, setTrashCourseToPermanentDelete] = useState<Course | null>(null);
@@ -326,6 +352,13 @@ export default function AdminCursos() {
       contextId: course.contextId || "",
       externalRedirectUrl: course.externalRedirectUrl || "",
       syncModality: course.syncModality || "none",
+      purpose: course.purpose || "",
+      espArea: course.espArea || "",
+      targetOutcome: course.targetOutcome || "",
+      planSummary: course.syllabus?.summary || "",
+      planObjectives: (course.syllabus?.generalObjectives || []).join("\n"),
+      planMethodology: course.syllabus?.methodology || "",
+      planAssessment: course.syllabus?.assessment || "",
     });
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -370,6 +403,32 @@ export default function AdminCursos() {
       toast.error(courseTypeError);
       return;
     }
+    const purposeError = validateCoursePurposeFields({
+      purpose: formData.purpose || null,
+      espArea: formData.espArea || null,
+    });
+    if (purposeError) {
+      toast.error(purposeError);
+      return;
+    }
+    const { planSummary, planObjectives, planMethodology, planAssessment, ...courseForm } = formData;
+    const syllabus =
+      planSummary.trim() || planObjectives.trim() || planMethodology.trim() || planAssessment.trim()
+        ? {
+            ...(planSummary.trim() ? { summary: planSummary.trim() } : {}),
+            generalObjectives: planObjectives.split("\n").map((line) => line.trim()).filter(Boolean),
+            ...(formData.targetOutcome.trim() ? { expectedOutcome: formData.targetOutcome.trim() } : {}),
+            ...(planMethodology.trim() ? { methodology: planMethodology.trim() } : {}),
+            ...(planAssessment.trim() ? { assessment: planAssessment.trim() } : {}),
+          }
+        : null;
+    const coursePayload = {
+      ...courseForm,
+      purpose: formData.purpose || null,
+      espArea: formData.purpose === "fins_especificos" ? formData.espArea || null : null,
+      targetOutcome: formData.targetOutcome.trim() || null,
+      syllabus,
+    };
 
     try {
       setSaving(true);
@@ -377,7 +436,7 @@ export default function AdminCursos() {
         const response = await fetch("/api/admin/courses", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editingId, ...formData, contextId: formData.contextId || null }),
+          body: JSON.stringify({ id: editingId, ...coursePayload, contextId: formData.contextId || null }),
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -419,12 +478,19 @@ export default function AdminCursos() {
           contextId: "",
           externalRedirectUrl: "",
           syncModality: "none" as SyncModality,
+          purpose: "",
+          espArea: "",
+          targetOutcome: "",
+          planSummary: "",
+          planObjectives: "",
+          planMethodology: "",
+          planAssessment: "",
         });
       } else {
         const response = await fetch("/api/admin/courses", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...formData, contextId: formData.contextId || null }),
+          body: JSON.stringify({ ...coursePayload, contextId: formData.contextId || null }),
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -501,6 +567,13 @@ export default function AdminCursos() {
                 contextId: "",
                 externalRedirectUrl: "",
                 syncModality: "none" as SyncModality,
+                purpose: "",
+                espArea: "",
+                targetOutcome: "",
+                planSummary: "",
+                planObjectives: "",
+                planMethodology: "",
+                planAssessment: "",
               });
             }}
             className="flex items-center justify-center gap-2 bg-primary hover:bg-[#8F0E15] text-white px-6 py-3 rounded-lg font-bold transition-all shadow-sm"
@@ -644,6 +717,72 @@ export default function AdminCursos() {
                         className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
                       />
                       <p className="mt-2 text-xs leading-5 text-muted-foreground">Use para Hotmart, Google Classroom ou outro ambiente autorizado. O link ficará visível conforme a regra da modalidade.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="md:col-span-2 rounded-lg border border-border bg-muted/30 p-4 sm:p-5">
+                  <h3 className="text-base font-black text-foreground">Finalidade e plano de curso</h3>
+                  <p className="mt-1 text-base leading-6 text-muted-foreground">
+                    Tradicional × Fins Específicos é o eixo pedagógico, separado do tipo de entrega.
+                    Curso sem classificação continua válido; classifique um a um.
+                  </p>
+                  <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                    <div>
+                      <label htmlFor="course-purpose" className="block text-sm font-semibold text-foreground mb-2">Finalidade</label>
+                      <select
+                        id="course-purpose"
+                        value={formData.purpose}
+                        onChange={(event) => setFormData({ ...formData, purpose: event.target.value, espArea: event.target.value === "fins_especificos" ? formData.espArea : "" })}
+                        className="w-full px-4 py-3 rounded-lg border border-border bg-card text-card-foreground outline-none transition focus:ring-2 focus:ring-primary"
+                      >
+                        <option value="">Ainda não classificado</option>
+                        {COURSE_PURPOSE_OPTIONS.map((option) => (
+                          <option key={option.id} value={option.id}>{option.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="course-esp-area" className="block text-sm font-semibold text-foreground mb-2">Área de fins específicos</label>
+                      <select
+                        id="course-esp-area"
+                        value={formData.espArea}
+                        disabled={formData.purpose !== "fins_especificos"}
+                        onChange={(event) => setFormData({ ...formData, espArea: event.target.value })}
+                        className="w-full px-4 py-3 rounded-lg border border-border bg-card text-card-foreground outline-none transition focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <option value="">Escolher área…</option>
+                        {ESP_AREAS.map((area) => (
+                          <option key={area.id} value={area.id}>{area.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="course-target-outcome" className="block text-sm font-semibold text-foreground mb-2">Resultado esperado</label>
+                      <input
+                        id="course-target-outcome"
+                        type="text"
+                        value={formData.targetOutcome}
+                        onChange={(event) => setFormData({ ...formData, targetOutcome: event.target.value })}
+                        placeholder="Texto seu, sem promessa inventada"
+                        className="w-full px-4 py-3 rounded-lg border border-border outline-none transition focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                    <div className="lg:col-span-3">
+                      <label htmlFor="course-plan-summary" className="block text-sm font-semibold text-foreground mb-2">Plano de curso — resumo (resumo público na vitrine)</label>
+                      <textarea id="course-plan-summary" value={formData.planSummary} onChange={(event) => setFormData({ ...formData, planSummary: event.target.value })} rows={2} className="w-full px-4 py-3 rounded-lg border border-border outline-none transition focus:ring-2 focus:ring-primary" />
+                    </div>
+                    <div>
+                      <label htmlFor="course-plan-objectives" className="block text-sm font-semibold text-foreground mb-2">Objetivos gerais (um por linha)</label>
+                      <textarea id="course-plan-objectives" value={formData.planObjectives} onChange={(event) => setFormData({ ...formData, planObjectives: event.target.value })} rows={3} className="w-full px-4 py-3 rounded-lg border border-border outline-none transition focus:ring-2 focus:ring-primary" />
+                    </div>
+                    <div>
+                      <label htmlFor="course-plan-methodology" className="block text-sm font-semibold text-foreground mb-2">Metodologia (interno)</label>
+                      <textarea id="course-plan-methodology" value={formData.planMethodology} onChange={(event) => setFormData({ ...formData, planMethodology: event.target.value })} rows={3} className="w-full px-4 py-3 rounded-lg border border-border outline-none transition focus:ring-2 focus:ring-primary" />
+                    </div>
+                    <div>
+                      <label htmlFor="course-plan-assessment" className="block text-sm font-semibold text-foreground mb-2">Avaliação (interno)</label>
+                      <textarea id="course-plan-assessment" value={formData.planAssessment} onChange={(event) => setFormData({ ...formData, planAssessment: event.target.value })} rows={3} className="w-full px-4 py-3 rounded-lg border border-border outline-none transition focus:ring-2 focus:ring-primary" />
                     </div>
                   </div>
                 </div>
@@ -902,6 +1041,7 @@ export default function AdminCursos() {
                   <label><span className="sr-only">Filtrar por nível</span><select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os níveis</option><option value="A1">Básico · A1</option><option value="A2">Básico · A2</option><option value="B1">Intermediário · B1</option><option value="B2">Intermediário · B2</option><option value="C1">Avançado · C1</option><option value="C2">Avançado · C2</option></select></label>
                   <label><span className="sr-only">Filtrar por tipo de curso</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os tipos</option>{COURSE_TYPE_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.id}. {opt.label}</option>)}</select></label>
                   <label><span className="sr-only">Filtrar por modalidade</span><select value={modalityFilter} onChange={(event) => setModalityFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as modalidades</option><option value="none">Sem encontros síncronos</option><option value="online_individual">Online individual</option><option value="online_group">Online em grupo</option><option value="presencial">Presencial</option></select></label>
+                  <label><span className="sr-only">Filtrar por finalidade</span><select value={purposeFilter} onChange={(event) => setPurposeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as finalidades</option><option value="tradicional">Inglês Tradicional</option><option value="fins_especificos">Fins Específicos</option><option value="nao_classificado">Não classificado</option></select></label>
                 </div>
               </details>
             </div>
@@ -910,6 +1050,7 @@ export default function AdminCursos() {
               <label><span className="sr-only">Filtrar por nível</span><select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os níveis</option><option value="A1">Básico · A1</option><option value="A2">Básico · A2</option><option value="B1">Intermediário · B1</option><option value="B2">Intermediário · B2</option><option value="C1">Avançado · C1</option><option value="C2">Avançado · C2</option></select></label>
               <label><span className="sr-only">Filtrar por tipo de curso</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os tipos</option>{COURSE_TYPE_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.id}. {opt.label}</option>)}</select></label>
               <label><span className="sr-only">Filtrar por modalidade</span><select value={modalityFilter} onChange={(event) => setModalityFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as modalidades</option><option value="none">Sem encontros síncronos</option><option value="online_individual">Online individual</option><option value="online_group">Online em grupo</option><option value="presencial">Presencial</option></select></label>
+                  <label><span className="sr-only">Filtrar por finalidade</span><select value={purposeFilter} onChange={(event) => setPurposeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as finalidades</option><option value="tradicional">Inglês Tradicional</option><option value="fins_especificos">Fins Específicos</option><option value="nao_classificado">Não classificado</option></select></label>
             </div>
             {(searchTerm || levelFilter !== "all" || typeFilter !== "all" || modalityFilter !== "all") && (
               <div className="flex items-center justify-between pt-2">
@@ -955,6 +1096,13 @@ export default function AdminCursos() {
                         <span className={`inline-flex items-center rounded-lg border px-3 py-1 text-xs font-black ${getCourseTypeDefinition(course.courseType).className}`}>
                           {getCourseTypeDefinition(course.courseType).tag}
                         </span>
+                        <span className="inline-flex items-center rounded-lg border border-border px-3 py-1 text-xs font-black text-foreground">
+                          {course.purpose === "tradicional"
+                            ? "Inglês Tradicional"
+                            : course.purpose === "fins_especificos"
+                              ? `Fins Específicos${getEspAreaLabel(course.espArea) ? ` · ${getEspAreaLabel(course.espArea)}` : ""}`
+                              : "Finalidade não classificada"}
+                        </span>
                         <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1">
                           <Layers size={14} /> {course.modules} Módulos
                         </span>
@@ -979,6 +1127,9 @@ export default function AdminCursos() {
                     <div className="flex flex-wrap items-center gap-3">
                       <Link href={`/admin/cursos/${course.id}/modulos`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary/5 px-4 py-2 text-xs font-bold text-primary transition hover:bg-primary/10 dark:bg-primary/15 dark:text-brand-300">
                         <Layers size={14} aria-hidden="true" /> Gerenciar Módulos
+                      </Link>
+                      <Link href={`/professor/cursos/${course.id}/trilha`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary/5 px-4 py-2 text-xs font-bold text-primary transition hover:bg-primary/10 dark:bg-primary/15 dark:text-brand-300">
+                        <BookOpen size={14} aria-hidden="true" /> Trilha aula a aula
                       </Link>
                       <button
                         onClick={() => handleEdit(course)}

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   courseOffers,
@@ -10,6 +10,8 @@ import {
   materials,
 } from "@/drizzle/schema";
 import { hasCourseEnrollmentAccess, type CourseAccessUser } from "@/lib/course-access";
+import { effectiveAudience, TEACHER_ONLY_KINDS } from "@/lib/course-layers";
+import { isAdminRole } from "@/lib/role-capabilities";
 
 export type MaterialAccessMaterial = {
   id: number;
@@ -17,7 +19,24 @@ export type MaterialAccessMaterial = {
   courseId?: number | null;
   instructorId?: number | null;
   deletedAt?: Date | null;
+  /** Camadas da trilha (0094): gabarito/rubrica/slides do professor. */
+  audience?: string | null;
+  kind?: string | null;
+  downloadable?: boolean | null;
 };
+
+function isTeacherMaterial(material: MaterialAccessMaterial): boolean {
+  return effectiveAudience(material) === "professor";
+}
+
+function canAccessTeacherMaterial(
+  user: CourseAccessUser,
+  material: MaterialAccessMaterial,
+): boolean {
+  if (!user || user.deletedAt || user.approvalStatus !== "approved") return false;
+  if (isAdminRole(user.role)) return true;
+  return user.role === "professor" && material.instructorId === user.id;
+}
 
 function isPrivileged(user: CourseAccessUser): boolean {
   return Boolean(
@@ -38,6 +57,10 @@ export async function hasMaterialAccess(
   material: MaterialAccessMaterial | null | undefined,
 ): Promise<boolean> {
   if (!material || material.deletedAt) return false;
+  // Material do professor (gabarito/rubrica/slides) nunca é do aluno:
+  // nem público por erro de cadastro, nem por liberação manual, nem por
+  // matrícula no curso. Só admin/superadmin e o professor autor.
+  if (isTeacherMaterial(material)) return canAccessTeacherMaterial(user, material);
   if (material.isPublic) return true;
   if (!user || user.deletedAt || user.approvalStatus !== "approved") return false;
   if (isPrivileged(user)) return true;
@@ -115,12 +138,26 @@ export async function getManuallyGrantedMaterialIds(user: CourseAccessUser): Pro
 }
 
 export function materialAccessWhere(user: CourseAccessUser, courseIds: number[], materialIds: number[]) {
-  if (isPrivileged(user)) return isNull(materials.deletedAt);
+  // Admin/superadmin vê tudo; professor vê material do aluno e o próprio
+  // material do professor — nunca o gabarito de outro professor na lista.
+  if (user && !user.deletedAt && user.approvalStatus === "approved" && isAdminRole(user.role)) {
+    return isNull(materials.deletedAt);
+  }
+  const studentMaterial = and(
+    or(isNull(materials.audience), eq(materials.audience, "aluno")),
+    or(isNull(materials.kind), notInArray(materials.kind, [...TEACHER_ONLY_KINDS])),
+  );
+  if (isPrivileged(user) && user) {
+    return and(
+      isNull(materials.deletedAt),
+      or(studentMaterial, eq(materials.instructorId, user.id)),
+    );
+  }
   const conditions = [eq(materials.isPublic, true)];
   if (courseIds.length > 0) conditions.push(inArray(materials.courseId, courseIds));
   if (materialIds.length > 0) conditions.push(inArray(materials.id, materialIds));
   if (user && !user.deletedAt && user.approvalStatus === "approved") {
     conditions.push(eq(materials.instructorId, user.id));
   }
-  return and(isNull(materials.deletedAt), or(...conditions));
+  return and(isNull(materials.deletedAt), studentMaterial, or(...conditions));
 }

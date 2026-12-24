@@ -5,6 +5,13 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpDown, Filter, Layers, Search } from "lucide-react";
 import { WishlistToggle } from "@/components/course-engagement";
 import { getSyncModalityLabel } from "@/lib/course-types";
+import {
+  COURSE_PURPOSE_DEFINITIONS,
+  deriveDisplayModality,
+  DISPLAY_MODALITY_LABELS,
+  getEspAreaLabel,
+  isCoursePurpose,
+} from "@/lib/course-purposes";
 import { CalendarDays, GraduationCap } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 
@@ -21,6 +28,8 @@ type CatalogCourse = {
   courseType?: number | null;
   externalRedirectUrl?: string | null;
   syncModality?: string | null;
+  purpose?: string | null;
+  espArea?: string | null;
   publishedOffers?: Array<{
     id: number;
     offerName: string;
@@ -47,6 +56,8 @@ export function CourseCatalog({
   const [selectedLevel, setSelectedLevel] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedPrice, setSelectedPrice] = useState("all");
+  const [selectedPurpose, setSelectedPurpose] = useState("all");
+  const [selectedModality, setSelectedModality] = useState("all");
   const [sortOrder, setSortOrder] = useState("recommended");
 
   const levels = useMemo(() => Array.from(new Set(courses.map((course) => course.level))).sort(), [courses]);
@@ -66,14 +77,19 @@ export function CourseCatalog({
       const matchesLevel = selectedLevel === "all" || course.level === selectedLevel;
       const matchesCategory = selectedCategory === "all" || course.category === selectedCategory;
       const matchesPrice = selectedPrice === "all" || (selectedPrice === "free" ? course.isFree : !course.isFree);
-      return matchesQuery && matchesLevel && matchesCategory && matchesPrice;
+      // Finalidade só filtra curso classificado; modalidade é derivada
+      // (EAD pleno/assistido/semipresencial/presencial com online).
+      const matchesPurpose = selectedPurpose === "all" || course.purpose === selectedPurpose;
+      const matchesModality =
+        selectedModality === "all" || deriveDisplayModality(course) === selectedModality;
+      return matchesQuery && matchesLevel && matchesCategory && matchesPrice && matchesPurpose && matchesModality;
     }).sort((a, b) => {
       if (sortOrder === "title") return a.title.localeCompare(b.title, "pt-BR");
       if (sortOrder === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
       if (sortOrder === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
       return 0;
     });
-  }, [courses, searchQuery, selectedLevel, selectedCategory, selectedPrice, sortOrder]);
+  }, [courses, searchQuery, selectedLevel, selectedCategory, selectedPrice, selectedPurpose, selectedModality, sortOrder]);
 
   return (
     <>
@@ -130,6 +146,30 @@ export function CourseCatalog({
               </button>
             ))}
           </div>
+          <span className="ml-2 mr-1 text-xs font-black uppercase tracking-wide text-muted-foreground">Finalidade</span>
+          <select
+            value={selectedPurpose}
+            onChange={(event) => setSelectedPurpose(event.target.value)}
+            aria-label="Filtrar cursos por finalidade"
+            className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-base font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+          >
+            <option value="all">Todas</option>
+            <option value="tradicional">Inglês Tradicional</option>
+            <option value="fins_especificos">Fins Específicos</option>
+          </select>
+          <span className="ml-2 mr-1 text-xs font-black uppercase tracking-wide text-muted-foreground">Modalidade</span>
+          <select
+            value={selectedModality}
+            onChange={(event) => setSelectedModality(event.target.value)}
+            aria-label="Filtrar cursos por modalidade"
+            className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-base font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+          >
+            <option value="all">Todas</option>
+            <option value="ead_pleno">EAD pleno</option>
+            <option value="ead_assistido">EAD assistido</option>
+            <option value="semipresencial">Semipresencial</option>
+            <option value="presencial_com_online">Presencial com conteúdo online</option>
+          </select>
         </div>
       </div>
 
@@ -154,8 +194,8 @@ export function CourseCatalog({
             </select>
           </label>
         </div>
-        {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedPrice !== "all" || sortOrder !== "recommended") && (
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto dark:text-brand-300">Limpar filtros</button>
+        {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedPrice !== "all" || selectedPurpose !== "all" || selectedModality !== "all" || sortOrder !== "recommended") && (
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSelectedPurpose("all"); setSelectedModality("all"); setSortOrder("recommended"); }} className="self-start text-xs font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto dark:text-brand-300">Limpar filtros</button>
         )}
       </div>
 
@@ -165,7 +205,7 @@ export function CourseCatalog({
           title="Nenhum curso corresponde aos filtros atuais."
           description="Tente outro termo ou remova algum filtro."
           action={
-            <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSortOrder("recommended"); }} className="btn-primary inline-flex min-h-12 items-center justify-center text-base">Ver todos os cursos</button>
+            <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSelectedPurpose("all"); setSelectedModality("all"); setSortOrder("recommended"); }} className="btn-primary inline-flex min-h-12 items-center justify-center text-base">Ver todos os cursos</button>
           }
           className="px-6 py-16 text-center"
         />
@@ -189,6 +229,15 @@ export function CourseCatalog({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-primary dark:text-brand-300">{course.level}</span>
                     <span className="rounded-lg bg-muted px-3 py-1 text-xs font-black">{course.isFree ? "Gratuito" : "Pago"}</span>
+                    {isCoursePurpose(course.purpose) && (
+                      <span className="rounded-lg bg-primary/10 px-3 py-1 text-xs font-black text-primary dark:text-brand-300">
+                        {COURSE_PURPOSE_DEFINITIONS[course.purpose].shortLabel}
+                        {getEspAreaLabel(course.espArea) ? ` · ${getEspAreaLabel(course.espArea)}` : ""}
+                      </span>
+                    )}
+                    <span className="rounded-lg border border-border px-3 py-1 text-xs font-black">
+                      {DISPLAY_MODALITY_LABELS[deriveDisplayModality(course)]}
+                    </span>
                     <span className="ml-auto"><WishlistToggle courseId={course.id} initialSaved={wishlist.has(course.id)} /></span>
                   </div>
                   <h4 className="mt-3 text-2xl font-black text-foreground group-hover:text-primary dark:group-hover:text-brand-300">{course.title}</h4>

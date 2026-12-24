@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { activities, users } from "@/drizzle/schema";
-import { desc, eq } from "drizzle-orm";
+import { activities, courseSessions, users } from "@/drizzle/schema";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { canManageCourse, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
+import { isSessionPhase } from "@/lib/course-layers";
 
 type TaskMetadata = { tag?: string; status?: "pending" | "completed"; subtasks?: Array<{ id: string; title: string; completed: boolean }>; attachments?: Array<{ id: string; name: string; url: string }>; order?: number };
 
@@ -55,7 +56,24 @@ export async function PUT(request: NextRequest) {
     if (access.response) return access.response;
     const current = (existing.metadata || {}) as TaskMetadata;
     const nextMetadata: TaskMetadata = { ...current, ...(body.tag !== undefined ? { tag: String(body.tag).trim() || undefined } : {}), ...(body.status !== undefined ? { status: body.status === "completed" ? "completed" : "pending" } : {}), ...(body.subtasks !== undefined ? { subtasks: body.subtasks } : {}), ...(body.attachments !== undefined ? { attachments: body.attachments } : {}), ...(body.order !== undefined ? { order: Number(body.order) } : {}) };
-    const [updated] = await db.update(activities).set({ title: body.title !== undefined ? String(body.title).trim() : undefined, description: body.description === undefined ? undefined : body.description === null ? null : sanitizeAssessmentHtml(String(body.description)), dueDate: body.dueDate === null || body.dueDate === "" ? null : body.dueDate !== undefined ? new Date(body.dueDate) : undefined, type: body.type || undefined, metadata: nextMetadata }).where(eq(activities.id, activityId)).returning();
+    // Amarração aula a aula: sessão precisa ser do mesmo curso da
+    // atividade; fase/obrigatória/vale-nota validados no servidor.
+    let sessionId: number | null | undefined;
+    if (body.sessionId !== undefined) {
+      if (body.sessionId === null || body.sessionId === "") {
+        sessionId = null;
+      } else {
+        const parsedSessionId = Number(body.sessionId);
+        if (!Number.isInteger(parsedSessionId) || parsedSessionId <= 0) return NextResponse.json({ error: "Sessão da trilha inválida." }, { status: 400 });
+        const [trailSession] = await db.select({ id: courseSessions.id }).from(courseSessions).where(and(eq(courseSessions.id, parsedSessionId), eq(courseSessions.courseId, existing.courseId), isNull(courseSessions.deletedAt))).limit(1);
+        if (!trailSession) return NextResponse.json({ error: "Sessão não pertence ao curso desta atividade." }, { status: 400 });
+        sessionId = parsedSessionId;
+      }
+    }
+    if (body.phase !== undefined && body.phase !== null && !isSessionPhase(body.phase)) {
+      return NextResponse.json({ error: "Fase da sessão inválida." }, { status: 400 });
+    }
+    const [updated] = await db.update(activities).set({ title: body.title !== undefined ? String(body.title).trim() : undefined, description: body.description === undefined ? undefined : body.description === null ? null : sanitizeAssessmentHtml(String(body.description)), dueDate: body.dueDate === null || body.dueDate === "" ? null : body.dueDate !== undefined ? new Date(body.dueDate) : undefined, type: body.type || undefined, metadata: nextMetadata, sessionId, phase: body.phase === undefined ? undefined : body.phase, required: typeof body.required === "boolean" ? body.required : undefined, graded: typeof body.graded === "boolean" ? body.graded : undefined }).where(eq(activities.id, activityId)).returning();
     return NextResponse.json({ success: true, activity: serializeActivity(updated) });
   } catch (error) { console.error("Erro ao atualizar atividade:", error); return NextResponse.json({ error: "Não foi possível atualizar a atividade." }, { status: 500 }); }
 }

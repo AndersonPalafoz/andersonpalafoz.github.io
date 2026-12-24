@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { materials, savedMaterials } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
+import { TEACHER_ONLY_KINDS } from "@/lib/course-layers";
 
 function currentUserId(session: { user?: { id?: string | null } } | null) {
   const value = Number(session?.user?.id);
@@ -52,7 +53,12 @@ export async function POST(request: Request) {
     // Idem: salvar só precisa confirmar que o material existe e é público,
     // sem ler preço/Stripe.
     const material = await db.query.materials.findFirst({
-      where: and(eq(materials.id, materialId), eq(materials.isPublic, true)),
+      where: and(
+        eq(materials.id, materialId),
+        eq(materials.isPublic, true),
+        or(isNull(materials.audience), eq(materials.audience, "aluno")),
+        or(isNull(materials.kind), notInArray(materials.kind, [...TEACHER_ONLY_KINDS])),
+      ),
       columns: { id: true },
     });
     if (!material) return NextResponse.json({ error: "Material não encontrado ou indisponível." }, { status: 404 });
