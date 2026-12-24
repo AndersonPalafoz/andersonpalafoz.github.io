@@ -3,12 +3,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { db, getLessonById, getModuleById, getCourseById } from "@/lib/db";
 import { getLessonBody, getLessonPedagogy } from "@/lib/lesson-pedagogy";
+import { stripReadingAnswersFromMetadata } from "@/lib/reading";
 import { activities, coursePurchases as schemaCoursePurchases, enrollments as schemaEnrollments, lessons, materials, lessonProgress, modules, userActivityProgress, users } from "@/drizzle/schema";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { createSignedLearningAudioUrl, getLearningAudioObjectPath } from "@/lib/learning-storage";
 import { hasCourseContentAccess, hasCourseEnrollmentAccess } from "@/lib/course-access";
 import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
 import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
+import { stripListeningSecretsFromMetadata } from "@/lib/listening-task";
 
 async function signedLessonAudio(value: string | null | undefined) {
   if (!value) return value;
@@ -147,7 +149,18 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
             ? material
             : sanitizeForStudent(material as unknown as Record<string, unknown>),
         ),
-      activities: lessonActivities,
+      // Gabarito/transcrição do Listening nunca vão ao aluno antes de
+      // responder. O texto da voz do computador só vai quando não há
+      // áudio gravado (senão ele entregaria a transcrição).
+      activities: lessonActivities.map((activity) => ({
+        ...activity,
+        metadata: stripReadingAnswersFromMetadata(
+          stripListeningSecretsFromMetadata(
+            activity.metadata as Record<string, unknown> | null,
+            { exposeTtsText: !lesson.audioUrl && !course.audioUrl },
+          ),
+        ),
+      })),
       navigation,
       completed: progressRecord?.completed === 1,
       activityProgress: await Promise.all(activityProgress.map(async (progress) => ({ ...progress, audioResponseUrl: null, teacherAudioFeedbackUrl: await signedFeedback(progress.teacherAudioFeedbackUrl) }))),

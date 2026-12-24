@@ -21,6 +21,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
   { path: "/materiais", priority: 0.8, changeFrequency: "weekly" },
   { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
   { path: "/teste-de-nivel", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/praticar/gramatica", priority: 0.7, changeFrequency: "monthly" },
   { path: "/contato", priority: 0.7, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
   { path: "/politica-privacidade", priority: 0.5, changeFrequency: "monthly" },

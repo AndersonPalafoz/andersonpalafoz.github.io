@@ -156,7 +156,7 @@ export default async function CursosPage() {
           <ol className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
               { icon: Lightbulb, title: "Engage", text: "A gente começa pelo que você já sabe: eu conecto o tema à sua realidade antes de apresentar qualquer conteúdo novo." },
-              { icon: BookOpen, title: "Study", text: "Eu explico vocabulário, gramática e pronúncia em contexto — não é lista solta, é dentro de frases que você vai usar — e você pratica com atividades guiadas, com correção minha na hora." },
+              { icon: BookOpen, title: "Study", text: "Eu explico vocabulário, gramática e pronúncia em contexto — não é lista solta, é dentro de frases que você vai usar — e você pratica com atividades guiadas — nas aulas ao vivo, com correção minha na hora; nas atividades enviadas pelo painel (como gravações de speaking), com devolutiva minha depois, pelo próprio painel." },
               { icon: Mic2, title: "Activate", text: "Você usa o inglês em tarefas de fala e escrita e em situações reais, no seu ritmo." },
             ].map(({ icon: Icon, title, text }, index) => (
               <li key={title} className="flex items-start gap-5 py-5">

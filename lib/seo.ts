@@ -78,7 +78,6 @@ export function andersonPersonSchema() {
       LATTES_URL,
       LINKEDIN_URL,
       "https://instagram.com/andersonpalafoz",
-      "https://www.threads.net/@andersonpalafoz",
       "https://www.facebook.com/APalafoz/",
     ],
   };

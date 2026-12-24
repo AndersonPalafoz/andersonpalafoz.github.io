@@ -27,7 +27,7 @@ describe("Public blog usability contract", () => {
   it("sends only article summaries to the client browser", () => {
     const page = read("app/blog/page.tsx");
     const browser = read("components/blog-browser.tsx");
-    expect(page).toContain("summarizeArticle(article.content)");
+    expect(page).toContain("summarizeArticle(stripBlogLevelMarker(article.content");
     expect(browser).toContain("article.excerpt");
     expect(browser).not.toContain("article.content");
   });

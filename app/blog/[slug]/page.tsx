@@ -1,151 +1,34 @@
-"use client";
-
-import { useEffect, useState, use } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Calendar, Clock, ListOrdered } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { useSession } from "next-auth/react";
-import { ArrowLeft, BookOpen, Calendar, Clock, ListOrdered, Star, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
-import { EmptyState } from "@/components/empty-state";
-import { BlogMarkdownContent, articleHeadings } from "@/components/blog-markdown-content";
+import { BlogArticleBody } from "@/components/blog-article-body";
+import { BlogArticleComments } from "@/components/blog-article-comments";
 import { BlogCover } from "@/components/blog-cover";
+import { WordLookup } from "@/components/word-lookup";
+import { articleHeadings } from "@/lib/blog-text";
+import { STATIC_ARTICLES } from "@/lib/blog-static-post";
+import { getPublicArticleBySlug } from "@/lib/public-content";
 
-interface CommentReply {
-  id: number;
-  message: string;
-  authorName: string;
-  createdAt: string;
-}
+// Artigo direto no servidor: corpo no HTML da primeira pintura (leitura
+// e SEO), revalidado a cada 5 minutos. Comentários seguem na ilha
+// cliente, que busca só a rota de comentários.
+export const revalidate = 300;
 
-interface Comment {
-  id: number;
-  userName: string;
-  rating: number;
-  comment: string;
-  createdAt: string;
-  replies?: CommentReply[];
-}
-
-export default function BlogArticlePage({
+export default async function BlogArticlePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = use(params);
-  const { data: session } = useSession();
-  const [article, setArticle] = useState<any>(null);
-  const [loadingArticle, setLoadingArticle] = useState(true);
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [loadingComments, setLoadingComments] = useState(true);
+  const { slug } = await params;
+  const { article } = await getPublicArticleBySlug(slug);
+  if (!article?.published) notFound();
 
-  // Form states
-  const [rating, setRating] = useState(5);
-  const [commentText, setCommentText] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [readProgress, setReadProgress] = useState(0);
-
-  useEffect(() => {
-    function onScroll() {
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      setReadProgress(total > 0 ? Math.min(100, Math.round((window.scrollY / total) * 100)) : 0);
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    async function fetchArticleAndComments() {
-      try {
-        setLoadingArticle(true);
-        const res = await fetch(`/api/articles?slug=${encodeURIComponent(slug)}`);
-        const data = await res.json();
-        const found = res.ok ? data.article : null;
-        setArticle(found || null);
-
-        if (found) {
-          const comRes = await fetch(`/api/articles/${found.id}/comments`);
-          const comData = await comRes.json();
-          setComments(comData.comments || []);
-        }
-      } catch (err) {
-        console.error("Erro ao carregar artigo:", err);
-      } finally {
-        setLoadingArticle(false);
-        setLoadingComments(false);
-      }
-    }
-    fetchArticleAndComments();
-  }, [slug]);
-
-  const handleCommentSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!session) {
-      toast.error("Faça login para comentar.");
-      return;
-    }
-    if (!commentText.trim()) {
-      toast.error("Por favor, escreva seu comentário.");
-      return;
-    }
-
-    if (!article) return;
-
-    try {
-      setSubmitting(true);
-      const res = await fetch(`/api/articles/${article.id}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          rating,
-          comment: commentText,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        toast.success("Comentário e avaliação enviados com sucesso!");
-        setComments([data.comment, ...comments]);
-        setCommentText("");
-      } else {
-        toast.error(data.error || "Erro ao enviar comentário.");
-      }
-    } catch (err) {
-      console.error("Erro ao enviar comentário:", err);
-      toast.error("Erro ao enviar comentário.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (loadingArticle) {
-    return (
-      <div className="min-h-screen bg-white dark:bg-card flex items-center justify-center">
-        <div className="flex items-center gap-2 text-primary dark:text-brand-300">
-          <Loader2 className="animate-spin" size={24} />
-          <span>Carregando artigo...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (!article || !article.published) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/60 p-4 dark:bg-background">
-        <EmptyState
-          icon={<BookOpen size={24} aria-hidden="true" />}
-          title="Artigo não encontrado"
-          description="O artigo solicitado pode ter sido removido ou não está publicado."
-          action={
-            <Link href="/blog" className="btn-primary inline-flex min-h-12 items-center justify-center">
-              ← Voltar para o Blog
-            </Link>
-          }
-          className="w-full max-w-xl px-6 py-12 text-center"
-        />
-      </div>
-    );
-  }
+  const content = article.content ?? "";
+  const level = (article as { level?: string | null }).level ?? null;
+  // Artigo estático publicado por código não tem linha no banco para a
+  // FK de article_comments: a rota de comentários responderia 409.
+  const acceptsComments = !STATIC_ARTICLES.some((item) => item.id === article.id);
 
   const publishedDate = new Date(article.published).toLocaleDateString("pt-BR", {
     day: "numeric",
@@ -153,19 +36,10 @@ export default function BlogArticlePage({
     year: "numeric",
   });
 
-  const averageRating = comments.length > 0
-    ? (comments.reduce((acc, c) => acc + c.rating, 0) / comments.length).toFixed(1)
-    : null;
-
-  const headings = articleHeadings(article.content || "");
+  const headings = articleHeadings(content);
 
   return (
     <div className="min-h-screen bg-white text-foreground dark:bg-background">
-      {/* Progresso de leitura da marca */}
-      <div className="fixed inset-x-0 top-0 z-40 h-1.5 bg-[#0B1F3A]/10 dark:bg-white/15" aria-hidden="true">
-        <div className="h-full bg-[#B5121B] transition-[width]" style={{ width: `${readProgress}%` }} />
-      </div>
-
       <div className="mx-auto w-full max-w-7xl px-4 pt-8 md:px-8 lg:px-16">
         <Breadcrumbs
           items={[
@@ -182,6 +56,7 @@ export default function BlogArticlePage({
           <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
             <p className="flex flex-wrap items-center gap-3 text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">
               <span>{article.category || "Blog"}</span>
+              {level && <span className="rounded-full border-2 border-current px-2.5 py-0.5">Nível {String(level).replace("-", "–")}</span>}
               <span aria-hidden="true">/</span>
               <span className="text-muted-foreground">Anderson Palafoz</span>
             </p>
@@ -199,14 +74,9 @@ export default function BlogArticlePage({
                   {article.readingTime} min de leitura
                 </span>
               )}
-              {comments.length > 0 ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Star size={16} className="fill-amber-500 text-amber-500" aria-hidden="true" />
-                  {averageRating} ({comments.length} {comments.length === 1 ? "avaliação" : "avaliações"})
-                </span>
-              ) : (
-                <span>Sem avaliações ainda</span>
-              )}
+              {/* Média de avaliações fica só na seção de comentários (ilha
+                  cliente): no servidor não inventamos número nem "sem
+                  avaliações" sem ter consultado os comentários. */}
             </div>
           </div>
         </div>
@@ -237,7 +107,9 @@ export default function BlogArticlePage({
         )}
 
         <article className="min-w-0 max-w-3xl">
-          <BlogMarkdownContent markdown={article.content} className="blog-article-body mb-12" />
+          <WordLookup>
+            <BlogArticleBody markdown={content} className="blog-article-body mb-12" />
+          </WordLookup>
 
           {/* Assinatura do professor + próximos passos já existentes no site. */}
           <footer className="border-y-4 border-double border-[#0B1F3A] py-7 dark:border-white/60">
@@ -266,139 +138,7 @@ export default function BlogArticlePage({
 
       <div className="mx-auto w-full max-w-7xl px-4 pb-16 md:px-8 lg:px-16">
         <div className="max-w-3xl lg:ml-[18.5rem]">
-        {/* Seção de Comentários e Avaliações */}
-        <section className="mt-4 border-t-4 border-double border-[#0B1F3A]/50 pt-10 dark:border-white/40">
-          <div className="flex items-center justify-between mb-8">
-            <h3 className="text-2xl font-bold text-foreground dark:text-foreground flex items-center gap-2">
-              <MessageSquare className="text-primary dark:text-brand-300" size={24} />
-              Avaliações e Comentários ({comments.length})
-            </h3>
-          </div>
-
-          {/* Formulário de Envio */}
-          <div className="mb-12 border-2 border-[#0B1F3A] bg-[#F4F6FA] p-6 shadow-[6px_6px_0_rgba(181,18,27,0.2)] dark:border-white/45 dark:bg-card md:p-8">
-            <h4 className="text-lg font-bold text-foreground dark:text-foreground mb-2">Deixe sua avaliação e comentário</h4>
-            <p className="text-base text-muted-foreground dark:text-muted-foreground mb-6">
-              Me conta o que você achou do artigo — eu leio todos os comentários.
-            </p>
-
-            {!session ? (
-              <div className="rounded-lg border border-border bg-white p-5 text-base text-muted-foreground dark:bg-card">
-                <p className="font-bold text-foreground dark:text-foreground">Faça login para comentar</p>
-                <p className="mt-1">Os comentários são identificados com a sua conta — sem nome ou e-mail avulso.</p>
-                <Link href="/login" className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-base font-bold text-white transition hover:bg-primary/90 dark:bg-[#B5121B]">Entrar</Link>
-              </div>
-            ) : (
-            <form onSubmit={handleCommentSubmit} className="space-y-4">
-              <p className="text-base text-muted-foreground dark:text-muted-foreground">Comentando como <strong className="text-foreground dark:text-foreground">{session.user?.name || session.user?.email}</strong></p>
-
-              <div>
-                <label className="block text-base font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Avaliação por Estrelas</label>
-                <div className="flex items-center gap-2 py-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      type="button"
-                      key={star}
-                      onClick={() => setRating(star)}
-                      aria-label={`Avaliar com ${star} estrelas`} aria-pressed={rating === star} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <Star
-                        size={28}
-                        className={star <= rating ? "fill-amber-500 text-amber-500" : "text-muted-foreground dark:text-muted-foreground"}
-                      />
-                    </button>
-                  ))}
-                  <span className="ml-2 text-base font-semibold text-foreground dark:text-muted-foreground">{rating} de 5 estrelas</span>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-base font-semibold uppercase text-muted-foreground dark:text-muted-foreground mb-1">Seu Comentário *</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="Escreva sua reflexão, dúvida ou contribuição sobre o artigo..."
-                  className="w-full p-4 rounded-lg border border-border dark:border-border bg-white dark:bg-card outline-none focus:border-primary text-base transition resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="bg-primary hover:bg-primary/90 text-white font-semibold px-6 py-3 rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-50 dark:bg-[#B5121B]"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="animate-spin" size={18} />
-                    <span>Enviando...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send size={18} />
-                    <span>Publicar Comentário</span>
-                  </>
-                )}
-              </button>
-            </form>
-            )}
-          </div>
-
-          {/* Lista de Comentários */}
-          {loadingComments ? (
-            <div className="text-center py-8 text-muted-foreground dark:text-muted-foreground">Carregando comentários...</div>
-          ) : comments.length === 0 ? (
-            <div className="border-2 border-dashed border-[#0B1F3A]/40 bg-[#F4F6FA] py-12 text-center dark:border-white/35 dark:bg-card">
-              <MessageSquare size={48} className="mx-auto text-muted-foreground dark:text-muted-foreground mb-3" />
-              <p className="text-muted-foreground dark:text-muted-foreground font-medium">Nenhum comentário ainda.</p>
-              <p className="text-base text-muted-foreground dark:text-muted-foreground mt-1">Seja o primeiro a avaliar e comentar este artigo!</p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {comments.map((c) => (
-                <div key={c.id} className="space-y-3 border-2 border-[#0B1F3A]/70 bg-white p-6 shadow-[5px_5px_0_rgba(11,31,58,0.14)] transition hover:border-primary dark:border-white/40 dark:bg-card">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h5 className="font-bold text-foreground dark:text-foreground">{c.userName}</h5>
-                      <span className="text-base text-muted-foreground dark:text-muted-foreground">
-                        {new Date(c.createdAt).toLocaleDateString("pt-BR", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          size={16}
-                          className={star <= c.rating ? "fill-amber-500 text-amber-500" : "text-border dark:text-muted-foreground"}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <p className="text-foreground dark:text-muted-foreground text-base leading-relaxed">{c.comment}</p>
-                  {(c.replies || []).length > 0 && (
-                    <div className="mt-5 space-y-3 border-l-4 border-primary pl-4">
-                      {(c.replies || []).map((reply) => (
-                        <div key={reply.id} className="rounded-lg bg-primary/5 p-4 dark:bg-brand-950/20">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <strong className="text-base text-primary dark:text-brand-300">{reply.authorName}</strong>
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-primary px-2 py-0.5 text-base font-black uppercase tracking-wide text-white dark:bg-[#B5121B]"><CheckCircle2 size={11} /> Resposta do Professor</span>
-                            <time className="text-base text-muted-foreground dark:text-muted-foreground">{new Date(reply.createdAt).toLocaleDateString("pt-BR")}</time>
-                          </div>
-                          <p className="mt-2 whitespace-pre-wrap text-base leading-6 text-foreground dark:text-muted-foreground">{reply.message}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+          <BlogArticleComments articleId={article.id} acceptsComments={acceptsComments} />
         </div>
       </div>
     </div>

@@ -24,5 +24,9 @@ describe("performance asset contract", () => {
     expect(footer).toContain('<Image');
     expect(config).toContain('formats: ["image/avif", "image/webp"]');
     expect(config).toContain("minimumCacheTTL: 60 * 60 * 24 * 30");
+    // Teto de largura da imagem principal: nada acima de 1920.
+    expect(config).not.toContain("3840");
+    expect(config).not.toContain("2048");
+    expect(home).toContain("preload");
   });
 });

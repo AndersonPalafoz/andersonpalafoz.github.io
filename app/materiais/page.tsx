@@ -9,6 +9,7 @@ import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 import { MateriaisVitrine, TOTAL_MATERIAIS_VITRINE } from "@/components/materiais-vitrine";
+import { LearningImagePilot } from "@/components/learning-image-pilot";
 
 const CATEGORY_ICONS: Record<string, typeof FileText> = {
   Worksheets: FileText,
@@ -131,6 +132,13 @@ export default function MateriaisPage() {
               lede="Guias e worksheets que eu mesmo escrevo para você praticar entre uma aula e outra. Os gratuitos você baixa inteiros, sem cadastro; os pagos mostram o preço no cartão. Não sabe seu nível? Faça o teste gratuito antes de escolher. Aulas do A1 ao B2; materiais podem avançar até C1 e C2."
             />
 
+            <p className="text-base leading-7 text-muted-foreground">
+              Quer praticar gramática agora, sem baixar nada?{" "}
+              <Link href="/praticar/gramatica" className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4 dark:text-brand-300">
+                Treino rápido de gramática com correção na hora →
+              </Link>
+            </p>
+
             {/* Barra de Busca e Filtros */}
             <div className="surface-card p-6 space-y-4">
               <div className="relative">
@@ -218,6 +226,7 @@ export default function MateriaisPage() {
 
       {/* A vitrine estática não participa da busca/filtros da biblioteca. */}
       {!filtroAtivo && <MateriaisVitrine />}
+      {!filtroAtivo && <LearningImagePilot surfaces={["th", "sobrevivencia"]} />}
 
       <section className="py-16 px-4 md:px-8 lg:px-16 bg-muted/60 dark:bg-background">
         <div className="max-w-7xl mx-auto">

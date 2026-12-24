@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { matchesUploadContent, readValidatedUpload, UploadValidationError } from "@/lib/upload-content";
+import { audioExtensionForMimeType, normalizeAudioMimeType } from "@/lib/audio-mime";
 
 export const LEARNING_AUDIO_BUCKET = "learning-audio";
 export const CERTIFICATE_BUCKET = "certificates";
@@ -70,13 +71,16 @@ export function validateLearningAudio(input: {
   size: number;
   bytes?: Uint8Array;
 }) {
-  if (!LEARNING_AUDIO_MIME_TYPES.includes(input.mimeType as (typeof LEARNING_AUDIO_MIME_TYPES)[number])) {
+  // Chrome/A14 grava "audio/webm;codecs=opus": normaliza o parâmetro de
+  // codec sem abrir mão da conferência de conteúdo abaixo.
+  const mimeType = normalizeAudioMimeType(input.mimeType);
+  if (!LEARNING_AUDIO_MIME_TYPES.includes(mimeType as (typeof LEARNING_AUDIO_MIME_TYPES)[number])) {
     return { valid: false as const, error: "Envie um áudio WebM, OGG, MP3, WAV ou MP4." };
   }
   if (!Number.isFinite(input.size) || input.size <= 0 || input.size > LEARNING_AUDIO_MAX_BYTES) {
     return { valid: false as const, error: "O áudio deve ter no máximo 15 MB." };
   }
-  if (input.bytes && !matchesUploadContent(input.mimeType, input.bytes)) {
+  if (input.bytes && !matchesUploadContent(mimeType, input.bytes)) {
     return { valid: false as const, error: "O conteúdo do arquivo não corresponde ao formato de áudio informado." };
   }
   return { valid: true as const };
@@ -122,30 +126,39 @@ export async function uploadLearningAudio(
   file: File,
   kind: "student-attempt" | "teacher-feedback" | "teacher-listening"
 ) {
+  const mimeType = normalizeAudioMimeType(file.type);
   const validation = validateLearningAudio({
-    mimeType: file.type,
+    mimeType,
     size: file.size,
   });
   if (!validation.valid) throw new UploadValidationError(validation.error, file.size > LEARNING_AUDIO_MAX_BYTES ? 413 : 400);
-  const bytes = await readValidatedUpload(file, file.type);
+  const bytes = await readValidatedUpload(file, mimeType);
   const supabase = await ensureBucket(LEARNING_AUDIO_BUCKET, {
     public: false,
     mimeTypes: LEARNING_AUDIO_MIME_TYPES,
     fileSizeLimit: LEARNING_AUDIO_MAX_BYTES,
   });
   if (!Number.isSafeInteger(ownerId) || ownerId <= 0) throw new Error("Identidade do responsável pelo áudio inválida.");
-  const extension =
-    file.type === "audio/mpeg" ? "mp3" : file.type.split("/")[1] || "bin";
+  const extension = audioExtensionForMimeType(mimeType);
   const objectPath = `${kind}/${ownerId}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
     .from(LEARNING_AUDIO_BUCKET)
     .upload(objectPath, bytes, {
-      contentType: file.type,
+      contentType: mimeType,
       cacheControl: "3600",
       upsert: false,
     });
   if (error) throw error;
   return { objectPath, url: `${LEARNING_AUDIO_BUCKET}/${objectPath}` };
+}
+
+/** Remove um áudio do bucket privado (exclusão pedida pelo próprio aluno). */
+export async function deleteLearningAudio(value: string) {
+  const objectPath = getLearningAudioObjectPath(value);
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase.storage.from(LEARNING_AUDIO_BUCKET).remove([objectPath]);
+  if (error) throw error;
+  return objectPath;
 }
 
 /**

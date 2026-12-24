@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LevelTestQuiz } from "@/components/level-test-quiz";
 import { publicMetadata } from "@/lib/seo";
 
-export const metadata = publicMetadata({ title: "Teste de nível de inglês gratuito | Anderson Palafoz", description: "Teste de nível de inglês gratuito, sem cadastro e sem deixar contato: 10 perguntas, resultado A1–B2 na hora. Depois, se quiser, confirme o nível na aula experimental gratuita online de cerca de 30 minutos.", path: "/teste-de-nivel" });
+export const metadata = publicMetadata({ title: "Teste de nível de inglês gratuito | Anderson Palafoz", description: "Teste de nível de inglês gratuito, sem cadastro e sem deixar contato: 14 perguntas, resultado A1–B2 na hora. Depois, se quiser, confirme o nível na aula experimental gratuita online de cerca de 30 minutos.", path: "/teste-de-nivel" });
 
 export default function TesteDeNivelPage() {
   return (
@@ -13,10 +13,10 @@ export default function TesteDeNivelPage() {
             Teste gratuito · poucos minutos
           </p>
           <h1 className="break-words text-3xl font-black tracking-tight text-[#0B1F3A] dark:text-foreground sm:text-4xl md:text-5xl">
-            Em 10 perguntas, a gente descobre seu nível.
+            Em 14 perguntas, a gente descobre seu nível.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-            São 10 perguntas rápidas de gramática e vocabulário, do básico ao
+            São 14 perguntas rápidas de gramática, vocabulário e leitura, do básico ao
             intermediário-avançado. Você vê o resultado na hora, <strong className="text-foreground">sem cadastro e sem deixar e-mail ou WhatsApp</strong> —
             é uma autoavaliação para você se situar, não um exame oficial nem um
             certificado. Se quiser, depois a gente confirma o nível em conversa na

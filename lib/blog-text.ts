@@ -36,3 +36,25 @@ export function summarizeArticle(content: string | null | undefined) {
     searchIndex: buildSearchIndex(content),
   };
 }
+
+/** Âncora estável de título (sumário do artigo aponta para ela). */
+export function headingId(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Títulos ## do Markdown, na ordem, para o sumário do artigo. */
+export function articleHeadings(markdown: string): { id: string; label: string }[] {
+  const headings: { id: string; label: string }[] = [];
+  for (const line of markdown.split("\n")) {
+    const match = line.match(/^##\s+(.+?)\s*$/);
+    if (!match) continue;
+    const label = match[1].replace(/[*_`]/g, "").trim();
+    if (label) headings.push({ id: headingId(label), label });
+  }
+  return headings;
+}

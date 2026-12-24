@@ -154,6 +154,19 @@ describe("API de Speaking — autorização por curso e turma", () => {
     expect(await response.json()).toEqual({ error: "Submissão não encontrada." });
   });
 
+  it("nota omitida ou null salva feedback sem nota (nunca 100)", async () => {
+    expect((await PATCH(patchRequest({ progressId: 31, feedback: "Boa pronúncia" }))).status).toBe(200);
+    expect(mocks.updateSet).toHaveBeenCalledWith({ teacherFeedback: "Boa pronúncia", score: null, status: "completed" });
+    expect((await PATCH(patchRequest({ progressId: 31, score: null }))).status).toBe(200);
+    expect(mocks.updateSet).toHaveBeenLastCalledWith({ teacherFeedback: "", score: null, status: "completed" });
+  });
+
+  it("listagem devolve nota vazia como null, não como 0", async () => {
+    const response = await GET(new NextRequest("http://localhost/api/speaking"));
+    const payload = await response.json();
+    expect(payload.submissions[0].score).toBeNull();
+  });
+
   it("rejeita nota inválida sem alterar a submissão", async () => {
     expect((await PATCH(patchRequest({ progressId: 31, score: 101 }))).status).toBe(400);
     expect(mocks.update).not.toHaveBeenCalled();

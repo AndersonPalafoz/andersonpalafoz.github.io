@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { users } from "@/drizzle/schema";
 import { db, getActivities, getCourseById } from "@/lib/db";
 import { hasCourseContentAccess } from "@/lib/course-access";
+import { stripReadingAnswersFromMetadata } from "@/lib/reading";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -28,7 +29,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     if (!hasAccess) {
       return NextResponse.json({ error: "Este curso é pago. Faça login e conclua a matrícula para ver as atividades." }, { status: 403 });
     }
-    return NextResponse.json({ activities: await getActivities(courseId) });
+    const activities = await getActivities(courseId);
+    // Gabarito de reading nunca vai para o aluno antes de responder.
+    return NextResponse.json({ activities: activities.map((a) => ({ ...a, metadata: stripReadingAnswersFromMetadata(a.metadata) })) });
   } catch (error) {
     console.error("Error loading course activities:", error);
     return NextResponse.json({ error: "Não foi possível carregar as atividades." }, { status: 500 });
