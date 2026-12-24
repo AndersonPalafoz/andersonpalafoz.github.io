@@ -45,9 +45,9 @@ describe("páginas Salvador e níveis", () => {
     expect(salvador).not.toContain("review");
   });
 
-  it("home, cursos, planos, teste e rodapé linkam as páginas novas", () => {
-    expect(read("../components/homepage-experience.tsx")).toContain('href="/niveis"');
-    expect(read("../components/homepage-experience.tsx")).toContain('href="/salvador"');
+  it("cursos, planos, teste e rodapé linkam as páginas novas; home clean não", () => {
+    expect(read("../components/homepage-experience.tsx")).not.toContain('href="/niveis"');
+    expect(read("../components/homepage-experience.tsx")).not.toContain('href="/salvador"');
     expect(read("./cursos/page.tsx")).toContain('href="/niveis"');
     expect(read("./cursos/page.tsx")).toContain('href="/salvador"');
     expect(read("./planos/page.tsx")).toContain('href="/salvador"');

@@ -8,9 +8,7 @@ const HOME_FILES = [
   "app/page.tsx",
   "components/homepage-experience.tsx",
   "components/homepage-hero.tsx",
-  "components/homepage-credibility-strip.tsx",
   "components/homepage-offer-strip.tsx",
-  "components/homepage-content-highlights.tsx",
 ];
 
 describe("contrato da home (regras do Anderson)", () => {
@@ -18,7 +16,7 @@ describe("contrato da home (regras do Anderson)", () => {
 
   it("sem valores na home: preços só nas páginas próprias", () => {
     expect(home).not.toContain("R$");
-    expect(home).toContain("Os valores ficam na página de planos");
+    expect(home).toContain("Ver planos");
   });
 
   it("marca Anderson Palafoz / Professor de Inglês, sem universos proibidos", () => {
@@ -40,25 +38,14 @@ describe("contrato da home (regras do Anderson)", () => {
     expect(home).toContain("Agende uma aula experimental gratuita");
     expect(home).toContain("cerca de 30 min");
     expect(home).toContain("cerca de 30 minutos");
-    // Número vem de lib/contact (fonte única), exibido na home.
+    // Número vem de lib/contact (fonte única), via URL do WhatsApp.
     expect(read("lib/contact.ts")).toContain("5571991222257");
-    expect(home).toContain("CONTACT_PHONE_DISPLAY");
     expect(home).toContain("CONTACT_WHATSAPP_TRIAL_URL");
   });
 
-  it("indisponível terças e sábados nos cursos próprios", () => {
-    expect(home).toContain("não atendo terças e sábados");
-  });
-
-  it("objetivos linkam para as páginas próprias", () => {
-    for (const slug of [
-      "trabalho-e-entrevista",
-      "viagem-e-conversacao",
-      "jovens-e-reforco-escolar",
-      "comecar-do-zero",
-    ]) {
-      expect(home).toContain(`"/objetivos/${slug}"`);
-    }
+  it("home clean sem seção de objetivos nem detalhes de agenda", () => {
+    expect(home).not.toContain("Para qual objetivo?");
+    expect(home).not.toContain("/objetivos/");
   });
 
   it("fonte mínima de 16px e sem imagem pesada embutida", () => {

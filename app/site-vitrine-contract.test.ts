@@ -67,29 +67,25 @@ describe("vitrine pública sem promessa vazia", () => {
     expect(read("app/faq/page.tsx")).toContain("em até 1 dia útil");
   });
 
-  it("home enxuta em 5 blocos, com capas reais sem base64 no cliente", () => {
+  it("home clean essencial: hero, formatos, aula e experimental", () => {
     const experience = read("components/homepage-experience.tsx");
     const hero = read("components/homepage-hero.tsx");
-    const highlights = read("components/homepage-content-highlights.tsx");
     const page = read("app/page.tsx");
-    // Bloco 1: hero com experimental + planos + teste de nível (sem "Ver cursos").
     expect(hero).toContain("Agende uma aula experimental gratuita");
     expect(hero).toContain("Ver planos");
     expect(hero).not.toContain("R$");
-    expect(hero).toContain("Faça o teste gratuito");
+    expect(hero).toContain("Teste de nível gratuito");
     expect(hero).not.toContain("Ver cursos");
-    expect(hero).toContain("<HomepageCredibilityStrip />");
-    // Bloco 3 fundido e bloco 5 sem repetir a duração da experimental.
+    expect(hero).not.toContain("<HomepageCredibilityStrip />");
     expect(experience).toContain("Como é a aula");
     expect(experience.match(/30 minutos/g)).toHaveLength(1);
     expect(experience).not.toContain("rounded-[2rem]");
-    // Bloco 4: capas reais importadas só no servidor e passadas como props;
-    // o componente cliente nunca importa os base64.
-    expect(page).toContain("MATERIAL_COVER_URLS.guiaSobrevivencia");
-    expect(page).not.toContain("materiais-capas");
-    expect(page).toContain("covers={covers}");
-    expect(highlights).not.toContain("materiais-capas");
-    expect(highlights).not.toContain("data:image");
+    expect(experience).not.toContain("Para qual objetivo?");
+    // Home não busca banco nem capas: páginas /materiais e /blog seguem próprias.
+    expect(page).not.toContain("getPublicArticles");
+    expect(page).not.toContain("getPublicMaterials");
+    expect(page).not.toContain("MATERIAL_COVER_URLS");
+    expect(page).not.toContain("HomepageContentHighlights");
   });
 
   it("login sem monograma inventado nem main aninhado; globals no raio curto", () => {
