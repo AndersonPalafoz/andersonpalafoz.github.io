@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Campo anti-spam acessível: resolve a prova de trabalho em segundo
@@ -33,7 +33,7 @@ function hasLeadingZeroBits(hashHex: string, bits: number): boolean {
 
 export function AntispamField({ name = "antispam" }: { name?: string }) {
   const [solution, setSolution] = useState("");
-  const startedAt = useRef(Date.now());
+  const [startedAt] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +60,7 @@ export function AntispamField({ name = "antispam" }: { name?: string }) {
   return (
     <>
       <input type="hidden" name={name} value={solution} />
-      <input type="hidden" name="form-started-at" value={startedAt.current} />
+      <input type="hidden" name="form-started-at" value={startedAt} />
       {/* Honeypot: invisível e fora da navegação por teclado/leitor. */}
       <div aria-hidden="true" style={{ position: "absolute", left: -9999,
         width: 1, height: 1, overflow: "hidden" }}>

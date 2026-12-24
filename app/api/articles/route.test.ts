@@ -26,7 +26,7 @@ describe("GET /api/articles", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("public, s-maxage=300, stale-while-revalidate=600");
     await expect(response.json()).resolves.toEqual({
-      articles: [{ id: 1, title: "Artigo publicado", published: articles[0].published.toISOString() }],
+      articles: [{ id: 1, title: "Artigo publicado", level: null, published: articles[0].published.toISOString() }],
     });
     expect(mocks.getPublicArticles).toHaveBeenCalledWith(100);
   });
@@ -39,7 +39,7 @@ describe("GET /api/articles", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toContain("s-maxage=300");
-    await expect(response.json()).resolves.toEqual({ article });
+    await expect(response.json()).resolves.toEqual({ article: { ...article, level: null } });
     expect(mocks.getPublicArticleBySlug).toHaveBeenCalledWith("artigo-completo");
     expect(mocks.getPublicArticles).not.toHaveBeenCalled();
   });
