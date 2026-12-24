@@ -1425,6 +1425,7 @@ a, button, input, select, textarea, summary,
    encolhe abaixo de 44px de altura em tela estreita. */
 @media (max-width: 767px) {
   td a, td button { min-height: 2.75rem; }
+}
 /* ==========================================================================
    Blog editorial (23/12/2026): corpo do artigo sem prose genérico.
    Letra capitular, régua da marca nos títulos, tabela de caderno,
