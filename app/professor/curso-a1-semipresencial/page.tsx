@@ -15,10 +15,12 @@ export const metadata = {
 };
 
 /**
- * Molde do curso A1 (1 ano, semipresencial, 2h/semana) na área do
- * professor: 10 unidades, 40 semanas, 80 sessões ESA. Sem preço,
- * sem gabarito e sem conteúdo aprovado — Anderson aprova antes de
- * virar curso no banco/vitrine.
+ * Molde interno do curso A1 (1 ano, 2h/semana, núcleo único) na área
+ * do professor: 12 unidades, 48 semanas + 4 de revisão, 96 sessões
+ * ESA/96h. Decisões D0–D6 aprovadas nas recomendadas em 24/12/2026;
+ * conteúdo ainda passa pelo ok em lotes (U1 piloto primeiro). Sem
+ * preço novo, sem gabarito, sem turma/vitrine/aluno — abertura é
+ * autorização expressa separada, depois do checklist de liberação.
  */
 export default function ProfessorCursoA1Page() {
   return (
@@ -26,13 +28,14 @@ export default function ProfessorCursoA1Page() {
       <div className="page-container space-y-6">
         <section className="space-y-3">
           <p className="text-base font-black uppercase tracking-wide text-[#B5121B]">
-            Molde não aprovado — só professor
+            Molde interno — só professor · decisões aprovadas, conteúdo em lotes
           </p>
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{A1_COURSE.title}</h1>
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
-            {A1_COURSE_PLAN.summary} Modalidade derivada: {a1DisplayModality()}. Preço: não
-            definido (decisão sua). {A1_SESSIONS.length} sessões desenhadas; nada aqui vai para o
-            aluno nem para a vitrine antes da sua aprovação.
+            {A1_COURSE_PLAN.summary} Entrega de exemplo deste molde: {a1DisplayModality()}{" "}
+            (primeira turma aprovada: EAD assistido, D1-B). Preço: nenhum valor novo neste molde
+            (só valores vigentes, D2). {A1_SESSIONS.length} sessões desenhadas; nada aqui vai
+            para o aluno nem para a vitrine sem autorização separada sua.
           </p>
           <ul className="list-disc space-y-1 pl-6 text-base">
             {a1CourseGaps().map((gap) => (
@@ -42,11 +45,12 @@ export default function ProfessorCursoA1Page() {
         </section>
 
         <section className="space-y-3 rounded-lg border border-border bg-card p-5">
-          <h2 className="text-xl font-black">Decisões D0–D6 — pendentes de você</h2>
+          <h2 className="text-xl font-black">Decisões D0–D6 — recomendadas aprovadas</h2>
           <p className="text-base text-muted-foreground">
-            Recomendada é proposta, não aprovação: responda “recomendadas em tudo” ou ajuste item
-            a item. Nada aqui libera aluno, vitrine ou preço; abrir turma continua decisão
-            expressa separada, depois do checklist de liberação.
+            Você aprovou as recomendadas em 24/12/2026 (“Recomendadas em tudo gates”). Isso não
+            libera aluno, vitrine, turma nem preço novo: o próximo passo é a U1 piloto para seu
+            ok (D6), e abrir turma continua decisão expressa separada, depois do checklist de
+            liberação.
           </p>
           <ol className="space-y-4">
             {A1_DECISIONS.map((decision) => (
@@ -55,10 +59,10 @@ export default function ProfessorCursoA1Page() {
                   <strong>
                     {decision.id} — {decision.title}
                   </strong>{" "}
-                  <span className="text-muted-foreground">(pendente da sua decisão)</span>
+                  <span className="text-muted-foreground">(aprovada em 24/12/2026)</span>
                 </p>
                 <p>
-                  <strong>Recomendada:</strong> {decision.recommended}
+                  <strong>Aprovada (recomendada):</strong> {decision.recommended}
                 </p>
                 <p className="text-muted-foreground">
                   <strong>Alternativas:</strong> {decision.alternatives}
@@ -124,9 +128,10 @@ export default function ProfessorCursoA1Page() {
             ))}
           </ul>
           <p className="text-base text-muted-foreground">
-            Próximo passo: você aprova/ajusta unidades e carga; depois o curso é criado no banco
-            (trilha aula a aula), materiais por audiência e só então vitrine com preço que você
-            definir.
+            Próximo passo: fechar a U1 piloto para seu ok (texto, exercícios, gabarito conferido,
+            áudio na sua voz, imagem com ficha, tela no Galaxy A14); depois os lotes U2–U4,
+            U5–U8 e U9–U12. Seed importado como rascunho desligado e vitrine/preço/Stripe são
+            portões seguintes, sem abrir turma nem aluno sem sua autorização expressa.
           </p>
         </section>
       </div>
