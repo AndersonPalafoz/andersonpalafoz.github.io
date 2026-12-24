@@ -5,6 +5,7 @@ import {
   normalizeWord,
   parseDatamuseResponse,
   parseDictionaryResponse,
+  parseWiktionaryResponse,
 } from "./word-lookup";
 
 const dictionaryPayload = [
@@ -98,6 +99,39 @@ describe("palavra clicável", () => {
     const result = await lookupWord("happy", { fetchImpl });
     expect(result?.meanings).toEqual([]);
     expect(result?.synonyms).toEqual(["glad"]);
+  });
+
+  it("fallback Wiktionary limpa HTML da definição e do exemplo", async () => {
+    const payload = {
+      en: [
+        {
+          partOfSpeech: "Adverb",
+          definitions: [
+            {
+              definition:
+                'On the <a href="/wiki/day">day</a> before <a href="/wiki/today">today</a>.',
+              examples: ["I saw him <b>yesterday</b>."],
+            },
+          ],
+        },
+      ],
+    };
+    const parsed = parseWiktionaryResponse(payload, "yesterday");
+    expect(parsed?.meanings[0].partOfSpeech).toBe("adverb");
+    expect(parsed?.meanings[0].definitions[0].definition).toBe(
+      "On the day before today.",
+    );
+    expect(parsed?.meanings[0].definitions[0].example).toBe("I saw him yesterday.");
+
+    const fetchImpl = fakeFetch({
+      dictionaryapi: null,
+      wiktionary: payload,
+      rel_syn: [],
+      rel_ant: [{ word: "tomorrow" }],
+    });
+    const result = await lookupWord("yesterday", { fetchImpl });
+    expect(result?.meanings).toHaveLength(1);
+    expect(result?.antonyms).toEqual(["tomorrow"]);
   });
 
   it("retorna null quando nenhuma fonte traz nada", async () => {

@@ -29,7 +29,7 @@ export type WordLookup = {
 };
 
 export const WORD_LOOKUP_CREDIT =
-  "Definições: Wiktionary (CC BY-SA 3.0), via Free Dictionary API. Sinônimos: Datamuse.";
+  "Definições: Wiktionary (CC BY-SA 3.0). Sinônimos: Datamuse.";
 
 const WORD_PATTERN = /^[a-z][a-z'-]{0,40}$/;
 
@@ -110,6 +110,54 @@ export function parseDictionaryResponse(
   return { word, phonetic, audioUrl, meanings };
 }
 
+function stripHtml(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Fallback oficial do Wiktionary quando a Free Dictionary API falha
+ * (observado a partir da Vercel em 23/12/2026). Mesma licença CC BY-SA;
+ * sem IPA/áudio — a pronúncia cai para Web Speech no navegador.
+ */
+export function parseWiktionaryResponse(
+  payload: unknown,
+  word: string,
+): Omit<WordLookup, "synonyms" | "antonyms" | "credit"> | null {
+  if (!payload || typeof payload !== "object") return null;
+  const entries = (payload as { en?: unknown }).en;
+  if (!Array.isArray(entries)) return null;
+  const meanings: WordMeaning[] = entries
+    .map((entry) => {
+      const item = entry as {
+        partOfSpeech?: string;
+        definitions?: { definition?: string; examples?: string[] }[];
+      };
+      return {
+        partOfSpeech: (item.partOfSpeech?.trim() || "word").toLocaleLowerCase("en-US"),
+        definitions: (item.definitions ?? [])
+          .map((d) => ({
+            definition: d.definition ? stripHtml(d.definition) : "",
+            example: d.examples?.[0] ? stripHtml(d.examples[0]) : undefined,
+          }))
+          .filter((d) => d.definition)
+          .slice(0, 3),
+        synonyms: [],
+        antonyms: [],
+      };
+    })
+    .filter((meaning) => meaning.definitions.length > 0)
+    .slice(0, 4);
+  return meanings.length > 0 ? { word, meanings } : null;
+}
+
 /** Converte a resposta do Datamuse (lista {word, score}) em palavras limpas. */
 export function parseDatamuseResponse(payload: unknown, limit = 10): string[] {
   if (!Array.isArray(payload)) return [];
@@ -134,7 +182,11 @@ async function fetchJson(
   try {
     const res = await fetchImpl(url, {
       signal: controller.signal,
-      headers: { accept: "application/json" },
+      headers: {
+        accept: "application/json",
+        "user-agent":
+          "AndersonPalafozSite/1.0 (https://andersonpalafoz.vercel.app; palavra clicavel)",
+      },
       // Cache também na borda do Next quando disponível.
       next: { revalidate: 86400 },
     } as RequestInit);
@@ -189,7 +241,15 @@ export async function lookupWord(
       ),
     ]);
 
-  const dictionary = parseDictionaryResponse(dictionaryPayload, word);
+  let dictionary = parseDictionaryResponse(dictionaryPayload, word);
+  if (!dictionary) {
+    const wiktionaryPayload = await fetchJson(
+      `https://en.wiktionary.org/api/rest_v1/page/definition/${encoded}`,
+      fetchImpl,
+      timeoutMs,
+    );
+    dictionary = parseWiktionaryResponse(wiktionaryPayload, word);
+  }
   const synonyms = cleanList(
     [
       ...parseDatamuseResponse(synonymsPayload),
