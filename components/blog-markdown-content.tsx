@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
+import { WordLookup } from "@/components/word-lookup";
 
 export { stripMarkdown } from "@/lib/blog-text";
 
@@ -56,9 +57,11 @@ export function BlogMarkdownContent({
 }) {
   const safeHtml = useMemo(() => renderMarkdown(markdown), [markdown]);
   return (
-    <div className={className ?? "blog-article-body"}>
-      <div dangerouslySetInnerHTML={{ __html: safeHtml }} />
-    </div>
+    <WordLookup>
+      <div className={className ?? "blog-article-body"}>
+        <div dangerouslySetInnerHTML={{ __html: safeHtml }} />
+      </div>
+    </WordLookup>
   );
 }
 
