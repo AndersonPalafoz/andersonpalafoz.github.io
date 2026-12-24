@@ -51,6 +51,7 @@ export type CourseOfferTeacher = {
   teacherId: number;
   assignedBy?: number | null;
   createdAt?: string | null;
+  teacher?: { id: number; name: string | null; socialName?: string | null; email: string | null } | null;
 };
 
 export type CourseOfferListResponse = { offers: CourseOffer[] };

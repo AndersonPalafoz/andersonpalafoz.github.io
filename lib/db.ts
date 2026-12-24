@@ -1076,8 +1076,17 @@ export async function fulfillMaterialPurchase(input: {
 }
 
 export async function getCoursePurchases(userId: number) {
+  // Curso projetado (recibo): Drive/Stripe/redirect nunca saem daqui.
   return db
-    .select({ purchase: schema.coursePurchases, course: schema.courses })
+    .select({
+      purchase: schema.coursePurchases,
+      course: {
+        id: schema.courses.id,
+        title: schema.courses.title,
+        level: schema.courses.level,
+        imageUrl: schema.courses.imageUrl,
+      },
+    })
     .from(schema.coursePurchases)
     .innerJoin(
       schema.courses,

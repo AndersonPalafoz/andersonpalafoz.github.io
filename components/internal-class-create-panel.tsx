@@ -88,18 +88,16 @@ export function InternalClassCreatePanel({ courses }: { courses: CourseOption[] 
     if (values.endTime <= values.startTime) { setOpenSection("schedule"); return setError("O horário final deve ser posterior ao horário inicial."); }
     setIsSubmitting(true);
     try {
-      let courseId = Number(values.courseId);
-      if (usingNewCourse) {
-        const courseResponse = await fetch("/api/courses", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: values.newCourseTitle, level: values.newCourseLevel, category: values.newCourseCategory, description: values.newCourseDescription }) });
-        const coursePayload = await courseResponse.json();
-        if (!courseResponse.ok) throw new Error(coursePayload.error || "Não foi possível criar o curso.");
-        courseId = coursePayload.course.id;
-      }
       const response = await fetch("/api/course-offers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          courseId, offerName: values.offerName.trim(), academicTerm: values.academicTerm.trim(), modality: values.modality,
+          // Curso novo + oferta numa chamada só (transação no servidor):
+          // curso órfão sem vínculo não pode ser assumido depois (N1).
+          ...(usingNewCourse
+            ? { newCourse: { title: values.newCourseTitle.trim(), level: values.newCourseLevel, category: values.newCourseCategory.trim() || null, description: values.newCourseDescription.trim() || null } }
+            : { courseId: Number(values.courseId) }),
+          offerName: values.offerName.trim(), academicTerm: values.academicTerm.trim(), modality: values.modality,
           classDays: values.classDays.trim() || null, classTime: `${values.startTime} às ${values.endTime}`, startDate: values.startDate, endDate: values.endDate, workloadHours: Number(values.workloadHours || 40),
           durationType: values.durationType, durationValue: Number(values.durationValue || 1), durationUnit: values.durationUnit, status: "draft",
         }),

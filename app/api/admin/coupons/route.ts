@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { coupons } from "@/drizzle/schema";
 import { getStripe } from "@/lib/stripe";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
+import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 
 export async function GET(request: NextRequest) {
   try {
@@ -120,6 +121,12 @@ export async function POST(request: NextRequest) {
         createdBy: user.id,
       }).returning();
 
+      await logAdminActivity({
+        adminEmail: user.email ?? "",
+        action: ADMIN_AUDIT_ACTIONS.CREATE,
+        targetName: "Cupom Stripe",
+        details: `Cupom criado e sincronizado (${percentOff != null ? `${percentOff}%` : "valor fixo"}${maxRedemptions ? `, limite ${maxRedemptions}` : ""}).`,
+      });
       return NextResponse.json({ coupon: created, stripePromotionCodeId, synchronized: stripePromotionCodeId !== null }, { status: 201 });
     } catch (creationError) {
       // Rollback do que já foi criado no Stripe, sem adotar registro alheio

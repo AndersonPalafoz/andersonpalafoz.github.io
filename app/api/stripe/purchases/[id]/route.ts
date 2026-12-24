@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { getCoursePurchases } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
+import { projectCourseForReceipt } from "@/lib/course-projection";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         stripePaymentIntentId: matched.purchase.stripePaymentIntentId,
         receiptUrl: charge?.receipt_url || null,
       },
-      course: matched.course,
+      course: projectCourseForReceipt(matched.course),
     }, { headers: noStoreHeaders });
   } catch (error) {
     console.error("Protected payment receipt error:", error);

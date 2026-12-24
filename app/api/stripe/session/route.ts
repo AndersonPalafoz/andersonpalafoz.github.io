@@ -6,6 +6,7 @@ import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { courses, enrollments } from "@/drizzle/schema";
 import { getStripe } from "@/lib/stripe";
+import { projectCourseForReceipt } from "@/lib/course-projection";
 
 export async function GET(request: NextRequest) {
   try {
@@ -26,9 +27,9 @@ export async function GET(request: NextRequest) {
     const enrollment = course ? await db.query.enrollments.findFirst({ where: and(eq(enrollments.courseId, course.id), eq(enrollments.userId, user.id)) }) : null;
     return NextResponse.json({
       session: { id: stripeSession.id, paymentStatus: stripeSession.payment_status, status: stripeSession.status, amountTotal: stripeSession.amount_total, currency: stripeSession.currency },
-      course,
+      course: projectCourseForReceipt(course),
       enrollment: enrollment ? { id: enrollment.id, courseId: enrollment.courseId, status: enrollment.status } : null,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Stripe session error:", error);
     return NextResponse.json({ error: "Não foi possível consultar o pagamento." }, { status: 500 });
