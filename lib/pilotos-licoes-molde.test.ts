@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  PILOT_APPROVAL_CHECKLIST,
+  PILOT_APPROVAL_FLOW,
+  PILOT_GLOSSARY,
   PILOT_LESSON_SKELETONS,
+  pilotTotalMinutes,
   pilotSkeletonGaps,
   validateMediaLicenseRecord,
 } from "./pilotos-licoes-molde";
@@ -62,5 +66,31 @@ describe("pilotos L1–L3 como molde seguro", () => {
     expect(validateMediaLicenseRecord({ ...complete, why: "" })).toContain("campo obrigatório vazio: why");
     expect(validateMediaLicenseRecord({ ...complete, url: "http://example.com/foto" })).toContain("URL da fonte deve ser https");
     expect(validateMediaLicenseRecord(null)).toEqual(["ficha de licença ausente"]);
+  });
+
+  it("fluxo de aprovação: aluno só depois da aprovação expressa de Anderson", () => {
+    expect(PILOT_APPROVAL_FLOW.map((i) => i.step)).toEqual([1, 2, 3, 4, 5]);
+    expect(PILOT_APPROVAL_FLOW[3].title).toContain("Anderson aprova");
+    expect(PILOT_APPROVAL_FLOW[4].title).toContain("liberar ao aluno");
+    const ids = PILOT_APPROVAL_CHECKLIST.map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(PILOT_APPROVAL_CHECKLIST.some((i) => i.blocking)).toBe(true);
+    expect(PILOT_GLOSSARY.map((g) => g.term)).toContain("Molde");
+    for (const lesson of PILOT_LESSON_SKELETONS) {
+      expect(pilotTotalMinutes(lesson)).toBe(lesson.steps.reduce((t, s) => t + s.minutes, 0));
+    }
+  });
+
+  it("página: CTA, tabela acessível, checklist e glossário sem aprovar sozinha", () => {
+    const page = read("app/professor/pilotos/page.tsx");
+    expect(page).toContain("Ver o que falta para aprovar");
+    expect(page).toContain('href="#checklist-aprovacao"');
+    expect(page).toContain("<caption");
+    expect(page).toContain('scope="col"');
+    expect(page).toContain('scope="row"');
+    expect(page).toContain('aria-label="Nesta página"');
+    expect(page).toContain("min-h-11");
+    expect(page).toContain("não registra");
+    expect(page).not.toMatch(/onClick|fetch\(/);
   });
 });
