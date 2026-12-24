@@ -9,6 +9,7 @@ import {
   pilotMediaStudentPayload,
 } from "./pilotos-midia-licenciada";
 import { validateMediaLicenseRecord } from "./pilotos-licoes-molde";
+import { PILOT_MEDIA_FILES, parseSingleRange } from "./pilotos-midia-arquivos";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
@@ -43,15 +44,16 @@ describe("mídia licenciada dos pilotos (molde não aprovado)", () => {
   });
 
   it("arquivos de texto no repo conferem com bytes e sha256 do registro", () => {
-    const inRepo = PILOT_MEDIA_ITEMS.filter((i) => i.inRepo);
-    expect(inRepo.map((i) => i.id).sort()).toEqual(["A1-IMG-1", "A1-IMG-2", "ESP-IMG-2", "TXT-B1-1"]);
-    for (const item of inRepo) {
+    const publicItems = PILOT_MEDIA_ITEMS.filter((i) => i.publicPath);
+    expect(publicItems.map((i) => i.id).sort()).toEqual(["A1-IMG-1", "A1-IMG-2", "ESP-IMG-2", "TXT-B1-1"]);
+    for (const item of publicItems) {
       const path = join(process.cwd(), "public", "pilotos-midia", item.fileName);
       expect(existsSync(path)).toBe(true);
       const bytes = readFileSync(path);
       expect(bytes.length).toBe(item.bytes);
       expect(createHash("sha256").update(bytes).digest("hex")).toBe(item.sha256);
       expect(item.publicPath).toBe(`/pilotos-midia/${item.fileName}`);
+      expect(item.teacherPath).toBeNull();
     }
     // Registro de direitos junto dos arquivos.
     const registry = JSON.parse(read("public/pilotos-midia/REGISTRO-MIDIA.json")) as unknown[];
@@ -59,19 +61,48 @@ describe("mídia licenciada dos pilotos (molde não aprovado)", () => {
     expect(existsSync(join(process.cwd(), "public/pilotos-midia/REGISTRO-MIDIA.csv"))).toBe(true);
   });
 
-  it("binários aguardam upload: sem publicPath e fora do payload do aluno", () => {
-    const pending = PILOT_MEDIA_ITEMS.filter((i) => !i.inRepo);
-    expect(pending).toHaveLength(8);
-    for (const item of pending) {
+  it("8 binários no repo em base64 conferem com bytes e sha256, só via rota de professor", async () => {
+    const binaries = PILOT_MEDIA_ITEMS.filter((i) => i.teacherPath);
+    expect(binaries.map((i) => i.id).sort()).toEqual(
+      ["A1-AUD-1", "A1-AUD-2", "A1-VID-1", "AMB-1", "ESP-AUD-1", "ESP-AUD-2", "ESP-IMG-1", "ESP-VID-1"].sort(),
+    );
+    expect(PILOT_MEDIA_ITEMS.every((i) => i.inRepo)).toBe(true);
+    for (const item of binaries) {
       expect(item.publicPath).toBeNull();
-      expect(item.plannedPath).toBe(`public/pilotos-midia/${item.fileName}`);
+      expect(item.teacherPath).toBe(`/api/professor/pilotos-midia/${item.id}`);
+      expect(item.plannedPath).toMatch(/^lib\/pilotos-midia-binarios\/.+\.ts$/);
+      const file = PILOT_MEDIA_FILES[item.id];
+      expect(file.fileName).toBe(item.fileName);
+      const bytes = await file.load();
+      expect(bytes.length).toBe(item.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(item.sha256);
     }
+    // Rota exige professor/admin aprovado e não vaza para aluno/visitante.
+    const route = read("app/api/professor/pilotos-midia/[id]/route.ts");
+    expect(route).toContain("requireTeacherOrAdmin");
+    expect(route).toContain("status: 403");
+    expect(route).toContain('"Cache-Control": "private, max-age=3600"');
+  });
+
+  it("Range de faixa única para o player no celular", () => {
+    expect(parseSingleRange(null, 1000)).toBeNull();
+    expect(parseSingleRange("bytes=0-99", 1000)).toEqual({ start: 0, end: 99 });
+    expect(parseSingleRange("bytes=900-", 1000)).toEqual({ start: 900, end: 999 });
+    expect(parseSingleRange("bytes=-100", 1000)).toEqual({ start: 900, end: 999 });
+    expect(parseSingleRange("bytes=0-9999", 1000)).toEqual({ start: 0, end: 999 });
+    expect(parseSingleRange("bytes=1000-", 1000)).toBe("invalid");
+    expect(parseSingleRange("bytes=500-499", 1000)).toBe("invalid");
+    expect(parseSingleRange("bytes=0-1,5-6", 1000)).toBeNull();
+  });
+
+  it("binários fora do payload do aluno até aprovação e liberação", () => {
     const payload = pilotMediaStudentPayload();
     expect(payload.map((i) => i.id).sort()).toEqual(["A1-IMG-1", "A1-IMG-2", "ESP-IMG-2", "TXT-B1-1"]);
     for (const entry of payload) {
       expect(entry.preload).toBe("none");
       expect(entry.alt.trim()).not.toBe("");
       expect(entry.credit.trim()).not.toBe("");
+      expect(entry.src).not.toContain("/api/professor/");
     }
   });
 
@@ -93,7 +124,8 @@ describe("mídia licenciada dos pilotos (molde não aprovado)", () => {
     expect(page).toContain('preload="none"');
     expect(page).toContain("alt={item.alt}");
     expect(page).toContain("item.visibleCredit");
-    expect(page).toContain("aguardando upload binário");
+    expect(page).toContain("rota autenticada");
+    expect(page).toContain("item.teacherPath ?? item.publicPath");
     expect(page).toContain("voz humana é decisão sua");
     expect(page).not.toMatch(/onClick|fetch\(/);
   });

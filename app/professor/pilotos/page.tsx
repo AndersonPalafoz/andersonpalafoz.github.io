@@ -211,27 +211,29 @@ export default function ProfessorPilotosPage() {
           </h2>
           <p className="text-base text-muted-foreground">
             Pacote registrado em 24/12/2026: {PILOT_MEDIA_ITEMS.length} itens own-work, domínio
-            público ou CC BY — nenhum NC, ND ou BY-SA. Imagens SVG e o trecho em domínio público já
+            público ou CC BY — nenhum NC, ND ou BY-SA. Imagens SVG e o trecho em domínio público
             estão no site, com o registro de direitos junto em{" "}
             <a className="font-bold underline underline-offset-4" href="/pilotos-midia/REGISTRO-MIDIA.json">
               REGISTRO-MIDIA.json
             </a>
-            . Áudios, vídeos e a foto aguardam upload binário (o envio pelo conector só aceita
-            texto); enquanto isso, nenhum player quebrado aparece aqui. A voz sintética dos áudios
-            é molde de estudo — voz humana é decisão sua. Nada disto aprova o conteúdo nem libera
-            ao aluno.
+            . Áudios, vídeos e a foto também já estão no site, servidos só para professor/admin
+            por rota autenticada (fora da área pública e fora do payload do aluno). A voz
+            sintética dos áudios é molde de estudo — voz humana é decisão sua. Nada disto aprova
+            o conteúdo nem libera ao aluno.
           </p>
           <ul className="grid gap-4 sm:grid-cols-2">
-            {PILOT_MEDIA_ITEMS.map((item) => (
+            {PILOT_MEDIA_ITEMS.map((item) => {
+              const src = item.teacherPath ?? item.publicPath;
+              return (
               <li key={item.id} className="space-y-2 rounded-lg border border-border p-4">
                 <p className="text-base font-black">
                   {item.id} · {PILOT_MEDIA_KIND_LABELS[item.kind]} · {item.level}
                 </p>
-                {item.inRepo && item.publicPath && item.kind === "imagem" ? (
+                {item.inRepo && src && item.kind === "imagem" ? (
                   <figure className="space-y-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={item.publicPath}
+                      src={src}
                       alt={item.alt}
                       loading="lazy"
                       decoding="async"
@@ -241,30 +243,30 @@ export default function ProfessorPilotosPage() {
                       {item.task} — {item.visibleCredit}
                     </figcaption>
                   </figure>
-                ) : item.inRepo && item.publicPath && item.kind === "audio" ? (
+                ) : item.inRepo && src && item.kind === "audio" ? (
                   <figure className="space-y-1">
-                    <audio controls preload="none" src={item.publicPath} aria-label={item.alt} className="w-full" />
+                    <audio controls preload="none" src={src} aria-label={item.alt} className="w-full" />
                     <figcaption className="text-base text-muted-foreground">
                       {item.task} — {item.visibleCredit}
                     </figcaption>
                   </figure>
-                ) : item.inRepo && item.publicPath && item.kind === "video" ? (
+                ) : item.inRepo && src && item.kind === "video" ? (
                   <figure className="space-y-1">
-                    <video controls preload="none" src={item.publicPath} aria-label={item.alt} className="w-full rounded-lg" />
+                    <video controls preload="none" src={src} aria-label={item.alt} className="w-full rounded-lg" />
                     <figcaption className="text-base text-muted-foreground">
                       {item.task} — {item.visibleCredit}
                     </figcaption>
                   </figure>
-                ) : item.inRepo && item.publicPath ? (
+                ) : item.inRepo && src ? (
                   <p className="text-base">
-                    <a className="font-bold underline underline-offset-4" href={item.publicPath}>
+                    <a className="font-bold underline underline-offset-4" href={src}>
                       Abrir o texto ({item.alt})
                     </a>
                   </p>
                 ) : (
                   <p className="text-base font-bold text-[#8F0E15] dark:text-[#FCA5A5]">
-                    Arquivo aguardando upload binário para {item.plannedPath} — sem player até o
-                    arquivo existir no site.
+                    Arquivo ainda não disponível neste molde — sem player até o arquivo existir
+                    no site.
                   </p>
                 )}
                 <p className="text-base text-muted-foreground">
@@ -295,7 +297,8 @@ export default function ProfessorPilotosPage() {
                   {item.checkedAt}
                 </p>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
 

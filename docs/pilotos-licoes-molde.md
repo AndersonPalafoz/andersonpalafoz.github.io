@@ -48,9 +48,11 @@ estrutura; o conteúdo continua fora do site até Anderson aprovar.
 - Página `/professor/pilotos` ganhou a seção "Mídia licenciada dos
   pilotos (molde)": imagem com alt/legenda/crédito, áudio/vídeo com
   `preload="none"` quando o arquivo existir.
-- Binários (5 MP3, 2 MP4, 1 JPG) aguardam upload binário para
-  `public/pilotos-midia/` ou storage: o conector GitHub só envia texto
-  UTF-8. Enquanto isso `inRepo: false`, sem player quebrado e fora do
-  payload do aluno. Voz sintética é molde; voz humana é decisão de
-  Anderson. Conteúdo segue molde não aprovado, sem preço e sem
-  liberação ao aluno.
+- Binários (5 MP3, 2 MP4, 1 JPG CC BY) incluídos em 24/12/2026
+  codificados em base64 em `lib/pilotos-midia-binarios/` (o conector
+  GitHub só envia texto UTF-8), servidos só pela rota autenticada
+  `/api/professor/pilotos-midia/<id>` (`requireTeacherOrAdmin`, com
+  `Range` para o player no celular). Fora de `public/`, sem URL pública
+  e fora do payload do aluno. Voz sintética é molde; voz humana é
+  decisão de Anderson. Conteúdo segue molde não aprovado, sem preço e
+  sem liberação ao aluno; aprovar/liberar continua gate dele.
