@@ -11,7 +11,7 @@ import { esaChecklist } from "@/lib/esa";
 import { parseListeningTask, sanitizeListeningTaskForStudent } from "@/lib/listening-task";
 import { parseReadingMetadata, sanitizeReadingForStudent } from "@/lib/reading";
 import registry from "@/lib/gramatica-a2-registro-midia.json";
-import { parseCourseMediaRef } from "@/lib/course-media-storage";
+import { isBucketNotFoundError, parseCourseMediaRef } from "@/lib/course-media-storage";
 
 describe("Gramática Prática A2 — 12 aulas preenchidas", () => {
   it("catálogo tem 12 aulas na ordem, com ESA completo em cada uma", () => {
@@ -131,5 +131,14 @@ describe("Gramática Prática A2 — 12 aulas preenchidas", () => {
     expect(parseCourseMediaRef("https://example.com/x.pdf")).toBeNull();
     expect(parseCourseMediaRef("/midia/gramatica-a2/audio/aula-01.mp3")).toBeNull();
     expect(parseCourseMediaRef(null)).toBeNull();
+  });
+
+  it("bucket inexistente é reconhecido mesmo sem status 404 (produção 25/12/2026)", () => {
+    expect(isBucketNotFoundError({ status: 404, message: "not found" })).toBe(true);
+    expect(isBucketNotFoundError({ status: 400, message: "Bucket not found" })).toBe(true);
+    expect(isBucketNotFoundError({ message: "Bucket not found" })).toBe(true);
+    expect(isBucketNotFoundError({ status: 403, message: "permission denied" })).toBe(false);
+    expect(isBucketNotFoundError(null)).toBe(false);
+    expect(isBucketNotFoundError(undefined)).toBe(false);
   });
 });
