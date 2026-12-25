@@ -12,6 +12,7 @@ import { getTeacherManagedCourseIds, hasCourseContentAccess, hasCourseEnrollment
 import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
 import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
 import { stripListeningSecretsFromMetadata } from "@/lib/listening-task";
+import { previewStudentUser } from "@/lib/role-preview-server";
 
 // Áudio inválido/expirado degrada para null: nunca derruba a aula inteira
 // (progresso, ESA, materiais e atividades continuam carregando).
@@ -58,7 +59,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const user = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
-    const activeUser = user && !user.deletedAt && user.approvalStatus === "approved" && !user.mustChangePassword ? user : null;
+    const foundActiveUser = user && !user.deletedAt && user.approvalStatus === "approved" && !user.mustChangePassword ? user : null;
+    // "Ver como aluno": acesso e camada de materiais pelas regras de aluno.
+    const activeUser = await previewStudentUser(foundActiveUser);
 
     const lesson = await getLessonById(lessonId);
     if (!lesson) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });

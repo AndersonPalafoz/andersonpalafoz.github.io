@@ -24,20 +24,43 @@ export async function proxy(request: NextRequest) {
   });
 
   const pathname = request.nextUrl.pathname;
-  // "Ver como aluno" somente leitura: com o cookie de prévia (gravado pela
-  // rota auditada de superadmin), mutações em /api são bloqueadas no
-  // servidor. Sair da prévia (a própria rota) continua permitido.
-  if (
-    pathname.startsWith("/api/") &&
-    pathname !== "/api/admin/role-preview" &&
+  // "Ver como aluno": com o cookie de prévia (gravado pela rota auditada
+  // de superadmin), a visão é a do aluno de verdade — não só o menu.
+  // Páginas e APIs de admin/professor (e o material pago da vitrine, que
+  // só superadmin abre) ficam inacessíveis, e mutações em /api seguem
+  // bloqueadas (somente leitura). Sair da prévia continua permitido.
+  const studentPreview =
     request.cookies.get("ap_role_preview")?.value === "student" &&
-    !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
-    hasAdminRole(token?.role)
-  ) {
-    return NextResponse.json(
-      { error: 'Modo "ver como aluno" é somente leitura. Saia da visualização para fazer alterações.' },
-      { status: 403, headers: { "Cache-Control": "private, no-store" } },
-    );
+    hasAdminRole(token?.role);
+  if (studentPreview && pathname !== "/api/admin/role-preview") {
+    const privilegedApi = [
+      "/api/admin/",
+      "/api/professor/",
+      "/api/materiais-vitrine/",
+      "/api/course-offers",
+      "/api/grades/",
+      "/api/upload",
+    ].some((prefix) => pathname.startsWith(prefix)) ||
+      // Fila de correção do professor; /api/speaking/attempts é do aluno.
+      pathname === "/api/speaking";
+    if (privilegedApi) {
+      return NextResponse.json(
+        { error: 'Modo "ver como aluno": conteúdo de admin/professor não fica visível nesta visualização.' },
+        { status: 403, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+    if (
+      pathname.startsWith("/api/") &&
+      !["GET", "HEAD", "OPTIONS"].includes(request.method)
+    ) {
+      return NextResponse.json(
+        { error: 'Modo "ver como aluno" é somente leitura. Saia da visualização para fazer alterações.' },
+        { status: 403, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+    if (pathname.startsWith("/admin") || pathname.startsWith("/professor")) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
   }
   const isAdminRoute = pathname.startsWith("/admin");
   const isDashboardRoute = pathname.startsWith("/dashboard");

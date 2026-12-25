@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useLocalStorageSnapshot } from "@/lib/use-local-storage-snapshot";
 import { Eye, RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { EffectiveRole } from "@/lib/role-capabilities";
 
 type PreviewRole = "admin" | "professor" | "student";
@@ -19,6 +20,7 @@ const RolePreviewContext = createContext<RolePreviewState | null>(null);
 const STORAGE_KEY = "ap-role-preview";
 
 export function RolePreviewProvider({ actualRole, enabled, children }: { actualRole: EffectiveRole; enabled: boolean; children: React.ReactNode }) {
+  const router = useRouter();
   const storedRole = useLocalStorageSnapshot(STORAGE_KEY);
   const previewRole = storedRole === "admin" || storedRole === "professor" || storedRole === "student" ? storedRole : null;
 
@@ -27,14 +29,23 @@ export function RolePreviewProvider({ actualRole, enabled, children }: { actualR
     if (role) window.localStorage.setItem(STORAGE_KEY, role);
     else window.localStorage.removeItem(STORAGE_KEY);
     window.dispatchEvent(new Event("ap:local-storage-changed"));
-    // Auditoria + trava somente leitura (aluno) no servidor; a prévia visual
-    // não concede nem retira permissão real.
+    // Auditoria + trava no servidor (aluno: somente leitura e sem
+    // conteúdo de admin/professor). Só navega depois de o cookie estar
+    // gravado, para a página de destino já nascer com a trava — ficar
+    // na tela atual vazava o conteúdo do papel anterior.
     void fetch("/api/admin/role-preview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ role }),
-    }).catch(() => undefined);
-  }, [enabled]);
+    })
+      .catch(() => undefined)
+      .finally(() => {
+        if (role === "student") router.push("/dashboard");
+        else if (role === "professor") router.push("/professor");
+        else if (role === "admin") router.push("/admin");
+        else router.refresh();
+      });
+  }, [enabled, router]);
 
   const value = useMemo<RolePreviewState>(() => ({
     actualRole,

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { materials, users } from "@/drizzle/schema";
 import { and, asc, count, eq, ilike, or } from "drizzle-orm";
 import { getAccessibleCourseIds, getManuallyGrantedMaterialIds, materialAccessWhere } from "@/lib/material-access";
+import { previewStudentUser } from "@/lib/role-preview-server";
 
 const DEFAULT_PAGE_SIZE = 24;
 const MAX_PAGE_SIZE = 60;
@@ -22,7 +23,8 @@ export async function GET(request: NextRequest) {
     const foundUser = session?.user?.email
       ? await db.query.users.findFirst({ where: eq(users.email, session.user.email) })
       : null;
-    const user = foundUser && !foundUser.deletedAt && foundUser.approvalStatus === "approved" && !foundUser.mustChangePassword ? foundUser : null;
+    const found = foundUser && !foundUser.deletedAt && foundUser.approvalStatus === "approved" && !foundUser.mustChangePassword ? foundUser : null;
+    const user = await previewStudentUser(found);
     const [courseIds, materialIds] = await Promise.all([
       getAccessibleCourseIds(user ?? null),
       getManuallyGrantedMaterialIds(user ?? null),
