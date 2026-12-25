@@ -38,7 +38,10 @@ export function BlogArticleComments({
   articleId: number;
   acceptsComments?: boolean;
 }) {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
+  // Sessão ainda resolvendo não é "deslogado": sem isso o bloco
+  // "Faça login para comentar / Entrar" piscava para quem já está logado.
+  const showSessionPlaceholder = sessionStatus === "loading" && !session;
   const [comments, setComments] = useState<Comment[]>([]);
   const [loadingComments, setLoadingComments] = useState(acceptsComments);
 
@@ -148,7 +151,12 @@ export function BlogArticleComments({
               Me conta o que você achou do artigo — eu leio todos os comentários.
             </p>
 
-            {!session ? (
+            {showSessionPlaceholder ? (
+              <div role="status" aria-busy="true" aria-label="Verificando sua sessão" className="rounded-lg border border-border bg-white p-5 dark:bg-card">
+                <div aria-hidden="true" className="h-11 w-40 max-w-full rounded-lg bg-muted motion-safe:animate-pulse" />
+                <span className="sr-only">Verificando sua sessão…</span>
+              </div>
+            ) : !session ? (
               <div className="rounded-lg border border-border bg-white p-5 text-base text-muted-foreground dark:bg-card">
                 <p className="font-bold text-foreground dark:text-foreground">Faça login para comentar</p>
                 <p className="mt-1">Os comentários são identificados com a sua conta — sem nome ou e-mail avulso.</p>

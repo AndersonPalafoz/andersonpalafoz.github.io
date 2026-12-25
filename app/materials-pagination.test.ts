@@ -22,6 +22,9 @@ describe("Public materials pagination contract", () => {
     expect(api).toContain('request.nextUrl.searchParams.get("category")');
     expect(api).toContain("ilike(materials.title");
     expect(api).toContain("ilike(materials.description");
+    // Várias palavras = E entre palavras, nunca OU solto.
+    expect(api).toContain("searchWords.map");
+    expect(api).toContain("ilike(materials.category, pattern)");
   });
 
   it("does not cache personalized material results publicly", () => {

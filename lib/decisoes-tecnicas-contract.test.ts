@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -76,7 +76,25 @@ describe("decisões técnicas seguras (23/12/2026)", () => {
     for (const r of redirects) {
       const path = r.destination.split("#")[0];
       expect(sources.has(path)).toBe(false);
-      expect(existsSync(join(process.cwd(), "app", path, "page.tsx"))).toBe(true);
+      // Destino pode ser rota dinâmica (ex.: /materiais/vitrine/[slug]).
+      let dir = join(process.cwd(), "app");
+      let routeExists = true;
+      for (const segment of path.split("/").filter(Boolean)) {
+        const exact = join(dir, segment);
+        if (existsSync(exact)) {
+          dir = exact;
+          continue;
+        }
+        const dynamic = readdirSync(dir, { withFileTypes: true }).find(
+          (entry) => entry.isDirectory() && entry.name.startsWith("["),
+        );
+        if (!dynamic) {
+          routeExists = false;
+          break;
+        }
+        dir = join(dir, dynamic.name);
+      }
+      expect(routeExists && existsSync(join(dir, "page.tsx"))).toBe(true);
     }
   });
 

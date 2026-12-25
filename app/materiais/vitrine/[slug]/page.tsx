@@ -65,7 +65,7 @@ export default async function MaterialVitrinePage({
         />
         <div className="p-6 sm:p-8">
           <p className="text-base font-bold uppercase text-primary dark:text-brand-300">
-            {material.nivel} · {material.paginas} páginas · PDF
+            {material.categoria} · {material.nivel} · {material.paginas} páginas · PDF
             {material.tamanhoArquivo ? ` · ${material.tamanhoArquivo}` : ""}
           </p>
           <h1 className="mt-2 break-words text-3xl font-black tracking-tight text-[#0B1F3A] dark:text-foreground">

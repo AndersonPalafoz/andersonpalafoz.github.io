@@ -9,6 +9,8 @@ import { SuperAdminMaterialPreviewButton } from "@/components/superadmin-materia
 
 type MaterialDestaque = {
   titulo: string;
+  /** Categoria da vitrine (filtro de /materiais); não muda conteúdo nem preço. */
+  categoria: string;
   nivel: string;
   paginas: number;
   descricao: string;
@@ -26,6 +28,7 @@ type MaterialDestaque = {
 export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   {
     titulo: "Guia de Sobrevivência em Inglês",
+    categoria: "Guias práticos",
     nivel: "A1",
     paginas: 12,
     descricao: "Do aeroporto de Salvador ao restaurante lá fora: frases com tradução e pronúncia, cena real de chegada e 6 frases de resgate para nunca travar.",
@@ -38,6 +41,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "50 Frases para o Dia a Dia",
+    categoria: "Guias práticos",
     nivel: "A1–A2",
     paginas: 9,
     descricao: "As frases do seu dia — ônibus na Paralela, café da manhã, trabalho — numeradas por situação, com moldes para criar centenas de outras.",
@@ -50,6 +54,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Workbook Present Simple e Rotina",
+    categoria: "Workbooks",
     nivel: "A1–A2",
     paginas: 12,
     descricao: "Sua rotina de verdade em inglês: 60+ exercícios com gabarito, leitura de um dia em Salvador e os erros que mais entregam o brasileiro.",
@@ -60,6 +65,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Inglês para Entrevistas de Emprego",
+    categoria: "Carreira e trabalho",
     nivel: "A2–B1",
     paginas: 12,
     descricao: "Apresentação de 60 segundos, método STAR com exemplos concretos e simulação completa para você treinar em voz alta por 7 dias.",
@@ -70,6 +76,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Inglês no trabalho: mensagens e e-mails curtos",
+    categoria: "Carreira e trabalho",
     nivel: "A2",
     paginas: 4,
     descricao: "Saudação, pedido educado, e-mail curto completo e respostas de WhatsApp de trabalho — modelos prontos com tradução e pronúncia.",
@@ -82,6 +89,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Workbook Past Simple: conte sua história em inglês",
+    categoria: "Workbooks",
     nivel: "A1–A2",
     paginas: 12,
     descricao: "Teoria curta do passado, 20 verbos essenciais, exercícios com gabarito, leitura de um dia em Salvador e produção guiada da sua história.",
@@ -92,6 +100,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Guia de Pronúncia do TH",
+    categoria: "Guias práticos",
     nivel: "A1–B2",
     paginas: 6,
     descricao: "O som do TH sem mistério: posição da língua, pares que confundem e treino guiado para think, this e thank you saírem naturais.",
@@ -104,6 +113,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Tempos Verbais: Passado",
+    categoria: "Guias de gramática",
     nivel: "A2–B1",
     paginas: 6,
     descricao: "Past simple, past continuous e present perfect lado a lado, com linha do tempo, exemplos reais e exercícios para contar o que aconteceu.",
@@ -116,6 +126,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Verbos Modais",
+    categoria: "Guias de gramática",
     nivel: "B1–B2",
     paginas: 5,
     descricao: "Can, could, must, should e might com o sentido real de cada um, diferenças que importam e frases prontas para trabalho e viagem.",
@@ -128,6 +139,7 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
   },
   {
     titulo: "Sintaxe Avançada e Subjuntivo",
+    categoria: "Guias de gramática",
     nivel: "C1–C2",
     paginas: 6,
     descricao: "Estruturas avançadas e subjuntivo em inglês para quem já domina o básico e quer precisão em texto formal, prova e trabalho.",
@@ -142,6 +154,11 @@ export const MATERIAIS_VITRINE: MaterialDestaque[] = [
 
 export const TOTAL_MATERIAIS_VITRINE = MATERIAIS_VITRINE.length;
 
+/** Categorias reais da vitrine, na ordem em que aparecem nos cartões. */
+export const CATEGORIAS_MATERIAIS_VITRINE: string[] = Array.from(
+  new Set(MATERIAIS_VITRINE.map((m) => m.categoria)),
+);
+
 /** Níveis individuais cobertos pela vitrine (expande faixas como "A1–A2"). */
 export const NIVEIS_MATERIAIS_VITRINE: string[] = Array.from(
   new Set(MATERIAIS_VITRINE.flatMap((m) => m.nivel.split(/[–-]/).map((n) => n.trim()))),
@@ -153,25 +170,28 @@ function normalizar(texto: string): string {
 
 /**
  * A vitrine participa da busca/filtros da página de Materiais (B2): busca
- * por título/descrição/uso/nível (sem acento) e filtro por nível (faixa
- * "A1–A2" casa com A1 e com A2). Categoria é taxonomia da biblioteca do
- * banco; a vitrine não tem categoria, então filtro de categoria a exclui.
+ * por título/categoria/descrição/uso/nível (sem acento) e filtro por nível
+ * (faixa "A1–A2" casa com A1 e com A2) e por categoria própria da vitrine.
+ * Busca com várias palavras é E (todas precisam aparecer), nunca OU:
+ * "verbos modais" não traz o Workbook Past Simple só por citar "verbos".
  */
 export function filtrarMateriaisVitrine(filtros: {
   search?: string;
   level?: string;
   category?: string;
 }): MaterialDestaque[] {
-  const termo = normalizar((filtros.search || "").trim());
+  const palavras = normalizar(filtros.search || "")
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
   return MATERIAIS_VITRINE.filter((m) => {
-    if (filtros.category && filtros.category !== "all") return false;
+    if (filtros.category && filtros.category !== "all" && m.categoria !== filtros.category) return false;
     if (filtros.level && filtros.level !== "all") {
       const niveis = m.nivel.split(/[–-]/).map((n) => n.trim());
       if (!niveis.includes(filtros.level)) return false;
     }
-    if (termo) {
-      const alvo = normalizar(`${m.titulo} ${m.descricao} ${m.uso} ${m.nivel}`);
-      if (!termo.split(/\s+/).every((palavra) => alvo.includes(palavra))) return false;
+    if (palavras.length > 0) {
+      const alvo = normalizar(`${m.titulo} ${m.categoria} ${m.descricao} ${m.uso} ${m.nivel} pdf`);
+      if (!palavras.every((palavra) => alvo.includes(palavra))) return false;
     }
     return true;
   });
@@ -183,7 +203,7 @@ export function MateriaisVitrine({ items = MATERIAIS_VITRINE }: { items?: Materi
       <div className="max-w-7xl mx-auto w-full">
         <h2 className="text-3xl font-bold text-[#0B1F3A] dark:text-foreground">Materiais em destaque</h2>
         <p className="mt-2 max-w-3xl text-base leading-7 text-muted-foreground dark:text-muted-foreground">
-          Material que eu mesmo escrevo para os meus alunos. Os gratuitos você baixa agora, inteiros e sem cadastro. Nos pagos, o preço está no cartão: me chama no WhatsApp para comprar que eu te passo o link de pagamento e envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo? Também é por lá.
+          Material que eu mesmo escrevo para os meus alunos, incluindo os guias de gramática em PDF. Use o filtro de categoria acima para ver só guias de gramática, workbooks, guias práticos ou carreira e trabalho. Os gratuitos você baixa agora, inteiros e sem cadastro. Nos pagos, o preço está no cartão: me chama no WhatsApp para comprar que eu te passo o link de pagamento e envio o PDF para o seu e-mail após a confirmação. Quer amostra ou combo? Também é por lá.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((m) => (
@@ -191,7 +211,7 @@ export function MateriaisVitrine({ items = MATERIAIS_VITRINE }: { items?: Materi
               <Image src={m.capa} alt={`Capa de ${m.titulo}`} width={1200} height={400} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px" className="aspect-[3/1] w-full object-cover" loading="lazy" />
               <div className="flex flex-1 flex-col p-6">
               <span className="text-base font-bold uppercase text-primary">
-                {m.nivel} · {m.paginas} páginas · PDF{m.tamanhoArquivo ? ` · ${m.tamanhoArquivo}` : ""}
+                {m.categoria} · {m.nivel} · {m.paginas} páginas · PDF{m.tamanhoArquivo ? ` · ${m.tamanhoArquivo}` : ""}
               </span>
               <h3 className="mt-2 break-words text-lg font-bold leading-snug"><Link href={`/materiais/vitrine/${m.slug}`} className="inline-flex min-h-11 items-center hover:text-primary hover:underline dark:hover:text-brand-300">{m.titulo}</Link></h3>
               <p className="mt-2 text-base leading-7 text-muted-foreground dark:text-muted-foreground">{m.descricao}</p>

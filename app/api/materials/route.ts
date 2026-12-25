@@ -10,6 +10,10 @@ import { previewStudentUser } from "@/lib/role-preview-server";
 const DEFAULT_PAGE_SIZE = 24;
 const MAX_PAGE_SIZE = 60;
 
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
 function parsePositiveInteger(value: string | null, fallback: number) {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
@@ -36,9 +40,20 @@ export async function GET(request: NextRequest) {
     const category = request.nextUrl.searchParams.get("category")?.trim().slice(0, 80) || "";
     const page = parsePositiveInteger(request.nextUrl.searchParams.get("page"), 1);
     const pageSize = Math.min(parsePositiveInteger(request.nextUrl.searchParams.get("pageSize"), DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
+    // Busca com várias palavras é E entre palavras (cada uma pode estar no
+    // título, na descrição ou na categoria), nunca OU: "verbos modais"
+    // não traz material que só cita "verbos".
+    const searchWords = search.split(/\s+/).filter(Boolean).slice(0, 6);
     const filters = [
       accessFilter,
-      search ? or(ilike(materials.title, `%${search}%`), ilike(materials.description, `%${search}%`)) : undefined,
+      ...searchWords.map((word) => {
+        const pattern = `%${escapeLike(word)}%`;
+        return or(
+          ilike(materials.title, pattern),
+          ilike(materials.description, pattern),
+          ilike(materials.category, pattern),
+        );
+      }),
       level ? eq(materials.level, level) : undefined,
       category ? eq(materials.category, category) : undefined,
     ].filter(Boolean);

@@ -33,7 +33,14 @@ export function Navbar() {
   const [wishlistCount, setWishlistCount] = useState(0);
   const [wishlistPulse, setWishlistPulse] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
+  // Enquanto a sessão ainda não resolveu, session é null também para quem
+  // está logado: tratar esse instante como "deslogado" fazia o botão
+  // "Entrar" piscar nas páginas públicas até o /api/auth/session voltar.
+  // Nesse intervalo a área da conta mostra só um esqueleto neutro, sem
+  // prometer login nem área logada. Se já há sessão (ex.: update), ela
+  // continua visível e nenhum esqueleto aparece.
+  const showSessionPlaceholder = sessionStatus === "loading" && !session;
   const dropdownRef = useRef<HTMLDivElement>(null);
   const themeDropdownRef = useRef<HTMLDivElement>(null);
   const mobileThemeDropdownRef = useRef<HTMLDivElement>(null);
@@ -215,6 +222,15 @@ export function Navbar() {
   };
   const linkClass = (href: string) => `relative flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-base font-bold transition-colors 2xl:px-3 ${isActive(href) ? "bg-primary/5 text-brand-800 shadow-sm ring-1 ring-primary/30 dark:bg-primary/15 dark:text-brand-300 dark:ring-brand-500/30" : "text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-[#262626] hover:text-primary dark:hover:text-brand-300"}`;
 
+  // Esqueleto neutro da área da conta enquanto a sessão resolve: reserva
+  // a altura/largura aproximada do botão para não deslocar o cabeçalho,
+  // sem texto nem link de login/logado antes da resposta.
+  const sessionPlaceholder = (className: string) => (
+    <span role="status" aria-busy="true" aria-label="Verificando sua sessão" className={`shrink-0 rounded-lg bg-muted motion-safe:animate-pulse ${className}`}>
+      <span className="sr-only">Verificando sua sessão…</span>
+    </span>
+  );
+
   return (
     <>
       {toastMessage && (
@@ -369,18 +385,20 @@ export function Navbar() {
                     </div>
                   )}
                 </div>
-              </> : <>
+              </> : showSessionPlaceholder ? sessionPlaceholder("inline-flex h-11 w-[7.5rem]") : <>
                 <Link href="/contato#experimental" onClick={() => track("trial_cta_click", { placement: "header" })} className="hidden h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-primary px-4 text-base font-black text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-brand-300 dark:text-brand-300 dark:hover:bg-primary/15 min-[1440px]:inline-flex"><CalendarCheck2 size={16} /><span className="min-[1600px]:hidden">Experimental</span><span className="hidden min-[1600px]:inline">Experimental gratuita</span></Link>
                 <Link href="/login" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-5 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LogIn size={16} /> Entrar</Link>
               </>}
             </div>
 
             <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
-              <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
-                {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
-                <span className="hidden min-[480px]:inline">{session ? "Minha área" : "Entrar"}</span>
-                <span className="sr-only min-[480px]:hidden">{session ? "Área" : "Entrar"}</span>
-              </Link>
+              {showSessionPlaceholder ? sessionPlaceholder("inline-flex h-11 w-11 min-[480px]:w-28") : (
+                <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
+                  {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
+                  <span className="hidden min-[480px]:inline">{session ? "Minha área" : "Entrar"}</span>
+                  <span className="sr-only min-[480px]:hidden">{session ? "Área" : "Entrar"}</span>
+                </Link>
+              )}
               <div className="relative" ref={mobileThemeDropdownRef}>
                 <button
                   type="button"
@@ -419,7 +437,7 @@ export function Navbar() {
                 <Link href="/dashboard/desejos" onClick={() => setIsOpen(false)} className="flex items-center justify-between min-h-12 rounded-xl px-3 py-3 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary"><span className="flex items-center gap-2"><Heart size={17} className={wishlistCount > 0 ? "fill-brand-600 text-primary" : ""} /> Meus cursos salvos</span>{wishlistCount > 0 && <span className="min-w-7 rounded-full bg-primary px-2 py-0.5 text-center text-base font-black text-white">{wishlistCount}</span>}</Link>
                 <Link href="/dashboard/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-xl px-3 py-3 text-base font-bold text-foreground dark:text-muted-foreground hover:bg-primary/5 dark:hover:bg-primary/10 hover:text-primary"><User size={17} /> Meu Perfil e Faturamento</Link>
                 <button type="button" onClick={() => signOut()} className="flex items-center gap-2 min-h-12 rounded-xl px-3 py-3 text-left text-base font-bold text-primary dark:text-brand-300 hover:bg-primary/5 dark:hover:bg-primary/10"><LogOut size={17} /> Sair</button>
-              </> : <>
+              </> : showSessionPlaceholder ? sessionPlaceholder("block min-h-12 w-full") : <>
                 <Link href="/contato#experimental" onClick={() => { track("trial_cta_click", { placement: "mobile-menu" }); setIsOpen(false); }} className="flex items-center gap-2 min-h-12 rounded-lg bg-primary px-4 py-3 text-base font-black text-white"><CalendarCheck2 size={17} /> Aula experimental gratuita</Link>
                 <Link href="/login" onClick={() => setIsOpen(false)} className="flex items-center gap-2 min-h-12 rounded-lg border border-primary px-4 py-3 text-base font-black text-primary dark:border-brand-300 dark:text-brand-300"><LogIn size={17} /> Entrar</Link>
               </>}

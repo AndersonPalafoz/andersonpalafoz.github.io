@@ -165,6 +165,9 @@ const nextConfig: NextConfig = {
       // para rotas inexistentes (404 logado em 24/12/2026).
       { source: "/perfil", destination: "/dashboard/perfil", permanent: true },
       { source: "/admin/provas", destination: "/admin/avaliacoes", permanent: true },
+      // Rota antiga de guia (404 logado em 25/12/2026): o passado simples
+      // é coberto pelo guia gratuito de tempos verbais do passado.
+      { source: "/materiais/guia/gramatica-simple-past", destination: "/materiais/vitrine/guia-tempos-verbais-passado", permanent: true },
     ];
   },
   async rewrites() {
