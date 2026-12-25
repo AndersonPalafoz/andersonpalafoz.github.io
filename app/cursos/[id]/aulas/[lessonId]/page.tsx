@@ -22,6 +22,7 @@ import { medalCelebrationMessage } from "@/lib/medal-celebration";
 import { shouldRetryCompletion } from "@/lib/lesson-completion";
 import { activityDescriptionText } from "@/lib/activity-text";
 import { assessLessonContent, lessonDisplayTitle } from "@/lib/lesson-content";
+import { parseNumericRouteId } from "@/lib/route-id";
 
 interface SpeakingAttempt {
   id: number;
@@ -66,6 +67,10 @@ export default function LessonPageClient() {
   const router = useRouter();
   const courseId = params.id as string;
   const lessonId = params.lessonId as string;
+  // Curso/aula são IDs numéricos; slug (ex.: ingles-a1/gramatica-a1) não
+  // corresponde a registro algum: não buscar dados nem inventar a aula.
+  const invalidRouteId =
+    parseNumericRouteId(courseId) === null || parseNumericRouteId(lessonId) === null;
   const searchParams = useSearchParams();
   const offerId = searchParams.get("offerId");
   const offerQuery = offerId ? `&offerId=${encodeURIComponent(offerId)}` : "";
@@ -119,6 +124,7 @@ export default function LessonPageClient() {
   const [savingSpeaking, setSavingSpeaking] = useState(false);
 
   useEffect(() => {
+    if (invalidRouteId) return;
     const loadLesson = async () => {
       try {
         setLoadingInitial(true);
@@ -198,7 +204,7 @@ export default function LessonPageClient() {
       }
     };
     void loadLesson();
-  }, [lessonId, courseContextQuery, offerQuery, reloadKey]);
+  }, [lessonId, courseContextQuery, offerQuery, reloadKey, invalidRouteId]);
 
   const savePersonalNote = async () => {
     if (noteLoadError) { toast.error("Recarregue a anotação antes de salvar, para não apagar a que já está salva."); return; }
@@ -538,6 +544,18 @@ export default function LessonPageClient() {
       setAnsweringListening(false);
     }
   };
+
+  if (invalidRouteId) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 text-foreground dark:bg-background">
+        <section role="alert" className="surface-card w-full max-w-xl space-y-4 p-6 text-center">
+          <h1 className="text-xl font-black">Aula não encontrada</h1>
+          <p className="text-base leading-6 text-muted-foreground">Este endereço de aula não existe. Veja os cursos disponíveis e abra a aula pelo curso.</p>
+          <Link href="/cursos" className="btn-secondary inline-flex min-h-11 items-center justify-center text-base font-bold">Voltar aos cursos</Link>
+        </section>
+      </div>
+    );
+  }
 
   if (loadingInitial) {
     return (

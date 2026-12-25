@@ -161,6 +161,10 @@ const nextConfig: NextConfig = {
       { source: "/professor/turmas-externas/gerenciar", destination: "/professor/turmas-externas", permanent: true },
       { source: "/dashboard/ia-teste", destination: "/dashboard/speaking", permanent: true },
       { source: "/dashboard/aluno-externo/perfil", destination: "/dashboard/perfil", permanent: true },
+      // Links antigos/cache: perfil na raiz e "Provas e questões" apontavam
+      // para rotas inexistentes (404 logado em 24/12/2026).
+      { source: "/perfil", destination: "/dashboard/perfil", permanent: true },
+      { source: "/admin/provas", destination: "/admin/avaliacoes", permanent: true },
     ];
   },
   async rewrites() {
