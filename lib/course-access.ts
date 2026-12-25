@@ -9,6 +9,7 @@ import {
   manualAccessGrants,
 } from "@/drizzle/schema";
 import { isAdminRole } from "@/lib/role-capabilities";
+import { previewStudentUser } from "@/lib/role-preview-server";
 import { isCourseFree, isExternalCourse } from "@/lib/course-pricing";
 
 export { isCourseFree, isExternalCourse } from "@/lib/course-pricing";
@@ -88,9 +89,11 @@ function isActiveApprovedUser(user: CourseAccessUser): boolean {
  * compra ainda não cumprida não basta.
  */
 export async function hasCourseEnrollmentAccess(
-  user: CourseAccessUser,
+  rawUser: CourseAccessUser,
   course: CourseAccessCourse | null | undefined,
 ): Promise<boolean> {
+  // "Ver como aluno": sem escopo global de admin/superadmin.
+  const user = await previewStudentUser(rawUser);
   if (!course || course.deletedAt || !isActiveApprovedUser(user) || !user) return false;
   if (isPrivilegedRole(user.role)) return true;
   if (user.role === "professor") {

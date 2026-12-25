@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { getUserByEmail, db } from "@/lib/db";
 import { materials } from "@/drizzle/schema";
 import { getAccessibleCourseIds, getManuallyGrantedMaterialIds, materialAccessWhere } from "@/lib/material-access";
+import { previewStudentUser } from "@/lib/role-preview-server";
 import { materialProgress } from "@/drizzle/schema";
 import { and, asc, eq } from "drizzle-orm";
 import { getServerSession } from "next-auth/next";
@@ -17,7 +18,8 @@ export const metadata = { title: "Biblioteca | Anderson Palafoz" };
 
 export default async function BibliotecaPage() {
   const session = await getServerSession(authOptions);
-  const user = session?.user?.email ? await getUserByEmail(session.user.email) : null;
+  const foundUser = session?.user?.email ? await getUserByEmail(session.user.email) : null;
+  const user = await previewStudentUser(foundUser ?? null);
   const [courseIds, materialIds] = await Promise.all([
     getAccessibleCourseIds(user ?? null),
     getManuallyGrantedMaterialIds(user ?? null),

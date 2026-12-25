@@ -16,6 +16,7 @@ import {
 } from "@/lib/course-access";
 import { effectiveAudience, TEACHER_ONLY_KINDS } from "@/lib/course-layers";
 import { isAdminRole } from "@/lib/role-capabilities";
+import { isPreviewStudent, previewStudentUser } from "@/lib/role-preview-server";
 
 export type MaterialAccessMaterial = {
   id: number;
@@ -64,10 +65,12 @@ function isGlobalAdmin(user: CourseAccessUser): boolean {
  * A URL do arquivo nunca deve ser enviada antes desta checagem.
  */
 export async function hasMaterialAccess(
-  user: CourseAccessUser,
+  rawUser: CourseAccessUser,
   material: MaterialAccessMaterial | null | undefined,
 ): Promise<boolean> {
   if (!material || material.deletedAt) return false;
+  // "Ver como aluno": admin/superadmin decide pelas regras de aluno.
+  const user = await previewStudentUser(rawUser);
   // Material do professor (gabarito/rubrica/slides) nunca é do aluno:
   // nem público por erro de cadastro, nem por liberação manual, nem por
   // matrícula no curso. Só admin/superadmin e o professor autor.
@@ -75,7 +78,7 @@ export async function hasMaterialAccess(
   if (material.isPublic) return true;
   if (!user || user.deletedAt || user.approvalStatus !== "approved") return false;
   if (isGlobalAdmin(user)) return true;
-  if (material.instructorId === user.id) return true;
+  if (!isPreviewStudent(user) && material.instructorId === user.id) return true;
 
   const manualGrant = await db.query.manualAccessGrants.findFirst({
     where: and(
@@ -96,7 +99,8 @@ export async function hasMaterialAccess(
 }
 
 /** IDs de cursos aos quais o usuário tem vínculo, para filtrar listagens. */
-export async function getAccessibleCourseIds(user: CourseAccessUser): Promise<number[]> {
+export async function getAccessibleCourseIds(rawUser: CourseAccessUser): Promise<number[]> {
+  const user = await previewStudentUser(rawUser);
   if (!user || user.deletedAt || user.approvalStatus !== "approved") return [];
 
   const [enrollmentRows, purchaseRows, grantRows, offerRows] = await Promise.all([
@@ -181,7 +185,7 @@ export function materialAccessWhere(user: CourseAccessUser, courseIds: number[],
       ),
     );
   }
-  if (approvedUser) {
+  if (approvedUser && !isPreviewStudent(approvedUser)) {
     conditions.push(eq(materials.instructorId, approvedUser.id));
   }
   return and(isNull(materials.deletedAt), studentMaterial, or(...conditions));

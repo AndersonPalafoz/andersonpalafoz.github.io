@@ -8,6 +8,7 @@ const quickAccess = readFileSync(resolve(root, "components/panel-quick-access.ts
 const adminDashboard = readFileSync(resolve(root, "app/admin/page.tsx"), "utf8");
 const externalManager = readFileSync(resolve(root, "components/external-classes-manager.tsx"), "utf8");
 const coupons = readFileSync(resolve(root, "app/admin/cupons/page.tsx"), "utf8");
+const materialButton = readFileSync(resolve(root, "components/superadmin-material-preview-button.tsx"), "utf8");
 
 describe("visualização segura e feedback operacional", () => {
   it("mantém a visualização por papel apenas no cliente e deixa explícito que a sessão real não muda", () => {
@@ -16,6 +17,10 @@ describe("visualização segura e feedback operacional", () => {
     expect(preview).toContain('value="admin"');
     expect(preview).toContain('value="professor"');
     expect(quickAccess).toContain("visibleRole");
+    // Trocar para aluno sai da tela de admin/professor e o atalho de
+    // material pago de superadmin some na visão simulada.
+    expect(preview).toContain('router.push("/dashboard")');
+    expect(materialButton).toContain("ap-role-preview");
     expect(adminDashboard).toContain('previewRole === "professor"');
   });
 
