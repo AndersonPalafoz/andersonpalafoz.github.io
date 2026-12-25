@@ -14,6 +14,7 @@ import { SaveMaterialButton } from "@/components/save-material-button";
 import { materialDownloadPath } from "@/lib/material-download-token";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { EmptyState } from "@/components/empty-state";
+import { parseNumericRouteId } from "@/lib/route-id";
 
 export async function generateMetadata({
   params,
@@ -21,8 +22,13 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  // Slug/texto na URL não é ID: não consultar o banco com NaN.
+  const numericId = parseNumericRouteId(id);
+  if (numericId === null) {
+    return { title: "Material de inglês | Anderson Palafoz", robots: { index: false, follow: false } };
+  }
   try {
-    const material = await getMaterialById(Number(id));
+    const material = await getMaterialById(numericId);
     // Privado/excluído não vaza título/descrição nem em metadata/OG.
     if (material?.title && material.isPublic && !material.deletedAt) {
       const description = material.description || "Material de inglês com Anderson Palafoz.";
@@ -223,6 +229,24 @@ export default async function MaterialPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const numericId = parseNumericRouteId(id);
+  if (numericId === null) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-16 dark:bg-background">
+        <EmptyState
+          icon={<FileText size={24} aria-hidden="true" />}
+          title="Material não encontrado"
+          description="Este material pode ter sido removido ou o endereço está incorreto. Os guias e workbooks ficam na página de materiais."
+          action={
+            <Link href="/materiais" className="btn-primary inline-flex min-h-12 items-center justify-center">
+              Voltar para os materiais
+            </Link>
+          }
+          className="w-full max-w-xl px-6 py-12 text-center"
+        />
+      </div>
+    );
+  }
 
   return (
     <Suspense
@@ -232,7 +256,7 @@ export default async function MaterialPage({
         </div>
       }
     >
-      <MaterialDetail materialId={parseInt(id)} />
+      <MaterialDetail materialId={numericId} />
     </Suspense>
   );
 }

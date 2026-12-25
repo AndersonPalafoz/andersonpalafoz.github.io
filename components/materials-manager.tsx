@@ -9,6 +9,8 @@ import { useModalA11y } from "@/components/use-modal-a11y";
 import { getCourseOffers } from "@/lib/course-offer-client";
 import type { CourseOffer } from "@/lib/course-offer-types";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { MATERIAIS_VITRINE, TOTAL_MATERIAIS_VITRINE } from "@/components/materiais-vitrine";
+import { SuperAdminMaterialPreviewButton } from "@/components/superadmin-material-preview-button";
 
 interface Material {
   id: number;
@@ -352,6 +354,44 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           </button>
         </div>
 
+        {/* Vitrine pública x biblioteca do banco: são fontes distintas.
+            Os guias/workbooks em destaque são estáticos do site e não
+            aparecem na contagem da biblioteca abaixo (nem são editáveis
+            aqui); sem este painel, professor/admin viam 0 e o público 10. */}
+        <section aria-labelledby="vitrine-publica-titulo" className="bg-card text-card-foreground p-5 sm:p-8 rounded-lg shadow-sm border border-border">
+          <h2 id="vitrine-publica-titulo" className="text-xl font-bold text-foreground">
+            Vitrine pública de materiais ({TOTAL_MATERIAIS_VITRINE} itens)
+          </h2>
+          <p className="mt-2 text-base leading-7 text-muted-foreground">
+            Guias de gramática, workbooks e guias práticos publicados em{" "}
+            <Link href="/materiais" className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">
+              Materiais
+            </Link>
+            . Eles não vêm da biblioteca do banco abaixo, por isso não entram na contagem de ativos nem são editáveis nesta tela. Conteúdo, gratuito/pago e preço seguem como publicados.
+          </p>
+          <ul className="mt-4 divide-y divide-border">
+            {MATERIAIS_VITRINE.map((item) => (
+              <li key={item.slug} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="break-words text-base font-bold text-foreground">{item.titulo}</p>
+                  <p className="text-base text-muted-foreground">
+                    {item.categoria} · {item.nivel} · {item.paginas} páginas · PDF · {item.preco ?? "Gratuito"}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                  <Link
+                    href={`/materiais/vitrine/${item.slug}`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 py-2 text-base font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    Ver na vitrine
+                  </Link>
+                  {item.preco ? <SuperAdminMaterialPreviewButton slug={item.slug} /> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível carregar os materiais: {error} {materialsLoaded ? "A lista abaixo é a última que carregou e pode estar desatualizada." : "Isso não quer dizer que não haja material cadastrado."}</span><button type="button" onClick={() => void fetchMaterials()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
         {trashError && trashLoaded && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível atualizar a lixeira: {trashError} A lista da lixeira é a última que carregou e pode estar desatualizada.</span><button type="button" onClick={() => void fetchTrash()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
         {offersError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-primary/5 border border-primary/25 text-primary text-sm font-bold"><span>Não foi possível carregar as ofertas para o filtro. A lista de materiais continua disponível sem esse filtro.</span><button type="button" onClick={loadOffers} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-bold text-primary">Tentar novamente</button></div>}
@@ -548,7 +588,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           <div className="p-6 border-b border-border flex items-center justify-between flex-wrap gap-4">
             <div>
               <h2 className="text-xl font-bold text-foreground">{activeTab === "materials" ? "Biblioteca de Materiais" : "Lixeira de Materiais"}</h2>
-              <p className="text-xs text-muted-foreground mt-1">{activeTab === "materials" ? "Gerencie os recursos de apoio para os alunos." : isProfessor ? "Seus materiais arquivados podem ser restaurados. Exclusão definitiva é apenas da administração." : "Materiais arquivados que podem ser restaurados ou excluídos permanentemente."}</p>
+              <p className="text-xs text-muted-foreground mt-1">{activeTab === "materials" ? "Biblioteca do banco: gerencie os recursos de apoio para os alunos. A vitrine pública fica no painel acima." : isProfessor ? "Seus materiais arquivados podem ser restaurados. Exclusão definitiva é apenas da administração." : "Materiais arquivados que podem ser restaurados ou excluídos permanentemente."}</p>
             </div>
             <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground" htmlFor="materials-offer-filter">Oferta / Coorte
               <select id="materials-offer-filter" value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} disabled={offersError} className="min-h-11 w-full max-w-full rounded-xl border border-border bg-background px-3 text-base font-bold text-foreground disabled:opacity-60 sm:w-auto">
@@ -587,7 +627,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
             ) : materials.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <FileText size={48} className="mx-auto text-muted-foreground" />
-                <p className="text-muted-foreground font-medium">{offerFilter !== "all" ? "Nenhum material neste contexto. Troque o filtro de oferta para ver os demais." : "Nenhum material cadastrado ainda."}</p>
+                <p className="text-muted-foreground font-medium">{offerFilter !== "all" ? "Nenhum material neste contexto. Troque o filtro de oferta para ver os demais." : `Nenhum material cadastrado ainda na biblioteca do banco. Os ${TOTAL_MATERIAIS_VITRINE} itens da vitrine pública acima são outra fonte e continuam publicados em Materiais.`}</p>
               </div>
             ) : (
               <div className="divide-y divide-border/70">

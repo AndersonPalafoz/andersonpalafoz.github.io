@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { MateriaisVitrine, NIVEIS_MATERIAIS_VITRINE, filtrarMateriaisVitrine } from "@/components/materiais-vitrine";
+import { MateriaisVitrine, CATEGORIAS_MATERIAIS_VITRINE, NIVEIS_MATERIAIS_VITRINE, filtrarMateriaisVitrine } from "@/components/materiais-vitrine";
 import { LearningImagePilot } from "@/components/learning-image-pilot";
 
 const CATEGORY_ICONS: Record<string, typeof FileText> = {
@@ -107,7 +107,9 @@ export default function MateriaisPage() {
   const filteredMaterials = materiais;
   // Níveis da vitrine entram nos botões mesmo com a biblioteca do banco vazia.
   const niveis = Array.from(new Set([...NIVEIS_MATERIAIS_VITRINE, ...facets.levels])).sort();
-  const categorias = facets.categories;
+  // Categorias da vitrine entram nos botões mesmo com a biblioteca do
+  // banco vazia (antes só aparecia "Todas"); categorias do banco somam.
+  const categorias = Array.from(new Set([...CATEGORIAS_MATERIAIS_VITRINE, ...facets.categories]));
   // A vitrine (materiais em destaque) é estática e fica fora do banco, mas
   // participa da busca e do filtro de nível (B2): filtrar a lista estática
   // no cliente junto com a do banco, em vez de escondê-la com filtro ativo.

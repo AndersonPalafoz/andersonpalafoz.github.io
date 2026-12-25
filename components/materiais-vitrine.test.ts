@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { filtrarMateriaisVitrine, MATERIAIS_VITRINE } from "./materiais-vitrine";
+import { CATEGORIAS_MATERIAIS_VITRINE, filtrarMateriaisVitrine, MATERIAIS_VITRINE } from "./materiais-vitrine";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
@@ -25,7 +25,7 @@ describe("vitrine de materiais (B1/B2)", () => {
     ]);
   });
 
-  it("filtro de nível casa com faixas da vitrine; categoria exclui a vitrine", () => {
+  it("filtro de nível casa com faixas da vitrine; categoria filtra a vitrine", () => {
     const a1 = filtrarMateriaisVitrine({ level: "A1" });
     expect(a1.length).toBeGreaterThan(0);
     expect(a1.every((m) => m.nivel.includes("A1"))).toBe(true);
@@ -33,7 +33,45 @@ describe("vitrine de materiais (B1/B2)", () => {
       "Sintaxe Avançada e Subjuntivo",
     ]);
     expect(filtrarMateriaisVitrine({ category: "Worksheets" })).toHaveLength(0);
+    expect(filtrarMateriaisVitrine({ category: "Guias de gramática" }).map((m) => m.titulo)).toEqual([
+      "Tempos Verbais: Passado",
+      "Verbos Modais",
+      "Sintaxe Avançada e Subjuntivo",
+    ]);
+    expect(CATEGORIAS_MATERIAIS_VITRINE).toEqual([
+      "Guias práticos",
+      "Workbooks",
+      "Carreira e trabalho",
+      "Guias de gramática",
+    ]);
+    expect(MATERIAIS_VITRINE.every((m) => m.categoria.trim() !== "")).toBe(true);
     expect(filtrarMateriaisVitrine({})).toHaveLength(MATERIAIS_VITRINE.length);
+  });
+
+  it("busca com várias palavras é E, nunca OU (verbos modais sem Past Simple)", () => {
+    expect(filtrarMateriaisVitrine({ search: "verbos modais" }).map((m) => m.titulo)).toEqual([
+      "Verbos Modais",
+    ]);
+    expect(filtrarMateriaisVitrine({ search: "guias de gramática (PDF)" })).toHaveLength(3);
+    expect(filtrarMateriaisVitrine({ search: "gramatica" })).toHaveLength(3);
+  });
+
+  it("página de materiais mostra categorias da vitrine mesmo sem banco", () => {
+    const page = read("app/materiais/page.tsx");
+    expect(page).toContain("CATEGORIAS_MATERIAIS_VITRINE");
+    expect(page).toContain("...CATEGORIAS_MATERIAIS_VITRINE, ...facets.categories");
+    const vitrine = read("components/materiais-vitrine.tsx");
+    expect(vitrine).toContain("guias de gramática em PDF");
+    expect(vitrine).toContain("{m.categoria} · {m.nivel}");
+  });
+
+  it("professor/admin veem a vitrine como fonte distinta da biblioteca", () => {
+    const manager = read("components/materials-manager.tsx");
+    expect(manager).toContain("Vitrine pública de materiais ({TOTAL_MATERIAIS_VITRINE} itens)");
+    expect(manager).toContain("não vêm da biblioteca do banco abaixo");
+    expect(manager).toContain("Ver na vitrine");
+    // Pago na vitrine não ganha href direto no painel (só página/preview superadmin).
+    expect(manager).not.toContain("item.href");
   });
 
   it("página de materiais filtra a vitrine em vez de escondê-la", () => {
