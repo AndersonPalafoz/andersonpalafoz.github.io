@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Clock3, Loader2, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock3, Loader2, Search, X, ChevronDown } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { BlogCover } from "@/components/blog-cover";
 import { BLOG_LEVELS, blogLevelMatches } from "@/lib/blog-level";
@@ -150,7 +150,7 @@ export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
                 setVisibleCount(6);
               }}
               placeholder="Buscar por tema, verbo, dúvida…"
-              className="min-h-14 w-full border-2 border-[#0B1F3A] bg-white py-3 pl-12 pr-12 text-base font-bold text-foreground shadow-[5px_5px_0_rgba(181,18,27,0.25)] outline-none transition placeholder:font-normal placeholder:text-muted-foreground focus:border-primary dark:border-white/60 dark:bg-card dark:shadow-[5px_5px_0_rgba(181,18,27,0.45)]"
+              className="min-h-14 w-full border-2 border-[#0B1F3A] bg-card py-3 pl-12 pr-12 text-base font-bold text-foreground shadow-[5px_5px_0_rgba(181,18,27,0.25)] outline-none transition placeholder:font-normal placeholder:text-muted-foreground focus:border-primary dark:border-white/60 dark:bg-card dark:shadow-[5px_5px_0_rgba(181,18,27,0.45)]"
             />
             {query && (
               <button
@@ -197,8 +197,12 @@ export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
           })}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Filtrar artigos por nível">
-          <span className="text-base font-black uppercase tracking-wide">Nível:</span>
+        <details className="filter-details mt-3">
+          <summary>
+            <span>Nível{level !== "Todos" ? `: ${level}` : ""}</span>
+            <ChevronDown className="filter-chevron shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" />
+          </summary>
+        <div className="flex flex-wrap items-center gap-2 px-2 pb-3 pt-2" aria-label="Filtrar artigos por nível">
           {["Todos", ...BLOG_LEVELS].map((item) => {
             const count = articles.filter((a) => blogLevelMatches(a.level, item)).length;
             const active = level === item;
@@ -216,6 +220,7 @@ export function BlogBrowser({ articles }: { articles: BlogArticle[] }) {
             );
           })}
         </div>
+        </details>
       </div>
 
       {filteredArticles.length === 0 ? (

@@ -18,7 +18,7 @@ import ContatoPage, { metadata } from "./page";
 import { ContactForm } from "@/components/contact-form";
 
 describe("ContatoPage server rendering", () => {
-  it("renders the contact page with form, channels, FAQ and primary CTAs", async () => {
+  it("renders the contact page with form, channels, FAQ link and primary CTAs", async () => {
     const page = await ContatoPage({});
     const markup = renderToStaticMarkup(page);
 
@@ -33,7 +33,9 @@ describe("ContatoPage server rendering", () => {
     expect(markup).toContain('href="#mensagem"');
     expect(markup).toContain('href="/cursos"');
     expect(markup).toContain("Perguntas frequentes");
-    expect(markup.indexOf("Enviar uma mensagem")).toBeLessThan(markup.indexOf("Perguntas frequentes"));
+    expect(markup).toContain('href="/faq"');
+    expect(markup).toContain('href="/aula-experimental"');
+    expect(markup).not.toContain('id="faq"');
   });
 
   it("exports the expected metadata at runtime", () => {

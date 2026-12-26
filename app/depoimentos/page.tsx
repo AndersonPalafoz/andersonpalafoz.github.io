@@ -1,45 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, MessageSquareQuote } from "lucide-react";
-import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Depoimentos | Anderson Palafoz",
-  description: "Relatos de alunos de Anderson Palafoz sobre estudar inglês — página em construção, ainda sem depoimentos publicados.",
+  description: "Relatos de alunos de Anderson Palafoz sobre estudar inglês — ainda sem depoimentos publicados.",
   robots: { index: false, follow: true },
 };
 
+// Sem depoimento real aprovado, a página é curta e honesta: nada de hero
+// alto nem cartão vazio fingindo conteúdo.
 export default function DepoimentosPage() {
   return (
     <div className="min-h-screen bg-muted/60 dark:bg-background">
-      <section className="public-hero relative border-b border-border/80 py-20 sm:py-28">
-        <div className="page-container relative">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-black text-muted-foreground transition hover:border-primary/25 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:bg-card dark:text-muted-foreground dark:hover:border-primary/50 dark:hover:text-primary"
-          >
-            <ArrowLeft size={15} /> Voltar para o início
-          </Link>
-          <PageHeader
-            title="O que os alunos dizem."
-            lede="Esta página vai reunir relatos de alunos. Por enquanto, ela está em construção — nenhum depoimento foi publicado aqui ainda."
-            className="mt-10 max-w-5xl"
-          />
-        </div>
-      </section>
+      <section className="page-container py-10 sm:py-14">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-base font-bold text-muted-foreground transition hover:border-primary/40 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <ArrowLeft size={17} aria-hidden="true" /> Início
+        </Link>
 
-      <section className="border-b border-border bg-card px-4 py-16 dark:border-border dark:bg-background sm:px-6 lg:px-16"><div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start"><div><div className="mt-6 flex flex-wrap gap-3"><Link href="/cursos" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 text-sm font-black text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Conhecer cursos</Link><Link href="/contato" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-3 text-sm font-black text-muted-foreground transition hover:border-primary/25 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border dark:text-muted-foreground">Falar comigo</Link></div></div><div className="surface-card p-8 text-center sm:p-10">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:text-brand-300">
-              <MessageSquareQuote size={24} aria-hidden="true" />
-            </span>
-            <h2 className="mt-5 text-2xl font-black text-foreground dark:text-foreground">Conta pra mim como foi estudar comigo</h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground dark:text-muted-foreground">
-              Ainda não há depoimentos publicados aqui. Se você já estudou comigo e quiser compartilhar sua experiência, me manda uma mensagem — com a sua autorização, o relato aparece nesta página.
-            </p>
-            <Link href="/contato" className="btn-primary mt-6 inline-flex min-h-12 items-center justify-center gap-2">
+        <div className="surface-card mx-auto mt-8 max-w-2xl p-6 text-center sm:p-10">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-brand-300">
+            <MessageSquareQuote size={24} aria-hidden="true" />
+          </span>
+          <h1 className="mt-5 text-3xl font-black text-foreground sm:text-4xl">Depoimentos</h1>
+          <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-muted-foreground">
+            Ainda não há depoimentos publicados aqui. Já estudou comigo? Me manda seu relato — com sua autorização, ele aparece nesta página.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/contato" className="btn-primary inline-flex min-h-12 items-center justify-center px-6 text-base">
               Enviar meu relato
             </Link>
-          </div></div></section>
+            <Link href="/cursos" className="btn-secondary inline-flex min-h-12 items-center justify-center px-6 text-base">
+              Conhecer cursos
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

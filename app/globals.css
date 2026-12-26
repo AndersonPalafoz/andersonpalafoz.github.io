@@ -111,7 +111,7 @@
   }
 
   * {
-    @apply border-[#E5E7EB];
+    @apply border-border;
   }
 
   html {
@@ -221,7 +221,9 @@
   select {
     font-family: Arial, Helvetica, sans-serif;
     border-radius: var(--radius);
-    border: 1px solid #e5e7eb;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
     padding: 12px 16px;
     font-size: 16px;
   }
@@ -346,6 +348,27 @@
   .dark .border-gray-100, .dark .border-gray-200, .dark .border-gray-300 { border-color: hsl(var(--border)) !important; }
   .dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]), .dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(var(--border)) !important; }
   .dark .hover\:bg-gray-50:hover, .dark .hover\:bg-gray-100:hover { background-color: hsl(var(--muted)) !important; }
+  /* Superfícies claras da marca/status também seguem token no escuro:
+     sem isto, bg-brand-50/success-50/warn-50 viravam cartões brancos. */
+  .dark .bg-brand-50, .dark .bg-info-50 { background-color: hsl(217 45% 18%) !important; }
+  .dark .bg-brand-100 { background-color: hsl(217 42% 24%) !important; }
+  .dark .bg-success-50 { background-color: hsl(145 38% 16%) !important; }
+  .dark .bg-success-100 { background-color: hsl(145 34% 21%) !important; }
+  .dark .bg-warn-50 { background-color: hsl(36 48% 17%) !important; }
+  .dark .bg-warn-100 { background-color: hsl(36 44% 23%) !important; }
+  .dark .bg-neutral-50, .dark .bg-slate-50, .dark .bg-zinc-50 { background-color: hsl(var(--background)) !important; }
+  .dark .bg-neutral-100, .dark .bg-slate-100, .dark .bg-zinc-100,
+  .dark .bg-neutral-200, .dark .bg-slate-200, .dark .bg-zinc-200 { background-color: hsl(var(--muted)) !important; }
+  .dark .text-slate-900, .dark .text-slate-800, .dark .text-slate-700,
+  .dark .text-neutral-900, .dark .text-neutral-800, .dark .text-neutral-700,
+  .dark .text-zinc-900, .dark .text-zinc-800, .dark .text-zinc-700 { color: hsl(var(--foreground)) !important; }
+  .dark .text-slate-600, .dark .text-slate-500, .dark .text-slate-400,
+  .dark .text-neutral-600, .dark .text-neutral-500, .dark .text-neutral-400,
+  .dark .text-zinc-600, .dark .text-zinc-500, .dark .text-zinc-400 { color: hsl(var(--muted-foreground)) !important; }
+  .dark .border-slate-100, .dark .border-slate-200, .dark .border-slate-300,
+  .dark .border-neutral-100, .dark .border-neutral-200, .dark .border-neutral-300,
+  .dark .border-zinc-100, .dark .border-zinc-200, .dark .border-zinc-300 { border-color: hsl(var(--border)) !important; }
+  .dark select option { background-color: hsl(var(--card)); color: hsl(var(--foreground)); }
 }
 
 /* ===================================================================   Componentes compartilhados — uma só definição por classe.
@@ -401,6 +424,88 @@
     color: hsl(var(--card-foreground));
     box-shadow: var(--shadow-soft);
     transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  /* Cartão claro dentro de seção marinho/vermelha nunca herda texto branco:
+     era a causa dos três cartões aparentemente vazios em /cursos. */
+  .on-brand :where(.surface-card, .card, .metric-card, .empty-state) {
+    color: hsl(var(--card-foreground));
+  }
+  .on-brand :where(.surface-card, .card, .metric-card, .empty-state) :where(h1, h2, h3, h4, h5, h6) {
+    color: hsl(var(--card-foreground));
+  }
+  .on-brand :where(.surface-card, .card, .metric-card, .empty-state) p {
+    color: hsl(var(--muted-foreground));
+  }
+  .on-brand :where(.surface-card, .card, .metric-card, .empty-state) .text-primary {
+    color: #B5121B;
+  }
+  .dark .on-brand :where(.surface-card, .card, .metric-card, .empty-state) .text-primary {
+    color: #EF9E9E;
+  }
+
+  /* Filtros em todo o site: busca primeiro, secundários recolhidos. */
+  .filter-panel {
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: hsl(var(--card-foreground));
+    box-shadow: var(--shadow-soft);
+  }
+  .filter-label {
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+  .filter-chip {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-base font-bold text-foreground transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:hover:text-brand-200;
+  }
+  .filter-chip[aria-pressed="true"] {
+    border-color: #B5121B;
+    background: #B5121B;
+    color: #FFFFFF;
+  }
+  .filter-select {
+    @apply min-h-11 w-full rounded-lg border border-border bg-card px-3 py-2 text-base font-bold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20;
+  }
+  .filter-details > summary {
+    @apply flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 py-2 text-base font-black text-foreground outline-none transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .filter-details > summary::-webkit-details-marker { display: none; }
+  .filter-details .filter-chevron { transition: transform 180ms var(--ease-out); }
+  .filter-details[open] .filter-chevron { transform: rotate(180deg); }
+
+  /* Capa desenhada quando o curso/material ainda não tem imagem. */
+  .visual-cover {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(255,255,255,0.28), transparent 34%),
+      linear-gradient(135deg, #0B1F3A 0%, #12325E 58%, #B5121B 135%);
+    color: #FFFFFF;
+  }
+  .visual-cover::after {
+    content: "";
+    position: absolute;
+    right: -2.5rem;
+    bottom: -3rem;
+    width: 8rem;
+    height: 8rem;
+    border: 1.25rem solid rgba(255,255,255,0.14);
+    border-radius: 999px;
+    z-index: -1;
+  }
+
+  .faq-summary-icon { transition: transform 180ms var(--ease-out); }
+  details[open] > summary .faq-summary-icon { transform: rotate(180deg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .surface-card, .card, .metric-card, .filter-chevron, .faq-summary-icon {
+      transition: none !important;
+    }
   }
 
   .interactive-card {
@@ -553,13 +658,22 @@
 
 .dashboard-sidebar {
   /* Azul-marinho da logo: a área interna deixa de ser um template branco. */
-  background: #0B1F3A;
+  background: linear-gradient(180deg, #0d2547 0%, #0B1F3A 38%, #08182e 100%);
   color: #ffffff;
+  overflow-x: clip;
+}
+.dark .dashboard-sidebar {
+  background: linear-gradient(180deg, #0a1e38 0%, #071528 55%, #050f1f 100%);
+}
+.dashboard-sidebar nav {
   overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 .dashboard-sidebar :where(.text-foreground) { color: #ffffff; }
 .dashboard-sidebar :where(.text-muted-foreground) { color: rgba(255,255,255,0.72); }
 .dashboard-sidebar :where(.border-border\/70, .border-border) { border-color: rgba(255,255,255,0.12); }
+.dashboard-sidebar nav a { display: block; min-width: 0; border-radius: 0.75rem; }
+.dashboard-sidebar nav a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 .dashboard-sidebar nav a > div:not(.bg-primary):hover { background: rgba(255,255,255,0.10); color: #ffffff; }
 .dashboard-sidebar nav { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.35) transparent; }
 .dashboard-sidebar nav::-webkit-scrollbar { width: 6px; }
@@ -734,7 +848,7 @@ a, button, input, select, textarea, summary,
 /* Sem JS (ou JS quebrado antes do observer) o conteúdo nasce visível:
    só esconde quando o script inline do layout marcou html.js (B4). */
 .home-reveal { opacity: 1; transform: none; transition: opacity 700ms ease, transform 700ms ease; }
-html.js .home-reveal { opacity: 0; transform: translateY(22px); }
+html.js .home-reveal { opacity: 1; transform: translateY(10px); }
 html.js .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
 /* Link dentro de parágrafo com alvo de toque >= 44px sem virar botão (B13). */
 .inline-touch-link { display: inline-flex; min-height: 2.75rem; align-items: center; vertical-align: middle; }
@@ -827,6 +941,7 @@ html.js .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
 
   .dashboard-sidebar {
     width: min(20rem, calc(100vw - 3.5rem));
+    max-width: 88vw;
     border-radius: 0 var(--radius) var(--radius) 0;
   }
 
@@ -1213,7 +1328,7 @@ html.js .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
 /* Modal padrão: cabe em tela baixa, rola por dentro, sem blur pesado. */
 .modal-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;background:rgb(0 0 0/.6);padding:1rem}
 @media(min-width:640px){.modal-overlay{align-items:center}}
-.modal-panel{max-height:calc(100dvh - 2rem);overflow-y:auto}
+.modal-panel{max-width:100%;min-width:0;max-height:calc(100dvh - 2rem);overflow-x:auto;overflow-y:auto;overscroll-behavior:contain}
 
 /* Tabelas internas: rolagem horizontal contida no cartao, nunca na pagina. */
 .dashboard-frame .overflow-x-auto,
@@ -1336,7 +1451,7 @@ html.js .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
 }
 /* Sidebar: item ativo com fio branco/vermelho; seção com régua curta. */
 .dashboard-sidebar nav a[aria-current="page"] > div {
-  box-shadow: inset 4px 0 0 #FFFFFF, inset 8px 0 0 rgba(11, 31, 58, 0.55), 4px 4px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: inset 4px 0 0 #FFFFFF, 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 .dashboard-sidebar nav section > div:first-child button > span:first-child {
   border-left: 3px solid #B5121B;
@@ -1439,6 +1554,13 @@ html.js .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
+/* Largura/rolagem horizontal (26/12/2026): filho de grid nunca empurra
+   a página pelo conteúdo mínimo; célula e código quebram/rolam dentro
+   do próprio bloco, nunca na página inteira. */
+.grid > * { min-width: 0; }
+td, th { overflow-wrap: anywhere; }
+pre { max-width: 100%; overflow-x: auto; }
+[role="dialog"], [role="alertdialog"] { max-width: calc(100vw - 2rem); }
 /* Alvo de toque: link/botão de ação em linha de tabela/cartão não
    encolhe abaixo de 44px de altura em tela estreita. */
 @media (max-width: 767px) {

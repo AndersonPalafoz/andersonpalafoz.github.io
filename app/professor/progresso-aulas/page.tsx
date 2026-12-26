@@ -172,7 +172,7 @@ export default function ProfessorProgressSpeakingPage() {
               Progresso das aulas e speaking
             </h1>
             <p className="mt-2 max-w-3xl text-base leading-6 text-muted-foreground dark:text-muted-foreground">
-              Acompanhe o andamento das aulas e avalie as gravações de áudio enviadas pelos alunos com feedback personalizado.
+              Acompanhe o andamento das aulas e avalie as gravações de áudio enviadas pelos alunos, com meu retorno sobre cada gravação.
             </p>
             {data?.context?.offerId ? (
               <p className="mt-3 inline-flex rounded-lg border border-primary/25 bg-primary/5 px-3 py-1 text-base font-bold text-primary dark:border-brand-900/50 dark:bg-brand-950/30 dark:text-brand-200">

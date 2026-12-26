@@ -1,4 +1,4 @@
-import { countAttendanceStatuses } from "@/lib/attendance-rule";
+import { countAttendanceByPolicy } from "@/lib/attendance-rule";
 
 export interface AcademicGradePoint {
   score: number | null;
@@ -8,6 +8,8 @@ export interface AcademicGradePoint {
 export interface AcademicAttendancePoint {
   status: string;
   occurredAt: Date | string | null;
+  /** Política da turma/curso daquele registro; sem ela vale o padrão. */
+  excusedPolicy?: unknown;
 }
 
 export interface AcademicTimelinePoint {
@@ -36,7 +38,7 @@ function monthLabel(key: string) {
 }
 
 export function buildAcademicTimeline(grades: AcademicGradePoint[], attendance: AcademicAttendancePoint[], excusedPolicy?: unknown): AcademicTimelinePoint[] {
-  const seriesMap = new Map<string, { grades: number[]; statuses: string[] }>();
+  const seriesMap = new Map<string, { grades: number[]; statuses: Array<{ status: string; excusedPolicy?: unknown }> }>();
   for (const row of grades) {
     const key = monthKey(row.occurredAt);
     if (!key || row.score === null) continue;
@@ -48,12 +50,12 @@ export function buildAcademicTimeline(grades: AcademicGradePoint[], attendance: 
     const key = monthKey(row.occurredAt);
     if (!key) continue;
     const current = seriesMap.get(key) || { grades: [], statuses: [] };
-    current.statuses.push(row.status);
+    current.statuses.push({ status: row.status, excusedPolicy: row.excusedPolicy ?? excusedPolicy });
     seriesMap.set(key, current);
   }
 
   return Array.from(seriesMap.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => {
-    const rates = countAttendanceStatuses(value.statuses, excusedPolicy);
+    const rates = countAttendanceByPolicy(value.statuses);
     return {
       month: monthLabel(key),
       monthKey: key,

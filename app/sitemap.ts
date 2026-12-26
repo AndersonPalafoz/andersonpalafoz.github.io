@@ -23,10 +23,12 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
   { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
   { path: "/teste-de-nivel", priority: 0.8, changeFrequency: "monthly" },
   { path: "/praticar/gramatica", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/aula-experimental", priority: 0.85, changeFrequency: "monthly" },
   { path: "/contato", priority: 0.7, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
   { path: "/politica-privacidade", priority: 0.5, changeFrequency: "monthly" },
   { path: "/termos", priority: 0.4, changeFrequency: "monthly" },
+  { path: "/acessibilidade", priority: 0.4, changeFrequency: "monthly" },
   { path: "/autoria-e-ia", priority: 0.4, changeFrequency: "monthly" },
 ];
 

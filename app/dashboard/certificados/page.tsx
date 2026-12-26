@@ -29,7 +29,7 @@ export default async function DashboardCertificatesPage() {
                 <Award size={15} aria-hidden="true" /> Certificados
               </span>
               <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Meus certificados</h1>
-              <p className="mt-1.5 text-base text-muted-foreground dark:text-muted-foreground">Seu certificado é gerado automaticamente, em um único modelo, quando você conclui o curso.</p>
+              <p className="mt-1.5 text-base text-muted-foreground dark:text-muted-foreground">Seu certificado é gerado automaticamente, em um único modelo, quando você conclui o curso. Certificado de conclusão de curso livre: não é certificação oficial de proficiência nem diploma reconhecido pelo MEC.</p>
             </div>
             <div className="flex items-center gap-2 rounded-lg border border-success-500/30 bg-success-500/10 px-4 py-3 text-base font-bold text-success-800 dark:text-success-200">
               <ShieldCheck size={16} aria-hidden="true" className="shrink-0 text-success-600" />

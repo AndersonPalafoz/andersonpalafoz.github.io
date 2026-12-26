@@ -147,12 +147,12 @@ export default function ForumPage() {
           <input id="forum-search" type="search" placeholder="Buscar dúvidas, termos ou dicas..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="w-full bg-background border border-border rounded-2xl pl-10 pr-4 py-3 text-sm font-bold text-foreground focus:outline-primary" />
         </label>
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto min-w-0 pb-2 md:pb-0">
-          {categories.map((category) => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap ${selectedCategory === category ? "bg-primary text-white" : "bg-muted text-muted-foreground hover:bg-muted/70"}`}>{category}</button>)}
+          {categories.map((category) => <button key={category} type="button" onClick={() => setSelectedCategory(category)} aria-pressed={selectedCategory === category} className={`filter-chip whitespace-nowrap ${selectedCategory === category ? "" : ""}`}>{category}</button>)}
         </div>
       </div>
 
       {loading ? (
-        <div className="surface-card p-12 text-center text-sm text-muted-foreground">Carregando tópicos persistidos…</div>
+        <div className="surface-card p-12 text-center text-sm text-muted-foreground">Carregando tópicos…</div>
       ) : visiblePosts.length === 0 ? (
         <EmptyState
           icon={<MessageSquare size={24} aria-hidden="true" />}

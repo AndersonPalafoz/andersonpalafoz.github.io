@@ -196,7 +196,7 @@ export default function PlanosPage() {
               ))}
             </ul>
             <p className="mt-4 text-base leading-6 text-muted-foreground">
-              O certificado é de conclusão do meu curso, não certificação oficial de proficiência.{" "}
+              É um curso livre de idiomas, sem reconhecimento do MEC. O certificado é meu, de conclusão do curso; não é diploma nem certificado oficial de proficiência.{" "}
               <Link href="/verificar" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">Verificar um certificado</Link>
             </p>
           </div>

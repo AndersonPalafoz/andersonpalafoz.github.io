@@ -1,0 +1,226 @@
+{
+  "atualizadoEm": "2026-12-26",
+  "entradas": [
+    {
+      "arquivosPermitidos": [
+        "lib/course-contexts.ts"
+      ],
+      "autor": "Referência factual ao material adotado pela instituição",
+      "creditoVisivel": "Não se aplica (uso interno referencial)",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Contexto institucional SIMAL (ficha interna do professor)",
+      "id": "simal-top-notch-referencia",
+      "licenca": "Uso nominativo/referencial, sem reprodução de conteúdo",
+      "porque": "Identificar a trilha adotada no SIMAL; nenhum texto/exercício/áudio da editora é reproduzido",
+      "termoOuUrl": "Top Notch",
+      "tipo": "editora",
+      "urlLicenca": ""
+    },
+    {
+      "arquivosPermitidos": [
+        "components/homepage-hero.tsx",
+        "next.config.ts",
+        "components/course-catalog.tsx"
+      ],
+      "autor": "A confirmar com Anderson (fotógrafo/consentimento)",
+      "creditoVisivel": "Alt descreve foto pessoal de Anderson",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Foto pessoal de Anderson Palafoz (host legado)",
+      "id": "hero-foto-anderson",
+      "licenca": "own-work presumido, pendente confirmação e migração para storage próprio",
+      "porque": "Foto do professor na home; pendência registrada, não isenção silenciosa",
+      "termoOuUrl": "hebbkx1anhila5yf.public.blob.vercel-storage.com",
+      "tipo": "imagem",
+      "urlLicenca": ""
+    },
+    {
+      "arquivosPermitidos": [
+        "components/footer.tsx",
+        "lib/constants.ts"
+      ],
+      "autor": "Anderson Palafoz (paráfrase)",
+      "creditoVisivel": "Colossenses 3:23 (paráfrase)",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Paráfrase própria de Anderson, marcada como paráfrase no rodapé",
+      "id": "rodape-colossenses-parafrase",
+      "licenca": "own-work (paráfrase, sem tradução moderna reproduzida)",
+      "porque": "Versículo de identidade no rodapé sem reproduzir tradução protegida",
+      "termoOuUrl": "Colossenses 3:23",
+      "tipo": "biblia",
+      "urlLicenca": ""
+    },
+    {
+      "arquivosPermitidos": [
+        "public/pilotos-midia/alice-trecho-b1.txt",
+        "lib/pilotos-midia-licenciada.ts"
+      ],
+      "autor": "Lewis Carroll (1832-1898)",
+      "creditoVisivel": "Cabeçalho do arquivo e página do professor",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Project Gutenberg eBook 19033",
+      "id": "alice-dominio-publico",
+      "licenca": "Domínio público",
+      "porque": "Leitura autêntica B1 com crédito no arquivo e no registro de mídia",
+      "termoOuUrl": "alice-trecho-b1.txt",
+      "tipo": "texto",
+      "urlLicenca": "https://www.gutenberg.org/cache/epub/19033/pg19033.txt"
+    },
+    {
+      "arquivosPermitidos": [
+        "components/materiais-capas.ts",
+        "components/materiais-capas-20261214.ts",
+        "components/materiais-capas-guias.ts"
+      ],
+      "autor": "Anderson Palafoz",
+      "creditoVisivel": "Marca Anderson Palafoz na capa",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Capas editoriais da marca, tipografia própria",
+      "id": "capas-materiais-marca",
+      "licenca": "own-work",
+      "porque": "Capas dos materiais/guias sem ilustração de terceiro",
+      "termoOuUrl": "materiais-capas",
+      "tipo": "midia",
+      "urlLicenca": ""
+    },
+    {
+      "arquivosPermitidos": [
+        "public/materiais/"
+      ],
+      "autor": "Anderson Palafoz",
+      "creditoVisivel": "Rodapé Anderson Palafoz",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Guias e workbooks próprios (metadados Author Anderson Palafoz)",
+      "id": "pdfs-materiais-proprios",
+      "licenca": "own-work",
+      "porque": "Materiais gratuitos/pagos próprios; imagens internas a reconfirmar a cada regeneração",
+      "termoOuUrl": "public/materiais",
+      "tipo": "midia",
+      "urlLicenca": ""
+    },
+    {
+      "arquivosPermitidos": [
+        "lib/brand-data/",
+        "lib/brand-assets.ts"
+      ],
+      "autor": "Anderson Palafoz",
+      "creditoVisivel": "Não se aplica",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Logo AP aprovada por Anderson em 22/12/2026",
+      "id": "marca-logo-aprovada",
+      "licenca": "own-work",
+      "porque": "Identidade visual do site",
+      "termoOuUrl": "lib/brand-data",
+      "tipo": "midia",
+      "urlLicenca": ""
+    },
+    {
+      "arquivosPermitidos": [
+        "lib/free-enrichment.ts",
+        "components/free-enrichment-card.tsx"
+      ],
+      "autor": "Usuário Tatoeba exibido junto à frase",
+      "creditoVisivel": "Fonte, autor e licença com links no card",
+      "dataConferencia": "2026-12-26",
+      "fonte": "Tatoeba (frase com autor e link da frase)",
+      "id": "tatoeba-frase-dia",
+      "licenca": "CC BY 2.0 FR",
+      "porque": "Frase do dia só entra com autor, link da fonte e link da licença",
+      "termoOuUrl": "tatoeba.org",
+      "tipo": "texto",
+      "urlLicenca": "https://creativecommons.org/licenses/by/2.0/fr/"
+    },
+    {
+      "id": "rotina-checklist-exemplos",
+      "tipo": "editora",
+      "termoOuUrl": "Interchange",
+      "arquivosPermitidos": [
+        "docs/rotina-semanal-site.md"
+      ],
+      "fonte": "Checklist interno de direitos",
+      "autor": "Anderson Palafoz",
+      "licenca": "Uso referencial interno, sem reprodução",
+      "urlLicenca": "",
+      "dataConferencia": "2026-12-26",
+      "porque": "Exemplo do que não copiar",
+      "creditoVisivel": "Não se aplica"
+    },
+    {
+      "id": "rotina-checklist-top-notch",
+      "tipo": "editora",
+      "termoOuUrl": "Top Notch",
+      "arquivosPermitidos": [
+        "docs/rotina-semanal-site.md"
+      ],
+      "fonte": "Checklist interno de direitos",
+      "autor": "Anderson Palafoz",
+      "licenca": "Uso referencial interno, sem reprodução",
+      "urlLicenca": "",
+      "dataConferencia": "2026-12-26",
+      "porque": "Exemplo do que não copiar",
+      "creditoVisivel": "Não se aplica"
+    },
+    {
+      "id": "rotina-checklist-musica",
+      "tipo": "musica",
+      "termoOuUrl": "musica",
+      "arquivosPermitidos": [
+        "docs/rotina-semanal-site.md"
+      ],
+      "fonte": "Checklist interno de direitos",
+      "autor": "Anderson Palafoz",
+      "licenca": "Sem letra reproduzida",
+      "urlLicenca": "",
+      "dataConferencia": "2026-12-26",
+      "porque": "Regra preventiva",
+      "creditoVisivel": "Não se aplica"
+    },
+    {
+      "id": "job-interview-cc-by",
+      "tipo": "imagem",
+      "termoOuUrl": "commons.wikimedia.org/wiki/File:Job_interview.jpg",
+      "arquivosPermitidos": [
+        "lib/pilotos-midia-licenciada.ts"
+      ],
+      "fonte": "Wikimedia Commons",
+      "autor": "Alan Cleaver",
+      "licenca": "CC BY 2.0",
+      "urlLicenca": "https://creativecommons.org/licenses/by/2.0",
+      "dataConferencia": "2026-12-24",
+      "porque": "Contexto visual de entrevista ESP",
+      "creditoVisivel": "Foto: Alan Cleaver, CC BY 2.0"
+    },
+    {
+      "id": "youtube-thumbnail-embed",
+      "tipo": "imagem",
+      "termoOuUrl": "img.youtube.com",
+      "arquivosPermitidos": [
+        "lib/youtube.ts"
+      ],
+      "fonte": "Miniatura fornecida pelo YouTube para vídeo incorporado pelo professor",
+      "autor": "Canal do vídeo incorporado",
+      "licenca": "Uso via incorporação YouTube; registrar canal/porquê ao cadastrar vídeo",
+      "urlLicenca": "https://www.youtube.com/t/terms",
+      "dataConferencia": "2026-12-26",
+      "porque": "Prévia do vídeo antes do play, sem baixar/redistribuir",
+      "creditoVisivel": "Vídeo incorporado do canal de origem"
+    },
+    {
+      "id": "open-trivia-quiz",
+      "tipo": "texto",
+      "termoOuUrl": "opentdb.com",
+      "arquivosPermitidos": [
+        "lib/free-enrichment.ts",
+        "components/free-enrichment-card.tsx"
+      ],
+      "fonte": "Open Trivia Database (opentdb.com), aprovado por Anderson em 26/12/2026",
+      "autor": "Open Trivia Database (comunidade)",
+      "licenca": "CC BY-SA 4.0",
+      "urlLicenca": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "dataConferencia": "2026-12-26",
+      "porque": "Quiz cultural gratuito; adaptações do conteúdo do quiz seguem a mesma licença",
+      "creditoVisivel": "Fonte e licença com links no card, com aviso de compartilhamento igual"
+    }
+  ],
+  "regra": "Conteúdo de terceiro só entra com fonte, autor, licença permitida (own-work, domínio público ou CC BY; nunca NC/ND; BY-SA aprovado por Anderson em 26/12/2026 só com atribuição, link da licença e compartilhamento igual), data de conferência, porquê e crédito visível. Editora só como referência factual registrada, sem reproduzir texto, exercício, diálogo ou áudio.",
+  "versao": 1
+}

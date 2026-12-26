@@ -38,8 +38,11 @@ interface StudentPortalEnrollment {
   }>;
   attendanceStats: {
     totalClasses: number;
+    countedClasses?: number;
     presentCount: number;
-    attendanceRate: number;
+    excusedCount?: number;
+    attendanceRate: number | null;
+    excusedPolicyLabel?: string;
   };
 }
 
@@ -133,8 +136,8 @@ export default function MeusCursosExternosPage() {
                     <p className="text-base font-bold uppercase text-muted-foreground flex items-center gap-1.5">
                       <Calendar size={14} className="text-primary" /> Frequência / Presença
                     </p>
-                    <p className="text-lg font-black text-foreground dark:text-foreground">{attendanceStats.attendanceRate}%</p>
-                    <p className="text-base text-muted-foreground">{attendanceStats.presentCount} presenças em {attendanceStats.totalClasses} aulas chamadas</p>
+                    <p className="text-lg font-black text-foreground dark:text-foreground">{attendanceStats.attendanceRate === null ? "—" : `${attendanceStats.attendanceRate}%`}</p>
+                    <p className="text-base text-muted-foreground">{attendanceStats.presentCount} presenças em {attendanceStats.countedClasses ?? attendanceStats.totalClasses} aulas no cálculo{attendanceStats.excusedCount ? ` · ${attendanceStats.excusedCount} justificada(s)` : ""}{attendanceStats.excusedPolicyLabel ? ` · ${attendanceStats.excusedPolicyLabel}` : ""}</p>
                   </div>
                   <div className="p-4 rounded-lg border border-border bg-muted/60 dark:border-border dark:bg-card border border-border dark:border-border space-y-1">
                     <p className="text-base font-bold uppercase text-muted-foreground flex items-center gap-1.5">
