@@ -27,6 +27,7 @@ const resources = [
   ["Política de Privacidade", "/politica-privacidade"],
   ["Termos e condições", "/termos"],
   ["Acessibilidade", "/acessibilidade"],
+  ["Autoria, fontes e IA", "/autoria-e-ia"],
 ] as const;
 
 export function Footer() {
