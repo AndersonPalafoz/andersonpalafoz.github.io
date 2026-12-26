@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdmin, requireSuperAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getLessonPedagogy, withLessonPedagogy } from "@/lib/lesson-pedagogy";
 import { assessLessonContent } from "@/lib/lesson-content";
 import { activities, courses, lessons, materials, modules } from "@/drizzle/schema";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { auditTrash, describeLessonModuleImpact, getLessonModuleImpact, isLessonTrashContainer, LESSON_TRASH_MARKER, lessonTrashOriginModuleId, permanentlyDeleteLessons, syncCourseModuleCount, trashCourseId } from "@/lib/lesson-module-trash";
 
 export async function POST(request: NextRequest) {
   try {
@@ -182,7 +183,10 @@ export async function GET(request: NextRequest) {
     const courseId = Number(new URL(request.url).searchParams.get("courseId"));
     if (!Number.isInteger(courseId) || courseId <= 0) return NextResponse.json({ error: "courseId é obrigatório" }, { status: 400 });
 
-    const courseModules = await db.query.modules.findMany({ where: eq(modules.courseId, courseId), orderBy: asc(modules.order) });
+    const mode = new URL(request.url).searchParams.get("mode");
+    const courseModules = mode === "trash"
+      ? (await db.query.modules.findMany({ where: eq(modules.courseId, trashCourseId(courseId)), orderBy: asc(modules.order) })).filter(isLessonTrashContainer)
+      : await db.query.modules.findMany({ where: eq(modules.courseId, courseId), orderBy: asc(modules.order) });
     const allLessons = [];
     for (const mod of courseModules) {
       const modLessons = await db.query.lessons.findMany({ where: eq(lessons.moduleId, mod.id), orderBy: asc(lessons.order) });
@@ -202,5 +206,100 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error fetching lessons:", error);
     return NextResponse.json({ error: "Não foi possível carregar as aulas." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const session = await requireAdmin();
+    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const params = new URL(request.url).searchParams;
+    const courseId = Number(params.get("courseId"));
+    const lessonId = Number(params.get("lessonId"));
+    const permanent = params.get("permanent") === "true";
+    const restore = params.get("restore") === "true";
+    const confirmImpact = params.get("confirmImpact") === "true";
+    if (!Number.isInteger(courseId) || courseId <= 0 || !Number.isInteger(lessonId) || lessonId <= 0) {
+      return NextResponse.json({ error: "courseId e lessonId válidos são obrigatórios." }, { status: 400 });
+    }
+    if (permanent && !(await requireSuperAdmin())) {
+      return NextResponse.json({ error: "A exclusão definitiva de aula é exclusiva do superadministrador." }, { status: 403 });
+    }
+    const lesson = await db.query.lessons.findFirst({ where: eq(lessons.id, lessonId) });
+    if (!lesson) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });
+    const lessonModule = await db.query.modules.findFirst({ where: eq(modules.id, lesson.moduleId) });
+    if (!lessonModule) return NextResponse.json({ error: "Módulo da aula não encontrado." }, { status: 404 });
+    const inTrash = isLessonTrashContainer(lessonModule) && lessonModule.courseId === trashCourseId(courseId);
+    const inModuleTrash = lessonModule.courseId === trashCourseId(courseId) && !isLessonTrashContainer(lessonModule);
+    if (!inTrash && !inModuleTrash && lessonModule.courseId !== courseId) {
+      return NextResponse.json({ error: "A aula não pertence ao curso informado." }, { status: 404 });
+    }
+    if ((permanent || restore) && !inTrash) {
+      return NextResponse.json({ error: inModuleTrash ? "Esta aula está na lixeira junto do módulo. Restaure ou exclua o módulo." : "Esta aula não está na lixeira. Mova-a para a lixeira antes de restaurar ou excluir definitivamente.", code: "LESSON_NOT_IN_TRASH" }, { status: 409 });
+    }
+    if (!permanent && !restore && inTrash) {
+      return NextResponse.json({ error: "Esta aula já está na lixeira.", code: "LESSON_ALREADY_IN_TRASH" }, { status: 409 });
+    }
+    if (inModuleTrash && !permanent && !restore) {
+      return NextResponse.json({ error: "Esta aula já está na lixeira junto do módulo.", code: "LESSON_ALREADY_IN_TRASH" }, { status: 409 });
+    }
+
+    const impact = await getLessonModuleImpact(courseId, [lessonId]);
+
+    if (restore) {
+      const originId = lessonTrashOriginModuleId(lessonModule.description);
+      let target = originId ? await db.query.modules.findFirst({ where: eq(modules.id, originId) }) : null;
+      if (!target) {
+        const active = await db.query.modules.findMany({ where: eq(modules.courseId, courseId) });
+        [target] = await db.insert(modules).values({
+          courseId,
+          title: lessonModule.title,
+          description: "Módulo recriado ao restaurar aula da lixeira",
+          order: active.length + 1,
+        }).returning();
+      }
+      const [restored] = await db.update(lessons).set({ moduleId: target.id, updatedAt: new Date() }).where(eq(lessons.id, lessonId)).returning();
+      const remaining = await db.query.lessons.findMany({ where: eq(lessons.moduleId, lessonModule.id), columns: { id: true } });
+      if (remaining.length === 0) await db.delete(modules).where(eq(modules.id, lessonModule.id));
+      const moduleCount = await syncCourseModuleCount(courseId);
+      await auditTrash(session.user.email, "restore_lesson", lesson.title, `Aula restaurada da lixeira para o módulo ${target.title}; vínculos: ${describeLessonModuleImpact(impact)}.`);
+      return NextResponse.json({ lesson: restored, moduleCount, impact, message: "Aula restaurada." });
+    }
+
+    if (permanent) {
+      if (impact.blockingTotal > 0) {
+        return NextResponse.json({ error: `Exclusão definitiva bloqueada: esta aula tem ${describeLessonModuleImpact(impact)}. Mantenha-a na lixeira para preservar progresso e anotações.`, code: "LESSON_DELETE_BLOCKED_BY_PROGRESS", impact }, { status: 409 });
+      }
+      if (impact.confirmTotal > 0 && !confirmImpact) {
+        return NextResponse.json({ error: `Confirme a exclusão definitiva: ${describeLessonModuleImpact(impact)}.`, code: "LESSON_DELETE_CONFIRM_IMPACT", impact }, { status: 409 });
+      }
+      await permanentlyDeleteLessons([lessonId]);
+      const remaining = await db.query.lessons.findMany({ where: eq(lessons.moduleId, lessonModule.id), columns: { id: true } });
+      if (remaining.length === 0) await db.delete(modules).where(eq(modules.id, lessonModule.id));
+      const moduleCount = await syncCourseModuleCount(courseId);
+      await auditTrash(session.user.email, "permanent_delete_lesson", lesson.title, `Aula excluída definitivamente da lixeira; vínculos: ${describeLessonModuleImpact(impact)}.`);
+      return NextResponse.json({ deletedLessonId: lessonId, moduleCount, impact, message: "Aula excluída definitivamente." });
+    }
+
+    if (impact.confirmTotal > 0 && !confirmImpact) {
+      return NextResponse.json({ error: `Confirme mover para a lixeira: ${describeLessonModuleImpact(impact)}. Quem está matriculado perde o acesso a esta aula enquanto ela estiver na lixeira; progresso e anotações ficam guardados.`, code: "LESSON_TRASH_CONFIRM_IMPACT", impact }, { status: 409 });
+    }
+    let container = (await db.query.modules.findMany({ where: eq(modules.courseId, trashCourseId(courseId)) }))
+      .find((row) => isLessonTrashContainer(row) && lessonTrashOriginModuleId(row.description) === lessonModule.id);
+    if (!container) {
+      [container] = await db.insert(modules).values({
+        courseId: trashCourseId(courseId),
+        title: lessonModule.title,
+        description: `${LESSON_TRASH_MARKER}${lessonModule.id}]]`,
+        order: lessonModule.order,
+      }).returning();
+    }
+    const [trashed] = await db.update(lessons).set({ moduleId: container.id, updatedAt: new Date() }).where(eq(lessons.id, lessonId)).returning();
+    const moduleCount = await syncCourseModuleCount(courseId);
+    await auditTrash(session.user.email, "soft_delete_lesson", lesson.title, `Aula movida para a lixeira; vínculos: ${describeLessonModuleImpact(impact)}.`);
+    return NextResponse.json({ lesson: trashed, moduleCount, impact, message: "Aula movida para a lixeira." });
+  } catch (error) {
+    console.error("Error deleting lesson:", error);
+    return NextResponse.json({ error: "Não foi possível excluir a aula." }, { status: 500 });
   }
 }
