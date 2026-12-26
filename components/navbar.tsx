@@ -347,7 +347,7 @@ export function Navbar() {
                     aria-controls="account-menu"
                     aria-label="Menu da conta"
                   >
-                    <span className="hidden max-w-20 truncate text-base font-bold text-foreground dark:text-muted-foreground min-[1700px]:block">{session.user?.name || "Conta"}</span>
+                    <span className="hidden max-w-28 break-words text-base font-bold leading-tight text-foreground dark:text-muted-foreground min-[1700px]:block">{session.user?.name?.split(" ")[0] || "Conta"}</span>
                     {session.user?.image ? (
                       <Image src={session.user.image} alt={session.user?.name || "Avatar"} width={32} height={32} className="h-8 w-8 shrink-0 rounded-full object-cover" />
                     ) : (
@@ -360,7 +360,7 @@ export function Navbar() {
                   {userDropdownOpen && (
                     <div id="account-menu" role="menu" onKeyDown={handleMenuKeyDown} aria-label="Menu da conta" className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border dark:border-border bg-white dark:bg-card p-2 shadow-xl z-50 animate-in fade-in zoom-in-95">
                       <div className="px-3 py-2 border-b border-border dark:border-border">
-                        <p className="truncate text-base font-bold text-foreground">{session.user?.name || "Usuário"}</p>
+                        <p className="break-words text-base font-bold leading-tight text-foreground">{session.user?.name || "Usuário"}</p>
                         <p className="break-all text-base text-muted-foreground">{session.user?.email}</p>
                       </div>
                       <div className="py-1">

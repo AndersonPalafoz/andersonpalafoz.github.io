@@ -136,7 +136,7 @@ export default async function DashboardPage() {
         };
 
   return (
-    <div className="min-w-0 space-y-8 pb-16">
+    <div className="min-w-0 space-y-4 pb-16">
       <StreakCelebrationModal />
       <MedalNotificationAlert />
 
@@ -144,7 +144,7 @@ export default async function DashboardPage() {
         <div className="min-w-0">
           <span className="section-kicker">Área do aluno</span>
           <h1 className="mt-3 break-words text-3xl font-black tracking-tight text-foreground sm:text-4xl">Olá, {primeiroNome}</h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">Aqui está um resumo do seu progresso e dos próximos passos.</p>
+          <p className="mt-2 max-w-xl text-base leading-6 text-muted-foreground">Seu progresso e o próximo passo, sem rodeio.</p>
         </div>
         <div className="flex shrink-0 items-center">
           <DashboardPdfExport

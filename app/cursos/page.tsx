@@ -86,7 +86,7 @@ export default async function CursosPage() {
 
   return (
     <div className="w-full">
-      <section className="on-brand bg-[#0B1F3A] px-4 py-12 md:px-8 md:py-16 lg:px-16">
+      <section className="on-brand bg-[#0B1F3A] px-4 py-8 md:px-8 md:py-10 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <PageHeader
             kicker="Cursos · A1 ao B2"
@@ -94,7 +94,7 @@ export default async function CursosPage() {
             lede="Escolha objetivo e formato. Nível confirmado na experimental gratuita de cerca de 30 minutos."
           />
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link href="#formatos" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">Ver formatos e preços <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="#formatos" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">Ver cursos, formatos e preços <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link href="/teste-de-nivel" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/60 px-5 font-black text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Teste de nível gratuito</Link>
           </div>
           {cursos.length > 0 && (
@@ -105,72 +105,11 @@ export default async function CursosPage() {
         </div>
       </section>
 
-      <section className="border-b border-border bg-muted/60 px-4 py-10 dark:bg-background md:px-8 lg:px-16" aria-labelledby="objetivo-title">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">1 · Comece pelo objetivo</p>
-          <h2 id="objetivo-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Para onde você quer ir?</h2>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: BriefcaseBusiness, title: "Trabalho e entrevista", text: "Reuniões, mensagens e entrevista.", href: "/objetivos/trabalho-e-entrevista" },
-              { icon: Plane, title: "Viagem e conversação", text: "Conversar sem travar.", href: "/objetivos/viagem-e-conversacao" },
-              { icon: School, title: "Jovens e reforço", text: "Base para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
-              { icon: RefreshCcw, title: "Começar do zero", text: "Do A1 ao B2, passo a passo.", href: "/objetivos/comecar-do-zero" },
-            ].map(({ icon: Icon, title, text, href }) => (
-              <Link key={title} href={href} className="surface-card interactive-card group min-h-32 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <Icon className="text-primary dark:text-brand-300" size={24} aria-hidden="true" />
-                <span className="mt-3 flex items-start justify-between gap-3 font-black text-foreground group-hover:text-primary dark:group-hover:text-brand-300">{title}<ArrowRight className="mt-0.5 shrink-0" size={18} aria-hidden="true" /></span>
-                <span className="mt-1 block text-base leading-6 text-muted-foreground">{text}</span>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-8 grid gap-3 md:grid-cols-3" aria-label="Método ESA">
-            {[
-              { icon: Lightbulb, title: "Engage", text: "Tema ligado à sua realidade." },
-              { icon: BookOpen, title: "Study", text: "Vocabulário e gramática em contexto, com correção." },
-              { icon: Mic2, title: "Activate", text: "Fala e escrita em situações reais." },
-            ].map(({ icon: Icon, title, text }, index) => (
-              <div key={title} className="flex gap-3 rounded-lg border border-border bg-card p-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-black text-primary dark:text-brand-300">{index + 1}</span>
-                <span><span className="flex items-center gap-2 font-black text-foreground">{title}<Icon size={17} aria-hidden="true" className="text-primary dark:text-brand-300" /></span><span className="mt-1 block text-base leading-6 text-muted-foreground">{text}</span></span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="trilhas" className="scroll-mt-24 bg-white px-4 py-10 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">2 · Trilhas por nível</p>
-              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
-              <p className="mt-2 text-base text-muted-foreground">A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo.</p>
-            </div>
-            <span className="flex flex-wrap gap-x-5"><Link href="/niveis" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Entender os níveis</Link><Link href="/salvador" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Presencial em Salvador</Link></span>
-          </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { level: "A1", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
-              { level: "A2", title: "Autonomia básica", text: "Passado, planos e dia a dia." },
-              { level: "B1", title: "Conversação", text: "Opiniões, histórias e viagens." },
-              { level: "B2", title: "Confiança", text: "Argumentação e trabalho." },
-            ].map((item) => (
-              <article key={item.level} className="surface-card bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white">
-                <p className="text-3xl font-black text-primary dark:text-brand-300">{item.level}</p>
-                <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
-                <p className="mt-1 text-base leading-6 text-muted-foreground">{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Cursos */}
-      <section id="formatos" className="scroll-mt-24 border-t border-border bg-muted/60 px-4 py-10 dark:bg-background md:px-8 lg:px-16">
+      <section id="formatos" className="scroll-mt-24 border-t border-border bg-muted/60 px-4 py-8 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6">
-            <span className="section-kicker">{cursos.length > 0 ? "3 · Formatos, preços e catálogo" : "3 · Formatos e trilhas"}</span>
+            <span className="section-kicker">{cursos.length > 0 ? "Cursos, formatos e preços" : "Formatos e trilhas"}</span>
             <h2 className="mt-2 text-3xl font-black text-foreground md:text-4xl">
               Escolha como estudar
             </h2>
@@ -222,6 +161,67 @@ export default async function CursosPage() {
               wishlistCourseIds={Array.from(wishlistCourseIds)}
             />
           )}
+        </div>
+      </section>
+
+      <section className="border-b border-border bg-muted/60 px-4 py-8 dark:bg-background md:px-8 lg:px-16" aria-labelledby="objetivo-title">
+        <div className="mx-auto max-w-7xl">
+          <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Objetivo e método</p>
+          <h2 id="objetivo-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Para onde você quer ir?</h2>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: BriefcaseBusiness, title: "Trabalho e entrevista", text: "Reuniões, mensagens e entrevista.", href: "/objetivos/trabalho-e-entrevista" },
+              { icon: Plane, title: "Viagem e conversação", text: "Conversar sem travar.", href: "/objetivos/viagem-e-conversacao" },
+              { icon: School, title: "Jovens e reforço", text: "Base para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
+              { icon: RefreshCcw, title: "Começar do zero", text: "Do A1 ao B2, passo a passo.", href: "/objetivos/comecar-do-zero" },
+            ].map(({ icon: Icon, title, text, href }) => (
+              <Link key={title} href={href} className="surface-card interactive-card group min-h-28 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <Icon className="text-primary dark:text-brand-300" size={24} aria-hidden="true" />
+                <span className="mt-3 flex items-start justify-between gap-3 font-black text-foreground group-hover:text-primary dark:group-hover:text-brand-300">{title}<ArrowRight className="mt-0.5 shrink-0" size={18} aria-hidden="true" /></span>
+                <span className="mt-1 block text-base leading-6 text-muted-foreground">{text}</span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-8 grid gap-3 md:grid-cols-3" aria-label="Método ESA">
+            {[
+              { icon: Lightbulb, title: "Engage", text: "Tema ligado à sua realidade." },
+              { icon: BookOpen, title: "Study", text: "Vocabulário e gramática em contexto, com correção." },
+              { icon: Mic2, title: "Activate", text: "Fala e escrita em situações reais." },
+            ].map(({ icon: Icon, title, text }, index) => (
+              <div key={title} className="flex gap-3 rounded-lg border border-border bg-card p-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-black text-primary dark:text-brand-300">{index + 1}</span>
+                <span><span className="flex items-center gap-2 font-black text-foreground">{title}<Icon size={17} aria-hidden="true" className="text-primary dark:text-brand-300" /></span><span className="mt-1 block text-base leading-6 text-muted-foreground">{text}</span></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="trilhas" className="scroll-mt-24 bg-white px-4 py-8 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Níveis</p>
+              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
+              <p className="mt-2 text-base text-muted-foreground">A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo.</p>
+            </div>
+            <span className="flex flex-wrap gap-x-5"><Link href="/niveis" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Entender os níveis</Link><Link href="/salvador" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Presencial em Salvador</Link></span>
+          </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { level: "A1", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
+              { level: "A2", title: "Autonomia básica", text: "Passado, planos e dia a dia." },
+              { level: "B1", title: "Conversação", text: "Opiniões, histórias e viagens." },
+              { level: "B2", title: "Confiança", text: "Argumentação e trabalho." },
+            ].map((item) => (
+              <article key={item.level} className="surface-card bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white">
+                <p className="text-3xl font-black text-primary dark:text-brand-300">{item.level}</p>
+                <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
+                <p className="mt-1 text-base leading-6 text-muted-foreground">{item.text}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

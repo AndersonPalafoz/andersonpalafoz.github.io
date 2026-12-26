@@ -129,9 +129,9 @@ export default function MateriaisPage() {
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="public-hero relative px-4 py-10 sm:py-12 md:px-8 lg:px-16 border-b border-border dark:border-border">
+      <section className="public-hero relative px-4 py-6 sm:py-8 md:px-8 lg:px-16 border-b border-border dark:border-border">
         <div className="max-w-7xl mx-auto w-full">
-          <div className="space-y-6 max-w-3xl">
+          <div className="space-y-4 max-w-4xl">
             <PageHeader
               kicker="Meus materiais"
               title={
@@ -236,7 +236,7 @@ export default function MateriaisPage() {
       {vitrineFiltrada.length > 0 && <MateriaisVitrine items={vitrineFiltrada} />}
       {!filtroAtivo && <LearningImagePilot surfaces={["th", "sobrevivencia"]} />}
 
-      <section className="py-16 px-4 md:px-8 lg:px-16 bg-muted/60 dark:bg-background">
+      <section className="py-8 px-4 md:px-8 lg:px-16 bg-muted/60 dark:bg-background">
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-8">
             <h2 aria-live="polite" className="text-3xl font-bold text-[#0B1F3A] dark:text-foreground">

@@ -259,7 +259,7 @@ export default function AdminDashboardPage() {
     <div className="site-shell admin-dashboard-page py-4 sm:py-8">
       <div className="page-container min-w-0 space-y-6 sm:space-y-8">
         {/* Header Harmonizado com o Painel do Professor */}
-        <section className="dashboard-hero admin-dashboard-hero grid min-w-0 gap-5 rounded-lg p-4 sm:gap-6 sm:p-8 xl:grid-cols-[minmax(17rem,0.62fr)_minmax(0,1.38fr)] xl:items-start">
+        <section className="dashboard-hero admin-dashboard-hero grid min-w-0 gap-4 rounded-lg p-4 sm:p-6 xl:grid-cols-[minmax(15rem,0.5fr)_minmax(0,1.5fr)] xl:items-start">
           <div className="min-w-0 space-y-2">
             <div className="section-kicker">
               <ShieldCheck size={16} />
@@ -267,7 +267,7 @@ export default function AdminDashboardPage() {
             </div>
             <h1 className="max-w-full break-words text-[clamp(1.85rem,8.4vw,2.5rem)] font-black leading-[1.05] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-4xl">{primeiroNome ? `Olá, ${primeiroNome}` : `Painel do ${roleLabel(visibleRole)}`}</h1>
             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-              Painel do {roleLabel(visibleRole)} — {superadmin ? "pagamentos, pessoas, blog, materiais e todas as operações acadêmicas." : "pessoas, cursos, turmas, avaliações, certificados e moderação."}
+              {superadmin ? "Pagamentos, pessoas, blog, materiais e operações acadêmicas num lugar só." : "Pessoas, cursos, turmas, avaliações, certificados e moderação num lugar só."}
             </p>
           </div>
           <div className="relative z-[1] min-w-0">
@@ -275,14 +275,14 @@ export default function AdminDashboardPage() {
               <h2 className="text-base font-black uppercase tracking-[0.08em] text-foreground">Ações frequentes</h2>
               <span className="hidden text-base text-muted-foreground sm:block">Atalhos do dia a dia</span>
             </div>
-            <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-3">
+            <div className="mt-3 grid min-w-0 auto-rows-fr gap-4 md:grid-cols-3">
               {quickActionGroups.map((group) => (
-                <section key={group.title} aria-label={group.title} className="min-w-0">
+                <section key={group.title} aria-label={group.title} className="flex min-w-0 flex-col">
                   <h3 className="mb-2 flex items-center gap-2 text-base font-black text-[#0B1F3A] dark:text-blue-200">
                     <span aria-hidden="true" className="h-4 w-1 rounded-sm bg-[#B5121B]" />
                     {group.title}
                   </h3>
-                  <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                  <div className="flex-1 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                     {group.actions.map((action, index) => {
                       const Icon = action.icon;
                       return (
@@ -295,7 +295,7 @@ export default function AdminDashboardPage() {
                             <Icon size={20} strokeWidth={2.2} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block break-words text-base font-black leading-tight text-foreground">{action.label}</span>
+                            <span className="block break-normal text-base font-black leading-tight text-foreground [hyphens:none]">{action.label}</span>
                             <span className="mt-0.5 block break-words text-base leading-snug text-muted-foreground">{action.description}</span>
                           </span>
                           <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-[#B5121B]" />
