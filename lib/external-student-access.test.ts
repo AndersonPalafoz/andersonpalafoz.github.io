@@ -46,7 +46,7 @@ describe("external student access", () => {
     expect(read("app/api/admin/external-students/access/route.ts")).toContain('body.action === "resend"');
     // O reenvio individual na UI vivia no código morto da antiga página;
     // o atalho do admin aponta para a rota viva de alunos.
-    expect(read("app/admin/page.tsx")).toContain('href="/professor/turmas-externas/alunos"');
+    expect(read("app/admin/page.tsx")).toContain('href: "/professor/turmas-externas/alunos"');
     const firstAccess = read("app/primeiro-acesso/page.tsx");
     expect(firstAccess).toContain("requirements");
     expect(firstAccess).toContain("passwordIsStrong");
