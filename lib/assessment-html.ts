@@ -12,7 +12,7 @@ import type { Config } from "dompurify";
  * removido pelo DOMPurify.
  *
  * A MESMA configuração é usada nos dois lados (defesa em profundidade):
- * - servidor: `lib/sanitize-assessment-html.ts` (isomorphic-dompurify),
+ * - servidor: `lib/sanitize-assessment-html.ts` (sanitize-html, sem jsdom),
  *   antes de salvar em `app/api/admin/activities/route.ts`;
  * - cliente: `dompurify` direto em `app/admin/avaliacoes/page.tsx`,
  *   antes de renderizar com `dangerouslySetInnerHTML`.
