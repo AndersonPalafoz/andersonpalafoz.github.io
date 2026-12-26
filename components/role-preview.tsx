@@ -184,7 +184,7 @@ export function RolePreviewToolbar() {
             <span role="status">Vendo como {PREVIEW_LABEL[previewRole]} {formatPreviewElapsed(startedAt, now)} — até sair manualmente</span>
             <ChevronDown size={18} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />
           </summary>
-          <p className="px-1 pb-1 text-base leading-snug text-white/80">Este modo fica ativo até você voltar manualmente para Superadmin; ele é renovado automaticamente enquanto sua sessão estiver ativa. {previewRole === "student" ? "Somente leitura — nenhuma ação é feita em nome do aluno e a entrada/saída fica registrada." : "Sua sessão e as permissões reais permanecem inalteradas."}</p>
+          <p className="px-1 pb-1 text-base leading-snug text-white/80">Este modo fica ativo até você voltar manualmente para Superadmin; ele é renovado automaticamente enquanto sua sessão estiver ativa. {previewRole === "student" ? "Aluno: somente leitura — nenhuma ação é feita em nome do aluno e a entrada/saída fica registrada." : "Sua sessão e as permissões reais permanecem inalteradas."}</p>
         </details>
       )}
       {error && <p className="mt-1 px-1 text-base leading-snug text-amber-200" role="alert">{error}</p>}
