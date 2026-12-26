@@ -125,7 +125,7 @@ export default async function BlogArticlePage({
               Agende a experimental gratuita de cerca de 30 minutos — sem compromisso de fechar pacote.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/contato#experimental" className="btn-primary inline-flex min-h-12 items-center justify-center px-6 text-base">
+              <Link href="/aula-experimental" className="btn-primary inline-flex min-h-12 items-center justify-center px-6 text-base">
                 Agendar experimental
               </Link>
               <Link href="/materiais" className="btn-secondary inline-flex min-h-12 items-center justify-center px-6 text-base">

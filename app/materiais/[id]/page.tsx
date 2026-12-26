@@ -134,7 +134,7 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
                 <iframe
 src={previewUrl}
           title={`Visualização de ${material.title}`}
-                  className="h-[min(70vh,720px)] w-full bg-white dark:bg-card"
+                  className="h-[min(70vh,720px)] w-full bg-muted dark:bg-card"
                   loading="lazy"
                 />
               </section>
@@ -161,7 +161,7 @@ src={previewUrl}
               <h2 id="material-next-step" className="text-xl font-bold text-[#0B1F3A] dark:text-foreground">Quer usar este material com acompanhamento?</h2>
               <p className="mt-2 text-base leading-7 text-muted-foreground">Na aula experimental gratuita online, de cerca de 30 minutos, eu confirmo seu nível em conversa e indico por onde continuar — sem compromisso de matrícula.</p>
               <div className="mt-4 flex flex-wrap gap-3">
-                <Link href="/contato#experimental" className="btn-primary inline-flex min-h-12 items-center justify-center">Montar mensagem da experimental</Link>
+                <Link href="/aula-experimental" className="btn-primary inline-flex min-h-12 items-center justify-center">Montar mensagem da experimental</Link>
                 <Link href="/teste-de-nivel" className="btn-secondary inline-flex min-h-12 items-center justify-center">Fazer o teste de nível gratuito</Link>
               </div>
             </section>

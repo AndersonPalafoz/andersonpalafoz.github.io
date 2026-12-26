@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const faqPage = readFileSync(new URL("./faq/page.tsx", import.meta.url), "utf8");
+const faqBrowser = readFileSync(new URL("../components/faq-browser.tsx", import.meta.url), "utf8");
 const privacyPage = readFileSync(new URL("./politica-privacidade/page.tsx", import.meta.url), "utf8");
 const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url), "utf8");
 
@@ -10,7 +11,10 @@ describe("public legal and support routes", () => {
     expect(faqPage).toContain('title: "Perguntas frequentes sobre aulas de inglês | Anderson Palafoz"');
     expect(faqPage).toContain("Perguntas frequentes");
     expect(faqPage).toContain('href="/contato"');
-    expect(faqPage).toContain("<details");
+    expect(faqPage).toContain("<FaqBrowser");
+    expect(faqBrowser).toContain("<details");
+    expect(faqBrowser).toContain("Buscar uma dúvida");
+    expect(faqBrowser).toContain("Categorias de perguntas");
   });
 
   it("provides a privacy policy with a contact link", () => {

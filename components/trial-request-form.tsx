@@ -70,17 +70,11 @@ export function TrialRequestForm() {
 
   return (
     <div className="surface-card p-6 sm:p-8 lg:p-10">
-      <div className="mb-8">
+      <div className="mb-7">
         <p className="section-kicker mb-2">Aula experimental gratuita</p>
-        <h2 className="text-3xl font-bold text-foreground dark:text-foreground">
-          Monte sua mensagem em menos de um minuto
-        </h2>
-        <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">
-          A experimental é sempre online e dura cerca de 30 minutos — o formato
-          abaixo é o que você quer depois dela. Escolha objetivo e preferências,
-          confira a prévia e o WhatsApp abre com a mensagem pronta para você
-          revisar antes de enviar. Nenhum horário fica prometido aqui: eu confirmo
-          a disponibilidade na conversa.
+        <h2 className="text-3xl font-bold text-foreground dark:text-foreground">Monte a mensagem</h2>
+        <p className="mt-2 text-base leading-7 text-muted-foreground">
+          Sempre online, cerca de 30 minutos. Você revisa no WhatsApp antes de enviar.
         </p>
       </div>
 
@@ -153,6 +147,12 @@ export function TrialRequestForm() {
           </div>
         </div>
 
+        <details className="filter-details rounded-lg border border-border p-3">
+          <summary>
+            <span>Preferência de dia e horário <span className="font-semibold text-muted-foreground">(opcional)</span></span>
+            <span className="filter-chevron text-primary dark:text-brand-300" aria-hidden="true">⌄</span>
+          </summary>
+          <div className="space-y-6 px-2 pb-2 pt-4">
         <fieldset aria-describedby="trial-days-hint">
           <legend className="mb-3 text-base font-semibold text-foreground dark:text-foreground">
             Dias preferidos <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -208,18 +208,25 @@ export function TrialRequestForm() {
           </div>
         </fieldset>
 
-        <div className="rounded-lg border border-[#0B1F3A]/20 bg-[#0B1F3A]/[0.04] p-4 dark:border-border dark:bg-background">
-          <p className="text-base font-bold text-[#0B1F3A] dark:text-foreground">Prévia da mensagem</p>
-          <p id="trial-preview-note" className="mt-1 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
-            É exatamente isto que abre no WhatsApp. Nada é enviado antes de você apertar enviar lá.
-          </p>
-          <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-white p-4 font-sans text-base leading-7 text-foreground dark:bg-card dark:text-foreground">{message}</pre>
-        </div>
+          </div>
+        </details>
 
+        <details className="filter-details rounded-lg border border-[#0B1F3A]/20 p-3 dark:border-border">
+          <summary>
+            <span>Prévia da mensagem</span>
+            <span className="filter-chevron text-primary dark:text-brand-300" aria-hidden="true">⌄</span>
+          </summary>
+          <div className="px-2 pb-2 pt-2">
+            <p id="trial-preview-note" className="text-base leading-6 text-muted-foreground">
+              É exatamente isto que abre no WhatsApp. Nada é enviado antes de você apertar enviar lá.
+            </p>
+            <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-white p-4 font-sans text-base leading-7 text-foreground dark:bg-card dark:text-foreground">{message}</pre>
+          </div>
+        </details>
         <div className="flex flex-col gap-3 border-t border-border pt-6 dark:border-border sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
             <CalendarCheck2 className="mt-0.5 shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" />
-            Nenhum horário é reservado automaticamente: eu confirmo a disponibilidade no WhatsApp, fora de terças e sábados.
+            Nenhum horário é reservado automaticamente. Eu confirmo no WhatsApp.
           </p>
           <a
             href={whatsappUrl}
