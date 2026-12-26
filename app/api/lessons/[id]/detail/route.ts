@@ -14,6 +14,7 @@ import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
 import { stripListeningSecretsFromMetadata } from "@/lib/listening-task";
 import { previewStudentUser } from "@/lib/role-preview-server";
 import { activityVisibleToStudent } from "@/lib/task-metadata";
+import { isPendingHumanReplacement } from "@/lib/midia-humana";
 
 // Áudio inválido/expirado degrada para null: nunca derruba a aula inteira
 // (progresso, ESA, materiais e atividades continuam carregando).
@@ -170,8 +171,17 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         })
       : [];
 
+    // Áudio/vídeo sintético aguardando gravação humana (Ana/Carlos da
+    // Gramática A2, decisão de Anderson em 26/12/2026): fora da visão do
+    // aluno até o arquivo humano substituir o mesmo objectPath. Admin
+    // continua vendo para comparar e substituir. O TTS do aparelho não
+    // entra no lugar: seria trocar uma voz sintética por outra.
+    const pendingHumanAudio = isPendingHumanReplacement(lesson.audioUrl);
+    const pendingHumanVideo = isPendingHumanReplacement(lesson.videoUrl);
+    const hidePendingHuman = !isAdminUser;
+
     return NextResponse.json({
-      lesson: { ...lesson, audioUrl: parseCourseMediaRef(lesson.audioUrl) ? await signedCourseMedia(lesson.audioUrl) : await signedLessonAudio(lesson.audioUrl), videoUrl: await signedCourseMedia(lesson.videoUrl), content: getLessonBody(lesson.content), pedagogy: getLessonPedagogy(lesson.content) },
+      lesson: { ...lesson, audioUrl: pendingHumanAudio && hidePendingHuman ? null : parseCourseMediaRef(lesson.audioUrl) ? await signedCourseMedia(lesson.audioUrl) : await signedLessonAudio(lesson.audioUrl), videoUrl: pendingHumanVideo && hidePendingHuman ? null : await signedCourseMedia(lesson.videoUrl), content: getLessonBody(lesson.content), pedagogy: getLessonPedagogy(lesson.content) },
       module: lessonModule,
       course: {
         id: course.id, title: course.title, description: course.description,
@@ -201,7 +211,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         metadata: stripReadingAnswersFromMetadata(
           stripListeningSecretsFromMetadata(
             activity.metadata as Record<string, unknown> | null,
-            { exposeTtsText: !lesson.audioUrl && !course.audioUrl },
+            { exposeTtsText: !lesson.audioUrl && !course.audioUrl && !pendingHumanAudio },
           ),
         ),
       })),
