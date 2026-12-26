@@ -58,17 +58,18 @@ describe("vitrine de materiais (B1/B2)", () => {
 
   it("página de materiais mostra categorias da vitrine mesmo sem banco", () => {
     const page = read("app/materiais/page.tsx");
-    expect(page).toContain("CATEGORIAS_MATERIAIS_VITRINE");
-    expect(page).toContain("...CATEGORIAS_MATERIAIS_VITRINE, ...facets.categories");
+    expect(page).toContain("categoriasMateriaisVitrine(vitrineItems)");
+    expect(page).toContain("mesclarCatalogoComBanco(vitrineBanco)");
     const vitrine = read("components/materiais-vitrine.tsx");
     expect(vitrine).toContain("guias de gramática em PDF");
     expect(vitrine).toContain("{m.categoria} · {m.nivel}");
   });
 
-  it("professor/admin veem a vitrine como fonte distinta da biblioteca", () => {
+  it("professor/admin veem a vitrine na mesma fonte da biblioteca, item a item", () => {
     const manager = read("components/materials-manager.tsx");
     expect(manager).toContain("Vitrine pública de materiais ({TOTAL_MATERIAIS_VITRINE} itens)");
-    expect(manager).toContain("não vêm da biblioteca do banco abaixo");
+    expect(manager).toContain("No banco — editável na biblioteca abaixo");
+    expect(manager).toContain("Só no catálogo do site");
     expect(manager).toContain("Ver na vitrine");
     // Pago na vitrine não ganha href direto no painel (só página/preview superadmin).
     expect(manager).not.toContain("item.href");
@@ -76,7 +77,7 @@ describe("vitrine de materiais (B1/B2)", () => {
 
   it("página de materiais filtra a vitrine em vez de escondê-la", () => {
     const page = read("app/materiais/page.tsx");
-    expect(page).toContain("filtrarMateriaisVitrine({ search: searchQuery, level: selectedLevel, category: selectedCategory })");
+    expect(page).toContain("filtrarMateriaisVitrine({ search: searchQuery, level: selectedLevel, category: selectedCategory }, vitrineItems)");
     expect(page).toContain("<MateriaisVitrine items={vitrineFiltrada} />");
     expect(page).not.toContain("{!filtroAtivo && <MateriaisVitrine />}");
   });
