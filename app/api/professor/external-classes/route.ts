@@ -18,6 +18,8 @@ import {
 import { eq, desc, and, or, isNull, isNotNull, inArray, sql } from "drizzle-orm";
 import { normalizeGradeInput } from "@/lib/course-grading";
 import { validateCourseOfferDuration } from "@/lib/course-offer-duration";
+import { EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE, getExcusedAttendancePolicies, getExcusedAttendancePolicy, setExcusedAttendancePolicy } from "@/lib/attendance-policy-server";
+import { DEFAULT_EXCUSED_ATTENDANCE_POLICY, isExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 type ExternalClassesDbError = Error & {
   code?: string;
@@ -150,6 +152,7 @@ export async function GET(request: NextRequest) {
         .orderBy(users.name)
       : [];
     
+    const classPolicies = await getExcusedAttendancePolicies("externalClass", classIds);
     const result = [];
     for (const cls of classes) {
       const students = await db.select().from(externalStudents).where(eq(externalStudents.externalClassId, cls.id));
@@ -216,6 +219,7 @@ export async function GET(request: NextRequest) {
 
       result.push({
         ...cls,
+        excusedAttendancePolicy: classPolicies.get(cls.id) ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY,
         offerId: offersByExternalClassId.get(cls.id)?.id ?? null,
         students: studentsWithAccess,
         assignedTeachers: assignmentsByClass.get(cls.id) ?? [],
@@ -310,6 +314,7 @@ export async function POST(request: NextRequest) {
       startDate,
       endDate,
       maxAbsencePercent,
+      excusedAttendancePolicy,
       hasUnits,
       unitCount,
       gradingScope,
@@ -368,6 +373,10 @@ export async function POST(request: NextRequest) {
 
     if (studentNotes !== undefined && studentNotes !== null && (typeof studentNotes !== "string" || studentNotes.length > MAX_STUDENT_NOTES_LENGTH)) {
       return NextResponse.json({ error: `As anotações do professor devem ter no máximo ${MAX_STUDENT_NOTES_LENGTH} caracteres.` }, { status: 400 });
+    }
+
+    if (excusedAttendancePolicy !== undefined && !isExcusedAttendancePolicy(excusedAttendancePolicy)) {
+      return NextResponse.json({ error: "Regra da justificada inválida: use absence (conta como falta) ou neutral (neutra)." }, { status: 400 });
     }
 
     if (action === "setTeacherAssignments") {
@@ -436,7 +445,13 @@ export async function POST(request: NextRequest) {
         monitors: monitors ? monitors.trim() : null,
       }).returning();
 
-      return NextResponse.json({ success: true, classItem: inserted[0] });
+      let savedPolicy = DEFAULT_EXCUSED_ATTENDANCE_POLICY;
+      if (excusedAttendancePolicy !== undefined) {
+        const saved = await setExcusedAttendancePolicy("externalClass", inserted[0].id, excusedAttendancePolicy);
+        if (!saved.saved) return NextResponse.json({ error: saved.reason === "migration-pending" ? `Turma criada, mas a regra da justificada não foi gravada. ${EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE}` : "Turma criada, mas a regra da justificada não foi gravada.", classItem: { ...inserted[0], excusedAttendancePolicy: savedPolicy } }, { status: 503 });
+        savedPolicy = excusedAttendancePolicy;
+      }
+      return NextResponse.json({ success: true, classItem: { ...inserted[0], excusedAttendancePolicy: savedPolicy } });
     }
 
     if (action === "updateClass") {
@@ -496,7 +511,13 @@ export async function POST(request: NextRequest) {
         .where(eq(externalClasses.id, Number(classId)))
         .returning();
 
-      return NextResponse.json({ success: true, classItem: updated[0] });
+      let savedPolicy = await getExcusedAttendancePolicy("externalClass", Number(classId));
+      if (excusedAttendancePolicy !== undefined) {
+        const saved = await setExcusedAttendancePolicy("externalClass", Number(classId), excusedAttendancePolicy);
+        if (!saved.saved) return NextResponse.json({ error: saved.reason === "migration-pending" ? EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE : "Turma salva, mas a regra da justificada não foi gravada.", classItem: { ...updated[0], excusedAttendancePolicy: savedPolicy } }, { status: 503 });
+        savedPolicy = excusedAttendancePolicy;
+      }
+      return NextResponse.json({ success: true, classItem: { ...updated[0], excusedAttendancePolicy: savedPolicy } });
     }
 
     if (action === "duplicateClass") {
@@ -533,7 +554,9 @@ export async function POST(request: NextRequest) {
         instructorName: existing.instructorName,
         monitors: existing.monitors,
       }).returning();
-      return NextResponse.json({ success: true, classItem: duplicated, copiedStudents: 0 });
+      const copiedPolicy = await getExcusedAttendancePolicy("externalClass", existing.id);
+      if (copiedPolicy !== DEFAULT_EXCUSED_ATTENDANCE_POLICY) await setExcusedAttendancePolicy("externalClass", duplicated.id, copiedPolicy);
+      return NextResponse.json({ success: true, classItem: { ...duplicated, excusedAttendancePolicy: copiedPolicy }, copiedStudents: 0 });
     }
 
     if (action === "addStudent") {
