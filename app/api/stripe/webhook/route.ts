@@ -21,6 +21,7 @@ import {
   validateLocalCoupon,
   type CouponDiscount,
 } from "@/lib/stripe-coupons";
+import { decodeCartMetadata } from "@/lib/cart";
 
 export const runtime = "nodejs";
 
@@ -170,10 +171,12 @@ export async function POST(request: Request) {
       const offerId = session.metadata?.offer_id ? Number(session.metadata.offer_id) : null;
       const hasCourse = courseId !== null && Number.isInteger(courseId) && courseId > 0;
       const hasMaterial = materialId !== null && Number.isInteger(materialId) && materialId > 0;
+      const cartItems = decodeCartMetadata(session.metadata?.cart_items);
+      const purchaseItems = cartItems.length ? cartItems : hasCourse && courseId ? [{kind:"course" as const,id:courseId,offerId}] : hasMaterial && materialId ? [{kind:"material" as const,id:materialId,offerId:null}] : [];
 
       if (
         !Number.isInteger(userId) || userId <= 0 ||
-        (hasCourse === hasMaterial) ||
+        purchaseItems.length === 0 ||
         (offerId !== null && (!Number.isInteger(offerId) || offerId <= 0))
       ) {
         // Payment Link não carrega metadados do site: registrar + alertar e
@@ -237,28 +240,15 @@ export async function POST(request: Request) {
           422,
         );
       }
-      if (lineItems.data.length !== 1) {
-        console.error("[Stripe Webhook] número de itens inesperado na sessão", { eventId: event.id, sessionId: session.id, itemCount: lineItems.data.length });
-        return errorResponse(
-          "STRIPE_AMOUNT_MISMATCH",
-          "O pagamento foi recebido, mas os itens da compra divergem do esperado.",
-          422,
-        );
+      if (lineItems.data.length !== purchaseItems.length) {
+        console.error("[Stripe Webhook] número de itens inesperado na sessão", { eventId: event.id, sessionId: session.id, itemCount: lineItems.data.length, expectedItemCount: purchaseItems.length });
+        return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas os itens da compra divergem do esperado.", 422);
       }
-      const [lineItem] = lineItems.data;
-      if (
-        lineItem.quantity !== 1 ||
-        lineItem.currency !== EXPECTED_CURRENCY ||
-        lineItem.amount_subtotal !== session.amount_subtotal ||
-        lineItem.amount_discount !== amountDiscount ||
-        lineItem.amount_total !== session.amount_total
-      ) {
-        console.error("[Stripe Webhook] quantidade, moeda ou valores dos itens divergentes", { eventId: event.id, sessionId: session.id, quantity: lineItem.quantity, currency: lineItem.currency, itemSubtotal: lineItem.amount_subtotal, itemDiscount: lineItem.amount_discount, itemTotal: lineItem.amount_total, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
-        return errorResponse(
-          "STRIPE_AMOUNT_MISMATCH",
-          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
-          422,
-        );
+      const lineItem = lineItems.data[0];
+      const sumItems = (field: "amount_subtotal"|"amount_discount"|"amount_total") => lineItems.data.reduce((sum,item)=>sum+(item[field]||0),0);
+      if (lineItems.data.some(item=>item.quantity!==1||item.currency!==EXPECTED_CURRENCY) || sumItems("amount_subtotal")!==session.amount_subtotal || sumItems("amount_discount")!==amountDiscount || sumItems("amount_total")!==session.amount_total) {
+        console.error("[Stripe Webhook] quantidade, moeda ou valores dos itens divergentes", { eventId: event.id, sessionId: session.id, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
+        return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.", 422);
       }
 
       // Subtotal esperado: metadados gravados pelo checkout
@@ -271,7 +261,7 @@ export async function POST(request: Request) {
       if (
         (session.metadata?.expected_currency !== undefined && session.metadata.expected_currency !== EXPECTED_CURRENCY) ||
         (metadataSubtotal !== null && (!Number.isInteger(metadataSubtotal) || metadataSubtotal <= 0)) ||
-        (metadataSubtotal !== null && unitAmount !== null && metadataSubtotal !== unitAmount)
+        (metadataSubtotal !== null && purchaseItems.length === 1 && unitAmount !== null && metadataSubtotal !== unitAmount)
       ) {
         console.error("[Stripe Webhook] subtotal esperado divergente", { eventId: event.id, sessionId: session.id, metadataSubtotal, unitAmount });
         return errorResponse(
@@ -398,96 +388,29 @@ export async function POST(request: Request) {
         }
       }
 
-      if (hasCourse && courseId !== null) {
-        const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-        if (!course || course.deletedAt) {
-          console.error("[Stripe Webhook] curso dos metadados não encontrado", { eventId: event.id, sessionId: session.id, courseId });
-          return errorResponse(
-            "STRIPE_METADATA_INVALID",
-            "O pagamento foi recebido, mas o curso da compra não foi encontrado.",
-            422,
-          );
-        }
-        // O preço cobrado precisa ser o preço configurado do curso: o line
-        // item tem que referenciar o stripePriceId armazenado. Sem ele não
-        // há como conferir o preço — recusar em vez de conceder às cegas.
-        const chargedPriceId = priceIdOf(lineItem.price);
-        if (!course.stripePriceId || chargedPriceId !== course.stripePriceId) {
-          console.error("[Stripe Webhook] preço cobrado diverge do preço configurado do curso", { eventId: event.id, sessionId: session.id, courseId, chargedPriceId, expectedPriceId: course.stripePriceId });
-          return errorResponse(
-            "STRIPE_AMOUNT_MISMATCH",
-            "O pagamento foi recebido, mas o preço cobrado diverge do preço do curso.",
-            422,
-          );
-        }
-
-        if (offerId !== null) {
-          const offer = await db.query.courseOffers.findFirst({
-            where: and(eq(courseOffers.id, offerId), eq(courseOffers.courseId, course.id)),
-          });
-          if (!offer || offer.deletedAt) {
-            console.error("[Stripe Webhook] oferta dos metadados não encontrada", { eventId: event.id, sessionId: session.id, courseId, offerId });
-            return errorResponse(
-              "STRIPE_METADATA_INVALID",
-              "O pagamento foi recebido, mas a oferta da compra não foi encontrada.",
-              422,
-            );
+      for (const purchaseItem of purchaseItems) {
+        if (purchaseItem.kind === "course") {
+          const itemCourseId = purchaseItem.id; const itemOfferId = purchaseItem.offerId;
+          const course = await db.query.courses.findFirst({ where: eq(courses.id, itemCourseId) });
+          if (!course || course.deletedAt) return errorResponse("STRIPE_METADATA_INVALID", "O pagamento foi recebido, mas o curso da compra não foi encontrado.", 422);
+          if (!course.stripePriceId || !lineItems.data.some(item=>priceIdOf(item.price)===course.stripePriceId)) return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas o preço cobrado diverge do preço do curso.", 422);
+          if (itemOfferId !== null) {
+            const offer = await db.query.courseOffers.findFirst({ where: and(eq(courseOffers.id, itemOfferId), eq(courseOffers.courseId, course.id)) });
+            if (!offer || offer.deletedAt) return errorResponse("STRIPE_METADATA_INVALID", "O pagamento foi recebido, mas a oferta da compra não foi encontrada.", 422);
+            if (offer.sourceExternalClassId !== null && user.role !== "admin" && !isSuperAdminRole(user.role)) return errorResponse("STRIPE_OFFER_RESTRICTED", "O pagamento foi recebido, mas turmas externas não aceitam autoinscrição. O caso será revisado manualmente.", 422);
           }
-          // Defesa em profundidade da restrição de turma externa: mesmo que a
-          // sessão tenha sido criada antes da checagem no checkout, um
-          // usuário sem privilégio não entra na turma externa pelo webhook.
-          if (offer.sourceExternalClassId !== null && user.role !== "admin" && !isSuperAdminRole(user.role)) {
-            console.error("[Stripe Webhook] compra de oferta de turma externa por usuário sem privilégio", { eventId: event.id, sessionId: session.id, userId, offerId });
-            return errorResponse(
-              "STRIPE_OFFER_RESTRICTED",
-              "O pagamento foi recebido, mas turmas externas não aceitam autoinscrição. O caso será revisado manualmente.",
-              422,
-            );
-          }
+          await fulfillCoursePurchase({ userId, courseId: itemCourseId, offerId: itemOfferId, stripeCheckoutSessionId: purchaseItems.length>1 ? `${session.id}#c${itemCourseId}` : session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id, stripeCustomerId });
+        } else {
+          const itemMaterialId = purchaseItem.id;
+          const material = await db.query.materials.findFirst({ where: eq(materials.id, itemMaterialId) });
+          if (!material || material.deletedAt) return errorResponse("STRIPE_METADATA_INVALID", "O pagamento foi recebido, mas o material da compra não foi encontrado.", 422);
+          if (!material.stripePriceId || !lineItems.data.some(item=>priceIdOf(item.price)===material.stripePriceId)) return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas o valor cobrado diverge do preço do material.", 422);
+          await fulfillMaterialPurchase({ userId, materialId: itemMaterialId, stripeCheckoutSessionId: session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id, stripeCustomerId });
         }
-
-        await fulfillCoursePurchase({
-          userId,
-          courseId,
-          offerId,
-          stripeCheckoutSessionId: session.id,
-          stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
-          stripeCustomerId,
-        });
-      } else if (hasMaterial && materialId !== null) {
-        const material = await db.query.materials.findFirst({ where: eq(materials.id, materialId) });
-        if (!material || material.deletedAt) {
-          console.error("[Stripe Webhook] material dos metadados não encontrado", { eventId: event.id, sessionId: session.id, materialId });
-          return errorResponse(
-            "STRIPE_METADATA_INVALID",
-            "O pagamento foi recebido, mas o material da compra não foi encontrado.",
-            422,
-          );
-        }
-        // O preço cobrado precisa ser o preço configurado do material: o
-        // line item tem que referenciar o stripePriceId armazenado, criado
-        // a partir do preço cadastrado daquele material — mesmo padrão dos
-        // cursos. Sem ele não há como conferir o preço — recusar em vez de
-        // conceder às cegas. O total pago pode ser menor que o preço cheio
-        // quando há cupom; o desconto é calculado pelo próprio Stripe e o
-        // total já foi conferido acima contra a soma dos itens.
-        const chargedPriceId = priceIdOf(lineItem.price);
-        if (!material.stripePriceId || chargedPriceId !== material.stripePriceId) {
-          console.error("[Stripe Webhook] preço cobrado diverge do preço configurado do material", { eventId: event.id, sessionId: session.id, materialId, chargedPriceId, expectedPriceId: material.stripePriceId });
-          return errorResponse(
-            "STRIPE_AMOUNT_MISMATCH",
-            "O pagamento foi recebido, mas o valor cobrado diverge do preço do material.",
-            422,
-          );
-        }
-
-        await fulfillMaterialPurchase({
-          userId,
-          materialId,
-          stripeCheckoutSessionId: session.id,
-          stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
-          stripeCustomerId,
-        });
+      }
+      if (session.metadata?.contract_accepted_at) {
+        const already = await db.query.adminAuditLogs.findFirst({ where: and(eq(adminAuditLogs.action, "contract_accepted"), ilike(adminAuditLogs.details, `%${session.id}%`)) });
+        if (!already) await db.insert(adminAuditLogs).values({ adminEmail: user.email || SUPER_ADMIN_EMAIL, action: "contract_accepted", targetName: user.name, targetEmail: user.email, details: `Contrato aceito pelo aluno | sessão ${session.id} | versão ${session.metadata.contract_version || ""} | aceito em ${session.metadata.contract_accepted_at} | itens ${purchaseItems.map(i=>`${i.kind}:${i.id}`).join(",")}` });
       }
     }
 
@@ -511,10 +434,12 @@ export async function POST(request: Request) {
           const offerId = checkoutSession.metadata?.offer_id
             ? Number(checkoutSession.metadata.offer_id)
             : null;
+          const cartOfferIds = decodeCartMetadata(checkoutSession.metadata?.cart_items).map(i=>i.offerId).filter((v): v is number => !!v);
           await revokeStripePurchaseAccess({
             stripeCheckoutSessionId: checkoutSession.id,
             stripePaymentIntentId: paymentIntentId,
             offerId: offerId && Number.isInteger(offerId) && offerId > 0 ? offerId : null,
+            offerIds: cartOfferIds,
             eventType: event.type,
           });
         }

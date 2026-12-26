@@ -452,6 +452,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
               courseId={course.id}
               isFree={courseFree}
               price={course.price}
+              courseTitle={course.title}
               resumeLessonId={resumeLesson?.lesson.id ?? null}
               offerId={offerId}
               offers={offers.map((offer) => ({

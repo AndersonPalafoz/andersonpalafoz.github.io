@@ -15,6 +15,7 @@ import { materialDownloadPath } from "@/lib/material-download-token";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { EmptyState } from "@/components/empty-state";
 import { parseNumericRouteId } from "@/lib/route-id";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 
 export async function generateMetadata({
   params,
@@ -148,6 +149,7 @@ src={previewUrl}
             <div className="flex flex-wrap items-center gap-3">
               {!isAuthenticated && <MaterialLoginLock materialId={material.id} />}
               <MaterialProgressButton materialId={material.id} />
+              {Number(material.price || 0) > 0 && material.audience !== "professor" && !canAccessMaterial && <AddToCartButton item={{kind:"material",id:material.id,title:material.title,priceCents:Math.round(Number(material.price)*100),detail:`${material.category} · ${material.level}`}} />}
               {canAccessMaterial ? (
                 <DownloadMaterialButton materialId={material.id} />
               ) : (

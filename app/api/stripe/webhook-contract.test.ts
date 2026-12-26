@@ -20,7 +20,9 @@ describe("Stripe webhook contract", () => {
 
   it("validates a material payment against that material's stored price id", () => {
     expect(source).toContain("material.stripePriceId");
-    expect(source).toContain("chargedPriceId !== material.stripePriceId");
+    expect(source).toContain("priceIdOf(item.price)===material.stripePriceId");
+    expect(source).toContain("purchaseItems");
+    expect(source).toContain("contract_accepted");
     expect(source).not.toContain("MATERIAL_CHECKOUT_PRICE_CENTS");
   });
 });
