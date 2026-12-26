@@ -24,6 +24,21 @@ describe("visualização segura e feedback operacional", () => {
     expect(adminDashboard).toContain('previewRole === "professor"');
   });
 
+  it("persiste até a saída manual, renova o cookie e avisa o tempo", () => {
+    // Servidor primeiro: falha não troca a interface nem é ignorada.
+    expect(preview).toContain("postPreview(role)");
+    expect(preview).toContain("O papel atual foi mantido");
+    // Renovação ao abrir, voltar à aba, reconectar e periodicamente.
+    expect(preview).toContain("ROLE_PREVIEW_REFRESH_MS");
+    expect(preview).toContain("visibilitychange");
+    expect(preview).toContain('window.addEventListener("online", sync)');
+    // Nunca ressuscita papel encerrado em outra aba.
+    expect(preview).toContain("nunca ressuscitar");
+    // Aviso de tempo e de permanência até sair manualmente.
+    expect(preview).toContain("formatPreviewElapsed");
+    expect(preview).toContain("fica ativo até você voltar manualmente para Superadmin");
+  });
+
   it("fornece confirmação persistente para ações destrutivas de turmas", () => {
     // O feedback de atribuições vivia no código morto da antiga página.
     expect(externalManager).toContain("pendingAction");
