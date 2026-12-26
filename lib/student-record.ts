@@ -280,7 +280,7 @@ export function paymentSummary(input: {
       ...base,
       statusLabel: fulfilled.length ? "Pagamento confirmado registrado" : "Sem pagamento confirmado registrado",
       detail: (total
-        ? `Saldo pelas presenças registradas nesta oferta: ${used} de ${total} aulas usadas. Validade de 6 meses.`
+        ? `Saldo pelas presenças registradas nesta oferta: ${used} de ${total} aulas usadas. Validade conforme o pacote: 4 aulas em 90 dias; 8 aulas em 180 dias, sem perda total do saldo.`
         : "Tamanho do pacote não identificado no nome da oferta/curso (esperado 4 ou 8 aulas); saldo não calculado para não inventar número.") + manualDetail,
       packageTotal: total,
       packageUsed: total ? used : null,
