@@ -15,7 +15,7 @@ describe("course contexts", () => {
     const byId = Object.fromEntries(COURSE_CONTEXTS.map((c) => [c.id, c]));
     expect(byId["individual-online"].priceLabel).toBe("R$ 75/h");
     expect(byId["presencial-residencia"].priceLabel).toBe("R$ 100/h");
-    expect(byId["turma-online"].priceLabel).toBe("R$ 450/mês");
+    expect(byId["turma-online"].priceLabel).toBe("R$ 450/aluno/mês");
     for (const c of COURSE_CONTEXTS.filter((c) => c.context === "institucional")) {
       expect(c.priceLabel).toBeNull();
       expect(c.enrollmentOpen).toBe(false);

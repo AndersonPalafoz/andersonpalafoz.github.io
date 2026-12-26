@@ -3,7 +3,7 @@ import { Home, MonitorSmartphone, Users } from "lucide-react";
 const FORMATS = [
   { icon: MonitorSmartphone, title: "Individual online", text: "Aula de 1 hora só para você, de onde estiver. R$ 75/hora, com pacotes." },
   { icon: Home, title: "Individual presencial", text: "Na residência do aluno, em Salvador. R$ 100/hora; bairro e deslocamento confirmados antes de fechar." },
-  { icon: Users, title: "Turma online", text: "Só online, de 4 a 8 alunos, com 2 aulas por semana. R$ 450/mês; dias e horário confirmados antes da matrícula." },
+  { icon: Users, title: "Turma online", text: "Só online, de 4 a 8 alunos, com 2 aulas por semana. R$ 450 por aluno/mês (cerca de 8h/mês = R$ 56,25/hora); dias e horário confirmados antes da matrícula." },
 ];
 
 export function CourseTypeLegend() {

@@ -24,7 +24,7 @@ const sections: Section[] = [
   {
     title: "2. Aulas e formatos",
     paragraphs: [
-      "As aulas vão do A1 ao B2, com duração padrão de 1 hora. Formatos: individual online (R$ 75/hora), individual presencial na residência do aluno em Salvador (R$ 100/hora) e turma online de 4 a 8 alunos, 2 aulas por semana de 1 hora (R$ 450/mês, mensalidade fixa que já considera o calendário do mês). Dias e horários são combinados; nos cursos próprios, não há atendimento às terças e sábados.",
+      "As aulas vão do A1 ao B2, com duração padrão de 1 hora. Formatos: individual online (R$ 75/hora), individual presencial na residência do aluno em Salvador (R$ 100/hora) e turma online de 4 a 8 alunos, 2 aulas por semana de 1 hora (R$ 450 por aluno/mês, cerca de 8h/mês = R$ 56,25/hora, mensalidade fixa que já considera o calendário do mês). Dias e horários são combinados; nos cursos próprios, não há atendimento às terças e sábados.",
       "O resultado do aprendizado depende também da frequência, da prática entre as aulas e do ponto de partida de cada aluno. Não prometo aprovação em exame, nota ou fluência em prazo determinado.",
     ],
   },

@@ -13,7 +13,7 @@ export const metadata = publicMetadata({
 });
 
 const faqItems = [
-  { question: "Quanto custa estudar com você?", answer: "Individual online: R$ 75/hora (4 aulas por R$ 280; 8 por R$ 540). Individual presencial na residência do aluno, em Salvador: R$ 100/hora (4 por R$ 370; 8 por R$ 740). Turma online: R$ 450/mês, de 4 a 8 alunos. A aula padrão dura 1 hora e o material digital está incluído; impresso, +R$ 5 por aula. Veja a página de planos para o detalhe." },
+  { question: "Quanto custa estudar com você?", answer: "Individual online: R$ 75/hora (4 aulas por R$ 280; 8 por R$ 540). Individual presencial na residência do aluno, em Salvador: R$ 100/hora (4 por R$ 370; 8 por R$ 740). Turma online: R$ 450 por aluno/mês, de 4 a 8 alunos, com 2 aulas por semana (cerca de 8h/mês = R$ 56,25/hora). A aula padrão dura 1 hora e o material digital está incluído; impresso, +R$ 5 por aula. Veja a página de planos para o detalhe." },
   { question: "Como funciona a aula experimental?", answer: "É gratuita, sempre online e dura cerca de 30 minutos, mesmo para quem quer aula presencial. Nela eu confirmo seu nível em conversa, entendo seu objetivo e indico o formato. Agende pelo WhatsApp." },
   { question: "Quais níveis você atende?", answer: "As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito do site." },
   { question: "Como funciona a turma online?", answer: "A turma é só online, com 2 aulas por semana de 1 hora, abre com no mínimo 4 alunos e tem no máximo 8. Dias e horário fixos, agrupamento por nível e próxima abertura são confirmados no WhatsApp antes da matrícula. A mensalidade é fixa e já considera o calendário do mês." },
