@@ -55,15 +55,15 @@ export default async function TeacherDashboardPage() {
       : { href: "/professor/turmas-internas", cta: "Abrir turmas internas" };
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-6 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
-      <div className="page-container space-y-6">
+    <main className="min-h-screen bg-muted/60 px-4 py-4 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+      <div className="page-container space-y-4">
         {dadosFalharam && (
           <p role="alert" className="rounded-lg border border-warn-300 bg-warn-50 px-4 py-3 text-base font-semibold text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/40 dark:text-warn-200">
             Alguns dados não carregaram agora. O que aparece abaixo pode estar incompleto — atualize a página em instantes.
           </p>
         )}
         {/* Header */}
-        <section className="dashboard-hero grid gap-6 rounded-lg p-6 sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(23rem,0.86fr)] xl:items-center">
+        <section className="dashboard-hero grid gap-4 rounded-lg p-5 sm:p-6">
           <div className="space-y-2">
             <div className="section-kicker">
               <GraduationCap size={16} aria-hidden="true" />
@@ -81,7 +81,7 @@ export default async function TeacherDashboardPage() {
           </div>
           <div className="relative z-[1] min-w-0 rounded-lg border border-border bg-card p-4 shadow-sm dark:border-border">
             <p className="text-base font-black uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground">Organize por área</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
               <Link href="/professor/cursos" className="group rounded-lg border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
                 <span className="text-base font-black text-foreground dark:text-foreground">Cursos</span>
                 <span className="mt-1 block break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">Criar, editar e publicar conteúdo</span>
@@ -212,7 +212,7 @@ export default async function TeacherDashboardPage() {
           {data.recentStudents.length > 0 && <div className="space-y-3 lg:hidden">
             {data.recentStudents.map((student) => (
               <article key={student.id} className="rounded-lg border border-border dark:border-border bg-background p-4 shadow-sm">
-                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="break-all text-base text-muted-foreground dark:text-muted-foreground">{student.email}</p></div><span className="shrink-0 rounded-lg bg-primary/5 px-2 py-1 text-base font-black text-primary">{roleLabel(student.role)}</span></div>
+                <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="break-words text-base text-muted-foreground [overflow-wrap:anywhere] dark:text-muted-foreground">{student.email}</p></div><span className="shrink-0 rounded-lg bg-primary/5 px-2 py-1 text-base font-black text-primary">{roleLabel(student.role)}</span></div>
                 <p className="mt-3 text-base text-muted-foreground dark:text-muted-foreground">Último acesso: {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</p>
               </article>
             ))}
@@ -232,7 +232,7 @@ export default async function TeacherDashboardPage() {
                 {data.recentStudents.map((student) => (
                     <tr key={student.id}>
                       <td className="break-words py-4 pr-3 font-medium text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</td>
-                      <td className="break-all py-4 pr-3">{student.email}</td>
+                      <td className="break-words py-4 pr-3 [overflow-wrap:anywhere]">{student.email}</td>
                       <td className="py-4 text-xs font-bold text-primary">{roleLabel(student.role)}</td>
                       <td className="py-4">
                         {new Date(student.lastSignedIn).toLocaleDateString("pt-BR", {
