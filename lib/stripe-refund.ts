@@ -7,6 +7,7 @@ import {
   enrollments,
   manualAccessGrants,
 } from "@/drizzle/schema";
+import { ensureEnrollmentCancelledStatus } from "@/lib/enrollment-status-schema";
 
 /**
  * Revogação do acesso concedido por uma compra Stripe reembolsada ou
@@ -27,6 +28,7 @@ export async function revokeStripePurchaseAccess(input: {
   offerIds?: number[];
   eventType: string;
 }): Promise<{ revokedCourse: boolean; revokedMaterial: boolean }> {
+  await ensureEnrollmentCancelledStatus();
   const sessionId = input.stripeCheckoutSessionId;
   let revokedCourse = false;
   let revokedMaterial = false;
