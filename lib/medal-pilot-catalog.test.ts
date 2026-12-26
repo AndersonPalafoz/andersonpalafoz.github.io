@@ -26,6 +26,9 @@ describe("catálogo piloto de medalhas", () => {
       "mente-afiada",
       "participacao-destacada",
       "colaborador-da-turma",
+      "dez-aulas","vinte-e-cinco-aulas","quase-la","leitor-assiduo","tesouro-de-palavras",
+      "escritor-em-ritmo","tres-dias-seguidos","duas-semanas-de-ritmo","sessenta-dias-de-constancia",
+      "precisao-maxima","coragem-para-falar","ideia-brilhante","presenca-exemplar","superacao",
     ]);
   });
 
@@ -61,6 +64,6 @@ describe("critérios honestos", () => {
       if (medal.category === "manual") expect(medal.trigger).toBe("manual");
     }
     expect(PILOT_MEDALS.filter((m) => m.trigger === "manual").map((m) => m.code))
-      .toEqual(["participacao-destacada", "colaborador-da-turma"]);
+      .toEqual(["participacao-destacada", "colaborador-da-turma", "coragem-para-falar", "ideia-brilhante", "presenca-exemplar", "superacao"]);
   });
 });
