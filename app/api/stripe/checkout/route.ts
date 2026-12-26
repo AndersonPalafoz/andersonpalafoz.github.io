@@ -18,6 +18,12 @@ import { CLOSED_ENROLLMENT_MESSAGE, closedSelfEnrollmentContext } from "@/lib/co
 import { explicitContextId, loadContextAssignments } from "@/lib/course-context-server";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { isCourseFree } from "@/lib/course-pricing";
+import {
+  checkoutAcceptanceMetadata,
+  priceChangedSinceConfirmation,
+  PRICE_CHANGED_ERROR,
+  validateAcceptanceDeclarations,
+} from "@/lib/consent-guardrails";
 
 /**
  * Usuário com privilégio para turmas externas: mesma regra da matrícula
@@ -54,6 +60,14 @@ export async function POST(request: NextRequest) {
     const { session, user } = auth;
     if (!(await allowLimitedRequest("checkout-user", String(user.id), 15))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
     const body = await request.json();
+    // P0 CDC/LGPD: nenhum checkout nasce sem aceite expresso dos
+    // termos/privacidade e declaração de maioridade ou de responsável
+    // legal pelo menor. O aceite é gravado nos metadados da sessão
+    // Stripe (sem migração); ver lib/consent-guardrails.ts.
+    const acceptanceError = validateAcceptanceDeclarations(body);
+    if (acceptanceError) {
+      return NextResponse.json(acceptanceError, { status: 400, headers: { "Cache-Control": "no-store" } });
+    }
     const courseId = body.courseId ? Number(body.courseId) : null;
     const offerId = body.offerId ? Number(body.offerId) : null;
     const materialId = body.materialId ? Number(body.materialId) : null;
@@ -106,6 +120,9 @@ export async function POST(request: NextRequest) {
 
       const priceId = await ensureCoursePrice(course);
       const subtotalCents = await expectedSubtotalCents(stripe, priceId);
+      if (priceChangedSinceConfirmation(body.expectedPriceCents, subtotalCents)) {
+        return NextResponse.json(PRICE_CHANGED_ERROR, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
       const checkout = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: priceId, quantity: 1 }],
@@ -115,7 +132,7 @@ export async function POST(request: NextRequest) {
         customer_creation: "always",
         client_reference_id: String(user.id),
         allow_promotion_codes: true,
-        metadata: { user_id: String(user.id), course_id: String(course.id), ...(offer ? { offer_id: String(offer.id) } : {}), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },
+        metadata: { ...checkoutAcceptanceMetadata(), user_id: String(user.id), course_id: String(course.id), ...(offer ? { offer_id: String(offer.id) } : {}), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },
         success_url: `${origin}/pagamento/sucesso?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/cursos/${course.id}${offer ? `?offerId=${offer.id}&checkout=cancelled` : "?checkout=cancelled"}`,
       });
@@ -141,6 +158,9 @@ export async function POST(request: NextRequest) {
       }
       const priceId = await ensureMaterialPrice(material);
       const subtotalCents = await expectedSubtotalCents(stripe, priceId);
+      if (priceChangedSinceConfirmation(body.expectedPriceCents, subtotalCents)) {
+        return NextResponse.json(PRICE_CHANGED_ERROR, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
 
       const checkout = await stripe.checkout.sessions.create({
         mode: "payment",
@@ -151,7 +171,7 @@ export async function POST(request: NextRequest) {
         customer_creation: "always",
         client_reference_id: String(user.id),
         allow_promotion_codes: true,
-        metadata: { user_id: String(user.id), material_id: String(material.id), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },
+        metadata: { ...checkoutAcceptanceMetadata(), user_id: String(user.id), material_id: String(material.id), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "" },
         success_url: `${origin}/pagamento/sucesso?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/materiais/${material.id}?checkout=cancelled`,
       });

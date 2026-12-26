@@ -17,7 +17,8 @@ const sections: Section[] = [
   {
     title: "1. Quem oferece e o que estes termos cobrem",
     paragraphs: [
-      "Este site e os serviços descritos nele são oferecidos por Anderson Palafoz, Professor de Inglês, em Salvador, Bahia. Estes termos valem para as aulas particulares e em turma, os cursos e materiais vendidos ou liberados pelo site, a aula experimental, o teste de nível e o uso da área do aluno.",
+      "Este site e os serviços descritos nele são oferecidos por Anderson Bacelar Palafoz, Professor de Inglês, em Salvador/BA. Contato do fornecedor: e-mail " + CONTACT_EMAIL + " e WhatsApp 71 99122-2257. Estes termos valem para as aulas particulares e em turma, os cursos e materiais vendidos ou liberados pelo site, a aula experimental, o teste de nível e o uso da área do aluno.",
+      "Transparência sobre identificação fiscal e endereço: o documento fiscal (CPF ou CNPJ, conforme o regime que vier a ser definido) e o endereço completo ainda não estão publicados nesta página porque o regime de atuação está em definição com contador. Não inventamos nem exibimos número ou endereço que não esteja confirmado. Esses dados constam do contrato e da cópia entregue ao aluno (ou ao responsável) no ato da contratação e serão publicados aqui assim que o regime for definido. Antes de contratar, você pode pedir essas informações pelo e-mail ou WhatsApp acima.",
       "Ao contratar uma aula, pacote, curso ou material, ou ao usar uma conta na área do aluno, você concorda com estes termos e com a Política de Privacidade. Se algo aqui não ficar claro, pergunte antes de contratar pelo WhatsApp ou pelo e-mail " + CONTACT_EMAIL + ". Nenhuma matrícula é fechada sem confirmação de formato, dias, horários e valor.",
     ],
   },
@@ -64,7 +65,7 @@ const sections: Section[] = [
     title: "8. Conta e área do aluno",
     paragraphs: [
       "O acesso à área do aluno é liberado após a matrícula e a análise do pedido de conta; contas novas podem ficar aguardando aprovação. A conta é pessoal e intransferível: não compartilhe sua senha nem empreste seu acesso. Você é responsável pelo que for feito com a sua conta; se suspeitar de uso indevido, avise imediatamente e troque a senha.",
-      "Na área do aluno você pode acompanhar progresso, enviar atividades de Writing e gravações de Speaking, ver medalhas e pontos e exportar uma cópia dos seus dados no seu perfil. Medalhas, pontos e posição em ranking são recursos de motivação do curso: não têm valor em dinheiro, não podem ser trocados por desconto e podem ser corrigidos se houver erro ou uso indevido. O nome, os pontos e as medalhas podem aparecer no ranking visível apenas para alunos aprovados dos mesmos cursos.",
+      "Na área do aluno você pode acompanhar progresso, enviar atividades de Writing e gravações de Speaking, ver medalhas e pontos e exportar uma cópia dos seus dados no seu perfil. Medalhas, pontos e posição em ranking são recursos de motivação do curso: não têm valor em dinheiro, não podem ser trocados por desconto e podem ser corrigidos se houver erro ou uso indevido. O nome, os pontos e as medalhas podem aparecer no ranking visível apenas para alunos aprovados dos mesmos cursos. Participar do ranking é opcional: você pode sair dele a qualquer momento (opt-out), pelo perfil ou pedindo pelo WhatsApp ou e-mail, sem perder pontos, medalhas, acesso ou qualquer outro benefício do curso; ao sair, seu nome deixa de ser exibido no ranking. Para aluno menor de idade, o ranking só é ativado com autorização específica do responsável legal, que também pode pedir a saída a qualquer momento (seção 16).",
     ],
   },
   {
@@ -75,7 +76,7 @@ const sections: Section[] = [
       "não tentar acessar conta, curso ou material de outra pessoa, nem burlar pagamento, aprovação ou limites do sistema;",
       "não enviar conteúdo ofensivo, ilegal ou que viole direito de outra pessoa nas atividades, mensagens ou fóruns;",
       "não usar robôs ou automações para coletar conteúdo do site ou sobrecarregar o serviço;",
-      "gravar aulas ao vivo somente com acordo prévio com o professor e com os demais participantes.",
+      "gravar aulas ao vivo somente com consentimento prévio, específico e separado da matrícula, dado pelo professor e por cada participante (ou pelo responsável legal, se menor de idade), com finalidade, quem terá acesso e prazo de guarda informados antes da gravação. Recusar a gravação não impede a aula nem gera qualquer prejuízo, e o consentimento pode ser revogado a qualquer momento, com a exclusão da gravação, salvo obrigação legal em contrário.",
     ],
   },
   {
@@ -94,7 +95,8 @@ const sections: Section[] = [
   {
     title: "12. Certificado",
     paragraphs: [
-      "O certificado emitido é de conclusão do meu curso, com o nível alcançado; não é certificação oficial de proficiência nem substitui exame reconhecido por universidades, empresas ou órgãos públicos. Se um certificado for emitido com erro, ele é corrigido e reemitido sem custo.",
+      "O certificado é de curso livre de inglês, emitido por Anderson Bacelar Palafoz ao final do curso contratado. Ele não é diploma, não tem reconhecimento do MEC, não é certificação oficial de proficiência e não substitui exame reconhecido por universidades, empresas ou órgãos públicos; nenhum nível (A1–B2) indicado nele equivale a certificado oficial de proficiência.",
+      "Critérios de emissão, informados no início de cada curso: conclusão da carga horária e das atividades previstas e cumprimento da frequência mínima e do aproveitamento nas atividades e avaliações do curso, quando houver. O certificado indica nome do aluno, curso e nível trabalhado, carga horária, período e data de emissão. Quem não cumprir os critérios pode pedir uma declaração de participação com a carga efetivamente cumprida. Se um certificado for emitido com erro, ele é corrigido e reemitido sem custo.",
     ],
   },
   {
@@ -106,7 +108,9 @@ const sections: Section[] = [
   {
     title: "14. Cancelamento e reembolso",
     paragraphs: [
-      "Você pode cancelar pelo WhatsApp ou e-mail. Antes da primeira aula do pacote ou do mês da turma, o reembolso é integral. Depois de começadas as aulas, devolvo proporcionalmente as aulas ainda não dadas do pacote; na turma, a mensalidade do mês já iniciado não é devolvida, e o cancelamento vale para o mês seguinte. Nas compras feitas online, fica garantido o direito de arrependimento em até 7 dias corridos, conforme o Código de Defesa do Consumidor, com devolução integral se nenhuma aula tiver sido dada e nenhum material pago tiver sido entregue. O reembolso é feito pelo mesmo meio do pagamento, em até 10 dias úteis após a confirmação do cancelamento.",
+      "Direito de arrependimento (art. 49 do Código de Defesa do Consumidor e Decreto nº 7.962/2013): em toda contratação feita fora do estabelecimento comercial — pelo site, WhatsApp, e-mail ou telefone — você pode desistir em até 7 dias corridos contados da contratação ou do recebimento do produto ou serviço, o que ocorrer por último. O arrependimento é incondicional: não exige justificativa, não gera multa nem custo, e vale mesmo que alguma aula já tenha sido dada, que o material já tenha sido entregue ou acessado ou que o acesso à área do aluno já tenha sido liberado.",
+      "Para exercer o arrependimento, basta comunicar pelo mesmo canal usado na contratação (site, WhatsApp 71 99122-2257 ou e-mail " + CONTACT_EMAIL + "); você recebe confirmação imediata do recebimento do pedido. O estorno é integral e imediato: devolvo todos os valores pagos, pelo mesmo meio do pagamento, sem desconto de aulas dadas, material entregue ou taxas, e comunico de imediato a instituição financeira ou administradora do cartão para que a cobrança não seja lançada ou seja estornada na fatura — o prazo de o crédito aparecer na fatura depende do banco emissor, mas a providência do estorno é tomada imediatamente após o seu pedido.",
+      "Passado o prazo de 7 dias corridos, vale o cancelamento comum, pelo WhatsApp ou e-mail: antes da primeira aula do pacote ou do mês da turma, o reembolso é integral; depois de começadas as aulas, devolvo proporcionalmente as aulas ainda não dadas do pacote; na turma, a mensalidade do mês já iniciado não é devolvida, e o cancelamento vale para o mês seguinte. Nesse cancelamento comum, o reembolso é feito pelo mesmo meio do pagamento, em até 10 dias úteis após a confirmação do cancelamento. Nenhuma regra desta seção limita o direito de arrependimento descrito acima.",
       "Se uma cobrança for contestada no cartão ou no banco, me avise para resolvermos primeiro pela conversa; contestação de compra já entregue e utilizada pode levar à suspensão do acesso correspondente até a regularização, sem prejuízo dos seus direitos como consumidor.",
     ],
   },
@@ -119,8 +123,10 @@ const sections: Section[] = [
   {
     title: "16. Alunos menores de idade",
     paragraphs: [
-      "Para aluno menor de 18 anos, a matrícula e o pagamento são feitos ou autorizados pelo responsável legal, que acompanha as comunicações sobre horários, faltas e progresso. Na aula presencial na residência, um responsável ou adulto autorizado pela família permanece no local durante a aula.",
-      "A conta na área do aluno de um menor é criada com o conhecimento e a autorização do responsável, que também autoriza o envio de atividades, textos e gravações de Speaking do aluno na plataforma. O responsável pode pedir acesso, correção, exportação ou exclusão dos dados do menor pelos canais de contato, conforme a Política de Privacidade.",
+      "Para aluno menor de 18 anos, todo o fluxo é com o responsável legal: é ele quem faz o cadastro, a matrícula e o pagamento, recebe cópia destes termos e da Política de Privacidade e acompanha as comunicações sobre horários, faltas e progresso. Antes da primeira aula, confirmamos a identidade e o vínculo do responsável e registramos o consentimento dele, de forma específica e em destaque, para o tratamento dos dados do menor, conforme o art. 14 da LGPD. Sem esse consentimento, a matrícula do menor não é concluída.",
+      "São autorizações separadas do responsável, que podem ser recusadas ou revogadas sem impedir as aulas: (a) criação da conta do menor na área do aluno; (b) envio de atividades, textos e gravações de Speaking na plataforma; (c) gravação de aula ao vivo; e (d) participação no ranking interno, do qual o responsável pode retirar o menor a qualquer momento (opt-out). Recusada a gravação de Speaking, combinamos outra forma de praticar e avaliar a fala.",
+      "Na aula presencial na residência, um responsável ou adulto autorizado pela família permanece no local durante toda a aula, sem exceção, inclusive para adolescentes. Se nenhum adulto estiver presente, a aula não começa (ou é interrompida) e é remarcada em comum acordo, sem contar como falta do menor.",
+      "O responsável pode pedir acesso, correção, exportação ou exclusão dos dados do menor pelos canais de contato, conforme a Política de Privacidade.",
     ],
   },
   {
@@ -144,7 +150,7 @@ export default function TermosPage() {
       <div className="mx-auto max-w-4xl space-y-10">
         <div>
           <Link href="/" className="mb-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline dark:text-brand-300"><ArrowLeft size={16} /> Voltar para a página inicial</Link>
-          <PageHeader kicker="Transparência" title="Termos e condições" lede="Anderson Palafoz — Professor de Inglês. Última atualização: 24 de dezembro de 2026. Em linguagem direta, sem letra miúda escondida." />
+          <PageHeader kicker="Transparência" title="Termos e condições" lede="Anderson Palafoz — Professor de Inglês. Última atualização: 26 de dezembro de 2026. Em linguagem direta, sem letra miúda escondida." />
         </div>
         <div className="surface-card p-6 sm:p-10">
           <div className="space-y-8">
@@ -170,7 +176,7 @@ export default function TermosPage() {
           <a href={CONTACT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">WhatsApp</a>
           {" "}ou{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">{CONTACT_EMAIL}</a>
-          . Veja também <Link href="/planos" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>, <Link href="/faq" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e <Link href="/politica-privacidade" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">política de privacidade</Link>.
+          . Veja também <Link href="/planos" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>, <Link href="/faq" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">perguntas frequentes</Link> e <Link href="/politica-privacidade" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">política de privacidade</Link> e <Link href="/acessibilidade" className="inline-touch-link font-bold text-primary hover:underline dark:text-brand-300">acessibilidade</Link>.
         </p>
       </div>
     </div>

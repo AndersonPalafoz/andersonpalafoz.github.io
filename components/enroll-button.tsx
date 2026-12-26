@@ -10,6 +10,7 @@ import { enrollInCourse, startCourseCheckout } from "@/lib/course-offer-client";
 import { CourseOfferApiError } from "@/lib/course-offer-types";
 import { isCourseOffersEnabled } from "@/lib/course-offer-feature";
 import { isCourseFree } from "@/lib/course-pricing";
+import { CERTIFICATE_DISCLAIMER, formatBrlFromCents } from "@/lib/consent-guardrails";
 
 type CourseOfferOption = {
   id: number;
@@ -61,6 +62,10 @@ export function EnrollButton({
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [selectedOfferId, setSelectedOfferId] = useState<number | null>(initialOfferId);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [adultOrGuardianDeclaration, setAdultOrGuardianDeclaration] = useState(false);
+  const priceCents = Math.round(Number(price) * 100);
+  const checkoutDeclarationsOk = acceptedTerms && adultOrGuardianDeclaration;
 
   const offersEnabled = isCourseOffersEnabled({ hasOffers: offers.length > 0 });
   const availableOffers = useMemo(
@@ -115,9 +120,16 @@ export function EnrollButton({
       return;
     }
 
+    if (!courseFree && !checkoutDeclarationsOk) {
+      setMessage("Confirme o aceite dos termos e a declaração de maioridade ou de responsável legal antes de pagar.");
+      return;
+    }
     const enrollmentPayload = {
       courseId,
       ...(effectiveSelectedOfferId ? { offerId: effectiveSelectedOfferId } : {}),
+      ...(!courseFree
+        ? { acceptedTerms, adultOrGuardianDeclaration, expectedPriceCents: priceCents }
+        : {}),
     };
 
     try {
@@ -207,10 +219,32 @@ export function EnrollButton({
           )}
         </div>
       )}
+      {!courseFree && (
+        <section aria-label="Resumo da compra" className="max-w-xl space-y-3 rounded-2xl border border-border bg-card p-4 text-left text-base leading-6 text-foreground">
+          <h3 className="font-black">Resumo da compra</h3>
+          <dl className="space-y-1">
+            <div className="flex justify-between gap-4"><dt>Curso{selectedOffer ? ` · ${selectedOffer.offerName}` : ""}</dt><dd className="font-bold">{formatBrlFromCents(priceCents)}</dd></div>
+            <div className="flex justify-between gap-4"><dt>Taxas adicionais do site</dt><dd className="font-bold">{formatBrlFromCents(0)}</dd></div>
+            <div className="flex justify-between gap-4 border-t border-border pt-2"><dt className="font-black">Total antes de cupom</dt><dd className="font-black">{formatBrlFromCents(priceCents)}</dd></div>
+          </dl>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Pagamento único no Stripe (Pix ou cartão, conforme as opções da página de pagamento). Se você tiver cupom, o desconto é aplicado e o total final aparece no Stripe antes de confirmar. O acesso é liberado após a confirmação do pagamento. Você pode desistir em até 7 dias corridos da contratação, com estorno integral, conforme os termos (direito de arrependimento).
+          </p>
+          <p className="text-sm leading-6 text-muted-foreground">{CERTIFICATE_DISCLAIMER}</p>
+          <label className="flex min-h-11 items-start gap-3 font-semibold">
+            <input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
+            <span>Li e aceito os <Link href="/termos" target="_blank" className="font-bold text-primary underline underline-offset-4">Termos e Condições</Link> e a <Link href="/politica-privacidade" target="_blank" className="font-bold text-primary underline underline-offset-4">Política de Privacidade</Link>.</span>
+          </label>
+          <label className="flex min-h-11 items-start gap-3 font-semibold">
+            <input type="checkbox" checked={adultOrGuardianDeclaration} onChange={(event) => setAdultOrGuardianDeclaration(event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
+            <span>Declaro que tenho 18 anos ou mais, ou que sou o responsável legal do aluno menor (ou tenho autorização dele) para contratar e pagar.</span>
+          </label>
+        </section>
+      )}
       <button
         type="button"
         onClick={handleEnroll}
-        disabled={loading || status === "loading"}
+        disabled={loading || status === "loading" || (!courseFree && status === "authenticated" && !checkoutDeclarationsOk)}
         className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-8 py-3.5 font-bold text-white shadow-md shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}

@@ -32,6 +32,7 @@ import { UploadValidationError } from "@/lib/upload-content";
 import { ACTIVITY_COMPLETION_XP, awardCompletionXp, checkAndAwardStreakBonus } from "@/lib/gamification";
 import { awardEligibleMedals } from "@/lib/medal-evaluate";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { hasSpeakingConsent, SPEAKING_CONSENT_ERROR } from "@/lib/consent-guardrails";
 
 export async function GET(request: NextRequest) {
   try {
@@ -85,6 +86,13 @@ export async function POST(request: NextRequest) {
     const course = await db.query.courses.findFirst({ where: eq(courses.id, activity.courseId) });
     if (!(await hasCourseProgressAccess(user, course))) {
       return NextResponse.json({ error: "Matricule-se no curso para registrar Speaking e progresso." }, { status: 403 });
+    }
+
+    // P0 LGPD/menor: opt-in separado a cada envio, conferido antes de
+    // qualquer upload. Sem schema novo, a prova persistente por
+    // tentativa fica no gate docs/p0-cdc-lgpd-gates-20261226.md.
+    if (!hasSpeakingConsent(formData.get("speakingConsent"))) {
+      return NextResponse.json(SPEAKING_CONSENT_ERROR, { status: 400 });
     }
 
     const uploaded = await uploadLearningAudio(user.id, audio, "student-attempt");
