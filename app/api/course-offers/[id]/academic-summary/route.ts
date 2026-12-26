@@ -5,7 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { canManageCourseOffer, type AdminAuthSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { activities, attendances, classSessions, courseOfferStudents, courseOffers, progress, userActivityProgress } from "@/drizzle/schema";
-import { countAttendanceStatuses } from "@/lib/attendance-rule";
+import { attendanceRuleLabel, countAttendanceStatuses } from "@/lib/attendance-rule";
+import { getExcusedAttendancePolicies } from "@/lib/attendance-policy-server";
 import { decodeAttendanceFromStorage } from "@/lib/attendance-storage";
 import { activityVisibleToStudent } from "@/lib/task-metadata";
 
@@ -36,7 +37,13 @@ export async function GET(_request: Request, { params }: Params) {
 
   const decodedAttendances = attendanceRows.map((row) => decodeAttendanceFromStorage(row));
   const averageProgress = progressRows.length ? Math.round(progressRows.reduce((sum, row) => sum + (row.percentageCompleted ?? 0), 0) / progressRows.length) : 0;
-  const attendanceRate = countAttendanceStatuses(decodedAttendances.map((row) => row.status)).attendancePercent ?? 0;
+  const [offerPolicies, coursePolicies] = await Promise.all([
+    getExcusedAttendancePolicies("offer", [offerId]),
+    getExcusedAttendancePolicies("course", [offer.courseId]),
+  ]);
+  const excusedPolicy = offerPolicies.get(offerId) ?? coursePolicies.get(offer.courseId);
+  const attendanceRates = countAttendanceStatuses(decodedAttendances.map((row) => row.status), excusedPolicy);
+  const attendanceRate = attendanceRates.attendancePercent ?? 0;
   const completedActivities = activityProgressRows.filter((row) => row.status === "completed").length;
   const studentMetrics = students.map((student) => {
     const studentProgress = progressRows.filter((row) => row.userId === student.userId);
@@ -52,5 +59,5 @@ export async function GET(_request: Request, { params }: Params) {
     return { studentId: student.id, average: gradesAverage, gradesAverage, gradesCount: scores.length, progressPercent, activityCompletionPercent };
   });
 
-  return NextResponse.json({ sessions, activities: activityRows, attendances: decodedAttendances, averageProgress, attendanceRate, completedActivities, totalActivities: activityRows.length, passingAverage: Number(offer.passingAverage ?? 6), studentMetrics });
+  return NextResponse.json({ sessions, activities: activityRows, attendances: decodedAttendances, averageProgress, attendanceRate, absenceRate: attendanceRates.absencePercent, excusedPolicy: attendanceRates.excusedPolicy, excusedPolicyLabel: attendanceRuleLabel(attendanceRates.excusedPolicy), completedActivities, totalActivities: activityRows.length, passingAverage: Number(offer.passingAverage ?? 6), studentMetrics });
 }
