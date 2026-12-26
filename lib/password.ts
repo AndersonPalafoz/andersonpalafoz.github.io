@@ -34,3 +34,15 @@ export function isPasswordAcceptable(password: string) {
     /[^\p{L}\p{N}]/u.test(password)
   );
 }
+
+// Hash fictício (salt fixo, chave zerada) só para gastar o mesmo scrypt
+// quando a conta não existe ou não tem senha: o tempo de resposta do
+// login não revela se o e-mail está cadastrado.
+const DUMMY_PASSWORD_HASH = `${"0".repeat(32)}:${"0".repeat(128)}`;
+
+export function verifyPasswordOrDummy(
+  password: string,
+  storedHash: string | null | undefined,
+) {
+  return verifyPassword(password, storedHash || DUMMY_PASSWORD_HASH);
+}

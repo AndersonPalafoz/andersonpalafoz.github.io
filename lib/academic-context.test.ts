@@ -79,6 +79,15 @@ describe("academic context adapter", () => {
     await expect(resolveAcademicContext({ classId: 5 })).resolves.toMatchObject({ kind: "offer", offerId: 14, classId: 5 });
   });
 
+  it("rejeita oferta + turma divergentes (fail closed)", async () => {
+    mocks.findFirst.mockResolvedValueOnce(offer);
+    await expect(resolveAcademicContext({ offerId: 14, classId: 999 })).resolves.toBeNull();
+    mocks.findFirst.mockResolvedValueOnce({ ...offer, sourceExternalClassId: null });
+    await expect(resolveAcademicContext({ offerId: 14, classId: 5 })).resolves.toBeNull();
+    mocks.findFirst.mockResolvedValueOnce(offer).mockResolvedValueOnce(externalClass);
+    await expect(resolveAcademicContext({ offerId: 14, classId: 5 })).resolves.toMatchObject({ kind: "offer", offerId: 14, classId: 5 });
+  });
+
   it("falls back to a legacy class when no migrated offer exists", async () => {
     mocks.findFirst.mockResolvedValueOnce(undefined).mockResolvedValueOnce(externalClass);
     await expect(resolveAcademicContext({ classId: 5 })).resolves.toMatchObject({ kind: "legacy-class", offerId: null, classId: 5 });

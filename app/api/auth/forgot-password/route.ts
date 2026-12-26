@@ -8,6 +8,7 @@ import { isPasswordAcceptable, hashPassword } from "@/lib/password";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 import { bumpSessionVersion } from "@/lib/session-version";
 import { readLimitedJsonObject, stringField } from "@/lib/api-body";
+import { markEmailVerified } from "@/lib/email-verification";
 
 function hashToken(token: string) { return createHash("sha256").update(token).digest("hex"); }
 
@@ -61,7 +62,14 @@ export async function POST(request: Request) {
     );
     if (user?.email && canRecoverPassword) {
       const token = randomBytes(32).toString("hex");
-      await db.insert(passwordResetTokens).values({ userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 30 * 60 * 1000) });
+      // Pedido novo invalida os links anteriores ainda válidos: só o
+      // último link enviado funciona.
+      await db.transaction(async (tx) => {
+        await tx.update(passwordResetTokens)
+          .set({ usedAt: new Date() })
+          .where(and(eq(passwordResetTokens.userId, user.id), isNull(passwordResetTokens.usedAt)));
+        await tx.insert(passwordResetTokens).values({ userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 30 * 60 * 1000) });
+      });
       const origin = getCanonicalOrigin();
       if (origin) {
         const resetUrl = new URL("/redefinir-senha", origin);
@@ -113,7 +121,14 @@ export async function PUT(request: Request) {
           isNull(users.deletedAt),
         ))
         .returning({ id: users.id });
-      return updatedUser ? ({ status: "reset", userId: reset.userId } as const) : ({ status: "ineligible" } as const);
+      if (!updatedUser) return { status: "ineligible" } as const;
+      // Reset concluído invalida qualquer outro link pendente e prova o
+      // controle do e-mail (o link foi enviado para ele).
+      await tx.update(passwordResetTokens)
+        .set({ usedAt: new Date() })
+        .where(and(eq(passwordResetTokens.userId, reset.userId), isNull(passwordResetTokens.usedAt)));
+      await markEmailVerified(tx, reset.userId);
+      return { status: "reset", userId: reset.userId } as const;
     });
     if (result === "invalid") return NextResponse.json({ error: "Token inválido ou expirado." }, { status: 400 });
     if (result.status === "ineligible") return NextResponse.json({ error: "Esta conta não pode usar este fluxo de recuperação." }, { status: 403 });

@@ -12,11 +12,16 @@ import { proxy } from "./proxy";
 // do e-mail; aprovação e conta ativa são exigidas nas três áreas.
 type Token = { role?: string; approvalStatus?: string; deletedAt?: string | null } | null;
 
-async function acessar(path: string, token: Token, preview?: string, method = "GET") {
+async function acessar(path: string, token: Token, preview?: string, method = "GET", extraHeaders: Record<string, string> = {}) {
   getTokenMock.mockResolvedValue(token);
   const request = new NextRequest(`https://exemplo.test${path}`, {
     method,
-    headers: preview ? { cookie: `ap_role_preview=${preview}` } : undefined,
+    headers: {
+      // Navegador real manda Origin em mutação same-origin (CSRF, lib/csrf.ts).
+      ...(method !== "GET" ? { origin: "https://exemplo.test" } : {}),
+      ...(preview ? { cookie: `ap_role_preview=${preview}` } : {}),
+      ...extraHeaders,
+    },
   });
   const response = await proxy(request);
   return { location: response.headers.get("location"), status: response.status };
@@ -81,6 +86,10 @@ describe("proxy de proteção de rotas", () => {
     expect((await acessar("/api/speaking/attempts", superadmin, "student")).status).not.toBe(403);
     expect((await acessar("/api/notes", superadmin, "student", "POST")).status).toBe(403);
     expect((await acessar("/api/admin/role-preview", superadmin, "student", "POST")).status).not.toBe(403);
+    // CSRF: mutação cross-site é barrada no proxy; same-origin passa.
+    expect((await acessar("/api/notes", superadmin, undefined, "POST", { origin: "https://evil.test" })).status).toBe(403);
+    expect((await acessar("/api/notes", superadmin, undefined, "POST", { "content-type": "text/plain", "content-length": "10" })).status).toBe(415);
+    expect((await acessar("/api/stripe/webhook", null, undefined, "POST", { origin: "https://evil.test" })).status).not.toBe(403);
     // Sem prévia, superadmin continua entrando normalmente.
     expect((await acessar("/admin", superadmin)).location).toBeNull();
     expect((await acessar("/api/admin/materials", superadmin)).status).not.toBe(403);

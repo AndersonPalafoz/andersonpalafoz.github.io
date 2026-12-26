@@ -41,6 +41,7 @@ interface User {
   location: string | null;
   bio: string | null;
   loginMethod: string | null;
+  emailVerified?: boolean;
   createdAt: string;
   updatedAt: string;
   lastSignedIn: string;
@@ -135,6 +136,17 @@ export default function UsuariosPage() {
         body: JSON.stringify({ userId, ...payload }),
       });
       const data = await response.json();
+      if (!response.ok && data.code === "email_unverified" && payload.confirmUnverifiedEmail !== true) {
+        const confirmed = window.confirm(
+          "Esta conta foi criada com e-mail e senha, mas o e-mail ainda não foi confirmado pela pessoa. " +
+          "Aprovar ou promover sem essa prova pode liberar uma conta criada por outra pessoa com o e-mail dela.\n\n" +
+          "Só continue se você conferiu a identidade por outra via (por exemplo, pessoalmente ou por um canal já conhecido). Continuar?",
+        );
+        if (confirmed) {
+          await updateUser(userId, { ...payload, confirmUnverifiedEmail: true }, successMessage);
+        }
+        return;
+      }
       if (!response.ok) throw new Error(data.error || "Não foi possível atualizar o usuário.");
       setUsers((current) => current.map((user) => (user.id === userId ? data.user : user)));
       setFeedback(successMessage);
@@ -340,7 +352,7 @@ export default function UsuariosPage() {
                       <div className="flex items-start gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/5 font-bold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2"><p className="truncate font-bold text-foreground dark:text-foreground">{user.name || "Sem nome"}</p>{isPrincipal && <span className="rounded-lg bg-primary/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="rounded-lg bg-warn-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}</div>
+                          <div className="flex flex-wrap items-center gap-2"><p className="truncate font-bold text-foreground dark:text-foreground">{user.name || "Sem nome"}</p>{isPrincipal && <span className="rounded-lg bg-primary/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="rounded-lg bg-warn-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}{user.emailVerified === false && <span className="rounded-lg bg-primary/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary">E-mail não verificado</span>}</div>
                           <p className="truncate text-xs text-muted-foreground dark:text-muted-foreground">{isManualExternalUser(user) ? "Usuário técnico · sem login no site" : (user.email || "E-mail não informado")}</p>
                           <p className="mt-1 text-[11px] text-muted-foreground dark:text-muted-foreground">Cadastro: {formatDate(user.createdAt)} · Último acesso: {formatDate(user.lastSignedIn)}</p>
                         </div>
@@ -384,7 +396,7 @@ export default function UsuariosPage() {
                     const isPrincipal = isSuperadminAccount({ email: user.email, role: user.role });
                     const isBusy = busyId === user.id;
                     return <tr key={user.id} className={user.deletedAt ? "bg-muted/60 dark:bg-card/40" : "hover:bg-muted/60 dark:hover:bg-stone-800/50"}>
-                      <td data-label="Usuário" className="min-w-0 break-words px-3 py-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 font-semibold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0"><p className="break-words font-semibold text-foreground dark:text-foreground">{user.name || "Sem nome"}{isPrincipal && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="ml-2 rounded-full bg-warn-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}</p><p className="break-all text-sm text-muted-foreground dark:text-muted-foreground">{user.email || "E-mail não informado"}</p></div></div></td>
+                      <td data-label="Usuário" className="min-w-0 break-words px-3 py-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 font-semibold text-primary">{(user.name || user.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0"><p className="break-words font-semibold text-foreground dark:text-foreground">{user.name || "Sem nome"}{isPrincipal && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">Principal</span>}{isManualExternalUser(user) && <span className="ml-2 rounded-full bg-warn-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warn-800">Certificado externo</span>}{user.emailVerified === false && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">E-mail não verificado</span>}</p><p className="break-all text-sm text-muted-foreground dark:text-muted-foreground">{user.email || "E-mail não informado"}</p></div></div></td>
                       <td data-label="Papel" className="px-3 py-4"><select aria-label={`Papel de ${user.name || user.email || "usuário"}`} value={user.role} disabled={isPrincipal || isBusy || Boolean(user.deletedAt)} onChange={(event) => { const role = event.target.value as Role; if (role !== user.role) setPendingRole({ user, role }); }} className="h-11 w-full min-w-0 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="user">Aluno</option><option value="professor">Professor</option>{isSuperadmin && <option value="admin">Administrador</option>}{user.role === "super_admin" && <option value="super_admin">Superadministrador</option>}</select></td>
                       <td data-label="Professor Responsável" className="px-3 py-4">{user.role === "user" ? (<select aria-label={`Professor responsável por ${user.name || user.email || "usuário"}`} value={user.teacherId ?? ""} disabled={isBusy || Boolean(user.deletedAt)} onChange={(event) => void updateUser(user.id, { teacherId: event.target.value ? Number(event.target.value) : null }, "Professor responsável atualizado.")} className="h-11 w-full min-w-0 rounded-lg border border-border dark:border-border bg-white dark:bg-card px-3 text-sm font-medium text-foreground dark:text-muted-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-muted"><option value="">Nenhum</option>{user.teacherId && !teachers.some((teacher) => teacher.id === user.teacherId) && <option value={user.teacherId}>Professor atual (indisponível)</option>}{teachers.map((t) => (<option key={t.id} value={t.id}>{personOptionLabel(t)}</option>))}</select>) : (<span className="text-xs text-muted-foreground dark:text-muted-foreground">—</span>)}</td>
                       <td data-label="Ofertas" className="px-3 py-4"><span className="inline-flex rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">{user.offerCount || 0}</span></td>

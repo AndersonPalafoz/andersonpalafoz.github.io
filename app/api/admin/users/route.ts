@@ -7,6 +7,11 @@ import { and, desc, eq, ilike, isNull, ne, not, or } from "drizzle-orm";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/admin-auth";
 import { readLimitedJsonObject } from "@/lib/api-body";
+import {
+  getEmailVerifiedAt,
+  getEmailVerifiedAtMap,
+  isAccountEmailVerified,
+} from "@/lib/email-verification";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -21,7 +26,7 @@ function parseUserId(value: unknown) {
   return Number.isInteger(userId) && userId > 0 ? userId : null;
 }
 
-function serializeUser(user: typeof users.$inferSelect, offerCount = 0) {
+function serializeUser(user: typeof users.$inferSelect, offerCount = 0, emailVerifiedAt: Date | null = null) {
   return {
     id: user.id,
     name: user.name,
@@ -34,6 +39,9 @@ function serializeUser(user: typeof users.$inferSelect, offerCount = 0) {
     location: user.location,
     bio: user.bio,
     loginMethod: user.loginMethod,
+    // Fila de aprovação mostra método e verificação: aprovar conta de
+    // senha sem e-mail provado é o vetor do pré-sequestro.
+    emailVerified: isAccountEmailVerified(user, emailVerifiedAt),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
     lastSignedIn: user.lastSignedIn,
@@ -75,8 +83,9 @@ export async function GET(request?: NextRequest) {
     const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 1000;
     const offset = Number.isInteger(rawOffset) && rawOffset > 0 ? rawOffset : 0;
     const page = visibleUsers.slice(offset, offset + limit);
+    const verifiedAtByUser = await getEmailVerifiedAtMap(page.map((user) => user.id));
     return NextResponse.json(
-      { users: page.map((user) => serializeUser(user, offerCounts.get(user.id) || 0)), total: visibleUsers.length, limit, offset },
+      { users: page.map((user) => serializeUser(user, offerCounts.get(user.id) || 0, verifiedAtByUser.get(user.id) ?? null)), total: visibleUsers.length, limit, offset },
       { headers: NO_STORE },
     );
   } catch (error) {
@@ -137,7 +146,35 @@ export async function PUT(request: NextRequest) {
         details: hasGlobalGovernance ? "Conta recuperada pelo superadministrador." : "Conta recuperada por administrador.",
       });
 
-      return NextResponse.json({ message: "Usuário recuperado.", user: serializeUser(restoredUser[0]) }, { headers: NO_STORE });
+      return NextResponse.json({ message: "Usuário recuperado.", user: serializeUser(restoredUser[0], 0, await getEmailVerifiedAt(restoredUser[0].id)) }, { headers: NO_STORE });
+    }
+
+    // Pré-sequestro: conta de senha com e-mail NÃO verificado não é
+    // aprovada nem promovida a professor/admin só pelo nome/e-mail da
+    // fila. A administração pode confirmar explicitamente que conferiu a
+    // identidade por outra via (confirmUnverifiedEmail) — a conta segue
+    // não verificada, então uma fusão Google posterior ainda invalida a
+    // senha pré-criada e o convite de professor continua exigindo prova.
+    const wantsApproval = body.approvalStatus === "approved" && targetUser.approvalStatus !== "approved";
+    const wantsPromotion =
+      typeof body.role === "string" &&
+      body.role !== targetUser.role &&
+      (body.role === "professor" || body.role === "admin");
+    let approvedUnverifiedWithConfirmation = false;
+    if ((wantsApproval || wantsPromotion) && !isProtectedAccount) {
+      const emailVerifiedAt = await getEmailVerifiedAt(targetUser.id);
+      if (!isAccountEmailVerified(targetUser, emailVerifiedAt)) {
+        if (body.confirmUnverifiedEmail !== true) {
+          return NextResponse.json(
+            {
+              error: "Esta conta foi criada com e-mail e senha, mas o e-mail ainda não foi confirmado. Peça para a pessoa confirmar o link enviado ao e-mail ou entrar com o Google; só aprove/promova sem isso se você conferiu a identidade por outra via.",
+              code: "email_unverified",
+            },
+            { status: 409, headers: NO_STORE },
+          );
+        }
+        approvedUnverifiedWithConfirmation = true;
+      }
     }
 
     const updates: Partial<typeof users.$inferInsert> = { updatedAt: new Date() };
@@ -209,11 +246,11 @@ export async function PUT(request: NextRequest) {
         action: body.approvalStatus === "approved" ? ADMIN_AUDIT_ACTIONS.APPROVE : ADMIN_AUDIT_ACTIONS.REJECT,
         targetName: targetUser.name,
         targetEmail: targetUser.email,
-        details: `Status alterado de ${targetUser.approvalStatus} para ${body.approvalStatus}.`,
+        details: `Status alterado de ${targetUser.approvalStatus} para ${body.approvalStatus}.${approvedUnverifiedWithConfirmation ? " E-mail não verificado: identidade conferida pela administração por outra via (confirmação explícita)." : ""}`,
       });
     }
 
-    return NextResponse.json({ message: "Usuário atualizado.", user: serializeUser(updatedUser[0]) }, { headers: NO_STORE });
+    return NextResponse.json({ message: "Usuário atualizado.", user: serializeUser(updatedUser[0], 0, await getEmailVerifiedAt(updatedUser[0].id)) }, { headers: NO_STORE });
   } catch (error) {
     console.error("Error updating user:", error);
     return NextResponse.json({ error: "Não foi possível atualizar o usuário." }, { status: 500, headers: NO_STORE });
@@ -296,7 +333,7 @@ export async function DELETE(request: NextRequest) {
       details: hasGlobalGovernance ? "Conta excluída logicamente pelo superadministrador." : "Conta excluída logicamente por administrador.",
     });
 
-    return NextResponse.json({ message: "Usuário excluído logicamente.", user: serializeUser(deletedUser[0]) }, { headers: NO_STORE });
+    return NextResponse.json({ message: "Usuário excluído logicamente.", user: serializeUser(deletedUser[0], 0, await getEmailVerifiedAt(deletedUser[0].id)) }, { headers: NO_STORE });
   } catch (error) {
     console.error("Error deleting user:", error);
     return NextResponse.json({ error: "Não foi possível excluir o usuário." }, { status: 500, headers: NO_STORE });

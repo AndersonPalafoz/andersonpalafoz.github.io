@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses, enrollments, users } from "@/drizzle/schema";
 import { formatBrl } from "@/lib/contracts";
@@ -78,7 +78,37 @@ export async function listStudentContractCopies(userId: number): Promise<Contrac
   return rows.map(toRow);
 }
 
-/** Todas as cópias (professor/admin). Limite defensivo de leitura. */
+/**
+ * Cópias dos cursos gerenciados pelo professor (vínculo explícito via
+ * oferta) + as próprias, se ele também for aluno. Sem curso gerenciado,
+ * só as próprias — fail closed, nunca a lista global.
+ */
+export async function listManagedContractCopies(
+  teacherId: number,
+  managedCourseIds: readonly number[],
+  limit = 300,
+): Promise<ContractCopyRow[]> {
+  const courseIds = [...new Set(managedCourseIds.filter((id) => Number.isInteger(id) && id > 0))];
+  const rows = await db
+    .select(selection)
+    .from(enrollments)
+    .innerJoin(courses, eq(enrollments.courseId, courses.id))
+    .innerJoin(users, eq(enrollments.userId, users.id))
+    .where(
+      courseIds.length > 0
+        ? inArray(enrollments.courseId, courseIds)
+        : eq(enrollments.userId, teacherId),
+    )
+    .orderBy(desc(enrollments.enrolledAt))
+    .limit(limit);
+  const managed = rows.map(toRow);
+  if (courseIds.length === 0) return managed;
+  const own = await listStudentContractCopies(teacherId);
+  const seen = new Set(managed.map((copy) => copy.enrollmentId));
+  return [...managed, ...own.filter((copy) => !seen.has(copy.enrollmentId))];
+}
+
+/** Todas as cópias (SÓ admin/superadmin). Limite defensivo de leitura. */
 export async function listAllContractCopies(limit = 300): Promise<ContractCopyRow[]> {
   const rows = await db
     .select(selection)

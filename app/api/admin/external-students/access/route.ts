@@ -8,6 +8,7 @@ import { sendEmailNotification } from "@/lib/email";
 import { canManageExternalClass, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { bumpSessionVersion } from "@/lib/session-version";
+import { canProvisionExternalAccess } from "@/lib/student-link-validation";
 
 function temporaryPassword() {
   return `AP-${crypto.randomUUID().replace(/-/g, "")}!9a`;
@@ -49,8 +50,13 @@ export async function POST(request: NextRequest) {
   let emailed = 0;
   let skippedDeletedAccount = 0;
   let skippedNotApproved = 0;
+  let skippedRole = 0;
+  let skippedStatus = 0;
 
   for (const student of classStudents) {
+    // Allowlist de status: aluno externo inativo/cancelado não recebe
+    // acesso provisionado nem vínculo novo.
+    if (!canProvisionExternalAccess(student.status)) { skippedStatus += 1; continue; }
     const email = student.email!.trim().toLowerCase();
     let account = await db.query.users.findFirst({ where: eq(users.email, email) });
     // Conta excluída nunca é reativada por esta rota, e conta existente que
@@ -63,6 +69,9 @@ export async function POST(request: NextRequest) {
       skippedNotApproved += 1;
       continue;
     }
+    // Conta de professor/admin com o mesmo e-mail nunca é vinculada como
+    // aluno externo nem recebe senha temporária por esta rota.
+    if (account && account.role !== "user") { skippedRole += 1; continue; }
     let temporary: string | null = null;
     if (!account) {
       temporary = temporaryPassword();
@@ -88,5 +97,5 @@ export async function POST(request: NextRequest) {
       emailed += 1;
     }
   }
-  return NextResponse.json({ ok: true, total: classStudents.length, created, linked, emailed, skippedWithoutEmail: students.length - classStudents.length, skippedDeletedAccount, skippedNotApproved });
+  return NextResponse.json({ ok: true, total: classStudents.length, created, linked, emailed, skippedWithoutEmail: students.length - classStudents.length, skippedDeletedAccount, skippedNotApproved, skippedRole, skippedStatus });
 }

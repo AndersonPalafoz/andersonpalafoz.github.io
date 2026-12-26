@@ -95,6 +95,10 @@ export async function resolveAcademicContext(input: AcademicContextInput): Promi
       where: and(eq(courseOffers.id, ref.offerId), isNull(courseOffers.deletedAt)),
     });
     if (!offer) return null;
+    // Oferta + turma informadas juntas precisam corresponder: turma
+    // divergente (ou oferta sem turma de origem) falha fechada em vez de
+    // ignorar o classId e operar no contexto errado.
+    if (ref.classId && offer.sourceExternalClassId !== ref.classId) return null;
     const externalClass = offer.sourceExternalClassId
       ? await db.query.externalClasses.findFirst({ where: eq(externalClasses.id, offer.sourceExternalClassId) })
       : null;

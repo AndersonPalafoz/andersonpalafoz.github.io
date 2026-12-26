@@ -4,8 +4,9 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { RolePreviewProvider } from "@/components/role-preview";
 import DashboardShell from "@/app/dashboard/dashboard-shell";
-import { getEffectiveRole, isSuperadmin } from "@/lib/role-capabilities";
-import { canAccessAdminPortal } from "@/lib/role-capabilities";
+import { getEffectiveRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
+import { getLayoutDbUser } from "@/lib/layout-auth";
+import { decideLayoutAccess } from "@/lib/layout-auth-policy";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -19,17 +20,19 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await getServerSession(authOptions);
-  const role = session?.user?.role;
   const email = session?.user?.email?.toLowerCase();
-  const isAuthorized = canAccessAdminPortal({ email, role });
+  // Papel relido do banco: rebaixamento/exclusão valem já na página, sem
+  // esperar o JWT expirar (as APIs já reliam; o layout agora também).
+  const dbUser = await getLayoutDbUser(email);
+  const decision = decideLayoutAccess("admin", Boolean(session?.user), dbUser);
+  if (!decision.allowed) {
+    redirect(decision.redirectTo);
+  }
+  const role = dbUser?.role as StoredRole | undefined;
   const actualRole = getEffectiveRole({ email, role });
   const canPreviewRoles = isSuperadmin({ email, role });
 
-  if (!session?.user || !isAuthorized) {
-    redirect("/login?callbackUrl=/admin");
-  }
-
   return (
-    <RolePreviewProvider actualRole={actualRole} enabled={canPreviewRoles}><DashboardShell initialAvatarUrl={session.user.avatarUrl || session.user.image || null}>{children}</DashboardShell></RolePreviewProvider>
+    <RolePreviewProvider actualRole={actualRole} enabled={canPreviewRoles}><DashboardShell initialAvatarUrl={dbUser?.avatarUrl || session?.user?.avatarUrl || session?.user?.image || null}>{children}</DashboardShell></RolePreviewProvider>
   );
 }

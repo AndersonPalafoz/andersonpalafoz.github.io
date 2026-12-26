@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { lt, sql } from "drizzle-orm";
+import { eq, lt, sql } from "drizzle-orm";
 import { contactRateLimits } from "@/drizzle/schema";
 import { db } from "@/lib/db";
 
@@ -17,7 +17,7 @@ export function isContactRequestAllowed(requestCount: number) {
   return requestCount <= CONTACT_RATE_LIMIT_MAX;
 }
 
-export async function allowLimitedRequest(scope: string, identifier: string, maximum: number) {
+function rateLimitKeyHash(scope: string, identifier: string) {
   const secret =
     process.env.NEXTAUTH_SECRET ||
     process.env.JWT_SECRET ||
@@ -27,7 +27,35 @@ export async function allowLimitedRequest(scope: string, identifier: string, max
     throw new Error("A configured application secret is required for contact rate limiting.");
   }
 
-  const keyHash = hashContactRateLimitKey(`${scope}:${identifier}`, secret);
+  return hashContactRateLimitKey(`${scope}:${identifier}`, secret);
+}
+
+/**
+ * Só consulta a janela atual, sem consumir: permite contar apenas
+ * FALHAS (ex.: login) — sucesso não consome o limite e não ajuda um
+ * atacante a trancar a conta da vítima com tentativas corretas.
+ */
+export async function getLimitedRequestCount(scope: string, identifier: string) {
+  const keyHash = rateLimitKeyHash(scope, identifier);
+  const [bucket] = await db
+    .select({
+      requestCount: contactRateLimits.requestCount,
+      windowStartedAt: contactRateLimits.windowStartedAt,
+    })
+    .from(contactRateLimits)
+    .where(eq(contactRateLimits.keyHash, keyHash))
+    .limit(1);
+  if (!bucket) return 0;
+  if (bucket.windowStartedAt.getTime() <= Date.now() - RATE_LIMIT_WINDOW_MS) return 0;
+  return bucket.requestCount;
+}
+
+export async function isLimitedRequestExceeded(scope: string, identifier: string, maximum: number) {
+  return (await getLimitedRequestCount(scope, identifier)) >= maximum;
+}
+
+export async function allowLimitedRequest(scope: string, identifier: string, maximum: number) {
+  const keyHash = rateLimitKeyHash(scope, identifier);
   const [bucket] = await db
     .insert(contactRateLimits)
     .values({

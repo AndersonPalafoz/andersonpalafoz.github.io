@@ -121,19 +121,30 @@ export function getContractTemplate(key: string): ContractTemplate | null {
   return CONTRACT_TEMPLATES.find((template) => template.key === key) ?? null;
 }
 
-/** Quem pode ver/baixar uma cópia individual. Aluno só a própria. */
+/**
+ * Quem pode ver/baixar uma cópia individual. Aluno só a própria;
+ * admin/superadmin têm escopo global; professor SÓ nos contratos de
+ * cursos que gerencia por vínculo explícito (dono/atribuído de oferta —
+ * `managedCourseIds`, mesmo critério de `canManageCourse`). Papel de
+ * professor sozinho não libera contrato de aluno alheio (auditoria de
+ * segurança de 26/12/2026). Fora de escopo, a rota responde 404.
+ */
 export function canAccessContractCopy(input: {
   viewerId: number;
   viewerRole: string | null | undefined;
   ownerId: number;
   previewStudent?: boolean;
+  courseId?: number | null;
+  managedCourseIds?: readonly number[] | null;
 }): boolean {
   if (input.viewerId === input.ownerId) return true;
   if (input.previewStudent) return false;
+  if (input.viewerRole === "admin" || input.viewerRole === "super_admin") return true;
+  if (input.viewerRole !== "professor") return false;
   return (
-    input.viewerRole === "professor" ||
-    input.viewerRole === "admin" ||
-    input.viewerRole === "super_admin"
+    typeof input.courseId === "number" &&
+    Array.isArray(input.managedCourseIds) &&
+    input.managedCourseIds.includes(input.courseId)
   );
 }
 

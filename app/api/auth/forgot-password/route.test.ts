@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   sendEmail: vi.fn(),
   transaction: vi.fn(),
   update: vi.fn(),
+  markEmailVerified: vi.fn(),
 }));
 
 vi.mock("@/lib/contact-rate-limit", () => ({
@@ -21,6 +22,7 @@ vi.mock("@/lib/db", () => ({
   db: { query: { users: { findFirst: mocks.findUser } }, insert: mocks.insert, transaction: mocks.transaction },
 }));
 vi.mock("@/lib/email", () => ({ sendEmailNotification: mocks.sendEmail }));
+vi.mock("@/lib/email-verification", () => ({ markEmailVerified: mocks.markEmailVerified }));
 
 import { POST, PUT } from "./route";
 
@@ -39,6 +41,10 @@ describe("limite da recuperação de senha", () => {
     mocks.allowLimitedRequest.mockResolvedValue(true);
     mocks.insert.mockReturnValue({ values: mocks.values });
     mocks.values.mockResolvedValue(undefined);
+    mocks.update.mockReturnValue({ set: () => ({ where: async () => undefined }) });
+    mocks.transaction.mockImplementation(async (callback) =>
+      callback({ update: mocks.update, insert: mocks.insert }),
+    );
     mocks.sendEmail.mockResolvedValue(undefined);
   });
 
@@ -49,6 +55,8 @@ describe("limite da recuperação de senha", () => {
     expect(response.status).toBe(200);
     expect(mocks.allowLimitedRequest).toHaveBeenNthCalledWith(1, "password-recovery-ip", "203.0.113.42", 20);
     expect(mocks.allowLimitedRequest).toHaveBeenNthCalledWith(2, "password-recovery-email", "aluno@example.com", 3);
+    // Pedido novo invalida os links anteriores antes de emitir o novo.
+    expect(mocks.update).toHaveBeenCalledWith(passwordResetTokens);
     expect(mocks.values).toHaveBeenCalledOnce();
     expect(mocks.sendEmail).toHaveBeenCalledOnce();
   });
@@ -56,7 +64,7 @@ describe("limite da recuperação de senha", () => {
   it("não envia recuperação para conta excluída", async () => {
     mocks.findUser.mockResolvedValue({ id: 1, email: "aluno@example.com", loginMethod: "credentials", passwordHash: "hash", mustChangePassword: false, approvalStatus: "approved", deletedAt: new Date() });
     expect((await POST(request("aluno@example.com"))).status).toBe(200);
-    expect(mocks.insert).not.toHaveBeenCalled();
+     expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.sendEmail).not.toHaveBeenCalled();
   });
 
@@ -143,7 +151,7 @@ describe("uso único do token de recuperação", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ reset: true });
     expect(mocks.transaction).toHaveBeenCalledOnce();
-    expect(conditions.map(({ table }) => table)).toEqual([passwordResetTokens, users]);
+    expect(conditions.map(({ table }) => table)).toEqual([passwordResetTokens, users, passwordResetTokens]);
     const dialect = new PgDialect();
     const tokenQuery = dialect.sqlToQuery(conditions[0].condition);
     expect(tokenQuery.sql).toContain('"tokenHash"');
@@ -152,6 +160,8 @@ describe("uso único do token de recuperação", () => {
     const userQuery = dialect.sqlToQuery(conditions[1].condition);
     expect(userQuery.sql).toContain('"deletedAt" is null');
     expect(userQuery.params).toEqual(expect.arrayContaining([42, "credentials", "external-password", "admin-created", false]));
+    // Reset concluído prova o controle do e-mail.
+    expect(mocks.markEmailVerified).toHaveBeenCalledOnce();
   });
 
   it("rejeita reutilização e não atualiza a senha novamente", async () => {

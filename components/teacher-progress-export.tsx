@@ -4,13 +4,7 @@ import { Download, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { escapeCsvCell } from "@/lib/csv";
-
-interface StudentProgressExportItem {
-  name: string | null;
-  email: string | null;
-  enrollmentsCount: number;
-  approvalStatus: string;
-}
+import { buildProgressExportHtml, type StudentProgressExportItem } from "@/lib/teacher-progress-export-html";
 
 export function TeacherProgressExport({ students }: { students: StudentProgressExportItem[] }) {
   const exportCSV = () => {
@@ -40,37 +34,8 @@ export function TeacherProgressExport({ students }: { students: StudentProgressE
       toast.error("Permita popups para baixar o PDF.");
       return;
     }
-    const rows = students.map((s) => `<tr><td>${s.name || "Sem nome"}</td><td>${s.email}</td><td>${s.approvalStatus}</td><td>${s.enrollmentsCount}</td></tr>`).join("");
-    printWindow.document.write(`
-      <!doctype html>
-      <html>
-        <head>
-          <title>Relatório de Progresso dos Alunos - Anderson Palafoz</title>
-          <style>
-            body { font-family: Arial, sans-serif; padding: 32px; color: #333; }
-            h1 { color: #D62828; border-bottom: 2px solid #D62828; padding-bottom: 10px; }
-            table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 16px; }
-            th { background: #f3f4f6; color: #111; }
-            .footer { margin-top: 32px; font-size: 16px; color: #666; border-top: 1px solid #eee; padding-top: 12px; }
-          </style>
-        </head>
-        <body>
-          <h1>Relatório Oficial de Progresso dos Alunos</h1>
-          <p>Anderson Palafoz · Emitido em ${new Date().toLocaleString("pt-BR")}</p>
-          <table>
-            <thead>
-              <tr><th scope="col">Aluno</th><th scope="col">E-mail</th><th scope="col">Status</th><th scope="col">Cursos Matriculados</th></tr>
-            </thead>
-            <tbody>
-              ${rows || "<tr><td colspan='4'>Nenhum aluno encontrado.</td></tr>"}
-            </tbody>
-          </table>
-          <div class="footer">Documento oficial gerado para acompanhamento acadêmico.</div>
-          <script>window.print()</script>
-        </body>
-      </html>
-    `);
+    // HTML montado com escape de todos os campos do aluno (lib/teacher-progress-export-html.ts).
+    printWindow.document.write(buildProgressExportHtml(students));
     printWindow.document.close();
     toast.success("Relatório preparado para impressão ou salvamento em PDF.");
   };

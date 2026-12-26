@@ -12,6 +12,10 @@ import {
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
 import {
+  isLinkableStudentAccount,
+  linkIdentityMatches,
+} from "@/lib/student-link-validation";
+import {
   normalizeIdentityText,
   validateImportRows,
   type ImportKind,
@@ -156,9 +160,24 @@ export async function POST(request: NextRequest) {
             skipped++;
             continue;
           }
-          const linkedUser = row.email
+          const accountByEmail = row.email
             ? await tx.query.users.findFirst({ where: eq(users.email, row.email) })
             : undefined;
+          // Só vincula conta de aluno aprovada/ativa e com nome
+          // correspondente: e-mail da planilha não anexa a ficha a uma
+          // conta de professor/admin, pendente, excluída ou de outra
+          // pessoa. Sem vínculo válido, a ficha importa sem conta.
+          const linkedUser =
+            accountByEmail &&
+            isLinkableStudentAccount(accountByEmail) &&
+            linkIdentityMatches({
+              providedName: row.name,
+              providedEmail: row.email,
+              targetNames: [accountByEmail.name, accountByEmail.socialName],
+              targetEmail: accountByEmail.email,
+            })
+              ? accountByEmail
+              : undefined;
           if (offerId) {
             const [inserted] = await tx
               .insert(courseOfferStudents)
