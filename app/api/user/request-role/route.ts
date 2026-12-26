@@ -7,6 +7,7 @@ import { users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { readLimitedJsonObject, stringField } from "@/lib/api-body";
+import { validateAcceptanceDeclarations } from "@/lib/consent-guardrails";
 
 const ALLOWED_REQUESTS = new Set(["student", "professor"]);
 
@@ -28,6 +29,13 @@ export async function POST(request: NextRequest) {
     const requestedRole = parsed.ok ? stringField(parsed.value, "requestedRole") : "";
     if (!ALLOWED_REQUESTS.has(requestedRole)) {
       return NextResponse.json({ error: "requestedRole must be student or professor" }, { status: 400 });
+    }
+    // P0 CDC/LGPD: quem entrou por login social não passou pelo
+    // cadastro; a solicitação de acesso de aluno exige o mesmo aceite
+    // e a mesma declaração de maioridade/responsável legal.
+    if (requestedRole === "student") {
+      const acceptanceError = validateAcceptanceDeclarations(parsed.ok ? parsed.value : null);
+      if (acceptanceError) return NextResponse.json(acceptanceError, { status: 400 });
     }
 
     const currentUser = await db.query.users.findFirst({
