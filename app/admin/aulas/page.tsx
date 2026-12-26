@@ -204,6 +204,23 @@ function AdminAulasContent() {
     }
   };
 
+  // Modal da proposta pedagógica: antes o editor abria no fim da página,
+  // fora da tela, e o clique parecia não fazer nada. Agora abre como
+  // modal sobre a lista, com Esc para fechar e rolagem da página travada.
+  useEffect(() => {
+    if (!editingPedagogy) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !savingPedagogy) setEditingPedagogy(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [editingPedagogy, savingPedagogy]);
+
   const openPedagogyEditor = (lesson: Lesson) => {
     setEditingPedagogy(lesson);
     setPedagogyDraft({
@@ -583,6 +600,7 @@ function AdminAulasContent() {
                       onClick={() => openPedagogyEditor(lesson)}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 text-sm font-bold text-primary transition hover:bg-primary/10 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200"
                       aria-label={`Editar objetivos e evidências da aula ${lesson.title}`}
+                      aria-haspopup="dialog"
                     >
                       <Pencil size={14} /> Proposta pedagógica
                     </button>
@@ -615,7 +633,17 @@ function AdminAulasContent() {
         </div>
 
         {editingPedagogy && (
-          <form onSubmit={savePedagogy} className="rounded-lg border border-primary/25 bg-white p-6 shadow-lg dark:border-primary/30 dark:bg-card" aria-labelledby="pedagogy-editor-title">
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+            onMouseDown={(event) => { if (event.target === event.currentTarget && !savingPedagogy) setEditingPedagogy(null); }}
+          >
+          <form
+            onSubmit={savePedagogy}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pedagogy-editor-title"
+            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-primary/25 bg-white p-5 shadow-2xl dark:border-primary/30 dark:bg-card sm:rounded-2xl sm:p-6"
+          >
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="text-xs font-black uppercase tracking-wider text-primary">Proposta pedagógica da aula</p>
@@ -625,11 +653,12 @@ function AdminAulasContent() {
               <button type="button" onClick={() => setEditingPedagogy(null)} disabled={savingPedagogy} className="inline-flex min-h-11 items-center justify-center gap-1.5 self-start rounded-lg border border-border px-3 text-sm font-bold text-foreground transition hover:bg-muted disabled:opacity-50 dark:border-border dark:text-foreground"><X size={15} /> Fechar</button>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
-              <label htmlFor="pedagogia-objetivos" className="block text-sm font-semibold text-foreground dark:text-muted-foreground">Objetivos de aprendizagem<textarea id="pedagogia-objetivos" rows={5} value={pedagogyDraft.learningObjectives} onChange={(event) => setPedagogyDraft((current) => ({ ...current, learningObjectives: event.target.value }))} className="mt-2 w-full resize-none rounded-xl border border-border p-3 text-sm outline-none focus:border-primary dark:border-border dark:bg-background" /></label>
+              <label htmlFor="pedagogia-objetivos" className="block text-sm font-semibold text-foreground dark:text-muted-foreground">Objetivos de aprendizagem<textarea id="pedagogia-objetivos" autoFocus rows={5} value={pedagogyDraft.learningObjectives} onChange={(event) => setPedagogyDraft((current) => ({ ...current, learningObjectives: event.target.value }))} className="mt-2 w-full resize-none rounded-xl border border-border p-3 text-sm outline-none focus:border-primary dark:border-border dark:bg-background" /></label>
               <label htmlFor="pedagogia-evidencias" className="block text-sm font-semibold text-foreground dark:text-muted-foreground">Evidências de aprendizagem<textarea id="pedagogia-evidencias" rows={5} value={pedagogyDraft.evidenceOfLearning} onChange={(event) => setPedagogyDraft((current) => ({ ...current, evidenceOfLearning: event.target.value }))} className="mt-2 w-full resize-none rounded-xl border border-border p-3 text-sm outline-none focus:border-primary dark:border-border dark:bg-background" /></label>
             </div>
             <div className="mt-5 flex flex-wrap justify-end gap-3"><button type="button" onClick={() => setEditingPedagogy(null)} disabled={savingPedagogy} className="min-h-11 rounded-lg border border-border px-4 text-sm font-bold text-foreground transition hover:bg-muted dark:border-border dark:text-foreground">Cancelar</button><button type="submit" disabled={savingPedagogy} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#B5121B] px-5 text-sm font-bold text-white transition hover:bg-[#8F0E15] disabled:opacity-60">{savingPedagogy && <Loader2 size={16} className="animate-spin" />} Salvar proposta</button></div>
           </form>
+          </div>
         )}
       </div>
     </div>
