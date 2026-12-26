@@ -79,6 +79,7 @@ const studentAccountItems: NavigationItem[] = [
   { href: "/dashboard/desejos", label: "Meus cursos salvos", icon: Heart },
   { href: "/dashboard/anotacoes", label: "Minhas anotações", icon: NotebookPen },
   { href: "/dashboard/compras", label: "Minhas compras", icon: ShoppingBag },
+  { href: "/dashboard/contratos", label: "Meus contratos", icon: FileSignature },
   { href: "/dashboard/perfil", label: "Perfil", icon: User },
 ];
 
@@ -109,6 +110,7 @@ const teacherContentItems: NavigationItem[] = [
   { href: "/professor/cursos", label: "Cursos que leciono", icon: BookOpen },
   { href: "/professor/materiais", label: "Meus materiais", icon: Library },
   { href: "/professor/certificados", label: "Certificados dos alunos", icon: Award },
+  { href: "/professor/contratos", label: "Contratos dos alunos", icon: FileSignature },
 ];
 
 const teacherNavItems: NavigationItem[] = [...teacherTodayItems, ...teacherClassItems, ...teacherContentItems];
@@ -126,6 +128,7 @@ const adminTeachingItems: NavigationItem[] = [
   { href: "/admin/materiais", label: "Materiais da biblioteca", icon: Library },
   { href: "/admin/avaliacoes", label: "Provas e questões", icon: ClipboardCheck },
   { href: "/admin/certificados", label: "Certificados emitidos", mobileLabel: "Certificados", icon: FileSignature },
+  { href: "/admin/contratos", label: "Contratos", icon: FileSignature },
   { href: "/admin/medalhas", label: "Medalhas do sistema", mobileLabel: "Medalhas", icon: Award },
 ];
 
