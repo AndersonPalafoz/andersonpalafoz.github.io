@@ -160,15 +160,14 @@ export function RolePreviewToolbar() {
   if (!enabled || actualRole !== "superadmin") return null;
 
   return (
-    <div className="shrink-0 rounded-lg border border-white/15 bg-white/10 px-3 py-2.5 text-white">
-      <label className="flex items-center gap-2 text-base font-bold">
-        <Eye size={14} aria-hidden="true" />
-        <span className="shrink-0">Ver como</span>
+    <div className="min-w-0 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] p-3 text-white">
+      <label className="flex min-w-0 flex-col gap-2 text-base font-bold">
+        <span className="flex items-center gap-2"><Eye size={18} aria-hidden="true" className="shrink-0" /><span>Ver como</span></span>
         <select
           value={previewRole || "superadmin"}
           disabled={changing}
           onChange={(event) => setPreviewRole(event.target.value === "superadmin" ? null : event.target.value as PreviewRole)}
-          className="min-h-11 w-full min-w-0 flex-1 rounded-md bg-white px-2 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
+          className="min-h-11 w-full min-w-0 rounded-lg bg-white px-3 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
           aria-label="Visualizar interface como outro papel"
         >
           <option value="superadmin">Superadmin</option>
@@ -176,7 +175,7 @@ export function RolePreviewToolbar() {
           <option value="professor">Professor</option>
           <option value="student">Aluno (somente leitura)</option>
         </select>
-        {previewRole && <button type="button" disabled={changing} onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/15 disabled:opacity-60" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
+        {previewRole && <button type="button" disabled={changing} onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/25 px-3 text-base font-bold text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60" aria-label="Sair da visualização simulada"><RotateCcw size={16} aria-hidden="true" /> Voltar a Superadmin</button>}
       </label>
       {previewRole && (
         <p className="mt-2 text-base leading-snug text-white/80" role="status">
