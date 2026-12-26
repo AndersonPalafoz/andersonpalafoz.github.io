@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * (lazy: só busca ao tocar, para não pesar a primeira visita no A14).
  */
 type Sentence = { english: string; portuguese: string | null; source: string; license: string };
-type Quiz = { question: string; options: string[]; correctIndex: number; category: string; source: string; license: string };
+type Quiz = { question: string; options: string[]; correctIndex: number; category: string; source: string; license: string; sourceUrl?: string; licenseUrl?: string };
 type LicensedImage = { title: string; imageUrl: string; descriptionUrl: string; license: string; author: string | null };
 
 export function FreeEnrichmentCard({ imageTerm }: { imageTerm?: string }) {
@@ -93,7 +93,7 @@ export function FreeEnrichmentCard({ imageTerm }: { imageTerm?: string }) {
           <p aria-live="polite" className="mt-2 text-base font-semibold text-foreground">
             {picked === null ? "" : picked === quiz.correctIndex ? "Isso mesmo! 🎉" : "Quase! A resposta certa está destacada em verde."}
           </p>
-          <p className="text-base text-muted-foreground">Fonte: {quiz.source} · {quiz.license}</p>
+          <p className="text-base text-muted-foreground">Fonte: {quiz.sourceUrl ? <a className="underline" href={quiz.sourceUrl} target="_blank" rel="noopener noreferrer">{quiz.source}</a> : quiz.source} · {quiz.licenseUrl ? <a className="underline" href={quiz.licenseUrl} target="_blank" rel="noopener noreferrer">{quiz.license}</a> : quiz.license}{quiz.license.includes("BY-SA") ? " · conteúdo compartilhado sob a mesma licença (compartilhamento igual)" : ""}</p>
         </div>
       )}
       {imageTerm && (

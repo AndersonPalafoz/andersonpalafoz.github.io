@@ -99,6 +99,8 @@ describe("enriquecimento gratuito", () => {
     });
     expect(quiz?.options[quiz.correctIndex]).toBe("Olá");
     expect(quiz?.license).toContain("CC BY-SA");
+    expect(quiz?.sourceUrl).toBe("https://opentdb.com");
+    expect(quiz?.licenseUrl).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
     expect(parseOpenTrivia({ results: [] })).toBeNull();
   });
 

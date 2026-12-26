@@ -86,10 +86,14 @@ export function parseOpenTrivia(payload: unknown): CulturalQuizQuestion | null {
     category: typeof first.category === "string" ? decodeHtmlEntities(first.category) : "Culture",
     source: "Open Trivia Database",
     license: "CC BY-SA 4.0",
+    sourceUrl: "https://opentdb.com",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
   };
 }
 
 export async function getCulturalQuiz(): Promise<CulturalQuizQuestion> {
+  // BY-SA aprovado expressamente por Anderson em 26/12/2026: atribuição,
+  // link da licença e compartilhamento igual exibidos no card.
   const payload = await cachedJson(
     "open-trivia",
     60 * 60 * 1000,
