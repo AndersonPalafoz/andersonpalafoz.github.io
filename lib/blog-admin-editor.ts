@@ -42,10 +42,11 @@ export function parseBlogPayload(body: unknown, options: { publishedRequired?: b
   const slug = typeof raw.slug === "string" ? raw.slug.trim().toLowerCase() : "";
   const content = typeof raw.content === "string" ? raw.content.trim() : "";
   const category = typeof raw.category === "string" && raw.category.trim() ? raw.category.trim() : null;
-  if (!title || title.length > 255) return { ok: false, error: "Informe um título com até 255 caracteres." };
+  if (!title || !slug || !content) return { ok: false, error: "Preencha título, slug e conteúdo do artigo." };
+  if (title.length > 255) return { ok: false, error: "Informe um título com até 255 caracteres." };
   if (!BLOG_SLUG_PATTERN.test(slug) || slug.length > 255)
     return { ok: false, error: "Slug inválido: use letras minúsculas, números e hífens, sem acento ou espaço." };
-  if (!content || content.length > 200_000) return { ok: false, error: "Informe o conteúdo do artigo (máximo de 200 mil caracteres)." };
+  if (content.length > 200_000) return { ok: false, error: "Informe o conteúdo do artigo (máximo de 200 mil caracteres)." };
   if (category && category.length > 100) return { ok: false, error: "Categoria deve ter até 100 caracteres." };
   const requestedReading = Number(raw.readingTime);
   const readingTime = Number.isFinite(requestedReading) && requestedReading > 0
