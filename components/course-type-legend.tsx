@@ -27,7 +27,12 @@ const FORMATS = [
 
 export function CourseTypeLegend() {
   return (
-    <div className="mb-8 grid gap-3 md:grid-cols-3" aria-label="Formatos e preços">
+    <details open className="group mb-8">
+      <summary className="mb-3 flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        Como funcionam os formatos de aula?
+        <span aria-hidden="true" className="text-primary transition-transform group-open:rotate-180 dark:text-brand-300">⌄</span>
+      </summary>
+      <div className="grid gap-3 md:grid-cols-3" aria-label="Formatos e preços">
       {FORMATS.map(({ icon: Icon, title, price, details }) => (
         <article key={title} className="surface-card p-5">
           <div className="flex items-center gap-3">
@@ -42,6 +47,7 @@ export function CourseTypeLegend() {
           </ul>
         </article>
       ))}
-    </div>
+      </div>
+    </details>
   );
 }

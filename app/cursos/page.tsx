@@ -107,7 +107,7 @@ export default async function CursosPage() {
 
       <section className="border-b border-border bg-muted/60 px-4 py-10 dark:bg-background md:px-8 lg:px-16" aria-labelledby="objetivo-title">
         <div className="mx-auto max-w-7xl">
-          <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">1 · Objetivo</p>
+          <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">1 · Comece pelo objetivo</p>
           <h2 id="objetivo-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Para onde você quer ir?</h2>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -143,11 +143,11 @@ export default async function CursosPage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">2 · Nível</p>
-              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2</h2>
-              <p className="mt-2 text-base text-muted-foreground">Materiais podem chegar a C1/C2 conforme o objetivo.</p>
+              <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">2 · Trilhas por nível</p>
+              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
+              <p className="mt-2 text-base text-muted-foreground">A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo.</p>
             </div>
-            <Link href="/niveis" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Entender os níveis</Link>
+            <span className="flex flex-wrap gap-x-5"><Link href="/niveis" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Entender os níveis</Link><Link href="/salvador" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Presencial em Salvador</Link></span>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -170,7 +170,7 @@ export default async function CursosPage() {
       <section id="formatos" className="scroll-mt-24 border-t border-border bg-muted/60 px-4 py-10 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6">
-            <span className="section-kicker">3 · Formato, preço e catálogo</span>
+            <span className="section-kicker">{cursos.length > 0 ? "3 · Formatos, preços e catálogo" : "3 · Formatos e trilhas"}</span>
             <h2 className="mt-2 text-3xl font-black text-foreground md:text-4xl">
               Escolha como estudar
             </h2>

@@ -84,7 +84,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
     return (
       <EmptyState
         icon={<Search size={24} aria-hidden="true" />}
-        title="Comece pelo seu nível"
+        title="Comece pela trilha do seu nível"
         description="Teste gratuito + experimental de cerca de 30 minutos para confirmar nível e formato."
         action={
           <div className="flex flex-col gap-3 sm:flex-row">
