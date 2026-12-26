@@ -21,7 +21,7 @@ import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { unstable_cache } from "next/cache";
 
-export const metadata = publicMetadata({ title: "Cursos de Inglês | Anderson Palafoz", description: "Trilhas de inglês do A1 ao B2 com Anderson Palafoz: conversação, trabalho, viagem e reforço, online ou presencial em Salvador.", path: "/cursos" });
+export const metadata = publicMetadata({ title: "Cursos de Inglês | Anderson Palafoz", description: "Trilhas de inglês do básico ao intermediário com Anderson Palafoz: conversação, trabalho, viagem e reforço, online ou presencial em Salvador.", path: "/cursos" });
 
 const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2", "Básico", "Intermediário", "Avançado"];
 
@@ -168,12 +168,13 @@ export default async function CursosPage() {
         <div className="mx-auto max-w-7xl">
           <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Objetivo e método</p>
           <h2 id="objetivo-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Para onde você quer ir?</h2>
+          <p className="mt-2 max-w-3xl text-base leading-6 text-muted-foreground">Inglês é língua global: você aprende a se comunicar com pessoas de muitos países e sotaques, sem ficar preso a um único país.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: BriefcaseBusiness, title: "Trabalho e entrevista", text: "Reuniões, mensagens e entrevista.", href: "/objetivos/trabalho-e-entrevista" },
               { icon: Plane, title: "Viagem e conversação", text: "Conversar sem travar.", href: "/objetivos/viagem-e-conversacao" },
               { icon: School, title: "Jovens e reforço", text: "Base para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
-              { icon: RefreshCcw, title: "Começar do zero", text: "Do A1 ao B2, passo a passo.", href: "/objetivos/comecar-do-zero" },
+              { icon: RefreshCcw, title: "Começar do zero", text: "Do básico ao intermediário, passo a passo.", href: "/objetivos/comecar-do-zero" },
             ].map(({ icon: Icon, title, text, href }) => (
               <Link key={title} href={href} className="surface-card interactive-card group min-h-28 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <Icon className="text-primary dark:text-brand-300" size={24} aria-hidden="true" />
