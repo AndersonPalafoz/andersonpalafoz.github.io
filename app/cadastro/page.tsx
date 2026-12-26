@@ -5,6 +5,34 @@ import Link from "next/link";
 import { signIn, useSession } from "next-auth/react";
 import { CheckCircle2, GraduationCap, Loader2, ShieldCheck } from "lucide-react";
 
+function AcceptanceDeclarations({
+  acceptedTerms,
+  setAcceptedTerms,
+  adultOrGuardianDeclaration,
+  setAdultOrGuardianDeclaration,
+  idPrefix,
+}: {
+  acceptedTerms: boolean;
+  setAcceptedTerms: (value: boolean) => void;
+  adultOrGuardianDeclaration: boolean;
+  setAdultOrGuardianDeclaration: (value: boolean) => void;
+  idPrefix: string;
+}) {
+  return (
+    <fieldset className="space-y-3 rounded-2xl border border-border/70 bg-muted/30 p-4">
+      <legend className="px-1 text-sm font-black text-foreground">Aceite e declaração</legend>
+      <label htmlFor={`${idPrefix}-terms`} className="flex min-h-11 items-start gap-3 text-sm font-semibold leading-6 text-foreground">
+        <input id={`${idPrefix}-terms`} type="checkbox" required checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
+        <span>Li e aceito os <Link href="/termos" target="_blank" className="font-bold text-primary hover:underline">Termos e Condições</Link> e a <Link href="/politica-privacidade" target="_blank" className="font-bold text-primary hover:underline">Política de Privacidade</Link>.</span>
+      </label>
+      <label htmlFor={`${idPrefix}-guardian`} className="flex min-h-11 items-start gap-3 text-sm font-semibold leading-6 text-foreground">
+        <input id={`${idPrefix}-guardian`} type="checkbox" required checked={adultOrGuardianDeclaration} onChange={(event) => setAdultOrGuardianDeclaration(event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
+        <span>Declaro que tenho 18 anos ou mais, ou que sou o responsável legal do aluno menor (ou tenho autorização dele) para criar esta conta e acompanhar horários, faltas e progresso.</span>
+      </label>
+    </fieldset>
+  );
+}
+
 export default function CadastroPage() {
   const { data: session, status, update } = useSession();
   const requestedRole = "student";
@@ -14,6 +42,9 @@ export default function CadastroPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [adultOrGuardianDeclaration, setAdultOrGuardianDeclaration] = useState(false);
+  const declarationsOk = acceptedTerms && adultOrGuardianDeclaration;
   const passwordChecks = {
     length: password.length >= 12 && password.length <= 128,
     letter: /\p{L}/u.test(password),
@@ -26,7 +57,7 @@ export default function CadastroPage() {
     event.preventDefault();
     try {
       setSaving(true); setMessage(null); setError(null);
-      const response = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, password }) });
+      const response = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, password, acceptedTerms, adultOrGuardianDeclaration }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Não foi possível criar a conta.");
       const login = await signIn("credentials", { email, password, redirect: false, callbackUrl: "/cadastro" });
@@ -45,7 +76,7 @@ export default function CadastroPage() {
       const response = await fetch("/api/user/request-role", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestedRole }),
+        body: JSON.stringify({ requestedRole, acceptedTerms, adultOrGuardianDeclaration }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não foi possível enviar a solicitação");
@@ -85,7 +116,8 @@ export default function CadastroPage() {
               <div><label htmlFor="registration-name" className="mb-1.5 block text-sm font-bold text-foreground">Nome completo</label><input id="registration-name" required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Como você gostaria de ser chamado(a)?" className="field-control" /></div>
               <div><label htmlFor="registration-email" className="mb-1.5 block text-sm font-bold text-foreground">E-mail</label><input id="registration-email" required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@exemplo.com" className="field-control" /></div>
               <div><label htmlFor="registration-password" className="mb-1.5 block text-sm font-bold text-foreground">Senha</label><input id="registration-password" required minLength={12} maxLength={128} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby="password-guidance" placeholder="Crie uma senha segura" className="field-control" /><div id="password-guidance" aria-live="polite" className="mt-2 rounded-xl border border-border/70 bg-muted/35 p-3"><p className="text-xs font-bold text-foreground">Use pelo menos:</p><ul className="mt-1.5 grid gap-1 text-xs"><li className={passwordChecks.length ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.length ? "✓" : "○"} 12 a 128 caracteres</li><li className={passwordChecks.letter ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.letter ? "✓" : "○"} uma letra</li><li className={passwordChecks.uppercase ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.uppercase ? "✓" : "○"} uma letra maiúscula</li><li className={passwordChecks.number ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.number ? "✓" : "○"} um número</li><li className={passwordChecks.symbol ? "text-success-700 dark:text-success-300" : "text-muted-foreground"}>{passwordChecks.symbol ? "✓" : "○"} um símbolo</li></ul></div></div>
-              <button type="submit" disabled={saving} aria-busy={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary/90 disabled:opacity-60">{saving && <Loader2 className="animate-spin" size={18} />} {saving ? "Criando conta…" : "Criar conta"}</button>
+              <AcceptanceDeclarations idPrefix="registration" acceptedTerms={acceptedTerms} setAcceptedTerms={setAcceptedTerms} adultOrGuardianDeclaration={adultOrGuardianDeclaration} setAdultOrGuardianDeclaration={setAdultOrGuardianDeclaration} />
+              <button type="submit" disabled={saving || !declarationsOk} aria-busy={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary/90 disabled:opacity-60">{saving && <Loader2 className="animate-spin" size={18} />} {saving ? "Criando conta…" : "Criar conta"}</button>
               <p className="text-center text-sm text-muted-foreground">Já possui conta? <Link href="/login" className="font-bold text-primary hover:underline">Entrar</Link></p>
               {message && <p role="status" className="rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm font-semibold text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200">{message}</p>}
               {error && <p role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm font-semibold text-brand-800 dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-200">{error}</p>}
@@ -97,7 +129,8 @@ export default function CadastroPage() {
                 <p className="mt-1 font-semibold text-foreground">{session.user.email}</p>
               </div>
               <p className="rounded-2xl border border-border/70 bg-muted/30 p-4 text-sm leading-6 text-muted-foreground">Você está solicitando <strong className="text-foreground">acesso de aluno</strong>. Eu analiso o pedido e libero a área do aluno.</p>
-              <button type="submit" disabled={saving} aria-busy={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+              <AcceptanceDeclarations idPrefix="request" acceptedTerms={acceptedTerms} setAcceptedTerms={setAcceptedTerms} adultOrGuardianDeclaration={adultOrGuardianDeclaration} setAdultOrGuardianDeclaration={setAdultOrGuardianDeclaration} />
+              <button type="submit" disabled={saving || !declarationsOk} aria-busy={saving} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
                 {saving && <Loader2 className="animate-spin" size={18} />} {saving ? "Enviando solicitação…" : "Enviar solicitação"}
               </button>
               {message && <p role="status" className="rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm font-semibold text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-200">{message}</p>}

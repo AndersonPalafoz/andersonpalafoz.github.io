@@ -122,6 +122,9 @@ export default function LessonPageClient() {
   const [latestFeedback, setLatestFeedback] = useState<(SpeakingAttempt & { previousScore: number | null; improvement: number | null }) | null>(null);
   const [speakingReview, setSpeakingReview] = useState<{ feedback: string | null; audioUrl: string | null } | null>(null);
   const [savingSpeaking, setSavingSpeaking] = useState(false);
+  // Opt-in separado por envio de Speaking (P0 LGPD/menor): nasce
+  // desmarcado a cada gravação e o servidor exige o campo.
+  const [speakingConsent, setSpeakingConsent] = useState(false);
 
   useEffect(() => {
     if (invalidRouteId) return;
@@ -365,6 +368,7 @@ export default function LessonPageClient() {
   // Prévia local: gravar ou escolher arquivo NÃO envia. Só o botão
   // "Enviar para o professor" manda a gravação.
   const setPending = (file: File | null) => {
+    setSpeakingConsent(false);
     setPendingAudio(file);
     setUploadError(null);
     setPendingAudioUrl((current) => {
@@ -379,12 +383,17 @@ export default function LessonPageClient() {
       return;
     }
     if (!pendingAudio || savingSpeaking) return;
+    if (!speakingConsent) {
+      toast.error("Autorize o envio da gravação ao professor antes de enviar.");
+      return;
+    }
     setSavingSpeaking(true);
     setUploadError(null);
     setUploadProgress(0);
     try {
       const formData = new FormData();
       formData.append("activityId", String(speakingActivity.id));
+      formData.append("speakingConsent", "1");
       formData.append("audio", pendingAudio);
       if (transcriptText.trim()) formData.append("transcript", transcriptText.trim());
       const payload = await new Promise<any>((resolve, reject) => {
@@ -873,9 +882,15 @@ export default function LessonPageClient() {
                         </div>
                       )}
                       {uploadError && <p role="alert" className="text-base font-semibold leading-6 text-warn-800 dark:text-warn-200">{uploadError}</p>}
+                      {speakingActivity && (
+                        <label htmlFor="speaking-consent" className="flex min-h-11 items-start gap-3 text-base font-semibold leading-6 text-foreground">
+                          <input id="speaking-consent" type="checkbox" checked={speakingConsent} onChange={(event) => setSpeakingConsent(event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
+                          <span>Autorizo enviar esta gravação ao professor para avaliação. Se o aluno é menor de 18 anos, este envio tem autorização do responsável legal.</span>
+                        </label>
+                      )}
                       <div className="flex flex-col gap-2 sm:flex-row">
                         {speakingActivity ? (
-                        <Button disabled={savingSpeaking} onClick={() => void submitSpeakingAudio()} className="min-h-11 flex-1 gap-2 rounded-lg bg-[#B5121B] text-base font-black text-white hover:bg-[#8F0E15]">
+                        <Button disabled={savingSpeaking || !speakingConsent} onClick={() => void submitSpeakingAudio()} className="min-h-11 flex-1 gap-2 rounded-lg bg-[#B5121B] text-base font-black text-white hover:bg-[#8F0E15]">
                           {savingSpeaking ? <><Loader2 size={16} className="animate-spin" /> Enviando…</> : "Enviar para o professor"}
                         </Button>
                         ) : (
