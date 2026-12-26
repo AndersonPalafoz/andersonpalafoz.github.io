@@ -31,9 +31,14 @@ interface PlanState {
   lessonsInDb?: number;
   lessonsInCatalog?: number;
   media?: { expected: number; present: number; missing: string[]; error: string | null };
+  preservation?: { enrollments: number; lessonProgressRows: number };
+  backupHash?: string;
+  backup?: unknown;
   lessons?: Array<{
     order: number;
     dbLessonId: number | null;
+    dbTitle?: string | null;
+    classification?: string;
     action: string;
     activitiesToInsert: number;
     materialsToInsert: number;
@@ -70,6 +75,8 @@ export default function AdminGramaticaA2Page() {
   const [busy, setBusy] = useState<string | null>(null);
   const [log, setLog] = useState<string[]>([]);
   const [confirmCreate, setConfirmCreate] = useState(false);
+  const [confirmComplete, setConfirmComplete] = useState(false);
+  const [dryRunBackupHash, setDryRunBackupHash] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const say = useCallback((line: string) => {
@@ -160,7 +167,13 @@ export default function AdminGramaticaA2Page() {
       const response = await fetch("/api/admin/gramatica-a2", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "apply", dryRun, createMissingLessons: confirmCreate }),
+        body: JSON.stringify({
+          action: "apply",
+          dryRun,
+          createMissingLessons: confirmCreate,
+          completeExistingLessons: confirmComplete,
+          backupHash: dryRun ? undefined : (dryRunBackupHash ?? undefined),
+        }),
       });
       const data = (await response.json().catch(() => ({}))) as PlanState;
       if (!response.ok || !data.ok) {
@@ -170,6 +183,11 @@ export default function AdminGramaticaA2Page() {
       }
       setState(data);
       if (dryRun) {
+        setDryRunBackupHash(data.backupHash ?? null);
+        const shallow = data.lessons?.filter((l) => l.classification === "shallow").length ?? 0;
+        say(
+          `Dry-run registrado: ${shallow} aula(s) rasa(s) para completar, matrículas ${data.preservation?.enrollments ?? "?"}, progresso ${data.preservation?.lessonProgressRows ?? "?"} linha(s) — completar preserva os dois. Baixe o backup antes de aplicar.`,
+        );
         const acts = data.lessons?.reduce((sum, l) => sum + l.activitiesToInsert, 0) ?? 0;
         const mats = data.lessons?.reduce((sum, l) => sum + l.materialsToInsert, 0) ?? 0;
         say(
@@ -265,8 +283,28 @@ export default function AdminGramaticaA2Page() {
         <h2 className="text-lg font-semibold">2. Conferir plano e aplicar</h2>
         <p className="mt-2">
           Aplicar só libera com mídia completa ({media?.expected ?? 60}/{media?.expected ?? 60}).
-          Preenche só aula vazia, sem mudar preço, título, matrícula ou progresso.
+          Preenche aula vazia sem mudar preço, matrícula ou progresso. Completar aula rasa
+          existente atualiza a mesma aula (título vira o do catálogo) e só libera depois do
+          dry-run com backup baixado.
         </p>
+        {state?.lessons ? (
+          <ul className="mt-3 list-disc pl-6">
+            {state.lessons.map((l) => (
+              <li key={l.order}>
+                Aula {l.order}
+                {l.dbTitle ? ` — ${l.dbTitle}` : ""}: {l.action} ({l.activitiesToInsert}{" "}
+                atividades, {l.materialsToInsert} materiais a inserir)
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {state?.preservation ? (
+          <p className="mt-2">
+            Preservação: {state.preservation.enrollments} matrícula(s),{" "}
+            {state.preservation.lessonProgressRows} linha(s) de progresso — completar não apaga
+            nem recria aula.
+          </p>
+        ) : null}
         {missingLessons > 0 ? (
           <label className="mt-4 flex min-h-11 items-center gap-3">
             <input
@@ -278,7 +316,36 @@ export default function AdminGramaticaA2Page() {
             Criar a(s) {missingLessons} aula(s) faltante(s) do catálogo ao aplicar
           </label>
         ) : null}
+        <label className="mt-4 flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            className="h-6 w-6"
+            checked={confirmComplete}
+            onChange={(event) => setConfirmComplete(event.target.checked)}
+          />
+          Completar as aulas rasas existentes com o pacote novo (mesma aula, sem apagar
+          progresso/matrícula)
+        </label>
         <div className="mt-4 flex flex-wrap gap-3">
+          <Button
+            type="button"
+            className="min-h-11"
+            disabled={busy !== null || !state?.backup}
+            onClick={() => {
+              const blob = new Blob([JSON.stringify(state?.backup, null, 2)], {
+                type: "application/json",
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "backup-gramatica-a2-antes-de-completar.json";
+              a.click();
+              URL.revokeObjectURL(url);
+              say("Backup das aulas atuais baixado. Guarde o arquivo antes de aplicar.");
+            }}
+          >
+            Baixar backup das aulas atuais
+          </Button>
           <Button
             type="button"
             className="min-h-11"
@@ -290,7 +357,12 @@ export default function AdminGramaticaA2Page() {
           <Button
             type="button"
             className="min-h-11"
-            disabled={busy !== null || !mediaComplete || (missingLessons > 0 && !confirmCreate)}
+            disabled={
+              busy !== null ||
+              !mediaComplete ||
+              (missingLessons > 0 && !confirmCreate) ||
+              (confirmComplete && !dryRunBackupHash)
+            }
             onClick={() => void apply(false)}
           >
             <Upload aria-hidden="true" /> Aplicar no curso
@@ -298,6 +370,11 @@ export default function AdminGramaticaA2Page() {
         </div>
         {!mediaComplete ? (
           <p className="mt-2">Aplicar bloqueado até a mídia estar completa e sem erro.</p>
+        ) : null}
+        {confirmComplete && !dryRunBackupHash ? (
+          <p className="mt-2">
+            Completar bloqueado até rodar o dry-run e baixar o backup das aulas atuais.
+          </p>
         ) : null}
       </section>
 
