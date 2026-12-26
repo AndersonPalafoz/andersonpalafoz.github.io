@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { Eye, FileText, BookOpen, Zap, Headphones, PenTool, Search, Filter, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Eye, FileText, BookOpen, Zap, Headphones, PenTool, Search, Filter, Loader2, CheckCircle2, AlertCircle, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
@@ -129,9 +129,9 @@ export default function MateriaisPage() {
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="public-hero relative px-4 py-20 md:px-8 lg:px-16 border-b border-border dark:border-border">
+      <section className="public-hero relative px-4 py-10 sm:py-12 md:px-8 lg:px-16 border-b border-border dark:border-border">
         <div className="max-w-7xl mx-auto w-full">
-          <div className="space-y-8 max-w-3xl">
+          <div className="space-y-6 max-w-3xl">
             <PageHeader
               kicker="Meus materiais"
               title={
@@ -141,18 +141,18 @@ export default function MateriaisPage() {
                   <span className="text-primary dark:text-brand-300">para estudar inglês</span>
                 </>
               }
-              lede="Guias e worksheets que eu mesmo escrevo para você praticar entre uma aula e outra. Os gratuitos você baixa inteiros, sem cadastro; os pagos mostram o preço no cartão. Não sabe seu nível? Faça o teste gratuito antes de escolher. Aulas do A1 ao B2; materiais podem avançar até C1 e C2."
+              lede="Guias e worksheets escritos por mim. Gratuitos inteiros, sem cadastro; pagos com preço no cartão."
             />
 
             <p className="text-base leading-7 text-muted-foreground">
-              Quer praticar gramática agora, sem baixar nada?{" "}
+              Quer praticar agora, sem baixar?{" "}
               <Link href="/praticar/gramatica" className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4 dark:text-brand-300">
-                Treino rápido de gramática com correção na hora →
+                Treino de gramática →
               </Link>
             </p>
 
             {/* Barra de Busca e Filtros */}
-            <div className="surface-card p-6 space-y-4">
+            <div className="filter-panel space-y-4 p-4 sm:p-5">
               <div className="relative">
                 <Search className="absolute left-4 top-3.5 text-muted-foreground" size={20} aria-hidden="true" />
                 <label htmlFor="material-search" className="sr-only">Pesquisar materiais</label>
@@ -160,28 +160,24 @@ export default function MateriaisPage() {
                   id="material-search"
                   type="search"
                   value={searchInput}
-                  aria-describedby="material-search-hint"
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Escape" && searchInput) { e.preventDefault(); setSearchInput(""); } }}
-                  placeholder="Pesquisar material por título ou tema..."
-                  className="w-full h-12 pl-12 pr-4 rounded-lg border border-border dark:border-border focus:border-primary focus:ring-2 focus:ring-primary/30 text-base transition bg-muted/50 dark:bg-muted dark:text-foreground"
+                  placeholder="Buscar material, tema ou nível"
+                  className="field-control h-12 pl-12 pr-4"
                 />
-                <p id="material-search-hint" className="mt-2 text-base text-muted-foreground">Busca por título ou tema, incluindo os materiais em destaque; Esc limpa a busca.</p>
-              </div>
+                </div>
 
               <div className="flex flex-wrap gap-4 items-center justify-between pt-2">
                 <fieldset className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
                   <legend className="sr-only">Filtrar por nível</legend>
-                  <span aria-hidden="true" className="text-base font-bold uppercase text-muted-foreground flex items-center gap-1">
+                  <span aria-hidden="true" className="filter-label flex items-center gap-1.5">
                     <Filter size={14} aria-hidden="true" /> Nível:
                   </span>
                   <button
                     type="button"
                     aria-pressed={selectedLevel === "all"}
                     onClick={() => { setSelectedLevel("all"); setPage(1); }}
-                    className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                      selectedLevel === "all" ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
-                    }`}
+                    className="filter-chip"
                   >
                     Todos
                   </button>
@@ -191,25 +187,26 @@ export default function MateriaisPage() {
                       aria-pressed={selectedLevel === niv}
                       key={niv}
                       onClick={() => { setSelectedLevel(niv); setPage(1); }}
-                      className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                        selectedLevel === niv ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
-                      }`}
+                      className="filter-chip"
                     >
                       {niv}
                     </button>
                   ))}
                 </fieldset>
 
-                <fieldset className="flex flex-wrap items-center gap-2 pb-2 min-w-0">
+                <details className="filter-details min-w-0">
+                  <summary>
+                    <span className="inline-flex items-center gap-2"><SlidersHorizontal size={18} aria-hidden="true" /> Categoria{selectedCategory !== "all" ? `: ${selectedCategory}` : ""}</span>
+                    <ChevronDown className="filter-chevron shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" />
+                  </summary>
+                <fieldset className="flex flex-wrap items-center gap-2 px-2 pb-3 pt-2 min-w-0">
                   <legend className="sr-only">Filtrar por categoria</legend>
-                  <span aria-hidden="true" className="text-base font-bold uppercase text-muted-foreground">Categoria:</span>
+                  <span aria-hidden="true" className="filter-label">Categoria</span>
                   <button
                     type="button"
                     aria-pressed={selectedCategory === "all"}
                     onClick={() => { setSelectedCategory("all"); setPage(1); }}
-                    className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                      selectedCategory === "all" ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
-                    }`}
+                    className="filter-chip"
                   >
                     Todas
                   </button>
@@ -219,14 +216,13 @@ export default function MateriaisPage() {
                       aria-pressed={selectedCategory === cat}
                       key={cat}
                       onClick={() => { setSelectedCategory(cat); setPage(1); }}
-                      className={`min-h-11 px-3 py-1.5 rounded-lg text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                        selectedCategory === cat ? "bg-primary text-white dark:bg-[#B5121B]" : "bg-muted dark:bg-muted text-foreground dark:text-muted-foreground hover:bg-muted"
-                      }`}
+                      className="filter-chip"
                     >
                       {cat}
                     </button>
                   ))}
                 </fieldset>
+                </details>
               </div>
               {filtroAtivo && (
                 <button type="button" onClick={() => { setSearchInput(""); setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setPage(1); }} className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#0B1F3A] px-4 py-2 text-base font-bold text-[#0B1F3A] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:border-[#9DB8DD] dark:text-[#9DB8DD] dark:hover:bg-[#9DB8DD] dark:hover:text-[#0B1F3A]">Limpar busca e filtros</button>

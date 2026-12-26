@@ -142,7 +142,7 @@ const nextConfig: NextConfig = {
       { source: "/materials", destination: "/materiais", permanent: true },
       { source: "/contact", destination: "/contato", permanent: true },
       { source: "/objetivos", destination: "/cursos", permanent: true },
-      { source: "/experimental", destination: "/contato#experimental", permanent: true },
+      { source: "/experimental", destination: "/aula-experimental", permanent: true },
       { source: "/precos", destination: "/planos", permanent: true },
       { source: "/valores", destination: "/planos", permanent: true },
       { source: "/teste", destination: "/teste-de-nivel", permanent: true },

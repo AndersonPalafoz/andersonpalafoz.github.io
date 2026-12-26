@@ -67,7 +67,7 @@ describe("decisões técnicas seguras (23/12/2026)", () => {
       .map((m) => ({ source: m[1], destination: m[2] }));
     for (const [source, destination] of [
       ["/objetivos", "/cursos"],
-      ["/experimental", "/contato#experimental"],
+      ["/experimental", "/aula-experimental"],
       ["/certificado", "/verificar"],
     ]) {
       expect(redirects).toContainEqual({ source, destination });
