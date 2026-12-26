@@ -1692,3 +1692,110 @@ pre { max-width: 100%; overflow-x: auto; }
   background-color: #0B1F3A;
   color: #FFFFFF;
 }
+
+/* ==========================================================================
+   Revisão visual de todo o site + elevação da marca (26/12/2026)
+   Anderson: "Revise visualmente todo o site" / "Melhore os visuais".
+   Princípio: assinatura (fio marinho + sombra deslocada vermelha) só onde
+   há destaque; lista longa fica neutra e legível no A14. Vermelho
+   #B5121B, marinho #0B1F3A e branco seguem sendo a marca.
+   ========================================================================== */
+
+/* Hierarquia: título não quebra feio, parágrafo não deixa viúva. */
+h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; }
+p, li { text-wrap: pretty; }
+a { text-underline-offset: 3px; }
+
+/* Cartão estático neutro; interativo ganha a assinatura no hover/foco. */
+.surface-card, .card {
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.08), 0 8px 24px rgba(11, 31, 58, 0.06);
+}
+.dark .surface-card, .dark .card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.surface-card.interactive-card:hover,
+a.surface-card:hover, button.surface-card:hover {
+  box-shadow: inset 4px 0 0 #B5121B, var(--shadow-hover);
+  border-color: rgba(181, 18, 27, 0.42);
+}
+.dashboard-frame .surface-card,
+.dashboard-frame .card {
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.08), 0 8px 24px rgba(11, 31, 58, 0.06);
+}
+.dark .dashboard-frame .surface-card,
+.dark .dashboard-frame .card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.dashboard-frame .surface-card.interactive-card:hover,
+.dashboard-frame a.surface-card:hover,
+.dashboard-frame button.surface-card:hover {
+  box-shadow: inset 4px 0 0 #B5121B, var(--shadow-hover);
+}
+/* Cartão dentro de cartão não dobra fio/sombra. */
+.surface-card .surface-card, .card .card, .surface-card .card, .card .surface-card {
+  box-shadow: none;
+}
+
+/* Selos de status legíveis no escuro: fundo-50 escurece, texto clareia. */
+.dark .text-success-700, .dark .text-success-800 { color: #86EFAC !important; }
+.dark .text-warn-700, .dark .text-warn-800 { color: #FCD34D !important; }
+.dark .text-brand-700, .dark .text-brand-800 { color: #FCA5A5 !important; }
+.dark .bg-brand-50, .dark .bg-brand-100 { background-color: rgba(181, 18, 27, 0.22) !important; }
+.dark .hover\:bg-success-50:hover { background-color: rgba(22, 101, 52, 0.35) !important; }
+.dark .hover\:bg-warn-50:hover { background-color: rgba(146, 64, 14, 0.35) !important; }
+.dark .border-success-200 { border-color: rgba(134, 239, 172, 0.45) !important; }
+.dark .border-warn-200 { border-color: rgba(252, 211, 77, 0.45) !important; }
+
+/* Filtro selecionado marinho com check visual: vermelho fica para o CTA. */
+.filter-chip[aria-pressed="true"] {
+  border-color: #0B1F3A;
+  background: #0B1F3A;
+  color: #FFFFFF;
+  box-shadow: inset 0 -3px 0 #B5121B;
+}
+.dark .filter-chip[aria-pressed="true"] {
+  border-color: #93C5FD;
+  background: #12325E;
+}
+
+/* Tabelas: cabeçalho fixo ao rolar, números alinhados, e-mail legível. */
+table { font-variant-numeric: tabular-nums; }
+thead th { position: sticky; top: 0; z-index: 1; }
+td a[href^="mailto:"] { overflow-wrap: anywhere; word-break: normal; }
+
+/* Modal nunca rola de lado nem corta botão em tela baixa. */
+.modal-panel { overflow-x: hidden; }
+[role="dialog"], [role="alertdialog"] { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+
+/* Estado vazio compacto e útil, sem cartão gigante vazio. */
+.empty-state { padding: 1.5rem; }
+@media (min-width: 640px) { .empty-state { padding: 2rem; } }
+
+/* Barra inferior: rótulo inteiro em duas linhas, nunca cortado. */
+.dashboard-bottom-nav a { min-width: 0; }
+.dashboard-bottom-nav a span {
+  display: block;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.dashboard-bottom-nav a[aria-current="page"] { outline: 2px solid #FFFFFF; outline-offset: -2px; }
+
+/* Largura útil igual nos papéis: página logada não repete padding lateral
+   no celular (shell já dá o respiro). */
+@media (max-width: 767px) {
+  .dashboard-content .page-container { padding-inline: 0; }
+  .dashboard-content > .site-shell { padding-inline: 0; }
+}
+
+/* Hero público com régua da marca e respiro, sem gradiente genérico. */
+.public-hero { border-bottom: 3px solid #B5121B; box-shadow: inset 0 -6px 0 rgba(11, 31, 58, 0.08); }
+.dark .public-hero { box-shadow: inset 0 -6px 0 rgba(147, 197, 253, 0.18); }
+
+/* Imagem de conteúdo com raio da marca e sem estourar o cartão. */
+.surface-card img, .card img, article img { border-radius: var(--radius); }
+
+/* Selo/chip: altura de toque e texto inteiro. */
+.badge-red { min-height: 2rem; line-height: 1.25; }

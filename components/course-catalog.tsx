@@ -244,7 +244,7 @@ export function CourseCatalog({
                 <CourseCover title={course.title} level={course.level} format={DISPLAY_MODALITY_LABELS[deriveDisplayModality(course)]} category={course.category} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-lg bg-primary/10 px-2.5 py-1 text-base font-black uppercase tracking-wide text-primary dark:text-brand-300">{course.level}</span>
+                    {/* Nível e formato já estão na capa: não repetir fora dela. */}
                     {isCoursePurpose(course.purpose) && (
                       <span className="rounded-lg bg-primary/10 px-3 py-1 text-base font-black text-primary dark:text-brand-300">
                         {COURSE_PURPOSE_DEFINITIONS[course.purpose].shortLabel}
@@ -258,7 +258,6 @@ export function CourseCatalog({
                   {course.description && <p className="mt-2 line-clamp-2 text-base leading-6 text-muted-foreground">{course.description}</p>}
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-base font-bold text-muted-foreground">
                     <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary dark:text-brand-300" />{course.modules ?? 0} módulos</span>
-                    <span className="rounded-lg border border-border px-2.5 py-1">{DISPLAY_MODALITY_LABELS[deriveDisplayModality(course)]}</span>
                   </div>
                   {course.publishedOffers && course.publishedOffers.length > 0 && (
                     <div className="mt-3 rounded-lg border border-primary/15 bg-primary/5 p-3 text-base text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
