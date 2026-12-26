@@ -17,7 +17,7 @@ export async function GET() {
   if (!auth) return NextResponse.json({ error: "Conta aguardando aprovação." }, { status: 403 });
   const userId = auth.user.id;
   const items = await db.query.wishlistItems.findMany({ where: eq(wishlistItems.userId, userId), with: { course: true } });
-  return NextResponse.json({ items: items.filter((item) => item.course && !item.course.deletedAt && item.course.status === "published") });
+  return NextResponse.json({ items: items.filter((item) => item.course && !item.course.deletedAt && (item.course.status == null || item.course.status === "published")) });
 }
 
 export async function POST(request: Request) {

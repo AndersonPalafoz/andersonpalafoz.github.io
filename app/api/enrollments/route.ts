@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     }
 
     const courseRecord = course[0];
-    if (courseRecord.status !== "published") return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
+    if (courseRecord.status != null && courseRecord.status !== "published") return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
     let offerRecord: typeof courseOffers.$inferSelect | null = null;
     if (offerId !== null) {
       if (!Number.isInteger(offerId) || offerId <= 0) {
