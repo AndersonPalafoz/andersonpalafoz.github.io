@@ -4,8 +4,14 @@
  * Fontes gratuitas, sem chave, chamadas só pelo servidor e só com a
  * palavra consultada (nunca texto do aluno):
  * - Free Dictionary API (dados do Wiktionary, CC BY-SA 3.0 — crédito na UI)
+ * - OpenDictionary v2 (mesmo formato/dados Wiktionary CC BY-SA, sem chave):
+ *   reserva do dicionário quando a Free Dictionary API falha, antes do
+ *   Wiktionary oficial (que não traz sinônimos/antônimos por significado)
  * - Datamuse (sinônimos/antônimos; chave gratuita passa a ser exigida em
  *   01/02/2027 segundo o provedor — até lá, sem chave)
+ * - ConceptNet (CC BY-SA 4.0, sem chave): reserva de sinônimos/antônimos
+ *   consultada só quando o Datamuse falha (ex.: 401 por falta de chave)
+ *   ou volta vazio — nunca em paralelo com ele
  * Cache forte por palavra + timeout + fallback: se uma fonte falhar, a
  * outra ainda responde; a pronúncia cai para Web Speech no navegador.
  */
@@ -31,7 +37,7 @@ export type WordLookup = {
 };
 
 export const WORD_LOOKUP_CREDIT =
-  "Definições: Wiktionary (CC BY-SA 3.0), via Free Dictionary API. Sinônimos: Datamuse. Tradução PT: MyMemory (memória de tradução gratuita).";
+  "Definições: Wiktionary (CC BY-SA), via Free Dictionary API ou OpenDictionary. Sinônimos e antônimos: Datamuse ou, como reserva, ConceptNet (CC BY-SA 4.0). Tradução PT: MyMemory (memória de tradução gratuita).";
 
 /**
  * Palavra claramente em português (acentuada ou função gramatical comum):
@@ -200,6 +206,64 @@ export function parseDatamuseResponse(payload: unknown, limit = 10): string[] {
   );
 }
 
+type ConceptNetNode = {
+  "@id"?: string;
+  label?: string;
+  language?: string;
+};
+
+/**
+ * Reserva gratuita do Datamuse: converte as edges do ConceptNet
+ * (JSON-LD, CC BY-SA 4.0, sem chave) em palavras limpas em inglês.
+ * A relação é simétrica, então a palavra consultada pode estar em
+ * start ou em end — vale sempre o outro lado. Só entra nó em inglês
+ * (language "en" ou @id /c/en/...), sem a própria palavra, sem
+ * duplicar; maior weight primeiro.
+ */
+export function parseConceptNetResponse(
+  payload: unknown,
+  word: string,
+  limit = 10,
+): string[] {
+  if (!payload || typeof payload !== "object") return [];
+  const edges = (payload as { edges?: unknown }).edges;
+  if (!Array.isArray(edges)) return [];
+  const candidates = edges
+    .map((edge) => {
+      if (!edge || typeof edge !== "object") return null;
+      const { start, end, weight } = edge as {
+        start?: ConceptNetNode;
+        end?: ConceptNetNode;
+        weight?: unknown;
+      };
+      const isWord = (node?: ConceptNetNode) =>
+        node?.label?.trim().toLocaleLowerCase("en-US").replace(/_/g, " ") ===
+        word;
+      const other = isWord(start) ? end : isWord(end) ? start : null;
+      if (!other || typeof other.label !== "string") return null;
+      const language =
+        other.language ??
+        (other["@id"]?.startsWith("/c/en/") ? "en" : undefined);
+      if (language !== "en") return null;
+      const label = other.label
+        .trim()
+        .toLocaleLowerCase("en-US")
+        .replace(/_/g, " ")
+        .replace(/\s+/g, " ");
+      if (!/^[a-z][a-z' -]*$/.test(label) || label === word) return null;
+      return {
+        label,
+        weight: typeof weight === "number" ? weight : 0,
+      };
+    })
+    .filter((item): item is { label: string; weight: number } => item !== null)
+    .sort((a, b) => b.weight - a.weight);
+  return cleanList(
+    candidates.map((item) => item.label),
+    limit,
+  );
+}
+
 /**
  * Tradução PT curta da resposta do MyMemory (gratuito, sem chave, só a
  * palavra é enviada). Mantém só a primeira opção, curta, para iniciante.
@@ -344,6 +408,16 @@ export async function lookupWord(
 
   let dictionary = parseDictionaryResponse(dictionaryPayload, word);
   if (!dictionary) {
+    // Reserva sem chave, mesmo formato (inclui sinônimos/antônimos por
+    // significado): OpenDictionary v2 antes do Wiktionary oficial.
+    const openDictionaryPayload = await fetchJson(
+      `https://api.opendictionary.dev/api/v2/entries/en/${encoded}`,
+      fetchImpl,
+      timeoutMs,
+    );
+    dictionary = parseDictionaryResponse(openDictionaryPayload, word);
+  }
+  if (!dictionary) {
     const wiktionaryPayload = await fetchJson(
       `https://en.wiktionary.org/api/rest_v1/page/definition/${encoded}`,
       fetchImpl,
@@ -351,16 +425,39 @@ export async function lookupWord(
     );
     dictionary = parseWiktionaryResponse(wiktionaryPayload, word);
   }
+  const datamuseSynonyms = parseDatamuseResponse(synonymsPayload);
+  const datamuseAntonyms = parseDatamuseResponse(antonymsPayload);
+  // Reserva do Datamuse (ex.: 401 quando a chave passar a ser exigida,
+  // ou resposta vazia): ConceptNet gratuito sem chave, só a palavra
+  // sai do servidor e só para a relação que o Datamuse não cobriu.
+  const [conceptNetSynonyms, conceptNetAntonyms] = await Promise.all([
+    datamuseSynonyms.length === 0
+      ? fetchJson(
+          `https://api.conceptnet.io/query?node=/c/en/${encoded}&rel=/r/Synonym&limit=50`,
+          fetchImpl,
+          timeoutMs,
+        ).then((payload) => parseConceptNetResponse(payload, word))
+      : Promise.resolve<string[]>([]),
+    datamuseAntonyms.length === 0
+      ? fetchJson(
+          `https://api.conceptnet.io/query?node=/c/en/${encoded}&rel=/r/Antonym&limit=50`,
+          fetchImpl,
+          timeoutMs,
+        ).then((payload) => parseConceptNetResponse(payload, word))
+      : Promise.resolve<string[]>([]),
+  ]);
   const synonyms = cleanList(
     [
-      ...parseDatamuseResponse(synonymsPayload),
+      ...datamuseSynonyms,
+      ...conceptNetSynonyms,
       ...(dictionary?.meanings.flatMap((m) => m.synonyms) ?? []),
     ],
     10,
   ).filter((item) => item !== word);
   const antonyms = cleanList(
     [
-      ...parseDatamuseResponse(antonymsPayload),
+      ...datamuseAntonyms,
+      ...conceptNetAntonyms,
       ...(dictionary?.meanings.flatMap((m) => m.antonyms) ?? []),
     ],
     10,

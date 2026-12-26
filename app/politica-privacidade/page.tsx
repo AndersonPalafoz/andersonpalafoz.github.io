@@ -153,7 +153,7 @@ const sections: Section[] = [
     bullets: [
       "Revisão automática de texto (LanguageTool): fica desligada por padrão. Mesmo quando ligada no servidor, ela só funciona se você confirmar expressamente o envio naquele texto; nesse caso, somente o trecho confirmado (com limite de tamanho) é enviado ao LanguageTool para apontar possíveis erros. Sem a sua confirmação, nenhum texto sai do site. Não coloque dados pessoais sensíveis no trecho enviado.",
       "Vídeo do YouTube: nada do Google carrega até você tocar para assistir. Ao tocar, o vídeo abre no reprodutor do YouTube (modo de privacidade reforçada) e o Google passa a tratar dados conforme a política dele.",
-      "Dicionário ao tocar numa palavra: a consulta pode ir ao OpenDictionary, ao DictionaryAPI ou ao Datamuse (sinônimos e antônimos), e o conteúdo enviado é somente a palavra consultada — sem seu nome, e-mail, conta, texto da atividade ou qualquer identificador seu. Como em qualquer acesso à internet, o serviço consultado recebe os dados técnicos de conexão necessários para responder, conforme a política dele.",
+      "Dicionário ao tocar numa palavra: a consulta pode ir ao OpenDictionary, ao DictionaryAPI ou ao Datamuse (sinônimos e antônimos) ou, como reserva quando o Datamuse não responde, ao ConceptNet, e o conteúdo enviado é somente a palavra consultada — sem seu nome, e-mail, conta, texto da atividade ou qualquer identificador seu. Como em qualquer acesso à internet, o serviço consultado recebe os dados técnicos de conexão necessários para responder, conforme a política dele.",
       "Quiz cultural, frase do dia e imagens licenciadas: o servidor busca esse conteúdo em fontes abertas (Open Trivia Database, Tatoeba e Wikimedia Commons) sem enviar dados seus.",
     ],
   },
