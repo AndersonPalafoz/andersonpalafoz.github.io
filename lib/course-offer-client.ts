@@ -25,7 +25,15 @@ function jsonHeaders() {
   return { "Content-Type": "application/json" };
 }
 
-export type CourseEnrollmentPayload = { courseId: number; offerId?: number | null };
+export type CourseEnrollmentPayload = {
+  courseId: number;
+  offerId?: number | null;
+  /** Checkout pago (P0 CDC/LGPD): aceite e declaração são obrigatórios no servidor. */
+  acceptedTerms?: boolean;
+  adultOrGuardianDeclaration?: boolean;
+  /** Preço exibido na confirmação; divergência bloqueia com PRICE_CHANGED. */
+  expectedPriceCents?: number;
+};
 export type CourseEnrollmentResponse = { id?: number; courseId?: number; offerId?: number; enrolled?: boolean; message?: string };
 export type CourseCheckoutResponse = { checkoutUrl?: string; sessionId?: string; enrolled?: boolean; courseId?: number; message?: string };
 
