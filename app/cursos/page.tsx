@@ -5,7 +5,7 @@ export const revalidate = 300;
 import { publicMetadata } from "@/lib/seo";
 
 import Link from "next/link";
-import { BookOpen, MessageCircle, ArrowRight, Lightbulb, Mic2, RotateCcw } from "lucide-react";
+import { BookOpen, MessageCircle, ArrowRight, BriefcaseBusiness, Lightbulb, Mic2, Plane, RefreshCcw, School } from "lucide-react";
 import { CONTACT_WHATSAPP_HOMEPAGE_URL } from "@/lib/contact";
 import { CourseCatalog } from "@/components/course-catalog";
 import { CourseFinder } from "@/components/course-finder";
@@ -86,138 +86,97 @@ export default async function CursosPage() {
 
   return (
     <div className="w-full">
-      {/* Hero Section */}
-      <section className="on-brand relative flex min-h-[68vh] items-center bg-[#0B1F3A] px-4 py-20 md:px-8 lg:px-16">
-        <div className="max-w-7xl mx-auto w-full">
-          <div className="space-y-8 max-w-3xl">
-            <PageHeader
-              kicker="Cursos · A1 ao B2"
-              title={
-                <>
-                  Inglês para o seu
-                  <span className="block text-[#FCA5A5]">próximo passo, sem enrolação.</span>
-                </>
-              }
-              lede="Escolha pelo objetivo. Eu confirmo nível e formato com você na experimental gratuita de cerca de 30 minutos. Você fala inglês em toda aula, não só estuda regra."
-            />
-
-            {/* Stats — ocultas enquanto não há cursos publicados */}
-            {cursos.length > 0 && (
-            <div className="grid max-w-2xl grid-cols-1 gap-3 pt-8 sm:grid-cols-3 sm:gap-6">
-              <div className="surface-card p-4 sm:p-5">
-                <p className="text-3xl font-black text-primary dark:text-brand-300">{cursos.length}</p>
-                <p className="text-muted-foreground dark:text-muted-foreground text-base">Cursos Disponíveis</p>
-              </div>
-              <div className="surface-card p-4 sm:p-5">
-                <p className="text-3xl font-black text-primary dark:text-brand-300">{totalModulos}</p>
-                <p className="text-muted-foreground dark:text-muted-foreground text-base">Módulos ao Todo</p>
-              </div>
-              <div className="surface-card p-4 sm:p-5">
-                <p className="text-3xl font-black text-primary dark:text-brand-300">{totalNiveis}</p>
-                <p className="text-muted-foreground dark:text-muted-foreground text-base">Níveis no catálogo</p>
-              </div>
-            </div>
-            )}
+      <section className="on-brand bg-[#0B1F3A] px-4 py-12 md:px-8 md:py-16 lg:px-16">
+        <div className="mx-auto max-w-7xl">
+          <PageHeader
+            kicker="Cursos · A1 ao B2"
+            title={<>Inglês para o seu <span className="text-[#FCA5A5]">próximo passo.</span></>}
+            lede="Escolha objetivo e formato. Nível confirmado na experimental gratuita de cerca de 30 minutos."
+          />
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link href="#formatos" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">Ver formatos e preços <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/teste-de-nivel" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/60 px-5 font-black text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Teste de nível gratuito</Link>
           </div>
+          {cursos.length > 0 && (
+            <p className="mt-6 text-base font-bold text-white/85">
+              {cursos.length} {cursos.length === 1 ? "curso" : "cursos"} · {totalModulos} módulos · {totalNiveis} {totalNiveis === 1 ? "nível" : "níveis"} no catálogo
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Descoberta por objetivo */}
-      <section className="border-y border-border bg-muted/60 px-4 py-16 dark:border-border dark:bg-background md:px-8 lg:px-16">
+      <section className="border-b border-border bg-muted/60 px-4 py-10 dark:bg-background md:px-8 lg:px-16" aria-labelledby="objetivo-title">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">1 · Comece pelo seu objetivo</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Qual é o próximo passo que você quer dar?</h2>
-            <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Explore uma trilha organizada ou fale comigo para escolher o nível mais adequado para sua rotina.</p>
-          </div>
-          <div className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
+          <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">1 · Objetivo</p>
+          <h2 id="objetivo-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Para onde você quer ir?</h2>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { title: "Trabalho e entrevista", text: "Apresentação, reuniões, mensagens e entrevista em inglês, no seu nível.", href: "/objetivos/trabalho-e-entrevista" },
-              { title: "Viagem e conversação", text: "Situações reais para viajar e conversar sem travar.", href: "/objetivos/viagem-e-conversacao" },
-              { title: "Jovens e reforço escolar", text: "Base sólida e acompanhamento de perto para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
-              { title: "Começar do zero", text: "Organizar os fundamentos e avançar nível a nível, do A1 ao B2.", href: "/objetivos/comecar-do-zero" },
-            ].map(({ title, text, href }, index) => (
-              <Link key={title} href={href} className="group flex items-start gap-5 py-5">
-                <span className="text-2xl font-semibold text-primary dark:text-brand-300">0{index + 1}</span>
-                <span>
-                  <span className="block font-black text-foreground group-hover:text-primary dark:text-foreground dark:group-hover:text-brand-300">{title}</span>
-                  <span className="mt-1 block text-base leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
-                </span>
-                <ArrowRight size={16} aria-hidden="true" className="ml-auto mt-1.5 shrink-0 text-primary transition-transform group-hover:translate-x-1 dark:text-brand-300" />
+              { icon: BriefcaseBusiness, title: "Trabalho e entrevista", text: "Reuniões, mensagens e entrevista.", href: "/objetivos/trabalho-e-entrevista" },
+              { icon: Plane, title: "Viagem e conversação", text: "Conversar sem travar.", href: "/objetivos/viagem-e-conversacao" },
+              { icon: School, title: "Jovens e reforço", text: "Base para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
+              { icon: RefreshCcw, title: "Começar do zero", text: "Do A1 ao B2, passo a passo.", href: "/objetivos/comecar-do-zero" },
+            ].map(({ icon: Icon, title, text, href }) => (
+              <Link key={title} href={href} className="surface-card interactive-card group min-h-32 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <Icon className="text-primary dark:text-brand-300" size={24} aria-hidden="true" />
+                <span className="mt-3 flex items-start justify-between gap-3 font-black text-foreground group-hover:text-primary dark:group-hover:text-brand-300">{title}<ArrowRight className="mt-0.5 shrink-0" size={18} aria-hidden="true" /></span>
+                <span className="mt-1 block text-base leading-6 text-muted-foreground">{text}</span>
               </Link>
             ))}
           </div>
-        </div>
-      </section>
 
-      <section className="bg-white px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="metodo-title">
-        <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Aprender fazendo</p>
-            <h2 id="metodo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground md:text-4xl">Um caminho claro da compreensão ao uso real</h2>
-            <p className="mt-4 leading-7 text-muted-foreground dark:text-muted-foreground">Cada etapa da aula tem um papel: eu preparo, a gente estuda junto e você usa o inglês de verdade.</p>
-          </div>
-          <ol className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
+          <div className="mt-8 grid gap-3 md:grid-cols-3" aria-label="Método ESA">
             {[
-              { icon: Lightbulb, title: "Engage", text: "A gente começa pelo que você já sabe: eu conecto o tema à sua realidade antes de apresentar qualquer conteúdo novo." },
-              { icon: BookOpen, title: "Study", text: "Eu explico vocabulário, gramática e pronúncia em contexto — não é lista solta, é dentro de frases que você vai usar — e você pratica com atividades guiadas — nas aulas ao vivo, com correção minha na hora; nas atividades enviadas pelo painel (como gravações de speaking), com devolutiva minha depois, pelo próprio painel." },
-              { icon: Mic2, title: "Activate", text: "Você usa o inglês em tarefas de fala e escrita e em situações reais, no seu ritmo." },
+              { icon: Lightbulb, title: "Engage", text: "Tema ligado à sua realidade." },
+              { icon: BookOpen, title: "Study", text: "Vocabulário e gramática em contexto, com correção." },
+              { icon: Mic2, title: "Activate", text: "Fala e escrita em situações reais." },
             ].map(({ icon: Icon, title, text }, index) => (
-              <li key={title} className="flex items-start gap-5 py-5">
-                <span className="text-2xl font-semibold text-primary dark:text-brand-300">0{index + 1}</span>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 font-black text-foreground dark:text-foreground">{title}<Icon className="text-primary dark:text-brand-300" size={18} aria-hidden="true" /></span>
-                  <span className="mt-1 block text-base leading-6 text-muted-foreground dark:text-muted-foreground">{text}</span>
-                </span>
-              </li>
+              <div key={title} className="flex gap-3 rounded-lg border border-border bg-card p-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-black text-primary dark:text-brand-300">{index + 1}</span>
+                <span><span className="flex items-center gap-2 font-black text-foreground">{title}<Icon size={17} aria-hidden="true" className="text-primary dark:text-brand-300" /></span><span className="mt-1 block text-base leading-6 text-muted-foreground">{text}</span></span>
+              </div>
             ))}
-          </ol>
-          <p className="mt-5 flex items-start gap-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
-            <RotateCcw className="mt-1 shrink-0 text-primary dark:text-brand-300" size={16} aria-hidden="true" />
-            A reflexão sobre o aprendizado ajuda você a reconhecer avanços e planejar os próximos passos.
-          </p>
+          </div>
         </div>
       </section>
 
-      <section id="trilhas" className="scroll-mt-24 border-y border-border bg-muted/60 px-4 py-16 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
+      <section id="trilhas" className="scroll-mt-24 bg-white px-4 py-10 dark:bg-background md:px-8 lg:px-16" aria-labelledby="trilhas-title">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">2 · Trilhas por nível</p>
-            <h2 id="trilhas-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
-            <p className="mt-4 leading-7 text-muted-foreground">As aulas vão do A1 ao B2. A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo. Não sabe seu nível? Faça o teste gratuito e confirme na experimental online de cerca de 30 minutos.</p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">2 · Nível</p>
+              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2</h2>
+              <p className="mt-2 text-base text-muted-foreground">Materiais podem chegar a C1/C2 conforme o objetivo.</p>
+            </div>
+            <Link href="/niveis" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Entender os níveis</Link>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { level: "A1", title: "Primeiros passos", text: "Apresentações, rotina, pedidos e frases para se virar." },
-              { level: "A2", title: "Autonomia básica", text: "Passado, planos, trabalho e situações do dia a dia." },
-              { level: "B1", title: "Conversação", text: "Opiniões, histórias, viagens e trabalho com mais fluidez." },
-              { level: "B2", title: "Confiança", text: "Argumentação, entrevistas e comunicação profissional." },
+              { level: "A1", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
+              { level: "A2", title: "Autonomia básica", text: "Passado, planos e dia a dia." },
+              { level: "B1", title: "Conversação", text: "Opiniões, histórias e viagens." },
+              { level: "B2", title: "Confiança", text: "Argumentação e trabalho." },
             ].map((item) => (
               <article key={item.level} className="surface-card p-5">
                 <p className="text-3xl font-black text-primary dark:text-brand-300">{item.level}</p>
                 <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
-                <p className="mt-2 text-base leading-6 text-muted-foreground">{item.text}</p>
+                <p className="mt-1 text-base leading-6 text-muted-foreground">{item.text}</p>
               </article>
             ))}
-          </div>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link href="/teste-de-nivel" className="btn-primary inline-flex min-h-12 items-center justify-center">Fazer o teste de nível gratuito</Link>
-            <Link href="/niveis" className="btn-secondary inline-flex min-h-12 items-center justify-center">Entender os níveis A1–B2</Link>
-            <Link href="/salvador" className="btn-secondary inline-flex min-h-12 items-center justify-center">Presencial em Salvador e online</Link>
-            <Link href="/planos" className="btn-secondary inline-flex min-h-12 items-center justify-center">Ver planos e preços</Link>
           </div>
         </div>
       </section>
 
       {/* Cursos */}
-      <section id="catalogo-cursos" className="scroll-mt-24 bg-white px-4 py-20 dark:bg-background md:px-8 lg:px-16">
+      <section id="formatos" className="scroll-mt-24 border-t border-border bg-muted/60 px-4 py-10 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-12">
-            <span className="section-kicker">{cursos.length > 0 ? "3 · Formatos e catálogo" : "3 · Formatos e trilhas"}</span>
-            <h2 className="mt-4 text-4xl font-black text-foreground dark:text-foreground md:text-5xl">
+          <div className="mb-6">
+            <span className="section-kicker">3 · Formato, preço e catálogo</span>
+            <h2 className="mt-2 text-3xl font-black text-foreground md:text-4xl">
               Escolha como estudar
             </h2>
           </div>
+
+          <CourseTypeLegend />
 
           <CourseFinder
             courses={cursos.map((curso) => ({
@@ -234,7 +193,6 @@ export default async function CursosPage() {
             }))}
           />
 
-          <CourseTypeLegend />
 
           {/* Catálogo vazio: o CourseFinder já mostra o único estado vazio
               (PUB2-01) — não renderizar um segundo EmptyState aqui. */}
@@ -267,28 +225,17 @@ export default async function CursosPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="on-brand py-20 px-4 md:px-8 lg:px-16 bg-primary dark:bg-[#B5121B]">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          <h2 className="text-4xl md:text-5xl font-bold text-white">
-            Não sabe por onde começar? Me chama no WhatsApp e a gente descobre seu nível juntos.
-          </h2>
-          <p className="text-lg text-brand-100">
-            Me chama no WhatsApp: a gente conversa sobre seu nível, seu objetivo e o melhor formato para você.
-          </p>
-          <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="cursos-cta" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-8 py-4 text-lg font-semibold text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600">
-              <MessageCircle size={20} aria-hidden="true" />
-              Conversar sobre meu nível
+      <section className="on-brand bg-primary px-4 py-12 dark:bg-[#B5121B] md:px-8 lg:px-16">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+          <div>
+            <h2 className="text-3xl font-black text-white md:text-4xl">Não sabe seu nível?</h2>
+            <p className="mt-2 text-lg text-brand-100">Experimental gratuita de cerca de 30 minutos para confirmar nível e formato.</p>
+          </div>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <TrackedWhatsAppLink href={CONTACT_WHATSAPP_HOMEPAGE_URL} placement="cursos-cta" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 font-black text-primary transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <MessageCircle size={20} aria-hidden="true" /> Falar no WhatsApp
             </TrackedWhatsAppLink>
-            {cursos.length > 0 && (
-              <Link href="#catalogo-cursos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                Ver cursos
-              </Link>
-            )}
-            <Link href="/planos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/70 px-8 py-4 text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              Ver planos e preços
-            </Link>
+            <Link href="/planos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/70 px-6 font-black text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Planos e preços</Link>
           </div>
         </div>
       </section>

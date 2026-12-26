@@ -84,8 +84,8 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
     return (
       <EmptyState
         icon={<Search size={24} aria-hidden="true" />}
-        title="Comece pela trilha do seu nível"
-        description="As aulas são organizadas do A1 ao B2, no formato individual online, presencial em Salvador ou turma online. Faça o teste gratuito e agende a experimental de cerca de 30 minutos para confirmar nível, objetivo e formato."
+        title="Comece pelo seu nível"
+        description="Teste gratuito + experimental de cerca de 30 minutos para confirmar nível e formato."
         action={
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
@@ -111,13 +111,12 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
   }
 
   return (
-    <div className="surface-card mb-10 p-6 sm:p-8">
+    <div className="surface-card mb-8 p-5 sm:p-6">
       <h2 className="text-xl font-black text-foreground">
         Qual curso combina com você?
       </h2>
       <p className="mt-2 text-base leading-6 text-muted-foreground">
-        Responda 3 perguntas rápidas e veja os cursos que combinam com o seu
-        momento. Não sabe seu nível?{" "}
+        Três perguntas rápidas. Não sabe seu nível?{" "}
         <Link href="/teste-de-nivel" className="font-black text-primary hover:text-primary/80 dark:text-brand-300 dark:hover:text-brand-200">
           Faça o teste gratuito
         </Link>
@@ -126,7 +125,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
 
       <div className="mt-6 space-y-5">
         <fieldset>
-          <legend className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
+          <legend className="mb-2 text-base font-black uppercase tracking-wide text-muted-foreground">
             1 · Qual é o seu objetivo?
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -150,7 +149,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <fieldset>
-            <legend className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
+            <legend className="mb-2 text-base font-black uppercase tracking-wide text-muted-foreground">
               2 · Qual é o seu nível?
             </legend>
             <select
@@ -170,7 +169,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
+            <legend className="mb-2 text-base font-black uppercase tracking-wide text-muted-foreground">
               3 · Como prefere estudar?
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -259,8 +258,8 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
           ) : (
             <EmptyState
               icon={<Search size={24} aria-hidden="true" />}
-              title="Nenhum item do catálogo combina com essas respostas — mas você já pode começar."
-              description="Faça o teste de nível gratuito e agende uma aula experimental de cerca de 30 minutos: eu confirmo seu nível em conversa e indico a trilha e o formato para você."
+              title="Nenhum curso combina com essas respostas."
+              description="Faça o teste gratuito e a experimental de cerca de 30 minutos para confirmar a trilha."
               action={
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Link
