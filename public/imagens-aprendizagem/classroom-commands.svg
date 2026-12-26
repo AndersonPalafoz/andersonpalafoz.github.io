@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Balões de fala com comandos de sala de aula em inglês ao lado de um livro aberto">
+  <title>Classroom commands: Open your book, Listen and repeat, Work in pairs</title>
+  <desc>Diagrama original de Anderson Palafoz para apoiar o vocabulário dos comandos de sala de aula em inglês.</desc>
+  <rect width="1200" height="675" fill="#FFFFFF"/>
+  <rect x="10" y="10" width="1180" height="655" fill="none" stroke="#0B1F3A" stroke-width="6"/>
+  <rect x="10" y="10" width="1180" height="18" fill="#B5121B"/>
+  <text x="70" y="105" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="900" font-style="italic" fill="#0B1F3A">CLASSROOM COMMANDS</text>
+  <text x="72" y="150" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#B5121B">Understand the class. Join the class.</text>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="800">
+    <rect x="70" y="205" width="430" height="105" rx="28" fill="#0B1F3A"/>
+    <path d="M145 310 L120 360 L205 310 Z" fill="#0B1F3A"/>
+    <text x="285" y="270" font-size="40" fill="#FFFFFF" text-anchor="middle">Open your book.</text>
+
+    <rect x="70" y="385" width="500" height="105" rx="28" fill="#B5121B"/>
+    <path d="M470 490 L510 540 L400 490 Z" fill="#B5121B"/>
+    <text x="320" y="450" font-size="40" fill="#FFFFFF" text-anchor="middle">Listen and repeat.</text>
+
+    <rect x="610" y="205" width="500" height="105" rx="28" fill="#F4F6FA" stroke="#0B1F3A" stroke-width="5"/>
+    <path d="M1000 310 L1040 360 L930 310 Z" fill="#F4F6FA" stroke="#0B1F3A" stroke-width="5"/>
+    <text x="860" y="270" font-size="40" fill="#0B1F3A" text-anchor="middle">Work in pairs.</text>
+
+    <rect x="650" y="385" width="460" height="105" rx="28" fill="#FFFFFF" stroke="#B5121B" stroke-width="5"/>
+    <path d="M735 490 L700 540 L800 490 Z" fill="#FFFFFF" stroke="#B5121B" stroke-width="5"/>
+    <text x="880" y="450" font-size="38" fill="#0B1F3A" text-anchor="middle">Can you repeat, please?</text>
+  </g>
+
+  <g transform="translate(470 545)">
+    <path d="M0 55 C55 25 105 25 130 55 C155 25 205 25 260 55 L260 105 C205 78 155 78 130 105 C105 78 55 78 0 105 Z" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="6"/>
+    <path d="M130 55 L130 105" stroke="#B5121B" stroke-width="6"/>
+    <path d="M25 62 C60 45 95 45 112 60 M148 60 C170 45 205 45 235 62" fill="none" stroke="#B5121B" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="70" y="635" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#0B1F3A">Brazilian English, understood around the world.</text>
+</svg>

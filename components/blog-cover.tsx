@@ -22,6 +22,10 @@ const CURATED_MOTIFS: Record<string, CoverMotif> = {
     headline: "Yesterday I…",
     support: "went · saw · ate · bought · took",
   },
+  "classroom-commands-comandos-sala-de-aula-ingles": {
+    headline: "Open your book.",
+    support: "Listen · Repeat · Work in pairs",
+  },
 };
 
 const VARIANTS = [
