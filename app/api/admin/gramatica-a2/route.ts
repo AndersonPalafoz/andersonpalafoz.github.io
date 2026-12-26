@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { and, asc, eq, ilike, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { activities, courses, lessons, materials, modules } from "@/drizzle/schema";
+import { activities, courses, enrollments, lessonProgress, lessons, materials, modules } from "@/drizzle/schema";
 import { requireSuperAdmin } from "@/lib/admin-auth";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import {
@@ -15,6 +15,7 @@ import {
   buildLessonActivities,
   buildLessonFields,
   buildLessonMaterials,
+  classifyGramaticaLesson,
 } from "@/lib/gramatica-a2-builders.mjs";
 
 export const dynamic = "force-dynamic";
@@ -38,10 +39,16 @@ export const dynamic = "force-dynamic";
  * - POST JSON {action:"apply", dryRun:true}: só relata o plano.
  * - POST JSON {action:"apply", dryRun:false, createMissingLessons?}:
  *   transação única, só preenche aula vazia, atividades/materiais
- *   idempotentes por tag/título, sem mudar preço/título/matrícula/
- *   progresso. Recusa aplicar se a mídia não estiver 60/60 no bucket.
+ *   idempotentes por tag/título, sem mudar preço/matrícula/progresso.
+ *   Recusa aplicar se a mídia não estiver 60/60 no bucket.
  *   Se o curso tiver menos de 12 aulas, só cria as faltantes (no último
  *   módulo, na ordem) com createMissingLessons:true explícito.
+ * - Completar aulas rasas existentes (aprovação de Anderson em
+ *   26/12/2026): completeExistingLessons:true + backupHash do dry-run
+ *   atual. Atualiza a MESMA linha da aula (id/módulo/ordem intactos,
+ *   título vira o do catálogo), insere só atividades/materiais
+ *   faltantes e nunca apaga nada — matrículas e progresso por
+ *   lessonId preservados. Sem backupHash conferindo, recusa (409).
  */
 
 type RegistryItem = {
@@ -90,6 +97,8 @@ async function loadPlan() {
           content: lessons.content,
           videoUrl: lessons.videoUrl,
           audioUrl: lessons.audioUrl,
+          duration: lessons.duration,
+          reflectionPrompt: lessons.reflectionPrompt,
           order: lessons.order,
         })
         .from(lessons)
@@ -104,7 +113,7 @@ async function loadPlan() {
   );
 
   const existingActivities = await db
-    .select({ metadata: activities.metadata })
+    .select({ lessonId: activities.lessonId, metadata: activities.metadata })
     .from(activities)
     .where(eq(activities.courseId, course.id));
   const existingTags = new Set(
@@ -123,13 +132,65 @@ async function loadPlan() {
     existingMaterials.map((m) => `${m.lessonId}::${m.title}`),
   );
 
+  const materialTitlesByLesson = new Map<number, Set<string>>();
+  for (const m of existingMaterials) {
+    if (m.lessonId == null) continue;
+    if (!materialTitlesByLesson.has(m.lessonId)) materialTitlesByLesson.set(m.lessonId, new Set());
+    materialTitlesByLesson.get(m.lessonId)!.add(m.title);
+  }
   const plan = catalog.lessons.map((lesson, index) => {
     const row = rows[index] ?? null;
-    const isEmpty = row
-      ? !row.description?.trim() && !row.content?.trim() && !row.videoUrl && !row.audioUrl
-      : false;
-    return { lesson: lesson as CatalogLesson, row, isEmpty, missing: !row };
+    const classification = classifyGramaticaLesson(
+      row,
+      lesson,
+      existingTags,
+      row ? (materialTitlesByLesson.get(row.id) ?? new Set<string>()) : new Set<string>(),
+    ) as "missing" | "empty" | "shallow" | "complete";
+    return {
+      lesson: lesson as CatalogLesson,
+      row,
+      classification,
+      isEmpty: classification === "empty",
+      missing: classification === "missing",
+    };
   });
+
+  // Contagens de preservação: completar não pode mexer nisto.
+  const enrollmentRows = await db
+    .select({ id: enrollments.id })
+    .from(enrollments)
+    .where(eq(enrollments.courseId, course.id));
+  const progressRows = lessonIds.length
+    ? await db
+        .select({ id: lessonProgress.id })
+        .from(lessonProgress)
+        .where(inArray(lessonProgress.lessonId, lessonIds))
+    : [];
+  const preservation = {
+    enrollments: enrollmentRows.length,
+    lessonProgressRows: progressRows.length,
+  };
+  // Snapshot de backup das aulas atuais (superadmin baixa antes de
+  // aplicar; o hash amarra o apply ao dry-run conferido).
+  const backup = {
+    courseId: course.id,
+    preservation,
+    lessons: rows.map((r) => ({
+      id: r.id,
+      moduleId: r.moduleId,
+      order: r.order,
+      title: r.title,
+      description: r.description,
+      content: r.content,
+      videoUrl: r.videoUrl,
+      audioUrl: r.audioUrl,
+      duration: r.duration,
+      reflectionPrompt: r.reflectionPrompt,
+    })),
+    activityTags: [...existingTags].sort(),
+    materialKeys: [...existingMaterialKeys].sort(),
+  };
+  const backupHash = createHash("sha256").update(JSON.stringify(backup)).digest("hex");
 
   let mediaPresent: string[] = [];
   let mediaError: string | null = null;
@@ -150,6 +211,9 @@ async function loadPlan() {
     plan,
     existingTags,
     existingMaterialKeys,
+    preservation,
+    backup,
+    backupHash,
     media: {
       expected: REGISTRY.length,
       present: REGISTRY.length - mediaMissing.length,
@@ -165,11 +229,22 @@ function planReport(state: Awaited<ReturnType<typeof loadPlan>>) {
     lessonsInDb: state.rows.length,
     lessonsInCatalog: catalog.lessons.length,
     media: state.media,
-    lessons: state.plan.map(({ lesson, row, isEmpty, missing }) => ({
+    preservation: state.preservation,
+    backupHash: state.backupHash,
+    backup: state.backup,
+    lessons: state.plan.map(({ lesson, row, classification }) => ({
       order: lesson.order,
       dbLessonId: row?.id ?? null,
       dbTitle: row?.title ?? null,
-      action: missing ? "criar (só com createMissingLessons)" : isEmpty ? "preencher" : "já tem conteúdo, não sobrescrever",
+      classification,
+      action:
+        classification === "missing"
+          ? "criar (só com createMissingLessons)"
+          : classification === "empty"
+            ? "preencher"
+            : classification === "shallow"
+              ? "completar com o pacote (só com completeExistingLessons + backupHash)"
+              : "completa, não tocar",
       activitiesToInsert: buildLessonActivities(lesson).filter(
         (a: { metadata: { tag: string } }) => !state.existingTags.has(a.metadata.tag),
       ).length,
@@ -238,6 +313,8 @@ export async function POST(request: NextRequest) {
       action?: string;
       dryRun?: boolean;
       createMissingLessons?: boolean;
+      completeExistingLessons?: boolean;
+      backupHash?: string;
     };
     if (body.action !== "apply") {
       return NextResponse.json({ error: "Ação inválida." }, { status: 400 });
@@ -266,6 +343,17 @@ export async function POST(request: NextRequest) {
         { status: 409 },
       );
     }
+    const shallowCount = state.plan.filter((p) => p.classification === "shallow").length;
+    if (shallowCount > 0 && body.completeExistingLessons === true && body.backupHash !== state.backupHash) {
+      return NextResponse.json(
+        {
+          error:
+            "Backup não confere com o estado atual. Rode o dry-run, baixe/registre o backup e aplique com o backupHash dele.",
+          ...report,
+        },
+        { status: 409 },
+      );
+    }
     if (missingCount > 0 && state.courseModules.length === 0) {
       return NextResponse.json(
         { error: "Curso sem módulo: não há onde criar as aulas faltantes." },
@@ -275,17 +363,21 @@ export async function POST(request: NextRequest) {
 
     const summary = {
       lessonsFilled: 0,
+      lessonsCompletedExisting: 0,
       lessonsCreated: 0,
       activitiesInserted: 0,
       materialsInserted: 0,
       skipped: 0,
+      preservationBefore: state.preservation,
     };
     await db.transaction(async (tx) => {
       const lastModule = state.courseModules[state.courseModules.length - 1];
       const maxOrder = state.rows.reduce((max, r) => Math.max(max, r.order), 0);
       let createdOrder = maxOrder;
-      for (const { lesson, row, isEmpty, missing } of state.plan) {
+      for (const { lesson, row, classification, missing } of state.plan) {
         let lessonId = row?.id ?? null;
+        const completingExisting =
+          classification === "shallow" && body.completeExistingLessons === true;
         if (missing) {
           createdOrder += 1;
           const inserted = await tx
@@ -298,7 +390,7 @@ export async function POST(request: NextRequest) {
             .returning({ id: lessons.id });
           lessonId = inserted[0].id;
           summary.lessonsCreated += 1;
-        } else if (!isEmpty) {
+        } else if (classification !== "empty" && !completingExisting) {
           summary.skipped += 1;
           continue;
         }
@@ -307,6 +399,9 @@ export async function POST(request: NextRequest) {
         await tx
           .update(lessons)
           .set({
+            // Completar troca o título genérico pelo do catálogo na
+            // MESMA linha; id/módulo/ordem (e progresso) intactos.
+            ...(completingExisting ? { title: lesson.titleSuggested } : {}),
             description: fields.description,
             content: fields.content,
             audioUrl: fields.audioUrl,
@@ -318,6 +413,7 @@ export async function POST(request: NextRequest) {
           })
           .where(eq(lessons.id, lessonId));
         summary.lessonsFilled += 1;
+        if (completingExisting) summary.lessonsCompletedExisting += 1;
 
         for (const activity of buildLessonActivities(lesson)) {
           if (state.existingTags.has(activity.metadata.tag)) continue;
