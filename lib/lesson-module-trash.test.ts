@@ -37,4 +37,21 @@ describe("lixeira de aulas e módulos", () => {
     expect(aulas).toContain("trash-updated");
     expect(modulos).toContain("trash-updated");
   });
+
+  it("lixeira de aulas atualiza na tela sem recarregar a lista", () => {
+    const aulas = read("app/admin/aulas/page.tsx");
+    // Ação atualiza lista e lixeira localmente e reconcilia em silêncio,
+    // sem o recarregamento que limpa as aulas da tela.
+    expect(aulas).toContain("refreshLessonsSilently");
+    expect(aulas).toContain("setTrashLessons((current) => current.some((item) => item.id === lesson.id) ? current : [...current, lesson])");
+    const actionBlock = aulas.slice(aulas.indexOf("const runLessonAction"), aulas.indexOf("const handleCreateLesson"));
+    expect(actionBlock).not.toContain("retryLessons()");
+    expect(actionBlock).not.toContain("window.location");
+  });
+
+  it("módulos só falam em primeiro módulo quando não há nenhum", () => {
+    const modulos = read("app/admin/cursos/[id]/modulos/page.tsx");
+    expect(modulos).toContain('modules.length === 0 ? "Construa o primeiro módulo do curso"');
+    expect(modulos).toContain("Adicione outro módulo");
+  });
 });

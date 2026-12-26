@@ -216,7 +216,7 @@ export default function AdminCourseModulesPage({
 
         {/* Ação destacada para adicionar módulo */}
         <section className="flex flex-col gap-4 rounded-lg border border-primary/15 dark:border-brand-900/50 bg-brand-50 dark:bg-primary/10 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between md:p-8">
-          <div><p className="section-kicker">Módulos do curso</p><h2 className="mt-2 text-xl font-black text-foreground">Construa o primeiro módulo do curso</h2><p className="mt-1 text-sm text-muted-foreground">Depois de criar o módulo, você poderá adicionar e ordenar as aulas correspondentes.</p></div>
+          <div><p className="section-kicker">Módulos do curso</p><h2 className="mt-2 text-xl font-black text-foreground">{modules.length === 0 ? "Construa o primeiro módulo do curso" : `Adicione outro módulo (${modules.length} ${modules.length === 1 ? "módulo" : "módulos"} neste curso)`}</h2><p className="mt-1 text-sm text-muted-foreground">{modules.length === 0 ? "Depois de criar o módulo, você poderá adicionar e ordenar as aulas correspondentes." : "O novo módulo entra no fim da lista; depois você adiciona e ordena as aulas dele."}</p></div>
           <button type="button" onClick={() => setShowModuleModal(true)} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-black text-white shadow-sm transition hover:bg-[#8F0E15]"><Plus size={18} /> Adicionar módulo</button>
         </section>
 
