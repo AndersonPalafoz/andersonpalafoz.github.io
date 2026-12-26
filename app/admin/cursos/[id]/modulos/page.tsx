@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, Plus, BookOpen, Loader2, GripVertical, ChevronUp, ChevronDown, AlertCircle } from "lucide-react";
+import { ArrowLeft, Plus, BookOpen, Loader2, GripVertical, ChevronUp, ChevronDown, AlertCircle, Trash2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { useModalA11y } from "@/components/use-modal-a11y";
 
@@ -10,6 +10,7 @@ interface Module {
   id: number;
   title: string;
   order: number;
+  lessonCount?: number;
 }
 
 export default function AdminCourseModulesPage({
@@ -28,6 +29,10 @@ export default function AdminCourseModulesPage({
   const [saving, setSaving] = useState(false);
   const [showModuleModal, setShowModuleModal] = useState(false);
   const moduleModalRef = useModalA11y(showModuleModal, () => { if (!saving) setShowModuleModal(false); });
+  const [trashModules, setTrashModules] = useState<Module[]>([]);
+  const [pendingModuleAction, setPendingModuleAction] = useState<{ module: Module; action: "trash" | "restore" | "permanent"; impactMessage?: string } | null>(null);
+  const [deletingModule, setDeletingModule] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     async function fetchData() {
@@ -42,6 +47,9 @@ export default function AdminCourseModulesPage({
         if (!resMods.ok) throw new Error("Não foi possível carregar os módulos");
         const modsData = await resMods.json();
         setModules(modsData.modules || []);
+        const resTrash = await fetch(`/api/admin/courses/${courseId}/modules?mode=trash`);
+        const trashData = await resTrash.json().catch(() => ({}));
+        if (resTrash.ok) setTrashModules(trashData.modules || []);
         setError(null);
       } catch (err) {
         console.error("Erro ao carregar dados do curso:", err);
@@ -51,7 +59,36 @@ export default function AdminCourseModulesPage({
       }
     }
     fetchData();
-  }, [courseId]);
+  }, [courseId, reload]);
+
+  const runModuleAction = async (confirmImpact = false) => {
+    if (!pendingModuleAction) return;
+    const { module: target, action } = pendingModuleAction;
+    setDeletingModule(true);
+    try {
+      const params = new URLSearchParams({ moduleId: String(target.id) });
+      if (action === "permanent") params.set("permanent", "true");
+      if (action === "restore") params.set("restore", "true");
+      if (confirmImpact) params.set("confirmImpact", "true");
+      const response = await fetch(`/api/admin/courses/${courseId}/modules?${params}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (String(data.code || "").includes("CONFIRM_IMPACT")) {
+          setPendingModuleAction({ module: target, action, impactMessage: data.error });
+          return;
+        }
+        throw new Error(data.error || "Não foi possível concluir a ação.");
+      }
+      toast.success(data.message || "Ação concluída.");
+      setPendingModuleAction(null);
+      window.dispatchEvent(new Event("trash-updated"));
+      setReload((value) => value + 1);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível concluir a ação.");
+    } finally {
+      setDeletingModule(false);
+    }
+  };
 
   const handleCreateModule = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,7 +245,7 @@ export default function AdminCourseModulesPage({
                     </div>
                     <div>
                       <h4 className="break-words font-bold text-foreground">{mod.title}</h4>
-                      <p className="text-xs text-muted-foreground">Módulo #{index + 1} • Pronto para adição de aulas</p>
+                      <p className="text-xs text-muted-foreground">Módulo #{index + 1} • {mod.lessonCount ?? 0} aula(s)</p>
                     </div>
                   </div>
                   <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:gap-3">
@@ -233,13 +270,40 @@ export default function AdminCourseModulesPage({
                       </button>
                     </div>
                     <Link href={`/admin/aulas?courseId=${courseId}`} className="inline-flex min-h-11 items-center rounded-lg bg-muted px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-muted/80">Gerenciar Aulas</Link>
+                    <button type="button" onClick={() => setPendingModuleAction({ module: mod, action: "trash" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/30 px-3 text-xs font-bold text-primary hover:bg-primary/5" aria-label={`Excluir módulo ${mod.title}`}><Trash2 size={15} /> Excluir</button>
                   </div>
                 </div>
               ))}
             </div>
           )}
         </div>
+        <section className="bg-card text-card-foreground rounded-lg border border-border shadow-sm overflow-hidden" aria-label="Lixeira de módulos">
+          <div className="p-6 border-b border-border flex items-center justify-between gap-2"><h3 className="text-lg font-bold text-foreground">Lixeira de módulos ({trashModules.length})</h3><span className="text-xs font-semibold uppercase text-muted-foreground">Restaurar ou excluir definitivamente</span></div>
+          {trashModules.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Nenhum módulo na lixeira deste curso.</p> : (
+            <div className="divide-y divide-border/70">{trashModules.map((mod) => (
+              <div key={mod.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0"><h4 className="break-words font-bold text-foreground">{mod.title}</h4><p className="text-xs text-muted-foreground">{mod.lessonCount ?? 0} aula(s) guardada(s)</p></div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => setPendingModuleAction({ module: mod, action: "restore" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success-300 px-3 text-xs font-bold text-success-700 hover:bg-success-50"><RotateCcw size={15} /> Restaurar</button>
+                  <button type="button" onClick={() => setPendingModuleAction({ module: mod, action: "permanent" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold text-white hover:bg-[#8F0E15]"><Trash2 size={15} /> Excluir definitivamente</button>
+                </div>
+              </div>
+            ))}</div>
+          )}
+        </section>
       </div>
+      {pendingModuleAction && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingModule) setPendingModuleAction(null); }}>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="module-delete-title" className="w-full max-w-lg rounded-t-2xl bg-card p-6 shadow-2xl sm:rounded-2xl">
+            <h2 id="module-delete-title" className="text-xl font-black text-foreground">{pendingModuleAction.action === "trash" ? "Mover módulo para a lixeira?" : pendingModuleAction.action === "restore" ? "Restaurar módulo?" : "Excluir módulo definitivamente?"}</h2>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">{pendingModuleAction.impactMessage || (pendingModuleAction.action === "trash" ? <>O módulo <strong className="text-foreground">{pendingModuleAction.module.title}</strong> e suas {pendingModuleAction.module.lessonCount ?? 0} aula(s) saem do curso. Quem está matriculado perde o acesso enquanto estiver na lixeira; progresso e anotações ficam guardados.</> : pendingModuleAction.action === "restore" ? <>O módulo <strong className="text-foreground">{pendingModuleAction.module.title}</strong> volta ao curso com suas aulas.</> : <>O módulo <strong className="text-foreground">{pendingModuleAction.module.title}</strong> e suas aulas serão apagados para sempre. Progresso ou anotações de aluno bloqueiam esta ação.</>)}</p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <button type="button" disabled={deletingModule} onClick={() => setPendingModuleAction(null)} className="min-h-11 rounded-lg border border-border px-4 text-sm font-bold">Cancelar</button>
+              <button type="button" disabled={deletingModule} onClick={() => void runModuleAction(Boolean(pendingModuleAction.impactMessage))} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-white hover:bg-[#8F0E15] disabled:opacity-60">{deletingModule && <Loader2 size={16} className="animate-spin" />}{pendingModuleAction.impactMessage ? "Confirmar mesmo assim" : pendingModuleAction.action === "trash" ? "Mover para a lixeira" : pendingModuleAction.action === "restore" ? "Restaurar" : "Excluir definitivamente"}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {showModuleModal && <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setShowModuleModal(false); }}><div ref={moduleModalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="module-modal-title" className="modal-panel w-full max-w-lg rounded-lg bg-card p-6 text-card-foreground shadow-lg outline-none sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="section-kicker">Novo módulo</p><h2 id="module-modal-title" className="mt-2 text-2xl font-black text-foreground">Adicionar módulo ao curso</h2><p className="mt-2 text-sm text-muted-foreground">Use um título claro para orientar a progressão pedagógica do aluno.</p></div><button type="button" onClick={() => setShowModuleModal(false)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-2xl leading-none text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar modal">×</button></div><form onSubmit={async (event) => { await handleCreateModule(event); if (newModuleTitle.trim()) setShowModuleModal(false); }} className="mt-6 space-y-4"><label htmlFor="new-module-title" className="text-xs font-black uppercase tracking-widest text-muted-foreground">Título do módulo</label><input id="new-module-title" type="text" required autoFocus value={newModuleTitle} onChange={(event) => setNewModuleTitle(event.target.value)} placeholder="Ex.: Fundamentos da comunicação" className="h-12 w-full rounded-lg border border-border px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /><div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end"><button type="button" onClick={() => setShowModuleModal(false)} className="h-11 rounded-lg border border-border px-5 text-sm font-bold text-foreground hover:bg-muted/60">Cancelar</button><button type="submit" disabled={saving} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-white hover:bg-[#8F0E15] disabled:opacity-60">{saving ? <Loader2 className="animate-spin" size={17} /> : <Plus size={17} />} Criar módulo</button></div></form></div></div>}
     </div>
   );
