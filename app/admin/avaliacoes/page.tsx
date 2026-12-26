@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bold, ChevronLeft, Edit3, Heading2, ImagePlus, Italic, List, Loader2, Save, Strikethrough, Trash2, Underline, X } from "lucide-react";
+import { Bold, ChevronLeft, Edit3, Heading2, ImagePlus, Italic, List, Loader2, Save, Strikethrough, Underline, X } from "lucide-react";
 import { toast } from "sonner";
 import DOMPurify from "dompurify";
 import { ASSESSMENT_HTML_CONFIG } from "@/lib/assessment-html";
@@ -10,11 +10,11 @@ import { Button } from "@/components/ui/button";
 import { useModalA11y } from "@/components/use-modal-a11y";
 import { buildAssessmentImageHtml } from "@/lib/assessment-image";
 import { activityTypeLabel } from "@/lib/activity-text";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { LifecycleActions } from "@/components/lifecycle-actions";
 import { assessmentDescriptionHasContent } from "@/lib/avaliacoes-chamada";
 
 interface Course { id: number; title: string; level: string; }
-interface Activity { id: number; courseId: number; title: string; description: string | null; type: string; dueDate: string | null; courseTitle: string; }
+interface Activity { id: number; courseId: number; title: string; description: string | null; type: string; dueDate: string | null; courseTitle: string; archived?: boolean; }
 const toolbarItems = [
   { command: "bold", label: "Negrito", icon: Bold },
   { command: "italic", label: "Itálico", icon: Italic },
@@ -38,8 +38,6 @@ export default function AdminAvaliacoesPage() {
   const [title, setTitle] = useState("");
   const [type, setType] = useState<"quiz" | "exercise" | "assignment" | "speaking" | "listening" | "writing">("quiz");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<Activity | null>(null);
   const [loadedOnce, setLoadedOnce] = useState(false);
   const [dueDate, setDueDate] = useState("");
   const [saving, setSaving] = useState(false);
@@ -53,7 +51,7 @@ export default function AdminAvaliacoesPage() {
 
   const loadData = async () => {
     try {
-      const [courseResponse, activityResponse] = await Promise.all([fetch("/api/courses", { cache: "no-store" }), fetch("/api/admin/activities", { cache: "no-store" })]);
+      const [courseResponse, activityResponse] = await Promise.all([fetch("/api/courses", { cache: "no-store" }), fetch("/api/admin/activities?includeArchived=true", { cache: "no-store" })]);
       const coursePayload = await courseResponse.json().catch(() => ({}));
       const activityPayload = await activityResponse.json().catch(() => ({}));
       if (!courseResponse.ok) throw new Error(coursePayload.error || "Não foi possível carregar os cursos.");
@@ -132,21 +130,6 @@ export default function AdminAvaliacoesPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const deleteActivity = async (activity: Activity) => {
-    try {
-      setDeletingId(activity.id);
-      const response = await fetch(`/api/admin/activities?id=${activity.id}`, { method: "DELETE" });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || "Não foi possível excluir a avaliação.");
-      toast.success("Avaliação excluída.");
-      if (editingId === activity.id) cancelEdit();
-      setActivities((current) => current.filter((item) => item.id !== activity.id));
-      await loadData();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível excluir a avaliação.");
-    } finally { setDeletingId(null); }
-  };
-
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
     const description = editorRef.current?.innerHTML || "";
@@ -197,18 +180,9 @@ export default function AdminAvaliacoesPage() {
           </div>
         </form>
 
-        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="mb-5"><p className="text-base font-bold uppercase tracking-widest text-muted-foreground">Conteúdo publicado</p><h2 className="mt-1 text-xl font-black text-foreground">Avaliações recentes</h2></div><div className="space-y-3">{activities.map((activity) => <article key={activity.id} className="rounded-lg border border-border bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-base font-black text-foreground">{activity.title}</h3><p className="mt-1 text-base text-muted-foreground">{activity.courseTitle} · {activityTypeLabel(activity.type)}</p></div><span className="rounded-lg bg-primary/5 px-2.5 py-1 text-base font-bold uppercase text-primary">{activity.dueDate ? `Prazo ${new Date(activity.dueDate).toLocaleDateString("pt-BR")}` : "Sem prazo"}</span></div><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => startEdit(activity)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-3 py-2 text-base font-bold text-foreground hover:bg-muted"><Edit3 size={15} aria-hidden="true" />Editar</button><button type="button" onClick={() => setPendingDelete(activity)} disabled={deletingId === activity.id} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-destructive/30 px-3 py-2 text-base font-bold text-destructive hover:bg-destructive/10 disabled:opacity-60">{deletingId === activity.id ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Trash2 size={15} aria-hidden="true" />}Excluir</button></div><div className="prose prose-base mt-3 max-w-none break-words text-muted-foreground [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: safeActivityHtml(activity.description) }} /></article>)}{activities.length === 0 && !loadError && <div className="empty-state">Nenhuma avaliação criada ainda.</div>}</div></section>
+        <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm sm:p-6"><div className="mb-5"><p className="text-base font-bold uppercase tracking-widest text-muted-foreground">Conteúdo publicado</p><h2 className="mt-1 text-xl font-black text-foreground">Avaliações recentes</h2></div><div className="space-y-3">{activities.map((activity) => <article key={activity.id} className="rounded-lg border border-border bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-base font-black text-foreground">{activity.title}</h3><p className="mt-1 text-base text-muted-foreground">{activity.courseTitle} · {activityTypeLabel(activity.type)}</p></div><span className="rounded-lg bg-primary/5 px-2.5 py-1 text-base font-bold uppercase text-primary">{activity.dueDate ? `Prazo ${new Date(activity.dueDate).toLocaleDateString("pt-BR")}` : "Sem prazo"}</span></div><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => startEdit(activity)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-3 py-2 text-base font-bold text-foreground hover:bg-muted"><Edit3 size={15} aria-hidden="true" />Editar</button><LifecycleActions entity="activity" id={activity.id} label="Avaliação" archived={activity.archived} onChanged={loadData} />{activity.archived && <span className="inline-flex min-h-11 items-center rounded-lg bg-warn-50 px-3 py-2 text-base font-bold text-warn-700">Arquivada</span>}</div><div className="prose prose-base mt-3 max-w-none break-words text-muted-foreground [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: safeActivityHtml(activity.description) }} /></article>)}{activities.length === 0 && !loadError && <div className="empty-state">Nenhuma avaliação criada ainda.</div>}</div></section>
       </div>
 
-      <ConfirmDialog
-        open={pendingDelete !== null}
-        title="Excluir esta avaliação?"
-        description={pendingDelete ? `“${pendingDelete.title}” será excluída. Se já houver entrega de aluno, a exclusão é bloqueada.` : ""}
-        confirmLabel="Excluir avaliação"
-        busy={deletingId !== null}
-        onCancel={() => setPendingDelete(null)}
-        onConfirm={() => { const target = pendingDelete; setPendingDelete(null); if (target) void deleteActivity(target); }}
-      />
       {pendingImageUrl && (
         <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPendingImageUrl(null); }}>
           <div ref={imageModalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="assessment-image-modal-title" className="modal-panel w-full max-w-lg rounded-lg bg-card text-card-foreground p-6 shadow-lg outline-none">
