@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Download, MessageCircle } from "lucide-react";
-import { MATERIAIS_VITRINE } from "@/components/materiais-vitrine";
+import { MATERIAIS_VITRINE, mesclarCatalogoComBanco, type MaterialVitrineItem } from "@/lib/materiais-vitrine-catalogo";
+import { db } from "@/lib/db";
+import { materials } from "@/drizzle/schema";
+import { eq } from "drizzle-orm";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { publicMetadata } from "@/lib/seo";
@@ -11,10 +14,44 @@ import { PAYMENT_LINK_NOTA } from "@/lib/payment-links-vitrine";
 
 /**
  * Página própria de cada material da vitrine (B10): URL compartilhável e
- * indexável, gerada estaticamente a partir da mesma lista dos cartões.
- * Gratuito baixa direto (com tamanho do PDF — B9); pago pede pelo WhatsApp,
- * como no cartão. Nenhum preço novo: só o que já está na vitrine.
+ * indexável, a partir do mesmo catálogo dos cartões. Fonte única: se o
+ * item já está na tabela `materials` (seed aplicado), categoria, nível,
+ * descrição, preço e visibilidade vêm do banco; sem linha — ou com o
+ * banco indisponível — vale o catálogo do site. Gratuito baixa direto
+ * (com tamanho do PDF — B9); pago pede pelo WhatsApp, como no cartão.
+ * Nenhum preço novo: só o que já está na vitrine.
  */
+export const dynamic = "force-dynamic";
+
+async function materialDaVitrine(slug: string): Promise<MaterialVitrineItem | null> {
+  const catalogo = MATERIAIS_VITRINE.find((item) => item.slug === slug);
+  if (!catalogo) return null;
+  try {
+    const [linha] = await db
+      .select({
+        id: materials.id,
+        title: materials.title,
+        description: materials.description,
+        category: materials.category,
+        level: materials.level,
+        fileUrl: materials.fileUrl,
+        price: materials.price,
+        isPublic: materials.isPublic,
+        audience: materials.audience,
+        kind: materials.kind,
+        deletedAt: materials.deletedAt,
+      })
+      .from(materials)
+      .where(eq(materials.title, catalogo.titulo))
+      .limit(1);
+    if (!linha) return { ...catalogo, fonte: "catalogo", materialId: null };
+    // Despublicado/na lixeira/material do professor: some também daqui.
+    return mesclarCatalogoComBanco([linha]).find((item) => item.slug === slug) ?? null;
+  } catch (error) {
+    console.error("MaterialVitrinePage: falha ao ler o banco, usando o catálogo", error);
+    return { ...catalogo, fonte: "catalogo", materialId: null };
+  }
+}
 
 export function generateStaticParams() {
   return MATERIAIS_VITRINE.map((material) => ({ slug: material.slug }));
@@ -26,7 +63,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const material = MATERIAIS_VITRINE.find((item) => item.slug === slug);
+  const material = await materialDaVitrine(slug);
   if (!material) return { title: "Material de inglês | Anderson Palafoz", robots: { index: false, follow: false } };
   return publicMetadata({
     title: `${material.titulo} | Anderson Palafoz`,
@@ -41,7 +78,7 @@ export default async function MaterialVitrinePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const material = MATERIAIS_VITRINE.find((item) => item.slug === slug);
+  const material = await materialDaVitrine(slug);
   if (!material) notFound();
 
   return (
