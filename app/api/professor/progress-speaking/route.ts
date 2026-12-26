@@ -21,6 +21,8 @@ import { resolveAcademicContext } from "@/lib/academic-context";
 import { canAccessAcademicContext } from "@/lib/academic-context";
 import type { AdminAuthSession } from "@/lib/admin-auth";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { readLimitedFormData, readLimitedJsonObject } from "@/lib/api-body";
+import { SPEAKING_AUDIO_MAX_BYTES } from "@/lib/learning-storage";
 
 export async function GET(request: NextRequest) {
   try {
@@ -122,10 +124,19 @@ export async function POST(request: NextRequest) {
     if (!(await allowLimitedRequest("speaking-feedback-user", String(session.user.id), 30))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
     const isMultipart = request.headers.get("content-type")?.includes("multipart/form-data");
-    const body = isMultipart ? await request.formData() : await request.json();
+    let body: FormData | Record<string, unknown>;
+    if (isMultipart) {
+      const parsedForm = await readLimitedFormData(request, SPEAKING_AUDIO_MAX_BYTES + 512 * 1024);
+      if (!parsedForm.ok) return NextResponse.json({ error: parsedForm.error }, { status: parsedForm.status });
+      body = parsedForm.formData;
+    } else {
+      const parsedJson = await readLimitedJsonObject(request, 16 * 1024);
+      if (!parsedJson.ok) return NextResponse.json({ error: parsedJson.error }, { status: parsedJson.status });
+      body = parsedJson.value;
+    }
     const getValue = (key: string) => body instanceof FormData ? body.get(key) : body[key];
     const activityProgressId = Number(getValue("activityProgressId"));
-    const contextInput = { offerId: getValue("offerId"), classId: getValue("classId") };
+    const contextInput = { offerId: getValue("offerId") as string | number | null | undefined, classId: getValue("classId") as string | number | null | undefined };
     const hasContext = Boolean(contextInput.offerId || contextInput.classId);
     const teacherFeedback = String(getValue("teacherFeedback") || "").trim();
     const scoreValue = getValue("score");

@@ -10,8 +10,12 @@ import { createSignedCertificatePdfUrl, createSignedCertificateUrl } from "@/lib
 import { certificates, courses, users } from "@/drizzle/schema";
 import { getRevokedCertificateIds } from "@/lib/certificate-revocation";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { readLimitedJsonObject } from "@/lib/api-body";
+import { readResponseBytesCapped } from "@/lib/material-download";
 
 const MAX_BATCH_CERTIFICATES = 100;
+const MAX_CERTIFICATE_PDF_BYTES = 5 * 1024 * 1024;
+const MAX_BATCH_TOTAL_BYTES = 50 * 1024 * 1024;
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +91,7 @@ async function authorizeBatch(
 async function buildZip(rows: CertificateRow[]) {
   const zip = new JSZip();
   const usedNames = new Set<string>();
+  let totalBytes = 0;
 
   for (const row of rows) {
     const title = row.courseTitle?.trim();
@@ -107,9 +112,10 @@ async function buildZip(rows: CertificateRow[]) {
       const signedUrl = row.signedPdfUrl
         ? await createSignedCertificateUrl(row.signedPdfUrl)
         : await createSignedCertificatePdfUrl(row.certificateUrl!);
-      const response = await fetch(signedUrl, { cache: "no-store" });
+      const response = await fetch(signedUrl, { cache: "no-store", redirect: "manual" });
       if (!response.ok) throw new Error(`Não foi possível obter o PDF do certificado ${row.id}.`);
-      pdfBytes = new Uint8Array(await response.arrayBuffer());
+      // Teto por arquivo em fluxo: PDF gigante/errado não estoura a memória.
+      pdfBytes = await readResponseBytesCapped(response, MAX_CERTIFICATE_PDF_BYTES);
     } else {
       // Registro antigo sem arquivo: regenera somente no modelo único e
       // somente com dados reais já gravados, sem carga horária inventada.
@@ -121,6 +127,8 @@ async function buildZip(rows: CertificateRow[]) {
         certificateCode: row.certificateCode,
       });
     }
+    totalBytes += pdfBytes.byteLength;
+    if (totalBytes > MAX_BATCH_TOTAL_BYTES) throw new Error("O lote de certificados excede o limite de 50 MB. Selecione menos certificados.");
     zip.file(fileName, Buffer.from(pdfBytes));
   }
 
@@ -180,7 +188,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as BatchRequest;
+    const parsedBody = await readLimitedJsonObject(request, 16 * 1024);
+    if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+    const body = parsedBody.value as BatchRequest;
     const ids = normalizeIds(body.certificateIds);
     if (ids.length === 0) return NextResponse.json({ error: "Selecione ao menos um certificado." }, { status: 400 });
     if (ids.length > MAX_BATCH_CERTIFICATES) return NextResponse.json({ error: `Selecione no máximo ${MAX_BATCH_CERTIFICATES} certificados por lote.` }, { status: 400 });

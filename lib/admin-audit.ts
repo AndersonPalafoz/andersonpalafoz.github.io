@@ -13,6 +13,7 @@ export const ADMIN_AUDIT_ACTIONS = {
   TEACHER_INVITE_CREATE: "teacher_invite_create",
   TEACHER_INVITE_REVOKE: "teacher_invite_revoke",
   TEACHER_INVITE_ACCEPT: "teacher_invite_accept",
+  REVOKE_SESSIONS: "revoke_sessions",
   PAYMENT_LINK_PURCHASE: "payment_link_purchase",
 } as const;
 

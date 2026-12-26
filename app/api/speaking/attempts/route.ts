@@ -8,7 +8,8 @@ import { activityVisibleToStudent } from "@/lib/task-metadata";
 import { activities, courses, eventLogs, speakingAttempts, userActivityProgress } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
-import { createSignedLearningAudioUrl, deleteLearningAudio, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
+import { createSignedLearningAudioUrl, deleteLearningAudio, getLearningAudioObjectPath, SPEAKING_AUDIO_MAX_BYTES, uploadLearningAudio } from "@/lib/learning-storage";
+import { readLimitedFormData } from "@/lib/api-body";
 
 // Tentativa legada com caminho inválido degrada o áudio para vazio em vez
 // de derrubar o histórico inteiro de Speaking.
@@ -66,7 +67,9 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
-    const formData = await request.formData();
+    const parsedForm = await readLimitedFormData(request, SPEAKING_AUDIO_MAX_BYTES + 512 * 1024);
+    if (!parsedForm.ok) return NextResponse.json({ error: parsedForm.error }, { status: parsedForm.status });
+    const formData = parsedForm.formData;
     const activityId = Number(formData.get("activityId"));
     const audio = formData.get("audio");
     const transcript = String(formData.get("transcript") || "").trim() || null;

@@ -41,6 +41,7 @@ import {
   type LifecycleAction,
 } from "@/lib/lifecycle-archive";
 import { isAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
+import { readLimitedJsonObject } from "@/lib/api-body";
 
 const ENTITIES = [
   "lesson",
@@ -232,12 +233,14 @@ export async function POST(request: NextRequest) {
   const session = await requireTeacherOrAdmin();
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
-  const body = (await request.json().catch(() => null)) as {
+  const parsedBody = await readLimitedJsonObject(request, 4096);
+  if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+  const body = parsedBody.value as {
     entity?: unknown;
     id?: unknown;
     action?: unknown;
     confirmText?: unknown;
-  } | null;
+  };
   const entity = body?.entity;
   const id = Number(body?.id);
   const action = body?.action;

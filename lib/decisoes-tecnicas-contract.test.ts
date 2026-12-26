@@ -19,19 +19,19 @@ describe("decisões técnicas seguras (23/12/2026)", () => {
     expect(config).toContain("Reporting-Endpoints");
     // 'unsafe-eval' só em development, nas duas políticas.
     expect(config.match(/NODE_ENV === "development" \? " 'unsafe-eval'"/g)).toHaveLength(2);
+    // Lote 6: host sem uso no cliente não volta para nenhuma das políticas.
+    for (const unusedHost of ["js.stripe.com", "hooks.stripe.com", "fonts.googleapis.com", "fonts.gstatic.com"]) {
+      expect(config).not.toContain(unusedHost);
+    }
+    expect(config).not.toContain("connect-src 'self' https:");
     for (const directive of [
       "default-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
       "frame-ancestors 'self'",
       "form-action 'self' https://checkout.stripe.com",
-      "https://js.stripe.com",
-      "https://hooks.stripe.com",
       "https://www.youtube.com",
-      "https://fonts.googleapis.com",
-      "https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https:",
       "worker-src 'self' blob:",
     ]) {
       expect(config).toContain(directive);

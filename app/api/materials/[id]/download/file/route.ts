@@ -3,7 +3,13 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { materials } from "@/drizzle/schema";
 import { verifyMaterialDownloadToken } from "@/lib/material-download-token";
-import { getMaterialDownloadUrl, isAllowedMaterialRemoteUrl } from "@/lib/material-download";
+import {
+  capResponseBody,
+  fetchMaterialRemote,
+  isAllowedMaterialRemoteUrl,
+  MATERIAL_PROXY_MAX_BYTES,
+  safeMaterialContentType,
+} from "@/lib/material-download";
 import { createSignedCourseMediaUrl, parseCourseMediaRef } from "@/lib/course-media-storage";
 
 export const dynamic = "force-dynamic";
@@ -61,33 +67,58 @@ export async function GET(
   }
 
   const range = request.headers.get("range");
-  const upstream = await fetch(getMaterialDownloadUrl(upstreamUrl), {
-    headers: range ? { Range: range } : undefined,
-    redirect: "follow",
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!upstream.ok && upstream.status !== 206) {
+  let upstream: Response;
+  try {
+    // Redirect manual revalidado salto a salto: a origem permitida não
+    // pode redirecionar o proxy para host arbitrário (SSRF).
+    upstream = await fetchMaterialRemote(upstreamUrl, {
+      headers: range ? { Range: range } : undefined,
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch {
     return NextResponse.json(
       { error: "Não foi possível buscar o arquivo agora. Tente novamente." },
       { status: 502 },
     );
   }
-  const contentType = upstream.headers.get("content-type") || "application/octet-stream";
-  if (contentType.includes("text/html")) {
+  if (!upstream.ok && upstream.status !== 206) {
+    await upstream.body?.cancel().catch(() => undefined);
+    return NextResponse.json(
+      { error: "Não foi possível buscar o arquivo agora. Tente novamente." },
+      { status: 502 },
+    );
+  }
+  const upstreamType = upstream.headers.get("content-type") || "";
+  if (upstreamType.includes("text/html")) {
+    await upstream.body?.cancel().catch(() => undefined);
     return NextResponse.json(
       { error: "O link do material não retornou o arquivo original." },
       { status: 502 },
     );
   }
 
+  // Só tipos seguros exibem inline; SVG/Office/ZIP/desconhecido sai como
+  // attachment octet-stream, com CSP sandbox e nosniff: conteúdo ativo do
+  // upstream nunca executa na origem do site.
+  const safe = safeMaterialContentType(upstreamType);
+  const baseName = material.title.replace(/[^\w.-]+/g, "_") || "material";
+  const fileName =
+    safe.extension && !baseName.toLowerCase().endsWith(`.${safe.extension}`)
+      ? `${baseName}.${safe.extension}`
+      : baseName;
   const headers = new Headers({
-    "Content-Type": contentType,
+    "Content-Type": safe.contentType,
     "Cache-Control": "private, no-store",
-    "Content-Disposition": `${tokenPayload.purpose === "preview" ? "inline" : "attachment"}; filename="${material.title.replace(/[^\w.-]+/g, "_").replace(/\.pdf$/i, "")}.pdf"`,
+    "Content-Disposition": `${tokenPayload.purpose === "preview" && safe.disposition === "inline" ? "inline" : safe.disposition}; filename="${fileName}"`,
+    "Content-Security-Policy": "sandbox",
+    "X-Content-Type-Options": "nosniff",
   });
   for (const name of ["content-length", "content-range", "accept-ranges"]) {
     const value = upstream.headers.get(name);
     if (value) headers.set(name, value);
   }
-  return new NextResponse(upstream.body, { status: upstream.status, headers });
+  return new NextResponse(capResponseBody(upstream.body, MATERIAL_PROXY_MAX_BYTES), {
+    status: upstream.status,
+    headers,
+  });
 }
