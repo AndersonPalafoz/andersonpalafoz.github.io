@@ -57,7 +57,7 @@ describe("erro de carga não vira vazio", () => {
 });
 
 describe("privacidade, speaking e calendário honestos", () => {
-  it("política menciona CPF, telefone, nascimento, anotações admin, CSV de speaking e Stripe sem prazo inventado", () => {
+  it("política menciona CPF, telefone, nascimento, anotações admin, CSV de speaking e Stripe com retenção por categoria", () => {
     const privacidade = read("app/politica-privacidade/page.tsx");
     for (const trecho of [
       "CPF",
@@ -67,8 +67,8 @@ describe("privacidade, speaking e calendário honestos", () => {
       "exportações internas em CSV ou planilha",
       "O áudio de Speaking e a transcrição não vão nesses arquivos",
       "identificadores e comprovantes recebidos do Stripe/Pix",
-      "Não prometemos aqui um prazo único",
-      "excluímos o que pode ser excluído",
+      "Até 5 anos após a transação",
+      "são eliminados nos prazos da seção 12",
     ]) {
       expect(privacidade).toContain(trecho);
     }

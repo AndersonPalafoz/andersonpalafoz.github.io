@@ -294,10 +294,12 @@ export async function buildCertificatePdf(input: CertificatePdfInput) {
     font: bold,
     color: RED,
   });
-  page.drawText("Documento digital verificável pelo código ou QR.", {
+  const disclaimerText =
+    "Certificado de conclusão de curso livre — não é certificação oficial de proficiência nem diploma do MEC.";
+  page.drawText(disclaimerText, {
     x: footerX + 16,
     y: footerY + 16,
-    size: 10.5,
+    size: fitSingleLine(italic, disclaimerText, 10.5, 8, textMaxWidth),
     font: italic,
     color: MUTED,
   });
