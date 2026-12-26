@@ -167,7 +167,7 @@ export function RolePreviewToolbar() {
           value={previewRole || "superadmin"}
           disabled={changing}
           onChange={(event) => setPreviewRole(event.target.value === "superadmin" ? null : event.target.value as PreviewRole)}
-          className="min-h-11 w-full min-w-0 rounded-lg bg-white px-3 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
+          className="min-h-11 w-full min-w-0 rounded-lg bg-white px-3 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500"
           aria-label="Visualizar interface como outro papel"
         >
           <option value="superadmin">Superadmin</option>
@@ -175,7 +175,7 @@ export function RolePreviewToolbar() {
           <option value="professor">Professor</option>
           <option value="student">Aluno (somente leitura)</option>
         </select>
-        {previewRole && <button type="button" disabled={changing} onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/25 px-3 text-base font-bold text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60" aria-label="Sair da visualização simulada"><RotateCcw size={16} aria-hidden="true" /> Voltar a Superadmin</button>}
+        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/25 px-3 text-base font-bold text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Sair da visualização simulada"><RotateCcw size={16} aria-hidden="true" /> Voltar a Superadmin</button>}
       </label>
       {previewRole && (
         <p className="mt-2 text-base leading-snug text-white/80" role="status">
