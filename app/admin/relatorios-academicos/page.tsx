@@ -466,7 +466,7 @@ export default function AcademicReportsPage() {
                   </article>
                 ))}
               </div>
-              <table className="data-table hidden w-full text-left text-xs md:table">
+              <div className="hidden overflow-x-auto md:block" tabIndex={0} role="region" aria-label="Tabela de relatórios acadêmicos, role para o lado se precisar"><table className="data-table w-full min-w-[44rem] text-left text-xs">
                 <thead className="bg-muted text-muted-foreground uppercase tracking-wider font-bold">
                   <tr>
                     <th className="px-4 py-3 rounded-l-lg">Estudante</th>
@@ -511,7 +511,7 @@ export default function AcademicReportsPage() {
                     ))
                   )}
                 </tbody>
-              </table>
+              </table></div>
               </>
             )}
           </div>

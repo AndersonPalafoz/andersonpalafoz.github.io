@@ -17,7 +17,7 @@ describe("melhorias inspiradas em benchmark (professores e cursos de inglês)", 
     expect(planos).toContain("Comparativo entre individual online, individual presencial e turma online");
     expect(planos).toContain("Incluído em todos os formatos");
     expect(planos).toContain('href="/verificar"');
-    expect(planos).toContain("não certificação oficial de proficiência");
+    expect(planos).toContain("não é diploma nem certificado oficial de proficiência");
   });
 
   it("faq responde objeções comuns sem promessa de fluência", () => {

@@ -42,7 +42,7 @@ export const COURSE_TYPE_DEFINITIONS: Record<CourseType, CourseTypeDefinition> =
     shortLabel: "Particular",
     label: "Cursos Particulares Personalizados",
     tag: "Particular Customizado",
-    description: "Percurso pedagógico sob medida para uma necessidade individual ou de um grupo fechado.",
+    description: "Aulas montadas para o seu objetivo: trabalho, entrevista, viagem ou conversa. Individual ou grupo fechado.",
     className: "border-brand-200 bg-brand-50 text-brand-800 dark:border-brand-900/70 dark:bg-brand-950/40 dark:text-brand-200",
     accentClassName: "bg-brand-600",
     requiresExternalUrl: false,

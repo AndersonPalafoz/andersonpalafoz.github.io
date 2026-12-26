@@ -401,7 +401,7 @@ export function Navbar() {
                   <span className="sr-only min-[480px]:hidden">{session ? "Área" : "Entrar"}</span>
                 </Link>
               )}
-              <div className="relative" ref={mobileThemeDropdownRef}>
+              <div className="relative hidden min-[380px]:block" ref={mobileThemeDropdownRef}>
                 <button
                   type="button"
                   onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
@@ -433,6 +433,11 @@ export function Navbar() {
             {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
             <div className="grid gap-1 min-[560px]:grid-cols-2">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3 dark:border-border min-[380px]:hidden" aria-label="Tema e acessibilidade">
+              {([["light","Claro"],["dark","Escuro"],["system","Automático"],["contrast","Contraste"]] as const).map(([mode,label]) => (
+                <button key={mode} type="button" aria-pressed={themeMode === mode} onClick={() => applyTheme(mode)} className={`min-h-11 rounded-xl px-3 py-2 text-base font-bold ${themeMode === mode ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-brand-300" : "text-foreground hover:bg-muted dark:text-muted-foreground"}`}>{label}</button>
+              ))}
             </div>
             <div className="mt-3 grid gap-2 border-t border-border dark:border-border pt-3">
               {session ? <>
