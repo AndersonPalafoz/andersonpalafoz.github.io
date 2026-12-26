@@ -69,6 +69,7 @@ export default function PlanosPage() {
                 <p className="font-bold text-foreground dark:text-foreground">Pacotes — quanto mais aulas, menor o preço:</p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 280</strong> <span className="line-through">R$ 300</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 540</strong> <span className="line-through">R$ 600</span></p>
+                <p className="leading-6 text-muted-foreground dark:text-muted-foreground">Validade: 4 aulas em 90 dias; 8 aulas em 180 dias. Vencido o prazo, as aulas não dadas viram crédito proporcional — nunca perda total.</p>
               </div>
               <TrackedWhatsAppLink href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual online.")} placement="planos-card" action="individual-online" className="btn-primary mt-auto min-h-12 w-full">
                 <MessageCircle size={18} aria-hidden="true" />
@@ -98,6 +99,7 @@ export default function PlanosPage() {
                 <p className="font-bold text-foreground dark:text-foreground">Pacotes — quanto mais aulas, menor o preço:</p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 370</strong> <span className="line-through">R$ 400</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 740</strong> <span className="line-through">R$ 800</span></p>
+                <p className="leading-6 text-muted-foreground dark:text-muted-foreground">Validade: 4 aulas em 90 dias; 8 aulas em 180 dias. Vencido o prazo, as aulas não dadas viram crédito proporcional — nunca perda total.</p>
               </div>
               <TrackedWhatsAppLink href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual presencial. Meu bairro é: ")} placement="planos-card" action="individual-presencial" className="btn-primary mt-auto min-h-12 w-full">
                 <MessageCircle size={18} aria-hidden="true" />
@@ -119,10 +121,10 @@ export default function PlanosPage() {
                 <span className="text-muted-foreground dark:text-muted-foreground"> /aluno/mês</span>
               </p>
               <p className="mt-2 text-base font-bold leading-6 text-foreground dark:text-foreground">
-                2 aulas por semana, cerca de 8 horas por mês — sai a R$ 56,25/hora, contra R$ 75/hora no individual online.
+                2 aulas por semana, no mínimo 8 aulas por mês — sai a R$ 56,25/hora, contra R$ 75/hora no individual online.
               </p>
               <p className="mt-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
-                Turma só online, com 4 a 8 alunos, 2 aulas por semana de 1 hora. Dias e horário fixos de cada turma são confirmados antes da matrícula.
+                Turma só online, por videochamada no WhatsApp ou no Google Meet, com 4 a 8 alunos, 2 aulas por semana de 1 hora. Se feriado, calendário ou cancelamento do professor deixar o mês com menos de 8 aulas oferecidas, a aula que faltar é reposta ou abatida proporcionalmente da mensalidade seguinte. Dias e horário fixos de cada turma são confirmados antes da matrícula.
               </p>
               <ul className="mb-8 mt-6 space-y-3 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Aula de 1 hora, em turma só online</li>
@@ -164,7 +166,7 @@ export default function PlanosPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {[
-                  ["Preço", "R$ 75/hora; pacotes de 4 por R$ 280 e de 8 por R$ 540", "R$ 100/hora; pacotes de 4 por R$ 370 e de 8 por R$ 740", "R$ 450/aluno/mês (2 aulas/semana, cerca de 8h/mês = R$ 56,25/hora)"],
+                  ["Preço", "R$ 75/hora; pacotes de 4 por R$ 280 e de 8 por R$ 540", "R$ 100/hora; pacotes de 4 por R$ 370 e de 8 por R$ 740", "R$ 450/aluno/mês (2 aulas/semana, mínimo de 8 aulas/mês = R$ 56,25/hora)"],
                   ["Onde", "Online, de onde você estiver", "Na residência do aluno, em Salvador", "Online, em turma"],
                   ["Quem participa", "Só você e eu", "Só você e eu", "De 4 a 8 alunos do mesmo nível"],
                   ["Rotina", "Dias e horários a combinar", "Dias e horários a combinar", "2 aulas por semana de 1 hora, dias fixos"],
@@ -187,7 +189,7 @@ export default function PlanosPage() {
                 "Teste de nível gratuito e aula experimental online de cerca de 30 minutos",
                 "Material digital incluído (impresso: +R$ 5 por aula)",
                 "Área do aluno após matrícula e liberação do acesso",
-                "Certificado de conclusão ao concluir um nível, com verificação pública do código",
+                "Certificado de conclusão ao concluir um nível, com verificação pública mínima do código (titular, curso, nível, data e validade)",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2 text-base leading-6 text-muted-foreground">
                   <Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />
@@ -213,10 +215,12 @@ export default function PlanosPage() {
           <ul className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
               { icon: Clock, text: "A aula padrão dura 1 hora. Os dias e horários a gente combina — nos meus cursos próprios, não atendo terças e sábados." },
-              { icon: Users, text: "A turma é só online, 2 aulas por semana de 1 hora, e só abre com no mínimo 4 alunos. No máximo 8 por turma. A mensalidade é fixa e já considera o calendário do mês; feriados e reposições são combinados com a turma com antecedência." },
-              { icon: Home, text: "O presencial é só individual, na residência do aluno, em Salvador. Para endereços com deslocamento maior, combinamos antes de fechar — em geral, mínimo de 2 aulas seguidas no mesmo dia. Bairro e condições são confirmados no WhatsApp antes de qualquer pagamento." },
+              { icon: Users, text: "A turma é só online, por videochamada no WhatsApp ou no Google Meet, 2 aulas por semana de 1 hora, e só abre com no mínimo 4 alunos. No máximo 8 por turma. A mensalidade cobre no mínimo 8 aulas por mês: se feriado, calendário ou cancelamento do professor deixar o mês com menos de 8 aulas oferecidas, a aula que faltar é reposta em data combinada ou abatida proporcionalmente da mensalidade seguinte." },
+              { icon: Home, text: "O presencial é só individual, na residência do aluno, em Salvador, com endereço usado só para a aula e não divulgado. Para endereços com deslocamento maior, combinamos antes de fechar — em geral, mínimo de 2 aulas seguidas no mesmo dia. Bairro e condições são confirmados no WhatsApp antes de qualquer pagamento. Para menor de idade, um responsável ou adulto autorizado fica no local durante toda a aula; se houver risco à segurança de qualquer dos lados, a aula é interrompida e remarcada sem contar como falta." },
               { icon: FileText, text: "O material digital está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula." },
-              { icon: MessageCircle, text: "Você escolhe como pagar: Pix ou cartão de crédito. Pacotes são pagos antes de começar; na turma, a mensalidade vence no dia 10. Eu lembro pelo WhatsApp antes do vencimento. Se atrasar, há 5 dias de carência; depois disso as aulas ficam pausadas até regularizar." },
+              { icon: MessageCircle, text: "Você escolhe como pagar: Pix ou cartão de crédito, pelo preço total exibido antes de confirmar. Parcelamento só se a página de pagamento do Stripe exibir essa opção, sem juros cobrados pelo professor (o banco emissor do cartão pode cobrar encargos próprios). Sem renovação automática e sem Pix Automático, salvo aceite separado e cancelável. Pacotes são pagos antes de começar; na turma, a mensalidade vence no dia 10, com lembrete pelo WhatsApp e 5 dias de carência, sem multa nem juros de mora; depois da carência, as aulas ficam pausadas até regularizar, sem dupla cobrança pelo período pausado." },
+              { icon: CalendarDays, text: "Validade do pacote: 4 aulas em 90 dias e 8 aulas em 180 dias, a partir da confirmação do pagamento, com prorrogação combinada por escrito em caso de pausa. Vencido o prazo, as aulas pagas e não dadas viram crédito proporcional para remarcar, abater ou pedir de volta — nunca perda total, sem multa." },
+              { icon: FileText, text: "Cupom ou condição especial é pessoal e sigiloso, digitado só na página segura do Stripe, com validade e eventual tempo de permanência informados antes da compra; critério social, quando houver, não é divulgado a outros alunos nem à turma. Você recebe contrato/confirmação e recibo do pagamento; documento fiscal específico (como NFS-e) só é prometido depois que o regime de atuação for definido — pergunte antes se precisar de um documento para reembolso." },
               { icon: CalendarDays, text: "Precisa remarcar? Avise pelo WhatsApp com pelo menos 24 horas de antecedência: reagendamos sem custo, até 2 vezes por mês, com reposição em até 14 dias. Falta sem aviso, ou aviso em cima da hora, conta como aula dada. Na turma, a falta não gera reposição individual, mas você recebe o material da aula." },
               { icon: Users, text: "Na turma online, dias e horário fixos, agrupamento por nível e próxima abertura são confirmados antes da matrícula." },
               { icon: CalendarDays, text: "A aula experimental é gratuita, sempre online e dura cerca de 30 minutos — mesmo para quem quer o presencial." },
@@ -269,7 +273,8 @@ export default function PlanosPage() {
               { q: "Sou iniciante do zero. Consigo acompanhar?", a: "Consegue. As aulas começam do A1, com vocabulário e frases do dia a dia, e avançam nível a nível até o B2. Se você já estudou antes, o teste gratuito e a aula experimental mostram de onde retomar." },
               { q: "Em quanto tempo fico fluente?", a: "Não prometo fluência em prazo fechado: o tempo depende do seu nível inicial, da frequência das aulas e do estudo entre elas. Na aula experimental, a gente define uma meta realista para o seu objetivo." },
               { q: "Preciso comprar livro ou material?", a: "O material digital das aulas está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula." },
-              { q: "Como pago? E se eu faltar?", a: "Pix ou cartão de crédito. Pacotes são pagos antes de começar; na turma, a mensalidade vence no dia 10, com 5 dias de carência. Para remarcar, avise com pelo menos 24 horas." },
+              { q: "Como pago? E se eu faltar?", a: "Pix ou cartão de crédito, pelo preço total exibido antes de confirmar, sem renovação automática. Pacotes são pagos antes de começar (4 aulas valem 90 dias; 8 aulas, 180 dias, sem perda total no vencimento); na turma, a mensalidade de R$ 450 cobre no mínimo 8 aulas/mês, vence no dia 10 e tem 5 dias de carência, sem multa nem juros de mora. Para remarcar, avise com pelo menos 24 horas." },
+              { q: "Posso desistir depois de pagar?", a: "Pode: em contratação pelo site, WhatsApp, e-mail ou telefone, o arrependimento em até 7 dias corridos devolve tudo que você pagou, sem multa. Depois disso, o cancelamento devolve proporcionalmente as aulas ainda não dadas. Detalhe nos termos e condições." },
             ].map((item) => (
               <details key={item.q} className="rounded-lg border border-border bg-muted/60 px-5 py-4 dark:bg-card">
                 <summary className="cursor-pointer list-none font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">{item.q}</summary>

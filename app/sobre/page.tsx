@@ -374,6 +374,20 @@ export default function SobrePage() {
         </div>
       </section>
 
+      {/* Independência e direitos autorais */}
+      <section className="bg-card px-4 py-16 sm:px-6 md:px-8 lg:px-16 lg:py-20 border-b border-border dark:border-border">
+        <div className="mx-auto max-w-3xl space-y-5">
+          <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Transparência</p>
+          <h2 className="text-3xl font-black text-foreground dark:text-foreground">Curso próprio, sem endosso de instituições</h2>
+          <p className="leading-7 text-muted-foreground dark:text-muted-foreground text-base">
+            As aulas, os cursos e os materiais vendidos neste site são meus, de Anderson Bacelar Palafoz, Professor de Inglês, e funcionam de forma independente. Citar minha formação e minha trajetória na UFBA, no SIMAL e na MegaWorks — e em outros lugares onde já lecionei — é referência factual ao meu percurso: não significa endosso, parceria, patrocínio, certificação ou responsabilidade dessas instituições sobre este site, sobre as minhas aulas particulares ou sobre o certificado de conclusão do meu curso, que não é certificação oficial de proficiência nem diploma dessas instituições. Os nomes e marcas citados pertencem aos respectivos titulares.
+          </p>
+          <p className="leading-7 text-muted-foreground dark:text-muted-foreground text-base">
+            Os materiais autorais que escrevo para as aulas (worksheets, trilhas, leituras e atividades) são para uso pessoal de estudo do aluno matriculado e não podem ser copiados, redistribuídos ou comercializados sem a minha autorização. Quando uso texto, imagem, áudio ou vídeo de terceiros, mantenho os créditos e respeito a licença da fonte; se você identificar material seu usado sem o crédito ou a licença devidos, fale comigo pelo canal de contato que corrijo ou removo.
+          </p>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="border-y border-border on-brand bg-primary px-4 py-14 text-white dark:border-border sm:px-6 lg:px-16 lg:py-18 dark:bg-[#B5121B]">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
