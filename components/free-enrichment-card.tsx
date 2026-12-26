@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ImageIcon, Loader2, Sparkles } from "lucide-react";
+import { ImageIcon, Loader2, Sparkles, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * (lazy: só busca ao tocar, para não pesar a primeira visita no A14).
  */
 type Sentence = { english: string; portuguese: string | null; source: string; license: string };
-type Quiz = { question: string; options: string[]; correctIndex: number; category: string; source: string; license: string; sourceUrl?: string; licenseUrl?: string };
+type Quiz = { question: string; options: string[]; correctIndex: number; category: string; source: string; license: string; sourceUrl?: string; licenseUrl?: string; explanation?: string };
 type LicensedImage = { title: string; imageUrl: string; descriptionUrl: string; license: string; author: string | null };
 
 export function FreeEnrichmentCard({ imageTerm }: { imageTerm?: string }) {
@@ -47,6 +47,16 @@ export function FreeEnrichmentCard({ imageTerm }: { imageTerm?: string }) {
     }
   };
 
+  const speak = (text: string) => {
+    try {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.85;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    } catch { /* sem áudio neste aparelho: pronúncia escrita continua visível */ }
+  };
+
   if (!sentence && !quiz) return null;
 
   return (
@@ -59,12 +69,23 @@ export function FreeEnrichmentCard({ imageTerm }: { imageTerm?: string }) {
           <p className="text-base font-bold uppercase tracking-wide text-muted-foreground">Frase do dia</p>
           <p lang="en" className="mt-1 text-xl font-black leading-snug text-foreground">{sentence.english}</p>
           {sentence.portuguese && <p className="mt-1 text-base text-muted-foreground">{sentence.portuguese}</p>}
+          {sentence.pronunciation && <p className="mt-1 text-base text-muted-foreground">Pronúncia: {sentence.pronunciation}</p>}
+          <button type="button" onClick={() => speak(sentence.english)} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-border px-4 py-2 text-base font-bold text-foreground hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
+            <Volume2 size={18} aria-hidden /> Ouvir a frase
+          </button>
+          {sentence.exampleEn && (
+            <p className="mt-2 text-base leading-7 text-foreground">
+              <span lang="en">“{sentence.exampleEn}”</span>
+              {sentence.examplePt && <span className="block text-muted-foreground">{sentence.examplePt}</span>}
+            </p>
+          )}
+          {sentence.focus && <p className="mt-1 text-base font-semibold text-foreground">Para usar: {sentence.focus}</p>}
           <p className="mt-1 text-base text-muted-foreground">Fonte: {sentence.source} · {sentence.license}</p>
         </div>
       )}
       {quiz && (
         <div>
-          <p className="text-base font-bold uppercase tracking-wide text-muted-foreground">Quiz cultural · {quiz.category}</p>
+          <p className="text-base font-bold uppercase tracking-wide text-muted-foreground">Quiz de inglês · {quiz.category}</p>
           <p lang="en" className="mt-1 text-base font-bold leading-7 text-foreground">{quiz.question}</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="Opções do quiz">
             {quiz.options.map((option, index) => {
@@ -91,8 +112,9 @@ export function FreeEnrichmentCard({ imageTerm }: { imageTerm?: string }) {
             })}
           </div>
           <p aria-live="polite" className="mt-2 text-base font-semibold text-foreground">
-            {picked === null ? "" : picked === quiz.correctIndex ? "Isso mesmo! 🎉" : "Quase! A resposta certa está destacada em verde."}
+            {picked === null ? "" : picked === quiz.correctIndex ? "Isso mesmo! 🎉" : `Quase! A resposta certa é “${quiz.options[quiz.correctIndex]}”, destacada em verde.`}
           </p>
+          {picked !== null && quiz.explanation && <p className="mt-1 text-base leading-7 text-foreground">{quiz.explanation}</p>}
           <p className="text-base text-muted-foreground">Fonte: {quiz.sourceUrl ? <a className="underline" href={quiz.sourceUrl} target="_blank" rel="noopener noreferrer">{quiz.source}</a> : quiz.source} · {quiz.licenseUrl ? <a className="underline" href={quiz.licenseUrl} target="_blank" rel="noopener noreferrer">{quiz.license}</a> : quiz.license}{quiz.license.includes("BY-SA") ? " · conteúdo compartilhado sob a mesma licença (compartilhamento igual)" : ""}</p>
         </div>
       )}
