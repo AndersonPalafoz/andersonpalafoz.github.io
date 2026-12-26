@@ -24,6 +24,7 @@ import {
   PRICE_CHANGED_ERROR,
   validateAcceptanceDeclarations,
 } from "@/lib/consent-guardrails";
+import { encodeCartMetadata } from "@/lib/cart";
 
 /**
  * Usuário com privilégio para turmas externas: mesma regra da matrícula
@@ -71,6 +72,50 @@ export async function POST(request: NextRequest) {
     const courseId = body.courseId ? Number(body.courseId) : null;
     const offerId = body.offerId ? Number(body.offerId) : null;
     const materialId = body.materialId ? Number(body.materialId) : null;
+
+    if (Array.isArray(body.items)) {
+      if (body.contractAccepted !== true) return NextResponse.json({ error: "Aceite o contrato para continuar." }, { status: 400 });
+      const rawItems = body.items.slice(0, 20);
+      if (!rawItems.length) return NextResponse.json({ error: "Carrinho vazio." }, { status: 400 });
+      const stripe = getStripe(); const origin = getStripeOrigin(request);
+      const seen = new Set<string>(); const lineItems: {price:string;quantity:number}[] = []; const cartItems: {kind:"course"|"material";id:number;offerId?:number|null}[] = []; let subtotalCents = 0;
+      for (const raw of rawItems) {
+        const kind = raw?.kind; const id = Number(raw?.id); const itemOfferId = raw?.offerId ? Number(raw.offerId) : null;
+        if ((kind !== "course" && kind !== "material") || !Number.isInteger(id) || id <= 0) return NextResponse.json({ error: "Item do carrinho inválido." }, { status: 400 });
+        const key = `${kind}:${id}:${itemOfferId ?? ""}`; if (seen.has(key)) continue; seen.add(key);
+        if (kind === "course") {
+          const course = await db.query.courses.findFirst({ where: eq(courses.id, id) });
+          if (!course || course.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
+          let offer: typeof courseOffers.$inferSelect | null = null;
+          if (itemOfferId !== null) {
+            if (!Number.isInteger(itemOfferId) || itemOfferId <= 0) return NextResponse.json({ error: "Oferta inválida." }, { status: 400 });
+            offer = await db.query.courseOffers.findFirst({ where: and(eq(courseOffers.id, itemOfferId), eq(courseOffers.courseId, course.id)) }) ?? null;
+            if (!offer || offer.deletedAt || offer.status !== "published") return NextResponse.json({ error: "Oferta não encontrada ou indisponível." }, { status: 404 });
+            if (offer.sourceExternalClassId !== null && !isPrivilegedForExternalClass(session.user.role, user.role)) return NextResponse.json({ error: "Turmas externas não aceitam autoinscrição. O aluno precisa ser cadastrado por um professor ou administrador." }, { status: 403 });
+          }
+          if (!isPrivilegedForExternalClass(session.user.role, user.role)) {
+            const assignments = await loadContextAssignments();
+            const closed = closedSelfEnrollmentContext({ explicitContextId: offer ? explicitContextId(assignments, ["offer", offer.id], ["course", course.id]) : explicitContextId(assignments, ["course", course.id]), institution: offer?.institution, offerName: offer?.offerName, courseTitle: course.title, category: course.category, modality: offer?.modality ?? course.modality });
+            if (closed || course.courseType === 4) return NextResponse.json({ error: CLOSED_ENROLLMENT_MESSAGE }, { status: 403 });
+          }
+          if (isCourseFree(course)) return NextResponse.json({ error: "Este curso é gratuito." }, { status: 400 });
+          const existingEnrollment = await db.query.enrollments.findFirst({ where: and(eq(enrollments.userId, user.id), eq(enrollments.courseId, course.id)) });
+          if (existingEnrollment && !offer) return NextResponse.json({ error: `Você já tem acesso a ${course.title}. Remova do carrinho.` }, { status: 409 });
+          const priceId = await ensureCoursePrice(course); subtotalCents += await expectedSubtotalCents(stripe, priceId);
+          lineItems.push({ price: priceId, quantity: 1 }); cartItems.push({ kind, id, offerId: itemOfferId });
+        } else {
+          const material = await db.query.materials.findFirst({ where: eq(materials.id, id) });
+          if (!material || material.deletedAt) return NextResponse.json({ error: "Material não encontrado." }, { status: 404 });
+          if (effectiveAudience(material) === "professor") return NextResponse.json({ error: "Este material não está à venda." }, { status: 422 });
+          const amountInCents = materialPriceInCents(material);
+          if (!Number.isFinite(amountInCents) || amountInCents < 50) return NextResponse.json({ error: "Este material ainda não tem preço definido para venda avulsa." }, { status: 422 });
+          const priceId = await ensureMaterialPrice(material); subtotalCents += await expectedSubtotalCents(stripe, priceId);
+          lineItems.push({ price: priceId, quantity: 1 }); cartItems.push({ kind, id });
+        }
+      }
+      const checkout = await stripe.checkout.sessions.create({ mode: "payment", line_items: lineItems, customer_email: user.email || undefined, customer_creation: "always", client_reference_id: String(user.id), allow_promotion_codes: true, metadata: { user_id: String(user.id), cart_items: encodeCartMetadata(cartItems), expected_subtotal_cents: String(subtotalCents), expected_currency: "brl", customer_email: user.email || "", customer_name: user.name || "", contract_accepted_at: new Date().toISOString(), contract_version: String(body.contractVersion || "2026-12-26").slice(0, 32) }, success_url: `${origin}/pagamento/sucesso?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${origin}/carrinho?checkout=cancelled` });
+      return NextResponse.json({ checkoutUrl: checkout.url, sessionId: checkout.id });
+    }
 
     if (!courseId && !materialId) return NextResponse.json({ error: "Item de compra inválido." }, { status: 400 });
 
