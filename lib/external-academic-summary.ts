@@ -1,5 +1,5 @@
 import { parseGradeNumber, type CourseGradeSummary } from "@/lib/course-grading";
-import { attendanceRates, normalizeAttendanceStatus } from "@/lib/attendance-rule";
+import { attendanceRates, normalizeAttendanceStatus, type ExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 export type AttendanceRecord = {
   date: string;
@@ -14,13 +14,15 @@ export type AttendanceSummary = {
   excused: number;
   attendanceRate: number | null;
   absenceRate: number | null;
+  excusedPolicy: ExcusedAttendancePolicy;
+  countedClasses: number;
   periodStart: string | null;
   periodEnd: string | null;
 };
 
 export type AcademicStatus = "approved" | "pending" | "failed" | "incomplete";
 
-export function summarizeStudentAttendance(records: readonly AttendanceRecord[], studentId: number, periodStart?: string | null, periodEnd?: string | null): AttendanceSummary {
+export function summarizeStudentAttendance(records: readonly AttendanceRecord[], studentId: number, periodStart?: string | null, periodEnd?: string | null, excusedPolicy?: unknown): AttendanceSummary {
   const filtered = records
     .filter((record) => (!periodStart || record.date >= periodStart) && (!periodEnd || record.date <= periodEnd))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -40,7 +42,7 @@ export function summarizeStudentAttendance(records: readonly AttendanceRecord[],
       // Registros legados inválidos não entram no denominador para não distorcer a frequência.
     }
   }
-  const rates = attendanceRates({ present, late, absent, excused });
+  const rates = attendanceRates({ present, late, absent, excused }, excusedPolicy);
   return {
     totalClasses: rates.total,
     present,
@@ -49,6 +51,8 @@ export function summarizeStudentAttendance(records: readonly AttendanceRecord[],
     excused,
     attendanceRate: rates.attendancePercent,
     absenceRate: rates.absencePercent,
+    excusedPolicy: rates.excusedPolicy,
+    countedClasses: rates.countedTotal,
     periodStart: filtered[0]?.date ?? null,
     periodEnd: filtered.length ? filtered[filtered.length - 1].date : null,
   };
@@ -56,7 +60,7 @@ export function summarizeStudentAttendance(records: readonly AttendanceRecord[],
 
 export function getAcademicStatus(result: CourseGradeSummary, attendance: AttendanceSummary, maxAbsencePercent: number | null | undefined): AcademicStatus {
   const hasAttendance = attendance.totalClasses > 0;
-  const attendanceFailed = hasAttendance && maxAbsencePercent !== null && maxAbsencePercent !== undefined && (attendance.absenceRate ?? 0) > maxAbsencePercent;
+  const attendanceFailed = attendance.countedClasses > 0 && maxAbsencePercent !== null && maxAbsencePercent !== undefined && (attendance.absenceRate ?? 0) > maxAbsencePercent;
   if (attendanceFailed || result.passed === false) return "failed";
   if (result.passed === true && (!hasAttendance || !attendanceFailed)) return "approved";
   const hasGrades = result.units.some((unit) => unit.gradeCount > 0);
