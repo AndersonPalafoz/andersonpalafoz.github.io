@@ -27,7 +27,8 @@
     "performance:measure": "node scripts/measure-core-web-vitals.mjs",
     "archive:legacy-academic": "tsx scripts/archive-legacy-academic-records.mts",
     "archive:legacy-classes-students": "tsx scripts/archive-legacy-classes-and-students.mts",
-    "seed:materiais-vitrine": "tsx scripts/seed-materiais-vitrine.mts"
+    "seed:materiais-vitrine": "tsx scripts/seed-materiais-vitrine.mts",
+    "storage:audit": "node scripts/storage-audit.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

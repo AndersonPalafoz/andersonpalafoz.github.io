@@ -58,6 +58,19 @@ Aprovação de um item não aprova os próximos.
       bairro, família/filhos, documentos, assinatura não aprovada): só fato
       profissional verificável.
 
+
+### 1b. Armazenamento (política de 26/12/2026)
+
+- [ ] Rodar `pnpm run storage:audit` e registrar: `public/` em MB e % da
+      quota de 25 MB, duplicados e arquivo acima de 2 MB.
+- [ ] Conferir uso nos painéis Vercel (transferência e deployments da
+      semana), Neon (GB do banco, CU-horas, egress) e Supabase (GB de
+      arquivos e egress); registrar % de cada limite gratuito.
+- [ ] Alertas: 50% alertar, 70% agir (comprimir, deduplicar, agrupar
+      merges, listar órfãos/lixeira para decisão dele), 85% parar mídia
+      nova até limpar/migrar. Detalhe em `docs/politica-armazenamento.md`.
+- [ ] Nada apagar nem migrar sem aprovação dele; nenhum custo, nunca.
+
 ### 2. Proposta da semana (rascunho, nunca publicação)
 
 - [ ] No máximo **um** rascunho por semana, escolhido entre: post de blog,
