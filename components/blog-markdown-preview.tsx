@@ -24,15 +24,15 @@ export function BlogMarkdownPreview({ markdown, title, category, readingTime }: 
     <aside aria-label="Pré-visualização do artigo" className="rounded-2xl border border-border bg-background p-5 shadow-inner sm:p-6">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Preview em tempo real</p>
+          <p className="text-base font-bold uppercase tracking-widest text-primary">Preview em tempo real</p>
           <h3 className="mt-2 break-words text-2xl font-black leading-tight text-foreground">{title.trim() || "Título do artigo"}</h3>
         </div>
-        <span className="shrink-0 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-muted-foreground">
+        <span className="shrink-0 rounded-full border border-border bg-card px-3 py-1 text-base font-bold text-muted-foreground">
           {readingTime || 5} min de leitura
         </span>
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-base font-semibold text-muted-foreground">
         <span className="rounded-full bg-primary/10 px-3 py-1 text-primary">{category.trim() || "Sem categoria"}</span>
       </div>
 
