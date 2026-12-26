@@ -17,6 +17,16 @@ licença quando CC, data de conferência, porquê/objetivo e modificações
 declaradas. Faltou um = placeholder honesto ou descarte — nunca
 licença/autor inventados. NC e ND sempre fora (site comercial +
 adaptação pedagógica). CC BY-SA fora até Anderson aprovar share-alike.
+
+**Áudio/vídeo humano (26/12/2026):** áudio/vídeo entregue ao aluno não é
+100% gerado por IA. Vale gravação humana própria ou de terceiro com
+licença comercial registrada (domínio público/CC0/CC BY/plataforma
+nomeada, nunca arquivo cru vendido). Voz sintética só como molde
+interno de professor ou leitura de acessibilidade acionada pelo
+usuário. Inventário e troca: `docs/audios-videos-humanos-inventario.md`;
+política em código: `lib/midia-humana.ts`. Os 12 áudios + 12 vídeos
+sintéticos Ana/Carlos da Gramática A2 estão fora da visão do aluno até
+a gravação humana substituir os arquivos.
 O validador `lib/learning-image.ts` aplica a lista de permissão
 (`CC0-1.0|PDM-1.0|CC-BY-\d.\d`); licença de plataforma não passa por ele.
 
