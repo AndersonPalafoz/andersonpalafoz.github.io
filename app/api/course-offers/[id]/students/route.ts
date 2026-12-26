@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { courseOffers, courseOfferStudents, externalStudents, users } from "@/drizzle/schema";
 import { mirrorEnrollmentStatus, normalizeEnrollmentStatus } from "@/lib/enrollment-sync";
+import { ensureEnrollmentCancelledStatus } from "@/lib/enrollment-status-schema";
 import { db } from "@/lib/db";
 import { canManageCourseOffer, requireTeacherOrAdmin } from "@/lib/admin-auth";
 
@@ -73,6 +74,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   if (!Number.isInteger(studentId) || studentId <= 0) return NextResponse.json({ error: "studentId inválido." }, { status: 400 });
   const payload = Object.fromEntries(Object.entries(body).filter(([key]) => ["status", "notes", "name", "socialName", "email", "studentIdNumber"].includes(key)));
   const syncStatus = normalizeEnrollmentStatus(payload.status);
+  if (syncStatus === "cancelled") await ensureEnrollmentCancelledStatus();
   const student = await db.transaction(async (tx) => {
     const [updated] = await tx.update(courseOfferStudents)
       .set({
@@ -101,6 +103,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   const body = await request.json().catch(() => ({}));
   const studentId = Number(new URL(request.url).searchParams.get("studentId") ?? body.studentId);
   if (!Number.isInteger(studentId) || studentId <= 0) return NextResponse.json({ error: "studentId inválido." }, { status: 400 });
+  await ensureEnrollmentCancelledStatus();
   // Desvincular preserva o histórico: cancela a matrícula da turma e
   // espelha na matrícula do curso. Apagar a linha deixava a matrícula
   // legada ativa e a exclusão definitiva do curso seguia bloqueada.
