@@ -13,7 +13,8 @@ import {
 } from "@/drizzle/schema";
 import { canManageCourseOffer, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 
-import { attendancePresentFlag, parseAttendanceRecords, parseSessionFields } from "@/lib/avaliacoes-chamada";
+import { parseAttendanceRecords, parseSessionFields } from "@/lib/avaliacoes-chamada";
+import { decodeAttendanceFromStorage, encodeAttendanceForStorage } from "@/lib/attendance-storage";
 
 type SessionPayload = {
   id?: number;
@@ -25,7 +26,7 @@ type SessionPayload = {
   scheduledAt?: string;
   durationMinutes?: number;
   status?: "scheduled" | "completed" | "cancelled";
-  attendanceRecords?: Array<{ studentId: number; status: "present" | "absent" | "justified"; notes?: string }>;
+  attendanceRecords?: Array<{ studentId: number; status: "present" | "absent" | "late" | "justified"; notes?: string }>;
 };
 
 function hasGlobalAccess(session: AdminAuthSession) {
@@ -109,7 +110,7 @@ export async function GET(request: NextRequest) {
       sessions,
       courses: availableCourses,
       students,
-      attendances: allAttendances,
+      attendances: allAttendances.map((row) => decodeAttendanceFromStorage(row)),
       pagination: { page, pageSize, returned: sessions.length, offset },
     });
   } catch (error) {
@@ -221,9 +222,7 @@ export async function POST(request: Request) {
         await tx.insert(attendances).values(records.map((record) => ({
           sessionId: created.id,
           studentId: record.studentId,
-          present: attendancePresentFlag(record.status),
-          status: record.status,
-          notes: record.notes,
+          ...encodeAttendanceForStorage(record.status, record.notes),
         })));
       }
       return created;

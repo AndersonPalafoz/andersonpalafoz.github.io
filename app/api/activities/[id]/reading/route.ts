@@ -12,6 +12,7 @@ import {
 } from "@/lib/reading";
 import { activities, courses, userActivityProgress } from "@/drizzle/schema";
 import { awardEligibleMedals } from "@/lib/medal-evaluate";
+import { activityVisibleToStudent } from "@/lib/task-metadata";
 
 /**
  * Reading interativo (Fase 3, sem migração): atividade existente com
@@ -32,7 +33,7 @@ async function loadReadingActivity(idParam: string) {
   return { activity, reading };
 }
 
-async function requireStudent(courseId: number) {
+async function requireStudent(courseId: number, metadata?: unknown) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) {
     return { error: NextResponse.json({ error: "Autenticação necessária." }, { status: 401 }) };
@@ -52,6 +53,9 @@ async function requireStudent(courseId: number) {
       ),
     };
   }
+  if (auth.user.role === "user" && metadata !== undefined && !activityVisibleToStudent(metadata, auth.user.id)) {
+    return { error: NextResponse.json({ error: "Atividade de Reading não encontrada." }, { status: 404 }) };
+  }
   return { user: auth.user };
 }
 
@@ -63,7 +67,7 @@ export async function GET(
   if (!loaded) {
     return NextResponse.json({ error: "Atividade de Reading não encontrada." }, { status: 404 });
   }
-  const { error } = await requireStudent(loaded.activity.courseId);
+  const { error } = await requireStudent(loaded.activity.courseId, loaded.activity.metadata);
   if (error) return error;
   return NextResponse.json(
     {
@@ -83,7 +87,7 @@ export async function POST(
   if (!loaded) {
     return NextResponse.json({ error: "Atividade de Reading não encontrada." }, { status: 404 });
   }
-  const { user, error } = await requireStudent(loaded.activity.courseId);
+  const { user, error } = await requireStudent(loaded.activity.courseId, loaded.activity.metadata);
   if (error || !user) return error!;
 
   const body = (await request.json().catch(() => ({}))) as {

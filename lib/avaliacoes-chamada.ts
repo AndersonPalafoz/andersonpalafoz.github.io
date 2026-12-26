@@ -8,7 +8,7 @@
 export const ACTIVITY_TYPES = ["quiz", "exercise", "assignment", "speaking", "listening", "writing"] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
-export const ATTENDANCE_STATUSES = ["present", "absent", "justified"] as const;
+export const ATTENDANCE_STATUSES = ["present", "absent", "late", "justified"] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
 
 export const SESSION_MODALITIES = ["individual", "group", "hybrid"] as const;
@@ -22,9 +22,9 @@ export function isAttendanceStatus(value: unknown): value is AttendanceStatus {
   return typeof value === "string" && (ATTENDANCE_STATUSES as readonly string[]).includes(value);
 }
 
-/** present é derivado do status, nunca independente (absent/justified = false). */
+/** present é derivado do status, nunca independente (absent/justified = false; late conta como presença). */
 export function attendancePresentFlag(status: AttendanceStatus): boolean {
-  return status === "present";
+  return status === "present" || status === "late";
 }
 
 export function isPositiveInt(value: unknown): value is number {
