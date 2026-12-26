@@ -9,7 +9,7 @@ import { safeJsonLd } from "@/lib/json-ld";
 export const metadata = publicMetadata({
   title: "Aulas de inglês em Salvador e online | Anderson Palafoz",
   description:
-    "Aulas de inglês em Salvador com Anderson Palafoz: individual presencial na residência do aluno, individual online e turma online, do A1 ao B2. Experimental online gratuita.",
+    "Aulas de inglês em Salvador com Anderson Palafoz: individual presencial na residência do aluno, individual online e turma online, do básico ao intermediário. Experimental online gratuita.",
   path: "/salvador",
 });
 
@@ -59,7 +59,7 @@ export default function SalvadorPage() {
       englishLessonsServiceSchema({
         name: "Aulas de inglês em Salvador e online — Anderson Palafoz / Professor de Inglês",
         description:
-          "Aulas de inglês do A1 ao B2 em Salvador e online: individual presencial na residência do aluno, individual online e turma online.",
+          "Aulas de inglês do básico ao intermediário em Salvador e online: individual presencial na residência do aluno, individual online e turma online.",
         path: "/salvador",
       }),
       faqPageSchema(faq),
@@ -82,7 +82,7 @@ export default function SalvadorPage() {
           <PageHeader
             kicker="Anderson Palafoz / Professor de Inglês"
             title="Aulas de inglês em Salvador e online"
-            lede="Estude do A1 ao B2 com acompanhamento de perto: presencial individual na sua residência em Salvador, individual online de onde você estiver ou turma online com alunos do mesmo nível."
+            lede="Estude do básico ao intermediário com acompanhamento de perto: presencial individual na sua residência em Salvador, individual online de onde você estiver ou turma online com alunos do mesmo nível."
           />
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <TrackedWhatsAppLink href={experimentalUrl} placement="salvador" action="experimental" className="btn-primary min-h-12 w-full sm:w-auto">
@@ -174,7 +174,7 @@ export default function SalvadorPage() {
             </h2>
             <ol className="mt-8 space-y-0 divide-y divide-border border-y border-border">
               {[
-                { title: "Descubra seu nível", text: "Faça o teste gratuito de nível para ter uma estimativa inicial, do A1 ao B2." },
+                { title: "Descubra seu nível", text: "Faça o teste gratuito de nível para ter uma estimativa inicial, do básico ao intermediário." },
                 { title: "Experimental online gratuita", text: "Em cerca de 30 minutos, confirmo seu nível em conversa e entendo seu objetivo, sem compromisso." },
                 { title: "Confirme formato e condições", text: "Para o presencial, você informa o bairro e confirmamos deslocamento, dias e horários antes de qualquer pagamento." },
               ].map((step, index) => (

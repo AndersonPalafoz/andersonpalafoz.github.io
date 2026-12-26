@@ -140,7 +140,7 @@ const adminCommunityItems: NavigationItem[] = [
 ];
 
 const adminFollowItems: NavigationItem[] = [
-  { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", mobileLabel: "Relatórios", icon: BarChart3 },
+  { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", mobileLabel: "Dados", icon: BarChart3 },
   { href: "/admin/relatorios", label: "Estatísticas gerais", mobileLabel: "Estatísticas", icon: TrendingUp },
   { href: "/professor/alunos/diretorio", label: "Diretório e ficha única", mobileLabel: "Diretório", icon: Users },
 ];
@@ -495,16 +495,21 @@ export default function DashboardLayout({
             id="dashboard-mobile-navigation"
             className={`dashboard-sidebar ${sidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full"} md:visible md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[92vw] shrink-0 flex-col overflow-x-clip shadow-sm transition-transform lg:w-80`}
       >
-        <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-2.5 border-b border-white/10 px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" aria-label="Anderson Palafoz — voltar à página inicial">
-          <span className="brand-logo shrink-0 p-1"><Image src={BRAND_ASSETS.iconOutline} alt="" width={528} height={493} sizes="52px" quality={100} className="h-9 w-9 object-contain" /></span>
-          <span className="min-w-0">
-            <span className="block break-words text-base font-black leading-tight tracking-tight text-white">Anderson Palafoz</span>
-            <span className="block text-base font-semibold leading-tight text-white/85 [@media(max-height:640px)]:hidden">Professor de Inglês</span>
-          </span>
-        </Link>
+        <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-3 py-2">
+          <Link href="/" onClick={() => setSidebarOpen(false)} className="flex min-w-0 flex-1 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" aria-label="Anderson Palafoz — voltar à página inicial">
+            <span className="brand-logo shrink-0 p-1"><Image src={BRAND_ASSETS.iconOutline} alt="" width={528} height={493} sizes="52px" quality={100} className="h-9 w-9 object-contain" /></span>
+            <span className="min-w-0">
+              <span className="block break-words text-base font-black leading-tight tracking-tight text-white">Anderson Palafoz</span>
+              <span className="block text-base font-semibold leading-tight text-white/85 [@media(max-height:640px)]:hidden">Professor de Inglês</span>
+            </span>
+          </Link>
+          <button type="button" onClick={() => setSidebarOpen(false)} aria-label="Fechar menu" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:hidden">
+            <X size={24} aria-hidden="true" />
+          </button>
+        </div>
         <div className="mx-3 mt-2 flex shrink-0 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.06] p-2.5">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
-          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-primary text-white font-semibold shadow-sm transition hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
+          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-primary text-white font-semibold shadow-sm transition hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
             {/* eslint-disable-next-line @next/next/no-img-element -- avatar do usuário com origem livre (upload/Google) e fallback onError próprio */}
             {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={56} height={56} loading="lazy" fetchPriority="low" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
             {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-base">...</span>}
@@ -541,7 +546,7 @@ export default function DashboardLayout({
                     <div className={`flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-3 py-2 text-base font-semibold leading-snug transition-colors ${active ? "bg-primary text-white shadow-md" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
                       <Icon size={19} aria-hidden="true" className={`shrink-0 ${item.href === "/dashboard/desejos" && wishlistPulse ? "animate-pulse" : ""}`} />
                       <span className="min-w-0 flex-1 break-words">{item.label}</span>
-                      {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-7 min-h-7 px-1.5 py-0.5 rounded-full bg-primary text-white text-base font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
+                      {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-7 min-h-7 px-1.5 py-0.5 rounded-full bg-white text-[#B5121B] text-base font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
                     </div>
                   </Link>
                 );
@@ -597,14 +602,13 @@ export default function DashboardLayout({
           </div>
           <div className="flex items-center gap-3">
             <NotificationBell />
-            <span className={`shrink-0 rounded-md px-3 py-1 text-base font-black uppercase tracking-wide ${roleBadgeColor}`}>{shortRoleLabel}</span>
             <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-base font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
               <Home size={15} /> Ver site
             </Link>
           </div>
         </header>
         <header className="dashboard-topbar flex items-center justify-between gap-3 border-b border-border/70 px-3 py-2.5 text-card-foreground shadow-sm md:hidden">
-          <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p><p className="text-base font-bold uppercase tracking-wide text-muted-foreground">{shortRoleLabel}</p></div>
+          <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p></div>
           <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
             <Link
@@ -641,7 +645,7 @@ export default function DashboardLayout({
               className={`flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-center text-base font-bold leading-[1.05] tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${active ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               <Icon size={20} />
-              <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap">{item.mobileLabel || item.label}</span>
+              <span className="max-w-full break-words">{item.mobileLabel || item.label}</span>
             </Link>
           );
         })}

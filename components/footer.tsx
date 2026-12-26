@@ -58,7 +58,7 @@ export function Footer() {
                 className="hidden h-auto w-[168px] max-w-full object-contain sm:w-[196px] dark:block"
               />
             </Link>
-            <p className="text-base leading-7 text-neutral-700 dark:text-neutral-300">Sou professor de inglês em Salvador. Escrevo meus próprios materiais e dou aula do A1 ao B2, com acompanhamento de perto.</p>
+            <p className="text-base leading-7 text-neutral-700 dark:text-neutral-300">Sou professor de inglês em Salvador. Escrevo meus próprios materiais e dou aula do básico ao intermediário, com acompanhamento de perto.</p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a href="https://www.facebook.com/APalafoz/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex min-h-11 items-center justify-center gap-2 px-3 text-base font-bold rounded-lg border border-neutral-300 text-neutral-700 transition hover:border-brand-400 hover:bg-primary/10 hover:text-brand-700 dark:border-white/10 dark:text-neutral-300"><Facebook size={18} />Facebook</a>
               <a href="https://instagram.com/andersonpalafoz" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex min-h-11 items-center justify-center gap-2 px-3 text-base font-bold rounded-lg border border-neutral-300 text-neutral-700 transition hover:border-brand-400 hover:bg-primary/10 hover:text-brand-700 dark:border-white/10 dark:text-neutral-300"><Instagram size={18} />Instagram</a>

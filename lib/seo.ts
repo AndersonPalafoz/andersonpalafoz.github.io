@@ -68,7 +68,7 @@ export function andersonPersonSchema() {
     name: "Anderson Bacelar Palafoz",
     jobTitle: "Professor de inglês",
     description:
-      "Professor de inglês licenciado em Letras com Inglês pela UFBA, em Salvador. Aulas do A1 ao B2, online e presencial individual; também leciona no SIMAL e na MegaWorks.",
+      "Professor de inglês licenciado em Letras com Inglês pela UFBA, em Salvador. Aulas do básico ao intermediário, online e presencial individual; também leciona no SIMAL e na MegaWorks.",
     alumniOf: { "@type": "CollegeOrUniversity", name: "Universidade Federal da Bahia (UFBA)" },
     knowsLanguage: ["pt-BR", "en"],
     knowsAbout: ["Ensino de inglês", "Linguística Aplicada", "Morfologia e sintaxe"],
@@ -93,7 +93,7 @@ export function englishLessonsServiceSchema({ name, description, path }: { name:
     "@type": "Service",
     name,
     description,
-    serviceType: "Aulas de inglês do A1 ao B2",
+    serviceType: "Aulas de inglês do básico ao intermediário",
     url: `${SITE_URL}${path}`,
     provider: {
       "@type": "Person",

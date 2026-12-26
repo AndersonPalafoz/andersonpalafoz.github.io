@@ -14,7 +14,7 @@ describe("vitrine pública sem promessa vazia", () => {
     expect(read("components/course-type-legend.tsx")).toContain("2 aulas por semana");
     expect(read("components/homepage-offer-strip.tsx")).not.toContain("frequência confirmados");
     expect(read("components/course-type-legend.tsx")).not.toContain("frequência confirmados");
-    expect(read("app/cursos/page.tsx")).toContain("Do A1 ao B2, um passo de cada vez");
+    expect(read("app/cursos/page.tsx")).toContain("Do básico ao intermediário, um passo de cada vez");
     expect(read("components/course-finder.tsx")).not.toContain("Ainda não há cursos publicados");
   });
 

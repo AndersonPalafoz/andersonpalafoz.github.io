@@ -10,7 +10,7 @@ import { safeJsonLd } from "@/lib/json-ld";
 export const metadata = publicMetadata({
   title: "Níveis de inglês A1, A2, B1 e B2 | Anderson Palafoz",
   description:
-    "Entenda o que você consegue fazer em cada nível de inglês, do A1 ao B2, com Anderson Palafoz em Salvador e online. Teste de nível e experimental gratuitos, sem promessa de prazo.",
+    "Entenda o que você consegue fazer em cada nível de inglês, do básico ao intermediário, com Anderson Palafoz em Salvador e online. Teste de nível e experimental gratuitos, sem promessa de prazo.",
   path: "/niveis",
 });
 
@@ -28,7 +28,7 @@ const faq = [
   {
     question: "Você trabalha acima do B2?",
     answer:
-      "As aulas próprias são organizadas do A1 ao B2. A biblioteca de materiais pode avançar para C1 e C2 conforme o objetivo de estudo.",
+      "As aulas próprias são organizadas do básico ao intermediário. A biblioteca de materiais pode avançar para C1 e C2 conforme o objetivo de estudo.",
   },
   {
     question: "Recebo certificado ao concluir um nível?",
@@ -50,9 +50,9 @@ export default function NiveisPage() {
         { name: "Níveis A1–B2", path: "/niveis" },
       ]),
       englishLessonsServiceSchema({
-        name: "Aulas de inglês do A1 ao B2 — Anderson Palafoz / Professor de Inglês",
+        name: "Aulas de inglês do básico ao intermediário — Anderson Palafoz / Professor de Inglês",
         description:
-          "Aulas de inglês organizadas por nível, do A1 ao B2, em Salvador e online, com teste de nível e aula experimental gratuitos.",
+          "Aulas de inglês organizadas por nível, do básico ao intermediário, em Salvador e online, com teste de nível e aula experimental gratuitos.",
         path: "/niveis",
       }),
       faqPageSchema(faq),
@@ -74,7 +74,7 @@ export default function NiveisPage() {
           </nav>
           <PageHeader
             kicker="Anderson Palafoz / Professor de Inglês"
-            title="Níveis de inglês: do A1 ao B2"
+            title="Níveis de inglês: do básico ao intermediário (CEFR A1 a B2)"
             lede="Veja, em linguagem simples, o que você passa a conseguir fazer em cada nível. As aulas começam do seu ponto atual — sem pular etapas e sem repetir o que você já sabe."
           />
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
