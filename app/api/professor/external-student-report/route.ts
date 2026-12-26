@@ -14,12 +14,12 @@ import {
 } from "@/drizzle/schema";
 import { and, eq, or, ilike, isNull } from "drizzle-orm";
 import { resolveAndAuthorizeAcademicContext } from "@/lib/academic-context";
-import { countAttendanceStatuses } from "@/lib/attendance-rule";
+import { attendanceRuleLabel, countAttendanceStatuses } from "@/lib/attendance-rule";
+import { getExcusedAttendancePolicies } from "@/lib/attendance-policy-server";
 
-// Regra única de frequência (lib/attendance-rule): atrasado conta como
-// presença e justificado conta como falta.
-const summarizeAttendance = (attendance: Array<{ date: string; status: string }>, maxAbsencePercent: number) => {
-  const rates = countAttendanceStatuses(attendance.map((item) => item.status));
+// Regra única de frequência, com a política da turma/curso.
+const summarizeAttendance = (attendance: Array<{ date: string; status: string }>, maxAbsencePercent: number, excusedPolicy?: unknown) => {
+  const rates = countAttendanceStatuses(attendance.map((item) => item.status), excusedPolicy);
   const absencePercent = rates.absencePercent ?? 0;
   return {
     totalSessions: rates.total,
@@ -29,6 +29,9 @@ const summarizeAttendance = (attendance: Array<{ date: string; status: string }>
     excused: rates.excused,
     attendanceRate: rates.attendancePercent,
     absencePercent,
+    countedSessions: rates.countedTotal,
+    excusedPolicy: rates.excusedPolicy,
+    excusedPolicyLabel: attendanceRuleLabel(rates.excusedPolicy),
     isAboveAbsenceLimit: rates.countedTotal > 0 && absencePercent > maxAbsencePercent,
   };
 };
@@ -105,7 +108,7 @@ export async function GET(request: NextRequest) {
         maxAbsencePercent,
         grades,
         attendance,
-        attendanceSummary: summarizeAttendance(attendance, maxAbsencePercent),
+        attendanceSummary: summarizeAttendance(attendance, maxAbsencePercent, (await getExcusedAttendancePolicies("offer", [contextAccess.context.offerId])).get(contextAccess.context.offerId)),
       };
       return NextResponse.json({
         success: true,
@@ -141,7 +144,7 @@ export async function GET(request: NextRequest) {
         } catch { return []; }
       });
       const maxAbsencePercent = classItem.maxAbsencePercent ?? 25;
-      return { classId: classItem.id, offerId: null, courseOfferStudentId: null, institution: classItem.institution, className: classItem.className, courseName: classItem.courseName, academicTerm: classItem.academicTerm, status: student.status, notes: student.notes, updatedAt: student.updatedAt, maxAbsencePercent, grades, attendance, attendanceSummary: summarizeAttendance(attendance, maxAbsencePercent) };
+      return { classId: classItem.id, offerId: null, courseOfferStudentId: null, institution: classItem.institution, className: classItem.className, courseName: classItem.courseName, academicTerm: classItem.academicTerm, status: student.status, notes: student.notes, updatedAt: student.updatedAt, maxAbsencePercent, grades, attendance, attendanceSummary: summarizeAttendance(attendance, maxAbsencePercent, (await getExcusedAttendancePolicies("externalClass", [classItem.id])).get(classItem.id)) };
     }));
     return NextResponse.json({ success: true, report: { context: { offerId: null, classId: classRecord.id, courseId: null }, studentInfo: { id: studentRecord.id, courseOfferStudentId: null, name: studentRecord.name, email: studentRecord.email, studentIdNumber: studentRecord.studentIdNumber, userId: studentRecord.userId }, enrollments } });
   } catch (error) {

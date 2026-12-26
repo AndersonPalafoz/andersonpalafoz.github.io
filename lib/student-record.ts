@@ -1,8 +1,8 @@
 import { getCourseContext, type CourseContextId } from "@/lib/course-contexts";
-import { attendanceRates, normalizeAttendanceStatus, type AttendanceStatus } from "@/lib/attendance-rule";
+import { attendanceRates, normalizeAttendanceStatus, type AttendanceStatus, type ExcusedAttendancePolicy } from "@/lib/attendance-rule";
 import { escapeCsvCell } from "@/lib/csv";
 
-export { ATTENDANCE_RULE_LABEL, ATTENDANCE_STATUS_LABELS, normalizeAttendanceStatus, type AttendanceStatus } from "@/lib/attendance-rule";
+export { ATTENDANCE_RULE_LABEL, ATTENDANCE_STATUS_LABELS, attendanceRuleLabel, normalizeAttendanceStatus, type AttendanceStatus, type ExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 /**
  * Ficha única do aluno — lógica pura (sem banco).
@@ -106,12 +106,15 @@ export interface AttendanceSummary {
   absent: number;
   late: number;
   excused: number;
-  /** Regra única (lib/attendance-rule): justificado conta como falta. */
+  /** Regra única (lib/attendance-rule), conforme a política da turma/curso. */
   percent: number | null;
+  absencePercent: number | null;
+  countedTotal: number;
+  excusedPolicy: ExcusedAttendancePolicy;
   entries: AttendanceEntry[];
 }
 
-export function summarizeAttendance(entries: AttendanceEntry[]): AttendanceSummary {
+export function summarizeAttendance(entries: AttendanceEntry[], excusedPolicy?: unknown): AttendanceSummary {
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
   const count = (status: AttendanceStatus) => sorted.filter((e) => e.status === status).length;
   const rates = attendanceRates({
@@ -119,7 +122,7 @@ export function summarizeAttendance(entries: AttendanceEntry[]): AttendanceSumma
     absent: count("absent"),
     late: count("late"),
     excused: count("excused"),
-  });
+  }, excusedPolicy);
   return {
     total: rates.total,
     present: rates.present,
@@ -127,6 +130,9 @@ export function summarizeAttendance(entries: AttendanceEntry[]): AttendanceSumma
     late: rates.late,
     excused: rates.excused,
     percent: rates.attendancePercent,
+    absencePercent: rates.absencePercent,
+    countedTotal: rates.countedTotal,
+    excusedPolicy: rates.excusedPolicy,
     entries: sorted,
   };
 }
