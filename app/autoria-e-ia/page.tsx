@@ -25,7 +25,7 @@ const sections: Section[] = [
     title: "2. Como ferramentas de IA podem apoiar o trabalho",
     paragraphs: [
       "Como muitos profissionais hoje, posso usar ferramentas digitais — incluindo inteligência artificial — como apoio em tarefas como organizar rascunhos, variar exercícios, revisar formatação, gerar ilustrações de estudo ou montar moldes internos de prática. Ferramenta de apoio não substitui a autoria nem a revisão: o desenho pedagógico, a seleção do que entra, as correções e a decisão final são meus.",
-      "Áudio e vídeo entregues nas aulas são gravações humanas — minha voz ou material de terceiro com licença que permite o uso, sempre com fonte e crédito registrados. Voz sintética não é a aula: quando aparece, é só molde interno meu ou leitura de acessibilidade que o próprio aluno aciona sobre um texto que ele já está vendo. Imagem gerada como apoio visual é indicada no material ou no registro interno de mídia. Feedback automático de exercícios é apoio de estudo; a avaliação que vale para o aluno é a minha.",
+      "Áudio e vídeo entregues nas aulas são gravações humanas — minha voz ou material de terceiro com licença que permite o uso ou por link/embed oficial da fonte, sempre com crédito, licença/termos e tarefa registrados — sem baixar nem redistribuir arquivo de terceiro. Voz sintética não é a aula: quando aparece, é só molde interno meu ou leitura de acessibilidade que o próprio aluno aciona sobre um texto que ele já está vendo. Imagem gerada como apoio visual é indicada no material ou no registro interno de mídia. Feedback automático de exercícios é apoio de estudo; a avaliação que vale para o aluno é a minha.",
     ],
     bullets: [
       "Trabalhos, textos e áudios de alunos não são usados para treinar modelos de IA.",
@@ -36,7 +36,7 @@ const sections: Section[] = [
   {
     title: "3. Fontes, citações e direitos de terceiros",
     paragraphs: [
-      "Quando uso obra de terceiro — imagem, áudio, vídeo, texto ou trecho de livro —, uso apenas material próprio, de domínio público ou com licença que permite o uso, e mantenho registro da fonte, do autor e da licença. O crédito aparece junto do material sempre que a licença pede ou quando a identificação é relevante para o aluno.",
+      "Quando uso obra de terceiro — imagem, áudio, vídeo, texto ou trecho de livro —, uso apenas material próprio, de domínio público, com licença que permite o uso ou por link/embed oficial da página da fonte. Mantenho registro de autor, fonte, licença/termos e tarefa pedagógica; o crédito aparece junto do material. Arquivo de terceiro acessado por link não é baixado, copiado, reupado, redistribuído nem vendido por mim.",
       "Citações curtas para fins de estudo seguem os limites da Lei de Direitos Autorais (Lei nº 9.610/1998), com indicação da fonte. Nomes de livros, editoras e exames citados neste site pertencem aos seus titulares e são mencionados apenas para referência; não há endosso dessas instituições ao meu trabalho, salvo quando dito expressamente.",
     ],
   },

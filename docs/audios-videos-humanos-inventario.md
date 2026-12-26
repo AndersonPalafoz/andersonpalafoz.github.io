@@ -19,7 +19,7 @@ refeitas em volta do material humano:
 | Pilotos ESP | Foto de entrevista no vídeo | Alan Cleaver, Wikimedia | CC BY 2.0, crédito registrado | Mantém com crédito; vídeo só sai do molde com áudio humano |
 | Teste de nível, listening sem áudio, reading, palavra clicável, escrita | Voz do aparelho (`speechSynthesis`) | TTS do navegador do visitante | Sem arquivo vendido/redistribuído | Só acessibilidade acionada pelo usuário e fallback declarado; **não** substitui listening de aula — no listening da Gramática o fallback foi desligado junto do bloqueio |
 | Dicionário / palavra clicável | Áudio servido pela fonte | Free Dictionary/Wiktionary | Referência com fonte, sem baixar/redistribuir | Mantém como referência; não vira material vendido |
-| Aulas com `videoUrl` YouTube | Embed `youtube-nocookie` após toque | Canal de terceiro | Sem baixar/republicar; direito é do canal | Mantém como embed; registrar canal/porquê por vídeo; nunca vender o arquivo |
+| Aulas com material de terceiro por link/embed | Link externo ou embed oficial (`youtube-nocookie` após toque, página da fonte) | Autor/canal de terceiro | Termos/licença da fonte; sem baixar, copiar, reupar, redistribuir nem vender o arquivo | Permitido com crédito visível, licença/termos + URL, data de conferência e tarefa pedagógica junto do link; validar por `validateHumanMediaRecord` |
 | Admin de aulas/cursos | `audioUrl`/`videoUrl` livres | URL digitada pelo admin | Sem campo de licença hoje | Risco: só colar URL própria ou licenciada e registrar em `docs/midia-registro.md`; campo fonte/autor/licença obrigatório é fase 2 |
 | Speaking | Gravações de aluno e feedback do professor | Humano próprio | Consentimento/privacidade já tratados | Mantém: é o modelo certo |
 | Banco/Drive/bucket além da Gramática | Mídia dinâmica de cursos/materiais | Não auditável pelo repo | Desconhecida | Varredura do publicado na rotina semanal; sem origem/licença = bloquear |
@@ -50,6 +50,14 @@ antes de publicar. Resumo operacional em `HUMAN_MEDIA_SOURCES`
   o clipe cru nem como banco de mídia; sem endosso de pessoa/marca.
 - **LibriVox/Project Gutenberg** — leitura humana de obra em domínio
   público; sem marca Gutenberg no material vendido.
+
+Material de terceiro também pode entrar **por link externo legal**
+(página oficial ou embed oficial), sem licença de download: crédito
+visível ao aluno, licença/termos e URL registrados, data de
+conferência e tarefa pedagógica escrita para aquele material. O
+arquivo continua na fonte — nada de baixar, copiar, reupar,
+redistribuir ou vender o arquivo de terceiro. Se a fonte sair do ar
+ou mudar os termos, o link é trocado ou removido.
 
 Nenhuma dessas fontes entrega o diálogo Ana/Carlos pronto: para a
 Gramática A2 a troca honesta é gravação humana do roteiro próprio.

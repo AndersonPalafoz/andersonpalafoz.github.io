@@ -84,6 +84,41 @@ describe("validateHumanMediaRecord", () => {
     ).toEqual([]);
   });
 
+  it("terceiro por link externo passa com crédito, licença e tarefa, sem baixar", () => {
+    expect(
+      validateHumanMediaRecord({
+        origin: "humano-terceiro-link-externo",
+        audience: "aluno",
+        license: "Termos da fonte — uso por link/embed oficial",
+        author: "VOA Learning English",
+        sourceUrl: "https://learningenglish.voanews.com/",
+        licenseUrl: "https://learningenglish.voanews.com/",
+        credit: "VOA Learning English",
+        task: "Ouça e responda às perguntas de gist e detalhe.",
+        checkedAt: "2026-12-26",
+        downloaded: false,
+        redistributed: false,
+      }),
+    ).toEqual([]);
+  });
+
+  it("link externo sem crédito/tarefa ou baixado/redistribuído é bloqueado", () => {
+    const problems = validateHumanMediaRecord({
+      origin: "humano-terceiro-link-externo",
+      audience: "aluno",
+      license: "Termos da fonte",
+      author: "Canal de terceiro",
+      sourceUrl: "https://example.com/video",
+      checkedAt: "2026-12-26",
+      downloaded: true,
+      redistributed: true,
+    });
+    expect(problems.join(" ")).toContain("crédito visível");
+    expect(problems.join(" ")).toContain("tarefa pedagógica");
+    expect(problems.join(" ")).toContain("não pode ser baixado");
+    expect(problems.join(" ")).toContain("não pode ser redistribuído");
+  });
+
   it("gravação própria de Anderson para aluno passa", () => {
     expect(
       validateHumanMediaRecord({

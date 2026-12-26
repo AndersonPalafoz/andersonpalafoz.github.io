@@ -7,7 +7,9 @@
  *   2. gravação humana de terceiro com licença que permite uso comercial
  *      dentro do curso (domínio público, CC0, CC BY ou licença de
  *      plataforma nomeada), com fonte/autor/licença registrados;
- *   3. embed de terceiro (ex.: YouTube) sem baixar/republicar o arquivo.
+ *   3. link externo ou embed oficial de terceiro, com crédito, licença/
+ *      termos e tarefa pedagógica registrados — sem baixar, copiar,
+ *      reupar, redistribuir nem vender o arquivo de terceiro.
  *
  * Voz sintética (flite local, TTS do aparelho) só continua como:
  *   - molde interno de professor, nunca entregue ao aluno como aula; ou
@@ -29,6 +31,7 @@ export type MediaOrigin =
   | "humano-proprio"
   | "humano-terceiro-licenciado"
   | "embed-terceiro"
+  | "humano-terceiro-link-externo"
   | "sintetico-molde-interno"
   | "sintetico-acessibilidade"
   | "desconhecido";
@@ -68,6 +71,15 @@ export type HumanMediaRecord = {
   sourceUrl?: string | null;
   author?: string | null;
   checkedAt?: string | null;
+  /** Crédito visível ao aluno (autor/canal/fonte). */
+  credit?: string | null;
+  /** URL da licença ou dos termos conferidos. */
+  licenseUrl?: string | null;
+  /** Tarefa pedagógica ligada ao material: por que ele entra na aula. */
+  task?: string | null;
+  /** Link externo/embed nunca vira arquivo nosso. */
+  downloaded?: boolean;
+  redistributed?: boolean;
 };
 
 /**
@@ -88,15 +100,35 @@ export function validateHumanMediaRecord(record: HumanMediaRecord): string[] {
       "áudio/vídeo sintético não é entregue ao aluno nem ao público; só molde interno de professor ou leitura de acessibilidade acionada pelo usuário",
     );
   }
-  if (!isCommercialMediaLicense(record.license)) {
+  const externalLink =
+    record.origin === "embed-terceiro" ||
+    record.origin === "humano-terceiro-link-externo";
+
+  // Arquivo incorporado ao curso vendido exige licença comercial.
+  // Link externo/embed oficial não transfere o arquivo: vale pelos
+  // termos da fonte, desde que crédito, licença/termos e tarefa estejam
+  // registrados e nada seja baixado ou redistribuído.
+  if (!externalLink && !isCommercialMediaLicense(record.license)) {
     problems.push(
       `licença "${record.license}" não permite uso comercial comprovado (NC/ND/BY-SA e licença inventada ficam fora)`,
     );
   }
-  if (record.origin === "humano-terceiro-licenciado") {
-    if (!record.author?.trim()) problems.push("terceiro licenciado exige autor registrado");
-    if (!record.sourceUrl?.trim()) problems.push("terceiro licenciado exige URL da página da obra");
-    if (!record.checkedAt?.trim()) problems.push("terceiro licenciado exige data de conferência da licença");
+  if (record.origin === "humano-terceiro-licenciado" || externalLink) {
+    if (!record.author?.trim()) problems.push("terceiro exige autor/canal registrado");
+    if (!record.sourceUrl?.trim()) {
+      problems.push("terceiro exige URL da página oficial da obra");
+    } else if (!/^https:\/\//i.test(record.sourceUrl.trim())) {
+      problems.push("terceiro exige URL oficial em https");
+    }
+    if (!record.checkedAt?.trim()) problems.push("terceiro exige data de conferência da licença/termos");
+  }
+  if (externalLink) {
+    if (!record.license?.trim()) problems.push("link externo exige licença ou termos registrados");
+    if (!record.licenseUrl?.trim()) problems.push("link externo exige URL da licença ou dos termos");
+    if (!record.credit?.trim()) problems.push("link externo exige crédito visível ao aluno");
+    if (!record.task?.trim()) problems.push("link externo exige tarefa pedagógica registrada");
+    if (record.downloaded) problems.push("link externo não pode ser baixado para o curso");
+    if (record.redistributed) problems.push("link externo não pode ser redistribuído nem vendido como arquivo");
   }
   return problems;
 }
@@ -177,6 +209,12 @@ export const HUMAN_MEDIA_SOURCES = [
     license: "Pexels License",
     use: "B-roll humano dentro de vídeo novo do curso, com narração própria por cima.",
     caution: "Nunca vender/redistribuir o clipe cru, nunca como banco de mídia, sem endosso de pessoa/marca retratada; registrar autor/página/data.",
+  },
+  {
+    name: "Link externo / embed oficial de terceiro",
+    license: "termos da fonte",
+    use: "Áudio/vídeo humano legal na página oficial, com crédito, licença/termos e tarefa pedagógica junto do link.",
+    caution: "Sem baixar, copiar, reupar, redistribuir ou vender o arquivo; se a fonte cair ou mudar os termos, trocar o link.",
   },
   {
     name: "LibriVox / Project Gutenberg",
