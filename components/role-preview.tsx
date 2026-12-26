@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useLocalStorageSnapshot } from "@/lib/use-local-storage-snapshot";
-import { Eye, RotateCcw } from "lucide-react";
+import { ChevronDown, Eye, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { EffectiveRole } from "@/lib/role-capabilities";
 import {
@@ -156,38 +156,38 @@ export function RolePreviewToolbar() {
     const interval = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(interval);
   }, [previewRole]);
-
   if (!enabled || actualRole !== "superadmin") return null;
 
   return (
-    <div className="min-w-0 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] p-3 text-white">
-      <label className="flex min-w-0 flex-col gap-2 text-base font-bold">
-        <span className="flex items-center gap-2"><Eye size={18} aria-hidden="true" className="shrink-0" /><span>Ver como</span></span>
-        <select
-          value={previewRole || "superadmin"}
-          disabled={changing}
-          onChange={(event) => setPreviewRole(event.target.value === "superadmin" ? null : event.target.value as PreviewRole)}
-          className="min-h-11 w-full min-w-0 rounded-lg bg-white px-3 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500"
-          aria-label="Visualizar interface como outro papel"
-        >
-          <option value="superadmin">Superadmin</option>
-          <option value="admin">Admin</option>
-          <option value="professor">Professor</option>
-          <option value="student">Aluno (somente leitura)</option>
-        </select>
-        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/25 px-3 text-base font-bold text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Sair da visualização simulada"><RotateCcw size={16} aria-hidden="true" /> Voltar a Superadmin</button>}
-      </label>
+    <div className="min-w-0 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] p-2 text-white">
+      <div className="flex min-w-0 items-center gap-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2 text-base font-bold">
+          <span className="flex shrink-0 items-center gap-1.5"><Eye size={18} aria-hidden="true" className="shrink-0" /><span>Ver como</span></span>
+          <select
+            value={previewRole || "superadmin"}
+            disabled={changing}
+            onChange={(event) => setPreviewRole(event.target.value === "superadmin" ? null : event.target.value as PreviewRole)}
+            className="min-h-11 min-w-0 flex-1 rounded-lg bg-white px-2 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500"
+            aria-label="Visualizar interface como outro papel"
+          >
+            <option value="superadmin">Superadmin</option>
+            <option value="admin">Admin</option>
+            <option value="professor">Professor</option>
+            <option value="student">Aluno (somente leitura)</option>
+          </select>
+        </label>
+        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-white/25 text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Voltar a Superadmin" title="Voltar a Superadmin"><RotateCcw size={18} aria-hidden="true" /></button>}
+      </div>
       {previewRole && (
-        <p className="mt-2 text-base leading-snug text-white/80" role="status">
-          Você está vendo como {PREVIEW_LABEL[previewRole]} {formatPreviewElapsed(startedAt, now)}.
-          Este modo fica ativo até você voltar manualmente para Superadmin; ele é renovado
-          automaticamente enquanto sua sessão estiver ativa.
-          {previewRole === "student"
-            ? " Somente leitura — nenhuma ação é feita em nome do aluno e a entrada/saída fica registrada."
-            : " Modo visual: sua sessão e as permissões reais permanecem inalteradas."}
-        </p>
+        <details className="group mt-1">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-1 text-base font-semibold leading-snug text-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [&::-webkit-details-marker]:hidden">
+            <span role="status">Vendo como {PREVIEW_LABEL[previewRole]} {formatPreviewElapsed(startedAt, now)} — até sair manualmente</span>
+            <ChevronDown size={18} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <p className="px-1 pb-1 text-base leading-snug text-white/80">Este modo fica ativo até você voltar manualmente para Superadmin; ele é renovado automaticamente enquanto sua sessão estiver ativa. {previewRole === "student" ? "Somente leitura — nenhuma ação é feita em nome do aluno e a entrada/saída fica registrada." : "Sua sessão e as permissões reais permanecem inalteradas."}</p>
+        </details>
       )}
-      {error && <p className="mt-2 text-base leading-snug text-amber-200" role="alert">{error}</p>}
+      {error && <p className="mt-1 px-1 text-base leading-snug text-amber-200" role="alert">{error}</p>}
     </div>
   );
 }
