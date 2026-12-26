@@ -109,7 +109,7 @@ export async function GET(
   const headers = new Headers({
     "Content-Type": safe.contentType,
     "Cache-Control": "private, no-store",
-    "Content-Disposition": `${tokenPayload.purpose === "preview" && safe.disposition === "inline" ? "inline" : safe.disposition}; filename="${fileName}"`,
+    "Content-Disposition": `${tokenPayload.purpose === "preview" && safe.disposition === "inline" ? "inline" : "attachment"}; filename="${fileName}"`,
     "Content-Security-Policy": "sandbox",
     "X-Content-Type-Options": "nosniff",
   });
