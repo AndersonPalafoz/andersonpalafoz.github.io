@@ -1799,3 +1799,7 @@ td a[href^="mailto:"] { overflow-wrap: anywhere; word-break: normal; }
 
 /* Selo/chip: altura de toque e texto inteiro. */
 .badge-red { min-height: 2rem; line-height: 1.25; }
+
+/* Tabela larga no celular: sombra na borda indica que rola de lado. */
+.overflow-x-auto { box-shadow: inset -18px 0 18px -18px rgba(11,31,58,.45); }
+.dark .overflow-x-auto { box-shadow: inset -18px 0 18px -18px rgba(0,0,0,.8); }
