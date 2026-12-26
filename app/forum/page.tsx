@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Clock, MessageSquare, PlusCircle, Search, Tag, ThumbsUp } from "lucide-react";
+import { Clock, Flag, MessageSquare, PlusCircle, Search, ShieldAlert, Tag, ThumbsUp } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 
 type ForumPost = {
@@ -39,6 +39,8 @@ export default function ForumPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [reportId, setReportId] = useState<number | null>(null);
+  const [reportReason, setReportReason] = useState("Dado pessoal ou contato externo");
 
   const loadPosts = useCallback(async (append = false) => {
     try {
@@ -64,6 +66,11 @@ export default function ForumPage() {
     }
   }, [searchTerm, selectedCategory, posts.length]);
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setIsModalOpen(false); setReportId(null); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   useEffect(() => {
     const timer = window.setTimeout(loadPosts, 180);
     return () => window.clearTimeout(timer);
@@ -129,6 +136,7 @@ export default function ForumPage() {
         <button type="button" onClick={() => setIsModalOpen(true)} className="bg-white text-primary hover:bg-muted font-black text-xs px-6 py-3.5 rounded-full shadow-lg transition flex items-center gap-2 shrink-0"><PlusCircle size={17} /> Nova Discussão</button>
       </div>
 
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex gap-3"><ShieldAlert className="text-primary shrink-0" size={24} /><p className="text-base text-foreground"><strong>Segurança:</strong> não compartilhe telefone, endereço, escola, foto, localização nem contato fora do site. Se algo te deixar desconfortável, use <strong>Denunciar</strong> — o tópico sai do ar até eu revisar.</p></div>
       {notice && <div role="status" className="rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-xs font-bold text-success-800">{notice}</div>}
       {error && <div role="alert" className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-bold text-primary">{error}</div>}
 
@@ -168,7 +176,7 @@ export default function ForumPage() {
               <h2 className="text-base font-black text-foreground">{post.title}</h2>
               <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap">{post.content}</p>
               {post.audioUrl && <audio controls preload="none" src={post.audioUrl} className="w-full" aria-label={`Áudio do tópico ${post.title}`} />}
-              <div className="flex items-center gap-6 pt-2 border-t border-border text-xs font-bold text-muted-foreground"><button type="button" disabled={likingId === post.id} onClick={() => handleLike(post.id)} className="flex items-center gap-1.5 hover:text-primary disabled:opacity-60"><ThumbsUp size={15} /> {post.likes} Curtidas</button><span className="flex items-center gap-1.5"><MessageSquare size={15} /> {post.replies} Respostas</span></div>
+              <div className="flex items-center gap-6 pt-2 border-t border-border text-xs font-bold text-muted-foreground"><button type="button" disabled={likingId === post.id} onClick={() => handleLike(post.id)} className="flex items-center gap-1.5 hover:text-primary disabled:opacity-60"><ThumbsUp size={15} /> {post.likes} Curtidas</button><span className="flex items-center gap-1.5"><MessageSquare size={15} /> {post.replies} Respostas</span><button type="button" onClick={() => setReportId(post.id)} className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/30 px-4 text-base font-bold text-primary"><Flag size={16} /> Denunciar</button></div>
             </article>
           ))}
         </div>
@@ -176,6 +184,7 @@ export default function ForumPage() {
 
       {hasMore && !loading && <div className="flex justify-center"><button type="button" disabled={loadingMore} onClick={() => void loadPosts(true)} className="btn-secondary inline-flex min-h-12 items-center justify-center px-6 disabled:opacity-50">{loadingMore ? "Carregando…" : "Carregar mais tópicos"}</button></div>}
 
+      {reportId !== null && <div className="modal-overlay" role="presentation" onMouseDown={(e)=>{if(e.target===e.currentTarget)setReportId(null);}}><div role="dialog" aria-modal="true" aria-labelledby="report-title" className="modal-panel w-full max-w-md rounded-lg border border-border bg-background p-6 space-y-4"><h3 id="report-title" className="text-xl font-black text-foreground">Denunciar tópico</h3><p className="text-base text-muted-foreground">O tópico sai do ar até a revisão. O autor não saberá quem denunciou.</p><label className="block text-base font-bold text-foreground">Motivo<select value={reportReason} onChange={(e)=>setReportReason(e.target.value)} className="mt-2 w-full min-h-11 rounded-lg border border-border bg-background px-3 text-base text-foreground">{["Dado pessoal ou contato externo","Ofensa, assédio ou bullying","Conteúdo impróprio para menores","Spam ou propaganda","Outro motivo"].map((r)=><option key={r} value={r}>{r}</option>)}</select></label><div className="flex justify-end gap-3"><button type="button" onClick={()=>setReportId(null)} className="min-h-11 rounded-lg border border-border px-4 text-base font-bold text-foreground">Cancelar</button><button type="button" onClick={async()=>{const r=await fetch(`/api/forum/${reportId}/report`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reason:reportReason})}); const b=await r.json().catch(()=>({})); setReportId(null); if(r.ok){setNotice(b.message||"Denúncia registrada."); await loadPosts(false);} else setError(b.error||"Não foi possível denunciar.");}} className="min-h-11 rounded-lg bg-primary px-4 text-base font-bold text-white">Enviar denúncia</button></div></div></div>}
       {isModalOpen && <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsModalOpen(false); }}><div role="dialog" aria-modal="true" aria-labelledby="forum-dialog-title" className="modal-panel w-full max-w-lg rounded-lg border border-border bg-background p-6 shadow-2xl space-y-6"><div className="flex items-center justify-between border-b border-border pb-4"><h3 id="forum-dialog-title" className="text-lg font-black text-foreground">Nova Discussão ou Dúvida</h3><button type="button" onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">Fechar</button></div><form onSubmit={handleCreatePost} className="space-y-4"><label htmlFor="forum-title" className="sr-only">Título da discussão</label><input id="forum-title" type="text" required minLength={3} maxLength={200} placeholder="Título da dúvida ou dica" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground" /><label htmlFor="forum-category" className="sr-only">Categoria da discussão</label><select id="forum-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground">{categories.filter((category) => category !== "Todos").map((category) => <option key={category} value={category}>{category}</option>)}</select><label htmlFor="forum-content" className="sr-only">Conteúdo da discussão</label><textarea id="forum-content" rows={5} required minLength={3} maxLength={10000} placeholder="Escreva sua dúvida ou compartilhe sua dica..." value={newContent} onChange={(event) => setNewContent(event.target.value)} className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground resize-none" /><p className="text-xs text-muted-foreground">O envio exige uma sessão autenticada e será encaminhado para moderação.</p><div className="flex justify-end gap-3 pt-3 border-t border-border"><button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-full text-xs font-bold text-muted-foreground hover:bg-muted">Cancelar</button><button type="submit" disabled={submitting} className="bg-primary disabled:opacity-60 text-white px-6 py-2 rounded-lg text-xs font-bold">{submitting ? "Enviando…" : "Enviar para moderação"}</button></div></form></div></div>}
     </div>
   );
