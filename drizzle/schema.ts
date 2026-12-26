@@ -200,6 +200,13 @@ export const courses = pgTable("courses", {
   syllabus: jsonb("syllabus"),
   externalRedirectUrl: varchar("external_redirect_url", { length: 1000 }),
   syncModality: varchar("sync_modality", { length: 64 }).default("none"),
+  // Publicação do curso (migração 0104): draft não aparece na vitrine nem
+  // vende/matricula; archived sai de circulação sem apagar histórico.
+  status: varchar("status", { length: 16 }).notNull().default("published"),
+  founderPrice: numeric("founder_price", { precision: 10, scale: 2 }),
+  billingPeriod: varchar("billing_period", { length: 16 }),
+  minStudents: integer("min_students"),
+  maxStudents: integer("max_students"),
   deletedAt: timestamp("deleted_at"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),

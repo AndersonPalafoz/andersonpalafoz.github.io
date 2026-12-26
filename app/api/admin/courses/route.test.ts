@@ -171,7 +171,7 @@ describe("POST/PUT /api/admin/courses — criação do professor e status", () =
     }) as never);
     expect(response.status).toBe(400);
     const body = await response.json();
-    expect(body.code).toBe("COURSE_STATUS_NOT_SUPPORTED");
+    expect(body.code).toBe("COURSE_VALIDATION_FAILED");
     expect(updateMock).not.toHaveBeenCalled();
   });
 

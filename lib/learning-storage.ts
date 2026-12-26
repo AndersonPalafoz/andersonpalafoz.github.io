@@ -1,12 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import { matchesUploadContent, readValidatedUpload, UploadValidationError } from "@/lib/upload-content";
 import { audioExtensionForMimeType, normalizeAudioMimeType } from "@/lib/audio-mime";
+import { contentHashName, STORAGE_QUOTAS } from "@/lib/storage-policy";
 
 export const LEARNING_AUDIO_BUCKET = "learning-audio";
 export const CERTIFICATE_BUCKET = "certificates";
 export const SIGNED_CERTIFICATE_BUCKET = "signed-certificates";
 export const SIGNED_CERTIFICATE_MAX_BYTES = 5 * 1024 * 1024;
-export const LEARNING_AUDIO_MAX_BYTES = 15 * 1024 * 1024;
+export const LEARNING_AUDIO_MAX_BYTES = STORAGE_QUOTAS.listeningAudioBytes;
+export const SPEAKING_AUDIO_MAX_BYTES = STORAGE_QUOTAS.speakingAudioBytes;
 export const LEARNING_AUDIO_MIME_TYPES = [
   "audio/webm",
   "audio/ogg",
@@ -132,6 +134,9 @@ export async function uploadLearningAudio(
     size: file.size,
   });
   if (!validation.valid) throw new UploadValidationError(validation.error, file.size > LEARNING_AUDIO_MAX_BYTES ? 413 : 400);
+  if (kind !== "teacher-listening" && file.size > SPEAKING_AUDIO_MAX_BYTES) {
+    throw new UploadValidationError("O áudio de Speaking deve ter no máximo 5 MB. Grave mais curto ou em formato comprimido.", 413);
+  }
   const bytes = await readValidatedUpload(file, mimeType);
   const supabase = await ensureBucket(LEARNING_AUDIO_BUCKET, {
     public: false,
@@ -140,7 +145,7 @@ export async function uploadLearningAudio(
   });
   if (!Number.isSafeInteger(ownerId) || ownerId <= 0) throw new Error("Identidade do responsável pelo áudio inválida.");
   const extension = audioExtensionForMimeType(mimeType);
-  const objectPath = `${kind}/${ownerId}/${crypto.randomUUID()}.${extension}`;
+  const objectPath = `${kind}/${ownerId}/${contentHashName(bytes, extension)}`;
   const { error } = await supabase.storage
     .from(LEARNING_AUDIO_BUCKET)
     .upload(objectPath, bytes, {
@@ -148,7 +153,7 @@ export async function uploadLearningAudio(
       cacheControl: "3600",
       upsert: false,
     });
-  if (error) throw error;
+  if (error && !/already exists|duplicate/i.test(error.message)) throw error;
   return { objectPath, url: `${LEARNING_AUDIO_BUCKET}/${objectPath}` };
 }
 

@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     const course = await db.query.courses.findFirst({
       columns: { id: true },
-      where: and(eq(courses.id, courseId), isNull(courses.deletedAt)),
+      where: and(eq(courses.id, courseId), isNull(courses.deletedAt), eq(courses.status, "published")),
     });
     if (!course) {
       return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });

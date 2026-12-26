@@ -694,6 +694,11 @@ export type CourseWriteData = {
   espArea?: EspArea | null;
   targetOutcome?: string | null;
   syllabus?: CoursePlan | null;
+  status?: "draft" | "published" | "archived";
+  founderPrice?: number | null;
+  billingPeriod?: "month" | "one_time" | null;
+  minStudents?: number | null;
+  maxStudents?: number | null;
 };
 
 function validateCourseWriteData(
@@ -765,6 +770,11 @@ export async function createCourse(data: CourseWriteData, executor: CourseInsert
       espArea: data.purpose === "fins_especificos" ? data.espArea ?? null : null,
       targetOutcome: data.targetOutcome?.trim() || null,
       syllabus: data.syllabus ?? null,
+      status: data.status ?? "draft",
+      founderPrice: data.founderPrice != null ? data.founderPrice.toFixed(2) : null,
+      billingPeriod: data.billingPeriod ?? null,
+      minStudents: data.minStudents ?? null,
+      maxStudents: data.maxStudents ?? null,
     })
     .returning();
 }
@@ -773,6 +783,7 @@ export async function updateCourse(id: number, data: Partial<CourseWriteData>) {
   validateCourseWriteData(data, true);
   const {
     price,
+    founderPrice,
     googleDriveLinks,
     startDate,
     endDate,
@@ -799,6 +810,7 @@ export async function updateCourse(id: number, data: Partial<CourseWriteData>) {
     .set({
       ...courseData,
       ...(price !== undefined ? { price: price.toFixed(2) } : {}),
+      ...(founderPrice !== undefined ? { founderPrice: founderPrice != null ? founderPrice.toFixed(2) : null } : {}),
       ...(invalidateStripePrice ? { stripePriceId: null } : {}),
       ...(googleDriveLinks !== undefined
         ? {
