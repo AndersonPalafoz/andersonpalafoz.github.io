@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { activities, classSessions, enrollments, userActivityProgress } from "@/drizzle/schema";
+import { activityVisibleToStudent } from "@/lib/task-metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ async function getDatabaseEvents(userId: number, from: Date, to: Date) {
   if (courseIds.length === 0) return [];
 
   const [activityRows, sessionRows] = await Promise.all([
-    db.select({ id: activities.id, title: activities.title, dueDate: activities.dueDate, courseId: activities.courseId })
+    db.select({ id: activities.id, title: activities.title, dueDate: activities.dueDate, courseId: activities.courseId, metadata: activities.metadata })
       .from(activities)
       .where(and(inArray(activities.courseId, courseIds), isNotNull(activities.dueDate)))
       .orderBy(desc(activities.dueDate)),
@@ -50,7 +51,7 @@ async function getDatabaseEvents(userId: number, from: Date, to: Date) {
     : [];
   const statusByActivity = new Map(progressRows.map((item) => [item.activityId, item.status]));
 
-  const activityEvents = activityRows.flatMap((item) => {
+  const activityEvents = activityRows.filter((item) => activityVisibleToStudent(item.metadata, userId)).flatMap((item) => {
     if (!item.dueDate || item.dueDate < from || item.dueDate > to) return [];
     const status = statusByActivity.get(item.id);
     return [{

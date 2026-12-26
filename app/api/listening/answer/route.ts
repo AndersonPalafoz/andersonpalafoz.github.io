@@ -8,6 +8,7 @@ import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { gradeListeningAnswers, parseListeningTask } from "@/lib/listening-task";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { activityVisibleToStudent } from "@/lib/task-metadata";
 
 /**
  * Corrige as perguntas de Listening no servidor. O gabarito e a
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
     }
 
     const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
-    if (!activity) return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
+    if (!activity || (user.role === "user" && !activityVisibleToStudent(activity.metadata, user.id))) return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
     if (activity.type !== "listening") {
       return NextResponse.json({ error: "A atividade informada não é de Listening." }, { status: 400 });
     }
