@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://andersonpalafoz.vercel.app"),
   title: "Anderson Palafoz | Professor de Inglês em Salvador e Online",
   description:
-    "Aulas de inglês do A1 ao B2 com Anderson Palafoz, professor licenciado pela UFBA em Salvador: online, presencial e turma online, com materiais autorais.",
+    "Aulas de inglês do básico ao intermediário com Anderson Palafoz, professor licenciado pela UFBA em Salvador: online, presencial e turma online, com materiais autorais.",
   keywords: [
     "professor de inglês em Salvador",
     "aula de inglês online",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     siteName: "Anderson Palafoz",
     images: [{ url: BRAND_ASSETS.og, width: 1200, height: 630, alt: "Anderson Palafoz — Professor de Inglês" }],
   },
-  twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do A1 ao B2: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.og] },
+  twitter: { card: "summary_large_image", title: "Anderson Palafoz | Professor de Inglês em Salvador e Online", description: "Aulas de inglês do básico ao intermediário: online, presencial em Salvador e turma online.", images: [BRAND_ASSETS.og] },
   icons: {
     icon: [
       { url: BRAND_ASSETS.faviconLight, type: "image/png", sizes: "512x512" },
@@ -58,7 +58,7 @@ const structuredData = {
       "@type": "LocalBusiness",
       name: "Anderson Palafoz — Professor de Inglês",
       description:
-        "Aulas de inglês do A1 ao B2 com Anderson Palafoz, professor licenciado pela UFBA: individual online, individual presencial na residência do aluno em Salvador e turma online.",
+        "Aulas de inglês do básico ao intermediário com Anderson Palafoz, professor licenciado pela UFBA: individual online, individual presencial na residência do aluno em Salvador e turma online.",
       url: "https://andersonpalafoz.vercel.app",
       telephone: "+55-71-99122-2257",
       email: "palafozanderson@gmail.com",

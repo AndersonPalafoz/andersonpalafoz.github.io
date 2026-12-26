@@ -8,7 +8,7 @@ import { CONTACT_WHATSAPP_TRIAL_URL } from "@/lib/contact";
 
 const heroImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image.png-DHzkUiPGb3OUjAUkPWCLcSA2y2n0jv.webp";
 
-export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson Palafoz", subtitle = "Sou o Anderson, professor de inglês licenciado pela UFBA, em Salvador. Dou aula do A1 ao B2 com material que eu mesmo escrevo — você fala inglês em toda aula, não só estuda regra. Quer ser meu aluno? Fale comigo!" }: { title: string; eyebrow?: string; subtitle?: string }) {
+export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson Palafoz", subtitle = "Sou o Anderson, professor de inglês licenciado pela UFBA, em Salvador. Dou aula do básico ao intermediário com material que eu mesmo escrevo — você fala inglês em toda aula, não só estuda regra. Quer ser meu aluno? Fale comigo!" }: { title: string; eyebrow?: string; subtitle?: string }) {
   return (
     <section aria-labelledby="homepage-hero-title" className="bg-white dark:bg-[#1F1F1F]">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 min-[900px]:grid-cols-[1.05fr_0.95fr] min-[900px]:gap-14 lg:px-12">
@@ -44,7 +44,7 @@ export function HomepageHero({ title, eyebrow = "Aulas de inglês com Anderson P
             </Link>
           </div>
           <p className="mt-4 text-base leading-7 text-[#595959] dark:text-[#C4C4C4]">
-            Licenciado em Letras pela UFBA · A1 ao B2 · Experimental online de cerca de 30 min, sem compromisso.{" "}
+            Licenciado em Letras pela UFBA · básico ao intermediário · Experimental online de cerca de 30 min, sem compromisso.{" "}
             <Link href="/teste-de-nivel" onClick={() => track("homepage_cta_click", { action: "level-test", placement: "hero" })} className="inline-flex min-h-11 items-center rounded-lg font-bold text-primary underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-brand-300 dark:hover:text-brand-200">Teste de nível gratuito</Link>
           </p>
         </div>

@@ -141,7 +141,7 @@ export default function MateriaisPage() {
                   <span className="text-primary dark:text-brand-300">para estudar inglês</span>
                 </>
               }
-              lede="Guias e worksheets escritos por mim. Gratuitos inteiros, sem cadastro; pagos com preço no cartão."
+              lede="Material que eu mesmo escrevo: gramática e frases do dia a dia para brasileiro ser entendido no mundo, sem imitar sotaque de outro país. Gratuitos inteiros, sem cadastro; pagos com preço no cartão."
             />
 
             <p className="text-base leading-7 text-muted-foreground">

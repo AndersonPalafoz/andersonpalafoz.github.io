@@ -1,7 +1,7 @@
 const credentials = [
   ["Licenciado em Letras — UFBA", "Formação em Letras com Inglês"],
   ["SIMAL e MegaWorks", "Aulas em Salvador, do básico ao intermediário"],
-  ["Aulas do A1 ao B2", "Materiais autorais que podem avançar até C1 e C2"],
+  ["Aulas do básico ao intermediário", "Materiais autorais que podem avançar até C1 e C2"],
 ];
 
 export function HomepageCredibilityStrip() {

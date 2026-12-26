@@ -13,7 +13,7 @@ export function CourseCover({
   format: string;
   category?: string | null;
 }) {
-  const levelName = level.startsWith("A") ? "Básico" : level.startsWith("B") ? "Intermediário" : level.startsWith("C") ? "Avançado" : level;
+  const levelName = level === "A1" ? "Básico 1" : level === "A2" ? "Básico 2" : level === "B1" ? "Intermediário" : level === "B2" ? "Intermediário Superior" : level.startsWith("C") ? "Avançado" : level;
   return (
     <div
       role="img"

@@ -89,9 +89,9 @@ export default async function CursosPage() {
       <section className="on-brand bg-[#0B1F3A] px-4 py-8 md:px-8 md:py-10 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <PageHeader
-            kicker="Cursos · A1 ao B2"
-            title={<>Inglês para o seu <span className="text-[#FCA5A5]">próximo passo.</span></>}
-            lede="Escolha objetivo e formato. Nível confirmado na experimental gratuita de cerca de 30 minutos."
+            kicker="Cursos · Básico ao Intermediário"
+            title={<>Inglês para o mundo, <span className="text-[#FCA5A5]">do seu jeito brasileiro.</span></>}
+            lede="Você não precisa imitar americano nem britânico. Aqui você aprende inglês global para ser entendido em qualquer país, falando o seu inglês brasileiro com confiança."
           />
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link href="#formatos" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">Ver cursos, formatos e preços <ArrowRight size={18} aria-hidden="true" /></Link>
@@ -211,10 +211,10 @@ export default async function CursosPage() {
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { level: "A1", name: "Básico", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
-              { level: "A2", name: "Básico", title: "Autonomia", text: "Passado, planos e dia a dia." },
+              { level: "A1", name: "Básico 1", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
+              { level: "A2", name: "Básico 2", title: "Autonomia básica", text: "Passado, planos e dia a dia." },
               { level: "B1", name: "Intermediário", title: "Conversação", text: "Opiniões, histórias e viagens." },
-              { level: "B2", name: "Intermediário", title: "Confiança", text: "Argumentação e trabalho." },
+              { level: "B2", name: "Intermediário Superior", title: "Confiança", text: "Argumentação e trabalho." },
             ].map((item) => (
               <article key={item.level} className="surface-card bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white">
                 <p className="text-3xl font-black text-primary dark:text-brand-300">{item.name}</p>

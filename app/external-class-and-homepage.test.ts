@@ -61,7 +61,7 @@ describe("homepage content contract", () => {
   it("shows only verified academic and learning-scope claims", () => {
     expect(credibility).toContain("Licenciado em Letras — UFBA");
     expect(credibility).toContain("Aulas em Salvador, do básico ao intermediário");
-    expect(credibility).toContain("Aulas do A1 ao B2");
+    expect(credibility).toContain("Aulas do básico ao intermediário");
     expect(credibility).toContain("Materiais autorais que podem avançar até C1 e C2");
   });
 });

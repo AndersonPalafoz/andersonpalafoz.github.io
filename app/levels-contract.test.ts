@@ -7,7 +7,7 @@ const levelsUtility = readFileSync(new URL("../lib/levels.ts", import.meta.url),
 
 describe("CEFR communication contract", () => {
   it("communicates that public courses run from A1 to B2, materials to C1-C2", () => {
-    expect(coursesPage).toContain("Do A1 ao B2, um passo de cada vez");
+    expect(coursesPage).toContain("Do básico ao intermediário, um passo de cada vez");
     expect(coursesPage).toContain("biblioteca de materiais pode avançar até C1 e C2");
   });
 
@@ -16,10 +16,10 @@ describe("CEFR communication contract", () => {
   });
 
   it("communicates the CEFR distinction on the About page and metadata", () => {
-    expect(aboutPage).toContain("aulas próprias do A1 ao B2");
+    expect(aboutPage).toContain("aulas próprias do básico ao intermediário");
     expect(aboutPage).toContain("biblioteca de materiais pode avançar até os níveis");
     expect(aboutPage).toContain("As aulas são organizadas do");
-    expect(aboutPage).toContain("A1 ao B2");
+    expect(aboutPage).toContain("básico ao intermediário");
     expect(aboutPage).toContain("C1 e C2");
   });
 });
