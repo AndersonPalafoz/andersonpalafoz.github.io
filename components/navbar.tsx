@@ -13,6 +13,7 @@ import dynamic from "next/dynamic";
 const NotificationBell = dynamic(() => import("@/components/notification-bell").then((m) => m.NotificationBell), { ssr: false });
 const StreakBadge = dynamic(() => import("@/components/streak-badge").then((m) => m.StreakBadge), { ssr: false });
 import { BRAND_ASSETS } from "@/lib/brand-assets";
+import { CartLink } from "@/components/cart-link";
 
 const navLinks = [
   { href: "/", label: "Início" },
@@ -327,7 +328,7 @@ export function Navbar() {
                   <Heart size={17} className={wishlistCount > 0 || wishlistPulse ? "fill-brand-600 text-primary" : ""} />
                   {wishlistCount > 0 && <span className="absolute -right-2 -top-2 min-w-6 rounded-full bg-primary px-1.5 py-0.5 text-center text-base font-black leading-6 text-white">{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
                 </Link>
-                <NotificationBell />
+                <CartLink /><NotificationBell />
                 {/* Links de Professor e Admin movidos estritamente para o dashboard conforme solicitado */}
                 <Link href="/dashboard" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#B5121B] px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E]"><LayoutDashboard size={15} aria-hidden="true" /> Minha área</Link>
                 
@@ -391,7 +392,7 @@ export function Navbar() {
               </>}
             </div>
 
-            <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
+            <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}><CartLink />
               {showSessionPlaceholder ? sessionPlaceholder("inline-flex h-11 w-11 min-[480px]:w-28") : (
                 <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
                   {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}

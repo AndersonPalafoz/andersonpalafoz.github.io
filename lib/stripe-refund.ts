@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, ne } from "drizzle-orm";
+import { and, eq, ilike, isNotNull, ne, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   adminActivityLogs,
@@ -24,16 +24,17 @@ export async function revokeStripePurchaseAccess(input: {
   stripeCheckoutSessionId: string;
   stripePaymentIntentId?: string | null;
   offerId?: number | null;
+  offerIds?: number[];
   eventType: string;
 }): Promise<{ revokedCourse: boolean; revokedMaterial: boolean }> {
   const sessionId = input.stripeCheckoutSessionId;
   let revokedCourse = false;
   let revokedMaterial = false;
 
-  const purchase = await db.query.coursePurchases.findFirst({
-    where: eq(coursePurchases.stripeCheckoutSessionId, sessionId),
+  const purchases = await db.query.coursePurchases.findMany({
+    where: or(eq(coursePurchases.stripeCheckoutSessionId, sessionId), ilike(coursePurchases.stripeCheckoutSessionId, `${sessionId}#c%`)),
   });
-
+  for (const purchase of purchases) {
   if (purchase?.fulfilledAt) {
     await db
       .update(coursePurchases)
@@ -71,13 +72,13 @@ export async function revokeStripePurchaseAccess(input: {
             eq(enrollments.status, "active"),
           ),
         );
-      if (input.offerId) {
+      for (const offerId of [...(input.offerId?[input.offerId]:[]), ...(input.offerIds||[])]) {
         await db
           .update(courseOfferStudents)
           .set({ status: "cancelled" })
           .where(
             and(
-              eq(courseOfferStudents.offerId, input.offerId),
+              eq(courseOfferStudents.offerId, offerId),
               eq(courseOfferStudents.userId, purchase.userId),
               eq(courseOfferStudents.status, "active"),
             ),
@@ -85,6 +86,8 @@ export async function revokeStripePurchaseAccess(input: {
       }
     }
   }
+  }
+  const purchase = purchases[0];
 
   const deletedGrants = await db
     .delete(manualAccessGrants)
@@ -97,9 +100,7 @@ export async function revokeStripePurchaseAccess(input: {
       userId: purchase?.userId ?? deletedGrants[0]?.userId ?? null,
       action: "stripe_refund_revoke",
       targetType: revokedCourse ? "course" : "material",
-      targetIds: JSON.stringify(
-        revokedCourse ? [purchase?.courseId] : deletedGrants.map((grant) => grant.materialId),
-      ),
+      targetIds: JSON.stringify(revokedCourse ? purchases.map(p=>p.courseId) : deletedGrants.map((grant) => grant.materialId)),
       details: JSON.stringify({
         eventType: input.eventType,
         stripeCheckoutSessionId: sessionId,
