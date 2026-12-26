@@ -8,11 +8,15 @@ describe("painel administrativo em smartphones", () => {
   it("prioriza ações essenciais e a busca antes do gráfico em telas pequenas", () => {
     const page = read("app/admin/page.tsx");
 
-    expect(page).toContain('mobile: true');
-    expect(page).toContain('wideMobile: true');
+    expect(page).toContain('quickActionGroups');
+    expect(page).toContain('title: "Pessoas"');
+    expect(page).toContain('title: "Ensino"');
+    expect(page).toContain('title: "Operação"');
     expect(page).toContain('site-shell admin-dashboard-page py-4 sm:py-8');
     expect(page).not.toContain('site-shell admin-dashboard-page px-3');
-    expect(page).toContain('grid-cols-2 gap-2 sm:grid-cols-2');
+    expect(page).toContain('grid min-w-0 gap-4 md:grid-cols-3');
+    expect(page).not.toContain('bg-warn-50');
+    expect(page).not.toContain('bg-success-50');
     // Hierarquia D: atenção/pendências, depois pessoas e busca, e só então
     // ensino com o gráfico — busca antes do gráfico também no celular.
     expect(page.indexOf('id="admin-atencao"')).toBeLessThan(page.indexOf("<AdminSearchWidget />"));
@@ -26,7 +30,7 @@ describe("painel administrativo em smartphones", () => {
     expect(page).toContain("nome, e-mail ou título do curso");
   });
 
-  it("CSS não desfaz as 2 colunas dos atalhos no celular", () => {
+  it("CSS legado dos atalhos não força grade estreita no celular", () => {
     const globalStyles = read("app/globals.css");
     expect(globalStyles).toContain(".admin-action-grid {\n    grid-template-columns: repeat(2, minmax(0, 1fr));");
     expect(globalStyles).not.toMatch(/\.admin-action-grid,?\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
