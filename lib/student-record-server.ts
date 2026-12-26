@@ -32,6 +32,7 @@ import {
   type ManualPaymentRecord,
 } from "@/lib/course-context-server";
 import { isTechnicalLearnerIdentity } from "@/lib/technical-identities";
+import { getExcusedAttendancePolicies } from "@/lib/attendance-policy-server";
 import {
   attendanceEntryFromMap,
   emailNameIdentity,
@@ -232,6 +233,11 @@ export async function loadStudentRecords(): Promise<{
   const courseById = new Map(allCourses.map((course) => [course.id, course]));
   const offerById = new Map(offers.map((offer) => [offer.id, offer]));
   const classById = new Map(classes.map((cls) => [cls.id, cls]));
+  const [offerPolicies, classPolicies, coursePolicies] = await Promise.all([
+    getExcusedAttendancePolicies("offer", offers.map((offer) => offer.id)),
+    getExcusedAttendancePolicies("externalClass", classes.map((cls) => cls.id)),
+    getExcusedAttendancePolicies("course", allCourses.map((course) => course.id)),
+  ]);
 
   const [
     offerStudents,
@@ -419,7 +425,7 @@ export async function loadStudentRecords(): Promise<{
           if (date && !entries.some((e) => e.date === date)) entries.push({ date, status });
         }
       }
-      const attendance = summarizeAttendance(entries);
+      const attendance = summarizeAttendance(entries, offerPolicies.get(offer.id) ?? coursePolicies.get(offer.courseId));
       const grades = gradeRows
         .filter((g) => g.courseOfferStudentId === student.id || (student.externalStudentId && g.studentId === student.externalStudentId && g.offerId === offer.id))
         .map((g) => ({
@@ -488,7 +494,7 @@ export async function loadStudentRecords(): Promise<{
         const entry = attendanceEntryFromMap(row.attendanceData, row.date, [student.id]);
         if (entry) entries.push(entry);
       }
-      const attendance = summarizeAttendance(entries);
+      const attendance = summarizeAttendance(entries, classPolicies.get(cls.id));
       const grades = gradeRows
         .filter((g) => g.studentId === student.id)
         .map((g) => ({
@@ -561,7 +567,7 @@ export async function loadStudentRecords(): Promise<{
           if (date) entries.push({ date, status });
         }
       }
-      const attendance = summarizeAttendance(entries);
+      const attendance = summarizeAttendance(entries, coursePolicies.get(enrollment.courseId));
       enrollmentRecords.push({
         source: "course",
         offerId: null,

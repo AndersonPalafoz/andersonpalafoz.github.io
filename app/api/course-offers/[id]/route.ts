@@ -7,6 +7,8 @@ import { getCourseOfferById, restoreCourseOffer, softDeleteCourseOffer, updateCo
 import { validateCourseOfferDuration } from "@/lib/course-offer-duration";
 import { isCourseContextId } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
+import { EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE, getExcusedAttendancePolicy, setExcusedAttendancePolicy } from "@/lib/attendance-policy-server";
+import { isExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 const GLOBAL_ROLES = new Set(["admin", "super_admin"]);
 type RouteContext = { params: Promise<{ id: string }> };
@@ -27,7 +29,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   if (!offer || offer.deletedAt) return NextResponse.json({ error: "Oferta não encontrada." }, { status: 404 });
   const assignments = await loadContextAssignments();
   return NextResponse.json({
-    offer: { ...offer, contextId: explicitContextId(assignments, ["offer", offer.id], ["course", offer.courseId]) },
+    offer: { ...offer, excusedAttendancePolicy: await getExcusedAttendancePolicy("offer", offer.id), contextId: explicitContextId(assignments, ["offer", offer.id], ["course", offer.courseId]) },
   });
 }
 
@@ -40,7 +42,10 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
   try {
     const body = await request.json();
-    const forbidden = ["id", "courseId", "ownerTeacherId", "sourceExternalClassId", "createdAt", "deletedAt", "contextId"];
+    if (body.excusedAttendancePolicy !== undefined && body.excusedAttendancePolicy !== "inherit" && !isExcusedAttendancePolicy(body.excusedAttendancePolicy)) {
+      return NextResponse.json({ error: "Regra da justificada inválida: use absence (conta como falta) ou neutral (neutra)." }, { status: 400 });
+    }
+    const forbidden = ["id", "courseId", "ownerTeacherId", "sourceExternalClassId", "createdAt", "deletedAt", "contextId", "excusedAttendancePolicy"];
     const payload = Object.fromEntries(Object.entries(body).filter(([key]) => !forbidden.includes(key)));
     const durationKeys = ["durationType", "durationValue", "durationUnit", "workloadHours"];
     if (durationKeys.some((key) => key in body)) {
@@ -80,7 +85,18 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         );
       }
     }
-    return NextResponse.json({ offer: { ...offer, contextId: body.contextId ?? null } });
+    let excusedAttendancePolicy = await getExcusedAttendancePolicy("offer", offerId);
+    if (body.excusedAttendancePolicy !== undefined) {
+      const savedPolicy = await setExcusedAttendancePolicy("offer", offerId, body.excusedAttendancePolicy === "inherit" ? null : body.excusedAttendancePolicy);
+      if (!savedPolicy.saved) {
+        return NextResponse.json(
+          { error: savedPolicy.reason === "migration-pending" ? EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE : "Turma salva, mas a regra da justificada não foi gravada. Tente salvar de novo.", offer: { ...offer, excusedAttendancePolicy, contextId: body.contextId ?? null } },
+          { status: 503 },
+        );
+      }
+      excusedAttendancePolicy = body.excusedAttendancePolicy === "inherit" ? await getExcusedAttendancePolicy("offer", offerId) : body.excusedAttendancePolicy;
+    }
+    return NextResponse.json({ offer: { ...offer, excusedAttendancePolicy, contextId: body.contextId ?? null } });
   } catch (error) {
     console.error("Error updating course offer:", error);
     return NextResponse.json({ error: "Não foi possível atualizar a oferta." }, { status: 500 });
