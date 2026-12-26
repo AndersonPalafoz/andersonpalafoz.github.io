@@ -65,7 +65,12 @@ export function ProfilePrivacySection() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Não foi possível registrar a solicitação.");
-      setFeedback(payload.message || "Solicitação registrada.");
+      const due = payload.dueAt ? new Date(payload.dueAt).toLocaleDateString("pt-BR") : null;
+      setFeedback(
+        `${payload.message || "Solicitação registrada."}` +
+        (payload.protocol ? ` Protocolo nº ${payload.protocol}.` : "") +
+        (due ? ` Prazo de resposta: até ${due}.` : ""),
+      );
       setShowDelete(false);
       setConfirmText("");
       setCurrentPassword("");
@@ -81,8 +86,8 @@ export function ProfilePrivacySection() {
       <div>
         <h2 id="privacy-title" className="text-xl font-black text-foreground">Privacidade e seus dados</h2>
         <p className="mt-2 text-base leading-7 text-muted-foreground">
-          Baixe um arquivo JSON com perfil, matrículas, progresso, atividades, speaking, medalhas, pontos e certificados — sem senha e sem dados de terceiros. Guarde o arquivo em local seguro: ele contém seus dados pessoais.
-          A solicitação não apaga a conta na hora: ela é registrada para análise da administração.
+          Baixe um arquivo JSON com perfil, matrículas, presença, progresso, atividades, speaking, writing, mensagens, participações, pagamentos, medalhas, pontos e certificados — sem senha, sem o áudio das gravações e sem dados de terceiros. Guarde o arquivo em local seguro: ele contém seus dados pessoais.
+          A solicitação de exclusão não apaga a conta na hora: ela é registrada com protocolo, confirmação em até 2 dias úteis e resposta em até 15 dias corridos. Registro mínimo de certificado/pagamento pode ser retido pelo prazo legal, explicado na resposta.
         </p>
       </div>
       <div className="space-y-2">

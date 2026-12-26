@@ -13,6 +13,16 @@ import {
 import { validateCoursePurposeFields, type CoursePurpose, type EspArea } from "@/lib/course-purposes";
 import { validateMaterialLayerFields, type CoursePlan } from "@/lib/course-layers";
 import { enrollmentProgressPercent, exactCourseProgressPercent } from "@/lib/enrollment-progress";
+import {
+  ANONYMIZED_NAME,
+  RETENTION,
+  isTombstoneOpenId,
+  isWithinRetention,
+  parseStorageTarget,
+  tombstoneOpenId,
+  uniqueStorageTargets,
+  type StorageTarget,
+} from "@/lib/lgpd-policy";
 
 // O template pode fornecer DATABASE_URL apontando para TiDB/MySQL. Esta aplicação
 // usa Drizzle + postgres-js, portanto o DSN Neon precisa ter precedência.
@@ -1440,6 +1450,18 @@ export async function softDeleteUser(id: number) {
 }
 
 export async function restoreUser(id: number) {
+  // Conta-túmulo LGPD (anonimizada, só retenção fiscal/certificado) nunca
+  // volta pela lixeira: restaurar ressuscitaria uma conta sem titular.
+  const [user] = await db
+    .select({ openId: schema.users.openId })
+    .from(schema.users)
+    .where(eq(schema.users.id, id))
+    .limit(1);
+  if (user && isTombstoneOpenId(user.openId)) {
+    throw new Error(
+      "Esta conta foi excluída definitivamente (dados anonimizados por retenção legal) e não pode ser restaurada."
+    );
+  }
   return await db
     .update(schema.users)
     .set({ deletedAt: null })
@@ -1448,23 +1470,36 @@ export async function restoreUser(id: number) {
 }
 
 /**
- * Exclusão definitiva de um usuário e de todos os dados que pertencem
- * exclusivamente a ele. Roda em transação: ou tudo é limpo com sucesso e o
- * usuário é removido, ou nada é alterado.
+ * Exclusão definitiva (LGPD, lote 5): apaga/anonimiza todos os dados do
+ * titular no Neon e devolve os objetos do Supabase Storage para remoção
+ * pelo chamador (lib/lgpd-server.ts remove ou enfileira para retry — o
+ * banco nunca fica refém de uma falha momentânea do Storage).
  *
- * Antes de apagar qualquer coisa, verifica se o usuário é responsável por
- * conteúdo que pertence a OUTRAS pessoas (sessões de aula com chamada de
- * outros alunos, turmas externas com notas/materiais, concessões de acesso
- * ou cupons que ele criou). Nesses casos, a exclusão é bloqueada com uma
- * mensagem clara em vez de apagar ou corromper silenciosamente dados de
- * terceiros — é preciso reatribuir ou remover esse conteúdo primeiro.
+ * Retenção mínima (política seção 12): certificado e pagamento/fiscal
+ * dentro de 5 anos NÃO são apagados; ficam minimizados (certificado sem
+ * e-mail/CPF/PDF, pagamento sem nota livre) ligados a uma conta-túmulo
+ * anonimizada, que o job de retenção purga quando o prazo vencer. Sem
+ * retenção vigente, a linha de `users` é apagada de verdade.
  *
- * Tabelas com onDelete: "cascade" no schema (notifications, progresso de
- * materiais, gamificação, fórum, etc.) são limpas automaticamente pelo
- * próprio Postgres e não precisam de tratamento aqui.
+ * Bloqueia quando o usuário responde por conteúdo de OUTRAS pessoas
+ * (sessões/turmas/ofertas/concessões/cupons): reatribuir antes, nunca
+ * apagar dado de terceiro em silêncio.
  */
 export async function deleteUserPermanently(id: number) {
   return await db.transaction(async (tx) => {
+    const [user] = await tx.select().from(schema.users).where(eq(schema.users.id, id)).limit(1);
+    if (!user) {
+      return {
+        deleted: false,
+        tombstone: false,
+        retained: { certificates: 0, purchases: 0, manualPayments: 0 },
+        storageTargets: [] as StorageTarget[],
+      };
+    }
+    const identifiers = [user.email, user.name, user.socialName, user.cpf, user.phone];
+    const emailLower = user.email?.trim().toLowerCase() || null;
+    const now = new Date();
+
     const blockingChecks: Array<{
       rows: Array<{ id: number }>;
       message: string;
@@ -1486,6 +1521,15 @@ export async function deleteUserPermanently(id: number) {
           .limit(1),
         message:
           "Este usuário é professor de turmas externas com alunos, notas ou materiais vinculados. Reatribua ou remova essas turmas antes de excluir definitivamente.",
+      },
+      {
+        rows: await tx
+          .select({ id: schema.courseOffers.id })
+          .from(schema.courseOffers)
+          .where(eq(schema.courseOffers.ownerTeacherId, id))
+          .limit(1),
+        message:
+          "Este usuário é professor responsável por ofertas/turmas com alunos vinculados. Reatribua ou remova essas ofertas antes de excluir definitivamente.",
       },
       {
         rows: await tx
@@ -1513,26 +1557,253 @@ export async function deleteUserPermanently(id: number) {
       }
     }
 
-    // Referências de atribuição/autoria que podem ficar nulas sem perder o
-    // registro principal (o registro em si pertence a outra entidade, não
-    // ao usuário sendo excluído).
-    await tx.update(schema.certificates).set({ signedBy: null }).where(eq(schema.certificates.signedBy, id));
-    await tx.update(schema.lessonProgress).set({ approvedBy: null }).where(eq(schema.lessonProgress.approvedBy, id));
-    await tx.update(schema.eventLogs).set({ userId: null }).where(eq(schema.eventLogs.userId, id));
-    await tx.update(schema.userMedals).set({ awardedBy: null }).where(eq(schema.userMedals.awardedBy, id));
-    await tx.update(schema.mediaAssets).set({ uploaderId: null }).where(eq(schema.mediaAssets.uploaderId, id));
-    await tx.update(schema.forumPosts).set({ moderatedBy: null }).where(eq(schema.forumPosts.moderatedBy, id));
-    await tx.update(schema.certificateTemplates).set({ createdBy: null }).where(eq(schema.certificateTemplates.createdBy, id));
-    await tx.update(schema.materials).set({ instructorId: null }).where(eq(schema.materials.instructorId, id));
+    // --- Inventário de arquivos (buckets) antes de apagar as referências.
+    const supabaseOrigin = (() => {
+      try {
+        return process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : undefined;
+      } catch {
+        return undefined;
+      }
+    })();
+    const parse = (value: string | null | undefined, defaultBucket?: string) =>
+      parseStorageTarget(value, { defaultBucket, supabaseOrigin });
 
-    // Dados pessoais que pertencem exclusivamente a este usuário.
+    const [speakingRows, activityRows, assistantRows, forumPostRows, forumReplyRows, certificateRows, assetRows] =
+      await Promise.all([
+        tx.select({ a: schema.speakingAttempts.audioResponseUrl, b: schema.speakingAttempts.teacherAudioFeedbackUrl })
+          .from(schema.speakingAttempts).where(eq(schema.speakingAttempts.userId, id)),
+        tx.select({ a: schema.userActivityProgress.audioResponseUrl, b: schema.userActivityProgress.teacherAudioFeedbackUrl })
+          .from(schema.userActivityProgress).where(eq(schema.userActivityProgress.userId, id)),
+        tx.select({ a: schema.speakingAssistantHistory.audioUrl })
+          .from(schema.speakingAssistantHistory).where(eq(schema.speakingAssistantHistory.userId, id)),
+        tx.select({ a: schema.forumPosts.audioUrl })
+          .from(schema.forumPosts).where(eq(schema.forumPosts.authorId, id)),
+        tx.select({ a: schema.forumReplies.audioUrl })
+          .from(schema.forumReplies).where(eq(schema.forumReplies.authorId, id)),
+        tx.select().from(schema.certificates).where(eq(schema.certificates.userId, id)),
+        tx.select().from(schema.mediaAssets).where(eq(schema.mediaAssets.uploaderId, id)),
+      ]);
+
+    const storageTargets: Array<StorageTarget | null> = [
+      parse(user.avatarUrl, "profile-avatars"),
+      ...speakingRows.flatMap((row) => [parse(row.a, "learning-audio"), parse(row.b, "learning-audio")]),
+      ...activityRows.flatMap((row) => [parse(row.a, "learning-audio"), parse(row.b, "learning-audio")]),
+      ...assistantRows.map((row) => parse(row.a, "learning-audio")),
+      ...forumPostRows.map((row) => parse(row.a, "learning-audio")),
+      ...forumReplyRows.map((row) => parse(row.a, "learning-audio")),
+      // PDF do certificado sai sempre; o que pode ficar é só o registro mínimo.
+      ...certificateRows.flatMap((row) => [
+        parse(row.certificateUrl, "certificates"),
+        parse(row.signedPdfUrl, "signed-certificates"),
+      ]),
+    ];
+
+    // Mídia educacional enviada pelo titular só sai se nenhum conteúdo de
+    // terceiro aponta para ela (deduplicação por hash compartilha objeto).
+    const deletableAssetIds: number[] = [];
+    for (const asset of assetRows) {
+      const [materialRef, courseRef, lessonRef, otherAssetRef] = await Promise.all([
+        tx.select({ id: schema.materials.id }).from(schema.materials)
+          .where(eq(schema.materials.fileUrl, asset.url)).limit(1),
+        tx.select({ id: schema.courses.id }).from(schema.courses)
+          .where(or(
+            eq(schema.courses.imageUrl, asset.url),
+            eq(schema.courses.audioUrl, asset.url),
+            eq(schema.courses.videoUrl, asset.url),
+          )).limit(1),
+        tx.select({ id: schema.lessons.id }).from(schema.lessons)
+          .where(or(eq(schema.lessons.audioUrl, asset.url), eq(schema.lessons.videoUrl, asset.url))).limit(1),
+        tx.select({ id: schema.mediaAssets.id }).from(schema.mediaAssets)
+          .where(and(eq(schema.mediaAssets.fileKey, asset.fileKey), ne(schema.mediaAssets.id, asset.id))).limit(1),
+      ]);
+      if (materialRef.length || courseRef.length || lessonRef.length || otherAssetRef.length) {
+        await tx.update(schema.mediaAssets).set({ uploaderId: null }).where(eq(schema.mediaAssets.id, asset.id));
+      } else {
+        deletableAssetIds.push(asset.id);
+        storageTargets.push(parse(asset.url) ?? parse(asset.fileKey, "educational-images"));
+      }
+    }
+    if (deletableAssetIds.length > 0) {
+      await tx.delete(schema.mediaAssets).where(inArray(schema.mediaAssets.id, deletableAssetIds));
+    }
+
+    // --- Retenção mínima fiscal/certificado (5 anos, política seção 12).
+    let retainedCertificates = 0;
+    for (const certificate of certificateRows) {
+      if (isWithinRetention(certificate.issuedAt, RETENTION.certificateYears, now)) {
+        retainedCertificates += 1;
+        await tx.update(schema.certificates).set({
+          recipientName: certificate.recipientName ?? user.name,
+          recipientEmail: null,
+          recipientCpf: null,
+          certificateUrl: null,
+          signedPdfUrl: null,
+        }).where(eq(schema.certificates.id, certificate.id));
+      } else {
+        await tx.delete(schema.certificates).where(eq(schema.certificates.id, certificate.id));
+      }
+    }
+
+    const purchaseRows = await tx.select().from(schema.coursePurchases)
+      .where(eq(schema.coursePurchases.userId, id));
+    let retainedPurchases = 0;
+    for (const purchase of purchaseRows) {
+      if (isWithinRetention(purchase.fulfilledAt ?? purchase.createdAt, RETENTION.fiscalYears, now)) {
+        retainedPurchases += 1;
+      } else {
+        await tx.delete(schema.coursePurchases).where(eq(schema.coursePurchases.id, purchase.id));
+      }
+    }
+
+    // Fichas externas/oferta do titular: anonimizar (notas/chamada da
+    // instituição sobrevivem sem identificar a pessoa).
+    const externalStudentRows = await tx.select({ id: schema.externalStudents.id })
+      .from(schema.externalStudents)
+      .where(emailLower
+        ? or(eq(schema.externalStudents.userId, id), sql`lower(${schema.externalStudents.email}) = ${emailLower}`)
+        : eq(schema.externalStudents.userId, id));
+    const offerStudentRows = await tx.select({ id: schema.courseOfferStudents.id })
+      .from(schema.courseOfferStudents)
+      .where(emailLower
+        ? or(eq(schema.courseOfferStudents.userId, id), sql`lower(${schema.courseOfferStudents.email}) = ${emailLower}`)
+        : eq(schema.courseOfferStudents.userId, id));
+    const externalStudentIds = externalStudentRows.map((row) => row.id);
+    const offerStudentIds = offerStudentRows.map((row) => row.id);
+
+    const manualPaymentRows = await tx.select().from(schema.manualPayments)
+      .where(or(
+        eq(schema.manualPayments.userId, id),
+        externalStudentIds.length ? inArray(schema.manualPayments.externalStudentId, externalStudentIds) : sql`false`,
+        offerStudentIds.length ? inArray(schema.manualPayments.courseOfferStudentId, offerStudentIds) : sql`false`,
+      ));
+    let retainedManualPayments = 0;
+    let retainedManualPaymentsLinkedToUser = 0;
+    for (const payment of manualPaymentRows) {
+      if (isWithinRetention(payment.paidAt, RETENTION.fiscalYears, now)) {
+        retainedManualPayments += 1;
+        if (payment.userId === id) retainedManualPaymentsLinkedToUser += 1;
+        // Valor/data/método ficam para o fisco; nota livre (pode ter PII) sai.
+        await tx.update(schema.manualPayments).set({ note: null })
+          .where(eq(schema.manualPayments.id, payment.id));
+      } else {
+        await tx.delete(schema.manualPayments).where(eq(schema.manualPayments.id, payment.id));
+      }
+    }
+
+    if (externalStudentIds.length > 0) {
+      await tx.update(schema.externalStudents).set({
+        name: ANONYMIZED_NAME,
+        socialName: null,
+        cpf: null,
+        email: null,
+        userId: null,
+        phone: null,
+        studentIdNumber: null,
+        notes: null,
+        manualAverageReason: null,
+        updatedAt: now,
+      }).where(inArray(schema.externalStudents.id, externalStudentIds));
+    }
+    if (offerStudentIds.length > 0) {
+      await tx.update(schema.courseOfferStudents).set({
+        name: ANONYMIZED_NAME,
+        socialName: null,
+        email: null,
+        userId: null,
+        studentIdNumber: null,
+        notes: null,
+        updatedAt: now,
+      }).where(inArray(schema.courseOfferStudents.id, offerStudentIds));
+    }
+
+    // --- Anonimização de logs/auditoria que sobrevivem sem o titular.
+    await tx.update(schema.eventLogs).set({ userId: null, userEmail: null, ipAddress: null })
+      .where(eq(schema.eventLogs.userId, id));
+    if (emailLower) {
+      await tx.update(schema.eventLogs).set({ userEmail: null, ipAddress: null })
+        .where(sql`lower(${schema.eventLogs.userEmail}) = ${emailLower}`);
+      await tx.update(schema.adminAuditLogs).set({ targetName: null, targetEmail: null })
+        .where(sql`lower(${schema.adminAuditLogs.targetEmail}) = ${emailLower}`);
+      await tx.update(schema.adminActivityLogs).set({ userId: null, userEmail: null, userName: null })
+        .where(or(
+          eq(schema.adminActivityLogs.userId, id),
+          sql`lower(${schema.adminActivityLogs.userEmail}) = ${emailLower}`,
+        ));
+    } else {
+      await tx.update(schema.adminActivityLogs).set({ userId: null, userEmail: null, userName: null })
+        .where(eq(schema.adminActivityLogs.userId, id));
+    }
+    // Texto livre de log/notificação pode citar nome/e-mail do titular.
+    for (const identifier of identifiers) {
+      const value = identifier?.trim();
+      if (!value || value.length < 3) continue;
+      await tx.execute(sql`
+        UPDATE "event_logs" SET "details" = replace("details", ${value}, '[removido]')
+        WHERE "details" LIKE ${"%" + value + "%"}`);
+      await tx.execute(sql`
+        UPDATE "admin_audit_logs" SET "details" = replace("details", ${value}, '[removido]')
+        WHERE "details" LIKE ${"%" + value + "%"}`);
+      await tx.execute(sql`
+        UPDATE "admin_activity_logs" SET "details" = replace("details", ${value}, '[removido]')
+        WHERE "details" LIKE ${"%" + value + "%"}`);
+      await tx.execute(sql`
+        UPDATE "notifications" SET "message" = replace("message", ${value}, '[removido]')
+        WHERE "message" LIKE ${"%" + value + "%"}`);
+    }
+    // Notificação administrativa do pedido de exclusão guarda o id no metadata.
+    await tx.execute(sql`
+      UPDATE "notifications"
+      SET "metadata" = NULL, "message" = 'Solicitação de exclusão de conta (titular já excluído).'
+      WHERE "type" = 'account_delete_request_admin'
+        AND "metadata" LIKE ${'%"requesterUserId":' + id + "%"}`);
+
+    // Referências de atribuição/autoria que ficam nulas sem perder o
+    // registro principal (pertence a outra entidade/pessoa).
+    await tx.update(schema.certificates).set({ signedBy: null }).where(eq(schema.certificates.signedBy, id));
+    await tx.update(schema.certificateRevocations).set({ revokedBy: null })
+      .where(eq(schema.certificateRevocations.revokedBy, id));
+    await tx.update(schema.lessonProgress).set({ approvedBy: null }).where(eq(schema.lessonProgress.approvedBy, id));
+    await tx.update(schema.userMedals).set({ awardedBy: null }).where(eq(schema.userMedals.awardedBy, id));
+    await tx.update(schema.forumPosts).set({ moderatedBy: null }).where(eq(schema.forumPosts.moderatedBy, id));
+    await tx.update(schema.articleComments).set({ moderatedBy: null })
+      .where(eq(schema.articleComments.moderatedBy, id));
+    await tx.update(schema.certificateTemplates).set({ createdBy: null })
+      .where(eq(schema.certificateTemplates.createdBy, id));
+    await tx.update(schema.materials).set({ instructorId: null }).where(eq(schema.materials.instructorId, id));
+    await tx.update(schema.externalClasses).set({ gradesClosedBy: null })
+      .where(eq(schema.externalClasses.gradesClosedBy, id));
+    await tx.update(schema.externalStudents).set({ manualAverageUpdatedBy: null })
+      .where(eq(schema.externalStudents.manualAverageUpdatedBy, id));
+    await tx.update(schema.manualPayments).set({ recordedBy: null })
+      .where(eq(schema.manualPayments.recordedBy, id));
+    await tx.update(schema.courseContextAssignments).set({ updatedBy: null })
+      .where(eq(schema.courseContextAssignments.updatedBy, id));
+    await tx.update(schema.users).set({ teacherId: null }).where(eq(schema.users.teacherId, id));
+
+    // --- Dados pessoais exclusivos do titular (explícito, mesmo onde há
+    // cascade: a prova de ausência não depende de lembrar do schema).
     await tx.delete(schema.passwordResetTokens).where(eq(schema.passwordResetTokens.userId, id));
+    await tx.delete(schema.userSecurityState).where(eq(schema.userSecurityState.userId, id));
+    await tx.delete(schema.teacherInvites).where(emailLower
+      ? or(eq(schema.teacherInvites.acceptedUserId, id), sql`lower(${schema.teacherInvites.email}) = ${emailLower}`)
+      : eq(schema.teacherInvites.acceptedUserId, id));
+    if (emailLower) {
+      await tx.delete(schema.contactMessages)
+        .where(sql`lower(${schema.contactMessages.email}) = ${emailLower}`);
+      await tx.delete(schema.articleComments)
+        .where(sql`lower(${schema.articleComments.userEmail}) = ${emailLower}`);
+    }
     await tx.delete(schema.progress).where(eq(schema.progress.userId, id));
     await tx.delete(schema.lessonProgress).where(eq(schema.lessonProgress.userId, id));
     await tx.delete(schema.userActivityProgress).where(eq(schema.userActivityProgress.userId, id));
     await tx.delete(schema.speakingAttempts).where(eq(schema.speakingAttempts.userId, id));
+    await tx.delete(schema.writingAttempts).where(eq(schema.writingAttempts.userId, id));
+    await tx.delete(schema.speakingAssistantHistory).where(eq(schema.speakingAssistantHistory.userId, id));
     await tx.delete(schema.wishlistItems).where(eq(schema.wishlistItems.userId, id));
     await tx.delete(schema.lessonNotes).where(eq(schema.lessonNotes.userId, id));
+    await tx.delete(schema.userVocabulary).where(eq(schema.userVocabulary.userId, id));
+    await tx.delete(schema.savedMaterials).where(eq(schema.savedMaterials.userId, id));
+    await tx.delete(schema.materialProgress).where(eq(schema.materialProgress.userId, id));
     await tx.delete(schema.courseReviews).where(eq(schema.courseReviews.userId, id));
     await tx.delete(schema.courseReviewReplies).where(eq(schema.courseReviewReplies.authorId, id));
     await tx.delete(schema.articleCommentReplies).where(eq(schema.articleCommentReplies.authorId, id));
@@ -1541,12 +1812,76 @@ export async function deleteUserPermanently(id: number) {
       .where(or(eq(schema.directMessages.senderId, id), eq(schema.directMessages.receiverId, id)));
     await tx.delete(schema.attendances).where(eq(schema.attendances.studentId, id));
     await tx.delete(schema.enrollments).where(eq(schema.enrollments.userId, id));
-    await tx.delete(schema.certificates).where(eq(schema.certificates.userId, id));
-    await tx.delete(schema.coursePurchases).where(eq(schema.coursePurchases.userId, id));
+    await tx.delete(schema.notifications).where(eq(schema.notifications.userId, id));
+    await tx.delete(schema.userMedals).where(eq(schema.userMedals.userId, id));
+    await tx.delete(schema.userGamificationPoints).where(eq(schema.userGamificationPoints.userId, id));
+    await tx.delete(schema.forumPostLikes).where(eq(schema.forumPostLikes.userId, id));
+    await tx.delete(schema.forumReplies).where(eq(schema.forumReplies.authorId, id));
+    await tx.delete(schema.forumPosts).where(eq(schema.forumPosts.authorId, id));
+    await tx.delete(schema.materialComments).where(eq(schema.materialComments.userId, id));
+    await tx.delete(schema.gradeReviewRequests).where(eq(schema.gradeReviewRequests.userId, id));
+    await tx.delete(schema.teacherZipExports).where(eq(schema.teacherZipExports.userId, id));
+    await tx.delete(schema.manualAccessGrants).where(eq(schema.manualAccessGrants.userId, id));
+    await tx.delete(schema.externalClassTeacherAssignments)
+      .where(eq(schema.externalClassTeacherAssignments.teacherId, id));
+    await tx.delete(schema.courseOfferTeacherAssignments)
+      .where(eq(schema.courseOfferTeacherAssignments.teacherId, id));
 
-    return await tx.delete(schema.users).where(eq(schema.users.id, id)).returning();
+    const retained = {
+      certificates: retainedCertificates,
+      purchases: retainedPurchases,
+      manualPayments: retainedManualPayments,
+    };
+    // Pagamento retido só pela ficha externa/oferta (sem userId) não
+    // segura a linha de users: a ficha já foi anonimizada acima.
+    const hasRetention =
+      retainedCertificates + retainedPurchases + retainedManualPaymentsLinkedToUser > 0;
+
+    if (!hasRetention) {
+      await tx.delete(schema.users).where(eq(schema.users.id, id));
+      return {
+        deleted: true,
+        tombstone: false,
+        retained,
+        storageTargets: uniqueStorageTargets(storageTargets),
+      };
+    }
+
+    // Conta-túmulo anonimizada: só o vínculo com o mínimo retido sobrevive.
+    // Sem e-mail/senha/avatar/CPF/telefone; login impossível; restauração
+    // pela lixeira é recusada (restoreUser confere o prefixo).
+    await tx.update(schema.users).set({
+      openId: tombstoneOpenId(id, crypto.randomUUID()),
+      name: ANONYMIZED_NAME,
+      socialName: null,
+      cpf: null,
+      email: null,
+      passwordHash: null,
+      mustChangePassword: false,
+      loginMethod: null,
+      role: "user",
+      requestedRole: null,
+      approvalStatus: "rejected",
+      phone: null,
+      location: null,
+      bio: null,
+      teacherId: null,
+      avatarUrl: null,
+      // Túmulo reprocessado mantém o deletedAt original: resetar adiaria
+      // a purga além do prazo de retenção.
+      deletedAt: isTombstoneOpenId(user.openId) ? user.deletedAt : now,
+      updatedAt: now,
+    }).where(eq(schema.users.id, id));
+
+    return {
+      deleted: true,
+      tombstone: true,
+      retained,
+      storageTargets: uniqueStorageTargets(storageTargets),
+    };
   });
 }
+
 
 /**
  * Métricas comerciais e acadêmicas para o painel administrativo.

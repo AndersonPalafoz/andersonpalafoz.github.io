@@ -13,7 +13,7 @@ describe("exclusive permanente de usuário", () => {
     expect(functionSource).toContain("eq(schema.directMessages.senderId, id)");
     expect(functionSource).toContain("eq(schema.directMessages.receiverId, id)");
     expect(functionSource.indexOf(".delete(schema.directMessages)")).toBeLessThan(
-      functionSource.indexOf(".delete(schema.users)")
+      functionSource.indexOf("tx.delete(schema.users)")
     );
   });
 
@@ -28,7 +28,9 @@ describe("exclusive permanente de usuário", () => {
       functionSource.indexOf(".delete(schema.directMessages)")
     );
     expect(functionSource.indexOf(".delete(schema.directMessages)")).toBeLessThan(
-      functionSource.indexOf("return await tx.delete(schema.users)")
+      functionSource.indexOf("tx.delete(schema.users)")
     );
+    // Lote 5: sem retenção legal a linha sai; com retenção vira túmulo anonimizado.
+    expect(functionSource).toContain("tombstoneOpenId(id");
   });
 });

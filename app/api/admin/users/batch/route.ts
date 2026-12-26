@@ -1,7 +1,8 @@
 import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { db, restoreUser, softDeleteUser, deleteUserPermanently } from "@/lib/db";
+import { db, restoreUser, softDeleteUser } from "@/lib/db";
+import { deleteUserWithStorage } from "@/lib/lgpd-server";
 import { adminActivityLogs, users } from "@/drizzle/schema";
 import { inArray } from "drizzle-orm";
 import { readLimitedJsonObject } from "@/lib/api-body";
@@ -91,7 +92,13 @@ export async function POST(request: NextRequest) {
       if (action === "restore") {
         results.push(await restoreUser(id));
       } else if (action === "permanent_delete") {
-        results.push(await deleteUserPermanently(id));
+        const deletion = await deleteUserWithStorage(id);
+        results.push({
+          deleted: deletion.deleted,
+          tombstone: deletion.tombstone,
+          retained: deletion.retained,
+          storage: deletion.storage,
+        });
       } else if (action === "soft_delete") {
         results.push(await softDeleteUser(id));
       }
