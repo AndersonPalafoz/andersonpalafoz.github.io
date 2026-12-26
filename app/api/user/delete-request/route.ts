@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, inArray, isNull } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requireApprovedUser } from "@/lib/admin-auth";
@@ -9,14 +9,16 @@ import { isAdminRole } from "@/lib/role-capabilities";
 import { readLimitedJsonObject, stringField } from "@/lib/api-body";
 import { checkSensitiveReauth } from "@/lib/reauth";
 import { notifications, users } from "@/drizzle/schema";
+import { createOrGetOpenDeletionRequest, getOwnDeletionRequest } from "@/lib/lgpd-server";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Solicitação de exclusão da própria conta. NÃO exclui na hora: registra o
- * pedido (notificação aos administradores + comprovante ao aluno) para
- * efetivação manual. Prazo/retenção não são prometidos aqui — dependem de
- * decisão registrada do responsável (gate no relatório do lote).
+ * Solicitação de exclusão da própria conta (lote 5 LGPD). NÃO exclui na
+ * hora: registra o pedido na trilha lgpd_requests com o SLA da política
+ * (confirmação em 2 dias úteis, resposta em 15 dias corridos), notifica a
+ * administração e devolve protocolo + prazos ao titular. A efetivação é
+ * manual (superadmin) e o que for retido por lei fica registrado no pedido.
  */
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
@@ -59,11 +61,22 @@ export async function POST(request: Request) {
     );
   }
 
-  const existing = await db.query.notifications.findFirst({
-    where: and(eq(notifications.userId, user.id), eq(notifications.type, "account_delete_request"), isNull(notifications.readAt)),
-  });
-  if (existing) {
-    return NextResponse.json({ success: true, alreadyRequested: true, message: "Sua solicitação de exclusão já está registrada e aguardando análise." }, { headers: { "Cache-Control": "private, no-store" } });
+  const created = await createOrGetOpenDeletionRequest(user.id);
+  if (!created) {
+    return NextResponse.json({ error: "Não foi possível registrar o pedido agora. Tente novamente ou use o canal de privacidade." }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
+  const lgpdRequest = created.request;
+  if (created.alreadyRequested) {
+    return NextResponse.json({
+      success: true,
+      alreadyRequested: true,
+      protocol: lgpdRequest.id,
+      status: lgpdRequest.status,
+      requestedAt: lgpdRequest.requestedAt,
+      ackDueAt: lgpdRequest.ackDueAt,
+      dueAt: lgpdRequest.dueAt,
+      message: "Sua solicitação de exclusão já está registrada e aguardando análise.",
+    }, { headers: { "Cache-Control": "private, no-store" } });
   }
 
   const admins = await db.select({ id: users.id }).from(users)
@@ -75,7 +88,7 @@ export async function POST(request: Request) {
       type: "account_delete_request_admin",
       title: "Solicitação de exclusão de conta",
       message: `O aluno ${user.name ?? user.email ?? user.id} solicitou a exclusão da própria conta.`,
-      metadata: JSON.stringify({ requesterUserId: user.id, requestedAt }),
+      metadata: JSON.stringify({ requesterUserId: user.id, requestedAt, lgpdRequestId: lgpdRequest.id, dueAt: lgpdRequest.dueAt.toISOString() }),
       readAt: null,
     })),
     {
@@ -83,10 +96,41 @@ export async function POST(request: Request) {
       type: "account_delete_request",
       title: "Solicitação de exclusão registrada",
       message: "Recebemos seu pedido de exclusão de conta. Ele será analisado pela administração; sua conta continua ativa até a efetivação.",
-      metadata: JSON.stringify({ requestedAt }),
+      metadata: JSON.stringify({ requestedAt, lgpdRequestId: lgpdRequest.id, dueAt: lgpdRequest.dueAt.toISOString() }),
       readAt: null,
     },
   ]);
 
-  return NextResponse.json({ success: true, alreadyRequested: false, message: "Solicitação registrada. Sua conta continua ativa até a administração efetivar a exclusão." }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({
+    success: true,
+    alreadyRequested: false,
+    protocol: lgpdRequest.id,
+    status: lgpdRequest.status,
+    requestedAt: lgpdRequest.requestedAt,
+    ackDueAt: lgpdRequest.ackDueAt,
+    dueAt: lgpdRequest.dueAt,
+    message: "Solicitação registrada. Confirmamos o recebimento em até 2 dias úteis e respondemos em até 15 dias corridos. Sua conta continua ativa até a administração efetivar a exclusão.",
+  }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
+/** Status consultável do próprio pedido de exclusão (trilha/SLA). */
+export async function GET() {
+  const auth = await requireApprovedUser();
+  if (!auth) return NextResponse.json({ error: "Não autenticado." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+  const request = await getOwnDeletionRequest(auth.user.id);
+  if (!request) {
+    return NextResponse.json({ request: null }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+  return NextResponse.json({
+    request: {
+      protocol: request.id,
+      status: request.status,
+      requestedAt: request.requestedAt,
+      ackDueAt: request.ackDueAt,
+      dueAt: request.dueAt,
+      acknowledgedAt: request.acknowledgedAt,
+      completedAt: request.completedAt,
+      retainedSummary: request.retainedSummary,
+    },
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -1,7 +1,7 @@
 import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { deleteUserPermanently } from "@/lib/db";
+import { deleteUserWithStorage } from "@/lib/lgpd-server";
 import { users, courseOfferStudents } from "@/drizzle/schema";
 import { and, desc, eq, ilike, isNull, ne, not, or } from "drizzle-orm";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
@@ -331,22 +331,35 @@ export async function DELETE(request: NextRequest) {
         );
       }
 
+      let deletion;
       try {
-        await deleteUserPermanently(userId);
+        deletion = await deleteUserWithStorage(userId);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Não foi possível excluir o usuário definitivamente.";
         return NextResponse.json({ error: message }, { status: 409, headers: NO_STORE });
       }
 
+      // Auditoria pós-exclusão já nasce anonimizada: registrar nome/e-mail
+      // aqui recriaria o dado que a exclusão acabou de apagar.
+      const retainedTotal =
+        deletion.retained.certificates + deletion.retained.purchases + deletion.retained.manualPayments;
       await logAdminActivity({
         adminEmail: session.user?.email ?? SUPER_ADMIN_EMAIL,
         action: ADMIN_AUDIT_ACTIONS.PERMANENT_DELETE,
-        targetName: targetUser.name,
-        targetEmail: targetUser.email,
-        details: "Conta e dados pessoais excluídos definitivamente pelo super-admin.",
+        targetName: null,
+        targetEmail: null,
+        details: deletion.tombstone
+          ? `Conta excluída e anonimizada; retenção legal mínima de ${retainedTotal} registro(s) (certificado/pagamento) até o prazo de 5 anos. Arquivos removidos: ${deletion.storage.removed}; em fila de remoção: ${deletion.storage.queued}.`
+          : `Conta e dados pessoais excluídos definitivamente. Arquivos removidos: ${deletion.storage.removed}; em fila de remoção: ${deletion.storage.queued}.`,
       });
 
-      return NextResponse.json({ message: "Usuário excluído definitivamente." }, { headers: NO_STORE });
+      return NextResponse.json({
+        message: deletion.tombstone
+          ? "Usuário excluído e anonimizado. Registro mínimo de certificado/pagamento retido pelo prazo legal de 5 anos."
+          : "Usuário excluído definitivamente.",
+        retained: deletion.retained,
+        storage: deletion.storage,
+      }, { headers: NO_STORE });
     }
 
     const deletedUser = await db

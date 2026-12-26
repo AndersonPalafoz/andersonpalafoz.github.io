@@ -1861,3 +1861,62 @@ export const manualPayments = pgTable(
 
 export type ManualPayment = typeof manualPayments.$inferSelect;
 export type InsertManualPayment = typeof manualPayments.$inferInsert;
+
+/**
+ * Lote 5 LGPD (26/12/2026): trilha de pedidos do titular com SLA da
+ * política (confirmação em 2 dias úteis, resposta em 15 dias corridos).
+ * Tabela separada + garantia idempotente em runtime (lib/lgpd-server.ts),
+ * mesmo padrão de teacher_invites, e migração 0105. `userId` vira NULL se a
+ * conta for excluída: a trilha sobrevive sem identificar o titular além do
+ * resumo do que foi retido e por quê.
+ */
+export const lgpdRequests = pgTable(
+  "lgpd_requests",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    kind: varchar("kind", { length: 32 }).notNull().default("deletion"),
+    status: varchar("status", { length: 32 }).notNull().default("received"),
+    requestedAt: timestamp("requested_at").defaultNow().notNull(),
+    ackDueAt: timestamp("ack_due_at").notNull(),
+    dueAt: timestamp("due_at").notNull(),
+    acknowledgedAt: timestamp("acknowledged_at"),
+    completedAt: timestamp("completed_at"),
+    responsibleUserId: integer("responsible_user_id").references(() => users.id, { onDelete: "set null" }),
+    retainedSummary: text("retained_summary"),
+    resolutionNote: text("resolution_note"),
+    overdueAlertedAt: timestamp("overdue_alerted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  table => ({
+    lgpdRequestsUserIdx: index("lgpd_requests_user_idx").on(table.userId),
+    lgpdRequestsStatusDueIdx: index("lgpd_requests_status_due_idx").on(table.status, table.dueAt),
+  })
+);
+export type LgpdRequest = typeof lgpdRequests.$inferSelect;
+export type InsertLgpdRequest = typeof lgpdRequests.$inferInsert;
+
+/**
+ * Fila de remoção de objetos do Supabase Storage. Exclusão de titular e
+ * retenção registram aqui o que falhou (ou o que ainda falta remover) para
+ * o job diário tentar de novo — arquivo órfão não depende de alguém lembrar.
+ * Sem dado pessoal além do caminho do objeto.
+ */
+export const storageDeletionQueue = pgTable(
+  "storage_deletion_queue",
+  {
+    id: serial("id").primaryKey(),
+    bucket: varchar("bucket", { length: 64 }).notNull(),
+    objectPath: text("object_path").notNull(),
+    reason: varchar("reason", { length: 64 }).notNull().default("lgpd"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  table => ({
+    storageDeletionUnique: uniqueIndex("storage_deletion_queue_unique").on(table.bucket, table.objectPath),
+  })
+);
+export type StorageDeletionQueueItem = typeof storageDeletionQueue.$inferSelect;
