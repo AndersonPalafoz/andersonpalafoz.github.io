@@ -8,6 +8,8 @@ import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { validateCourseOfferDuration } from "@/lib/course-offer-duration";
 import { classifyCourseContext, isCourseContextId } from "@/lib/course-contexts";
 import { explicitContextId, loadContextAssignments, setContextAssignment } from "@/lib/course-context-server";
+import { EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE, getExcusedAttendancePolicies, setExcusedAttendancePolicy } from "@/lib/attendance-policy-server";
+import { DEFAULT_EXCUSED_ATTENDANCE_POLICY, isExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 const GLOBAL_ROLES = new Set(["admin", "super_admin"]);
 
@@ -25,9 +27,11 @@ export async function GET(request: NextRequest) {
   const includeDeleted = request.nextUrl.searchParams.get("includeDeleted") === "true" && GLOBAL_ROLES.has(user.role);
   const offers = await listCourseOffers({ userId: user.id, globalAdmin: GLOBAL_ROLES.has(user.role), includeDeleted });
   const assignments = await loadContextAssignments();
+  const policies = await getExcusedAttendancePolicies("offer", offers.map((offer) => offer.id));
   return NextResponse.json({
     offers: offers.map((offer) => ({
       ...offer,
+      excusedAttendancePolicy: policies.get(offer.id) ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY,
       contextId: explicitContextId(assignments, ["offer", offer.id], ["course", offer.courseId]),
       suggestedContextId: classifyCourseContext({
         institution: offer.institution,
@@ -69,6 +73,9 @@ export async function POST(request: NextRequest) {
     if (!startDate || !endDate || Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return NextResponse.json({ error: "Datas de início e término são obrigatórias." }, { status: 400 });
     if (endDate < startDate) return NextResponse.json({ error: "A data de término deve ser posterior ao início." }, { status: 400 });
     if (!body.classDays || !body.classTime) return NextResponse.json({ error: "Dias e horário dos encontros são obrigatórios." }, { status: 400 });
+    if (body.excusedAttendancePolicy !== undefined && body.excusedAttendancePolicy !== "inherit" && !isExcusedAttendancePolicy(body.excusedAttendancePolicy)) {
+      return NextResponse.json({ error: "Regra da justificada inválida: use absence (conta como falta) ou neutral (neutra)." }, { status: 400 });
+    }
     if (body.contextId !== undefined && body.contextId !== null && !isCourseContextId(body.contextId)) {
       return NextResponse.json({ error: "Contexto de curso inválido." }, { status: 400 });
     }
@@ -146,7 +153,18 @@ export async function POST(request: NextRequest) {
     if (globalAdmin && body.contextId !== undefined) {
       await setContextAssignment({ entityType: "offer", entityId: offer.id, contextId: body.contextId, updatedBy: user.id });
     }
-    return NextResponse.json({ offer: { ...offer, contextId: body.contextId ?? null } }, { status: 201 });
+    let excusedAttendancePolicy = DEFAULT_EXCUSED_ATTENDANCE_POLICY;
+    if (body.excusedAttendancePolicy !== undefined && body.excusedAttendancePolicy !== "inherit") {
+      const savedPolicy = await setExcusedAttendancePolicy("offer", offer.id, body.excusedAttendancePolicy);
+      if (!savedPolicy.saved) {
+        return NextResponse.json(
+          { error: savedPolicy.reason === "migration-pending" ? `Turma criada, mas a regra da justificada não foi gravada. ${EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE}` : "Turma criada, mas a regra da justificada não foi gravada. Tente salvar de novo.", offer: { ...offer, excusedAttendancePolicy, contextId: body.contextId ?? null } },
+          { status: 503 },
+        );
+      }
+      excusedAttendancePolicy = body.excusedAttendancePolicy;
+    }
+    return NextResponse.json({ offer: { ...offer, excusedAttendancePolicy, contextId: body.contextId ?? null } }, { status: 201 });
   } catch (error) {
     console.error("Error creating course offer:", error);
     return NextResponse.json({ error: "Não foi possível criar a oferta." }, { status: 500 });
