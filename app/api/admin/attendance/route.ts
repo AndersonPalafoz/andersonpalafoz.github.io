@@ -13,12 +13,12 @@ import {
   users,
 } from "@/drizzle/schema";
 import {
-  attendancePresentFlag,
   isAttendanceStatus,
   isPositiveInt,
   parseAttendanceRecords,
   parseSessionFields,
 } from "@/lib/avaliacoes-chamada";
+import { decodeAttendanceFromStorage, encodeAttendanceForStorage } from "@/lib/attendance-storage";
 
 const MAX_ATTENDANCE_BULK = 200;
 
@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
       .where(offerScope ? inArray(classSessions.offerId, offerScope) : undefined)
       .orderBy(asc(classSessions.scheduledAt), asc(users.name));
 
-    return NextResponse.json({ records: rows });
+    return NextResponse.json({ records: rows.map((row) => decodeAttendanceFromStorage(row)) });
   } catch (error) {
     console.error("Erro ao carregar chamada:", error);
     return NextResponse.json({ error: "Não foi possível carregar a frequência." }, { status: 500 });
@@ -123,7 +123,7 @@ export async function PATCH(request: NextRequest) {
     const session = await scopedSession(user, body.sessionId, body.offerId);
     if (!session) return NextResponse.json({ error: "Sessão não encontrada nesta turma." }, { status: 404 });
     const [updated] = await db.update(attendances)
-      .set({ status: body.status, present: attendancePresentFlag(body.status), notes: body.notes?.trim() || null })
+      .set(encodeAttendanceForStorage(body.status, body.notes))
       .where(and(eq(attendances.id, body.attendanceId), eq(attendances.sessionId, body.sessionId)))
       .returning({ id: attendances.id });
     if (!updated) return NextResponse.json({ error: "Registro de presença não encontrado nesta turma." }, { status: 404 });
@@ -201,17 +201,18 @@ export async function POST(request: NextRequest) {
           }
         }
       }
-      const existing = await db.select({ id: attendances.id, sessionId: attendances.sessionId })
+      const existing = await db.select({ id: attendances.id, sessionId: attendances.sessionId, notes: attendances.notes })
         .from(attendances).where(inArray(attendances.id, [...seen]));
       const existingKeys = new Set(existing.map((row) => `${row.id}:${row.sessionId}`));
       if (body.records.some((record) => !existingKeys.has(`${record.attendanceId}:${record.sessionId}`))) {
         return NextResponse.json({ error: "Registro de presença não encontrado nesta turma." }, { status: 404 });
       }
+      const notesById = new Map(existing.map((row) => [row.id, row.notes]));
       const updated = await db.transaction(async (tx) => {
         let count = 0;
         for (const record of body.records!) {
           const rows = await tx.update(attendances)
-            .set({ status: record.status as "present" | "absent" | "justified", present: attendancePresentFlag(record.status as "present" | "absent" | "justified") })
+            .set(encodeAttendanceForStorage(record.status as "present" | "absent" | "late" | "justified", decodeAttendanceFromStorage({ status: "present", notes: notesById.get(record.attendanceId) }).notes))
             .where(and(eq(attendances.id, record.attendanceId), eq(attendances.sessionId, record.sessionId)))
             .returning({ id: attendances.id });
           count += rows.length;
@@ -285,9 +286,7 @@ export async function POST(request: NextRequest) {
         await tx.insert(attendances).values(records.value.map((record) => ({
           sessionId: created.id,
           studentId: record.studentId,
-          present: attendancePresentFlag(record.status),
-          status: record.status,
-          notes: record.notes,
+          ...encodeAttendanceForStorage(record.status, record.notes),
         })));
       }
       return created;

@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { analyzeSpeakingAudio } from "@/lib/ai-pronunciation";
 import { createSpeakingAttempt, db, getSpeakingAttempts } from "@/lib/db";
+import { activityVisibleToStudent } from "@/lib/task-metadata";
 import { activities, courses, eventLogs, speakingAttempts, userActivityProgress } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
     const user = auth.user;
     if (!(await allowLimitedRequest("speaking-attempt-user", String(user.id), 10))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
     const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
-    if (!activity) return NextResponse.json({ error: "Atividade ou usuário não encontrado." }, { status: 404 });
+    if (!activity || (user.role === "user" && !activityVisibleToStudent(activity.metadata, user.id))) return NextResponse.json({ error: "Atividade ou usuário não encontrado." }, { status: 404 });
     if (activity.type !== "speaking") return NextResponse.json({ error: "A atividade informada não é de Speaking." }, { status: 400 });
     const course = await db.query.courses.findFirst({ where: eq(courses.id, activity.courseId) });
     if (!(await hasCourseProgressAccess(user, course))) {

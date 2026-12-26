@@ -6,6 +6,8 @@ export interface TaskMetadata {
   subtasks?: TaskSubtask[];
   attachments?: TaskAttachment[];
   order?: number;
+  /** Destinatários individuais; vazio/ausente = turma/curso todo. */
+  assignedStudentIds?: number[];
 }
 
 const MAX_ITEMS = 100;
@@ -62,6 +64,22 @@ export function sanitizeTaskAttachments(value: unknown): TaskAttachment[] | unde
   return result;
 }
 
+export function sanitizeAssignedStudentIds(value: unknown): number[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ids = [...new Set(value.filter((id): id is number => typeof id === "number" && Number.isInteger(id) && id > 0))].slice(0, MAX_ITEMS);
+  return ids.length ? ids : undefined;
+}
+
+/** Tarefa individual só é visível para o aluno destinatário. */
+export function activityVisibleToStudent(metadata: unknown, userId: number): boolean {
+  const assigned = sanitizeAssignedStudentIds(
+    metadata && typeof metadata === "object" && !Array.isArray(metadata)
+      ? (metadata as Record<string, unknown>).assignedStudentIds
+      : undefined,
+  );
+  return !assigned || assigned.includes(userId);
+}
+
 export function sanitizeTaskMetadata(value: unknown): TaskMetadata {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const record = value as Record<string, unknown>;
@@ -75,5 +93,8 @@ export function sanitizeTaskMetadata(value: unknown): TaskMetadata {
     ...(Array.isArray(record.subtasks) ? { subtasks: sanitizeTaskSubtasks(record.subtasks) } : {}),
     ...(Array.isArray(record.attachments) ? { attachments: sanitizeTaskAttachments(record.attachments) } : {}),
     ...(order !== undefined ? { order } : {}),
+    ...(sanitizeAssignedStudentIds(record.assignedStudentIds)
+      ? { assignedStudentIds: sanitizeAssignedStudentIds(record.assignedStudentIds) }
+      : {}),
   };
 }

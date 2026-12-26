@@ -13,6 +13,7 @@ import { isAdminRole, isSuperAdminRole } from "@/lib/role-capabilities";
 import { effectiveAudience, sanitizeForStudent } from "@/lib/course-layers";
 import { stripListeningSecretsFromMetadata } from "@/lib/listening-task";
 import { previewStudentUser } from "@/lib/role-preview-server";
+import { activityVisibleToStudent } from "@/lib/task-metadata";
 
 // Áudio inválido/expirado degrada para null: nunca derruba a aula inteira
 // (progresso, ESA, materiais e atividades continuam carregando).
@@ -139,10 +140,18 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     const courseUsesExplicitLink = allCourseActivities.some(
       (activity) => activityLessonId(activity) !== null,
     );
-    const lessonActivities = taggedActivities.length > 0
-      ? taggedActivities
+    const visibleCourseActivities = allCourseActivities.filter((activity) =>
+      activeUser && activeUser.role !== "user"
+        ? true
+        : activeUser
+          ? activityVisibleToStudent(activity.metadata, activeUser.id)
+          : activityVisibleToStudent(activity.metadata, -1),
+    );
+    const visibleTaggedActivities = taggedActivities.filter((activity) => visibleCourseActivities.includes(activity));
+    const lessonActivities = visibleTaggedActivities.length > 0
+      ? visibleTaggedActivities
       : !courseUsesExplicitLink && lessonIndex === 0
-        ? allCourseActivities.filter((activity) => activityLessonId(activity) === null)
+        ? visibleCourseActivities.filter((activity) => activityLessonId(activity) === null)
         : [];
 
     const progressRecord = activeUser
