@@ -10,6 +10,7 @@ import { enrollInCourse, startCourseCheckout } from "@/lib/course-offer-client";
 import { CourseOfferApiError } from "@/lib/course-offer-types";
 import { isCourseOffersEnabled } from "@/lib/course-offer-feature";
 import { isCourseFree } from "@/lib/course-pricing";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 
 type CourseOfferOption = {
   id: number;
@@ -40,6 +41,7 @@ export function EnrollButton({
   offers = [],
   offerId: initialOfferId = null,
   requireOfferSelection = offers.length > 0,
+  courseTitle = "Curso de inglês",
 }: {
   courseId: number;
   isFree?: boolean;
@@ -51,6 +53,7 @@ export function EnrollButton({
   offerId?: number | null;
   /** Quando há ofertas, impede matrícula sem uma oferta escolhida. */
   requireOfferSelection?: boolean;
+  courseTitle?: string;
 }) {
   // Critério único (lib/course-pricing): preço > 0 é pago mesmo se isFree vier true.
   const courseFree = isCourseFree({ isFree, price });
@@ -217,6 +220,7 @@ export function EnrollButton({
         {!loading && !courseFree && <CreditCard size={18} aria-hidden="true" />}
         {courseFree ? <span>Inscrever-se no Curso Gratuitamente</span> : <span>Comprar agora {Number(price) > 0 ? `• R$ ${Number(price).toFixed(2).replace(".", ",")}` : ""}</span>}
       </button>
+      {!courseFree && <AddToCartButton item={{kind:"course",id:courseId,offerId:effectiveSelectedOfferId,title:courseTitle,priceCents:Math.round(Number(price||0)*100),detail:selectedOffer?selectedOffer.offerName:undefined}} />}
       {requireOfferSelection && hasOfferContext && !effectiveSelectedOfferId && !message && (
         <p className="text-sm text-muted-foreground">Escolha uma oferta acima para continuar.</p>
       )}

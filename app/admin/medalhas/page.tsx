@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { canAccessAdminPortal } from "@/lib/role-capabilities";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
+import { MedalIcon } from "@/components/medal-icon";
+import { getPilotMedal } from "@/lib/medal-pilot-catalog";
 
 interface MedalCatalogItem {
   id: number;
@@ -343,7 +345,7 @@ export default function AdminMedalsPage() {
             <label htmlFor="manual-medal-catalog" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Medalha do catálogo
               <select id="manual-medal-catalog" value={selectedMedalCode} onChange={(e) => setSelectedMedalCode(e.target.value)} required className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-primary/20">
                 <option value="">Selecione uma medalha...</option>
-                {catalog.map((item) => <option key={item.code} value={item.code}>{item.icon} {item.title} · {CATEGORY_META[item.category]?.label || item.category}</option>)}
+                {catalog.map((item) => <option key={item.code} value={item.code}>{item.title} · {CATEGORY_META[item.category]?.label || item.category}</option>)}
               </select>
             </label>
 
@@ -355,7 +357,7 @@ export default function AdminMedalsPage() {
             {(selectedUser || selectedMedal) && <div className="lg:col-span-2 flex flex-wrap items-center gap-3 rounded-lg border border-border/70 bg-muted/25 p-3 text-sm">
               <div className="flex min-w-0 items-center gap-2"><UsersRound size={16} className="shrink-0 text-brand-600" /><span className="truncate font-bold text-foreground">{selectedUser?.name || "Aluno não selecionado"}</span></div>
               <span className="hidden text-muted-foreground sm:inline">×</span>
-              <div className="flex min-w-0 items-center gap-2"><span className="text-xl">{selectedMedal?.icon || "🏅"}</span><span className="truncate font-bold text-foreground">{selectedMedal?.title || "Medalha não selecionada"}</span></div>
+              <div className="flex min-w-0 items-center gap-2"><MedalIcon code={selectedMedal?.code} category={selectedMedal?.category} tier={selectedMedal ? getPilotMedal(selectedMedal.code)?.tier : null} fallbackGlyph={selectedMedal?.icon} size={34} className="shrink-0" /><span className="truncate font-bold text-foreground">{selectedMedal?.title || "Medalha não selecionada"}</span></div>
             </div>}
 
             <div className="flex flex-col items-stretch justify-end gap-3 sm:flex-row sm:items-center lg:col-span-3">
@@ -405,7 +407,7 @@ export default function AdminMedalsPage() {
 
           <aside className="surface-card min-w-0 rounded-lg p-5 sm:p-7">
             <div className="flex items-center justify-between gap-3"><p className="section-kicker text-[10px]">Pré-visualização</p><Eye size={17} className="text-brand-600" /></div>
-            <div className="mt-5 rounded-lg border border-border/70 bg-muted/20 p-5 text-center"><div className="mx-auto flex h-20 w-20 items-center justify-center rounded-lg border border-border/70 bg-card text-5xl shadow-sm">{newMedal.icon || "🏅"}</div><h3 className="mt-4 break-words text-lg font-black text-foreground">{newMedal.title || "Título da medalha"}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{newMedal.description || "A descrição aparecerá aqui."}</p><span className={`mt-4 inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-wide ${categoryMeta.tone}`}>{categoryMeta.label}</span></div>
+            <div className="mt-5 rounded-lg border border-border/70 bg-muted/20 p-5 text-center"><div className="flex justify-center"><MedalIcon code={newMedal.code} category={newMedal.category} fallbackGlyph={newMedal.icon || "🏅"} size={88} className="drop-shadow-sm" title="Prévia da medalha" /></div><h3 className="mt-4 break-words text-lg font-black text-foreground">{newMedal.title || "Título da medalha"}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{newMedal.description || "A descrição aparecerá aqui."}</p><span className={`mt-4 inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-wide ${categoryMeta.tone}`}>{categoryMeta.label}</span></div>
             <div className="mt-4 rounded-lg border border-border/70 bg-background p-4"><p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">Como será exibido</p><p className="mt-2 text-xs leading-5 text-muted-foreground"><strong className="text-foreground">Requisito:</strong> {newMedal.requirement || "O requisito de concessão aparecerá aqui."}</p><p className="mt-3 text-[11px] font-mono text-muted-foreground">{newMedal.code ? `código: ${newMedal.code}` : "código ainda não definido"}</p></div>
           </aside>
         </section>
@@ -420,8 +422,8 @@ export default function AdminMedalsPage() {
               <span className="mt-1 block text-[11px] font-semibold normal-case tracking-normal text-muted-foreground">No computador, use Ctrl/Cmd; no celular, toque para abrir a lista e marcar vários alunos.</span>
             </label>
             <label htmlFor="batch-medal-catalog" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Medalha
-              <select id="batch-medal-catalog" value={batchMedalCode} onChange={(e) => setBatchMedalCode(e.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-600/20"><option value="">Selecione</option>{catalog.map((item) => <option key={item.code} value={item.code}>{item.icon} {item.title} · {CATEGORY_META[item.category]?.label || item.category}</option>)}</select>
-              {selectedBatchMedal && <span className="mt-2 flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-xs font-bold text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200"><span className="text-lg">{selectedBatchMedal.icon}</span>{selectedBatchMedal.title}</span>}
+              <select id="batch-medal-catalog" value={batchMedalCode} onChange={(e) => setBatchMedalCode(e.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-600/20"><option value="">Selecione</option>{catalog.map((item) => <option key={item.code} value={item.code}>{item.title} · {CATEGORY_META[item.category]?.label || item.category}</option>)}</select>
+              {selectedBatchMedal && <span className="mt-2 flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-xs font-bold text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200"><MedalIcon code={selectedBatchMedal.code} category={selectedBatchMedal.category} tier={getPilotMedal(selectedBatchMedal.code)?.tier} fallbackGlyph={selectedBatchMedal.icon} size={28} className="shrink-0" />{selectedBatchMedal.title}</span>}
             </label>
             <label htmlFor="batch-medal-notes" className="text-xs font-black uppercase tracking-[0.12em] text-muted-foreground">Justificativa
               <textarea id="batch-medal-notes" required minLength={8} maxLength={500} value={batchNotes} onChange={(e) => setBatchNotes(e.target.value)} rows={5} placeholder="Ex.: participação destacada na atividade de speaking." className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-3.5 py-3 text-sm font-medium leading-6 text-foreground shadow-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-600/20" />
@@ -450,7 +452,7 @@ export default function AdminMedalsPage() {
               <div key={medal.code} className="surface-card interactive-card flex flex-col justify-between rounded-lg p-6">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-4xl p-3 bg-muted/60 rounded-lg shadow-inner">{medal.icon}</span>
+                    <MedalIcon code={medal.code} category={medal.category} tier={getPilotMedal(medal.code)?.tier} fallbackGlyph={medal.icon} size={64} className="shrink-0 drop-shadow-sm" title={`Medalha ${medal.title}`} />
                     <span className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-wide ${CATEGORY_META[medal.category]?.tone || "border-border bg-muted text-muted-foreground"}`}>
                       {CATEGORY_META[medal.category]?.label || medal.category}
                     </span>
@@ -500,7 +502,7 @@ export default function AdminMedalsPage() {
                             {item.userName || "Usuário"} <span className="text-xs text-muted-foreground font-normal block">{item.userEmail}</span>
                           </td>
                           <td data-label="Medalha" className="p-4 font-bold flex items-center gap-2">
-                            <span>{medalInfo?.icon || "🏅"}</span>
+                            <MedalIcon code={medalInfo?.code} category={medalInfo?.category} tier={medalInfo ? getPilotMedal(medalInfo.code)?.tier : null} fallbackGlyph={medalInfo?.icon} size={26} className="shrink-0" />
                             <span>{medalInfo?.title || item.medalCode}</span>
                           </td>
                           <td data-label="Tipo" className="p-4">
