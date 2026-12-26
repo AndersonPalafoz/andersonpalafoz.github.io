@@ -86,7 +86,7 @@ export function andersonPersonSchema() {
 /**
  * Service das aulas próprias com os preços já publicados no site
  * (individual online R$ 75/h, presencial em Salvador R$ 100/h,
- * turma online R$ 450/mês). Nenhum preço novo, nenhuma avaliação.
+ * turma online R$ 450/aluno/mês). Nenhum preço novo, nenhuma avaliação.
  */
 export function englishLessonsServiceSchema({ name, description, path }: { name: string; description: string; path: string }) {
   return {

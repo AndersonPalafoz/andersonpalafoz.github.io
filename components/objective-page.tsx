@@ -134,7 +134,7 @@ export function ObjectivePage({ objective }: { objective: Objective }) {
             {[
               { name: "Individual online", price: "R$ 75", unit: "/hora", text: "Aula de 1 hora, só você e eu, online de onde você estiver. Dias e horários a combinar." },
               { name: "Individual presencial", price: "R$ 100", unit: "/hora", text: "Aula de 1 hora na residência do aluno, em Salvador. Bairro e deslocamento confirmados antes de fechar." },
-              { name: "Turma online", price: "R$ 450", unit: "/mês", text: "Turma só online, 2 aulas por semana de 1 hora, com no máximo 8 alunos do mesmo nível." },
+              { name: "Turma online", price: "R$ 450", unit: "/aluno/mês", text: "Turma só online, 2 aulas por semana de 1 hora (cerca de 8h/mês = R$ 56,25/hora), com no máximo 8 alunos do mesmo nível." },
             ].map((format) => (
               <article key={format.name} className="surface-card p-6 sm:p-8">
                 <h3 className="text-base font-black uppercase tracking-[0.08em] text-primary dark:text-brand-300">{format.name}</h3>

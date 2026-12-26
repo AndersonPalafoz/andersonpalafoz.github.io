@@ -116,7 +116,10 @@ export default function PlanosPage() {
               </p>
               <p className="mt-5">
                 <span className="text-4xl font-black text-foreground dark:text-foreground">R$ 450</span>
-                <span className="text-muted-foreground dark:text-muted-foreground"> /mês</span>
+                <span className="text-muted-foreground dark:text-muted-foreground"> /aluno/mês</span>
+              </p>
+              <p className="mt-2 text-base font-bold leading-6 text-foreground dark:text-foreground">
+                2 aulas por semana, cerca de 8 horas por mês — sai a R$ 56,25/hora, contra R$ 75/hora no individual online.
               </p>
               <p className="mt-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
                 Turma só online, com 4 a 8 alunos, 2 aulas por semana de 1 hora. Dias e horário fixos de cada turma são confirmados antes da matrícula.
@@ -161,7 +164,7 @@ export default function PlanosPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {[
-                  ["Preço", "R$ 75/hora; pacotes de 4 por R$ 280 e de 8 por R$ 540", "R$ 100/hora; pacotes de 4 por R$ 370 e de 8 por R$ 740", "R$ 450/mês"],
+                  ["Preço", "R$ 75/hora; pacotes de 4 por R$ 280 e de 8 por R$ 540", "R$ 100/hora; pacotes de 4 por R$ 370 e de 8 por R$ 740", "R$ 450/aluno/mês (2 aulas/semana, cerca de 8h/mês = R$ 56,25/hora)"],
                   ["Onde", "Online, de onde você estiver", "Na residência do aluno, em Salvador", "Online, em turma"],
                   ["Quem participa", "Só você e eu", "Só você e eu", "De 4 a 8 alunos do mesmo nível"],
                   ["Rotina", "Dias e horários a combinar", "Dias e horários a combinar", "2 aulas por semana de 1 hora, dias fixos"],

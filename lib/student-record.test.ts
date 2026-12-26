@@ -60,7 +60,7 @@ describe("ficha única: pagamento por tipo de curso", () => {
   it("turma online: dia 10 + 5 de carência, atraso só sem registro confirmado", () => {
     const overdue = paymentSummary({ contextId: "turma-online", enrollmentStatus: "active", fulfilledAt: [], presenceCount: 0, today: afterGrace });
     expect(overdue.overdue).toBe(true);
-    expect(overdue.priceLabel).toBe("R$ 450/mês");
+    expect(overdue.priceLabel).toBe("R$ 450/aluno/mês");
     const paid = paymentSummary({ contextId: "turma-online", enrollmentStatus: "active", fulfilledAt: [new Date(2026, 11, 9)], presenceCount: 0, today: afterGrace });
     expect(paid.overdue).toBe(false);
     const withinGrace = paymentSummary({ contextId: "turma-online", enrollmentStatus: "active", fulfilledAt: [], presenceCount: 0, today: new Date(2026, 11, 14) });

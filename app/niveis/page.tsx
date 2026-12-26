@@ -164,7 +164,7 @@ export default function NiveisPage() {
             <ul className="mt-5 space-y-4 text-base leading-7 text-muted-foreground">
               <li><strong className="text-foreground">Individual online — R$ 75/hora.</strong> Ritmo próprio e conteúdo pelo seu objetivo.</li>
               <li><strong className="text-foreground">Individual presencial em Salvador — R$ 100/hora.</strong> Na residência do aluno; bairro e deslocamento confirmados antes de fechar.</li>
-              <li><strong className="text-foreground">Turma online — R$ 450/mês.</strong> Só online, 2 aulas por semana, no máximo 8 alunos do mesmo nível.</li>
+              <li><strong className="text-foreground">Turma online — R$ 450/aluno/mês.</strong> Só online, 2 aulas por semana (cerca de 8h/mês = R$ 56,25/hora), no máximo 8 alunos do mesmo nível.</li>
             </ul>
             <p className="mt-5 text-base leading-7 text-muted-foreground">
               A aula padrão dura 1 hora, com material digital incluído. Nos meus cursos próprios, não atendo terças e sábados.

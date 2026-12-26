@@ -151,7 +151,8 @@ export default function SalvadorPage() {
               <p className="flex items-center gap-2 text-base font-black uppercase tracking-[0.08em] text-primary dark:text-brand-300">
                 <Users size={18} aria-hidden="true" /> Turma online
               </p>
-              <p className="mt-5"><span className="text-4xl font-black text-foreground">R$ 450</span><span className="text-base text-muted-foreground"> /mês</span></p>
+              <p className="mt-5"><span className="text-4xl font-black text-foreground">R$ 450</span><span className="text-base text-muted-foreground"> /aluno/mês</span></p>
+              <p className="mt-2 text-base font-bold leading-6 text-foreground">2 aulas por semana, cerca de 8h/mês = R$ 56,25/hora</p>
               <ul className="mt-6 space-y-3 text-base leading-6 text-muted-foreground">
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Turma só online, sem deslocamento</li>
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />2 aulas por semana de 1 hora, dias fixos</li>
