@@ -203,20 +203,21 @@ export default async function CursosPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Níveis</p>
-              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
+              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do básico ao intermediário, um passo de cada vez</h2>
               <p className="mt-2 text-base text-muted-foreground">A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo.</p>
             </div>
             <span className="flex flex-wrap gap-x-5"><Link href="/niveis" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Entender os níveis</Link><Link href="/salvador" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Presencial em Salvador</Link></span>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { level: "A1", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
-              { level: "A2", title: "Autonomia básica", text: "Passado, planos e dia a dia." },
-              { level: "B1", title: "Conversação", text: "Opiniões, histórias e viagens." },
-              { level: "B2", title: "Confiança", text: "Argumentação e trabalho." },
+              { level: "A1", name: "Básico", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
+              { level: "A2", name: "Básico", title: "Autonomia", text: "Passado, planos e dia a dia." },
+              { level: "B1", name: "Intermediário", title: "Conversação", text: "Opiniões, histórias e viagens." },
+              { level: "B2", name: "Intermediário", title: "Confiança", text: "Argumentação e trabalho." },
             ].map((item) => (
               <article key={item.level} className="surface-card bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white">
-                <p className="text-3xl font-black text-primary dark:text-brand-300">{item.level}</p>
+                <p className="text-3xl font-black text-primary dark:text-brand-300">{item.name}</p>
+                <p className="mt-1 text-base font-bold text-muted-foreground">CEFR {item.level}</p>
                 <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
                 <p className="mt-1 text-base leading-6 text-muted-foreground">{item.text}</p>
               </article>

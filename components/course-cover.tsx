@@ -13,6 +13,7 @@ export function CourseCover({
   format: string;
   category?: string | null;
 }) {
+  const levelName = level.startsWith("A") ? "Básico" : level.startsWith("B") ? "Intermediário" : level.startsWith("C") ? "Avançado" : level;
   return (
     <div
       role="img"
@@ -32,7 +33,7 @@ export function CourseCover({
       </svg>
       <div className="relative z-10 flex w-full flex-col p-4">
         <div className="flex items-start justify-between gap-3">
-          <span className="rounded-md bg-white px-2.5 py-1 text-base font-black leading-none text-[#0B1F3A]">{level}</span>
+          <span className="rounded-md bg-white px-2.5 py-1 leading-none text-[#0B1F3A]"><span className="block text-base font-black">{levelName}</span><span className="mt-0.5 block text-base font-bold text-[#595959]">CEFR {level}</span></span>
           <span className="rounded-md bg-[#B5121B] px-2.5 py-1 text-base font-black leading-none text-white">AP</span>
         </div>
         <p className="mt-3 line-clamp-2 max-w-[15rem] text-lg font-black italic leading-tight text-white">{title}</p>
