@@ -6,6 +6,7 @@ vi.mock("@/lib/admin-auth", () => ({
 }));
 vi.mock("@/lib/course-access", () => ({ getTeacherManagedCourseIds: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { select: vi.fn() } }));
+vi.mock("@/lib/lifecycle-archive", () => ({ getArchivedIds: vi.fn(async () => new Set()) }));
 
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { getTeacherManagedCourseIds } from "@/lib/course-access";
