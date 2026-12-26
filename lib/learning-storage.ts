@@ -27,6 +27,12 @@ function getSupabaseAdmin() {
   });
 }
 
+/**
+ * Garante o bucket e CONFERE a visibilidade a cada uso (fail-closed):
+ * bucket privado existente como público recusa operar — vale para todos
+ * os privados, inclusive signed-certificates (antes fora da checagem).
+ * Depois de criar, reconfere a flag antes de gravar/assinar qualquer coisa.
+ */
 async function ensureBucket(
   bucket: string,
   options: {
@@ -37,13 +43,16 @@ async function ensureBucket(
 ) {
   const supabase = getSupabaseAdmin();
   const { data, error: getBucketError } = await supabase.storage.getBucket(bucket);
-  if (getBucketError && getBucketError.status !== 404) throw getBucketError;
+  if (getBucketError && getBucketError.status !== 404 && !/bucket not found/i.test(getBucketError.message)) {
+    throw getBucketError;
+  }
   if (data) {
-    if (bucket === LEARNING_AUDIO_BUCKET && data.public) {
-      throw new Error("O armazenamento de áudios precisa ser privado antes de ser utilizado.");
-    }
-    if (bucket === CERTIFICATE_BUCKET && data.public) {
-      throw new Error("O armazenamento de certificados precisa ser privado antes de ser utilizado.");
+    if (data.public !== options.public) {
+      throw new Error(
+        options.public
+          ? `O armazenamento ${bucket} não está com a visibilidade esperada.`
+          : `O armazenamento ${bucket} precisa ser privado antes de ser utilizado.`
+      );
     }
     return supabase;
   }
@@ -55,15 +64,9 @@ async function ensureBucket(
       : undefined,
   });
   if (error && !/already exists|duplicate/i.test(error.message)) throw error;
-  if (bucket === LEARNING_AUDIO_BUCKET || bucket === CERTIFICATE_BUCKET) {
-    const { data: createdBucket, error: bucketError } = await supabase.storage.getBucket(bucket);
-    if (bucketError || !createdBucket || createdBucket.public) {
-      throw new Error(
-        bucket === LEARNING_AUDIO_BUCKET
-          ? "Não foi possível confirmar a privacidade do armazenamento de áudios."
-          : "Não foi possível confirmar a privacidade do armazenamento de certificados."
-      );
-    }
+  const { data: createdBucket, error: bucketError } = await supabase.storage.getBucket(bucket);
+  if (bucketError || !createdBucket || createdBucket.public !== options.public) {
+    throw new Error(`Não foi possível confirmar a privacidade/visibilidade do armazenamento ${bucket}.`);
   }
   return supabase;
 }

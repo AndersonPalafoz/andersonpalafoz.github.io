@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gt, ilike, isNull, or } from "drizzle-orm";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
 import { displayGrantReason, escapeIlikeTerm, MANUAL_ACCESS_REASON_MAX, manualAccessSource } from "@/lib/manual-access";
+import { readLimitedJsonObject } from "@/lib/api-body";
 import { isCourseFree } from "@/lib/course-pricing";
 import {
   adminAuditLogs,
@@ -119,10 +120,11 @@ export async function POST(request: NextRequest) {
     const admin = await requireSuperAdminUser();
     if (!admin) return NextResponse.json({ error: "Acesso restrito ao super administrador." }, { status: 403 });
 
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== "object") {
-      return NextResponse.json({ error: "Dados da liberação inválidos." }, { status: 400 });
+    const parsedBody = await readLimitedJsonObject(request, 8192, { invalid: "Dados da liberação inválidos." });
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
     }
+    const body = parsedBody.value;
     const userId = Number(body.userId);
     const courseId = body.courseId ? Number(body.courseId) : null;
     const materialId = body.materialId ? Number(body.materialId) : null;

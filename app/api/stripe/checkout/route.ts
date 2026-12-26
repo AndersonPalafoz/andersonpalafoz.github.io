@@ -32,6 +32,7 @@ import {
   validateCartShape,
   type CheckoutIdempotencyItem,
 } from "@/lib/stripe-checkout-guardrails";
+import { readLimitedJsonObject } from "@/lib/api-body";
 
 /**
  * Usuário com privilégio para turmas externas: mesma regra da matrícula
@@ -67,7 +68,9 @@ export async function POST(request: NextRequest) {
     if (!auth) return NextResponse.json({ error: "Acesso restrito a contas aprovadas." }, { status: 403 });
     const { session, user } = auth;
     if (!(await allowLimitedRequest("checkout-user", String(user.id), 15))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
-    const body = await request.json();
+    const parsedBody = await readLimitedJsonObject(request, 32 * 1024);
+    if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status, headers: { "Cache-Control": "no-store" } });
+    const body = parsedBody.value;
     // P0 CDC/LGPD: nenhum checkout nasce sem aceite expresso dos
     // termos/privacidade e declaração de maioridade ou de responsável
     // legal pelo menor. O aceite é gravado nos metadados da sessão

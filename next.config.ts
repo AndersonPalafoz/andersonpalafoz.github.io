@@ -63,12 +63,17 @@ const nextConfig: NextConfig = {
           // login/pagamento (allow-popups mantém o fluxo atual).
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           {
-            // Efetiva (24/12/2026): mesmas diretivas do período Report-Only.
-            // 'unsafe-inline' fica: scripts inline do Next (RSC/tema/JSON-LD),
-            // janelas de impressão e style={{}} do React dependem dele; nonce
-            // exigiria layout dinâmico (custo no A14/cache) — etapa futura.
-            // Sem 'unsafe-eval' em produção. img/media/connect https: ficam até
-            // a coleta da Report-Only estrita provar a allowlist fechada.
+            // Efetiva endurecida (Lote 6, 26/12/2026): Stripe.js e Google
+            // Fonts não carregam no cliente (checkout é redirect, fonte é
+            // local) e toda chamada fetch do cliente é same-origin
+            // (/api/*, inclusive dicionário) — script/style/font/connect/
+            // frame fechados no que é usado. 'unsafe-inline' fica: scripts
+            // inline do Next (RSC/tema/JSON-LD), janelas de impressão e
+            // style={{}} do React dependem dele; nonce exigiria layout
+            // dinâmico (custo no A14/cache) — etapa futura. Sem
+            // 'unsafe-eval' em produção. img/media https: ficam: imagem e
+            // mídia editorial externa (blog/aula) têm host aberto por
+            // desenho; fechar exige allowlist de conteúdo, não só CSP.
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
@@ -76,13 +81,13 @@ const nextConfig: NextConfig = {
               "object-src 'none'",
               "frame-ancestors 'self'",
               "form-action 'self' https://checkout.stripe.com",
-              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://js.stripe.com`,
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+              "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https:",
               "media-src 'self' blob: https:",
-              "font-src 'self' data: https://fonts.gstatic.com",
-              "connect-src 'self' https:",
-              "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.youtube.com https://www.youtube-nocookie.com",
+              "font-src 'self' data:",
+              `connect-src 'self'${process.env.NODE_ENV === "development" ? " ws:" : ""}`,
+              "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
               "worker-src 'self' blob:",
               "manifest-src 'self'",
               "report-uri /api/csp-report",

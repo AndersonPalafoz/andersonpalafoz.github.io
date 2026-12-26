@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readLimitedJsonObject, stringField } from "./api-body";
+import { readLimitedFormData, readLimitedJsonObject, readLimitedText, stringField } from "./api-body";
 
 function jsonRequest(body: string, headers: Record<string, string> = {}) {
   return new Request("http://localhost/api/teste", {
@@ -73,8 +73,10 @@ describe("readLimitedJsonObject em fluxo (M7)", () => {
     const stream = new ReadableStream<Uint8Array>({
       pull(controller) {
         pulls += 1;
-        controller.enqueue(new TextEncoder().encode("a".repeat(512)));
-        if (pulls > 50) controller.close();
+        try {
+          controller.enqueue(new TextEncoder().encode("a".repeat(512)));
+          if (pulls > 50) controller.close();
+        } catch { /* fluxo cancelado pelo corte: pull tardio é esperado */ }
       },
     });
     const request = new Request("http://localhost/api/teste", {
@@ -87,5 +89,33 @@ describe("readLimitedJsonObject em fluxo (M7)", () => {
     const result = await readLimitedJsonObject(request, 1024);
     expect(result).toMatchObject({ ok: false, status: 413 });
     expect(pulls).toBeLessThan(10);
+  });
+});
+
+describe("readLimitedText/readLimitedFormData (Lote 4)", () => {
+  it("texto acima do teto é recusado em fluxo, dentro passa", async () => {
+    const ok = await readLimitedText(jsonRequest("relatório"), 1024);
+    expect(ok).toEqual({ ok: true, text: "relatório" });
+    const big = await readLimitedText(jsonRequest("a".repeat(2048)), 1024);
+    expect(big).toMatchObject({ ok: false, status: 413 });
+  });
+
+  it("multipart dentro do teto parseia; acima é recusado antes do parse", async () => {
+    const form = new FormData();
+    form.set("file", new File(["conteudo"], "foto.png", { type: "image/png" }));
+    form.set("context", "material");
+    const request = new Request("http://localhost/api/upload", { method: "POST", body: form });
+    const parsed = await readLimitedFormData(request, 1024 * 1024);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.formData.get("context")).toBe("material");
+      expect(parsed.formData.get("file")).toBeInstanceOf(File);
+    }
+
+    const bigForm = new FormData();
+    bigForm.set("file", new File([new Uint8Array(4096)], "foto.png", { type: "image/png" }));
+    const bigRequest = new Request("http://localhost/api/upload", { method: "POST", body: bigForm });
+    const refused = await readLimitedFormData(bigRequest, 1024);
+    expect(refused).toMatchObject({ ok: false, status: 413 });
   });
 });

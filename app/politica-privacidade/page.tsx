@@ -34,7 +34,7 @@ const sections: Section[] = [
     bullets: [
       "Dados de Identificação e contato: nome, nome social (se você informar), e-mail, telefone/WhatsApp, cidade/localização e uma breve bio, quando preenchidos no perfil. O telefone é usado para contato sobre aulas, horários e pagamentos, e não é exibido para outros alunos.",
       "Data de nascimento, somente quando ela for informada em cadastro, matrícula, ficha de turma ou importação de lista feita pela escola/professor. Ela serve para identificar o aluno, confirmar faixa etária e organizar turmas e certificados; se a data estiver errada ou não for mais necessária, você ou o responsável pode pedir correção ou exclusão.",
-      "Foto de perfil (avatar), se você enviar uma.",
+      "Foto de perfil (avatar), se você enviar uma. A foto é exibida para você, para o professor e para colegas nas áreas internas (por exemplo, fórum e comentários) e fica acessível por link direto de difícil adivinhação, sem senha: não envie foto que você não queira ver associada ao seu nome. Antes de guardar, removemos os metadados da imagem (EXIF), inclusive localização de foto de celular. Ao trocar ou remover a foto, o arquivo anterior é apagado do armazenamento.",
       "CPF, somente se você optar por preencher esse campo opcional do perfil. Ele aparece mascarado na tela, pode ser apagado por você a qualquer momento e não é exibido para outros alunos.",
       "Dados de acesso: se você entra com a conta Google, recebemos do Google o nome, o e-mail e a foto associados à conta, para identificar você; a sua senha do Google nunca é recebida por este site. Se você entra com e-mail e senha do próprio site, a senha fica guardada apenas de forma criptografada (hash), nunca em texto legível.",
       "Papel da conta (aluno, professor ou administração), situação de aprovação e datas de cadastro e de acesso, para segurança e controle de permissões.",
@@ -112,7 +112,7 @@ const sections: Section[] = [
     bullets: [
       "Vercel: hospedagem do site e métricas agregadas de páginas públicas (seção 10);",
       "Neon: banco de dados onde ficam conta, matrículas, progresso e registros acadêmicos;",
-      "Supabase: armazenamento privado de arquivos, como áudios de Speaking, certificados e foto de perfil;",
+      "Supabase: armazenamento de arquivos — áudios de Speaking e certificados em área privada com link temporário; foto de perfil e imagens educacionais acessíveis por link direto, como explicado na seção 2;",
       "Stripe: processamento de pagamentos por cartão e Pix no checkout (seção 5);",
       "Google: apenas se você escolher entrar com a conta Google, para autenticação; vídeos do YouTube só carregam ao seu toque (seção 11);",
       "serviço de envio de e-mail (Resend), somente quando o envio automático estiver ativo: nesse caso, ele recebe nome e e-mail do destinatário, o conteúdo da mensagem do próprio serviço (como avisos e entrega de material comprado) e os metadados técnicos de entrega. Com o envio automático inativo, nenhum dado é enviado ao Resend;",

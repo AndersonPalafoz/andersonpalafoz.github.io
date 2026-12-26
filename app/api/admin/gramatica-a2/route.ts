@@ -9,6 +9,8 @@ import {
   listCourseMediaObjects,
   uploadCourseMedia,
 } from "@/lib/course-media-storage";
+import { readLimitedFormData, readLimitedJsonObject } from "@/lib/api-body";
+import { COURSE_MEDIA_MAX_BYTES } from "@/lib/course-media-storage";
 import catalog from "@/lib/gramatica-a2-conteudo.json";
 import registry from "@/lib/gramatica-a2-registro-midia.json";
 import {
@@ -281,7 +283,9 @@ export async function POST(request: NextRequest) {
   const contentType = request.headers.get("content-type") || "";
   try {
     if (contentType.includes("multipart/form-data")) {
-      const form = await request.formData();
+      const parsedForm = await readLimitedFormData(request, COURSE_MEDIA_MAX_BYTES + 512 * 1024);
+      if (!parsedForm.ok) return NextResponse.json({ error: parsedForm.error }, { status: parsedForm.status });
+      const form = parsedForm.formData;
       if (form.get("action") !== "upload-media") {
         return NextResponse.json({ error: "Ação inválida." }, { status: 400 });
       }
@@ -309,7 +313,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, uploaded });
     }
 
-    const body = (await request.json().catch(() => ({}))) as {
+    const parsedJson = await readLimitedJsonObject(request, 4096);
+    if (!parsedJson.ok) return NextResponse.json({ error: parsedJson.error }, { status: parsedJson.status });
+    const body = parsedJson.value as {
       action?: string;
       dryRun?: boolean;
       createMissingLessons?: boolean;

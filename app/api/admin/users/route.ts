@@ -12,6 +12,7 @@ import {
   getEmailVerifiedAtMap,
   isAccountEmailVerified,
 } from "@/lib/email-verification";
+import { bumpSessionVersion } from "@/lib/session-version";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -127,6 +128,26 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Administradores só podem gerenciar alunos e professores." }, { status: 403, headers: NO_STORE });
     }
 
+    if (body.action === "revoke-sessions") {
+      // Revogação administrativa: derruba todos os JWTs do usuário
+      // (token roubado/aparelho perdido) sem trocar a senha dele.
+      if (isProtectedAccount && !hasGlobalGovernance) {
+        return NextResponse.json({ error: "Somente o superadministrador pode revogar as sessões da conta principal." }, { status: 403, headers: NO_STORE });
+      }
+      const version = await bumpSessionVersion(userId);
+      if (!version) {
+        return NextResponse.json({ error: "Não foi possível revogar as sessões agora. Tente novamente." }, { status: 502, headers: NO_STORE });
+      }
+      await logAdminActivity({
+        adminEmail: session.user?.email ?? SUPER_ADMIN_EMAIL,
+        action: ADMIN_AUDIT_ACTIONS.REVOKE_SESSIONS,
+        targetName: targetUser.name,
+        targetEmail: targetUser.email,
+        details: "Sessões revogadas pela administração; novo login exigido em todos os aparelhos.",
+      });
+      return NextResponse.json({ message: "Sessões revogadas. O usuário precisará entrar novamente." }, { headers: NO_STORE });
+    }
+
     if (body.action === "restore") {
       if (isProtectedAccount) {
         return NextResponse.json({ error: "A conta principal não precisa de recuperação." }, { status: 400, headers: NO_STORE });
@@ -230,6 +251,15 @@ export async function PUT(request: NextRequest) {
       .where(eq(users.id, userId))
       .returning();
 
+    // Papel/status mudou: JWT antigo carrega claims velhas — derruba as
+    // sessões para o novo estado valer de imediato em todas as telas.
+    if (
+      (body.role !== undefined && body.role !== targetUser.role) ||
+      (body.approvalStatus !== undefined && body.approvalStatus !== targetUser.approvalStatus)
+    ) {
+      await bumpSessionVersion(userId);
+    }
+
     const auditEmail = session.user?.email ?? SUPER_ADMIN_EMAIL;
     if (body.role !== undefined && body.role !== targetUser.role) {
       await logAdminActivity({
@@ -324,6 +354,8 @@ export async function DELETE(request: NextRequest) {
       .set({ deletedAt: new Date(), updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
+
+    await bumpSessionVersion(userId);
 
     await logAdminActivity({
       adminEmail: session.user?.email ?? SUPER_ADMIN_EMAIL,

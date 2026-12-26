@@ -38,6 +38,14 @@ describe("token de download de material", () => {
     }
   });
 
+  it("escopo separa biblioteca e portal com o mesmo ID numérico", () => {
+    const portal = createMaterialDownloadToken(42, 7, AGORA, "portal");
+    expect(verifyMaterialDownloadToken(portal, 42, AGORA, "portal")).toMatchObject({ materialId: 42 });
+    expect(verifyMaterialDownloadToken(portal, 42, AGORA)).toBeNull();
+    const biblioteca = createMaterialDownloadToken(42, 7, AGORA);
+    expect(verifyMaterialDownloadToken(biblioteca, 42, AGORA, "portal")).toBeNull();
+  });
+
   it("caminho de download aponta para o proxy com token, sem URL crua", () => {
     const caminho = materialDownloadPath(42, 7);
     expect(caminho).toMatch(/^\/api\/materials\/42\/download\/file\?token=[\w-]+\.[\w-]+$/);

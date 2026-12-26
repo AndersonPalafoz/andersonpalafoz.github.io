@@ -136,7 +136,7 @@ describe("Admin users API", () => {
     expect(response.status).toBe(200);
     expect(chain.set).toHaveBeenCalledWith(expect.objectContaining({ approvalStatus: "approved" }));
     expect((await response.json()).user.approvalStatus).toBe("approved");
-    expect(mocks.insert).toHaveBeenCalledOnce();
+    expect(mocks.insert).toHaveBeenCalledTimes(2); // auditoria + bump de versão de sessão
   });
 
   it("restores a logically deleted account", async () => {
@@ -198,7 +198,7 @@ describe("Admin users API", () => {
     const response = await DELETE(new Request("http://localhost/api/admin/users?id=7", { method: "DELETE" }) as never);
     expect(response.status).toBe(200);
     expect(chain.set).toHaveBeenCalledWith(expect.objectContaining({ deletedAt: expect.any(Date) }));
-    expect(mocks.insert).toHaveBeenCalledOnce();
+    expect(mocks.insert).toHaveBeenCalledTimes(2); // auditoria + bump de versão de sessão
 
     mockAuthorizedTarget({ ...pendingUser, email: "palafozanderson@gmail.com" });
     const protectedResponse = await DELETE(new Request("http://localhost/api/admin/users?id=7", { method: "DELETE" }) as never);
