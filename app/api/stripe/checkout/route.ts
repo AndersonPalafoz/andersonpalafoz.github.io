@@ -197,6 +197,13 @@ export async function POST(request: NextRequest) {
       // cadastrado o material não é vendido: recusar com clareza em vez de
       // cobrar um valor inventado. O preço do Stripe é criado/reutilizado a
       // partir do valor cadastrado (`ensureMaterialPrice`).
+      // Material com preço mas sem arquivo não é entregável pelo site
+      // (ex.: pagos da vitrine importados para o banco, cuja entrega é
+      // pelo WhatsApp/e-mail): recusar a venda avulsa em vez de cobrar
+      // sem entregar. Vincular o arquivo libera a venda.
+      if (!material.fileUrl) {
+        return NextResponse.json({ error: "Este material ainda não está disponível para compra pelo site. Peça pelo WhatsApp." }, { status: 422 });
+      }
       const amountInCents = materialPriceInCents(material);
       if (!Number.isFinite(amountInCents) || amountInCents < 50) {
         return NextResponse.json({ error: "Este material ainda não tem preço definido para venda avulsa." }, { status: 422 });
