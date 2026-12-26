@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { activities, users } from "@/drizzle/schema";
+import { activities, courseOfferStudents, userActivityProgress, users } from "@/drizzle/schema";
 import { canManageCourse, requireTeacherOrAdmin, type AdminAuthSession } from "@/lib/admin-auth";
 import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
 import { sanitizeTaskAttachments, sanitizeTaskMetadata, sanitizeTaskSubtasks, type TaskMetadata } from "@/lib/task-metadata";
@@ -22,6 +22,8 @@ function serializeActivity(activity: any) {
     subtasks: metadata.subtasks ?? null,
     attachments: metadata.attachments ?? null,
     order: metadata.order ?? null,
+    assignedStudentIds: metadata.assignedStudentIds ?? [],
+    assignedStudentId: metadata.assignedStudentIds?.[0] ?? null,
   };
 }
 
@@ -80,7 +82,8 @@ export async function GET(request: NextRequest) {
         with: { course: true },
         orderBy: [desc(activities.createdAt)],
       });
-      return NextResponse.json({ activities: scoped.map(serializeActivity), context: { offerId: access.context.offerId, classId: access.context.classId, courseId: access.context.courseId } });
+      const studentRows = access.context.offerId ? await db.select({ id: users.id, name: users.name, email: users.email }).from(courseOfferStudents).innerJoin(users, eq(courseOfferStudents.userId, users.id)).where(eq(courseOfferStudents.offerId, access.context.offerId)) : [];
+      return NextResponse.json({ activities: scoped.map(serializeActivity), students: studentRows, context: { offerId: access.context.offerId, classId: access.context.classId, courseId: access.context.courseId } });
     }
 
     if (session.user.role === "admin" || session.user.role === "super_admin") {
@@ -133,14 +136,28 @@ export async function POST(request: NextRequest) {
     if (context?.courseId && suppliedCourseId && context.courseId !== suppliedCourseId) return NextResponse.json({ error: "O curso não corresponde ao contexto acadêmico." }, { status: 409 });
     if (!context && !(await authorizeCourseFallback(session, courseId))) return NextResponse.json({ error: "Você não tem acesso a este curso." }, { status: 403 });
 
+    const assignedStudentId = normalizeAcademicId(body.assignedStudentId);
+    if (body.assignedStudentId !== undefined && body.assignedStudentId !== null && body.assignedStudentId !== "" && !assignedStudentId) return NextResponse.json({ error: "Aluno destinatário inválido." }, { status: 400 });
+    if (assignedStudentId) {
+      if (!context?.offerId) return NextResponse.json({ error: "Para atribuir a um aluno específico, selecione a turma/oferta dele." }, { status: 400 });
+      const [enrolled] = await db.select({ userId: courseOfferStudents.userId }).from(courseOfferStudents).where(and(eq(courseOfferStudents.offerId, context.offerId), eq(courseOfferStudents.userId, assignedStudentId)));
+      if (!enrolled) return NextResponse.json({ error: "O aluno destinatário não pertence a esta turma." }, { status: 403 });
+    }
     const metadata: TaskMetadata = {
+      ...(assignedStudentId ? { assignedStudentIds: [assignedStudentId] } : {}),
       ...(typeof body.tag === "string" && body.tag.trim() ? { tag: body.tag.trim() } : {}),
       status: "pending",
       ...(Array.isArray(body.subtasks) ? { subtasks: sanitizeTaskSubtasks(body.subtasks) } : {}),
       ...(Array.isArray(body.attachments) ? { attachments: sanitizeTaskAttachments(body.attachments) } : {}),
       ...(body.order !== undefined && Number.isFinite(Number(body.order)) ? { order: Math.max(0, Math.trunc(Number(body.order))) } : {}),
     };
-    const [newActivity] = await db.insert(activities).values({ title, description: body.description ? sanitizeAssessmentHtml(String(body.description).trim()) : null, courseId, offerId: context?.offerId ?? null, type: type as any, dueDate, metadata }).returning();
+    const newActivity = await db.transaction(async (tx) => {
+      const [created] = await tx.insert(activities).values({ title, description: body.description ? sanitizeAssessmentHtml(String(body.description).trim()) : null, courseId, offerId: context?.offerId ?? null, type: type as any, dueDate, metadata }).returning();
+      if (assignedStudentId) {
+        await tx.insert(userActivityProgress).values({ userId: assignedStudentId, activityId: created.id, status: "pending", score: null });
+      }
+      return created;
+    });
     return NextResponse.json({ success: true, activity: serializeActivity(newActivity), context: context ? { offerId: context.offerId, classId: context.classId, courseId: context.courseId } : null }, { status: 201 });
   } catch (error) {
     console.error("Erro ao criar tarefa:", error);
@@ -180,7 +197,19 @@ export async function PUT(request: NextRequest) {
     const access = await authorizeExistingActivity(session, existing, readContext(body));
     if (access.response) return access.response;
     const current = sanitizeTaskMetadata(existing.metadata);
-    const nextMetadata: TaskMetadata = { ...current, ...(body.tag !== undefined ? { tag: String(body.tag).trim() || undefined } : {}), ...(body.status !== undefined ? { status: body.status === "completed" ? "completed" : "pending" } : {}), ...(body.subtasks !== undefined ? { subtasks: sanitizeTaskSubtasks(body.subtasks) } : {}), ...(body.attachments !== undefined ? { attachments: sanitizeTaskAttachments(body.attachments) } : {}), ...(body.order !== undefined && Number.isFinite(Number(body.order)) ? { order: Math.max(0, Math.trunc(Number(body.order))) } : {}) };
+    let assignedStudentIds = current.assignedStudentIds;
+    if (body.assignedStudentId !== undefined) {
+      const nextAssignedId = normalizeAcademicId(body.assignedStudentId);
+      if (body.assignedStudentId !== null && body.assignedStudentId !== "" && !nextAssignedId) return NextResponse.json({ error: "Aluno destinatário inválido." }, { status: 400 });
+      if (nextAssignedId) {
+        if (!existing.offerId) return NextResponse.json({ error: "Para atribuir a um aluno específico, a tarefa precisa pertencer a uma turma/oferta." }, { status: 400 });
+        const [enrolled] = await db.select({ userId: courseOfferStudents.userId }).from(courseOfferStudents).where(and(eq(courseOfferStudents.offerId, existing.offerId), eq(courseOfferStudents.userId, nextAssignedId)));
+        if (!enrolled) return NextResponse.json({ error: "O aluno destinatário não pertence a esta turma." }, { status: 403 });
+      }
+      assignedStudentIds = nextAssignedId ? [nextAssignedId] : undefined;
+    }
+    const rawMetadata = existing.metadata && typeof existing.metadata === "object" && !Array.isArray(existing.metadata) ? existing.metadata as Record<string, unknown> : {};
+    const nextMetadata: TaskMetadata = { ...rawMetadata, ...current, ...(assignedStudentIds ? { assignedStudentIds } : { assignedStudentIds: undefined }), ...(body.tag !== undefined ? { tag: String(body.tag).trim() || undefined } : {}), ...(body.status !== undefined ? { status: body.status === "completed" ? "completed" : "pending" } : {}), ...(body.subtasks !== undefined ? { subtasks: sanitizeTaskSubtasks(body.subtasks) } : {}), ...(body.attachments !== undefined ? { attachments: sanitizeTaskAttachments(body.attachments) } : {}), ...(body.order !== undefined && Number.isFinite(Number(body.order)) ? { order: Math.max(0, Math.trunc(Number(body.order))) } : {}) };
     const nextTitle = body.title !== undefined ? String(body.title).trim() : undefined;
     if (nextTitle !== undefined && (!nextTitle || nextTitle.length > 255)) return NextResponse.json({ error: "Informe um título válido para a tarefa." }, { status: 400 });
     const allowedTypes = ["quiz", "exercise", "assignment", "speaking", "listening", "writing"];
@@ -188,6 +217,10 @@ export async function PUT(request: NextRequest) {
     const nextDueDate = body.dueDate === null || body.dueDate === "" ? null : body.dueDate !== undefined ? new Date(body.dueDate) : undefined;
     if (nextDueDate && Number.isNaN(nextDueDate.getTime())) return NextResponse.json({ error: "Data de vencimento inválida." }, { status: 400 });
     const [updated] = await db.update(activities).set({ title: nextTitle, description: body.description === undefined ? undefined : body.description === null ? null : sanitizeAssessmentHtml(String(body.description)), dueDate: nextDueDate, type: body.type || undefined, metadata: nextMetadata }).where(eq(activities.id, activityId)).returning();
+    if (assignedStudentIds?.length) {
+      const [existingProgress] = await db.select({ id: userActivityProgress.id }).from(userActivityProgress).where(and(eq(userActivityProgress.userId, assignedStudentIds[0]), eq(userActivityProgress.activityId, activityId)));
+      if (!existingProgress) await db.insert(userActivityProgress).values({ userId: assignedStudentIds[0], activityId, status: "pending", score: null });
+    }
     return NextResponse.json({ success: true, activity: serializeActivity(updated), context: access.context ? { offerId: access.context.offerId, classId: access.context.classId, courseId: access.context.courseId } : null });
   } catch (error) {
     console.error("Erro ao atualizar tarefa:", error);
