@@ -62,6 +62,7 @@ import { GET as getBlog } from "./blog/route";
 import { POST as postBlog } from "./blog/route";
 import { GET as getMaterials } from "./materials/route";
 import { DELETE as deleteMaterials } from "./materials/route";
+import { STATIC_ARTICLES } from "@/lib/blog-static-post";
 
 const adminSession = {
   user: {
@@ -132,7 +133,7 @@ describe("Admin content API contracts", () => {
       const body = await response.json();
 
       expect(response.status).toBe(200);
-      expect(body.posts).toHaveLength(2);
+      expect(body.posts).toHaveLength(STATIC_ARTICLES.length + 1);
       expect(body.posts).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ slug: "post-de-teste", source: "database" }),
@@ -171,8 +172,8 @@ describe("Admin content API contracts", () => {
       const body = await response.json();
 
       expect(response.status).toBe(200);
-      expect(body.posts).toHaveLength(1);
-      expect(body.posts[0]).toMatchObject({
+      expect(body.posts).toHaveLength(STATIC_ARTICLES.length);
+      expect(body.posts.find((post: { slug: string }) => post.slug === "past-simple-conte-sua-historia")).toMatchObject({
         title: "Past simple: conte sua história em inglês em 10 verbos",
         slug: "past-simple-conte-sua-historia",
         source: "static",
@@ -198,8 +199,8 @@ describe("Admin content API contracts", () => {
 
       const body = await (await getBlog()).json();
 
-      expect(body.posts).toHaveLength(1);
-      expect(body.posts[0]).toMatchObject({ id: 7, source: "database", isStaticSlug: true });
+      expect(body.posts).toHaveLength(STATIC_ARTICLES.length);
+      expect(body.posts.find((post: { slug: string }) => post.slug === "past-simple-conte-sua-historia")).toMatchObject({ id: 7, source: "database", isStaticSlug: true });
     });
 
     it("imports a static article preserving its publication date", async () => {

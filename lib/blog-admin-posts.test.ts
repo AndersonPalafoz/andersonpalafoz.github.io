@@ -4,7 +4,7 @@ import { STATIC_ARTICLES } from "./blog-static-post";
 
 // Fase 2B expandida: o admin do blog precisa enxergar banco + artigo
 // editorial estático, sem duplicar slug e sem mostrar excluído.
-const AGORA = new Date("2026-12-23T12:00:00.000Z");
+const AGORA = new Date("2026-12-28T12:00:00.000Z");
 const post = (over: Record<string, unknown> = {}) => ({
   id: 1,
   title: "Post do banco",
@@ -48,7 +48,7 @@ describe("mergeAdminBlogPosts", () => {
 
   it("ordena do mais recente para o mais antigo", () => {
     const posts = mergeAdminBlogPosts(
-      [post({ id: 5, slug: "antigo", published: new Date("2026-01-01T12:00:00.000Z") }), post({ id: 6, slug: "novo", published: new Date("2026-12-22T12:00:00.000Z") })],
+      [post({ id: 5, slug: "antigo", published: new Date("2026-01-01T12:00:00.000Z") }), post({ id: 6, slug: "novo", published: new Date("2026-12-27T12:00:00.000Z") })],
       AGORA,
     );
     expect(posts[0].slug).toBe("novo");

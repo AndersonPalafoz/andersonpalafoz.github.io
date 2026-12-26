@@ -95,4 +95,133 @@ E se você quer treinar falando, com correção na hora, [agende uma aula experi
     updatedAt: new Date("2026-12-23T12:00:00.000Z"),
     deletedAt: null,
   },
+  {
+    id: 20261226,
+    title: "Classroom commands: comandos de sala de aula em inglês",
+    slug: "classroom-commands-comandos-sala-de-aula-ingles",
+    content: `Classroom commands são os comandos de sala de aula em inglês: "open your book", "listen and repeat", "work in pairs" e as frases que você usa para pedir ajuda sem travar.
+
+Nas minhas aulas, a instrução vem em inglês desde o começo. Não é para dificultar. É porque entender "open your book" na hora, sem traduzir palavra por palavra, já é inglês funcionando. O aluno ouve, olha para o livro, abre na página certa e percebe que entendeu. Essa pequena vitória conta.
+
+![Balões de fala com os comandos "Open your book", "Listen and repeat", "Work in pairs" e "Can you repeat, please?" ao lado de um livro aberto](/imagens-aprendizagem/classroom-commands.svg)
+
+*Imagem de apoio: diagrama original de Anderson Palafoz, obra própria. Use os balões como cartões de memória: leia, fale em voz alta e faça a ação.*
+
+## Para começar a aula
+
+O professor costuma abrir a aula com frases curtas. Você não precisa responder com um discurso; muitas vezes, só fazer a ação já mostra que entendeu.
+
+| Em inglês | O que você faz |
+|---|---|
+| **Good morning, everyone.** | Bom dia, pessoal. |
+| **Sit down, please.** | Sente-se, por favor. |
+| **Open your book to page ten.** | Abra o livro na página dez. |
+| **Look at the board.** | Olhe para o quadro. |
+| **Listen carefully.** | Escute com atenção. |
+| **Repeat after me.** | Repita depois de mim. |
+| **Read the question.** | Leia a pergunta. |
+| **Answer in English.** | Responda em inglês. |
+
+Repare em **page ten**. Em inglês, a gente diz "page ten", não "page number ten" na conversa comum. E **board** pode ser quadro branco, quadro-negro ou a tela compartilhada numa aula online. O contexto resolve.
+
+## Durante a atividade
+
+Quando a tarefa começa, os comandos ficam ainda mais práticos. Eles aparecem em curso de inglês, em treinamento no trabalho, numa reunião online e até num vídeo de exercícios em casa.
+
+| Em inglês | Uso no dia a dia |
+|---|---|
+| **Work in pairs.** | Trabalhe em dupla. |
+| **Work in groups of three.** | Trabalhe em grupos de três. |
+| **Ask your partner.** | Pergunte ao seu colega de dupla. |
+| **Take turns.** | Revezem. Um fala, depois o outro. |
+| **Write your answer.** | Escreva sua resposta. |
+| **Check your answers.** | Confira suas respostas. |
+| **You have five minutes.** | Você tem cinco minutos. |
+| **Time is up.** | O tempo acabou. |
+| **Hand in your homework.** | Entregue a tarefa de casa. |
+| **Raise your hand.** | Levante a mão. |
+
+**Take turns** merece atenção porque não é só comando de escola. Pai e mãe usam com criança, colegas usam para dividir uma tarefa e você pode usar num jogo: "Let's take turns." Vamos revezar.
+
+## Frases do aluno: pedir ajuda também é participar
+
+Muita gente acha que participar é só responder certo. Não é. Pedir repetição, confirmar uma palavra e dizer que ainda não terminou também mantém a conversa andando.
+
+- **Sorry, I don't understand.** Desculpe, não entendi.
+- **Can you repeat that, please?** Você pode repetir, por favor?
+- **Can you speak more slowly, please?** Você pode falar mais devagar, por favor?
+- **What does "partner" mean?** O que significa "partner"?
+- **How do you say "caderno" in English?** Como se diz "caderno" em inglês?
+- **Can I work with Ana?** Posso trabalhar com Ana?
+- **I finished.** Terminei.
+- **I'm not finished yet.** Ainda não terminei.
+- **Can I go to the bathroom?** Posso ir ao banheiro?
+
+Guarde **yet** em "I'm not finished yet". Ele carrega a ideia de "ainda" sem você precisar montar uma frase longa. É o tipo de palavra pequena que muda a conversa.
+
+## A gramática por trás do comando
+
+Classroom command usa o imperativo, a forma direta do verbo: **open**, **listen**, **write**, **check**. Não entra sujeito porque a pessoa que vai agir já está clara na situação.
+
+Para negar, entra **don't** antes do verbo:
+
+- **Don't open your book yet.** Ainda não abra o livro.
+- **Don't write now. Listen first.** Não escreva agora. Escute primeiro.
+
+**Please** suaviza. **Let's** convida o grupo inteiro, incluindo quem fala: **Let's check the answers.** Vamos conferir as respostas.
+
+Fora da sala, a mesma estrutura resolve muita coisa: "Click here", "Send me the file", "Wait a minute", "Call me later". Quem reconhece o imperativo para de procurar sujeito escondido em toda frase curta.
+
+## Inglês global: a mesma aula, palavras diferentes
+
+Inglês não pertence a um país só. Na sala de aula, você pode ouvir formas diferentes para a mesma coisa, e nenhuma delas precisa virar motivo de vergonha. O ponto é reconhecer, escolher uma forma com consistência e ser entendido.
+
+| Você pode ouvir | Também pode ouvir | O que significa |
+|---|---|---|
+| **hand in** your homework | **turn in** your homework | entregar a tarefa |
+| **rubber** | **eraser** | borracha |
+| **timetable** | **schedule** | horário, grade de horários |
+| **lesson** | **class** | aula |
+| **exercise book** | **notebook** | caderno de exercícios |
+| **mark** the homework | **grade** the homework | corrigir e dar nota |
+| **maths** | **math** | matemática |
+| **queue** | **line** | fila |
+| **toilet** | **bathroom / restroom** | banheiro |
+
+Algumas formas aparecem mais no Reino Unido, outras mais nos Estados Unidos, e muita gente mistura porque aprendeu com professores, vídeos e colegas de lugares diferentes. Isso é inglês global de verdade.
+
+E o seu inglês brasileiro entra nessa conversa com dignidade. Se você diz **"Teacher, can you repeat that, please?"** com sotaque brasileiro e a pessoa entende, a frase cumpriu o papel. Pronúncia boa, para mim, é pronúncia inteligível. Não é apagar de onde você veio.
+
+Um contraste útil: **"Can I go to the bathroom?"** funciona no dia a dia. **"May I go to the bathroom?"** soa mais formal e ainda aparece em escola. Entenda as duas; use a que combina com a situação.
+
+## Treine agora
+
+Escolha o comando certo para cada situação. Faça sem olhar as tabelas na primeira tentativa.
+
+1. O professor quer a turma em duplas: a) Work in pairs. b) Time is up.
+2. Você não entendeu a instrução: a) I finished. b) Sorry, I don't understand.
+3. A atividade acabou porque o prazo terminou: a) Time is up. b) Open your book.
+4. Você quer saber o significado de uma palavra: a) What does it mean? b) Raise your hand.
+5. A turma vai conferir as respostas junta: a) Don't listen. b) Let's check the answers.
+6. Você ainda está escrevendo: a) I'm not finished yet. b) Hand in your homework.
+
+**Gabarito:** 1. a · 2. b · 3. a · 4. a · 5. b · 6. a.
+
+Agora fale os seis comandos certos em voz alta, como se estivesse na aula. Depois troque um detalhe: página, tempo ou nome do colega. "Open your book to page twenty." "You have two minutes." "Can I work with Lucas?" É assim que a frase deixa de ser da lista e vira sua.
+
+## Leve para fora da sala
+
+Na próxima aula, reunião ou vídeo em inglês, preste atenção nos verbos curtos que mandam a ação acontecer: **open**, **listen**, **check**, **send**, **wait**. Eles são pequenos, mas organizam o dia.
+
+Se você está no **Inglês Básico 1 (A1)**, comece pelos comandos de abertura e pelas frases de ajuda. Se já está no **Básico 2 (A2)**, treine os contrastes e explique a instrução para um colega em inglês. Ensinar o comando é um jeito rápido de fixar.
+
+Quer praticar falando, com aula e material em inglês e apoio em português só quando ele ajuda? Veja os [cursos](/cursos), passe pelos [materiais](/materiais) ou [agende uma aula experimental](/aula-experimental). Quer ser meu aluno? Fale comigo.`,
+    category: "Inglês do dia a dia",
+    level: "Básico 1 (A1)",
+    readingTime: 6,
+    published: new Date("2026-12-26T17:58:00.000Z"),
+    createdAt: new Date("2026-12-26T17:58:00.000Z"),
+    updatedAt: new Date("2026-12-26T17:58:00.000Z"),
+    deletedAt: null,
+  },
 ];
