@@ -19,6 +19,8 @@ import {
   parseSessionFields,
 } from "@/lib/avaliacoes-chamada";
 import { decodeAttendanceFromStorage, encodeAttendanceForStorage } from "@/lib/attendance-storage";
+import { getExcusedAttendancePolicies } from "@/lib/attendance-policy-server";
+import { DEFAULT_EXCUSED_ATTENDANCE_POLICY } from "@/lib/attendance-rule";
 
 const MAX_ATTENDANCE_BULK = 200;
 
@@ -91,7 +93,18 @@ export async function GET(request: NextRequest) {
       .where(offerScope ? inArray(classSessions.offerId, offerScope) : undefined)
       .orderBy(asc(classSessions.scheduledAt), asc(users.name));
 
-    return NextResponse.json({ records: rows.map((row) => decodeAttendanceFromStorage(row)) });
+    const [offerPolicies, coursePolicies] = await Promise.all([
+      getExcusedAttendancePolicies("offer", rows.map((row) => row.offerId)),
+      getExcusedAttendancePolicies("course", rows.map((row) => row.courseId)),
+    ]);
+    return NextResponse.json({
+      records: rows.map((row) => ({
+        ...decodeAttendanceFromStorage(row),
+        excusedPolicy: (row.offerId ? offerPolicies.get(row.offerId) : undefined)
+          ?? (row.courseId ? coursePolicies.get(row.courseId) : undefined)
+          ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY,
+      })),
+    });
   } catch (error) {
     console.error("Erro ao carregar chamada:", error);
     return NextResponse.json({ error: "Não foi possível carregar a frequência." }, { status: 500 });

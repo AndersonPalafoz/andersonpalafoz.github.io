@@ -35,7 +35,7 @@ function monthLabel(key: string) {
     .replace(" de ", " ");
 }
 
-export function buildAcademicTimeline(grades: AcademicGradePoint[], attendance: AcademicAttendancePoint[]): AcademicTimelinePoint[] {
+export function buildAcademicTimeline(grades: AcademicGradePoint[], attendance: AcademicAttendancePoint[], excusedPolicy?: unknown): AcademicTimelinePoint[] {
   const seriesMap = new Map<string, { grades: number[]; statuses: string[] }>();
   for (const row of grades) {
     const key = monthKey(row.occurredAt);
@@ -53,7 +53,7 @@ export function buildAcademicTimeline(grades: AcademicGradePoint[], attendance: 
   }
 
   return Array.from(seriesMap.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => {
-    const rates = countAttendanceStatuses(value.statuses);
+    const rates = countAttendanceStatuses(value.statuses, excusedPolicy);
     return {
       month: monthLabel(key),
       monthKey: key,
@@ -61,7 +61,7 @@ export function buildAcademicTimeline(grades: AcademicGradePoint[], attendance: 
       gradeCount: value.grades.length,
       attendanceRate: rates.attendancePercent === null ? null : Math.round(rates.attendancePercent),
       attendancePresent: rates.present + rates.late,
-      attendanceTotal: rates.total,
+      attendanceTotal: rates.countedTotal,
     };
   });
 }

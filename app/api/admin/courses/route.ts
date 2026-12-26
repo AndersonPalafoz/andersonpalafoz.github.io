@@ -12,6 +12,8 @@ import { describeCourseDeletionImpact, getCourseDeletionImpact } from "@/lib/cou
 import { db } from "@/lib/db";
 import { adminActivityLogs, courseOffers, courses } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
+import { EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE, getExcusedAttendancePolicies, getExcusedAttendancePolicy, setExcusedAttendancePolicy } from "@/lib/attendance-policy-server";
+import { DEFAULT_EXCUSED_ATTENDANCE_POLICY } from "@/lib/attendance-rule";
 
 const coursePayloadSchema = z.object({
   title: z.string().trim().min(1, "O título do curso é obrigatório.").max(255),
@@ -36,6 +38,7 @@ const coursePayloadSchema = z.object({
   durationValue: z.number().int().positive().max(9999).optional().nullable(),
   durationUnit: z.string().trim().max(24).optional().nullable(),
   maxAbsencePercent: z.number().int().min(0).max(100).optional(),
+  excusedAttendancePolicy: z.enum(["absence", "neutral"]).optional(),
   hasUnits: z.boolean().optional(),
   unitCount: z.number().int().min(1).max(100).optional().nullable(),
   gradingScope: z.enum(["course", "unit"]).optional(),
@@ -136,10 +139,12 @@ export async function GET(request: NextRequest) {
       ? allCourses.filter((course) => managedCourseIds.has(course.id))
       : allCourses;
     const assignments = await loadContextAssignments();
+    const policies = await getExcusedAttendancePolicies("course", courses.map((course) => course.id));
     return NextResponse.json(courses.map((course) => {
       const visible = isGlobal ? course : stripSensitiveCourseFields(course as unknown as Record<string, unknown>);
       return {
         ...visible,
+        excusedAttendancePolicy: policies.get(course.id) ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY,
         contextId: explicitContextId(assignments, ["course", course.id]),
         suggestedContextId: classifyCourseContext({
           courseTitle: course.title,
@@ -170,7 +175,7 @@ export async function POST(request: NextRequest) {
     const payload = parsePayload(rawBody);
     if (payload.error || !payload.data) return NextResponse.json({ error: payload.error || "Os dados do curso são inválidos.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
 
-    const { contextId, ...courseData } = payload.data;
+    const { contextId, excusedAttendancePolicy, ...courseData } = payload.data;
     const isProfessor = admin.user.role === "professor";
     if (!isProfessor && (courseData.isFree !== undefined || courseData.price !== undefined)) {
       const contradiction = priceFreeContradiction(courseData.isFree ?? true, courseData.price ?? 0);
@@ -232,8 +237,13 @@ export async function POST(request: NextRequest) {
         if (!offer) throw new Error("Oferta do professor não criada.");
         return { course, offer };
       });
+      if (excusedAttendancePolicy !== undefined) {
+        const savedCourse = await setExcusedAttendancePolicy("course", created.course.id, excusedAttendancePolicy);
+        const savedOffer = await setExcusedAttendancePolicy("offer", created.offer.id, excusedAttendancePolicy);
+        if (!savedCourse.saved || !savedOffer.saved) return NextResponse.json({ error: `Curso criado, mas a regra da justificada não foi gravada. ${EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE}`, code: "EXCUSED_POLICY_SAVE_FAILED" }, { status: 503 });
+      }
       return NextResponse.json(
-        [{ ...stripSensitiveCourseFields(created.course as unknown as Record<string, unknown>), contextId: null, offerId: created.offer.id, offerStatus: created.offer.status }],
+        [{ ...stripSensitiveCourseFields(created.course as unknown as Record<string, unknown>), excusedAttendancePolicy: excusedAttendancePolicy ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY, contextId: null, offerId: created.offer.id, offerStatus: created.offer.status }],
         { status: 201 },
       );
     }
@@ -242,7 +252,11 @@ export async function POST(request: NextRequest) {
     if (contextId !== undefined) {
       await setContextAssignment({ entityType: "course", entityId: course[0].id, contextId: contextId ?? null, updatedBy: admin.user.id ?? null });
     }
-    return NextResponse.json([{ ...course[0], contextId: contextId ?? null }], { status: 201 });
+    if (excusedAttendancePolicy !== undefined) {
+      const saved = await setExcusedAttendancePolicy("course", course[0].id, excusedAttendancePolicy);
+      if (!saved.saved) return NextResponse.json({ error: `Curso criado, mas a regra da justificada não foi gravada. ${EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE}`, code: "EXCUSED_POLICY_SAVE_FAILED" }, { status: 503 });
+    }
+    return NextResponse.json([{ ...course[0], excusedAttendancePolicy: excusedAttendancePolicy ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY, contextId: contextId ?? null }], { status: 201 });
   } catch (error) {
     console.error("Error creating course:", error);
     return NextResponse.json({ error: "Não foi possível criar o curso.", code: "COURSE_CREATE_FAILED" }, { status: 500 });
@@ -280,7 +294,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Professores só podem gerenciar seus próprios cursos.", code: "COURSE_FORBIDDEN" }, { status: 403 });
     }
 
-    const { contextId, ...courseData } = payload.data;
+    const { contextId, excusedAttendancePolicy, ...courseData } = payload.data;
     const isProfessor = admin.user.role === "professor";
     if (isProfessor) {
       // Professor nunca troca o instrutor nem define preço/contexto/redirect
@@ -344,7 +358,13 @@ export async function PUT(request: NextRequest) {
         );
       }
     }
-    return NextResponse.json([{ ...(isProfessor ? stripSensitiveCourseFields(course[0] as unknown as Record<string, unknown>) : course[0]), contextId: isProfessor ? null : contextId ?? null }]);
+    let savedPolicy = await getExcusedAttendancePolicy("course", id);
+    if (excusedAttendancePolicy !== undefined) {
+      const saved = await setExcusedAttendancePolicy("course", id, excusedAttendancePolicy);
+      if (!saved.saved) return NextResponse.json({ error: saved.reason === "migration-pending" ? EXCUSED_POLICY_MIGRATION_PENDING_MESSAGE : "Curso salvo, mas a regra da justificada não foi gravada.", code: "EXCUSED_POLICY_SAVE_FAILED" }, { status: 503 });
+      savedPolicy = excusedAttendancePolicy;
+    }
+    return NextResponse.json([{ ...(isProfessor ? stripSensitiveCourseFields(course[0] as unknown as Record<string, unknown>) : course[0]), excusedAttendancePolicy: savedPolicy, contextId: isProfessor ? null : contextId ?? null }]);
   } catch (error) {
     console.error("Error updating course:", error);
     return NextResponse.json({ error: "Não foi possível atualizar o curso.", code: "COURSE_UPDATE_FAILED" }, { status: 500 });
