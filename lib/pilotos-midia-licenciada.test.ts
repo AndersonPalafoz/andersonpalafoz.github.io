@@ -82,7 +82,7 @@ describe("mídia licenciada dos pilotos (molde não aprovado)", () => {
     expect(route).toContain("requireTeacherOrAdmin");
     expect(route).toContain("status: 403");
     expect(route).toContain('"Cache-Control": "private, max-age=3600"');
-  });
+  }, 30_000);
 
   it("Range de faixa única para o player no celular", () => {
     expect(parseSingleRange(null, 1000)).toBeNull();

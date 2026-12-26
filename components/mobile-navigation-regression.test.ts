@@ -36,7 +36,7 @@ describe("navegação em smartphones", () => {
     const styles = read("app/globals.css");
 
     expect(adminPage).toContain("quickActionGroups");
-    expect(adminPage).toContain("md:grid-cols-3");
+    expect(adminPage).toContain("lg:grid-cols-3");
     expect(adminPage).toContain("min-h-14 min-w-0 items-center gap-3");
     expect(styles).toContain(".admin-dashboard-hero {");
     expect(styles).toContain("grid-template-columns: minmax(0, 1fr);");
