@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import { attendanceStatusLabel, buildAttendanceCsv } from "@/lib/attendance-export";
 import { filterAttendanceRecords } from "@/lib/attendance-filters";
 import { buildBulkAttendancePayload } from "@/lib/attendance-bulk";
-import { ATTENDANCE_RULE_LABEL, countAttendanceStatuses } from "@/lib/attendance-rule";
+import { attendanceRuleLabel, countAttendanceByPolicy, type ExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 interface AttendanceRecord {
   attendanceId: number;
@@ -27,6 +27,7 @@ interface AttendanceRecord {
   studentEmail: string | null;
   status: string;
   notes: string | null;
+  excusedPolicy?: ExcusedAttendancePolicy;
 }
 
 function escapeHtml(value: string | null) {
@@ -89,7 +90,7 @@ export default function AdminChamadaPage() {
 
   const visibleRecords = useMemo(() => filterAttendanceRecords(records, { status: statusFilter, courseTitle: courseFilter, startDate, endDate }), [records, statusFilter, courseFilter, startDate, endDate]);
 
-  const attendanceRates = countAttendanceStatuses(visibleRecords.map((record) => record.status));
+  const attendanceRates = countAttendanceByPolicy(visibleRecords);
   const presentCount = attendanceRates.present + attendanceRates.late;
   const attendanceRate = attendanceRates.attendancePercent === null ? 0 : Math.round(attendanceRates.attendancePercent);
 
@@ -176,7 +177,7 @@ export default function AdminChamadaPage() {
 
   return (
     <div className="min-h-screen bg-background pb-12">
-      <header className="border-b border-border bg-card text-card-foreground"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Link href="/admin" className="mb-3 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} /> Painel administrativo</Link><h1 className="text-3xl font-black tracking-tight text-foreground">Chamada e frequência</h1><p className="mt-2 text-base text-muted-foreground">Filtre por turma, status e período antes de exportar o relatório oficial. {ATTENDANCE_RULE_LABEL}</p></div></header>
+      <header className="border-b border-border bg-card text-card-foreground"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Link href="/admin" className="mb-3 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} /> Painel administrativo</Link><h1 className="text-3xl font-black tracking-tight text-foreground">Chamada e frequência</h1><p className="mt-2 text-base text-muted-foreground">Filtre por turma, status e período antes de exportar o relatório oficial. {attendanceRates.policies.length > 1 ? "Frequência: presente e atrasado contam como presença; a justificada segue a regra de cada turma (conta como falta ou neutra)." : attendanceRuleLabel(attendanceRates.excusedPolicy)}</p></div></header>
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3"><div className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm"><p className="text-base font-bold uppercase text-muted-foreground">Registros no recorte</p><p className="mt-2 text-3xl font-black">{visibleRecords.length}</p></div><div className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm"><p className="text-base font-bold uppercase text-muted-foreground">Presentes</p><p className="mt-2 text-3xl font-black text-success-700">{presentCount}</p></div><div className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-sm"><p className="text-base font-bold uppercase text-muted-foreground">Taxa no recorte</p><p className="mt-2 text-3xl font-black text-primary">{attendanceRate}%</p></div></section>
 

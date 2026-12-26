@@ -13,6 +13,8 @@ import { COURSE_PURPOSE_OPTIONS, ESP_AREAS, getEspAreaLabel, validateCoursePurpo
 import { useModalA11y } from "@/components/use-modal-a11y";
 import type { CourseOffer } from "@/lib/course-offer-types";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ExcusedPolicySelect } from "@/components/excused-policy-select";
+import type { ExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 interface Course {
   id: number;
@@ -38,6 +40,7 @@ interface Course {
   startDate?: string | null;
   endDate?: string | null;
   maxAbsencePercent?: number | null;
+  excusedAttendancePolicy?: ExcusedAttendancePolicy;
   externalRedirectUrl?: string | null;
   syncModality?: SyncModality;
   hasUnits?: boolean;
@@ -107,6 +110,7 @@ export default function AdminCursos() {
     startDate: "",
     endDate: "",
     maxAbsencePercent: 25,
+    excusedAttendancePolicy: "absence" as ExcusedAttendancePolicy,
     hasUnits: false,
     unitCount: 1,
     gradingScope: "course" as "course" | "unit",
@@ -373,6 +377,7 @@ export default function AdminCursos() {
       startDate: course.startDate || "",
       endDate: course.endDate || "",
       maxAbsencePercent: course.maxAbsencePercent ?? 25,
+      excusedAttendancePolicy: course.excusedAttendancePolicy ?? "absence",
       hasUnits: Boolean(course.hasUnits),
       unitCount: course.unitCount ?? 1,
       gradingScope: course.gradingScope === "unit" ? "unit" : "course",
@@ -510,6 +515,7 @@ export default function AdminCursos() {
           startDate: "",
           endDate: "",
           maxAbsencePercent: 25,
+          excusedAttendancePolicy: "absence" as ExcusedAttendancePolicy,
           hasUnits: false,
           unitCount: 1,
           gradingScope: "course" as "course" | "unit",
@@ -600,6 +606,7 @@ export default function AdminCursos() {
                 startDate: "",
                 endDate: "",
                 maxAbsencePercent: 25,
+                excusedAttendancePolicy: "absence" as ExcusedAttendancePolicy,
                 hasUnits: false,
                 unitCount: 1,
                 gradingScope: "course" as "course" | "unit",
@@ -985,6 +992,7 @@ export default function AdminCursos() {
                   />
                   <p className="text-xs text-muted-foreground mt-1">Acima deste percentual, o aluno reprova por frequência.</p>
                 </div>
+                <ExcusedPolicySelect value={formData.excusedAttendancePolicy} onChange={(value) => { if (value !== "inherit") setFormData({ ...formData, excusedAttendancePolicy: value }); }} label="Falta justificada neste curso" />
                 <div className="md:col-span-2 rounded-lg border border-primary/25 bg-primary/5 p-4 dark:border-brand-900/50 dark:bg-brand-950/20">
                   <label className="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={formData.hasUnits} onChange={(e) => setFormData({ ...formData, hasUnits: e.target.checked, gradingScope: e.target.checked ? formData.gradingScope : "course" })} /> Dividir este curso em unidades</label>
                   {formData.hasUnits && <div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="text-xs font-bold">Quantidade de unidades<input type="number" min={1} max={100} value={formData.unitCount} onChange={(e) => setFormData({ ...formData, unitCount: Math.max(1, Number(e.target.value) || 1) })} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-card p-2" /></label><label className="text-xs font-bold">Critério<select value={formData.gradingScope} onChange={(e) => setFormData({ ...formData, gradingScope: e.target.value as "course" | "unit" })} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-card p-2"><option value="course">Média do curso todo</option><option value="unit">Média de cada unidade</option></select></label><label className="text-xs font-bold">Média mínima<select value={formData.passingAverage} onChange={(e) => setFormData({ ...formData, passingAverage: Number(e.target.value) })} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-card p-2"><option value={5}>5,0</option><option value={6}>6,0</option><option value={7}>7,0</option></select></label><label className="text-xs font-bold sm:col-span-3">Médias por unidade (opcional)<input type="text" placeholder='Ex.: {"1":5,"2":6,"3":7}' value={formData.unitPassingAverages || ""} onChange={(e) => setFormData({ ...formData, unitPassingAverages: e.target.value || null })} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-card p-2" /></label></div>}

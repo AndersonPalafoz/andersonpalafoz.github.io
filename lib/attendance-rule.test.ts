@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceRates, countAttendanceStatuses, normalizeAttendanceStatus } from "@/lib/attendance-rule";
+import { attendanceRates, attendanceRuleLabel, countAttendanceByPolicy, countAttendanceStatuses, normalizeAttendanceStatus, normalizeExcusedAttendancePolicy } from "@/lib/attendance-rule";
 import { summarizeAttendance } from "@/lib/student-record";
 import { summarizeStudentAttendance } from "@/lib/external-academic-summary";
 import { calculateAcademicOutcome } from "@/lib/academic-grading";
@@ -18,6 +18,67 @@ describe("regra única de frequência", () => {
     const rates = countAttendanceStatuses(["excused", "justificado"]);
     expect(rates.attendancePercent).toBe(0);
     expect(rates.absencePercent).toBe(100);
+  });
+
+  it("neutra: justificada sai do denominador e não pune", () => {
+    const rates = countAttendanceStatuses(["present", "late", "absent", "excused", "justified"], "neutral");
+    expect(rates.total).toBe(5);
+    expect(rates.countedTotal).toBe(3);
+    expect(rates.attendancePercent).toBe(66.7);
+    expect(rates.absencePercent).toBe(33.3);
+    expect(rates.excusedPolicy).toBe("neutral");
+  });
+
+  it("só justificadas neutras: sem percentual, nunca 0% nem reprovação", () => {
+    const rates = countAttendanceStatuses(["excused", "justificado"], "neutral");
+    expect(rates.countedTotal).toBe(0);
+    expect(rates.attendancePercent).toBeNull();
+    expect(rates.absencePercent).toBeNull();
+  });
+
+  it("padrão claro é absence; valor inválido cai no padrão", () => {
+    expect(normalizeExcusedAttendancePolicy(undefined)).toBe("absence");
+    expect(normalizeExcusedAttendancePolicy("qualquer")).toBe("absence");
+    expect(normalizeExcusedAttendancePolicy("neutral")).toBe("neutral");
+    expect(attendanceRuleLabel()).toContain("conta como falta");
+    expect(attendanceRuleLabel("neutral")).toContain("sai do cálculo");
+  });
+
+  it("relatório misto respeita a política de cada turma", () => {
+    const rates = countAttendanceByPolicy([
+      { status: "present", excusedPolicy: "neutral" },
+      { status: "excused", excusedPolicy: "neutral" },
+      { status: "excused", excusedPolicy: "absence" },
+      { status: "absent", excusedPolicy: "absence" },
+    ]);
+    expect(rates.total).toBe(4);
+    expect(rates.countedTotal).toBe(3);
+    expect(rates.attendancePercent).toBe(33.3);
+    expect(rates.absencePercent).toBe(66.7);
+    expect(rates.policies.sort()).toEqual(["absence", "neutral"]);
+  });
+
+  it("ficha, externa e boletim neutros dão o mesmo percentual", () => {
+    const entries = [
+      { date: "2026-12-01", status: "present" as const },
+      { date: "2026-12-08", status: "absent" as const },
+      { date: "2026-12-15", status: "late" as const },
+      { date: "2026-12-22", status: "excused" as const },
+    ];
+    expect(summarizeAttendance(entries, "neutral").percent).toBe(66.7);
+    const external = summarizeStudentAttendance(
+      entries.map((entry) => ({ date: entry.date, attendanceData: JSON.stringify({ "10": entry.status }) })),
+      10, null, null, "neutral",
+    );
+    expect(external.attendanceRate).toBe(66.7);
+    expect(external.absenceRate).toBe(33.3);
+    expect(external.countedClasses).toBe(3);
+    const outcome = calculateAcademicOutcome({
+      grades: [{ score: 9 }],
+      attendance: { present: 1, late: 1, absent: 1, excused: 1, total: 4, maxAbsencePercent: 25, excusedPolicy: "neutral" },
+    });
+    expect(outcome.attendanceRate).toBe(66.7);
+    expect(outcome.absencePercent).toBe(33.3);
   });
 
   it("normaliza os status das três trilhas e pt-BR", () => {
