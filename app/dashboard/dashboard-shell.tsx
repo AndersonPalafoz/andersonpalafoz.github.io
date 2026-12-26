@@ -162,6 +162,7 @@ const superadminNavItems: NavigationItem[] = [
   { href: "/admin/atividades", label: "Histórico de atividades", icon: CheckSquare },
   { href: "/admin/matriculas", label: "Matrículas", icon: ClipboardCheck },
   { href: "/admin/liberacao-acesso", label: "Liberação de acesso", icon: Shield },
+  { href: "/admin/gramatica-a2", label: "Gramática A2 (mídia)", mobileLabel: "Gramática A2", icon: Library },
 ];
 
 // Mesmo recorte da navbar pública (F9): logado também alcança Planos e

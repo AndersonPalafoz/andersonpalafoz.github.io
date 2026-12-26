@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgePercent, CheckSquare, ClipboardCheck, FileText, Shield, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgePercent, CheckSquare, ClipboardCheck, FileText, Library, Shield, ShieldCheck } from "lucide-react";
 
 const superadminTools = [
   { href: "/admin/cupons", label: "Stripe e cupons", detail: "Descontos, campanhas e controles financeiros.", icon: BadgePercent },
@@ -9,6 +9,7 @@ const superadminTools = [
   { href: "/admin/atividades", label: "Atividades", detail: "Histórico de aprovações, papéis e exclusões de contas.", icon: CheckSquare },
   { href: "/admin/matriculas", label: "Matrículas", detail: "Vínculo de alunos aos cursos internos.", icon: ClipboardCheck },
   { href: "/admin/liberacao-acesso", label: "Liberação de acesso", detail: "Cortesia em curso ou material pago, com justificativa.", icon: Shield },
+  { href: "/admin/gramatica-a2", label: "Gramática A2 (mídia)", detail: "Enviar o ZIP dos 60 arquivos, conferir 60/60 e aplicar no curso.", icon: Library },
 ];
 
 export function SuperadminControlCenter() {

@@ -79,13 +79,23 @@ function getSupabaseAdmin() {
 }
 
 /**
+ * O Supabase nem sempre responde 404 para bucket inexistente: em produção
+ * (25/12/2026) getBucket devolveu "Bucket not found" com outro status e a
+ * rota abortava antes de criar o bucket. Tratar a mensagem como ausência.
+ */
+export function isBucketNotFoundError(error: { status?: number; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return error.status === 404 || /bucket not found/i.test(error.message ?? "");
+}
+
+/**
  * Garante o bucket privado. Se ele já existir PÚBLICO, recusa usar:
  * mídia paga e gabarito não podem ficar em bucket público.
  */
 async function ensurePrivateBucket() {
   const supabase = getSupabaseAdmin();
   const { data, error: getError } = await supabase.storage.getBucket(COURSE_MEDIA_BUCKET);
-  if (getError && getError.status !== 404) throw getError;
+  if (getError && !isBucketNotFoundError(getError)) throw getError;
   if (data) {
     if (data.public) {
       throw new Error("O bucket course-media precisa ser privado antes de ser utilizado.");
