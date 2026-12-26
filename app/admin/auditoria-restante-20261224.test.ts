@@ -71,9 +71,10 @@ describe("auditoria restante Admin/Stripe/UX (24/12/2026)", () => {
     }
   });
 
-  it("Stripe: customer_creation sempre, capa do produto preservada", () => {
+  it("Stripe: Customer estável persistido (Lote 3), capa do produto preservada", () => {
     const checkout = read("app/api/stripe/checkout/route.ts");
-    expect(checkout.match(/customer_creation: "always"/g)).toHaveLength(3);
+    expect(checkout).not.toContain("customer_creation");
+    expect(checkout.match(/customer: stripeCustomerId/g)).toHaveLength(3);
     const stripe = read("lib/stripe.ts");
     expect(stripe).toContain("if (product.images?.length) return;");
   });

@@ -44,8 +44,8 @@ describe("Stripe checkout and fulfillment for course types 1 and 2", () => {
 
     // Falha assíncrona é registrada e respondida sem fulfillment.
     const failedBlock = webhookSource.slice(
-      webhookSource.indexOf("checkout.session.async_payment_failed"),
-      webhookSource.indexOf("checkout.session.async_payment_succeeded"),
+      webhookSource.indexOf('event.type === "checkout.session.async_payment_failed"'),
+      webhookSource.indexOf('event.type === "checkout.session.completed"'),
     );
     expect(failedBlock).toContain("acesso não concedido");
     expect(failedBlock).not.toContain("fulfillCoursePurchase");
