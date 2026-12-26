@@ -331,7 +331,7 @@ export default function UsuariosPage() {
             <div className="empty-state px-6 py-16"><UserRound size={32} className="mx-auto text-muted-foreground dark:text-muted-foreground" /><p className="mt-3 font-semibold text-foreground dark:text-foreground">{error && users.length === 0 ? "Não foi possível carregar as pessoas" : "Nenhum usuário encontrado"}</p><p className="mt-1 text-base text-muted-foreground dark:text-muted-foreground">{error && users.length === 0 ? "Isso não quer dizer que não haja contas cadastradas." : "Ajuste os filtros ou aguarde novos cadastros."}</p>{error && users.length === 0 && <Button type="button" onClick={() => void fetchUsers()} className="mt-4 min-h-11 bg-primary text-white hover:bg-[#8F0E15]">Tentar novamente</Button>}</div>
           ) : (
             <>
-              <div className="divide-y divide-border dark:divide-border xl:hidden">
+              <div className="divide-y divide-border dark:divide-border 2xl:hidden">
                 {paginatedUsers.map((user) => {
                   const isPrincipal = isSuperadminAccount({ email: user.email, role: user.role });
                   const isBusy = busyId === user.id;
@@ -375,7 +375,7 @@ export default function UsuariosPage() {
                   );
                 })}
               </div>
-              <div className="hidden overflow-x-auto xl:block" tabIndex={0} role="region" aria-label="Tabela de usuários (role para o lado se precisar)">
+              <div className="hidden overflow-x-auto 2xl:block" tabIndex={0} role="region" aria-label="Tabela de usuários (role para o lado se precisar)">
                 <table className="data-table w-full min-w-[60rem] table-fixed text-left">
                   <colgroup><col className="w-[25%]" /><col className="w-[12%]" /><col className="w-[16%]" /><col className="w-[8%]" /><col className="w-[10%]" /><col className="w-[9%]" /><col className="w-[20%]" /></colgroup>
                 <thead className="bg-muted/60 dark:bg-card/60 text-xs uppercase tracking-wide text-muted-foreground dark:text-muted-foreground"><tr><th className="px-3 py-4 font-semibold">Usuário</th><th className="px-3 py-4 font-semibold">Papel</th><th className="px-3 py-4 font-semibold">Professor Responsável</th><th className="px-3 py-4 font-semibold">Ofertas</th><th className="px-3 py-4 font-semibold">Acesso</th><th className="px-3 py-4 font-semibold">Cadastro</th><th className="px-3 py-4 text-right font-semibold">Ações</th></tr></thead>

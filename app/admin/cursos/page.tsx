@@ -1138,14 +1138,14 @@ export default function AdminCursos() {
                 </div>
               </details>
             </div>
-            <div className="hidden grid-cols-1 gap-3 sm:grid sm:grid-cols-[minmax(0,1fr)_160px_160px_160px]">
+            <div className="hidden grid-cols-1 gap-3 sm:grid sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_repeat(4,minmax(150px,180px))]">
               <label className="relative block"><span className="sr-only">Buscar cursos</span><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} aria-hidden="true" /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar por título, categoria ou professor" className="h-11 w-full rounded-lg border border-border bg-background pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
               <label><span className="sr-only">Filtrar por nível</span><select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os níveis</option><option value="A1">Básico · A1</option><option value="A2">Básico · A2</option><option value="B1">Intermediário · B1</option><option value="B2">Intermediário · B2</option><option value="C1">Avançado · C1</option><option value="C2">Avançado · C2</option></select></label>
               <label><span className="sr-only">Filtrar por tipo de curso</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todos os tipos</option>{COURSE_TYPE_OPTIONS.map((opt) => <option key={opt.id} value={opt.id}>{opt.id}. {opt.label}</option>)}</select></label>
               <label><span className="sr-only">Filtrar por modalidade</span><select value={modalityFilter} onChange={(event) => setModalityFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as modalidades</option><option value="none">Sem encontros síncronos</option><option value="online_individual">Online individual</option><option value="online_group">Online em grupo</option><option value="presencial">Presencial</option></select></label>
                   <label><span className="sr-only">Filtrar por finalidade</span><select value={purposeFilter} onChange={(event) => setPurposeFilter(event.target.value)} className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none focus:border-primary"><option value="all">Todas as finalidades</option><option value="tradicional">Inglês Tradicional</option><option value="fins_especificos">Fins Específicos</option><option value="nao_classificado">Não classificado</option></select></label>
             </div>
-            {(searchTerm || levelFilter !== "all" || typeFilter !== "all" || modalityFilter !== "all") && (
+            {(searchTerm || levelFilter !== "all" || typeFilter !== "all" || modalityFilter !== "all" || purposeFilter !== "all") && (
               <div className="flex items-center justify-between pt-2">
                 <p className="text-xs text-muted-foreground font-medium">Exibindo resultados filtrados na listagem administrativa.</p>
                 <button
@@ -1155,6 +1155,7 @@ export default function AdminCursos() {
                     setLevelFilter("all");
                     setTypeFilter("all");
                     setModalityFilter("all");
+                    setPurposeFilter("all");
                   }}
                   className="inline-flex min-h-11 items-center text-xs font-bold text-primary hover:underline"
                 >

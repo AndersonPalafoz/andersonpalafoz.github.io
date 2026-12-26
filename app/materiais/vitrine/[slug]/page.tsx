@@ -130,7 +130,7 @@ export default async function MaterialVitrinePage({
             </>
           ) : (
             <a
-              href={material.href}
+              href={`/api/materiais-vitrine/${material.slug}/download`}
               download
               aria-label={`Baixar grátis: ${material.titulo} (PDF${material.tamanhoArquivo ? `, ${material.tamanhoArquivo}` : ""})`}
               className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2 sm:w-auto"

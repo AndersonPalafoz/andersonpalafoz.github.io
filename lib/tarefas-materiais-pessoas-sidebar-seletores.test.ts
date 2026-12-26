@@ -42,10 +42,10 @@ describe("tarefas/materiais/pessoas/sidebar/seletores", () => {
     expect(route).not.toContain("stripePriceId: material.stripePriceId");
   });
 
-  it("pessoas: cartões até xl, professor aprovado e erro diferente de vazio", () => {
+  it("pessoas: cartões até 2xl, professor aprovado e erro diferente de vazio", () => {
     const page = read("app/admin/usuarios/page.tsx");
     expect(page).toContain("xl:hidden");
-    expect(page).toContain("hidden overflow-x-auto xl:block");
+    expect(page).toContain("hidden overflow-x-auto 2xl:block");
     expect(page).toContain('u.approvalStatus === "approved"');
     expect(page).toContain("Não foi possível carregar as pessoas");
     expect(page).toContain("Professor atual (indisponível)");

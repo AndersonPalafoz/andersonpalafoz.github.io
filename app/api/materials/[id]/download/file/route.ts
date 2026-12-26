@@ -23,7 +23,8 @@ export async function GET(
     return NextResponse.json({ error: "Material inválido." }, { status: 400 });
   }
   const token = new URL(request.url).searchParams.get("token");
-  if (!verifyMaterialDownloadToken(token, materialId)) {
+  const tokenPayload = verifyMaterialDownloadToken(token, materialId);
+  if (!tokenPayload) {
     return NextResponse.json(
       { error: "Link de download expirado. Volte ao material e baixe novamente." },
       { status: 403 },
@@ -82,7 +83,7 @@ export async function GET(
   const headers = new Headers({
     "Content-Type": contentType,
     "Cache-Control": "private, no-store",
-    "Content-Disposition": `inline; filename="${material.title.replace(/[^\w.-]+/g, "_")}"`,
+    "Content-Disposition": `${tokenPayload.purpose === "preview" ? "inline" : "attachment"}; filename="${material.title.replace(/[^\w.-]+/g, "_").replace(/\.pdf$/i, "")}.pdf"`,
   });
   for (const name of ["content-length", "content-range", "accept-ranges"]) {
     const value = upstream.headers.get(name);

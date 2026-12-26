@@ -57,7 +57,7 @@ export function DownloadMaterialButton({ materialId }: { materialId: number }) {
         className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-base font-semibold text-white transition hover:bg-[#8F0E15] disabled:opacity-60 shadow-md shadow-primary/20 sm:w-auto"
       >
         <Download size={20} />
-        {loading ? "Verificando Acesso..." : "Fazer Download Protegido"}
+        {loading ? "Verificando acesso..." : "Baixar material"}
       </button>
 
       {errorMessage && (

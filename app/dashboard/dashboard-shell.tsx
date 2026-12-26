@@ -45,6 +45,7 @@ import {
 import { getEffectiveRole, roleLabel, isTeacherOrAdminRole } from "@/lib/role-capabilities";
 import { RolePreviewToolbar, useRolePreview } from "@/components/role-preview";
 import { NotificationBell } from "@/components/notification-bell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useModalA11y } from "@/components/use-modal-a11y";
 
 type NavigationItem = {
@@ -493,7 +494,7 @@ export default function DashboardLayout({
 
           <aside
             id="dashboard-mobile-navigation"
-            className={`dashboard-sidebar ${sidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full"} md:visible md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[92vw] shrink-0 flex-col overflow-x-clip shadow-sm transition-transform lg:w-80`}
+            className={`dashboard-sidebar ${sidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full"} md:visible md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[92vw] shrink-0 flex-col overflow-x-clip shadow-sm transition-transform md:w-64 xl:w-80`}
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-3 py-2">
           <Link href="/" onClick={() => setSidebarOpen(false)} className="flex min-w-0 flex-1 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" aria-label="Anderson Palafoz — voltar à página inicial">
@@ -600,7 +601,8 @@ export default function DashboardLayout({
             <p className="text-base font-black uppercase tracking-[0.04em] text-muted-foreground">Área protegida</p>
             <p className="truncate text-lg font-black text-foreground">{activeTitle}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
             <NotificationBell />
             <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-base font-bold text-muted-foreground transition hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-brand-300">
               <Home size={15} /> Ver site
@@ -610,6 +612,7 @@ export default function DashboardLayout({
         <header className="dashboard-topbar flex items-center justify-between gap-3 border-b border-border/70 px-3 py-2.5 text-card-foreground shadow-sm md:hidden">
           <div className="min-w-0"><p className="truncate text-base font-black text-foreground">{activeTitle}</p></div>
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle compact />
             <NotificationBell />
             <Link
               href="/"
@@ -627,7 +630,7 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        <main className="dashboard-content min-h-0 flex-1 overflow-visible p-3 pb-32 sm:p-6 sm:pb-28 md:overflow-y-auto lg:p-8 lg:pb-8">
+        <main className="dashboard-content min-h-0 flex-1 overflow-visible p-3 pb-32 sm:p-5 sm:pb-28 md:overflow-y-auto md:p-6 md:pb-8 xl:p-8">
           <div className="mx-auto min-w-0 max-w-7xl">{children}</div>
         </main>
       </div>

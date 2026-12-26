@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { materials, users } from "@/drizzle/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { hasMaterialAccess } from "@/lib/material-access";
 import { materialDownloadPath } from "@/lib/material-download-token";
 
@@ -46,13 +46,13 @@ export async function POST(
         return NextResponse.json({ error: "Arquivo ainda não disponível para este material." }, { status: 404 });
       }
       await db.update(materials)
-        .set({ downloads: (material.downloads || 0) + 1 })
+        .set({ downloads: sql`${materials.downloads} + 1` })
         .where(eq(materials.id, materialId));
       // Nunca devolve a URL crua do arquivo: token assinado de 5 minutos para
       // o proxy desta mesma rota, que busca o arquivo na origem.
       return NextResponse.json({
         success: true,
-        fileUrl: materialDownloadPath(material.id, user?.id ?? null),
+        fileUrl: materialDownloadPath(material.id, user?.id ?? null, "download"),
       });
     }
 

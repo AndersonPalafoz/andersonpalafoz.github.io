@@ -1803,3 +1803,37 @@ td a[href^="mailto:"] { overflow-wrap: anywhere; word-break: normal; }
 /* Tabela larga no celular: sombra na borda indica que rola de lado. */
 .overflow-x-auto { box-shadow: inset -18px 0 18px -18px rgba(11,31,58,.45); }
 .dark .overflow-x-auto { box-shadow: inset -18px 0 18px -18px rgba(0,0,0,.8); }
+
+
+/* Lotes visuais seguintes (26/12/2026): tema no painel, modais únicos,
+   homes sem duplicação, PC estreito, PDF e downloads zerados. */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+.dark ::selection { background: rgba(252, 165, 165, 0.32); color: #FFFFFF; }
+:focus-visible { outline: 3px solid rgba(18, 50, 94, 0.62); outline-offset: 2px; }
+.dark :focus-visible { outline-color: rgba(147, 197, 253, 0.82); }
+.modal-overlay {
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  overscroll-behavior: contain;
+}
+.modal-panel {
+  width: min(100%, calc(100vw - 1.5rem));
+  border-top: 4px solid #B5121B;
+  box-shadow: inset 4px 0 0 #0B1F3A, 0 24px 64px rgba(0,0,0,0.34);
+  scrollbar-gutter: stable;
+}
+.dark .modal-panel { box-shadow: inset 4px 0 0 #93C5FD, 0 24px 64px rgba(0,0,0,0.62); }
+.modal-panel :where(button, a) { min-height: 2.75rem; }
+.modal-panel :where(input, select, textarea) { max-width: 100%; font-size: 1rem; }
+@media (max-width: 639px) {
+  .modal-overlay { align-items: flex-end; padding-inline: 0.5rem; }
+  .modal-panel { max-height: calc(100dvh - 1rem); }
+}
+/* PC estreito/tablet: sidebar compacta já no shell; grade só abre quando há largura real. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .dashboard-content .metric-card { padding: 1rem; }
+  .dashboard-content h1 { font-size: clamp(2rem, 4vw, 2.5rem); }
+}
+@media (min-width: 1024px) {
+  .public-narrow-page { max-width: 72rem; }
+}

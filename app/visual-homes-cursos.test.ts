@@ -6,7 +6,7 @@ describe("visual homes e cursos (26/12/2026)", () => {
   it("professor sem metade vazia", () => {
     const s = read("app/professor/page.tsx");
     expect(s).not.toContain("xl:grid-cols-1");
-    expect(s).toContain("sm:grid-cols-3");
+    expect(s).toContain("min-[560px]:grid-cols-3");
   });
   it("admin sem selo duplicado e cartões iguais", () => {
     const s = read("app/admin/page.tsx");

@@ -32,6 +32,7 @@ export default function AdminCourseModulesPage({
   const [trashModules, setTrashModules] = useState<Module[]>([]);
   const [pendingModuleAction, setPendingModuleAction] = useState<{ module: Module; action: "trash" | "restore" | "permanent"; impactMessage?: string } | null>(null);
   const [deletingModule, setDeletingModule] = useState(false);
+  const moduleActionRef = useModalA11y(Boolean(pendingModuleAction), () => { if (!deletingModule) setPendingModuleAction(null); });
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -293,8 +294,8 @@ export default function AdminCourseModulesPage({
         </section>
       </div>
       {pendingModuleAction && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingModule) setPendingModuleAction(null); }}>
-          <div role="alertdialog" aria-modal="true" aria-labelledby="module-delete-title" className="w-full max-w-lg rounded-t-2xl bg-card p-6 shadow-2xl sm:rounded-2xl">
+        <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingModule) setPendingModuleAction(null); }}>
+          <div ref={moduleActionRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="module-delete-title" className="modal-panel w-full max-w-lg rounded-lg bg-card p-6 text-card-foreground shadow-2xl outline-none">
             <h2 id="module-delete-title" className="text-xl font-black text-foreground">{pendingModuleAction.action === "trash" ? "Mover módulo para a lixeira?" : pendingModuleAction.action === "restore" ? "Restaurar módulo?" : "Excluir módulo definitivamente?"}</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">{pendingModuleAction.impactMessage || (pendingModuleAction.action === "trash" ? <>O módulo <strong className="text-foreground">{pendingModuleAction.module.title}</strong> e suas {pendingModuleAction.module.lessonCount ?? 0} aula(s) saem do curso. Quem está matriculado perde o acesso enquanto estiver na lixeira; progresso e anotações ficam guardados.</> : pendingModuleAction.action === "restore" ? <>O módulo <strong className="text-foreground">{pendingModuleAction.module.title}</strong> volta ao curso com suas aulas.</> : <>O módulo <strong className="text-foreground">{pendingModuleAction.module.title}</strong> e suas aulas serão apagados para sempre. Progresso ou anotações de aluno bloqueiam esta ação.</>)}</p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">

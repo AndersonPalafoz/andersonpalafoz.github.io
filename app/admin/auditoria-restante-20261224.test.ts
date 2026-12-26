@@ -52,18 +52,22 @@ describe("auditoria restante Admin/Stripe/UX (24/12/2026)", () => {
     }
   });
 
-  it("tabelas em cartão até lg (comércio, auditoria, relatórios, dashboard, professor)", () => {
+  it("tabelas em cartão até lg/xl (comércio, auditoria, relatórios, dashboard, professor)", () => {
     for (const file of [
       "components/admin-commerce-monitor.tsx",
       "app/admin/auditoria/page.tsx",
       "app/admin/relatorios/page.tsx",
-      "app/dashboard/page.tsx",
-      "app/professor/page.tsx",
     ]) {
       const source = read(file);
       expect(source, file).toContain("lg:hidden");
       expect(source, file).toContain("hidden overflow-x-auto lg:block");
       expect(source, file).not.toContain("hidden overflow-x-auto md:block");
+    }
+    // Dashboard/professor: tabela só no XL (PC estreito com sidebar não espreme).
+    for (const file of ["app/dashboard/page.tsx", "app/professor/page.tsx"]) {
+      const source = read(file);
+      expect(source, file).toContain("xl:hidden");
+      expect(source, file).toContain("hidden overflow-x-auto xl:block");
     }
   });
 

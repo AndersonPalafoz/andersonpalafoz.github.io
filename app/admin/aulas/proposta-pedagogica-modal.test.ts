@@ -12,12 +12,13 @@ describe("admin/aulas — proposta pedagógica em modal", () => {
   });
 
   it("editor é modal sobre a lista, não formulário no fim da página", () => {
-    expect(page).toContain('className="fixed inset-0 z-50 flex items-end justify-center bg-black/50');
+    expect(page).toContain('className="modal-overlay"');
+    expect(page).toContain('className="modal-panel w-full max-w-3xl');
     expect(page).toContain('role="dialog"');
     expect(page).toContain('aria-modal="true"');
     expect(page).toContain('aria-labelledby="pedagogy-editor-title"');
-    expect(page).toContain("max-h-[92dvh]");
-    expect(page).toContain("overflow-y-auto");
+    const globals = readFileSync(new URL("../../globals.css", import.meta.url), "utf8");
+    expect(globals).toContain(".modal-panel{max-width:100%;min-width:0;max-height:calc(100dvh - 2rem);overflow-x:auto;overflow-y:auto");
   });
 
   it("fecha com Esc e clique fora, sem fechar durante o salvamento", () => {

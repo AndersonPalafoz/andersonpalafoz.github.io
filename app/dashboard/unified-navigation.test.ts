@@ -50,7 +50,7 @@ describe("navegação lateral unificada", () => {
     expect(professorPage).toContain("Organize por área");
     expect(professorPage).toContain("Turmas externas");
     expect(adminPage).toContain("xl:grid-cols");
-    expect(professorPage).toContain("sm:grid-cols-3");
+    expect(professorPage).toContain("min-[560px]:grid-cols-3");
     expect(styles).toContain("@media (max-width: 420px)");
     expect(styles).toContain("grid-template-columns: minmax(0, 1fr)");
   });
@@ -59,7 +59,7 @@ describe("navegação lateral unificada", () => {
     expect(adminPage).toContain("admin-dashboard-hero");
     expect(adminPage).toContain("[overflow-wrap:anywhere]");
     expect(adminPage).toContain("quickActionGroups");
-    expect(adminPage).toContain("md:grid-cols-3");
+    expect(adminPage).toContain("lg:grid-cols-3");
     expect(shell).toContain('mobileLabel: "Admin"');
     expect(shell).toContain("item.mobileLabel || item.label");
     expect(styles).toContain(".admin-dashboard-hero h1");
