@@ -7,13 +7,13 @@ const source = (path: string) => readFileSync(join(process.cwd(), path), "utf8")
 describe("cupons privados do Stripe", () => {
   it("checkout sempre permite digitar o código no Stripe e nunca aceita código por API própria", () => {
     const checkout = source("app/api/stripe/checkout/route.ts");
-    expect(checkout.match(/allow_promotion_codes: true/g)).toHaveLength(2);
+    expect(checkout.match(/allow_promotion_codes: true/g)).toHaveLength(3);
     expect(checkout).not.toContain("couponCode");
     expect(checkout).not.toContain("discounts:");
     expect(checkout).not.toContain("allow_promotion_codes: false");
     // Subtotal esperado gravado para o webhook recalcular os totais.
-    expect(checkout.match(/expected_subtotal_cents: String\(subtotalCents\)/g)).toHaveLength(2);
-    expect(checkout.match(/expected_currency: "brl"/g)).toHaveLength(2);
+    expect(checkout.match(/expected_subtotal_cents: String\(subtotalCents\)/g)).toHaveLength(3);
+    expect(checkout.match(/expected_currency: "brl"/g)).toHaveLength(3);
   });
 
   it("webhook resolve promotion_code, exige cupom local e recalcula os totais antes de cumprir", () => {
