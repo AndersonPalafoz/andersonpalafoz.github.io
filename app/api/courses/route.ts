@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { asc, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses } from "@/drizzle/schema";
 import { isLearnerVisibleCourse } from "@/lib/course-visibility";
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const category = typeof body.category === "string" ? body.category.trim() : "";
     if (title.length < 3 || title.length > 255) return NextResponse.json({ error: "Informe um título de curso entre 3 e 255 caracteres." }, { status: 400 });
     if (!level || level.length > 50) return NextResponse.json({ error: "Informe o nível do curso." }, { status: 400 });
-    const course = await db.insert(courses).values({ title, level, description: description || null, category: category || null, instructor: session.user.name || session.user.email || "Anderson Palafoz", isFree: true, price: "0" }).returning({ id: courses.id, title: courses.title, level: courses.level });
+    const course = await db.insert(courses).values({ title, level, description: description || null, category: category || null, instructor: session.user.name || session.user.email || "Anderson Palafoz", isFree: true, price: "0", status: "draft" }).returning({ id: courses.id, title: courses.title, level: courses.level });
     return NextResponse.json({ course: course[0] }, { status: 201 });
   } catch (error) {
     console.error("Error creating course:", error);
@@ -61,6 +61,11 @@ export async function GET(request: NextRequest) {
         hasUnits: courses.hasUnits,
         unitCount: courses.unitCount,
         courseType: courses.courseType,
+        status: courses.status,
+        founderPrice: courses.founderPrice,
+        billingPeriod: courses.billingPeriod,
+        minStudents: courses.minStudents,
+        maxStudents: courses.maxStudents,
         syncModality: courses.syncModality,
         purpose: courses.purpose,
         espArea: courses.espArea,
@@ -70,7 +75,7 @@ export async function GET(request: NextRequest) {
         updatedAt: courses.updatedAt,
       })
       .from(courses)
-      .where(isNull(courses.deletedAt))
+      .where(and(isNull(courses.deletedAt), eq(courses.status, "published")))
       .orderBy(asc(courses.id))
       .limit(100);
     // Filtros da vitrine (Fase 5, só etiqueta): finalidade, área ESP e
