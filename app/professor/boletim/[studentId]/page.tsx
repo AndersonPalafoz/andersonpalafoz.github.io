@@ -29,6 +29,8 @@ interface EnrollmentItem {
     late: number;
     attendanceRate: number | null;
     absencePercent?: number;
+    excused?: number;
+    excusedPolicyLabel?: string;
     isAboveAbsenceLimit?: boolean;
   };
 }
@@ -198,7 +200,7 @@ export default function StudentReportPage() {
                       {enrol.grades.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma nota lançada nesta turma.</p> : <div className="space-y-2">{enrol.grades.map((grade) => <div key={grade.id} className="flex items-start justify-between gap-3 border-b border-border/70 pb-2 text-xs last:border-0 last:pb-0 dark:border-border"><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{grade.assessmentTitle}</p>{grade.feedback && <p className="mt-0.5 break-words text-muted-foreground">{grade.feedback}</p>}</div><span className="shrink-0 whitespace-nowrap font-black text-primary">{grade.score} / {grade.maxScore}</span></div>)}</div>}
                     </div>
                     <div className="rounded-lg border border-border bg-muted/60 p-4 dark:border-border dark:bg-muted/60 space-y-3">
-                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Frequência registrada</strong><span className="text-[10px] font-semibold text-muted-foreground">Limite máx. faltas: {enrol.maxAbsencePercent}%</span></div>
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><strong className="text-xs font-black uppercase tracking-wider text-foreground dark:text-foreground">Frequência registrada</strong><span className="text-base font-semibold text-muted-foreground">Limite máx. faltas: {enrol.maxAbsencePercent}%{enrol.attendanceSummary.excusedPolicyLabel ? ` · ${enrol.attendanceSummary.excusedPolicyLabel}` : ""}</span></div>
                       {enrol.attendance.length === 0 ? <p className="text-xs text-muted-foreground">Nenhuma presença registrada nesta turma.</p> : (
                         <>
                           <div className="grid grid-cols-1 gap-2 text-center text-[10px] sm:grid-cols-3">
