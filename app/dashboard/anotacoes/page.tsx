@@ -161,7 +161,7 @@ export default function NotesPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-5xl space-y-6 bg-muted/60 pb-12 text-foreground dark:bg-background dark:text-foreground">
+      <div className="mx-auto max-w-5xl space-y-6 bg-muted/60 pb-12 text-foreground dark:bg-background dark:text-foreground">
         <header className="flex flex-col justify-between gap-4 border-b border-border pb-6 dark:border-border sm:flex-row sm:items-end">
           <div>
             <p className="section-kicker">Estudo pessoal</p>
@@ -247,7 +247,7 @@ export default function NotesPage() {
             <ListPagination {...pagination} onPageChange={pagination.setPage} itemLabel="anotações" />
           </div>
         )}
-      </main>
+      </div>
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}

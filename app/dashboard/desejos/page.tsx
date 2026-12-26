@@ -82,7 +82,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 bg-muted/60 pb-12 font-sans text-foreground dark:bg-background dark:text-foreground">
+    <div className="mx-auto max-w-6xl space-y-8 bg-muted/60 pb-12 font-sans text-foreground dark:bg-background dark:text-foreground">
       <header className="border-b border-border pb-6 dark:border-border">
         <span className="section-kicker">Planejamento de estudos</span>
         <h1 className="mt-3 flex items-center gap-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground">
@@ -186,6 +186,6 @@ export default function WishlistPage() {
       )}
 
       <SavedMaterialsSection />
-    </main>
+    </div>
   );
 }

@@ -78,7 +78,7 @@ export default function CalendarioPage() {
   const events = payload?.eventos ?? [];
 
   return (
-    <main className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
+    <div className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <header className="flex flex-col gap-4 border-b border-border pb-6 dark:border-border sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="section-kicker">Área do aluno</span>
@@ -110,6 +110,6 @@ export default function CalendarioPage() {
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }

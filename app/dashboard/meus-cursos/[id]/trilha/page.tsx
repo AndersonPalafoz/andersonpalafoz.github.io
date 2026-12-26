@@ -14,7 +14,7 @@ export default async function StudentCourseTrailPage({
 }) {
   const courseId = Number((await params).id);
   return (
-    <main className="space-y-8">
+    <div className="space-y-8">
       <header className="dashboard-hero rounded-lg p-5 sm:p-8">
         <Link
           href="/dashboard/cursos"
@@ -37,6 +37,6 @@ export default async function StudentCourseTrailPage({
       ) : (
         <p className="surface-card p-5 text-base font-bold">Curso inválido.</p>
       )}
-    </main>
+    </div>
   );
 }

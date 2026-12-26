@@ -213,7 +213,7 @@ export default function AdminGramaticaA2Page() {
   const mediaComplete = Boolean(media && media.present === media.expected && !media.error);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 text-base">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 text-base">
       <h1 className="flex items-center gap-2 text-2xl font-bold">
         <ShieldCheck aria-hidden="true" /> Gramática Prática A2 — mídia e aplicação
       </h1>
@@ -390,6 +390,6 @@ export default function AdminGramaticaA2Page() {
           </ol>
         )}
       </section>
-    </main>
+    </div>
   );
 }

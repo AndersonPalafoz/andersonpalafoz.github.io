@@ -212,7 +212,7 @@ const sections: Section[] = [
 
 export default function PoliticaPrivacidadePage() {
   return (
-    <div className="min-h-screen bg-muted/60 px-4 py-16 text-foreground dark:bg-background sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 pb-16 pt-10 text-foreground dark:bg-background sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl space-y-10">
         <div>
           <Link href="/" className="mb-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline dark:text-brand-300">

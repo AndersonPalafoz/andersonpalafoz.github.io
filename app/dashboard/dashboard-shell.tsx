@@ -381,8 +381,12 @@ export default function DashboardLayout({
     return () => window.removeEventListener("hashchange", syncHash);
   }, [pathname]);
 
+  // A trilha de um curso (/dashboard/meus-cursos/<id>/trilha) pertence a
+  // "Meus cursos", não a "Turmas externas" (/dashboard/meus-cursos).
+  const isCourseTrailRoute = /^\/dashboard\/meus-cursos\/\d+\/trilha$/.test(pathname ?? "");
   const matchesRoute = (href: string, exact?: boolean) => {
     const [hrefPath, hrefHash] = href.split("#");
+    if (isCourseTrailRoute) return hrefPath === "/dashboard/cursos";
     if (hrefHash) return pathname === hrefPath && currentHash === `#${hrefHash}`;
     if (hrefPath === "/dashboard/perfil" && currentHash === "#medals-title") return false;
     return exact
@@ -428,7 +432,9 @@ export default function DashboardLayout({
     .filter((item) => matchesRoute(item.href, item.exact))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const isActive = (href: string) => href === activeHref;
-  const activeTitle = [...allNavItems, ...publicNavItems].find(item => isActive(item.href))?.label || "Minha Área";
+  const activeTitle = isCourseTrailRoute
+    ? "Trilha do curso"
+    : [...allNavItems, ...publicNavItems].find(item => isActive(item.href))?.label || "Minha Área";
   const shortRoleLabel = visibleRole === "superadmin" ? "Superadmin" : roleLabel(visibleRole);
   const roleBadgeColor = visibleRole === "superadmin" ? "bg-brand-600 text-white" : visibleRole === "admin" ? "bg-primary text-white" : visibleRole === "professor" ? "bg-warn-700 text-white" : "bg-success-600 text-white";
   const pickNav = (items: NavigationItem[], hrefs: string[]) =>

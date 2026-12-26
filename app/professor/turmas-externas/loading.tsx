@@ -2,7 +2,7 @@ import { Loader2 } from "lucide-react";
 
 export default function ExternalClassesLoading() {
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-10" aria-busy="true" aria-live="polite">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-10" aria-busy="true" aria-live="polite">
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex items-center gap-3 border-b border-border pb-6 dark:border-border">
           <div className="h-10 w-10 animate-pulse rounded-lg bg-muted dark:bg-muted" />
@@ -22,6 +22,6 @@ export default function ExternalClassesLoading() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

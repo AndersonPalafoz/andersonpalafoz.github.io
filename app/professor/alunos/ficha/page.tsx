@@ -99,17 +99,17 @@ export default function FichaUnicaAlunoPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground">
+      <div className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground">
         <p className="mx-auto flex max-w-5xl items-center gap-2 text-base" role="status" aria-busy="true">
           <Loader2 className="animate-spin" size={20} aria-hidden="true" /> Carregando ficha única do aluno…
         </p>
-      </main>
+      </div>
     );
   }
 
   if (error || !record) {
     return (
-      <main className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground">
+      <div className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground">
         <div className="mx-auto max-w-5xl space-y-4">
           <Link href="/professor/alunos/diretorio" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline">
             <ArrowLeft size={18} aria-hidden="true" /> Voltar ao diretório de alunos
@@ -118,7 +118,7 @@ export default function FichaUnicaAlunoPage() {
             {error || "Ficha não encontrada."}
           </p>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -126,7 +126,7 @@ export default function FichaUnicaAlunoPage() {
   const studentWhatsapp = whatsappUrlForPhone(record.phone);
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className={card}>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -637,6 +637,6 @@ export default function FichaUnicaAlunoPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

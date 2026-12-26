@@ -160,7 +160,7 @@ export default function ProfessorProgressSpeakingPage() {
     });
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
         <header className="dashboard-hero flex flex-col justify-between gap-4 rounded-lg p-5 sm:p-7 md:flex-row md:items-center">
           <div>
@@ -413,6 +413,6 @@ export default function ProfessorProgressSpeakingPage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

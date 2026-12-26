@@ -106,7 +106,7 @@ export default function ProfessorWritingPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
       <header>
         <h1 className="flex items-center gap-2 text-2xl font-black text-foreground">
           <PenLine size={24} aria-hidden /> Correções de Writing
@@ -213,6 +213,6 @@ export default function ProfessorWritingPage() {
           );
         })
       )}
-    </main>
+    </div>
   );
 }

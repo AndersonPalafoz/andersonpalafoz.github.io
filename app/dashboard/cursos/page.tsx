@@ -28,7 +28,7 @@ export default async function CursosPage() {
   );
 
   return (
-    <main className="space-y-8">
+    <div className="space-y-8">
       <header className="border-b border-border pb-6 dark:border-border">
         <span className="section-kicker">Seus cursos</span>
         <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground dark:text-foreground sm:text-4xl">Meus cursos</h1>
@@ -74,6 +74,6 @@ export default async function CursosPage() {
           })}
         </div>
       )}
-    </main>
+    </div>
   );
 }

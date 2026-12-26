@@ -23,7 +23,7 @@ export default async function ProfessorCoursesPage() {
   const courses = await getTeacherCourses(session.user.email ?? undefined);
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
         <header className="dashboard-hero rounded-lg p-5 sm:p-8">
           <Link href="/professor" className="mb-3 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
@@ -38,6 +38,6 @@ export default async function ProfessorCoursesPage() {
         </header>
         <TeacherCourseStudio initialCourses={courses.map((course) => ({ id: course.id, title: course.title, level: course.level, category: course.category, modules: course.modules ?? 0 }))} />
       </div>
-    </main>
+    </div>
   );
 }

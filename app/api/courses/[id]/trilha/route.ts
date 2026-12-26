@@ -8,7 +8,7 @@ import {
   MIGRATION_0094_GATE_MESSAGE,
   resolveTrailActor,
 } from "@/lib/course-trail-server";
-import { studentTrailProjection } from "@/lib/course-trail";
+import { studentTrailProjectionWithLessons } from "@/lib/course-trail";
 import { publicCoursePlanSummary, type CoursePlan } from "@/lib/course-layers";
 import {
   COURSE_PURPOSE_DEFINITIONS,
@@ -66,6 +66,15 @@ export async function GET(
 
   const rows = await loadTrailRows(courseId);
   const modality = deriveDisplayModality(course);
+  // Sessão pronta manda; curso sem sessão pronta (ex.: Gramática A2)
+  // mostra as aulas reais em vez de trilha vazia, com a mesma sanitização.
+  const trail = studentTrailProjectionWithLessons(
+    rows.sessions,
+    rows.lessons,
+    rows.materials,
+    rows.activities,
+    { role: "student", isEnrolled: true },
+  );
   return NextResponse.json(
     {
       course: {
@@ -83,10 +92,8 @@ export async function GET(
         planSummary: publicCoursePlanSummary((course.syllabus ?? null) as CoursePlan | null),
       },
       preview: preview || actor.kind === "teacher",
-      sessions: studentTrailProjection(rows.sessions, rows.materials, rows.activities, {
-        role: "student",
-        isEnrolled: true,
-      }),
+      source: trail.source,
+      sessions: trail.sessions,
     },
     { headers: { "Cache-Control": "private, no-store" } },
   );

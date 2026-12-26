@@ -82,7 +82,7 @@ export default function ConviteProfessorPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[70vh] w-full max-w-2xl items-center px-4 py-10">
+    <div className="mx-auto flex min-h-[70vh] w-full max-w-2xl items-center px-4 py-10">
       <section className="surface-card w-full space-y-5 p-6 sm:p-8" aria-labelledby="invite-title">
         <div>
           <p className="section-kicker">Convite de professor</p>
@@ -172,6 +172,6 @@ export default function ConviteProfessorPage() {
 
         {feedback && <p role="status" className="text-base font-semibold leading-7 text-foreground">{feedback}</p>}
       </section>
-    </main>
+    </div>
   );
 }

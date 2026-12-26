@@ -22,7 +22,7 @@ export default async function PerfilPage() {
   const role = roleLabel(getEffectiveRole({ email: dbUser?.email ?? session?.user?.email, role: (dbUser?.role ?? session?.user?.role) as never }));
 
   return (
-    <main className="min-w-0 space-y-5 pb-24 text-foreground">
+    <div className="min-w-0 space-y-5 pb-24 text-foreground">
       <header className="overflow-hidden rounded-2xl bg-[#0B1F3A] text-white shadow-sm">
         <div className="h-2 bg-[#B5121B]" aria-hidden="true" />
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-8">
@@ -65,6 +65,6 @@ export default async function PerfilPage() {
           </div>
         ) },
       ]} />
-    </main>
+    </div>
   );
 }

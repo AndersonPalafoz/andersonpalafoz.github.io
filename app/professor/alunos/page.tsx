@@ -112,7 +112,7 @@ export default function ProfessorAlunosPage() {
       : "Revise solicitações de acesso de alunos com conta. Alunos externos sem conta são gerenciados dentro de uma oferta acadêmica.";
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="rounded-lg border border-border bg-white p-6 shadow-sm dark:border-border dark:bg-card sm:p-8">
           <Link href="/professor" className="mb-4 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Voltar ao painel do professor</Link>
@@ -173,6 +173,6 @@ export default function ProfessorAlunosPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 
 export default function ExternalClassesError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="min-h-screen bg-muted/60 dark:bg-background px-4 py-12 text-foreground dark:text-foreground">
+    <div className="min-h-screen bg-muted/60 dark:bg-background px-4 py-12 text-foreground dark:text-foreground">
       <section role="alert" aria-live="assertive" className="mx-auto flex max-w-xl flex-col items-center rounded-lg border border-primary/25 bg-white p-8 text-center shadow-sm dark:border-primary/30 dark:bg-card sm:p-10">
         <div className="rounded-lg bg-primary/10 p-3 text-primary dark:bg-brand-950/60 dark:text-brand-300">
           <AlertTriangle size={28} aria-hidden="true" />
@@ -22,6 +22,6 @@ export default function ExternalClassesError({ reset }: { error: Error & { diges
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

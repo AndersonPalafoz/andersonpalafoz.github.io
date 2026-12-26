@@ -479,7 +479,7 @@ export default function TeacherTasksPage() {
   const progressPercentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
-    <main className="min-h-screen bg-muted/60 text-foreground transition-colors duration-300 dark:bg-stone-900">
+    <div className="min-h-screen bg-muted/60 text-foreground transition-colors duration-300 dark:bg-stone-900">
       <div className="max-w-7xl mx-auto py-6 px-4 sm:py-12 md:px-8 lg:px-12 space-y-8">
         <header className="dashboard-hero rounded-lg p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors dark:border-border dark:bg-stone-800">
           <div>
@@ -1023,6 +1023,6 @@ export default function TeacherTasksPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

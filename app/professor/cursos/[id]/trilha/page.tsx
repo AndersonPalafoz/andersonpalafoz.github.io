@@ -29,7 +29,7 @@ export default async function ProfessorCourseTrailPage({
   }
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
         <header className="dashboard-hero rounded-lg p-5 sm:p-8">
           <Link
@@ -51,6 +51,6 @@ export default async function ProfessorCourseTrailPage({
         </header>
         <CourseTrailEditor courseId={courseId} />
       </div>
-    </main>
+    </div>
   );
 }

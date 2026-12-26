@@ -203,6 +203,8 @@ export interface TrailSessionRow {
   durationMinutes: number | null;
   status: string;
   version: number;
+  /** Título do módulo, quando a sessão/aula pertence a um (exibição). */
+  moduleTitle?: string | null;
 }
 
 export interface TrailMaterialRow {
@@ -213,6 +215,7 @@ export interface TrailMaterialRow {
   level: string;
   fileUrl: string | null;
   sessionId: number | null;
+  lessonId?: number | null;
   phase: string | null;
   audience: string | null;
   kind: string | null;
@@ -232,6 +235,9 @@ export interface TrailActivityRow {
   phase: string | null;
   required: boolean;
   graded: boolean;
+  lessonId?: number | null;
+  /** Vínculo legado atividade↔aula (`metadata.lessonId`); nunca vai ao aluno. */
+  metadata?: unknown;
 }
 
 function phaseOf(value: string | null): SessionPhase | null {
@@ -275,10 +281,11 @@ export function teacherTrailProjection(
           audience: effectiveAudience(material),
           phase: phaseOf(material.phase),
         })),
-        activities: (activitiesBySession.get(session.id) ?? []).map((activity) => ({
-          ...activity,
-          phase: phaseOf(activity.phase),
-        })),
+        activities: (activitiesBySession.get(session.id) ?? []).map((activity) => {
+          const rest = { ...activity };
+          delete rest.metadata;
+          return { ...rest, phase: phaseOf(activity.phase) };
+        }),
       };
     });
 }
@@ -312,6 +319,7 @@ export function studentTrailProjection(
         id: session.id,
         order: session.order,
         title: session.title,
+        moduleTitle: session.moduleTitle ?? null,
         objectiveStudent: session.objectiveStudent,
         durationMinutes: session.durationMinutes,
         materials: (materialsBySession.get(session.id) ?? []).map((material) =>
@@ -344,6 +352,99 @@ export function studentTrailProjection(
         })),
       }),
     );
+}
+
+export interface TrailLessonRow {
+  id: number;
+  moduleId: number;
+  moduleTitle?: string | null;
+  moduleOrder?: number | null;
+  title: string;
+  description: string | null;
+  duration: number | null;
+  order: number;
+}
+
+function activityLessonId(activity: TrailActivityRow): number | null {
+  if (typeof activity.lessonId === "number" && activity.lessonId > 0) {
+    return activity.lessonId;
+  }
+  const metadata = activity.metadata as { lessonId?: unknown } | null | undefined;
+  const legacy = Number(metadata?.lessonId);
+  return Number.isInteger(legacy) && legacy > 0 ? legacy : null;
+}
+
+/**
+ * Projeção de reserva: curso sem sessão pronta da trilha (ex.: Gramática
+ * A2, que vive em módulos + aulas) mostra as aulas reais, na ordem
+ * módulo → aula, em vez de trilha vazia. Sintetiza sessões `ready` e
+ * reaproveita `studentTrailProjection` inteira — mesma sanitização:
+ * só material do aluno (gabarito fora), sem `fileUrl` crua, só
+ * `downloadPath`. Material/atividade ligam à aula por `lessonId`
+ * (atividade também pelo `metadata.lessonId` legado).
+ */
+export function lessonTrailProjection(
+  lessons: readonly TrailLessonRow[],
+  materials: readonly TrailMaterialRow[],
+  activities: readonly TrailActivityRow[],
+  actor: LayerActor = { isEnrolled: true },
+) {
+  const ordered = [...lessons].sort(
+    (a, b) =>
+      (a.moduleOrder ?? 0) - (b.moduleOrder ?? 0) ||
+      a.moduleId - b.moduleId ||
+      a.order - b.order ||
+      a.id - b.id,
+  );
+  const lessonIds = new Set(ordered.map((lesson) => lesson.id));
+  const sessions: TrailSessionRow[] = ordered.map((lesson, index) => ({
+    id: lesson.id,
+    courseId: 0,
+    moduleId: lesson.moduleId,
+    lessonId: lesson.id,
+    order: index + 1,
+    title: lesson.title,
+    moduleTitle: lesson.moduleTitle ?? null,
+    objectiveStudent: lesson.description,
+    objectiveTeacher: null,
+    content: null,
+    assessment: null,
+    scriptSteps: null,
+    planB: null,
+    durationMinutes: lesson.duration,
+    status: "ready",
+    version: 1,
+  }));
+  const lessonMaterials = materials
+    .filter((material) => material.lessonId != null && lessonIds.has(material.lessonId))
+    .map((material) => ({ ...material, sessionId: material.lessonId ?? null }));
+  const lessonActivities = activities
+    .map((activity) => ({ activity, lessonId: activityLessonId(activity) }))
+    .filter(({ lessonId }) => lessonId !== null && lessonIds.has(lessonId))
+    .map(({ activity, lessonId }) => ({ ...activity, sessionId: lessonId }));
+  return studentTrailProjection(sessions, lessonMaterials, lessonActivities, actor);
+}
+
+/**
+ * Trilha do aluno com reserva: sessão pronta manda; sem nenhuma, caem
+ * as aulas reais; sem sessão nem aula, trilha vazia de verdade.
+ */
+export function studentTrailProjectionWithLessons(
+  sessions: readonly TrailSessionRow[],
+  lessons: readonly TrailLessonRow[],
+  materials: readonly TrailMaterialRow[],
+  activities: readonly TrailActivityRow[],
+  actor: LayerActor = { isEnrolled: true },
+): {
+  source: "sessions" | "lessons" | "empty";
+  sessions: ReturnType<typeof studentTrailProjection>;
+} {
+  const fromSessions = studentTrailProjection(sessions, materials, activities, actor);
+  if (fromSessions.length > 0) return { source: "sessions", sessions: fromSessions };
+  if (lessons.length > 0) {
+    return { source: "lessons", sessions: lessonTrailProjection(lessons, materials, activities, actor) };
+  }
+  return { source: "empty", sessions: [] };
 }
 
 /** Reordenação válida: mesmos ids, sem repetição, todos da trilha. */

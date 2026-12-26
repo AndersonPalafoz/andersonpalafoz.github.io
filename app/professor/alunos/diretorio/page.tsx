@@ -187,7 +187,7 @@ export default function DiretorioAlunosPage() {
   };
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-base text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         <header className={card}>
           <Link href="/professor" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline">
@@ -444,6 +444,6 @@ export default function DiretorioAlunosPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }
