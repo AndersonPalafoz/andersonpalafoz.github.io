@@ -91,6 +91,7 @@ export default function UsuariosPage() {
     role: "user",
   });
   const [creating, setCreating] = useState(false);
+  const [pendingUnverified, setPendingUnverified] = useState<{ userId: number; payload: Record<string, unknown>; successMessage: string } | null>(null);
 
   const fetchUsers = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -137,14 +138,7 @@ export default function UsuariosPage() {
       });
       const data = await response.json();
       if (!response.ok && data.code === "email_unverified" && payload.confirmUnverifiedEmail !== true) {
-        const confirmed = window.confirm(
-          "Esta conta foi criada com e-mail e senha, mas o e-mail ainda não foi confirmado pela pessoa. " +
-          "Aprovar ou promover sem essa prova pode liberar uma conta criada por outra pessoa com o e-mail dela.\n\n" +
-          "Só continue se você conferiu a identidade por outra via (por exemplo, pessoalmente ou por um canal já conhecido). Continuar?",
-        );
-        if (confirmed) {
-          await updateUser(userId, { ...payload, confirmUnverifiedEmail: true }, successMessage);
-        }
+        setPendingUnverified({ userId, payload, successMessage });
         return;
       }
       if (!response.ok) throw new Error(data.error || "Não foi possível atualizar o usuário.");
@@ -455,6 +449,7 @@ export default function UsuariosPage() {
         onCancel={() => setPendingRole(null)}
         onConfirm={() => { const target = pendingRole; setPendingRole(null); if (target) void updateUser(target.user.id, { role: target.role }, `Papel atualizado para ${roleLabels[target.role]}.`); }}
       />
+      <ConfirmDialog open={pendingUnverified !== null} title="E-mail ainda não confirmado" description="Esta conta foi criada com e-mail e senha, mas o e-mail ainda não foi confirmado pela pessoa. Aprovar ou promover sem essa prova pode liberar uma conta criada por outra pessoa com o e-mail dela. Só continue se você conferiu a identidade por outra via (por exemplo, pessoalmente ou por um canal já conhecido)." confirmLabel="Conferi a identidade, continuar" busyLabel="Atualizando…" busy={pendingUnverified !== null && busyId === pendingUnverified.userId} onCancel={() => setPendingUnverified(null)} onConfirm={() => { const target = pendingUnverified; setPendingUnverified(null); if (target) void updateUser(target.userId, { ...target.payload, confirmUnverifiedEmail: true }, target.successMessage); }} />
       <ConfirmDialog open={pendingDelete !== null} title="Excluir conta?" description={pendingDelete ? `Excluir logicamente a conta de ${pendingDelete.name || pendingDelete.email}? O histórico será preservado.` : ""} confirmLabel="Excluir conta" busyLabel="Excluindo…" busy={pendingDelete !== null && busyId === pendingDelete.id} onCancel={() => setPendingDelete(null)} onConfirm={() => { const target = pendingDelete; setPendingDelete(null); if (target) void handleDelete(target); }} />
       <ConfirmDialog open={pendingPermanentDelete !== null} title="Excluir definitivamente?" description={pendingPermanentDelete ? `Isso vai apagar PERMANENTEMENTE a conta e os dados pessoais de ${pendingPermanentDelete.name || pendingPermanentDelete.email} (progresso, notas, avaliações, mensagens, etc.). Essa ação não pode ser desfeita.` : ""} confirmLabel="Excluir definitivamente" busyLabel="Excluindo…" busy={pendingPermanentDelete !== null && busyId === pendingPermanentDelete.id} requireText={pendingPermanentDelete?.email || undefined} requireTextLabel="Digite o e-mail da conta para confirmar" onCancel={() => setPendingPermanentDelete(null)} onConfirm={() => { const target = pendingPermanentDelete; setPendingPermanentDelete(null); if (target) void handlePermanentDelete(target); }} />
     </div>

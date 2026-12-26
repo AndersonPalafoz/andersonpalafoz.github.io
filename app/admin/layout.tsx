@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { RolePreviewProvider } from "@/components/role-preview";
 import DashboardShell from "@/app/dashboard/dashboard-shell";
-import { getEffectiveRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
+import { canAccessAdminPortal, getEffectiveRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { getLayoutDbUser } from "@/lib/layout-auth";
 import { decideLayoutAccess } from "@/lib/layout-auth-policy";
 
@@ -25,14 +25,16 @@ export default async function AdminLayout({
   // esperar o JWT expirar (as APIs já reliam; o layout agora também).
   const dbUser = await getLayoutDbUser(email);
   const decision = decideLayoutAccess("admin", Boolean(session?.user), dbUser);
-  if (!decision.allowed) {
+  const role = dbUser?.role as StoredRole | undefined;
+  const isAuthorized = decision.allowed && canAccessAdminPortal({ email, role });
+  if (!session?.user) redirect("/login?callbackUrl=/admin");
+  if (!isAuthorized) {
     redirect(decision.redirectTo);
   }
-  const role = dbUser?.role as StoredRole | undefined;
   const actualRole = getEffectiveRole({ email, role });
   const canPreviewRoles = isSuperadmin({ email, role });
 
   return (
-    <RolePreviewProvider actualRole={actualRole} enabled={canPreviewRoles}><DashboardShell initialAvatarUrl={dbUser?.avatarUrl || session?.user?.avatarUrl || session?.user?.image || null}>{children}</DashboardShell></RolePreviewProvider>
+    <RolePreviewProvider actualRole={actualRole} enabled={canPreviewRoles}><DashboardShell initialAvatarUrl={session.user.avatarUrl || session.user.image || null}>{children}</DashboardShell></RolePreviewProvider>
   );
 }

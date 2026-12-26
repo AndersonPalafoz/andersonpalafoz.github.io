@@ -17,8 +17,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Aprovação/papel relidos do banco (claims antigas não renderizam).
   const dbUser = await getLayoutDbUser(email);
   const decision = decideLayoutAccess("dashboard", Boolean(session?.user), dbUser);
-  if (!decision.allowed) redirect(decision.redirectTo);
+  const approvalStatus = dbUser?.approvalStatus;
+  if (!session?.user) redirect("/login?callbackUrl=/dashboard");
+  if (!decision.allowed || approvalStatus === "rejected") redirect(decision.redirectTo);
   const actualRole = getEffectiveRole({ email, role: dbUser?.role as StoredRole | undefined });
 
-  return <RolePreviewProvider actualRole={actualRole} enabled={isSuperadmin({ email, role: dbUser?.role as StoredRole | undefined })}><DashboardShell initialAvatarUrl={dbUser?.avatarUrl || session?.user?.avatarUrl || session?.user?.image || null}>{children}</DashboardShell></RolePreviewProvider>;
+  return <RolePreviewProvider actualRole={actualRole} enabled={isSuperadmin({ email, role: dbUser?.role as StoredRole | undefined })}><DashboardShell initialAvatarUrl={session.user.avatarUrl || session.user.image || null}>{children}</DashboardShell></RolePreviewProvider>;
 }
