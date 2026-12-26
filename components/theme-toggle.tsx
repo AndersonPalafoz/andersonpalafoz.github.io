@@ -37,7 +37,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     <label className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-base font-bold text-foreground">
       <Icon size={18} aria-hidden="true" className="shrink-0 text-primary dark:text-brand-300" />
       <span className={compact ? "sr-only" : "hidden xl:inline"}>Tema</span>
-      <select aria-label="Tema visual" value={mode} onChange={(event) => { const next = event.target.value as ThemeMode; setMode(next); applyTheme(next); }} className={`min-h-11 ${compact ? "max-w-[7.25rem]" : "max-w-[9.5rem]"}` + " bg-transparent text-base font-bold text-foreground outline-none">
+      <select aria-label="Tema visual" value={mode} onChange={(event) => { const next = event.target.value as ThemeMode; setMode(next); applyTheme(next); }} className={`min-h-11 bg-transparent text-base font-bold text-foreground outline-none ${compact ? "max-w-[7.25rem]" : "max-w-[9.5rem]"}`}>
         {MODES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
       </select>
     </label>
