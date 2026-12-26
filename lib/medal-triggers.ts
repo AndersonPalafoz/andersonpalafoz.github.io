@@ -68,6 +68,16 @@ export const MEDAL_THRESHOLDS = {
   "conquista-certificada": 1,
   "constancia-na-trilha": 7,
   "constancia-de-um-mes": 30,
+  "dez-aulas": 10,
+  "vinte-e-cinco-aulas": 25,
+  "quase-la": 75,
+  "leitor-assiduo": 10,
+  "tesouro-de-palavras": 15,
+  "escritor-em-ritmo": 10,
+  "tres-dias-seguidos": 3,
+  "duas-semanas-de-ritmo": 14,
+  "sessenta-dias-de-constancia": 60,
+  "precisao-maxima": 10,
 } as const;
 
 export type AutomaticMedalCode = keyof typeof MEDAL_THRESHOLDS;
@@ -88,10 +98,13 @@ export function skillsCovered(counts: MedalCounts): number {
 function currentValue(code: AutomaticMedalCode, counts: MedalCounts): number {
   switch (code) {
     case "primeiro-passo":
+    case "dez-aulas":
+    case "vinte-e-cinco-aulas":
       return counts.completedLessons;
     case "trilha-iniciada":
     case "metade-do-caminho":
     case "curso-concluido":
+    case "quase-la":
       return counts.bestCoursePercent;
     case "quatro-habilidades":
       return skillsCovered(counts);
@@ -104,21 +117,28 @@ function currentValue(code: AutomaticMedalCode, counts: MedalCounts): number {
       return counts.distinctListeningActivities;
     case "primeira-escrita":
     case "escrita-em-destaque":
+    case "escritor-em-ritmo":
       return counts.distinctWritingActivities;
     case "revisao-que-fortalece":
       return counts.writingRewrites;
     case "leitor-em-pratica":
+    case "leitor-assiduo":
       return counts.distinctReadingActivities;
     case "explorador-do-vocabulario":
+    case "tesouro-de-palavras":
       return counts.distinctVocabularyActivities;
     case "mestre-da-gramatica":
       return counts.distinctGrammarActivities;
     case "mente-afiada":
+    case "precisao-maxima":
       return counts.distinctQuizActivities;
     case "conquista-certificada":
       return counts.certificates;
     case "constancia-na-trilha":
     case "constancia-de-um-mes":
+    case "tres-dias-seguidos":
+    case "duas-semanas-de-ritmo":
+    case "sessenta-dias-de-constancia":
       return counts.streakDays;
   }
 }
