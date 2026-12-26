@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { articles } from "@/drizzle/schema";
 import { desc, eq, isNull } from "drizzle-orm";
 import { isStaticBlogSlug, mergeAdminBlogPosts } from "@/lib/blog-admin-posts";
+import { parseBlogPayload, publicationStatus } from "@/lib/blog-admin-editor";
 
 // GET /api/admin/blog - Listar banco + artigos editoriais publicados no código
 export async function GET() {
@@ -53,22 +54,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const {
-      title,
-      slug,
-      content,
-      category,
-      readingTime,
-      published,
-      importStaticSlug,
-    } = body;
-
-    if (!title || !slug || !content) {
-      return NextResponse.json(
-        { error: "Preencha título, slug e conteúdo do artigo." },
-        { status: 400 },
-      );
-    }
+    const parsed = parseBlogPayload(body);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+    const { title, slug, content, category, readingTime } = parsed.value;
+    const published = parsed.value.published;
+    const importStaticSlug = body?.importStaticSlug;
 
     const importingStaticPost =
       typeof importStaticSlug === "string" &&
@@ -96,21 +86,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const publishedDate =
-      importingStaticPost && published ? new Date(published) : new Date();
-    if (Number.isNaN(publishedDate.getTime())) {
-      return NextResponse.json(
-        { error: "Data de publicação inválida." },
-        { status: 400 },
-      );
-    }
+    const publishedDate = published === undefined ? new Date() : published;
 
     const values = {
       title,
       slug,
       content,
-      category: category || null,
-      readingTime: readingTime || 5,
+      category,
+      readingTime,
       published: publishedDate,
       deletedAt: null,
     };
@@ -126,13 +109,11 @@ export async function POST(request: NextRequest) {
       : (await db.insert(articles).values(values).returning())[0];
 
     return NextResponse.json({
-      message: importingStaticPost
-        ? "Artigo importado para o admin."
-        : "Artigo criado com sucesso.",
+      message: importingStaticPost ? "Artigo importado para o admin." : publishedDate === null ? "Rascunho salvo." : publishedDate > new Date() ? "Artigo agendado." : "Artigo publicado.",
       post: {
         ...savedPost,
         source: "database",
-        status: "published",
+        status: publicationStatus(savedPost.published),
         isStaticSlug: isStaticBlogSlug(savedPost.slug),
       },
     });
