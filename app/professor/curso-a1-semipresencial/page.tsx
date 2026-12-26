@@ -24,7 +24,7 @@ export const metadata = {
  */
 export default function ProfessorCursoA1Page() {
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-6 text-foreground dark:bg-background sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-6 text-foreground dark:bg-background sm:px-6 lg:px-8">
       <div className="page-container space-y-6">
         <section className="space-y-3">
           <p className="text-base font-black uppercase tracking-wide text-[#B5121B]">
@@ -135,6 +135,6 @@ export default function ProfessorCursoA1Page() {
           </p>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

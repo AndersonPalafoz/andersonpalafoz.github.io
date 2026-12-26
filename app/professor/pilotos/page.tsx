@@ -38,7 +38,7 @@ const sectionCard = "space-y-4 rounded-lg border border-border bg-card p-5";
  */
 export default function ProfessorPilotosPage() {
   return (
-    <main aria-labelledby="pilotos-titulo" className="min-h-screen bg-muted/60 px-4 py-6 text-foreground dark:bg-background sm:px-6 lg:px-8">
+    <div aria-labelledby="pilotos-titulo" className="min-h-screen bg-muted/60 px-4 py-6 text-foreground dark:bg-background sm:px-6 lg:px-8">
       <div className="page-container space-y-6">
         <section aria-labelledby="pilotos-titulo" className="space-y-4">
           <p className="text-base font-black uppercase tracking-wide text-[#8F0E15] dark:text-[#FCA5A5]">
@@ -340,6 +340,6 @@ export default function ProfessorPilotosPage() {
           </dl>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

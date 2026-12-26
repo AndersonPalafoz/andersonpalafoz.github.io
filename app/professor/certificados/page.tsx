@@ -20,7 +20,7 @@ export default async function ProfessorCertificatesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-8 text-foreground dark:bg-background sm:px-6 lg:px-8">
       <div className="page-container space-y-8">
         <header className="dashboard-hero flex flex-col gap-5 rounded-lg p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
@@ -46,6 +46,6 @@ export default async function ProfessorCertificatesPage() {
 
         <CertificateIssuedList teacherView />
       </div>
-    </main>
+    </div>
   );
 }

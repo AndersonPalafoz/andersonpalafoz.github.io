@@ -40,7 +40,7 @@ export default async function BibliotecaPage() {
   const completedMaterialIds = new Set(completedRows.map((row) => row.materialId));
 
   return (
-    <main className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
+    <div className="space-y-6 bg-muted/60 text-foreground dark:bg-background dark:text-foreground">
       <div className="border-b border-border pb-6 dark:border-border">
         <PageHeader kicker="Recursos de estudo" title="Biblioteca" lede="Materiais públicos e liberados para a sua conta" />
       </div>
@@ -75,6 +75,6 @@ export default async function BibliotecaPage() {
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }

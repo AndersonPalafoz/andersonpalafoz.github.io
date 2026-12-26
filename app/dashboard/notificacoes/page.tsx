@@ -73,7 +73,7 @@ export default function NotificationsPage() {
   const unread = items.filter((item) => !item.readAt).length;
 
   return (
-    <main className="space-y-8 bg-muted/60 pb-12 text-foreground dark:bg-background dark:text-foreground">
+    <div className="space-y-8 bg-muted/60 pb-12 text-foreground dark:bg-background dark:text-foreground">
       <header className="flex flex-col gap-4 border-b border-border pb-6 dark:border-border sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="section-kicker">Recados</p>
@@ -173,6 +173,6 @@ export default function NotificationsPage() {
         </div>
       )}
       <ConfirmDialog open={confirmClearOpen} title="Limpar todas as notificações?" description="Esta ação remove todas as notificações da lista." confirmLabel="Limpar todas" busy={busyId === "clear"} onConfirm={() => { setConfirmClearOpen(false); void clearAll(); }} onCancel={() => setConfirmClearOpen(false)} />
-    </main>
+    </div>
   );
 }

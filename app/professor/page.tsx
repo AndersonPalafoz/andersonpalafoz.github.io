@@ -55,7 +55,7 @@ export default async function TeacherDashboardPage() {
       : { href: "/professor/turmas-internas", cta: "Abrir turmas internas" };
 
   return (
-    <main className="min-h-screen bg-muted/60 px-4 py-4 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/60 px-4 py-4 text-foreground dark:bg-background dark:text-foreground sm:px-6 lg:px-8">
       <div className="page-container space-y-4">
         {dadosFalharam && (
           <p role="alert" className="rounded-lg border border-warn-300 bg-warn-50 px-4 py-3 text-base font-semibold text-warn-900 dark:border-warn-900/60 dark:bg-warn-950/40 dark:text-warn-200">
@@ -248,6 +248,6 @@ export default async function TeacherDashboardPage() {
           </div>}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -2,7 +2,7 @@ import { Skeleton } from "@/app/components/ui/skeleton";
 
 export default function DashboardLoading() {
   return (
-    <main className="flex min-h-screen bg-background px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-live="polite">
+    <div className="flex min-h-screen bg-background px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-live="polite">
       <div className="mx-auto w-full max-w-7xl space-y-6">
         <div className="flex items-center justify-between rounded-lg border border-border/70 bg-card p-4 shadow-sm md:hidden">
           <Skeleton className="h-6 w-32" />
@@ -26,6 +26,6 @@ export default function DashboardLoading() {
         </div>
         <p className="sr-only">Carregando sua área acadêmica.</p>
       </div>
-    </main>
+    </div>
   );
 }

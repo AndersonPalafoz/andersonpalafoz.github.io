@@ -1,6 +1,6 @@
 export default function AulasLoading() {
   return (
-    <main className="site-shell px-4 py-10 sm:px-6 lg:px-8" aria-busy="true" aria-label="Carregando cursos">
+    <div className="site-shell px-4 py-10 sm:px-6 lg:px-8" aria-busy="true" aria-label="Carregando cursos">
       <div className="page-container space-y-8">
         <div className="mx-auto max-w-3xl space-y-4 text-center">
           <div className="mx-auto h-4 w-28 animate-pulse rounded-full bg-muted" />
@@ -23,6 +23,6 @@ export default function AulasLoading() {
         </div>
         <p className="text-center text-sm text-muted-foreground">Carregando cursos disponíveis…</p>
       </div>
-    </main>
+    </div>
   );
 }

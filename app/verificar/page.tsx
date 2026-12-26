@@ -23,7 +23,7 @@ export default async function VerifyCertificatePage({ searchParams }: PageProps)
   }
 
   return (
-    <main className="site-shell flex min-h-[70vh] items-center justify-center bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-20">
+    <div className="site-shell flex min-h-[70vh] items-center justify-center bg-muted/60 px-4 py-16 text-foreground dark:bg-background dark:text-foreground sm:px-6 sm:py-20">
       <section className="surface-card w-full max-w-xl p-8 sm:p-12">
         <span
           className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-border bg-muted text-primary dark:border-border dark:bg-muted"
@@ -70,6 +70,6 @@ export default async function VerifyCertificatePage({ searchParams }: PageProps)
           </Link>
         </p>
       </section>
-    </main>
+    </div>
   );
 }

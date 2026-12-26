@@ -27,10 +27,12 @@ interface StudentTrail {
       expectedOutcome: string | null;
     } | null;
   };
+  source?: "sessions" | "lessons" | "empty";
   sessions: Array<{
     id: number;
     order: number;
     title: string;
+    moduleTitle: string | null;
     objectiveStudent: string | null;
     durationMinutes: number | null;
     materials: Array<{
@@ -165,8 +167,11 @@ export function StudentCourseTrail({ courseId }: { courseId: number }) {
         <ol className="space-y-4" aria-label="Sessões do curso">
           {data.sessions.map((session) => (
             <li key={session.id} className="surface-card p-5 sm:p-6">
+              {session.moduleTitle && (
+                <p className="text-base font-bold uppercase tracking-wide text-muted-foreground">{session.moduleTitle}</p>
+              )}
               <h2 className="break-words text-lg font-black">
-                Sessão {session.order} · {session.title}
+                {data.source === "lessons" ? "Aula" : "Sessão"} {session.order} · {session.title}
               </h2>
               {session.objectiveStudent && (
                 <p className="mt-2 text-base leading-6">
@@ -179,7 +184,7 @@ export function StudentCourseTrail({ courseId }: { courseId: number }) {
               {session.materials.length > 0 && (
                 <div className="mt-4">
                   <h3 className="flex items-center gap-2 text-base font-black">
-                    <BookOpen size={17} className="text-primary" aria-hidden="true" /> Materiais desta sessão
+                    <BookOpen size={17} className="text-primary" aria-hidden="true" /> {data.source === "lessons" ? "Materiais desta aula" : "Materiais desta sessão"}
                   </h3>
                   <ul className="mt-2 space-y-2">
                     {session.materials.map((material) => (
@@ -216,7 +221,7 @@ export function StudentCourseTrail({ courseId }: { courseId: number }) {
               )}
               {session.activities.length > 0 && (
                 <div className="mt-4">
-                  <h3 className="text-base font-black">Atividades desta sessão</h3>
+                  <h3 className="text-base font-black">{data.source === "lessons" ? "Atividades desta aula" : "Atividades desta sessão"}</h3>
                   <ul className="mt-2 space-y-2">
                     {session.activities.map((activity) => (
                       <li key={activity.id} className="text-base">

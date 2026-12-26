@@ -39,9 +39,9 @@ export default async function DashboardCertificatesPage() {
         </div>
       </header>
 
-      <main className="page-container mt-8 space-y-6">
+      <div className="page-container mt-8 space-y-6">
         <StudentCertificatesGallery />
-      </main>
+      </div>
     </div>
   );
 }

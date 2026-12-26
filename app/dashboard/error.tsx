@@ -2,7 +2,7 @@
 
 export default function DashboardError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-12 sm:px-6" role="alert">
+    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-12 sm:px-6" role="alert">
       <div className="surface-card w-full max-w-lg space-y-5 p-6 text-center sm:p-8">
         <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">Minha Área</p>
         <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Não foi possível carregar seus dados</h1>
@@ -12,6 +12,6 @@ export default function DashboardError({ reset }: { error: Error & { digest?: st
           <a href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-5 py-3 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Voltar ao início</a>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

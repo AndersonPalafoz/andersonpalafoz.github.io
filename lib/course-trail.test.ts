@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  lessonTrailProjection,
   parseTrailSessionPayload,
   studentTrailProjection,
+  studentTrailProjectionWithLessons,
   teacherTrailProjection,
   validateReorder,
   type TrailActivityRow,
+  type TrailLessonRow,
   type TrailMaterialRow,
   type TrailSessionRow,
 } from "./course-trail";
@@ -57,6 +60,18 @@ const activity = (overrides: Partial<TrailActivityRow> = {}): TrailActivityRow =
   phase: "depois",
   required: true,
   graded: false,
+  ...overrides,
+});
+
+const lesson = (overrides: Partial<TrailLessonRow> = {}): TrailLessonRow => ({
+  id: 1,
+  moduleId: 10,
+  moduleTitle: "Módulo 1",
+  moduleOrder: 1,
+  title: "Aula 1",
+  description: "objetivo da aula",
+  duration: 60,
+  order: 1,
   ...overrides,
 });
 
@@ -137,6 +152,89 @@ describe("studentTrailProjection — gabarito nunca vaza", () => {
   });
 });
 
+describe("lessonTrailProjection — reserva pelas aulas reais", () => {
+  const twelveLessons = () =>
+    Array.from({ length: 12 }, (_, index) =>
+      lesson({
+        id: index + 1,
+        moduleId: index < 6 ? 10 : 20,
+        moduleTitle: index < 6 ? "Módulo 1" : "Módulo 2",
+        moduleOrder: index < 6 ? 1 : 2,
+        title: `Aula ${index + 1}`,
+        order: (index % 6) + 1,
+      }),
+    ).reverse();
+
+  it("monta as 12 aulas em ordem módulo → aula, com título do módulo", () => {
+    const projection = lessonTrailProjection(twelveLessons(), [], []);
+    expect(projection).toHaveLength(12);
+    expect(projection.map((item) => item.title)).toEqual(
+      Array.from({ length: 12 }, (_, index) => `Aula ${index + 1}`),
+    );
+    expect(projection.map((item) => item.order)).toEqual(
+      Array.from({ length: 12 }, (_, index) => index + 1),
+    );
+    expect(projection[0]?.moduleTitle).toBe("Módulo 1");
+    expect(projection[11]?.moduleTitle).toBe("Módulo 2");
+    expect(projection[0]?.objectiveStudent).toBe("objetivo da aula");
+    expect(projection[0]?.durationMinutes).toBe(60);
+  });
+
+  it("gabarito não vaza e material baixável não entrega URL crua", () => {
+    const projection = lessonTrailProjection(
+      [lesson()],
+      [
+        material({ id: 100, sessionId: null, lessonId: 1 }),
+        material({
+          id: 101,
+          title: "Gabarito",
+          sessionId: null,
+          lessonId: 1,
+          audience: "professor",
+          kind: "gabarito",
+        }),
+        material({ id: 102, title: "De outra aula", sessionId: null, lessonId: 99 }),
+      ],
+      [
+        activity({ id: 200, sessionId: null, lessonId: 1 }),
+        activity({ id: 201, title: "Legada", sessionId: null, metadata: { lessonId: 1 } }),
+        activity({ id: 202, title: "De outra aula", sessionId: null, metadata: { lessonId: 99 } }),
+      ],
+    );
+    const serialized = JSON.stringify(projection);
+    expect(serialized).not.toContain("Gabarito");
+    expect(serialized).not.toContain("example.com");
+    expect(serialized).not.toContain("metadata");
+    expect(projection[0]?.materials).toHaveLength(1);
+    expect(projection[0]?.materials?.[0]?.fileUrl).toBeNull();
+    expect(projection[0]?.materials?.[0]?.downloadPath).toBe("/api/materials/100/download");
+    expect(projection[0]?.activities?.map((item) => item.title)).toEqual(["Speaking", "Legada"]);
+  });
+
+  it("sessão pronta tem prioridade sobre a reserva; sem nada, vazio", () => {
+    const withReady = studentTrailProjectionWithLessons(
+      [session()],
+      twelveLessons(),
+      [material()],
+      [],
+    );
+    expect(withReady.source).toBe("sessions");
+    expect(withReady.sessions).toHaveLength(1);
+
+    const draftOnly = studentTrailProjectionWithLessons(
+      [session({ status: "draft" })],
+      twelveLessons(),
+      [],
+      [],
+    );
+    expect(draftOnly.source).toBe("lessons");
+    expect(draftOnly.sessions).toHaveLength(12);
+
+    const empty = studentTrailProjectionWithLessons([], [], [], []);
+    expect(empty).toEqual({ source: "empty", sessions: [] });
+  });
+});
+
 describe("teacherTrailProjection", () => {
   it("agrupa camadas, soma roteiro e lista lacunas", () => {
     const projection = teacherTrailProjection(
@@ -180,7 +278,9 @@ describe("contrato das rotas da trilha (gate + permissão no servidor)", () => {
   it("editor do professor exige canManageCourse; aluno usa projeção sanitizada", () => {
     expect(read("app/api/professor/courses/[id]/trilha/route.ts")).toContain("canManageCourse");
     const student = read("app/api/courses/[id]/trilha/route.ts");
-    expect(student).toContain("studentTrailProjection");
+    expect(student).toContain("studentTrailProjectionWithLessons");
+    expect(student).toContain("rows.lessons");
+    expect(student).toContain("source: trail.source");
     expect(student).toContain("resolveTrailActor");
     expect(student).not.toContain("teacherTrailProjection");
   });

@@ -73,7 +73,7 @@ export default function MeusCursosExternosPage() {
   }, [reloadCount]);
 
   return (
-    <main className="min-h-screen bg-muted/60 p-4 font-sans sm:p-6 text-foreground dark:bg-background dark:text-foreground md:p-10">
+    <div className="min-h-screen bg-muted/60 p-4 font-sans sm:p-6 text-foreground dark:bg-background dark:text-foreground md:p-10">
       <div className="mx-auto max-w-5xl space-y-8">
         <header className="flex items-center justify-between border-b border-border pb-6 dark:border-border">
           <div className="space-y-1">
@@ -211,6 +211,6 @@ export default function MeusCursosExternosPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

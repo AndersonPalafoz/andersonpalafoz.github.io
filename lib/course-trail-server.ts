@@ -17,13 +17,14 @@
 
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { activities, courseSessions, courses, materials, modules } from "@/drizzle/schema";
+import { activities, courseSessions, courses, lessons, materials, modules } from "@/drizzle/schema";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { canManageCourse, requireApprovedUser, type AdminAuthSession } from "@/lib/admin-auth";
 import { hasCourseContentAccess } from "@/lib/course-access";
 import { isAdminRole } from "@/lib/role-capabilities";
 import type {
   TrailActivityRow,
+  TrailLessonRow,
   TrailMaterialRow,
   TrailSessionRow,
 } from "@/lib/course-trail";
@@ -105,8 +106,9 @@ export async function loadTrailRows(courseId: number): Promise<{
   materials: TrailMaterialRow[];
   activities: TrailActivityRow[];
   modules: Array<{ id: number; title: string; order: number }>;
+  lessons: TrailLessonRow[];
 }> {
-  const [sessions, materialRows, activityRows, moduleRows] = await Promise.all([
+  const [sessions, materialRows, activityRows, moduleRows, lessonRows] = await Promise.all([
     db
       .select()
       .from(courseSessions)
@@ -121,6 +123,7 @@ export async function loadTrailRows(courseId: number): Promise<{
         level: materials.level,
         fileUrl: materials.fileUrl,
         sessionId: materials.sessionId,
+        lessonId: materials.lessonId,
         phase: materials.phase,
         audience: materials.audience,
         kind: materials.kind,
@@ -143,6 +146,8 @@ export async function loadTrailRows(courseId: number): Promise<{
         phase: activities.phase,
         required: activities.required,
         graded: activities.graded,
+        lessonId: activities.lessonId,
+        metadata: activities.metadata,
       })
       .from(activities)
       .where(eq(activities.courseId, courseId))
@@ -152,12 +157,31 @@ export async function loadTrailRows(courseId: number): Promise<{
       .from(modules)
       .where(eq(modules.courseId, courseId))
       .orderBy(asc(modules.order), asc(modules.id)),
+    // Aulas reais do curso (reserva da trilha): join com módulos DESTE
+    // curso — módulo na lixeira tem courseId negativo e não casa com o
+    // courseId positivo, então aula descartável não entra na reserva.
+    db
+      .select({
+        id: lessons.id,
+        moduleId: lessons.moduleId,
+        moduleTitle: modules.title,
+        moduleOrder: modules.order,
+        title: lessons.title,
+        description: lessons.description,
+        duration: lessons.duration,
+        order: lessons.order,
+      })
+      .from(lessons)
+      .innerJoin(modules, eq(lessons.moduleId, modules.id))
+      .where(eq(modules.courseId, courseId))
+      .orderBy(asc(modules.order), asc(modules.id), asc(lessons.order), asc(lessons.id)),
   ]);
   return {
     sessions: sessions as TrailSessionRow[],
     materials: materialRows,
     activities: activityRows,
     modules: moduleRows,
+    lessons: lessonRows,
   };
 }
 

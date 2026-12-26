@@ -269,7 +269,7 @@ export default function HistoricoAcademicoPage() {
   }
 
   return (
-    <main className="space-y-8 bg-muted/60 pb-12 font-sans text-foreground dark:bg-background dark:text-foreground">
+    <div className="space-y-8 bg-muted/60 pb-12 font-sans text-foreground dark:bg-background dark:text-foreground">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <p className="section-kicker">
@@ -392,6 +392,6 @@ export default function HistoricoAcademicoPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
