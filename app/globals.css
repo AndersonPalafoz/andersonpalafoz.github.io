@@ -552,13 +552,22 @@
 
 .dashboard-sidebar {
   /* Azul-marinho da logo: a área interna deixa de ser um template branco. */
-  background: #0B1F3A;
+  background: linear-gradient(180deg, #0d2547 0%, #0B1F3A 38%, #08182e 100%);
   color: #ffffff;
+  overflow-x: clip;
+}
+.dark .dashboard-sidebar {
+  background: linear-gradient(180deg, #0a1e38 0%, #071528 55%, #050f1f 100%);
+}
+.dashboard-sidebar nav {
   overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 .dashboard-sidebar :where(.text-foreground) { color: #ffffff; }
 .dashboard-sidebar :where(.text-muted-foreground) { color: rgba(255,255,255,0.72); }
 .dashboard-sidebar :where(.border-border\/70, .border-border) { border-color: rgba(255,255,255,0.12); }
+.dashboard-sidebar nav a { display: block; min-width: 0; border-radius: 0.75rem; }
+.dashboard-sidebar nav a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 .dashboard-sidebar nav a > div:not(.bg-primary):hover { background: rgba(255,255,255,0.10); color: #ffffff; }
 .dashboard-sidebar nav { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.35) transparent; }
 .dashboard-sidebar nav::-webkit-scrollbar { width: 6px; }
@@ -1335,7 +1344,7 @@ html.js .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
 }
 /* Sidebar: item ativo com fio branco/vermelho; seção com régua curta. */
 .dashboard-sidebar nav a[aria-current="page"] > div {
-  box-shadow: inset 4px 0 0 #FFFFFF, inset 8px 0 0 rgba(11, 31, 58, 0.55), 4px 4px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: inset 4px 0 0 #FFFFFF, 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 .dashboard-sidebar nav section > div:first-child button > span:first-child {
   border-left: 3px solid #B5121B;
