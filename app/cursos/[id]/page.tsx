@@ -339,7 +339,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
             )}
             {(courseType.id === 3 || courseType.id === 5) && (
               <Link href={`/contato?curso=${course.id}`} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white dark:bg-black/20 px-4 py-3 text-base font-black shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2">
-                {courseType.id === 5 ? "Entrar em contato para agendar" : "Solicitar um percurso personalizado"} <ExternalLink size={16} aria-hidden="true" />
+                {courseType.id === 5 ? "Entrar em contato para agendar" : "Falar comigo sobre este curso"} <ExternalLink size={16} aria-hidden="true" />
               </Link>
             )}
           </section>
