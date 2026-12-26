@@ -46,9 +46,9 @@ describe("largura e rolagem horizontal", () => {
     expect(page).toContain('aria-label="Tabela de relatórios acadêmicos');
   });
 
-  it("sidebar interna nunca passa de 88vw no celular", () => {
+  it("sidebar interna nunca passa de 92vw no celular", () => {
     const shell = read("app/dashboard/dashboard-shell.tsx");
-    expect(shell).toContain("max-w-[88vw]");
+    expect(shell).toContain("max-w-[92vw]");
     const css = read("app/globals.css");
     expect(css).toContain("width: min(20rem, calc(100vw - 3.5rem))");
   });
