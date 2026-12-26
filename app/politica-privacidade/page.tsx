@@ -152,7 +152,7 @@ const sections: Section[] = [
         ["Dados acadêmicos (matrícula, frequência, progresso, notas, Writing, feedback)", "Até 2 anos após a conclusão ou o encerramento do curso", "Conclusão ou encerramento do curso"],
         ["Registro mínimo de certificado (nome, curso, carga, data e código de verificação)", "Até 5 anos após a emissão, para verificação de autenticidade", "Emissão do certificado"],
         ["Gravações e transcrições de Speaking e áudios de feedback", "Até a sua exclusão ou 12 meses após o feedback da atividade, o que ocorrer primeiro", "Feedback da atividade"],
-        ["Pagamentos e registros fiscais (Stripe/Pix, valores, comprovantes)", "Até 5 anos após a transação", "Data da transação"],
+        ["Pagamentos e registros fiscais (identificadores e comprovantes recebidos do Stripe/Pix, valores)", "Até 5 anos após a transação", "Data da transação"],
         ["Contato, teste de nível e pedido de aula experimental sem matrícula", "Até 12 meses após o último contato", "Último contato"],
         ["Dados sensíveis e de proteção reforçada (saúde, acessibilidade, emergência, endereço, condição social)", "Somente enquanto durar a finalidade ou o vínculo ativo; eliminação em até 30 dias após o fim da finalidade ou a revogação do consentimento", "Fim da finalidade ou revogação"],
         ["Registros de segurança e eventos administrativos (logs)", "Até 12 meses", "Data do registro"],
