@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
  * servidor, crédito e licença visíveis) e imagens Wikimedia sob demanda
  * (lazy: só busca ao tocar, para não pesar a primeira visita no A14).
  */
-type Sentence = { english: string; portuguese: string | null; source: string; license: string };
+type Sentence = { english: string; portuguese: string | null; source: string; license: string; author?: string; sourceUrl?: string; licenseUrl?: string; pronunciation?: string; exampleEn?: string; examplePt?: string; focus?: string };
 type Quiz = { question: string; options: string[]; correctIndex: number; category: string; source: string; license: string; sourceUrl?: string; licenseUrl?: string; explanation?: string };
 type LicensedImage = { title: string; imageUrl: string; descriptionUrl: string; license: string; author: string | null };
 
