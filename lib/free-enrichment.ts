@@ -51,6 +51,8 @@ export type CulturalQuizQuestion = {
   category: string;
   source: string;
   license: string;
+  sourceUrl?: string;
+  licenseUrl?: string;
 };
 
 /** Fallback próprio e revisado, usado quando a API gratuita não responde. */
