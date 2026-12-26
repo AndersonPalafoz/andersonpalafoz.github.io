@@ -825,6 +825,7 @@ html.js .home-reveal.is-visible { opacity: 1; transform: translateY(0); }
   }
 
   .dashboard-sidebar {
+    width: min(20rem, calc(100vw - 3.5rem));
     max-width: 88vw;
     border-radius: 0 var(--radius) var(--radius) 0;
   }

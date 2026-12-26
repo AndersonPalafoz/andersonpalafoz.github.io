@@ -50,6 +50,6 @@ describe("largura e rolagem horizontal", () => {
     const shell = read("app/dashboard/dashboard-shell.tsx");
     expect(shell).toContain("max-w-[88vw]");
     const css = read("app/globals.css");
-    expect(css).not.toContain("width: min(20rem, calc(100vw - 3.5rem))");
+    expect(css).toContain("width: min(20rem, calc(100vw - 3.5rem))");
   });
 });
