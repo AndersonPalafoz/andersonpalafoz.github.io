@@ -48,6 +48,7 @@ export function CourseTypeLegend() {
         </article>
       ))}
       </div>
+      <p className="mt-3 text-base leading-6 text-muted-foreground">É um curso livre de idiomas, sem reconhecimento do MEC. O certificado é meu, de conclusão do curso; não é diploma nem certificado oficial de proficiência.</p>
     </details>
   );
 }

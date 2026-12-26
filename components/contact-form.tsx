@@ -8,7 +8,7 @@ import { CONTACT_WHATSAPP_URL } from "@/lib/contact";
 const SUBJECT_OPTIONS = [
   "Dúvida sobre cursos",
   "Agendamento de aula presencial",
-  "Aulas particulares personalizadas",
+  "Aulas particulares",
   "Sugestão de conteúdo",
   "Parceria",
   "Feedback",
