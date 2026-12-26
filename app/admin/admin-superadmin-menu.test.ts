@@ -34,7 +34,8 @@ describe("menu admin × superadmin sem desencontro de permissão", () => {
 
   it("atalhos da home administrativa só oferecem matrículas/liberação ao superadmin", () => {
     const page = read("app/admin/page.tsx");
-    const superSpread = page.slice(page.indexOf("...(superadmin ? ["), page.indexOf("] : []),"));
+    const superSpreads = [...page.matchAll(/\.\.\.\(superadmin \? \[([\s\S]*?)\] : \[\]\)/g)].map((match) => match[1]).join("\n");
+    const superSpread = superSpreads;
     expect(superSpread).toContain('href: "/admin/matriculas"');
     expect(superSpread).toContain('href: "/admin/liberacao-acesso"');
     expect(page).not.toContain("moderação e auditoria");

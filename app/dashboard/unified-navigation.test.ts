@@ -58,7 +58,8 @@ describe("navegação lateral unificada", () => {
   it("protege o hero administrativo contra palavras longas e encurta os rótulos da navegação mobile", () => {
     expect(adminPage).toContain("admin-dashboard-hero");
     expect(adminPage).toContain("[overflow-wrap:anywhere]");
-    expect(adminPage).toContain('action.mobile ? "flex" : "hidden sm:flex"');
+    expect(adminPage).toContain("quickActionGroups");
+    expect(adminPage).toContain("md:grid-cols-3");
     expect(shell).toContain('mobileLabel: "Admin"');
     expect(shell).toContain("item.mobileLabel || item.label");
     expect(styles).toContain(".admin-dashboard-hero h1");
