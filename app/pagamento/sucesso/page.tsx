@@ -11,10 +11,14 @@ interface PaymentData {
     id: string;
     paymentStatus: string | null;
     status: string | null;
+    amountSubtotal: number | null;
+    amountDiscount: number | null;
+    amountTax: number | null;
     amountTotal: number | null;
     currency: string | null;
   };
   course: { id: number; title: string; level: string } | null;
+  material: { id: number; title: string } | null;
   enrollment: { id: number; courseId: number; status: string } | null;
 }
 
@@ -108,12 +112,15 @@ function PaymentSuccessContent() {
     );
   }
 
-  const amount = data.session.amountTotal === null
-    ? "Valor confirmado pelo Stripe"
-    : (data.session.amountTotal / 100).toLocaleString("pt-BR", {
-        style: "currency",
-        currency: data.session.currency?.toUpperCase() || "BRL",
-      });
+  const formatAmount = (cents: number | null) =>
+    cents === null
+      ? "—"
+      : (cents / 100).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: data.session.currency?.toUpperCase() || "BRL",
+        });
+  const amount = data.session.amountTotal === null ? "Valor confirmado pelo Stripe" : formatAmount(data.session.amountTotal);
+  const itemTitle = data.course?.title ?? data.material?.title ?? null;
   const hasEnrollment = Boolean(data.enrollment && ["active", "approved", "enrolled"].includes(data.enrollment.status.toLowerCase()));
 
   return (
@@ -130,18 +137,25 @@ function PaymentSuccessContent() {
           </p>
         </div>
 
-        {data.course ? (
+        {itemTitle ? (
           <div className="rounded-2xl border border-border bg-muted/60 dark:bg-background p-6 text-left space-y-3">
-            <p className="text-xs font-bold uppercase text-muted-foreground dark:text-muted-foreground">Curso adquirido</p>
-            <h2 className="text-xl font-black">{data.course.title}</h2>
-            <div className="flex flex-col gap-1 text-sm text-muted-foreground dark:text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-              <span>Nível {data.course.level}</span>
-              <span className="font-bold text-foreground">{amount}</span>
-            </div>
+            <p className="text-xs font-bold uppercase text-muted-foreground dark:text-muted-foreground">{data.course ? "Curso adquirido" : "Material adquirido"}</p>
+            <h2 className="text-xl font-black">{itemTitle}</h2>
+            {data.course && <p className="text-sm text-muted-foreground dark:text-muted-foreground">Nível {data.course.level}</p>}
+            <dl className="space-y-1 border-t border-border pt-3 text-sm text-muted-foreground dark:text-muted-foreground" aria-label="Valores da compra">
+              <div className="flex justify-between gap-4"><dt>Subtotal</dt><dd>{formatAmount(data.session.amountSubtotal)}</dd></div>
+              {data.session.amountDiscount !== null && data.session.amountDiscount > 0 && (
+                <div className="flex justify-between gap-4"><dt>Desconto de cupom</dt><dd>−{formatAmount(data.session.amountDiscount)}</dd></div>
+              )}
+              {data.session.amountTax !== null && data.session.amountTax > 0 && (
+                <div className="flex justify-between gap-4"><dt>Impostos</dt><dd>{formatAmount(data.session.amountTax)}</dd></div>
+              )}
+              <div className="flex justify-between gap-4 border-t border-border pt-2 font-bold text-foreground"><dt>Total pago</dt><dd>{amount}</dd></div>
+            </dl>
           </div>
         ) : (
           <div className="rounded-2xl border border-border bg-muted/60 dark:bg-background p-6 text-left">
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground">O Stripe confirmou a sessão, mas não há um curso associado nos dados retornados.</p>
+            <p className="text-sm text-muted-foreground dark:text-muted-foreground">O Stripe confirmou a sessão, mas não há item associado nos dados retornados. Total pago: {amount}.</p>
           </div>
         )}
 

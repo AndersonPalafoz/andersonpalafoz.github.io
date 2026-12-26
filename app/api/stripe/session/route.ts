@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { authOptions } from "@/lib/auth";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { courses, enrollments } from "@/drizzle/schema";
+import { courses, enrollments, materials } from "@/drizzle/schema";
 import { getStripe } from "@/lib/stripe";
 import { projectCourseForReceipt } from "@/lib/course-projection";
 
@@ -25,9 +25,25 @@ export async function GET(request: NextRequest) {
     const courseId = Number(stripeSession.metadata?.course_id);
     const course = Number.isInteger(courseId) ? await db.query.courses.findFirst({ where: eq(courses.id, courseId) }) : null;
     const enrollment = course ? await db.query.enrollments.findFirst({ where: and(eq(enrollments.courseId, course.id), eq(enrollments.userId, user.id)) }) : null;
+    const materialId = Number(stripeSession.metadata?.material_id);
+    const material = Number.isInteger(materialId) && materialId > 0
+      ? await db.query.materials.findFirst({ where: eq(materials.id, materialId) })
+      : null;
     return NextResponse.json({
-      session: { id: stripeSession.id, paymentStatus: stripeSession.payment_status, status: stripeSession.status, amountTotal: stripeSession.amount_total, currency: stripeSession.currency },
+      // Confirmação discriminada (CDC): subtotal, desconto de cupom,
+      // impostos e total vêm da sessão Stripe, nunca recalculados aqui.
+      session: {
+        id: stripeSession.id,
+        paymentStatus: stripeSession.payment_status,
+        status: stripeSession.status,
+        amountSubtotal: stripeSession.amount_subtotal,
+        amountDiscount: stripeSession.total_details?.amount_discount ?? null,
+        amountTax: stripeSession.total_details?.amount_tax ?? null,
+        amountTotal: stripeSession.amount_total,
+        currency: stripeSession.currency,
+      },
       course: projectCourseForReceipt(course),
+      material: material ? { id: material.id, title: material.title } : null,
       enrollment: enrollment ? { id: enrollment.id, courseId: enrollment.courseId, status: enrollment.status } : null,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
