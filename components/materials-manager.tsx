@@ -9,7 +9,7 @@ import { useModalA11y } from "@/components/use-modal-a11y";
 import { getCourseOffers } from "@/lib/course-offer-client";
 import type { CourseOffer } from "@/lib/course-offer-types";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { MATERIAIS_VITRINE, TOTAL_MATERIAIS_VITRINE } from "@/components/materiais-vitrine";
+import { MATERIAIS_VITRINE, TOTAL_MATERIAIS_VITRINE } from "@/lib/materiais-vitrine-catalogo";
 import { SuperAdminMaterialPreviewButton } from "@/components/superadmin-material-preview-button";
 
 interface Material {
@@ -354,10 +354,12 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           </button>
         </div>
 
-        {/* Vitrine pública x biblioteca do banco: são fontes distintas.
-            Os guias/workbooks em destaque são estáticos do site e não
-            aparecem na contagem da biblioteca abaixo (nem são editáveis
-            aqui); sem este painel, professor/admin viam 0 e o público 10. */}
+        {/* Vitrine pública x biblioteca: fonte única (tabela materials).
+            Item já importado pelo seed aparece editável na biblioteca
+            abaixo e a vitrine lê a linha do banco; item ainda sem linha
+            continua publicado pelo catálogo do site (fallback) e o painel
+            diz isso item a item, em vez de professor/admin verem 0 sem
+            explicação enquanto o público vê 10. */}
         <section aria-labelledby="vitrine-publica-titulo" className="bg-card text-card-foreground p-5 sm:p-8 rounded-lg shadow-sm border border-border">
           <h2 id="vitrine-publica-titulo" className="text-xl font-bold text-foreground">
             Vitrine pública de materiais ({TOTAL_MATERIAIS_VITRINE} itens)
@@ -367,7 +369,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
             <Link href="/materiais" className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">
               Materiais
             </Link>
-            . Eles não vêm da biblioteca do banco abaixo, por isso não entram na contagem de ativos nem são editáveis nesta tela. Conteúdo, gratuito/pago e preço seguem como publicados.
+            . A vitrine e a biblioteca abaixo leem a mesma tabela: item marcado como “no banco” é editável na biblioteca e a vitrine segue a linha do banco (despublicar ou mover para a lixeira tira o item da vitrine). Item “só no catálogo” ainda não foi importado pelo seed e continua publicado como está, com o mesmo preço.
           </p>
           <ul className="mt-4 divide-y divide-border">
             {MATERIAIS_VITRINE.map((item) => (
@@ -376,6 +378,11 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
                   <p className="break-words text-base font-bold text-foreground">{item.titulo}</p>
                   <p className="text-base text-muted-foreground">
                     {item.categoria} · {item.nivel} · {item.paginas} páginas · PDF · {item.preco ?? "Gratuito"}
+                  </p>
+                  <p className="text-base font-semibold text-muted-foreground">
+                    {materials.some((mat) => mat.title === item.titulo)
+                      ? "No banco — editável na biblioteca abaixo; a vitrine lê esta linha."
+                      : "Só no catálogo do site — seed ainda não importou; continua publicado."}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-2 sm:items-end">
@@ -588,7 +595,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
           <div className="p-6 border-b border-border flex items-center justify-between flex-wrap gap-4">
             <div>
               <h2 className="text-xl font-bold text-foreground">{activeTab === "materials" ? "Biblioteca de Materiais" : "Lixeira de Materiais"}</h2>
-              <p className="text-xs text-muted-foreground mt-1">{activeTab === "materials" ? "Biblioteca do banco: gerencie os recursos de apoio para os alunos. A vitrine pública fica no painel acima." : isProfessor ? "Seus materiais arquivados podem ser restaurados. Exclusão definitiva é apenas da administração." : "Materiais arquivados que podem ser restaurados ou excluídos permanentemente."}</p>
+              <p className="text-xs text-muted-foreground mt-1">{activeTab === "materials" ? "Biblioteca do banco: gerencie os recursos de apoio para os alunos. Os itens da vitrine importados pelo seed aparecem aqui e alimentam o painel acima." : isProfessor ? "Seus materiais arquivados podem ser restaurados. Exclusão definitiva é apenas da administração." : "Materiais arquivados que podem ser restaurados ou excluídos permanentemente."}</p>
             </div>
             <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground" htmlFor="materials-offer-filter">Oferta / Coorte
               <select id="materials-offer-filter" value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} disabled={offersError} className="min-h-11 w-full max-w-full rounded-xl border border-border bg-background px-3 text-base font-bold text-foreground disabled:opacity-60 sm:w-auto">
@@ -627,7 +634,7 @@ export function MaterialsManager({ audience }: { audience: "admin" | "professor"
             ) : materials.length === 0 ? (
               <div className="p-12 text-center space-y-3">
                 <FileText size={48} className="mx-auto text-muted-foreground" />
-                <p className="text-muted-foreground font-medium">{offerFilter !== "all" ? "Nenhum material neste contexto. Troque o filtro de oferta para ver os demais." : `Nenhum material cadastrado ainda na biblioteca do banco. Os ${TOTAL_MATERIAIS_VITRINE} itens da vitrine pública acima são outra fonte e continuam publicados em Materiais.`}</p>
+                <p className="text-muted-foreground font-medium">{offerFilter !== "all" ? "Nenhum material neste contexto. Troque o filtro de oferta para ver os demais." : `Nenhum material cadastrado ainda na biblioteca do banco. Os ${TOTAL_MATERIAIS_VITRINE} itens da vitrine pública acima continuam publicados em Materiais pelo catálogo do site até o seed importá-los para esta biblioteca.`}</p>
               </div>
             ) : (
               <div className="divide-y divide-border/70">
