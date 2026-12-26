@@ -83,8 +83,9 @@ describe("site P0 trust contract", () => {
 
   it("all 10 showcase materials have a cover", () => {
     const vitrine = read("components/materiais-vitrine.tsx");
-    expect(vitrine).toContain("capa: string;");
-    expect(vitrine.match(/^ {4}capa: /gm)).toHaveLength(10);
+    const catalogo = read("lib/materiais-vitrine-catalogo.ts");
+    expect(catalogo).toContain("capa: string;");
+    expect(catalogo.match(/^ {4}capa: /gm)).toHaveLength(10);
     expect(vitrine).toContain("aspect-[3/1]");
     expect(vitrine).toContain("Capa de");
     const guias: Array<[string, string, string]> = [
