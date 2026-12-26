@@ -46,7 +46,7 @@ async function validateCourseAndLesson(courseId: number, lessonId: number | null
   return null;
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request?: NextRequest) {
   const session = await requireTeacherOrAdmin();
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
       ? query.where(inArray(activities.courseId, managedCourseIds)).orderBy(desc(activities.createdAt))
       : query.orderBy(desc(activities.createdAt)));
 
-    const includeArchived = new URL(request.url).searchParams.get("includeArchived") === "true";
+    const includeArchived = new URL(request?.url ?? "http://localhost/api/admin/activities").searchParams.get("includeArchived") === "true";
     const archived = await getArchivedIds("activity");
     return NextResponse.json({
       activities: rows
@@ -200,7 +200,7 @@ export async function DELETE(request: NextRequest) {
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
   try {
-    const id = Number(new URL(request.url).searchParams.get("id"));
+    const id = Number(new URL(request?.url ?? "http://localhost/api/admin/activities").searchParams.get("id"));
     if (!isPositiveInt(id)) return NextResponse.json({ error: "ID inválido." }, { status: 400 });
 
     const activity = await db.query.activities.findFirst({ where: eq(activities.id, id) });
