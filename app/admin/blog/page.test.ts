@@ -16,3 +16,17 @@ describe("admin blog page", () => {
     expect(page).not.toContain("text-xs");
   });
 });
+
+describe("admin blog editor improvements", () => {
+  it("offers draft, scheduling, markdown tools, image credit and SEO preview", () => {
+    for (const text of ["Salvar rascunho", "Agendar artigo", "Formatação Markdown", "Texto alternativo", "Crédito / licença", "Busca e compartilhamento", "Rascunho local recuperado"]) {
+      expect(page).toContain(text);
+    }
+  });
+  it("searches content and filters publication state", () => {
+    expect(page).toContain("post.content");
+    expect(page).toContain("Filtrar por estado");
+    expect(page).toContain("Virar rascunho");
+    expect(page).toContain("Duplicar");
+  });
+});
