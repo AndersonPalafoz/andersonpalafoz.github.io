@@ -12,12 +12,13 @@ import {
   validateWritingSubmission,
   WRITING_MAX_CHARS,
 } from "@/lib/writing";
+import { activityVisibleToStudent } from "@/lib/task-metadata";
 
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
 async function loadWritingActivity(user: { id: number; role: string }, activityId: number) {
   const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
-  if (!activity) return { error: NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 }) };
+  if (!activity || (user.role === "user" && !activityVisibleToStudent(activity.metadata, user.id))) return { error: NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 }) };
   if (activity.type !== "writing") {
     return { error: NextResponse.json({ error: "A atividade informada não é de Writing." }, { status: 400 }) };
   }

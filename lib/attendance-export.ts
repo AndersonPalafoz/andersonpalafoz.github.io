@@ -13,6 +13,7 @@ export interface AttendanceExportRow {
 export function attendanceStatusLabel(status: string) {
   if (status === "present") return "Presente";
   if (status === "absent") return "Ausente";
+  if (status === "late") return "Atrasado";
   if (status === "justified") return "Justificado";
   return status;
 }

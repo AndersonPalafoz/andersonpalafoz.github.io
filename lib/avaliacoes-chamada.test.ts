@@ -42,11 +42,13 @@ describe("chamada/presença: validação", () => {
     expect(attendancePresentFlag("present")).toBe(true);
     expect(attendancePresentFlag("absent")).toBe(false);
     expect(attendancePresentFlag("justified")).toBe(false);
+    expect(attendancePresentFlag("late")).toBe(true);
   });
 
   it("rejeita aluno duplicado, status inválido e lote acima do teto", () => {
     expect(parseAttendanceRecords([{ studentId: 1, status: "present" }, { studentId: 1, status: "absent" }], 200).ok).toBe(false);
-    expect(parseAttendanceRecords([{ studentId: 1, status: "late" }], 200).ok).toBe(false);
+    expect(parseAttendanceRecords([{ studentId: 1, status: "late" }], 200).ok).toBe(true);
+    expect(parseAttendanceRecords([{ studentId: 1, status: "tarde" }], 200).ok).toBe(false);
     expect(parseAttendanceRecords([{ studentId: 1, status: "present" }, { studentId: 2, status: "absent" }], 1).ok).toBe(false);
     const ok = parseAttendanceRecords([{ studentId: 1, status: "absent", notes: "  atestado " }], 200);
     expect(ok.ok && ok.value[0]).toEqual({ studentId: 1, status: "absent", notes: "atestado" });
@@ -81,7 +83,7 @@ describe("guardas de rota e tela", () => {
     expect(attendanceRoute).toContain("getManagedOfferIds");
     expect(attendanceRoute).toContain("existingKeys");
     expect(attendanceRoute).toContain("db.transaction");
-    expect(attendanceRoute).toContain("attendancePresentFlag(record.status)");
+    expect(attendanceRoute).toContain("encodeAttendanceForStorage");
     expect(sessionsRoute).toContain("parseAttendanceRecords");
     expect(sessionsRoute).toContain("db.transaction");
     expect(chamadaPage).toContain("saveRecord");
