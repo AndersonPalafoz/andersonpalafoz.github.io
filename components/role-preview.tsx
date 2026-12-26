@@ -1,59 +1,136 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useLocalStorageSnapshot } from "@/lib/use-local-storage-snapshot";
 import { Eye, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { EffectiveRole } from "@/lib/role-capabilities";
-
-type PreviewRole = "admin" | "professor" | "student";
+import {
+  formatPreviewElapsed,
+  isPreviewRole,
+  ROLE_PREVIEW_REFRESH_MS,
+  ROLE_PREVIEW_STARTED_AT_KEY,
+  ROLE_PREVIEW_STORAGE_KEY,
+  type PreviewRole,
+} from "@/lib/role-preview-shared";
 
 type RolePreviewState = {
   actualRole: EffectiveRole;
   previewRole: PreviewRole | null;
   visibleRole: EffectiveRole;
   enabled: boolean;
+  changing: boolean;
+  error: string | null;
+  startedAt: number | null;
   setPreviewRole: (role: PreviewRole | null) => void;
 };
 
 const RolePreviewContext = createContext<RolePreviewState | null>(null);
-const STORAGE_KEY = "ap-role-preview";
+
+async function postPreview(role: PreviewRole | null, refresh = false) {
+  const response = await fetch("/api/admin/role-preview", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role, refresh }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`role-preview ${response.status}`);
+  return response;
+}
 
 export function RolePreviewProvider({ actualRole, enabled, children }: { actualRole: EffectiveRole; enabled: boolean; children: React.ReactNode }) {
   const router = useRouter();
-  const storedRole = useLocalStorageSnapshot(STORAGE_KEY);
-  const previewRole = storedRole === "admin" || storedRole === "professor" || storedRole === "student" ? storedRole : null;
+  const storedRole = useLocalStorageSnapshot(ROLE_PREVIEW_STORAGE_KEY);
+  const storedStartedAt = useLocalStorageSnapshot(ROLE_PREVIEW_STARTED_AT_KEY);
+  const previewRole = isPreviewRole(storedRole) ? storedRole : null;
+  const startedAt = storedStartedAt && Number.isFinite(Number(storedStartedAt))
+    ? Number(storedStartedAt)
+    : null;
+  const [changing, setChanging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const setPreviewRole = useCallback((role: PreviewRole | null) => {
-    if (!enabled) return;
-    if (role) window.localStorage.setItem(STORAGE_KEY, role);
-    else window.localStorage.removeItem(STORAGE_KEY);
-    window.dispatchEvent(new Event("ap:local-storage-changed"));
-    // Auditoria + trava no servidor (aluno: somente leitura e sem
-    // conteúdo de admin/professor). Só navega depois de o cookie estar
-    // gravado, para a página de destino já nascer com a trava — ficar
-    // na tela atual vazava o conteúdo do papel anterior.
-    void fetch("/api/admin/role-preview", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role }),
-    })
-      .catch(() => undefined)
-      .finally(() => {
+    if (!enabled || changing) return;
+    setChanging(true);
+    setError(null);
+    // Servidor primeiro: só muda a interface depois de o cookie httpOnly
+    // estar gravado. Antes o localStorage mudava na hora e a falha da
+    // requisição era ignorada, deixando interface e servidor em papéis
+    // diferentes — a prévia parecia "voltar sozinha" para superadmin.
+    void postPreview(role)
+      .then(() => {
+        if (role) {
+          window.localStorage.setItem(ROLE_PREVIEW_STORAGE_KEY, role);
+          window.localStorage.setItem(ROLE_PREVIEW_STARTED_AT_KEY, String(Date.now()));
+        } else {
+          window.localStorage.removeItem(ROLE_PREVIEW_STORAGE_KEY);
+          window.localStorage.removeItem(ROLE_PREVIEW_STARTED_AT_KEY);
+        }
+        window.dispatchEvent(new Event("ap:local-storage-changed"));
+        // Só navega depois de o cookie estar gravado, para a página de
+        // destino já nascer com a trava do papel escolhido.
         if (role === "student") router.push("/dashboard");
         else if (role === "professor") router.push("/professor");
         else if (role === "admin") router.push("/admin");
         else router.refresh();
-      });
-  }, [enabled, router]);
+      })
+      .catch(() => {
+        setError("Não foi possível trocar o papel agora. O papel atual foi mantido; tente de novo.");
+      })
+      .finally(() => setChanging(false));
+  }, [changing, enabled, router]);
+
+  // Persistência até a saída manual: renova o cookie do servidor ao
+  // abrir o painel, ao voltar para a aba, ao recuperar a conexão e a
+  // cada 15 minutos. Se o cookie já tiver vencido, a sincronização
+  // reentra no mesmo papel (com auditoria) em vez de cair para
+  // superadmin no meio do uso.
+  useEffect(() => {
+    if (!enabled || !previewRole) return;
+    let cancelled = false;
+
+    const sync = () => {
+      // Outra aba pode ter saído da prévia: nunca ressuscitar um papel
+      // que o armazenamento local já não confirma.
+      if (window.localStorage.getItem(ROLE_PREVIEW_STORAGE_KEY) !== previewRole) return;
+      if (!window.localStorage.getItem(ROLE_PREVIEW_STARTED_AT_KEY)) {
+        window.localStorage.setItem(ROLE_PREVIEW_STARTED_AT_KEY, String(Date.now()));
+        window.dispatchEvent(new Event("ap:local-storage-changed"));
+      }
+      void postPreview(previewRole, true)
+        .then(() => { if (!cancelled) setError(null); })
+        .catch(() => {
+          if (!cancelled) {
+            setError("A sincronização do modo \"Ver como\" falhou. Ele continua ativo nesta tela e será tentado de novo automaticamente.");
+          }
+        });
+    };
+
+    sync();
+    const interval = window.setInterval(sync, ROLE_PREVIEW_REFRESH_MS);
+    const onVisible = () => { if (document.visibilityState === "visible") sync(); };
+    window.addEventListener("focus", sync);
+    window.addEventListener("online", sync);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("online", sync);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [enabled, previewRole]);
 
   const value = useMemo<RolePreviewState>(() => ({
     actualRole,
     previewRole: enabled ? previewRole : null,
     visibleRole: enabled && previewRole ? previewRole : actualRole,
     enabled,
+    changing,
+    error,
+    startedAt: enabled && previewRole ? startedAt : null,
     setPreviewRole,
-  }), [actualRole, enabled, previewRole, setPreviewRole]);
+  }), [actualRole, changing, enabled, error, previewRole, setPreviewRole, startedAt]);
 
   return <RolePreviewContext.Provider value={value}>{children}</RolePreviewContext.Provider>;
 }
@@ -64,8 +141,22 @@ export function useRolePreview() {
   return value;
 }
 
+const PREVIEW_LABEL: Record<PreviewRole, string> = {
+  admin: "Admin",
+  professor: "Professor",
+  student: "Aluno",
+};
+
 export function RolePreviewToolbar() {
-  const { actualRole, previewRole, enabled, setPreviewRole } = useRolePreview();
+  const { actualRole, previewRole, enabled, changing, error, startedAt, setPreviewRole } = useRolePreview();
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!previewRole) return;
+    const interval = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(interval);
+  }, [previewRole]);
+
   if (!enabled || actualRole !== "superadmin") return null;
 
   return (
@@ -75,8 +166,9 @@ export function RolePreviewToolbar() {
         <span className="shrink-0">Ver como</span>
         <select
           value={previewRole || "superadmin"}
+          disabled={changing}
           onChange={(event) => setPreviewRole(event.target.value === "superadmin" ? null : event.target.value as PreviewRole)}
-          className="min-h-11 w-full min-w-0 flex-1 rounded-md bg-white px-2 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500"
+          className="min-h-11 w-full min-w-0 flex-1 rounded-md bg-white px-2 text-base font-bold text-[#0B1F3A] outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-60"
           aria-label="Visualizar interface como outro papel"
         >
           <option value="superadmin">Superadmin</option>
@@ -84,9 +176,19 @@ export function RolePreviewToolbar() {
           <option value="professor">Professor</option>
           <option value="student">Aluno (somente leitura)</option>
         </select>
-        {previewRole && <button type="button" onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/15" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
+        {previewRole && <button type="button" disabled={changing} onClick={() => setPreviewRole(null)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/15 disabled:opacity-60" aria-label="Sair da visualização simulada"><RotateCcw size={13} /></button>}
       </label>
-      {previewRole && <p className="mt-2 text-base leading-snug text-white/80">{previewRole === "student" ? "Ver como aluno: somente leitura — nenhuma ação é feita em nome do aluno e a entrada/saída fica registrada." : "Modo visual: sua sessão e as permissões reais permanecem inalteradas."}</p>}
+      {previewRole && (
+        <p className="mt-2 text-base leading-snug text-white/80" role="status">
+          Você está vendo como {PREVIEW_LABEL[previewRole]} {formatPreviewElapsed(startedAt, now)}.
+          Este modo fica ativo até você voltar manualmente para Superadmin; ele é renovado
+          automaticamente enquanto sua sessão estiver ativa.
+          {previewRole === "student"
+            ? " Somente leitura — nenhuma ação é feita em nome do aluno e a entrada/saída fica registrada."
+            : " Modo visual: sua sessão e as permissões reais permanecem inalteradas."}
+        </p>
+      )}
+      {error && <p className="mt-2 text-base leading-snug text-amber-200" role="alert">{error}</p>}
     </div>
   );
 }
