@@ -9,6 +9,7 @@ vi.mock("@/lib/db", () => ({
     query: {
       courses: { findFirst: vi.fn() },
       modules: { findMany: vi.fn(async () => [{ id: 1, courseId: 3, title: "Módulo 1", order: 1 }]) },
+      lessons: { findMany: vi.fn(async () => []) },
     },
   },
 }));

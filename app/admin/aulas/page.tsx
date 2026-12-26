@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, Plus, Video, Clock, Loader2, Upload, FileText, Headphones, ChevronUp, ChevronDown, Target, ClipboardCheck, Pencil, X } from "lucide-react";
+import { BookOpen, Plus, Video, Clock, Loader2, Upload, FileText, Headphones, ChevronUp, ChevronDown, Target, ClipboardCheck, Pencil, X, Trash2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
 
@@ -67,6 +67,9 @@ function AdminAulasContent() {
   const [editingPedagogy, setEditingPedagogy] = useState<Lesson | null>(null);
   const [pedagogyDraft, setPedagogyDraft] = useState({ learningObjectives: "", evidenceOfLearning: "" });
   const [savingPedagogy, setSavingPedagogy] = useState(false);
+  const [trashLessons, setTrashLessons] = useState<Lesson[]>([]);
+  const [pendingLessonAction, setPendingLessonAction] = useState<{ lesson: Lesson; action: "trash" | "restore" | "permanent"; impactMessage?: string } | null>(null);
+  const [deletingLesson, setDeletingLesson] = useState(false);
   const lessonsPagination = useListPagination(lessons.map((lesson, index) => ({ lesson, index })), 20, [selectedCourseId]);
 
   useEffect(() => {
@@ -118,6 +121,9 @@ function AdminAulasContent() {
         if (!res.ok) throw new Error(data.error || "Falha ao carregar aulas.");
         if (lessonsRequestRef.current !== requestId) return;
         setLessons(Array.isArray(data.lessons) ? data.lessons : []);
+        const trashRes = await fetch(`/api/admin/lessons?courseId=${selectedCourseId}&mode=trash`);
+        const trashData = await trashRes.json().catch(() => ({}));
+        if (lessonsRequestRef.current === requestId && trashRes.ok) setTrashLessons(Array.isArray(trashData.lessons) ? trashData.lessons : []);
       } catch (err) {
         if (lessonsRequestRef.current !== requestId) return;
         // Erro ≠ curso sem aulas: lista fica vazia, mas o erro aparece
@@ -133,6 +139,35 @@ function AdminAulasContent() {
   }, [selectedCourseId, lessonsReload]);
 
   const retryLessons = useCallback(() => setLessonsReload((value) => value + 1), []);
+
+  const runLessonAction = async (confirmImpact = false) => {
+    if (!selectedCourseId || !pendingLessonAction) return;
+    const { lesson, action } = pendingLessonAction;
+    setDeletingLesson(true);
+    try {
+      const params = new URLSearchParams({ courseId: String(selectedCourseId), lessonId: String(lesson.id) });
+      if (action === "permanent") params.set("permanent", "true");
+      if (action === "restore") params.set("restore", "true");
+      if (confirmImpact) params.set("confirmImpact", "true");
+      const response = await fetch(`/api/admin/lessons?${params}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (String(data.code || "").includes("CONFIRM_IMPACT")) {
+          setPendingLessonAction({ lesson, action, impactMessage: data.error });
+          return;
+        }
+        throw new Error(data.error || "Não foi possível concluir a ação.");
+      }
+      toast.success(data.message || "Ação concluída.");
+      setPendingLessonAction(null);
+      window.dispatchEvent(new Event("trash-updated"));
+      retryLessons();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível concluir a ação.");
+    } finally {
+      setDeletingLesson(false);
+    }
+  };
 
   const handleCreateLesson = async (e: FormEvent) => {
     e.preventDefault();
@@ -604,6 +639,7 @@ function AdminAulasContent() {
                     >
                       <Pencil size={14} /> Proposta pedagógica
                     </button>
+                    <button type="button" onClick={() => setPendingLessonAction({ lesson, action: "trash" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/30 px-3 text-sm font-bold text-primary transition hover:bg-primary/5" aria-label={`Excluir aula ${lesson.title}`}><Trash2 size={15} /> Excluir</button>
                     <div className="flex flex-col gap-1">
                       <button
                         type="button"
@@ -631,6 +667,45 @@ function AdminAulasContent() {
           )}
           <div className="px-6 pb-6"><ListPagination {...lessonsPagination} onPageChange={lessonsPagination.setPage} itemLabel="aulas" /></div>
         </div>
+
+        <section className="bg-white dark:bg-card rounded-lg border border-border dark:border-border shadow-sm overflow-hidden" aria-label="Lixeira de aulas">
+          <div className="p-6 border-b border-border dark:border-border flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold text-foreground dark:text-foreground">Lixeira de aulas ({trashLessons.length})</h2>
+            <span className="text-xs font-semibold text-muted-foreground uppercase">Restaurar ou excluir definitivamente</span>
+          </div>
+          {trashLessons.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Nenhuma aula na lixeira deste curso.</p> : (
+            <div className="divide-y divide-border dark:divide-border">
+              {trashLessons.map((lesson) => (
+                <div key={lesson.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0"><p className="text-xs font-bold uppercase text-primary">{lesson.moduleTitle || "Módulo de origem"}</p><h3 className="break-words font-bold text-foreground">{lesson.title}</h3></div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => setPendingLessonAction({ lesson, action: "restore" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success-300 px-3 text-sm font-bold text-success-700 hover:bg-success-50"><RotateCcw size={15} /> Restaurar</button>
+                    <button type="button" onClick={() => setPendingLessonAction({ lesson, action: "permanent" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#B5121B] px-3 text-sm font-bold text-white hover:bg-[#8F0E15]"><Trash2 size={15} /> Excluir definitivamente</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {pendingLessonAction && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingLesson) setPendingLessonAction(null); }}>
+            <div role="alertdialog" aria-modal="true" aria-labelledby="lesson-delete-title" className="w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-2xl dark:bg-card sm:rounded-2xl">
+              <h2 id="lesson-delete-title" className="text-xl font-black text-foreground">{pendingLessonAction.action === "trash" ? "Mover aula para a lixeira?" : pendingLessonAction.action === "restore" ? "Restaurar aula?" : "Excluir aula definitivamente?"}</h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                {pendingLessonAction.impactMessage || (pendingLessonAction.action === "trash"
+                  ? <>A aula <strong className="text-foreground">{pendingLessonAction.lesson.title}</strong> sai do curso e quem está matriculado perde o acesso a ela enquanto estiver na lixeira. Progresso e anotações ficam guardados e voltam se você restaurar.</>
+                  : pendingLessonAction.action === "restore"
+                    ? <>A aula <strong className="text-foreground">{pendingLessonAction.lesson.title}</strong> volta ao módulo de origem.</>
+                    : <>A aula <strong className="text-foreground">{pendingLessonAction.lesson.title}</strong> será apagada para sempre. Progresso ou anotações de aluno bloqueiam esta ação.</>)}
+              </p>
+              <div className="mt-6 flex flex-wrap justify-end gap-3">
+                <button type="button" disabled={deletingLesson} onClick={() => setPendingLessonAction(null)} className="min-h-11 rounded-lg border border-border px-4 text-sm font-bold">Cancelar</button>
+                <button type="button" disabled={deletingLesson} onClick={() => void runLessonAction(Boolean(pendingLessonAction.impactMessage))} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#B5121B] px-5 text-sm font-bold text-white hover:bg-[#8F0E15] disabled:opacity-60">{deletingLesson && <Loader2 size={16} className="animate-spin" />}{pendingLessonAction.impactMessage ? "Confirmar mesmo assim" : pendingLessonAction.action === "trash" ? "Mover para a lixeira" : pendingLessonAction.action === "restore" ? "Restaurar" : "Excluir definitivamente"}</button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {editingPedagogy && (
           <div
