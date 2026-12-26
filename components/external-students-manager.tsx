@@ -5,19 +5,24 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, UserPlus, RefreshCw, Users } from "lucide-react";
 import { ExternalStudentCreateForm } from "@/components/external-academic-editor";
 import { studentStatusMeta } from "@/lib/status-labels";
+import { countAttendanceStatuses, type ExcusedAttendancePolicy } from "@/lib/attendance-rule";
 
 type Student = { id: number; name: string; email?: string | null; status?: string | null; className?: string | null; externalClassId?: number | null; gradeCount?: number; attendanceRate?: number | null };
-type ApiClass = { id: number; className: string; students?: Student[]; grades?: Array<{ studentId: number }>; attendance?: Array<{ attendanceData: string }> };
+type ApiClass = { id: number; className: string; excusedAttendancePolicy?: ExcusedAttendancePolicy; students?: Student[]; grades?: Array<{ studentId: number }>; attendance?: Array<{ attendanceData: string }> };
 
-function getAttendanceRate(studentId: number, attendance: ApiClass["attendance"] = []) {
-  const statuses = attendance.flatMap((row) => { try { const data = JSON.parse(row.attendanceData || "{}"); return data[String(studentId)] ? [String(data[String(studentId)])] : []; } catch { return []; } });
+function getAttendanceRate(studentId: number, attendance: ApiClass["attendance"] = [], excusedPolicy?: ExcusedAttendancePolicy) {
+  // O valor gravado pode ser status solto ou objeto {status, justification}:
+  // a regra única normaliza os dois e aplica a política da turma (justificada
+  // neutra fora do denominador; só justificadas neutras = sem percentual).
+  const statuses = attendance.flatMap((row) => { try { const data = JSON.parse(row.attendanceData || "{}"); return data[String(studentId)] !== undefined ? [data[String(studentId)]] : []; } catch { return []; } });
   if (!statuses.length) return null;
-  return Math.round((statuses.filter((status) => status === "present" || status === "late").length / statuses.length) * 100);
+  const rates = countAttendanceStatuses(statuses, excusedPolicy);
+  return rates.attendancePercent === null ? null : Math.round(rates.attendancePercent);
 }
 
 export function ExternalStudentsManager() {
   const [students, setStudents] = useState<Student[]>([]); const [classOptions, setClassOptions] = useState<Array<{ id: number; name: string }>>([]); const [query, setQuery] = useState(""); const [selectedClassId, setSelectedClassId] = useState(""); const [classFilter, setClassFilter] = useState("all"); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
-  const load = async () => { setLoading(true); setError(""); try { const response = await fetch("/api/professor/external-classes", { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Não foi possível carregar os alunos."); const classes = (payload.classes || []) as ApiClass[]; setClassOptions(classes.map((item) => ({ id: item.id, name: item.className }))); setStudents(classes.flatMap((item) => (item.students || []).map((student) => ({ ...student, externalClassId: item.id, className: student.className || item.className, gradeCount: item.grades?.filter((grade) => Number(grade.studentId) === Number(student.id)).length || 0, attendanceRate: getAttendanceRate(student.id, item.attendance) })))); } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível carregar os alunos."); } finally { setLoading(false); } };
+  const load = async () => { setLoading(true); setError(""); try { const response = await fetch("/api/professor/external-classes", { cache: "no-store" }); const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Não foi possível carregar os alunos."); const classes = (payload.classes || []) as ApiClass[]; setClassOptions(classes.map((item) => ({ id: item.id, name: item.className }))); setStudents(classes.flatMap((item) => (item.students || []).map((student) => ({ ...student, externalClassId: item.id, className: student.className || item.className, gradeCount: item.grades?.filter((grade) => Number(grade.studentId) === Number(student.id)).length || 0, attendanceRate: getAttendanceRate(student.id, item.attendance, item.excusedAttendancePolicy) })))); } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível carregar os alunos."); } finally { setLoading(false); } };
   // A lista inicial depende da sessão e é carregada de forma assíncrona após a montagem.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, []);

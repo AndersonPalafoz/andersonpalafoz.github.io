@@ -6,6 +6,9 @@ import { db } from "@/lib/db";
 import { activities, attendances, classSessions, courses, enrollments, userActivityProgress } from "@/drizzle/schema";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { buildAcademicTimeline } from "@/lib/academic-analytics";
+import { decodeAttendanceFromStorage } from "@/lib/attendance-storage";
+import { getExcusedAttendancePolicies } from "@/lib/attendance-policy-server";
+import { DEFAULT_EXCUSED_ATTENDANCE_POLICY } from "@/lib/attendance-rule";
 
 export async function GET() {
   try {
@@ -29,8 +32,11 @@ export async function GET() {
 
     const attendanceRows = await db.select({
       status: attendances.status,
+      notes: attendances.notes,
       recordedAt: attendances.recordedAt,
       sessionTitle: classSessions.title,
+      offerId: classSessions.offerId,
+      courseId: classSessions.courseId,
     }).from(attendances)
       .innerJoin(classSessions, eq(attendances.sessionId, classSessions.id))
       .where(eq(attendances.studentId, student.id))
@@ -43,25 +49,46 @@ export async function GET() {
       .innerJoin(activities, eq(userActivityProgress.activityId, activities.id))
       .where(and(inArray(activities.courseId, enrolledCourseIds)))
       .orderBy(asc(userActivityProgress.submittedAt)) : [];
-    const classAttendanceRows = enrolledCourseIds.length ? await db.select({ status: attendances.status, recordedAt: attendances.recordedAt }).from(attendances)
+    const classAttendanceRows = enrolledCourseIds.length ? await db.select({ status: attendances.status, notes: attendances.notes, recordedAt: attendances.recordedAt, offerId: classSessions.offerId, courseId: classSessions.courseId }).from(attendances)
       .innerJoin(classSessions, eq(attendances.sessionId, classSessions.id))
       .where(inArray(classSessions.courseId, enrolledCourseIds))
       .orderBy(asc(classSessions.id)) : [];
 
+    // Frequência pela regra única, com a política de cada turma/curso:
+    // justificada neutra sai do denominador também no histórico.
+    const [offerPolicies, coursePolicies] = await Promise.all([
+      getExcusedAttendancePolicies("offer", [...attendanceRows, ...classAttendanceRows].map((row) => row.offerId)),
+      getExcusedAttendancePolicies("course", [...attendanceRows, ...classAttendanceRows].map((row) => row.courseId)),
+    ]);
+    const withPolicy = (row: typeof attendanceRows[number]) => {
+      const decoded = decodeAttendanceFromStorage(row);
+      return {
+        status: decoded.status,
+        recordedAt: row.recordedAt,
+        sessionTitle: row.sessionTitle,
+        excusedPolicy: (row.offerId ? offerPolicies.get(row.offerId) : undefined)
+          ?? (row.courseId ? coursePolicies.get(row.courseId) : undefined)
+          ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY,
+      };
+    };
+    const attendance = attendanceRows.map(withPolicy);
     const timeline = buildAcademicTimeline(
       grades.map((grade) => ({ score: grade.score === null ? null : Number(grade.score), occurredAt: grade.submittedAt })),
-      attendanceRows.map((row) => ({ status: row.status, occurredAt: row.recordedAt })),
+      attendance.map((row) => ({ status: row.status, occurredAt: row.recordedAt, excusedPolicy: row.excusedPolicy })),
     );
     const classTimeline = buildAcademicTimeline(
       classGradeRows.map((grade) => ({ score: grade.score === null ? null : Number(grade.score), occurredAt: grade.submittedAt })),
-      classAttendanceRows.map((row) => ({ status: row.status, occurredAt: row.recordedAt })),
+      classAttendanceRows.map((row) => {
+        const mapped = withPolicy(row as typeof attendanceRows[number]);
+        return { status: mapped.status, occurredAt: mapped.recordedAt, excusedPolicy: mapped.excusedPolicy };
+      }),
     );
 
     return NextResponse.json({
       timeline,
       classTimeline,
       grades: grades.map((grade) => ({ ...grade, score: grade.score === null ? null : Number(grade.score) })),
-      attendance: attendanceRows,
+      attendance,
     });
   } catch (error) {
     console.error("Erro ao carregar histórico acadêmico:", error);
