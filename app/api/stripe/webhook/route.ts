@@ -22,6 +22,13 @@ import {
   type CouponDiscount,
 } from "@/lib/stripe-coupons";
 import { decodeCartMetadata } from "@/lib/cart";
+import { linkStripeCustomer } from "@/lib/stripe-customer";
+import { paidPriceMatches } from "@/lib/stripe-checkout-guardrails";
+import {
+  claimCouponRedemption,
+  claimStripeWebhookEvent,
+  finishStripeWebhookEvent,
+} from "@/lib/stripe-webhook-state";
 
 export const runtime = "nodejs";
 
@@ -96,6 +103,71 @@ function errorResponse(code: string, message: string, status: number) {
   return NextResponse.json({ error: message, code }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+/** Erro transitório do Stripe (rede/5xx/rate limit): reentrega resolve. */
+function isTransientStripeError(error: unknown): boolean {
+  const status = (error as { statusCode?: number }).statusCode;
+  const type = (error as { type?: string }).type || "";
+  return (typeof status === "number" && status >= 500) ||
+    type === "StripeConnectionError" || type === "StripeRateLimitError" || type === "StripeAPIError";
+}
+
+/**
+ * Compra paga que não pode ser cumprida automaticamente por divergência
+ * permanente (metadado, valor, cupom, item removido): reentrega do Stripe
+ * nunca resolve e só gera loop de 422 por dias, com o aluno pago sem
+ * acesso e sem ninguém saber. Em vez disso o caso entra na fila manual —
+ * registro em stripe_webhook_events (manual_review), auditoria
+ * administrativa visível em /admin/atividades e alerta por e-mail ao
+ * superadmin, uma vez por sessão/código — e o webhook responde 200.
+ * Erro transitório continua 5xx para o Stripe reentregar.
+ */
+async function manualReview(input: {
+  eventId: string;
+  sessionId: string;
+  code: string;
+  details: string;
+  userEmail?: string | null;
+  userName?: string | null;
+}): Promise<NextResponse> {
+  const details = `Compra paga aguardando revisão manual | sessão ${input.sessionId} | ${input.code} | ${input.details}`;
+  console.error("[Stripe Webhook] compra paga em revisão manual", {
+    eventId: input.eventId, sessionId: input.sessionId, code: input.code,
+  });
+  try {
+    const already = await db.query.adminAuditLogs.findFirst({
+      where: and(
+        eq(adminAuditLogs.action, "stripe_manual_review"),
+        ilike(adminAuditLogs.details, `%${input.sessionId} | ${input.code}%`),
+      ),
+    });
+    if (!already) {
+      await db.insert(adminAuditLogs).values({
+        adminEmail: SUPER_ADMIN_EMAIL,
+        action: "stripe_manual_review",
+        targetName: input.userName ?? null,
+        targetEmail: input.userEmail ?? null,
+        details,
+      });
+      const emailResult = await sendEmailNotification({
+        to: SUPER_ADMIN_EMAIL,
+        subject: "Compra paga aguardando revisão manual",
+        htmlContent: `<div style="font-family:sans-serif;line-height:1.6"><h2>Compra paga aguardando revisão manual</h2><p>Um pagamento foi confirmado, mas o acesso não pôde ser liberado automaticamente. Confira o caso em Admin &gt; Atividades e libere ou reembolse manualmente.</p><p>${escapeHtml(details)}</p></div>`,
+        textContent: `Compra paga aguardando revisão manual. ${details}`,
+      });
+      if (!emailResult.success) {
+        console.error("[Stripe Webhook] alerta de revisão manual não enviado (registro mantido)", { sessionId: input.sessionId });
+      }
+    }
+  } catch (error) {
+    console.error("[Stripe Webhook] registro de revisão manual falhou", {
+      sessionId: input.sessionId,
+      error: error instanceof Error ? error.message : "erro desconhecido",
+    });
+  }
+  await finishStripeWebhookEvent(input.eventId, "manual_review", `${input.code}: ${input.details}`);
+  return NextResponse.json({ received: true, manualReview: true, code: input.code });
+}
+
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
@@ -106,10 +178,12 @@ export async function POST(request: Request) {
     );
   }
 
+  let currentEventId: string | null = null;
   try {
     const body = await request.text();
     const stripe = getStripe();
     const event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+    currentEventId = event.id;
 
     // Rejeitar eventos fora do ambiente esperado: um endpoint de teste nunca
     // cumpre compra de produção e vice-versa.
@@ -128,6 +202,30 @@ export async function POST(request: Request) {
       );
     }
 
+    // Idempotência por evento: reentrega de evento já concluído ou já em
+    // revisão manual não reprocessa; evento interrompido (processing/
+    // failed) é retomado com segurança porque fulfillment e resgate de
+    // cupom são idempotentes. Sem a tabela (DDL recusado), segue
+    // degradado pelo caminho anterior.
+    const handledTypes = new Set([
+      "checkout.session.completed",
+      "checkout.session.async_payment_succeeded",
+      "checkout.session.async_payment_failed",
+      "charge.refunded",
+      "charge.dispute.created",
+    ]);
+    if (handledTypes.has(event.type)) {
+      const eventObject = event.data.object as { id?: string };
+      const claim = await claimStripeWebhookEvent({
+        eventId: event.id,
+        eventType: event.type,
+        stripeCheckoutSessionId: event.type.startsWith("checkout.session.") ? eventObject.id ?? null : null,
+      });
+      if (claim.state === "already_completed" || claim.state === "already_manual_review") {
+        return NextResponse.json({ received: true, duplicate: true });
+      }
+    }
+
     // Pix e outros métodos assíncronos podem concluir a sessão ainda não
     // paga; a confirmação posterior chega em async_payment_succeeded e
     // precisa passar exatamente pelas mesmas validações e pelo mesmo
@@ -140,6 +238,7 @@ export async function POST(request: Request) {
         sessionId: failedSession.id,
         paymentStatus: failedSession.payment_status,
       });
+      await finishStripeWebhookEvent(event.id, "completed", "async_payment_failed");
       return NextResponse.json({ received: true });
     }
 
@@ -152,6 +251,7 @@ export async function POST(request: Request) {
       // total zero (`no_payment_required`). Qualquer outro estado aguarda
       // a confirmação assíncrona e nunca cumpre.
       if (!isSettledPaymentStatus(eventSession.payment_status, eventSession.amount_total)) {
+        await finishStripeWebhookEvent(event.id, "completed", "sessão ainda não liquidada");
         return NextResponse.json({ received: true });
       }
 
@@ -161,6 +261,7 @@ export async function POST(request: Request) {
         expand: ["discounts"],
       });
       if (!isSettledPaymentStatus(session.payment_status, session.amount_total)) {
+        await finishStripeWebhookEvent(event.id, "completed", "sessão ainda não liquidada");
         return NextResponse.json({ received: true });
       }
       const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 100 });
@@ -172,7 +273,7 @@ export async function POST(request: Request) {
       const hasCourse = courseId !== null && Number.isInteger(courseId) && courseId > 0;
       const hasMaterial = materialId !== null && Number.isInteger(materialId) && materialId > 0;
       const cartItems = decodeCartMetadata(session.metadata?.cart_items);
-      const purchaseItems = cartItems.length ? cartItems : hasCourse && courseId ? [{kind:"course" as const,id:courseId,offerId}] : hasMaterial && materialId ? [{kind:"material" as const,id:materialId,offerId:null}] : [];
+      const purchaseItems = cartItems.length ? cartItems : hasCourse && courseId ? [{kind:"course" as const,id:courseId,offerId,priceCents:null}] : hasMaterial && materialId ? [{kind:"material" as const,id:materialId,offerId:null,priceCents:null}] : [];
 
       if (
         !Number.isInteger(userId) || userId <= 0 ||
@@ -183,49 +284,58 @@ export async function POST(request: Request) {
         // responder 200, sem loop de reenvio por 422 (entrega é manual).
         if (session.payment_link) {
           await registerPaymentLinkPurchase(session, lineItems, event.id);
+          await finishStripeWebhookEvent(event.id, "completed", "payment_link_purchase");
           return NextResponse.json({ received: true, paymentLinkPurchase: true });
         }
-        console.error("[Stripe Webhook] completed session missing valid purchase metadata", { eventId: event.id, sessionId: session.id });
-        return errorResponse(
-          "STRIPE_METADATA_INVALID",
-          "O pagamento foi recebido, mas os metadados da compra estão incompletos.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_METADATA_INVALID",
+          details: "metadados da compra incompletos ou inválidos",
+          userEmail: session.customer_details?.email ?? null,
+          userName: session.customer_details?.name ?? null,
+        });
       }
 
       // Destinatário: o usuário dos metadados precisa existir e bater com o
       // cliente da sessão (e-mail e client_reference_id, quando presentes).
       const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
       if (!user) {
-        console.error("[Stripe Webhook] usuário dos metadados não encontrado", { eventId: event.id, sessionId: session.id, userId });
-        return errorResponse(
-          "STRIPE_METADATA_INVALID",
-          "O pagamento foi recebido, mas o destinatário não foi encontrado.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_METADATA_INVALID",
+          details: `destinatário user_id=${userId} não encontrado`,
+          userEmail: session.customer_details?.email ?? null,
+          userName: session.customer_details?.name ?? null,
+        });
       }
       const clientReferenceId = session.client_reference_id ? Number(session.client_reference_id) : null;
       if (clientReferenceId !== null && clientReferenceId !== userId) {
-        console.error("[Stripe Webhook] client_reference_id diverge do user_id dos metadados", { eventId: event.id, sessionId: session.id, userId, clientReferenceId });
-        return errorResponse(
-          "STRIPE_METADATA_INVALID",
-          "O pagamento foi recebido, mas os dados do destinatário divergem.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_METADATA_INVALID",
+          details: `client_reference_id=${clientReferenceId} diverge do user_id=${userId}`,
+          userEmail: user.email, userName: user.name,
+        });
       }
       const sessionEmail = session.customer_details?.email?.trim().toLowerCase() || null;
+      const metadataEmail = session.metadata?.customer_email?.trim().toLowerCase() || null;
+      if (metadataEmail && user.email && metadataEmail !== user.email.trim().toLowerCase()) {
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_METADATA_INVALID",
+          details: "e-mail dos metadados diverge do usuário da compra",
+          userEmail: user.email, userName: user.name,
+        });
+      }
       if (sessionEmail && user.email && sessionEmail !== user.email.trim().toLowerCase()) {
-        console.error("[Stripe Webhook] e-mail do cliente diverge do usuário dos metadados", { eventId: event.id, sessionId: session.id, userId });
-        return errorResponse(
-          "STRIPE_METADATA_INVALID",
-          "O pagamento foi recebido, mas os dados do destinatário divergem.",
-          422,
-        );
+        // E-mail informado na página do Stripe pode divergir do cadastro;
+        // a sessão foi criada pelo servidor para este user_id (e
+        // client_reference_id confere), então a compra paga cumpre e a
+        // divergência fica só registrada.
+        console.error("[Stripe Webhook] e-mail do cliente diverge do cadastro; cumprindo pelo user_id da sessão", { eventId: event.id, sessionId: session.id, userId });
       }
 
-      // Valor, moeda e itens: exatamente 1 item, quantidade 1, moeda BRL.
+      // Valor, moeda e itens: quantidade 1 por item, moeda BRL.
       // Subtotal/desconto/total são recalculados e conferidos abaixo; total
       // zero só passa com desconto integral de cupom local validado.
+      // Divergência permanente de compra paga vai para a fila manual
+      // (manualReview), nunca para loop de reentrega.
       const amountDiscount = session.total_details?.amount_discount ?? (session.discounts?.length ? null : 0);
       if (
         session.currency !== EXPECTED_CURRENCY ||
@@ -233,28 +343,35 @@ export async function POST(request: Request) {
         !Number.isInteger(session.amount_subtotal) || (session.amount_subtotal as number) <= 0 ||
         !Number.isInteger(amountDiscount) || (amountDiscount as number) < 0
       ) {
-        console.error("[Stripe Webhook] moeda ou valores da sessão inesperados", { eventId: event.id, sessionId: session.id, currency: session.currency, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
-        return errorResponse(
-          "STRIPE_AMOUNT_MISMATCH",
-          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+          details: `moeda/valores inesperados (currency=${session.currency}, subtotal=${session.amount_subtotal}, desconto=${amountDiscount}, total=${session.amount_total})`,
+          userEmail: user.email, userName: user.name,
+        });
       }
       if (lineItems.data.length !== purchaseItems.length) {
-        console.error("[Stripe Webhook] número de itens inesperado na sessão", { eventId: event.id, sessionId: session.id, itemCount: lineItems.data.length, expectedItemCount: purchaseItems.length });
-        return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas os itens da compra divergem do esperado.", 422);
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+          details: `número de itens divergente (sessão=${lineItems.data.length}, esperado=${purchaseItems.length})`,
+          userEmail: user.email, userName: user.name,
+        });
       }
       const lineItem = lineItems.data[0];
       const sumItems = (field: "amount_subtotal"|"amount_discount"|"amount_total") => lineItems.data.reduce((sum,item)=>sum+(item[field]||0),0);
       if (lineItems.data.some(item=>item.quantity!==1||item.currency!==EXPECTED_CURRENCY) || sumItems("amount_subtotal")!==session.amount_subtotal || sumItems("amount_discount")!==amountDiscount || sumItems("amount_total")!==session.amount_total) {
-        console.error("[Stripe Webhook] quantidade, moeda ou valores dos itens divergentes", { eventId: event.id, sessionId: session.id, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
-        return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.", 422);
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+          details: "quantidade, moeda ou valores dos itens divergentes",
+          userEmail: user.email, userName: user.name,
+        });
       }
 
-      // Subtotal esperado: metadados gravados pelo checkout
-      // (`expected_subtotal_cents`/`expected_currency`), conferidos contra o
-      // preço unitário do item. Sessões anteriores aos metadados usam o
-      // preço unitário; sem nenhuma das duas fontes, recusar.
+      // Subtotal esperado: snapshot gravado pelo checkout nos metadados
+      // (`expected_subtotal_cents`/`expected_currency`). Sessões anteriores
+      // aos metadados usam o preço unitário; sem nenhuma das duas fontes,
+      // revisão manual. O snapshot é a referência da compra paga: rotação
+      // de preço depois do checkout não recusa o que já foi pago pelo
+      // valor exibido.
       const metadataSubtotalRaw = session.metadata?.expected_subtotal_cents;
       const metadataSubtotal = metadataSubtotalRaw === undefined ? null : Number(metadataSubtotalRaw);
       const unitAmount = lineItem.price && typeof lineItem.price === "object" ? lineItem.price.unit_amount : null;
@@ -263,47 +380,45 @@ export async function POST(request: Request) {
         (metadataSubtotal !== null && (!Number.isInteger(metadataSubtotal) || metadataSubtotal <= 0)) ||
         (metadataSubtotal !== null && purchaseItems.length === 1 && unitAmount !== null && metadataSubtotal !== unitAmount)
       ) {
-        console.error("[Stripe Webhook] subtotal esperado divergente", { eventId: event.id, sessionId: session.id, metadataSubtotal, unitAmount });
-        return errorResponse(
-          "STRIPE_AMOUNT_MISMATCH",
-          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+          details: `subtotal esperado divergente (metadados=${metadataSubtotal}, unitário=${unitAmount})`,
+          userEmail: user.email, userName: user.name,
+        });
       }
       const expectedSubtotalCents = metadataSubtotal ?? unitAmount;
       if (expectedSubtotalCents === null) {
-        console.error("[Stripe Webhook] sem subtotal esperado para conferir", { eventId: event.id, sessionId: session.id });
-        return errorResponse(
-          "STRIPE_AMOUNT_MISMATCH",
-          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+          details: "sem subtotal esperado para conferir",
+          userEmail: user.email, userName: user.name,
+        });
       }
 
       // Cupom privado: o desconto aplicado (digitado na página do Stripe via
-      // promotion code) precisa resolver para um cupom local ativo, não
-      // expirado na criação da sessão e com percentual/valor idênticos.
-      // Cupom estranho (criado direto no Stripe), divergente ou múltiplo
-      // recusa o cumprimento para revisão manual.
+      // promotion code) precisa resolver para um cupom local, não expirado
+      // na criação da sessão e com percentual/valor idênticos. Cupom
+      // estranho, divergente ou múltiplo vai para revisão manual; erro
+      // transitório do Stripe relança para reentrega.
       let resolvedDiscounts;
       try {
         resolvedDiscounts = await resolveSessionDiscounts(stripe, session);
       } catch (error) {
-        console.error("[Stripe Webhook] desconto da sessão não resolvível; cumprimento recusado", { eventId: event.id, sessionId: session.id, error: error instanceof Error ? error.message : "erro desconhecido" });
-        return errorResponse(
-          "STRIPE_COUPON_INVALID",
-          "O pagamento foi recebido, mas o desconto aplicado não pôde ser validado. O caso será revisado manualmente.",
-          422,
-        );
+        if (isTransientStripeError(error)) throw error;
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_COUPON_INVALID",
+          details: "desconto da sessão não resolvível",
+          userEmail: user.email, userName: user.name,
+        });
       }
       let validatedDiscount: CouponDiscount | null = null;
+      let validatedLocalCoupon: typeof coupons.$inferSelect | null = null;
       if (resolvedDiscounts.length > 1) {
-        console.error("[Stripe Webhook] múltiplos descontos na sessão; cumprimento recusado", { eventId: event.id, sessionId: session.id, discountCount: resolvedDiscounts.length });
-        return errorResponse(
-          "STRIPE_COUPON_INVALID",
-          "O pagamento foi recebido, mas o desconto aplicado não pôde ser validado. O caso será revisado manualmente.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_COUPON_INVALID",
+          details: `múltiplos descontos na sessão (${resolvedDiscounts.length})`,
+          userEmail: user.email, userName: user.name,
+        });
       }
       if (resolvedDiscounts.length === 1) {
         const [resolved] = resolvedDiscounts;
@@ -311,39 +426,53 @@ export async function POST(request: Request) {
           where: eq(coupons.stripeCouponId, resolved.couponId),
         });
         if (!localCoupon) {
-          console.error("[Stripe Webhook] cupom estranho sem registro local; cumprimento recusado", { eventId: event.id, sessionId: session.id, stripeCouponId: resolved.couponId });
-          return errorResponse(
-            "STRIPE_COUPON_INVALID",
-            "O pagamento foi recebido, mas o desconto aplicado não é um cupom válido desta plataforma. O caso será revisado manualmente.",
-            422,
-          );
+          return manualReview({
+            eventId: event.id, sessionId: session.id, code: "STRIPE_COUPON_INVALID",
+            details: `cupom sem registro local (${resolved.couponId})`,
+            userEmail: user.email, userName: user.name,
+          });
         }
         let stripeCoupon;
         try {
           stripeCoupon = await stripe.coupons.retrieve(resolved.couponId);
         } catch (error) {
-          console.error("[Stripe Webhook] cupom local sem correspondente no Stripe; cumprimento recusado", { eventId: event.id, sessionId: session.id, stripeCouponId: resolved.couponId, error: error instanceof Error ? error.message : "erro desconhecido" });
-          return errorResponse(
-            "STRIPE_COUPON_INVALID",
-            "O pagamento foi recebido, mas o desconto aplicado não pôde ser validado. O caso será revisado manualmente.",
-            422,
-          );
+          if (isTransientStripeError(error)) throw error;
+          return manualReview({
+            eventId: event.id, sessionId: session.id, code: "STRIPE_COUPON_INVALID",
+            details: `cupom local sem correspondente no Stripe (${resolved.couponId})`,
+            userEmail: user.email, userName: user.name,
+          });
         }
-        const validation = validateLocalCoupon({
+        let validation = validateLocalCoupon({
           local: localCoupon,
           stripeCoupon,
           promotionCode: resolved.promotionCode,
           sessionCreatedAtSeconds: session.created,
         });
+        if (!validation.ok && validation.reason === "local_inactive") {
+          // Cupom desativado DEPOIS do pagamento (ou depois da criação da
+          // sessão, que expira em ~2h): o desconto foi aplicado no Stripe
+          // enquanto válido e a compra já foi paga — honrar se todo o
+          // resto conferir, em vez de prender o aluno em revisão manual.
+          validation = validateLocalCoupon({
+            local: { ...localCoupon, active: true },
+            stripeCoupon,
+            promotionCode: resolved.promotionCode,
+            sessionCreatedAtSeconds: session.created,
+          });
+          if (validation.ok) {
+            console.error("[Stripe Webhook] cupom desativado após a sessão; compra paga honrada", { eventId: event.id, sessionId: session.id, stripeCouponId: resolved.couponId });
+          }
+        }
         if (!validation.ok) {
-          console.error("[Stripe Webhook] cupom local divergente do aplicado; cumprimento recusado", { eventId: event.id, sessionId: session.id, stripeCouponId: resolved.couponId, reason: validation.reason });
-          return errorResponse(
-            "STRIPE_COUPON_INVALID",
-            "O pagamento foi recebido, mas o desconto aplicado não é um cupom válido desta plataforma. O caso será revisado manualmente.",
-            422,
-          );
+          return manualReview({
+            eventId: event.id, sessionId: session.id, code: "STRIPE_COUPON_INVALID",
+            details: `cupom local divergente do aplicado (${validation.reason})`,
+            userEmail: user.email, userName: user.name,
+          });
         }
         validatedDiscount = validation.discount;
+        validatedLocalCoupon = localCoupon;
       }
 
       // Recalcular subtotal/desconto/total: sem cupom validado, qualquer
@@ -358,60 +487,139 @@ export async function POST(request: Request) {
         discountCount: resolvedDiscounts.length,
       });
       if (!totals.ok) {
-        console.error("[Stripe Webhook] totais da sessão divergem do recálculo", { eventId: event.id, sessionId: session.id, reason: totals.reason, expectedSubtotalCents, amountSubtotal: session.amount_subtotal, amountDiscount, amountTotal: session.amount_total });
-        return errorResponse(
-          "STRIPE_AMOUNT_MISMATCH",
-          "O pagamento foi recebido, mas o valor ou a moeda divergem do esperado.",
-          422,
-        );
+        return manualReview({
+          eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+          details: `totais divergem do recálculo (${totals.reason})`,
+          userEmail: user.email, userName: user.name,
+        });
       }
 
-      // Limite por cliente no cupom: se o usuário já resgatou este cupom em
-      // sessão liquidada anterior (paga ou integral sem pagamento), NÃO
-      // cumprir — o caso precisa de revisão manual. O limite global é
-      // aplicado pelo próprio Stripe no resgate.
+      // Customer estável: vincula o Customer da sessão ao usuário se ele
+      // ainda não tiver um (sessões antigas guest); nunca sobrescreve o
+      // vínculo estável existente.
       const stripeCustomerId = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
-      for (const resolved of resolvedDiscounts) {
+      if (stripeCustomerId && !user.stripeCustomerId) {
+        await linkStripeCustomer(userId, stripeCustomerId);
+      }
+
+      // Limite de 1 resgate por cupom/usuário, em duas camadas:
+      // 1) retaguarda histórica no Stripe (resgates anteriores à tabela
+      //    local, incluindo Customers guest antigos do mesmo e-mail);
+      // 2) trava local única (coupon_redemptions), gravada antes do
+      //    fulfillment — sessões simultâneas não cumprem as duas.
+      if (validatedLocalCoupon && resolvedDiscounts.length === 1) {
+        const [resolved] = resolvedDiscounts;
         const priorRedemptions = await countUserCouponRedemptions(stripe, {
-          stripeCustomerId,
+          stripeCustomerId: user.stripeCustomerId || stripeCustomerId,
           userEmail: user.email,
           stripeCouponId: resolved.couponId,
           excludeSessionId: session.id,
         });
         if (priorRedemptions >= MAX_COUPON_REDEMPTIONS_PER_USER) {
-          console.error("[Stripe Webhook] cupom já resgatado por este usuário; cumprimento recusado", { eventId: event.id, sessionId: session.id, userId, stripeCouponId: resolved.couponId, priorRedemptions });
-          return errorResponse(
-            "STRIPE_COUPON_LIMIT_EXCEEDED",
-            "O pagamento foi recebido, mas este cupom já havia sido usado por você. O caso será revisado manualmente.",
-            422,
-          );
+          return manualReview({
+            eventId: event.id, sessionId: session.id, code: "STRIPE_COUPON_LIMIT_EXCEEDED",
+            details: `cupom já resgatado por este usuário (${priorRedemptions} resgate(s) anterior(es) no Stripe)`,
+            userEmail: user.email, userName: user.name,
+          });
+        }
+        const claim = await claimCouponRedemption({
+          couponId: validatedLocalCoupon.id,
+          userId,
+          stripeCouponId: resolved.couponId,
+          stripeCheckoutSessionId: session.id,
+        });
+        if (claim.state === "already_other_session") {
+          return manualReview({
+            eventId: event.id, sessionId: session.id, code: "STRIPE_COUPON_LIMIT_EXCEEDED",
+            details: "cupom já resgatado por este usuário em outra sessão (trava local)",
+            userEmail: user.email, userName: user.name,
+          });
         }
       }
 
-      for (const purchaseItem of purchaseItems) {
+      // Pré-validar TODOS os itens antes de cumprir qualquer um: item
+      // removido/preço divergente/oferta restrita não deixa fulfillment
+      // parcial silencioso — vai inteiro para revisão manual. Preço aceito
+      // é o stripePriceId atual OU o snapshot da criação da sessão
+      // (rotação de preço não recusa compra paga).
+      type FulfillmentPlan =
+        | { kind: "course"; courseId: number; offerId: number | null }
+        | { kind: "material"; materialId: number };
+      const plan: FulfillmentPlan[] = [];
+      for (const [index, purchaseItem] of purchaseItems.entries()) {
+        const itemLine = lineItems.data[index];
+        const itemUnitAmount = itemLine.price && typeof itemLine.price === "object" ? itemLine.price.unit_amount : null;
+        const snapshotCents = purchaseItem.priceCents ?? (purchaseItems.length === 1 ? expectedSubtotalCents : null);
         if (purchaseItem.kind === "course") {
-          const itemCourseId = purchaseItem.id; const itemOfferId = purchaseItem.offerId;
-          const course = await db.query.courses.findFirst({ where: eq(courses.id, itemCourseId) });
-          if (!course || course.deletedAt) return errorResponse("STRIPE_METADATA_INVALID", "O pagamento foi recebido, mas o curso da compra não foi encontrado.", 422);
-          if (!course.stripePriceId || !lineItems.data.some(item=>priceIdOf(item.price)===course.stripePriceId)) return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas o preço cobrado diverge do preço do curso.", 422);
-          if (itemOfferId !== null) {
-            const offer = await db.query.courseOffers.findFirst({ where: and(eq(courseOffers.id, itemOfferId), eq(courseOffers.courseId, course.id)) });
-            if (!offer || offer.deletedAt) return errorResponse("STRIPE_METADATA_INVALID", "O pagamento foi recebido, mas a oferta da compra não foi encontrada.", 422);
-            if (offer.sourceExternalClassId !== null && user.role !== "admin" && !isSuperAdminRole(user.role)) return errorResponse("STRIPE_OFFER_RESTRICTED", "O pagamento foi recebido, mas turmas externas não aceitam autoinscrição. O caso será revisado manualmente.", 422);
+          const course = await db.query.courses.findFirst({ where: eq(courses.id, purchaseItem.id) });
+          if (!course || course.deletedAt) {
+            return manualReview({
+              eventId: event.id, sessionId: session.id, code: "STRIPE_METADATA_INVALID",
+              details: `curso da compra não encontrado ou removido (id=${purchaseItem.id})`,
+              userEmail: user.email, userName: user.name,
+            });
           }
-          await fulfillCoursePurchase({ userId, courseId: itemCourseId, offerId: itemOfferId, stripeCheckoutSessionId: purchaseItems.length>1 ? `${session.id}#c${itemCourseId}` : session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id, stripeCustomerId });
+          if (!paidPriceMatches({ lineItemPriceId: priceIdOf(itemLine.price), lineItemUnitAmountCents: itemUnitAmount, currentStripePriceId: course.stripePriceId, snapshotUnitAmountCents: snapshotCents })) {
+            return manualReview({
+              eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+              details: `preço cobrado diverge do curso e do snapshot (curso=${course.id})`,
+              userEmail: user.email, userName: user.name,
+            });
+          }
+          if (purchaseItem.offerId !== null) {
+            const offer = await db.query.courseOffers.findFirst({ where: and(eq(courseOffers.id, purchaseItem.offerId), eq(courseOffers.courseId, course.id)) });
+            if (!offer || offer.deletedAt) {
+              return manualReview({
+                eventId: event.id, sessionId: session.id, code: "STRIPE_METADATA_INVALID",
+                details: `oferta da compra não encontrada ou removida (id=${purchaseItem.offerId})`,
+                userEmail: user.email, userName: user.name,
+              });
+            }
+            if (offer.sourceExternalClassId !== null && user.role !== "admin" && !isSuperAdminRole(user.role)) {
+              return manualReview({
+                eventId: event.id, sessionId: session.id, code: "STRIPE_OFFER_RESTRICTED",
+                details: `turma externa não aceita autoinscrição (oferta=${offer.id})`,
+                userEmail: user.email, userName: user.name,
+              });
+            }
+          }
+          plan.push({ kind: "course", courseId: course.id, offerId: purchaseItem.offerId });
         } else {
-          const itemMaterialId = purchaseItem.id;
-          const material = await db.query.materials.findFirst({ where: eq(materials.id, itemMaterialId) });
-          if (!material || material.deletedAt) return errorResponse("STRIPE_METADATA_INVALID", "O pagamento foi recebido, mas o material da compra não foi encontrado.", 422);
-          if (!material.stripePriceId || !lineItems.data.some(item=>priceIdOf(item.price)===material.stripePriceId)) return errorResponse("STRIPE_AMOUNT_MISMATCH", "O pagamento foi recebido, mas o valor cobrado diverge do preço do material.", 422);
-          await fulfillMaterialPurchase({ userId, materialId: itemMaterialId, stripeCheckoutSessionId: session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id, stripeCustomerId });
+          const material = await db.query.materials.findFirst({ where: eq(materials.id, purchaseItem.id) });
+          if (!material || material.deletedAt) {
+            return manualReview({
+              eventId: event.id, sessionId: session.id, code: "STRIPE_METADATA_INVALID",
+              details: `material da compra não encontrado ou removido (id=${purchaseItem.id})`,
+              userEmail: user.email, userName: user.name,
+            });
+          }
+          if (!paidPriceMatches({ lineItemPriceId: priceIdOf(itemLine.price), lineItemUnitAmountCents: itemUnitAmount, currentStripePriceId: material.stripePriceId, snapshotUnitAmountCents: snapshotCents })) {
+            return manualReview({
+              eventId: event.id, sessionId: session.id, code: "STRIPE_AMOUNT_MISMATCH",
+              details: `valor cobrado diverge do material e do snapshot (material=${material.id})`,
+              userEmail: user.email, userName: user.name,
+            });
+          }
+          plan.push({ kind: "material", materialId: material.id });
+        }
+      }
+
+      // Fulfillment idempotente por item: se um item falhar no meio
+      // (erro transitório), o evento fica `failed`, o Stripe reentrega e
+      // os itens já cumpridos são no-op — estado recuperável sem
+      // duplicar acesso.
+      for (const step of plan) {
+        if (step.kind === "course") {
+          await fulfillCoursePurchase({ userId, courseId: step.courseId, offerId: step.offerId, stripeCheckoutSessionId: purchaseItems.length>1 ? `${session.id}#c${step.courseId}` : session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id, stripeCustomerId });
+        } else {
+          await fulfillMaterialPurchase({ userId, materialId: step.materialId, stripeCheckoutSessionId: session.id, stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id, stripeCustomerId });
         }
       }
       if (session.metadata?.contract_accepted_at) {
         const already = await db.query.adminAuditLogs.findFirst({ where: and(eq(adminAuditLogs.action, "contract_accepted"), ilike(adminAuditLogs.details, `%${session.id}%`)) });
         if (!already) await db.insert(adminAuditLogs).values({ adminEmail: user.email || SUPER_ADMIN_EMAIL, action: "contract_accepted", targetName: user.name, targetEmail: user.email, details: `Contrato aceito pelo aluno | sessão ${session.id} | versão ${session.metadata.contract_version || ""} | aceito em ${session.metadata.contract_accepted_at} | itens ${purchaseItems.map(i=>`${i.kind}:${i.id}`).join(",")}` });
       }
+      await finishStripeWebhookEvent(event.id, "completed", `fulfillment de ${plan.length} item(ns)`);
     }
 
     // Reembolso integral ou disputa (chargeback): revoga o acesso daquela
@@ -453,11 +661,16 @@ export async function POST(request: Request) {
       }
     }
 
+    await finishStripeWebhookEvent(event.id, "completed");
     return NextResponse.json({ received: true });
   } catch (error) {
     if (error instanceof StripeConfigurationError) {
       return NextResponse.json({ error: "O processamento automático do pagamento está temporariamente indisponível.", code: error.code }, { status: error.status });
     }
+    // Erro transitório: evento marcado failed e resposta 5xx para o
+    // Stripe reentregar; a retomada é idempotente.
+    const failedEventId = currentEventId;
+    if (failedEventId) await finishStripeWebhookEvent(failedEventId, "failed", error instanceof Error ? error.message : "erro desconhecido");
     const message = error instanceof Stripe.errors.StripeSignatureVerificationError ? "A assinatura do webhook não foi validada." : "Webhook inválido.";
     const code = error instanceof Stripe.errors.StripeSignatureVerificationError ? "STRIPE_WEBHOOK_SIGNATURE_INVALID" : "STRIPE_WEBHOOK_PROCESSING_FAILED";
     console.error("[Stripe Webhook] verification or processing failed", { code, message });

@@ -102,20 +102,14 @@ export function getExpectedStripeLivemode(): boolean | null {
 }
 
 /**
- * Conta quantas sessões de checkout liquidadas de um cliente já resgataram
- * um cupom, para o limite por usuário. Fonte de verdade é o Stripe: o
- * `coursePurchases` local não registra qual cupom foi usado (sem mudança de
- * schema), então a contagem lista as sessões do cliente, resolvendo cada
- * `promotion_code` para o cupom subjacente (o código digitado na página do
- * Stripe não aparece como cupom direto na sessão). Sessão de cupom integral
- * (`no_payment_required` com total zero) também conta como resgate.
- *
- * Limites conhecidos: só a primeira página (até 100 sessões) por cliente é
- * contada, e a lista é por `customer` do Stripe — um usuário sem `customer`
- * ainda (nunca pagou) conta zero. Duas sessões simultâneas do mesmo
- * usuário/cupom ainda podem passar antes de qualquer liquidação — sem uma
- * tabela de resgates com restrição única não há como eliminar essa janela;
- * o webhook recusa o cumprimento quando um resgate anterior já liquidou.
+ * Conta quantas sessões de checkout liquidadas já resgataram um cupom,
+ * para o limite de 1 por usuário. Retaguarda histórica: a trava principal
+ * agora é local (`coupon_redemptions`, índice único cupom+usuário,
+ * gravada no webhook antes do fulfillment); esta contagem cobre resgates
+ * anteriores à tabela local, incluindo Customers guest antigos criados
+ * com o mesmo e-mail antes do Customer estável persistido
+ * (`users.stripeCustomerId`). Por isso conta o Customer estável E os
+ * Customers do e-mail, paginando as sessões (sem o teto antigo de 100).
  */
 export async function countUserCouponRedemptions(
   stripe: Stripe,
@@ -126,28 +120,35 @@ export async function countUserCouponRedemptions(
     excludeSessionId?: string;
   },
 ): Promise<number> {
-  const customerIds: string[] = [];
-  if (input.stripeCustomerId) {
-    customerIds.push(input.stripeCustomerId);
-  } else if (input.userEmail) {
-    const customers = await stripe.customers.list({ email: input.userEmail, limit: 10 });
-    for (const customer of customers.data) customerIds.push(customer.id);
+  const customerIds = new Set<string>();
+  if (input.stripeCustomerId) customerIds.add(input.stripeCustomerId);
+  if (input.userEmail) {
+    const customers = await stripe.customers.list({ email: input.userEmail, limit: 100 });
+    for (const customer of customers.data) customerIds.add(customer.id);
   }
-  if (customerIds.length === 0) return 0;
+  if (customerIds.size === 0) return 0;
 
   let count = 0;
   for (const customerId of customerIds) {
-    const sessions = await stripe.checkout.sessions.list({
-      customer: customerId,
-      limit: 100,
-      expand: ["data.discounts"],
-    });
-    for (const session of sessions.data) {
-      if (session.id === input.excludeSessionId) continue;
-      if (!isSettledPaymentStatus(session.payment_status, session.amount_total)) continue;
-      if (!(session.discounts?.length)) continue;
-      const discounts = await resolveSessionDiscounts(stripe, session);
-      if (discounts.some((discount) => discount.couponId === input.stripeCouponId)) count += 1;
+    let startingAfter: string | undefined;
+    // Teto de segurança de paginação (50 páginas × 100): histórico maior
+    // que isso é caso de revisão manual, não de varredura infinita.
+    for (let page = 0; page < 50; page += 1) {
+      const sessions = await stripe.checkout.sessions.list({
+        customer: customerId,
+        limit: 100,
+        expand: ["data.discounts"],
+        ...(startingAfter ? { starting_after: startingAfter } : {}),
+      });
+      for (const session of sessions.data) {
+        if (session.id === input.excludeSessionId) continue;
+        if (!isSettledPaymentStatus(session.payment_status, session.amount_total)) continue;
+        if (!(session.discounts?.length)) continue;
+        const discounts = await resolveSessionDiscounts(stripe, session);
+        if (discounts.some((discount) => discount.couponId === input.stripeCouponId)) count += 1;
+      }
+      if (!sessions.has_more || sessions.data.length === 0) break;
+      startingAfter = sessions.data[sessions.data.length - 1].id;
     }
   }
   return count;
