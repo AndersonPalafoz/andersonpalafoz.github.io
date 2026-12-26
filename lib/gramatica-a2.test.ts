@@ -4,6 +4,7 @@ import {
   buildLessonActivities,
   buildLessonFields,
   buildLessonMaterials,
+  classifyGramaticaLesson,
   lessonMediaPaths,
 } from "@/lib/gramatica-a2-builders.mjs";
 import { assessLessonContent } from "@/lib/lesson-content";
@@ -131,6 +132,40 @@ describe("Gramática Prática A2 — 12 aulas preenchidas", () => {
     expect(parseCourseMediaRef("https://example.com/x.pdf")).toBeNull();
     expect(parseCourseMediaRef("/midia/gramatica-a2/audio/aula-01.mp3")).toBeNull();
     expect(parseCourseMediaRef(null)).toBeNull();
+  });
+
+  it("classifica aula rasa x completa para completar sem recriar (26/12/2026)", () => {
+    const lesson = catalog.lessons[0];
+    const fields = buildLessonFields(lesson);
+    const tags = new Set(buildLessonActivities(lesson).map((a: { metadata: { tag: string } }) => a.metadata.tag));
+    const titles = new Set(buildLessonMaterials(lesson).map((m: { title: string }) => m.title));
+    const shallowRow = {
+      title: "Aula 1: Warm-ups Dinâmicos",
+      description: "Etapa Engage.",
+      content: "Nesta aula, você vai explorar o aquecimento.",
+      videoUrl: "https://example.com/embed",
+      audioUrl: null,
+    };
+    expect(classifyGramaticaLesson(shallowRow, lesson, new Set(), new Set())).toBe("shallow");
+    expect(
+      classifyGramaticaLesson(
+        { title: null, description: null, content: null, videoUrl: null, audioUrl: null },
+        lesson,
+        new Set(),
+        new Set(),
+      ),
+    ).toBe("empty");
+    expect(classifyGramaticaLesson(null, lesson, tags, titles)).toBe("missing");
+    const completeRow = {
+      title: lesson.titleSuggested,
+      description: fields.description,
+      content: fields.content,
+      videoUrl: fields.videoUrl,
+      audioUrl: fields.audioUrl,
+    };
+    expect(classifyGramaticaLesson(completeRow, lesson, tags, titles)).toBe("complete");
+    // Campos do pacote sem atividades/materiais ainda não é completa.
+    expect(classifyGramaticaLesson(completeRow, lesson, new Set(), new Set())).toBe("shallow");
   });
 
   it("bucket inexistente é reconhecido mesmo sem status 404 (produção 25/12/2026)", () => {
