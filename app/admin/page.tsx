@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, BookOpen, FileText, Users, Loader, Award, ShieldCheck, GraduationCap, ArrowRight } from "lucide-react";
+import { ArrowRight, Award, BarChart3, BookOpen, ChevronRight, ClipboardList, CreditCard, FileSearch, KeyRound, ListChecks, Loader, ShieldCheck, UserCheck, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { canAccessAdminPortal, getEffectiveRole, isSuperadmin, roleLabel } from "@/lib/role-capabilities";
 import { AdminSearchWidget } from "@/components/admin-search-widget";
@@ -202,21 +202,37 @@ export default function AdminDashboardPage() {
             cta: "Pessoas e acessos",
           };
   const graficoVazio = !stats || stats.monthlyActivity.length === 0 || stats.monthlyActivity.every((item) => item.enrollments === 0 && (item.coursesCreated || 0) === 0);
-  const quickActions = [
-    { href: "/admin/usuarios", label: "Pessoas e acessos", mobile: true, tone: "border-primary/25 bg-primary/5 text-primary dark:border-primary/30 dark:bg-brand-950/30 dark:text-brand-300" },
-    { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
-    { href: "/professor/alunos/diretorio", label: "Registros e ficha única", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
-    { href: "/admin/certificados", label: "Certificados", mobile: true, tone: "border-warn-200 bg-warn-50 text-warn-800 dark:border-warn-900/60 dark:bg-warn-950/30 dark:text-warn-300" },
-    { href: "/professor/turmas-internas", label: "Turmas internas", mobile: true, tone: "border-success-200 bg-success-50 text-success-800 dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300" },
-    ...(superadmin ? [
-      { href: "/admin/cupons", label: "Stripe e cupons", mobile: true, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
-      { href: "/admin/auditoria", label: "Auditoria", mobile: true, tone: "border-brand-100 bg-brand-50 text-stone-800 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-200" },
-      { href: "/admin/matriculas", label: "Matrículas", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
-      { href: "/admin/liberacao-acesso", label: "Liberação de acesso", mobile: true, tone: "border-border bg-card text-foreground dark:border-border" },
-    ] : []),
-    { href: "/admin/cursos", label: "Gerenciar cursos", mobile: true, wideMobile: true, tone: "border-transparent bg-primary text-primary-foreground shadow-sm" },
+  type QuickAction = { href: string; label: string; description: string; icon: LucideIcon; primary?: boolean };
+  const quickActionGroups: Array<{ title: string; actions: QuickAction[] }> = [
+    {
+      title: "Pessoas",
+      actions: [
+        { href: "/admin/usuarios", label: "Pessoas e acessos", description: "Alunos, professores e permissões", icon: Users },
+        { href: "/professor/alunos/diretorio", label: "Registros e ficha única", description: "Histórico completo de cada aluno", icon: FileSearch },
+        ...(superadmin ? [{ href: "/admin/liberacao-acesso", label: "Liberação de acesso", description: "Aprovações pendentes", icon: KeyRound }] : []),
+      ],
+    },
+    {
+      title: "Ensino",
+      actions: [
+        { href: "/admin/cursos", label: "Gerenciar cursos", description: "Catálogo, aulas e ofertas", icon: BookOpen, primary: true },
+        { href: "/professor/turmas-internas", label: "Turmas internas", description: "Turmas da plataforma", icon: UsersRound },
+        { href: "/professor/turmas-externas/alunos", label: "Turmas e avaliações", description: "Alunos, notas e presença", icon: ClipboardList },
+        { href: "/admin/certificados", label: "Certificados", description: "Emissão e verificação", icon: Award },
+      ],
+    },
+    {
+      title: "Operação",
+      actions: [
+        ...(superadmin ? [
+          { href: "/admin/matriculas", label: "Matrículas", description: "Inscrições e vínculos", icon: UserCheck },
+          { href: "/admin/cupons", label: "Stripe e cupons", description: "Pagamentos e condições especiais", icon: CreditCard },
+          { href: "/admin/auditoria", label: "Auditoria", description: "Registros de ações do sistema", icon: ListChecks },
+        ] : []),
+        { href: "/admin/relatorios-academicos", label: "Relatórios acadêmicos", description: "Progresso e desempenho", icon: BarChart3 },
+      ],
+    },
   ];
-
   if (previewRole === "professor") {
     return (
       <div className="site-shell px-4 py-8 sm:px-6 lg:px-8">
@@ -231,7 +247,7 @@ export default function AdminDashboardPage() {
                 ["/professor/turmas-externas", "Turmas e alunos"],
                 ["/professor/tarefas", "Tarefas e correções"],
                 ["/professor/progresso-aulas", "Progresso e speaking"],
-              ].map(([href, label]) => <Link key={href} href={href} className="flex min-h-14 items-center rounded-lg border border-brand-100 bg-brand-50 px-4 py-4 text-base font-black text-stone-800 transition hover:border-[#B5121B]/50 hover:bg-brand-100 dark:border-stone-800/60 dark:bg-stone-900/30 dark:text-brand-50 dark:hover:bg-stone-900/50">{label}</Link>)}
+              ].map(([href, label]) => <Link key={href} href={href} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-4 text-base font-black text-foreground shadow-sm transition hover:border-[#B5121B]/50 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">{label}</Link>)}
             </div>
           </section>
         </div>
@@ -243,7 +259,7 @@ export default function AdminDashboardPage() {
     <div className="site-shell admin-dashboard-page py-4 sm:py-8">
       <div className="page-container min-w-0 space-y-6 sm:space-y-8">
         {/* Header Harmonizado com o Painel do Professor */}
-        <section className="dashboard-hero admin-dashboard-hero grid min-w-0 gap-5 rounded-lg p-4 sm:gap-6 sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(23rem,0.86fr)] xl:items-center">
+        <section className="dashboard-hero admin-dashboard-hero grid min-w-0 gap-5 rounded-lg p-4 sm:gap-6 sm:p-8 xl:grid-cols-[minmax(17rem,0.62fr)_minmax(0,1.38fr)] xl:items-start">
           <div className="min-w-0 space-y-2">
             <div className="section-kicker">
               <ShieldCheck size={16} />
@@ -254,11 +270,41 @@ export default function AdminDashboardPage() {
               Painel do {roleLabel(visibleRole)} — {superadmin ? "pagamentos, pessoas, blog, materiais e todas as operações acadêmicas." : "pessoas, cursos, turmas, avaliações, certificados e moderação."}
             </p>
           </div>
-          <div className="relative z-[1] min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm dark:border-border">
-            <p className="px-1 pb-2 text-base font-black uppercase tracking-[0.08em] text-muted-foreground">Ações frequentes</p>
-            <div className="admin-action-grid grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-2">
-              {quickActions.map((action) => <Link key={action.href} href={action.href} className={`${action.mobile ? "flex" : "hidden sm:flex"} ${action.wideMobile ? "col-span-2 sm:col-span-1" : ""} min-h-14 min-w-0 items-center rounded-lg border px-3 py-3 text-base font-bold leading-tight transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] ${action.tone}`}><span className="break-words">{action.label}</span></Link>)}
-              <Link href="/professor/turmas-externas/alunos" className="flex min-h-14 min-w-0 items-center rounded-lg border border-success-200 bg-success-50 px-3 py-3 text-base font-bold leading-tight text-success-800 transition hover:shadow-sm dark:border-success-900/60 dark:bg-success-950/30 dark:text-success-300"><span>Turmas e avaliações</span></Link>
+          <div className="relative z-[1] min-w-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-base font-black uppercase tracking-[0.08em] text-foreground">Ações frequentes</h2>
+              <span className="hidden text-base text-muted-foreground sm:block">Atalhos do dia a dia</span>
+            </div>
+            <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-3">
+              {quickActionGroups.map((group) => (
+                <section key={group.title} aria-label={group.title} className="min-w-0">
+                  <h3 className="mb-2 flex items-center gap-2 text-base font-black text-[#0B1F3A] dark:text-blue-200">
+                    <span aria-hidden="true" className="h-4 w-1 rounded-sm bg-[#B5121B]" />
+                    {group.title}
+                  </h3>
+                  <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                    {group.actions.map((action, index) => {
+                      const Icon = action.icon;
+                      return (
+                        <Link
+                          key={action.href}
+                          href={action.href}
+                          className={`group flex min-h-14 min-w-0 items-center gap-3 px-3 py-2.5 text-left transition hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B5121B] ${index > 0 ? "border-t border-border" : ""}`}
+                        >
+                          <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${action.primary ? "bg-[#B5121B] text-white" : "bg-[#0B1F3A]/5 text-[#0B1F3A] dark:bg-white/10 dark:text-blue-100"}`}>
+                            <Icon size={20} strokeWidth={2.2} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block break-words text-base font-black leading-tight text-foreground">{action.label}</span>
+                            <span className="mt-0.5 block break-words text-base leading-snug text-muted-foreground">{action.description}</span>
+                          </span>
+                          <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-[#B5121B]" />
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
             </div>
           </div>
         </section>
