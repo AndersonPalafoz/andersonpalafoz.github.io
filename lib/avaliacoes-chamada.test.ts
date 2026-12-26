@@ -76,7 +76,7 @@ describe("guardas de rota e tela", () => {
     expect(activitiesRoute).toContain("userActivityProgress");
     expect(activitiesRoute).toContain("status: 409");
     expect(avaliacoesPage).toContain('method: editingId ? "PATCH" : "POST"');
-    expect(avaliacoesPage).toContain("Excluir esta avaliação?");
+    expect(avaliacoesPage).toContain('entity="activity"');
   });
 
   it("chamada do professor carrega as próprias turmas e lote confere existência", () => {
