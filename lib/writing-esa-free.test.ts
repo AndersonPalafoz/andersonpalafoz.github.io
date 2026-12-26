@@ -14,7 +14,10 @@ import {
   PILOT_TEMPLATES,
 } from "./esa";
 import {
+  dailyEnglishQuiz,
   dailySentenceFallback,
+  ENGLISH_QUIZ_BANK,
+  USEFUL_SENTENCES,
   parseOpenTrivia,
   parseTatoeba,
   parseWikimediaImages,
@@ -99,7 +102,23 @@ describe("enriquecimento gratuito", () => {
     });
     expect(quiz?.options[quiz.correctIndex]).toBe("Olá");
     expect(quiz?.license).toContain("CC BY-SA");
+    expect(quiz?.sourceUrl).toBe("https://opentdb.com");
+    expect(quiz?.licenseUrl).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
     expect(parseOpenTrivia({ results: [] })).toBeNull();
+  });
+
+  it("quiz de inglês útil e frase do dia têm explicação, pronúncia e exemplo", () => {
+    expect(ENGLISH_QUIZ_BANK.length).toBeGreaterThanOrEqual(14);
+    for (const q of ENGLISH_QUIZ_BANK) {
+      expect(q.explanation?.length).toBeGreaterThan(10);
+      expect(q.options[q.correctIndex]).toBeTruthy();
+    }
+    expect(dailyEnglishQuiz(new Date("2026-12-26T12:00:00Z")).category).toMatch(/Vocabulário|Gramática|Cultura útil/);
+    for (const sentence of USEFUL_SENTENCES) {
+      expect(sentence.pronunciation).toBeTruthy();
+      expect(sentence.exampleEn).toBeTruthy();
+      expect(sentence.focus).toBeTruthy();
+    }
   });
 
   it("frase Tatoeba só entra com tradução pareada; fallback sempre existe", () => {
