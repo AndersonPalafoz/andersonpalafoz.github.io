@@ -4,14 +4,17 @@ import { readFileSync } from "node:fs";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 describe("continuação do benchmark — experimental guiada e funil", () => {
-  it("contato oferece experimental guiada sem prometer horário", () => {
+  it("página própria da experimental oferece formulário guiado sem prometer horário", () => {
     const contato = read("./contato/page.tsx");
+    const experimental = read("./aula-experimental/page.tsx");
     const form = read("../components/trial-request-form.tsx");
 
-    expect(contato).toContain('id="experimental"');
-    expect(contato).toContain("<TrialRequestForm />");
-    expect(form).toContain("Aula experimental gratuita");
-    expect(form).toContain("online e dura cerca de 30 minutos");
+    expect(contato).toContain('href="/aula-experimental"');
+    expect(contato).not.toContain("<TrialRequestForm");
+    expect(experimental).toContain('id="agendar"');
+    expect(experimental).toContain("<TrialRequestForm />");
+    expect(experimental).toContain("Aula experimental gratuita");
+    expect(form).toContain("Sempre online, cerca de 30 minutos");
     expect(form).toContain("Nenhum horário é reservado automaticamente");
     expect(form).toContain("Terças e sábados não entram nas opções dos cursos próprios");
     expect(form).toContain("buildWhatsAppUrl");
@@ -21,7 +24,8 @@ describe("continuação do benchmark — experimental guiada e funil", () => {
   it("visitante encontra CTA de experimental no cabeçalho e no menu móvel", () => {
     const navbar = read("../components/navbar.tsx");
 
-    expect(navbar).toContain('href="/contato#experimental"');
+    expect(navbar).toContain('href="/aula-experimental"');
+    expect(navbar).not.toContain("/contato#experimental");
     expect(navbar).toContain("Experimental gratuita");
     expect(navbar).toContain("Aula experimental gratuita");
     expect(navbar).toContain('track("trial_cta_click", { placement: "header" })');

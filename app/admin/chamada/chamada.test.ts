@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { filterAttendanceRecords } from "@/lib/attendance-filters";
 import { buildBulkAttendancePayload } from "@/lib/attendance-bulk";
+import { countAttendanceByPolicy } from "@/lib/attendance-rule";
 
 describe("Chamada online", () => {
   const attendances = [
@@ -14,9 +15,21 @@ describe("Chamada online", () => {
   ] as const;
 
   it("calcula a taxa de frequência com base nos registros reais", () => {
-    const present = attendances.filter((item) => item.status === "present").length;
-    const rate = Math.round((present / attendances.length) * 100);
-    expect(rate).toBe(50);
+    expect(countAttendanceByPolicy(attendances).attendancePercent).toBe(50);
+  });
+
+  it("turma externa neutra: presente + justificada = 100%, texto sem \"conta como falta\"", () => {
+    const rates = countAttendanceByPolicy([
+      { status: "present", excusedPolicy: "neutral" },
+      { status: "justified", excusedPolicy: "neutral" },
+    ]);
+    expect(rates.countedTotal).toBe(1);
+    expect(rates.attendancePercent).toBe(100);
+    const source = fs.readFileSync(path.join(process.cwd(), "app/admin/chamada/page.tsx"), "utf8");
+    expect(source).toContain("Editar na turma externa");
+    expect(source).toContain("só justificadas neutras");
+    const api = fs.readFileSync(path.join(process.cwd(), "app/api/admin/attendance/route.ts"), "utf8");
+    expect(api).toContain("flattenExternalAttendanceForReport");
   });
 
   it("separa ausências e justificativas sem misturar os estados", () => {

@@ -6,10 +6,15 @@ import { isAdminRole } from "@/lib/role-capabilities";
 import {
   attendances,
   classSessions,
+  courseOfferAttendance,
   courseOfferStudents,
   courseOfferTeacherAssignments,
   courseOffers,
   courses,
+  externalClassAttendance,
+  externalClasses,
+  externalClassTeacherAssignments,
+  externalStudents,
   users,
 } from "@/drizzle/schema";
 import {
@@ -21,6 +26,11 @@ import {
 import { decodeAttendanceFromStorage, encodeAttendanceForStorage } from "@/lib/attendance-storage";
 import { getExcusedAttendancePolicies } from "@/lib/attendance-policy-server";
 import { DEFAULT_EXCUSED_ATTENDANCE_POLICY } from "@/lib/attendance-rule";
+import {
+  flattenExternalAttendanceForReport,
+  type ExternalAttendanceRowInput,
+  type ExternalAttendanceStudentInput,
+} from "@/lib/external-attendance-report";
 
 const MAX_ATTENDANCE_BULK = 200;
 
@@ -43,6 +53,138 @@ async function getManagedOfferIds(teacherId: number): Promise<number[]> {
   return [...new Set(offers.map((offer) => offer.id))];
 }
 
+/**
+ * Chamada das turmas externas no mesmo relatório geral, somente leitura:
+ * editar continua na turma externa. Sem isto, o relatório do admin só via
+ * turmas internas e o texto da regra caía no padrão ("conta como falta")
+ * mesmo com turma externa neutra lançada.
+ */
+async function getExternalReportRecords(
+  user: NonNullable<Awaited<ReturnType<typeof requireTeacherOrAdmin>>>,
+  offerId: number | null,
+) {
+  const isAdmin = isAdminRole(user.user.role);
+  let classScope: number[] | null = null;
+  if (!isAdmin) {
+    if (!user.user.id) return [];
+    const delegated = await db.select({ externalClassId: externalClassTeacherAssignments.externalClassId })
+      .from(externalClassTeacherAssignments)
+      .where(eq(externalClassTeacherAssignments.teacherId, user.user.id));
+    const own = await db.select({ id: externalClasses.id }).from(externalClasses)
+      .where(and(eq(externalClasses.teacherId, user.user.id), isNull(externalClasses.deletedAt)));
+    classScope = [...new Set([...own.map((row) => row.id), ...delegated.map((row) => row.externalClassId)])];
+    if (classScope.length === 0) return [];
+  }
+  if (offerId) {
+    const linked = await db.select({ sourceExternalClassId: courseOffers.sourceExternalClassId })
+      .from(courseOffers).where(eq(courseOffers.id, offerId));
+    const linkedClassId = linked[0]?.sourceExternalClassId ?? null;
+    if (!linkedClassId) return [];
+    classScope = classScope ? classScope.filter((id) => id === linkedClassId) : [linkedClassId];
+    if (classScope.length === 0) return [];
+  }
+
+  const classes = await db.select({
+    id: externalClasses.id,
+    className: externalClasses.className,
+    courseName: externalClasses.courseName,
+  }).from(externalClasses)
+    .where(classScope
+      ? and(inArray(externalClasses.id, classScope), isNull(externalClasses.deletedAt))
+      : isNull(externalClasses.deletedAt));
+  if (classes.length === 0) return [];
+  const classIds = classes.map((item) => item.id);
+
+  const [policies, students, linkedOffers, legacyRows] = await Promise.all([
+    getExcusedAttendancePolicies("externalClass", classIds),
+    db.select({
+      id: externalStudents.id,
+      externalClassId: externalStudents.externalClassId,
+      name: externalStudents.name,
+      socialName: externalStudents.socialName,
+      email: externalStudents.email,
+    }).from(externalStudents).where(inArray(externalStudents.externalClassId, classIds)),
+    db.select({ id: courseOffers.id, sourceExternalClassId: courseOffers.sourceExternalClassId })
+      .from(courseOffers)
+      .where(and(inArray(courseOffers.sourceExternalClassId, classIds), isNull(courseOffers.deletedAt))),
+    db.select({
+      id: externalClassAttendance.id,
+      externalClassId: externalClassAttendance.externalClassId,
+      date: externalClassAttendance.date,
+      attendanceData: externalClassAttendance.attendanceData,
+    }).from(externalClassAttendance).where(inArray(externalClassAttendance.externalClassId, classIds)),
+  ]);
+
+  const studentsByClass = new Map<number, Map<string, ExternalAttendanceStudentInput>>();
+  for (const student of students) {
+    const byKey = studentsByClass.get(student.externalClassId) ?? new Map();
+    byKey.set(String(student.id), {
+      key: String(student.id),
+      name: student.socialName || student.name,
+      email: student.email,
+    });
+    studentsByClass.set(student.externalClassId, byKey);
+  }
+
+  const rows: ExternalAttendanceRowInput[] = legacyRows.map((row) => ({ ...row, source: "legacy" as const }));
+  const offerIds = linkedOffers.map((offer) => offer.id);
+  if (offerIds.length > 0) {
+    const classIdByOfferId = new Map(linkedOffers.map((offer) => [offer.id, offer.sourceExternalClassId!]));
+    const [offerStudents, offerRows] = await Promise.all([
+      db.select({
+        id: courseOfferStudents.id,
+        offerId: courseOfferStudents.offerId,
+        externalStudentId: courseOfferStudents.externalStudentId,
+        name: courseOfferStudents.name,
+        socialName: courseOfferStudents.socialName,
+        email: courseOfferStudents.email,
+      }).from(courseOfferStudents).where(inArray(courseOfferStudents.offerId, offerIds)),
+      db.select({
+        id: courseOfferAttendance.id,
+        offerId: courseOfferAttendance.offerId,
+        date: courseOfferAttendance.date,
+        attendanceData: courseOfferAttendance.attendanceData,
+      }).from(courseOfferAttendance).where(inArray(courseOfferAttendance.offerId, offerIds)),
+    ]);
+    const keyByOfferStudent = new Map<string, string>();
+    for (const student of offerStudents) {
+      const classId = classIdByOfferId.get(student.offerId);
+      if (!classId) continue;
+      const key = student.externalStudentId ? String(student.externalStudentId) : `offer-${student.id}`;
+      keyByOfferStudent.set(`${student.offerId}:${student.id}`, key);
+      const byKey = studentsByClass.get(classId) ?? new Map();
+      if (!byKey.has(key)) {
+        byKey.set(key, { key, name: student.socialName || student.name, email: student.email });
+      }
+      studentsByClass.set(classId, byKey);
+    }
+    for (const row of offerRows) {
+      const classId = classIdByOfferId.get(row.offerId);
+      if (!classId) continue;
+      const studentKeyByStoredId = new Map<string, string>();
+      for (const student of offerStudents) {
+        if (student.offerId !== row.offerId) continue;
+        const key = keyByOfferStudent.get(`${row.offerId}:${student.id}`);
+        if (key) studentKeyByStoredId.set(String(student.id), key);
+      }
+      rows.push({
+        id: row.id,
+        externalClassId: classId,
+        date: row.date,
+        attendanceData: row.attendanceData,
+        source: "offer",
+        studentKeyByStoredId,
+      });
+    }
+  }
+
+  return flattenExternalAttendanceForReport(
+    classes.map((item) => ({ ...item, excusedPolicy: policies.get(item.id) ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY })),
+    studentsByClass,
+    rows,
+  );
+}
+
 export async function GET(request: NextRequest) {
   const user = await requireTeacherOrAdmin();
   if (!user) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
@@ -60,6 +202,8 @@ export async function GET(request: NextRequest) {
     let offerScope: number[] | null = null;
     if (!isAdminRole(user.user.role)) {
       if (!user.user.id) return NextResponse.json({ records: [] });
+      // Professor só de turma externa também entra: o relatório inclui a
+      // chamada externa dele, mesmo sem turma interna no escopo.
       if (offerId) {
         if (!(await canManageCourseOffer(user, offerId))) {
           return NextResponse.json({ error: "Acesso restrito às turmas atribuídas ao professor." }, { status: 403 });
@@ -67,13 +211,12 @@ export async function GET(request: NextRequest) {
         offerScope = [offerId];
       } else {
         offerScope = await getManagedOfferIds(user.user.id);
-        if (offerScope.length === 0) return NextResponse.json({ records: [] });
       }
     } else if (offerId) {
       offerScope = [offerId];
     }
 
-    const rows = await db.select({
+    const rows = offerScope && offerScope.length === 0 ? [] : await db.select({
       attendanceId: attendances.id,
       studentId: users.id,
       sessionId: classSessions.id,
@@ -93,18 +236,23 @@ export async function GET(request: NextRequest) {
       .where(offerScope ? inArray(classSessions.offerId, offerScope) : undefined)
       .orderBy(asc(classSessions.scheduledAt), asc(users.name));
 
-    const [offerPolicies, coursePolicies] = await Promise.all([
+    const [offerPolicies, coursePolicies, externalRecords] = await Promise.all([
       getExcusedAttendancePolicies("offer", rows.map((row) => row.offerId)),
       getExcusedAttendancePolicies("course", rows.map((row) => row.courseId)),
+      getExternalReportRecords(user, offerId),
     ]);
-    return NextResponse.json({
-      records: rows.map((row) => ({
-        ...decodeAttendanceFromStorage(row),
-        excusedPolicy: (row.offerId ? offerPolicies.get(row.offerId) : undefined)
-          ?? (row.courseId ? coursePolicies.get(row.courseId) : undefined)
-          ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY,
-      })),
-    });
+    const internalRecords = rows.map((row) => ({
+      ...decodeAttendanceFromStorage(row),
+      source: "internal" as const,
+      externalClassId: null,
+      excusedPolicy: (row.offerId ? offerPolicies.get(row.offerId) : undefined)
+        ?? (row.courseId ? coursePolicies.get(row.courseId) : undefined)
+        ?? DEFAULT_EXCUSED_ATTENDANCE_POLICY,
+    }));
+    const records = [...internalRecords, ...externalRecords]
+      .sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt))
+        || (a.studentName || "").localeCompare(b.studentName || ""));
+    return NextResponse.json({ records });
   } catch (error) {
     console.error("Erro ao carregar chamada:", error);
     return NextResponse.json({ error: "Não foi possível carregar a frequência." }, { status: 500 });

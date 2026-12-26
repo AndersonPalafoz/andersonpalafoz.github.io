@@ -9,7 +9,7 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 describe("auditoria público/A11Y/A14 (24/12/2026)", () => {
   it("B4: home nasce visível sem JS e tem fallback do observer", () => {
     const css = read("app/globals.css");
-    expect(css).toContain("html.js .home-reveal { opacity: 0;");
+    expect(css).toContain("html.js .home-reveal { opacity: 1;");
     expect(css).not.toMatch(/^\.home-reveal \{ opacity: 0;/m);
     expect(read("components/homepage-experience.tsx")).toContain("revealAll");
     expect(read("app/layout.tsx")).toContain('root.classList.add("js")');
