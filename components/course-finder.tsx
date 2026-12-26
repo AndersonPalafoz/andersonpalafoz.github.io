@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, MessageCircle, Search } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { EmptyState } from "@/components/empty-state";
@@ -111,13 +111,18 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
   }
 
   return (
-    <div className="surface-card mb-8 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white sm:p-6">
-      <h2 className="text-xl font-black text-foreground">
-        Qual curso combina com você?
-      </h2>
-      <p className="mt-2 text-base leading-6 text-muted-foreground">
-        Três perguntas rápidas. Não sabe seu nível?{" "}
-        <Link href="/teste-de-nivel" className="font-black text-primary hover:text-primary/80 dark:text-brand-300 dark:hover:text-brand-200">
+    <details className="filter-details surface-card mb-8 px-4 py-2 sm:px-6">
+      <summary>
+        <span>
+          <span className="block text-xl font-black text-foreground">Qual curso combina com você?</span>
+          <span className="mt-1 block text-base font-semibold text-muted-foreground">Três perguntas rápidas: objetivo, nível e formato.</span>
+        </span>
+        <ChevronDown className="filter-chevron shrink-0 text-primary dark:text-brand-300" size={22} aria-hidden="true" />
+      </summary>
+      <div className="pb-6 pt-2">
+      <p className="text-base leading-6 text-muted-foreground">
+        Não sabe seu nível?{" "}
+        <Link href="/teste-de-nivel" className="inline-flex min-h-11 items-center font-black text-primary hover:text-primary/80 dark:text-brand-300 dark:hover:text-brand-200">
           Faça o teste gratuito
         </Link>
         .
@@ -135,11 +140,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                 type="button"
                 aria-pressed={goal === g.id}
                 onClick={() => setGoal(g.id)}
-                className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                  goal === g.id
-                    ? "bg-primary text-white dark:bg-[#B5121B]"
-                    : "border border-border bg-card text-foreground hover:border-primary/25 hover:text-primary dark:hover:text-brand-200"
-                }`}
+                className="filter-chip"
               >
                 {g.label}
               </button>
@@ -179,11 +180,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                   type="button"
                   aria-pressed={format === f.id}
                   onClick={() => setFormat(f.id)}
-                  className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                    format === f.id
-                      ? "bg-primary text-white dark:bg-[#B5121B]"
-                      : "border border-border bg-card text-foreground hover:border-primary/25 hover:text-primary dark:hover:text-brand-200"
-                  }`}
+                  className="filter-chip"
                 >
                   {f.label}
                 </button>
@@ -284,6 +281,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
           )}
         </div>
       )}
-    </div>
+      </div>
+    </details>
   );
 }

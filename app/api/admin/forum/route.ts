@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { forumPosts, forumReplies, users } from "@/drizzle/schema";
 import { requireAdmin } from "@/lib/admin-auth";
+import { FORUM_CATEGORIES, assessForumRisk, escapeLike, maskEmail } from "@/lib/forum-safety";
 
 const VALID_STATUSES = ["pending", "approved", "rejected", "resolved"] as const;
 type ForumStatus = (typeof VALID_STATUSES)[number];
@@ -22,9 +23,10 @@ export async function GET(request: NextRequest) {
 
     const status = request.nextUrl.searchParams.get("status")?.trim() || "";
     const search = request.nextUrl.searchParams.get("search")?.trim().slice(0, 160) || "";
+    const like = `%${escapeLike(search)}%`;
     const filters = [
       ...(status && VALID_STATUSES.includes(status as ForumStatus) ? [eq(forumPosts.status, status as ForumStatus)] : []),
-      ...(search ? [or(ilike(forumPosts.title, `%${search}%`), ilike(forumPosts.content, `%${search}%`))] : []),
+      ...(search ? [or(ilike(forumPosts.title, like), ilike(forumPosts.content, like), ilike(forumPosts.category, like), ilike(users.name, like))] : []),
     ];
 
     const rows = await db
@@ -46,7 +48,8 @@ export async function GET(request: NextRequest) {
       .from(forumPosts)
       .innerJoin(users, eq(forumPosts.authorId, users.id))
       .where(filters.length ? and(...filters) : undefined)
-      .orderBy(desc(forumPosts.createdAt));
+      .orderBy(desc(forumPosts.createdAt))
+      .limit(100);
 
     const counts = rows.length
       ? await db.select({ postId: forumReplies.postId, total: count() })
@@ -55,10 +58,29 @@ export async function GET(request: NextRequest) {
           .groupBy(forumReplies.postId)
       : [];
     const repliesByPost = new Map(counts.map((row) => [row.postId, Number(row.total)]));
-
-    return NextResponse.json({
-      posts: rows.map((row) => ({ ...row, replies: repliesByPost.get(row.id) || 0 })),
-    });
+    const replyRows = rows.length
+      ? await db.select({ id: forumReplies.id, postId: forumReplies.postId, content: forumReplies.content, createdAt: forumReplies.createdAt, authorName: users.name })
+          .from(forumReplies).innerJoin(users, eq(forumReplies.authorId, users.id))
+          .where(or(...rows.map((row) => eq(forumReplies.postId, row.id))))
+          .orderBy(asc(forumReplies.createdAt)).limit(500)
+      : [];
+    const posts = rows.map((row) => ({
+      ...row,
+      authorEmail: maskEmail(row.authorEmail),
+      replies: repliesByPost.get(row.id) || 0,
+      replyList: replyRows.filter((r) => r.postId === row.id).map((r) => ({ ...r, risk: assessForumRisk(r.content) })),
+      risk: assessForumRisk(`${row.title} ${row.content}`),
+      reported: Boolean(row.moderationNote?.includes("[DENÚNCIA")),
+    }));
+    const summary = {
+      pending: posts.filter((p) => p.status === "pending").length,
+      approved: posts.filter((p) => p.status === "approved").length,
+      rejected: posts.filter((p) => p.status === "rejected").length,
+      resolved: posts.filter((p) => p.status === "resolved").length,
+      reported: posts.filter((p) => p.reported).length,
+      risk: posts.filter((p) => p.risk).length,
+    };
+    return NextResponse.json({ posts, summary });
   } catch (error) {
     console.error("Error loading admin forum moderation:", error);
     return NextResponse.json({ error: "Não foi possível carregar a moderação persistida." }, { status: 500 });
@@ -99,6 +121,12 @@ export async function PATCH(request: Request) {
     if (updates.title !== undefined && (!updates.title || updates.title.length > 200)) {
       return NextResponse.json({ error: "Título inválido." }, { status: 400 });
     }
+    if (updates.category !== undefined && !FORUM_CATEGORIES.includes(updates.category as (typeof FORUM_CATEGORIES)[number])) {
+      return NextResponse.json({ error: "Categoria inválida." }, { status: 400 });
+    }
+    if (updates.status === "rejected" && !(updates.moderationNote || "").trim()) {
+      return NextResponse.json({ error: "Informe o motivo da rejeição." }, { status: 400 });
+    }
     if (updates.content !== undefined && (!updates.content || updates.content.length > 10000)) {
       return NextResponse.json({ error: "Conteúdo inválido." }, { status: 400 });
     }
@@ -126,12 +154,23 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Acesso restrito a administradores." }, { status: 403 });
     }
 
-    const postId = parseId(new URL(request.url).searchParams.get("id"));
+    const url = new URL(request.url);
+    const replyId = parseId(url.searchParams.get("replyId"));
+    if (replyId) {
+      const reply = await db.query.forumReplies.findFirst({ where: eq(forumReplies.id, replyId) });
+      if (!reply) return NextResponse.json({ error: "Resposta não encontrada." }, { status: 404 });
+      await db.delete(forumReplies).where(eq(forumReplies.id, replyId));
+      await logAdminActivity({ adminEmail: session.user.email || "admin", action: ADMIN_AUDIT_ACTIONS.REJECT, targetName: `Resposta #${replyId}`, details: `Resposta #${replyId} do tópico #${reply.postId} ocultada pela moderação.` });
+      return NextResponse.json({ message: "Resposta ocultada." });
+    }
+    const reason = (url.searchParams.get("reason") || "").trim().slice(0, 500);
+    if (!reason) return NextResponse.json({ error: "Informe o motivo da rejeição." }, { status: 400 });
+    const postId = parseId(url.searchParams.get("id"));
     if (!postId) return NextResponse.json({ error: "id inválido." }, { status: 400 });
     const existingPost = await db.query.forumPosts.findFirst({ where: eq(forumPosts.id, postId) });
     if (!existingPost) return NextResponse.json({ error: "Tópico não encontrado." }, { status: 404 });
 
-    await db.update(forumPosts).set({ status: "rejected", moderationNote: "Rejeitado pelo administrador.", moderatedBy: Number(session.user.id), moderatedAt: new Date(), updatedAt: new Date() }).where(eq(forumPosts.id, postId));
+    await db.update(forumPosts).set({ status: "rejected", moderationNote: `Rejeitado: ${reason}`, moderatedBy: Number(session.user.id), moderatedAt: new Date(), updatedAt: new Date() }).where(eq(forumPosts.id, postId));
     await logAdminActivity({
       adminEmail: session.user.email || "admin",
       action: ADMIN_AUDIT_ACTIONS.REJECT,

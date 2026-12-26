@@ -98,14 +98,14 @@ describe("Forum API contracts", () => {
       from: vi.fn().mockReturnValue({
         innerJoin: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
-            orderBy: vi.fn().mockResolvedValue([]),
+            orderBy: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }),
           }),
         }),
       }),
     });
     const response = await getAdminForum(new NextRequest("http://localhost/api/admin/forum"));
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ posts: [] });
+    expect(await response.json()).toEqual({ posts: [], summary: { pending: 0, approved: 0, rejected: 0, resolved: 0, reported: 0, risk: 0 } });
   });
 });
 

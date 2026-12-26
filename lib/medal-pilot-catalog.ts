@@ -218,7 +218,7 @@ export const PILOT_MEDALS: readonly PilotMedalDefinition[] = [
   {
     code: "voz-fluente",
     title: "Voz Fluente",
-    description: "Volume de prática oral que constrói fluência: dez speakings diferentes.",
+    description: "Dez práticas de speaking concluídas.",
     icon: "🗣️",
     category: "mastery",
     requirement: "Enviar práticas válidas de speaking em dez atividades diferentes.",

@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpDown, Filter, Layers, Search } from "lucide-react";
+import { ArrowRight, ArrowUpDown, Filter, Layers, Search, ChevronDown } from "lucide-react";
 import { WishlistToggle } from "@/components/course-engagement";
-import { getSyncModalityLabel } from "@/lib/course-types";
 import {
   COURSE_PURPOSE_DEFINITIONS,
   deriveDisplayModality,
@@ -104,7 +103,7 @@ export function CourseCatalog({
 
   return (
     <>
-      <div className="surface-card mb-6 bg-white p-4 text-[#14213D] dark:bg-[#14213D] dark:text-white sm:p-5">
+      <div className="filter-panel mb-6 p-4 sm:p-5">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-3.5 text-muted-foreground" size={19} />
           <label htmlFor="course-search" className="sr-only">Pesquisar cursos</label>
@@ -117,18 +116,18 @@ export function CourseCatalog({
           />
         </div>
         {hasUsefulFilters && (
-        <details className="mt-3">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-black text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Filter size={17} aria-hidden="true" /> Filtrar cursos</summary>
+        <details className="filter-details mt-2">
+          <summary><span className="inline-flex items-center gap-2"><Filter size={18} aria-hidden="true" /> Filtrar cursos</span><ChevronDown className="filter-chevron shrink-0 text-primary dark:text-brand-300" size={20} aria-hidden="true" /></summary>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {levels.length > 1 && (<>
-          <span className="mr-1 inline-flex items-center gap-1 text-base font-black uppercase tracking-wide text-muted-foreground"><Filter size={14} aria-hidden="true" /> Nível</span>
+          <span className="filter-label mr-1 inline-flex items-center gap-1.5"><Filter size={14} aria-hidden="true" /> Nível</span>
           {["all", ...levels].map((level) => (
             <button
               key={level}
               type="button"
               onClick={() => setSelectedLevel(level)}
               aria-pressed={selectedLevel === level}
-              className={`inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-base font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedLevel === level ? "bg-primary text-white dark:bg-[#B5121B]" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:text-brand-200 dark:text-brand-300"}`}
+              className="filter-chip"
             >
               {level === "all" ? "Todos" : level}
             </button>
@@ -136,12 +135,12 @@ export function CourseCatalog({
           </>)}
           {categories.length > 1 && (
             <>
-              <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Categoria</span>
+              <span className="filter-label ml-2 mr-1">Categoria</span>
               <select
                 value={selectedCategory}
                 onChange={(event) => setSelectedCategory(event.target.value)}
                 aria-label="Filtrar cursos por categoria"
-                className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-base font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                className="filter-select w-auto"
               >
                 <option value="all">Todas</option>
                 {categories.map((category) => <option key={category} value={category}>{category}</option>)}
@@ -149,7 +148,7 @@ export function CourseCatalog({
             </>
           )}
           {priceOptions && (<>
-          <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Investimento</span>
+          <span className="filter-label ml-2 mr-1">Investimento</span>
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por preço">
             {[{ id: "all", label: "Todos" }, { id: "free", label: "Gratuitos" }, { id: "paid", label: "Pagos" }].map((option) => (
               <button
@@ -157,7 +156,7 @@ export function CourseCatalog({
                 type="button"
                 aria-pressed={selectedPrice === option.id}
                 onClick={() => setSelectedPrice(option.id)}
-                className={`inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-base font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${selectedPrice === option.id ? "bg-primary text-white dark:bg-[#B5121B]" : "border border-border bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/5 hover:text-primary dark:hover:text-brand-200 dark:text-brand-300"}`}
+                className="filter-chip"
               >
                 {option.label}
               </button>
@@ -165,12 +164,12 @@ export function CourseCatalog({
           </div>
           </>)}
           {purposes.length > 1 && (<>
-          <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Finalidade</span>
+          <span className="filter-label ml-2 mr-1">Finalidade</span>
           <select
             value={selectedPurpose}
             onChange={(event) => setSelectedPurpose(event.target.value)}
             aria-label="Filtrar cursos por finalidade"
-            className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-base font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            className="filter-select w-auto"
           >
             <option value="all">Todas</option>
             <option value="tradicional">Inglês Tradicional</option>
@@ -178,12 +177,12 @@ export function CourseCatalog({
           </select>
           </>)}
           {modalities.length > 1 && (<>
-          <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Modalidade</span>
+          <span className="filter-label ml-2 mr-1">Modalidade</span>
           <select
             value={selectedModality}
             onChange={(event) => setSelectedModality(event.target.value)}
             aria-label="Filtrar cursos por modalidade"
-            className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-base font-bold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            className="filter-select w-auto"
           >
             <option value="all">Todas</option>
             <option value="ead_pleno">EAD pleno</option>
@@ -221,7 +220,7 @@ export function CourseCatalog({
           )}
         </div>
         {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedPrice !== "all" || selectedPurpose !== "all" || selectedModality !== "all" || sortOrder !== "recommended") && (
-          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSelectedPurpose("all"); setSelectedModality("all"); setSortOrder("recommended"); }} className="self-start text-base font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto dark:text-brand-300">Limpar filtros</button>
+          <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSelectedPurpose("all"); setSelectedModality("all"); setSortOrder("recommended"); }} className="inline-flex min-h-11 items-center self-start px-2 text-base font-black text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto dark:text-brand-300">Limpar filtros</button>
         )}
       </div>
 
@@ -239,7 +238,6 @@ export function CourseCatalog({
         <div className="space-y-4">
           {filteredCourses.map((course) => {
             const hasAccess = enrolled.has(course.id);
-            const syncLabel = getSyncModalityLabel(course.syncModality);
             const wasPurchased = purchased.has(course.id);
             return (
               <article key={course.id} className="surface-card interactive-card group flex flex-col gap-5 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white sm:flex-row sm:items-start sm:p-6">
@@ -247,24 +245,20 @@ export function CourseCatalog({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center rounded-lg bg-primary/10 px-2.5 py-1 text-base font-black uppercase tracking-wide text-primary dark:text-brand-300">{course.level}</span>
-                    <span className="rounded-lg bg-muted px-3 py-1 text-base font-black">{isCourseFree(course) ? "Gratuito" : "Pago"}</span>
                     {isCoursePurpose(course.purpose) && (
                       <span className="rounded-lg bg-primary/10 px-3 py-1 text-base font-black text-primary dark:text-brand-300">
                         {COURSE_PURPOSE_DEFINITIONS[course.purpose].shortLabel}
                         {getEspAreaLabel(course.espArea) ? ` · ${getEspAreaLabel(course.espArea)}` : ""}
                       </span>
                     )}
-                    <span className="rounded-lg border border-border px-3 py-1 text-base font-black">
-                      {DISPLAY_MODALITY_LABELS[deriveDisplayModality(course)]}
-                    </span>
-                    <span className="ml-auto"><WishlistToggle courseId={course.id} initialSaved={wishlist.has(course.id)} /></span>
+                    {!hasAccess && <span className="ml-auto"><WishlistToggle courseId={course.id} initialSaved={wishlist.has(course.id)} /></span>}
                   </div>
                   <h4 className="mt-3 text-2xl font-black text-foreground group-hover:text-primary dark:group-hover:text-brand-300">{course.title}</h4>
                   {course.category && <p className="mt-1 text-base font-bold uppercase tracking-wide text-muted-foreground">{course.category}</p>}
                   {course.description && <p className="mt-2 line-clamp-2 text-base leading-6 text-muted-foreground">{course.description}</p>}
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-base font-bold text-muted-foreground">
                     <span className="inline-flex items-center gap-2"><Layers size={18} className="text-primary dark:text-brand-300" />{course.modules ?? 0} módulos</span>
-                    {course.syncModality && course.syncModality !== "none" && <span className="rounded-lg border border-border px-2.5 py-1">{syncLabel}</span>}
+                    <span className="rounded-lg border border-border px-2.5 py-1">{DISPLAY_MODALITY_LABELS[deriveDisplayModality(course)]}</span>
                   </div>
                   {course.publishedOffers && course.publishedOffers.length > 0 && (
                     <div className="mt-3 rounded-lg border border-primary/15 bg-primary/5 p-3 text-base text-brand-950 dark:border-brand-900/50 dark:bg-brand-950/20 dark:text-brand-100">
@@ -284,7 +278,7 @@ export function CourseCatalog({
                   )}
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:w-52 sm:items-stretch">
-                  <div className="flex items-center justify-between gap-3 sm:justify-end"><span className={`text-base font-black ${isCourseFree(course) ? "text-success-700 dark:text-success-300" : "text-warn-700 dark:text-warn-300"}`}>{isCourseFree(course) ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>{hasAccess && <span className="rounded-lg bg-success-100 px-2.5 py-1 text-base font-black text-success-700 dark:text-success-300 dark:bg-success-950/60">{wasPurchased ? "Comprado" : "Acesso liberado"}</span>}</div>
+                  <div className="flex items-center justify-between gap-3 sm:justify-end">{hasAccess ? <span className="rounded-lg bg-success-100 px-2.5 py-1 text-base font-black text-success-700 dark:text-success-300 dark:bg-success-950/60">{wasPurchased ? "Comprado" : "Acesso liberado"}</span> : <span className={`text-base font-black ${isCourseFree(course) ? "text-success-700 dark:text-success-300" : "text-warn-700 dark:text-warn-300"}`}>{isCourseFree(course) ? "Acesso gratuito" : `R$ ${Number(course.price || 0).toFixed(2).replace(".", ",")}`}</span>}</div>
                   <Link href={`/cursos/${course.id}`} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-bold text-white transition hover:bg-primary/90 dark:bg-[#B5121B]">{hasAccess ? "Continuar curso" : "Ver Curso"}<ArrowRight size={18} /></Link>
                   {course.hasExternalEnvironment && <p className="text-center text-base font-semibold text-muted-foreground">Inclui acesso a ambiente externo autorizado</p>}
                 </div>

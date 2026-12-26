@@ -9,7 +9,7 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 describe("auditoria público/A11Y/A14 (24/12/2026)", () => {
   it("B4: home nasce visível sem JS e tem fallback do observer", () => {
     const css = read("app/globals.css");
-    expect(css).toContain("html.js .home-reveal { opacity: 0;");
+    expect(css).toContain("html.js .home-reveal { opacity: 1;");
     expect(css).not.toMatch(/^\.home-reveal \{ opacity: 0;/m);
     expect(read("components/homepage-experience.tsx")).toContain("revealAll");
     expect(read("app/layout.tsx")).toContain('root.classList.add("js")');
@@ -24,11 +24,11 @@ describe("auditoria público/A11Y/A14 (24/12/2026)", () => {
     expect(read("components/homepage-experience.tsx")).not.toContain("site-cookie-consent");
   });
 
-  it("B6: /cursos sem force-dynamic e numeração em ordem", () => {
+  it("B6: /cursos sem force-dynamic e catálogo cedo (26/12/2026)", () => {
     const cursos = read("app/cursos/page.tsx");
     expect(cursos).not.toContain("force-dynamic");
-    expect(cursos.indexOf("1 · Comece")).toBeLessThan(cursos.indexOf("2 · Trilhas"));
-    expect(cursos.indexOf("2 · Trilhas")).toBeLessThan(cursos.indexOf("3 · Formatos"));
+    expect(cursos.indexOf('id="formatos"')).toBeLessThan(cursos.indexOf("Objetivo e método"));
+    expect(cursos.indexOf("Objetivo e método")).toBeLessThan(cursos.indexOf('id="trilhas"'));
   });
 
   it("B7/B8: logo sem quality 100 e ilhas logadas em dynamic()", () => {

@@ -19,6 +19,8 @@ const sections: Section[] = [
     paragraphs: [
       "Este site e as aulas de Anderson Bacelar Palafoz, Professor de Inglês, em Salvador/BA, devem poder ser usados por pessoas com deficiência e por quem usa tecnologia assistiva. Nosso compromisso é buscar atender às Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2, nível AA, como referência de trabalho — sem afirmar conformidade total enquanto houver barreiras conhecidas, que são declaradas na seção 4 e corrigidas de forma contínua.",
       "Acessibilidade aqui não é só o site: vale também para a aula, o material e a avaliação. Adaptação razoável não tem custo adicional para o aluno.",
+      "Você não precisa procurar um símbolo para pedir ajuda: o link com o texto \"Acessibilidade\" fica no rodapé do site e leva a esta página, o menu \"Opções de tema e acessibilidade\" no topo reúne tema claro, escuro, automático e alto contraste, e o canal de atendimento é humano — e-mail ou WhatsApp, na seção 3. Se qualquer um desses caminhos estiver inacessível para você, use o que funcionar: nenhum pedido é recusado por ter chegado pelo canal \"errado\".",
+      "Pessoa idosa e quem tem dificuldade com tecnologia têm atenção reforçada: linguagem direta e sem letra miúda, texto ampliável com o zoom do navegador, explicação pelo WhatsApp ou e-mail e possibilidade de ser acompanhado por pessoa de confiança ao pedir adaptação, matrícula ou pagamento — sem compartilhar senha com ninguém. Para aluno menor de idade, o pedido de adaptação pode ser feito pelo responsável legal ou pelo próprio adolescente, e a informação compartilhada é tratada como dado sensível, conforme a Política de Privacidade.",
     ],
   },
   {
@@ -52,6 +54,7 @@ const sections: Section[] = [
     title: "5. Relatar uma barreira",
     paragraphs: [
       "Ao relatar, se puder, diga a página ou material, o aparelho e navegador usados e a tecnologia assistiva, se houver. Isso ajuda a reproduzir e corrigir mais rápido, mas não é obrigatório: relato simples também é atendido nos prazos da seção 3.",
+      "Material entregue em formato acessível (fonte ampliada, arquivo digital para leitor de tela, transcrição ou legenda) é para o seu uso pessoal de estudo: a adaptação não transfere direitos autorais nem autoriza copiar, redistribuir ou comercializar o material, e o mesmo vale para material de terceiros usado em aula, que mantém os créditos e a licença da fonte. Se o formato acessível de que você precisa esbarrar em limite de licença de material de terceiro, combinamos um material equivalente.",
       "Esta declaração é revisada quando o site muda de forma relevante. Última revisão: 26 de dezembro de 2026.",
     ],
   },

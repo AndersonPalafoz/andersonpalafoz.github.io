@@ -4,7 +4,6 @@ export function CourseCover({
   title,
   level,
   format,
-  category,
 }: {
   title: string;
   level: string;
@@ -32,8 +31,7 @@ export function CourseCover({
           <span className="rounded-md bg-[#B5121B] px-2.5 py-1 text-base font-black text-white">AP</span>
         </div>
         <div>
-          <p className="text-base font-black uppercase tracking-wide text-[#FCA5A5]">{format}</p>
-          {category && <p className="mt-0.5 line-clamp-1 text-base font-bold text-white">{category}</p>}
+          <p className="break-words text-base font-black uppercase leading-tight tracking-wide text-[#FCA5A5]">{format}</p>
         </div>
       </div>
     </div>

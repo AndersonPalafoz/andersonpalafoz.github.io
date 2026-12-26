@@ -14,7 +14,7 @@ describe("painel administrativo em smartphones", () => {
     expect(page).toContain('title: "Operação"');
     expect(page).toContain('site-shell admin-dashboard-page py-4 sm:py-8');
     expect(page).not.toContain('site-shell admin-dashboard-page px-3');
-    expect(page).toContain('grid min-w-0 gap-4 md:grid-cols-3');
+    expect(page).toContain('grid min-w-0 auto-rows-fr gap-4 md:grid-cols-3');
     expect(page).not.toContain('bg-warn-50');
     expect(page).not.toContain('bg-success-50');
     // Hierarquia D: atenção/pendências, depois pessoas e busca, e só então

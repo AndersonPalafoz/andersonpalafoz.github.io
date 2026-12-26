@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { isAdminRole } from "@/lib/role-capabilities";
+import { ROLE_PREVIEW_COOKIE } from "@/lib/role-preview-shared";
 
-export const ROLE_PREVIEW_COOKIE = "ap_role_preview";
+export { ROLE_PREVIEW_COOKIE };
 
 /**
  * "Ver como aluno" no servidor: o cookie httpOnly gravado pela rota

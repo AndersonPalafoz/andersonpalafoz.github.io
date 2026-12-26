@@ -14,8 +14,10 @@ describe("contact page contract", () => {
     expect(pageSource).toContain('path: "/contato"');
     expect(pageSource).toContain('href="#mensagem"');
     expect(pageSource).toContain('href="/cursos"');
-    expect(pageSource).toContain('id="faq"');
-    expect(pageSource).toContain("Encontre respostas rápidas antes de enviar sua mensagem.");
+    expect(pageSource).toContain('href="/faq"');
+    expect(pageSource).toContain('href="/aula-experimental"');
+    expect(pageSource).not.toContain('id="faq"');
+    expect(pageSource).not.toContain("<TrialRequestForm");
   });
 
   it("exposes the official contact channels as accessible links", () => {
@@ -31,15 +33,20 @@ describe("contact page contract", () => {
     expect(pageSource).toContain("getCourseById");
     expect(pageSource).toContain("courseContext");
     expect(pageSource).toContain("Agendamento de aula presencial");
-    expect(pageSource).toContain("Aulas particulares personalizadas");
+    expect(pageSource).toContain("Aulas particulares");
     expect(formSource).toContain("courseContext?.initialSubject");
     expect(formSource).toContain("courseContext?.initialMessage");
   });
 
-  it("keeps FAQ items keyboard-friendly with native details disclosure", () => {
-    expect(pageSource).toContain("<details");
-    expect(pageSource).toContain("<summary");
+  it("links to the dedicated FAQ instead of embedding it", () => {
+    const faqBrowser = readFileSync(
+      new URL("../../components/faq-browser.tsx", import.meta.url),
+      "utf8",
+    );
     expect(pageSource).toContain("Perguntas frequentes");
+    expect(faqBrowser).toContain("<details");
+    expect(faqBrowser).toContain("<summary");
+    expect(faqBrowser).toContain("faq-summary-icon");
   });
 
   it("keeps form fields associated with labels and required validation", () => {
