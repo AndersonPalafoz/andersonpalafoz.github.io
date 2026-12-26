@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { MaterialLoginLock } from "@/components/material-login-lock";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { MateriaisVitrine, CATEGORIAS_MATERIAIS_VITRINE, NIVEIS_MATERIAIS_VITRINE, filtrarMateriaisVitrine } from "@/components/materiais-vitrine";
+import { MateriaisVitrine } from "@/components/materiais-vitrine";
+import { categoriasMateriaisVitrine, filtrarMateriaisVitrine, mesclarCatalogoComBanco, niveisMateriaisVitrine, type LinhaBancoVitrine } from "@/lib/materiais-vitrine-catalogo";
 import { LearningImagePilot } from "@/components/learning-image-pilot";
 
 const CATEGORY_ICONS: Record<string, typeof FileText> = {
@@ -31,6 +32,10 @@ export default function MateriaisPage() {
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ page: 1, pageSize: 12, total: 0, hasMore: false });
   const [facets, setFacets] = useState({ levels: [] as string[], categories: [] as string[] });
+  // Linhas da vitrine vindas do banco (campo `vitrine` da API). Antes da
+  // primeira resposta — ou se a API falhar — a vitrine usa o catálogo do
+  // site como fallback: os itens públicos nunca somem por falta de seed.
+  const [vitrineBanco, setVitrineBanco] = useState<LinhaBancoVitrine[]>([]);
   const [completedMaterialIds, setCompletedMaterialIds] = useState<number[]>([]);
   const [retryCount, setRetryCount] = useState(0);
   const requestIdRef = useRef(0);
@@ -63,6 +68,7 @@ export default function MateriaisPage() {
         setMateriais((current) => page === 1 ? data.materials || [] : [...current, ...(data.materials || [])]);
         setMeta(data.meta || { page, pageSize: 12, total: 0, hasMore: false });
         setFacets({ levels: data.facets?.levels || [], categories: data.facets?.categories || [] });
+        if (Array.isArray(data.vitrine)) setVitrineBanco(data.vitrine);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         const message = err instanceof Error ? err.message : "Erro ao carregar materiais.";
@@ -105,16 +111,18 @@ export default function MateriaisPage() {
   }, [sessionStatus]);
 
   const filteredMaterials = materiais;
-  // Níveis da vitrine entram nos botões mesmo com a biblioteca do banco vazia.
-  const niveis = Array.from(new Set([...NIVEIS_MATERIAIS_VITRINE, ...facets.levels])).sort();
-  // Categorias da vitrine entram nos botões mesmo com a biblioteca do
-  // banco vazia (antes só aparecia "Todas"); categorias do banco somam.
-  const categorias = Array.from(new Set([...CATEGORIAS_MATERIAIS_VITRINE, ...facets.categories]));
-  // A vitrine (materiais em destaque) é estática e fica fora do banco, mas
-  // participa da busca e do filtro de nível (B2): filtrar a lista estática
-  // no cliente junto com a do banco, em vez de escondê-la com filtro ativo.
+  // Fonte única: a vitrine lê as linhas do banco (mesma tabela da
+  // biblioteca, que a API já exclui da lista para não duplicar) e cai
+  // para o catálogo do site enquanto o seed não importa os itens.
+  const vitrineItems = mesclarCatalogoComBanco(vitrineBanco);
+  // Níveis/categorias da vitrine entram nos botões mesmo com a biblioteca
+  // do banco vazia; os da biblioteca somam.
+  const niveis = Array.from(new Set([...niveisMateriaisVitrine(vitrineItems), ...facets.levels])).sort();
+  const categorias = Array.from(new Set([...categoriasMateriaisVitrine(vitrineItems), ...facets.categories]));
+  // A vitrine participa da busca e dos filtros (B2) no cliente, junto com
+  // a biblioteca, em vez de sumir com filtro ativo.
   const filtroAtivo = searchQuery.trim() !== "" || selectedLevel !== "all" || selectedCategory !== "all";
-  const vitrineFiltrada = filtrarMateriaisVitrine({ search: searchQuery, level: selectedLevel, category: selectedCategory });
+  const vitrineFiltrada = filtrarMateriaisVitrine({ search: searchQuery, level: selectedLevel, category: selectedCategory }, vitrineItems);
   const totalVitrineExibida = vitrineFiltrada.length;
   const totalDisponivel = meta.total + totalVitrineExibida;
 
