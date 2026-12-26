@@ -5,6 +5,7 @@ import { Award, BarChart3, CalendarCheck, TrendingUp, Filter, Calendar, Download
 import { toast } from "sonner";
 import { Line, LineChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, TooltipProps, XAxis, YAxis } from "recharts";
 import { mergeAcademicTimelines, AcademicComparisonPoint } from "@/lib/academic-comparison";
+import { countAttendanceByPolicy } from "@/lib/attendance-rule";
 
 interface TimelinePoint {
   month: string;
@@ -27,6 +28,7 @@ interface AttendanceRecord {
   status: string;
   recordedAt: string;
   sessionTitle: string;
+  excusedPolicy?: string;
 }
 
 type AcademicTooltipProps = TooltipProps<number | string, string> & {
@@ -133,8 +135,10 @@ export default function HistoricoAcademicoPage() {
 
   const presenceRate = useMemo(() => {
     if (!attendance.length) return "—";
-    const present = attendance.filter((item) => item.status === "present").length;
-    return `${Math.round((present / attendance.length) * 100)}%`;
+    // Regra única: atrasado conta presença e justificada neutra sai do
+    // denominador; só justificadas neutras = sem percentual.
+    const rates = countAttendanceByPolicy(attendance);
+    return rates.attendancePercent === null ? "—" : `${Math.round(rates.attendancePercent)}%`;
   }, [attendance]);
 
   // Alerta de desempenho inteligente com base na tendência

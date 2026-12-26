@@ -9,6 +9,7 @@ import {
   ANDERSON_WHATSAPP_DISPLAY,
   ANDERSON_WHATSAPP_URL,
   ATTENDANCE_STATUS_LABELS,
+  attendanceRuleLabel,
   whatsappUrlForPhone,
 } from "@/lib/student-record";
 import type { StudentRecord } from "@/lib/student-record-server";
@@ -197,7 +198,7 @@ export default function FichaUnicaAlunoPage() {
                       <h4 className="text-lg font-bold">Presença</h4>
                       <p className="text-base">
                         {enrollment.attendance.total
-                          ? `${enrollment.attendance.present + enrollment.attendance.late} de ${enrollment.attendance.total} aulas (${enrollment.attendance.percent}%) · faltas: ${enrollment.attendance.absent} · atrasos: ${enrollment.attendance.late} · justificadas: ${enrollment.attendance.excused}`
+                          ? `${enrollment.attendance.present + enrollment.attendance.late} de ${enrollment.attendance.countedTotal} aulas no cálculo (${enrollment.attendance.percent === null ? "sem percentual" : `${enrollment.attendance.percent}%`}) · faltas: ${enrollment.attendance.absent} · atrasos: ${enrollment.attendance.late} · justificadas: ${enrollment.attendance.excused} · ${attendanceRuleLabel(enrollment.attendance.excusedPolicy)}`
                           : "Nenhuma chamada registrada nesta turma."}
                       </p>
                       {enrollment.attendance.entries.length > 0 && (
