@@ -24,8 +24,8 @@ const sections: Section[] = [
   {
     title: "2. Como ferramentas de IA podem apoiar o trabalho",
     paragraphs: [
-      "Como muitos profissionais hoje, posso usar ferramentas digitais — incluindo inteligência artificial — como apoio em tarefas como organizar rascunhos, variar exercícios, revisar formatação, gerar ilustrações de estudo ou produzir áudios de prática com voz sintética. Ferramenta de apoio não substitui a autoria nem a revisão: o desenho pedagógico, a seleção do que entra, as correções e a decisão final são meus.",
-      "Quando um material usa voz sintética ou imagem gerada como apoio visual, isso é indicado no próprio material ou no registro interno de mídia, para o aluno saber o que está ouvindo e vendo. Feedback automático de exercícios é apoio de estudo; a avaliação que vale para o aluno é a minha.",
+      "Como muitos profissionais hoje, posso usar ferramentas digitais — incluindo inteligência artificial — como apoio em tarefas como organizar rascunhos, variar exercícios, revisar formatação, gerar ilustrações de estudo ou montar moldes internos de prática. Ferramenta de apoio não substitui a autoria nem a revisão: o desenho pedagógico, a seleção do que entra, as correções e a decisão final são meus.",
+      "Áudio e vídeo entregues nas aulas são gravações humanas — minha voz ou material de terceiro com licença que permite o uso, sempre com fonte e crédito registrados. Voz sintética não é a aula: quando aparece, é só molde interno meu ou leitura de acessibilidade que o próprio aluno aciona sobre um texto que ele já está vendo. Imagem gerada como apoio visual é indicada no material ou no registro interno de mídia. Feedback automático de exercícios é apoio de estudo; a avaliação que vale para o aluno é a minha.",
     ],
     bullets: [
       "Trabalhos, textos e áudios de alunos não são usados para treinar modelos de IA.",
