@@ -31,6 +31,11 @@ interface Course {
   modality?: string | null;
   isFree?: boolean;
   price?: number | string | null;
+  status?: "draft" | "published" | "archived" | string | null;
+  founderPrice?: number | string | null;
+  billingPeriod?: string | null;
+  minStudents?: number | null;
+  maxStudents?: number | null;
   imageUrl?: string | null;
   audioUrl?: string | null;
   videoUrl?: string | null;
@@ -99,6 +104,11 @@ export default function AdminCursos() {
     modality: "individual",
     isFree: true,
     price: 0,
+    status: "draft" as "draft" | "published" | "archived",
+    founderPrice: 0,
+    billingPeriod: "",
+    minStudents: 0,
+    maxStudents: 0,
     description: "",
     imageUrl: "",
     audioUrl: "",
@@ -363,7 +373,12 @@ export default function AdminCursos() {
       instructor: course.instructor || "Anderson Palafoz",
       modality: course.modality || "individual",
       isFree: course.isFree ?? true,
-      price: course.price ?? 0,
+      price: Number(course.price ?? 0),
+      status: (course.status === "published" || course.status === "archived" ? course.status : "draft") as "draft" | "published" | "archived",
+      founderPrice: Number(course.founderPrice ?? 0),
+      billingPeriod: course.billingPeriod || "",
+      minStudents: course.minStudents ?? 0,
+      maxStudents: course.maxStudents ?? 0,
       description: course.description || "",
       imageUrl: course.imageUrl || "",
       audioUrl: course.audioUrl || "",
@@ -466,6 +481,10 @@ export default function AdminCursos() {
     const syllabus = Object.keys(syllabusFields).length > 0 ? syllabusFields : null;
     const coursePayload = {
       ...courseForm,
+      founderPrice: formData.founderPrice > 0 ? formData.founderPrice : null,
+      billingPeriod: formData.billingPeriod === "month" || formData.billingPeriod === "one_time" ? formData.billingPeriod : null,
+      minStudents: formData.minStudents > 0 ? formData.minStudents : null,
+      maxStudents: formData.maxStudents > 0 ? formData.maxStudents : null,
       // Agenda vazia grava nulo, nunca um padrão inventado.
       classDays: formData.classDays.trim() || null,
       classTime: formData.classTime.trim() || null,
@@ -504,6 +523,11 @@ export default function AdminCursos() {
           modality: "individual",
           isFree: true,
           price: 0,
+          status: "draft" as "draft" | "published" | "archived",
+          founderPrice: 0,
+          billingPeriod: "",
+          minStudents: 0,
+          maxStudents: 0,
           description: "",
           imageUrl: "",
           audioUrl: "",
@@ -595,6 +619,11 @@ export default function AdminCursos() {
                 modality: "individual",
                 isFree: true,
                 price: 0,
+                status: "draft" as "draft" | "published" | "archived",
+                founderPrice: 0,
+                billingPeriod: "",
+                minStudents: 0,
+                maxStudents: 0,
                 description: "",
                 imageUrl: "",
                 audioUrl: "",
@@ -891,6 +920,20 @@ export default function AdminCursos() {
                 )}
 
                 <div>
+                  <label htmlFor="curso-status" className="block text-sm font-semibold text-foreground mb-2">Publicação</label>
+                  <select id="curso-status" value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value as "draft" | "published" | "archived" })} className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary outline-none bg-card text-card-foreground font-medium">
+                    <option value="draft">Rascunho — fora da vitrine, sem venda/matrícula</option>
+                    <option value="published">Publicado — aparece na vitrine</option>
+                    <option value="archived">Arquivado — fora de circulação</option>
+                  </select>
+                </div>
+                {!formData.isFree && (<>
+                  <div><label htmlFor="curso-preco-fundadora" className="block text-sm font-semibold text-foreground mb-2">Preço fundadora (R$, opcional)</label><input type="number" min={0} step={0.01} id="curso-preco-fundadora" value={formData.founderPrice} onChange={(e) => setFormData({ ...formData, founderPrice: parseFloat(e.target.value) || 0 })} className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary outline-none" /></div>
+                  <div><label htmlFor="curso-periodo" className="block text-sm font-semibold text-foreground mb-2">Período do preço</label><select id="curso-periodo" value={formData.billingPeriod} onChange={(e) => setFormData({ ...formData, billingPeriod: e.target.value })} className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary outline-none bg-card text-card-foreground font-medium"><option value="">Não definido</option><option value="month">Por aluno/mês</option><option value="one_time">Pagamento único</option></select></div>
+                  <div><label htmlFor="curso-min-alunos" className="block text-sm font-semibold text-foreground mb-2">Mínimo de alunos</label><input type="number" min={0} id="curso-min-alunos" value={formData.minStudents} onChange={(e) => setFormData({ ...formData, minStudents: parseInt(e.target.value) || 0 })} className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary outline-none" /></div>
+                  <div><label htmlFor="curso-max-alunos" className="block text-sm font-semibold text-foreground mb-2">Máximo de alunos</label><input type="number" min={0} id="curso-max-alunos" value={formData.maxStudents} onChange={(e) => setFormData({ ...formData, maxStudents: parseInt(e.target.value) || 0 })} className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary outline-none" /></div>
+                </>)}
+                <div>
                   <label htmlFor="curso-video" className="block text-sm font-semibold text-foreground mb-2">URL do Vídeo / Áudio Introdutório</label>
                   <input
                     type="text"
@@ -1141,8 +1184,9 @@ export default function AdminCursos() {
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300">
-                          Nível {course.level}
+                          {course.level === "A1" ? "Básico 1 (A1)" : course.level === "A2" ? "Básico 2 (A2)" : course.level === "B1" ? "Intermediário 1 (B1)" : course.level === "B2" ? "Intermediário 2 (B2)" : course.level === "C1" ? "Avançado 1 (C1)" : course.level === "C2" ? "Avançado 2 (C2)" : `Nível ${course.level}`}
                         </span>
+                        <span className={`inline-flex items-center rounded-lg border px-3 py-1 text-xs font-black ${course.status === "published" ? "border-success-600/40 text-success-700" : course.status === "archived" ? "border-border text-muted-foreground" : "border-warn-600/40 text-warn-700"}`}>{course.status === "published" ? "Publicado" : course.status === "archived" ? "Arquivado" : "Rascunho — fora da vitrine"}</span>
                         <span className={`inline-flex items-center rounded-lg border px-3 py-1 text-xs font-black ${getCourseTypeDefinition(course.courseType).className}`}>
                           {getCourseTypeDefinition(course.courseType).tag}
                         </span>
@@ -1165,6 +1209,7 @@ export default function AdminCursos() {
                       <h3 className="break-words text-lg font-bold text-foreground">{course.title}</h3>
                       <p className="line-clamp-2 break-words text-sm text-muted-foreground">{course.description || "Sem descrição informada."}</p>
                       <p className="text-xs font-semibold text-muted-foreground">{getSyncModalityLabel(course.syncModality)}{course.externalRedirectUrl ? " • Ambiente externo vinculado" : ""}</p>
+                      {Number(course.price ?? 0) > 0 && <p className="text-sm font-bold text-foreground">R$ {Number(course.price).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}{course.billingPeriod === "month" ? "/aluno/mês" : ""}{course.founderPrice ? ` · fundadora R$ ${Number(course.founderPrice).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : ""}{course.minStudents && course.maxStudents ? ` · turma ${course.minStudents}–${course.maxStudents}` : ""}</p>}
                       <div className="flex flex-wrap items-center gap-2 pt-1" aria-label={`Ofertas do curso ${course.title}`}>
                         <span className="inline-flex items-center rounded-lg border border-brand-100 bg-brand-50 px-2.5 py-1 text-[11px] font-black text-brand-700 dark:border-stone-800/50 dark:bg-stone-900/30 dark:text-brand-100">
                           {offersLoading ? "Ofertas…" : `${offersByCourse[course.id]?.filter((offer) => !offer.deletedAt).length || 0} oferta(s) ativa(s)`}
@@ -1306,7 +1351,7 @@ export default function AdminCursos() {
                                 Excluído Lógico
                               </span>
                               <span className="text-xs text-muted-foreground font-semibold">
-                                Nível {course.level}
+                                {course.level === "A1" ? "Básico 1 (A1)" : course.level === "A2" ? "Básico 2 (A2)" : course.level === "B1" ? "Intermediário 1 (B1)" : course.level === "B2" ? "Intermediário 2 (B2)" : course.level === "C1" ? "Avançado 1 (C1)" : course.level === "C2" ? "Avançado 2 (C2)" : `Nível ${course.level}`}
                               </span>
                             </div>
                             <h3 className="break-words text-lg font-bold text-foreground">{course.title}</h3>

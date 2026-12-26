@@ -1,7 +1,18 @@
 type CourseIdentity = {
   title?: string | null;
   description?: string | null;
+  status?: string | null;
+  deletedAt?: Date | string | null;
 };
+
+export const COURSE_STATUSES = ["draft", "published", "archived"] as const;
+export type CourseStatus = (typeof COURSE_STATUSES)[number];
+export function isCourseStatus(value: unknown): value is CourseStatus {
+  return typeof value === "string" && (COURSE_STATUSES as readonly string[]).includes(value);
+}
+export function isPublishedCourse(course: CourseIdentity) {
+  return !course.deletedAt && (course.status == null || course.status === "published");
+}
 
 const TECHNICAL_COURSE_MARKERS = [
   "teste docx",
@@ -21,5 +32,5 @@ export function isTechnicalCourse(course: CourseIdentity) {
 }
 
 export function isLearnerVisibleCourse(course: CourseIdentity) {
-  return !isTechnicalCourse(course);
+  return isPublishedCourse(course) && !isTechnicalCourse(course);
 }

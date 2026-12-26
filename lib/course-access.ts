@@ -20,6 +20,7 @@ export type CourseAccessCourse = {
   price?: string | number | null;
   courseType?: number | null;
   deletedAt?: Date | null;
+  status?: string | null;
 };
 
 export type CourseAccessUser = {
@@ -96,6 +97,7 @@ export async function hasCourseEnrollmentAccess(
   const user = await previewStudentUser(rawUser);
   if (!course || course.deletedAt || !isActiveApprovedUser(user) || !user) return false;
   if (isPrivilegedRole(user.role)) return true;
+  if (course.status != null && course.status !== "published") return false;
   if (user.role === "professor") {
     const managedCourseIds = await getTeacherManagedCourseIds(user.id);
     if (managedCourseIds.includes(course.id)) return true;
@@ -157,6 +159,7 @@ export async function hasCourseContentAccess(
   course: CourseAccessCourse | null | undefined,
 ): Promise<boolean> {
   if (!course || course.deletedAt) return false;
+  if (course.status != null && course.status !== "published") return hasCourseEnrollmentAccess(user, course);
   if (isExternalCourse(course)) return hasCourseEnrollmentAccess(user, course);
   if (isCourseFree(course)) return true;
   return hasCourseEnrollmentAccess(user, course);

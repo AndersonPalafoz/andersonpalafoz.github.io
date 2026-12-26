@@ -25,6 +25,11 @@ const coursePayloadSchema = z.object({
   modality: z.string().trim().max(32).optional().nullable(),
   isFree: z.boolean().optional(),
   price: z.number().min(0).max(99999999).optional(),
+  status: z.enum(["draft", "published", "archived"]).optional(),
+  founderPrice: z.number().positive().max(99999999).nullable().optional(),
+  billingPeriod: z.enum(["month", "one_time"]).nullable().optional(),
+  minStudents: z.number().int().min(1).max(1000).nullable().optional(),
+  maxStudents: z.number().int().min(1).max(1000).nullable().optional(),
   imageUrl: z.string().trim().max(1000).optional().nullable(),
   audioUrl: z.string().trim().max(1000).optional().nullable(),
   videoUrl: z.string().trim().max(1000).optional().nullable(),
@@ -167,11 +172,6 @@ export async function POST(request: NextRequest) {
     }
 
     const rawBody = await request.json().catch(() => null);
-    // `courses` não tem coluna de status: aceitar e ignorar em silêncio
-    // fazia a UI comemorar uma alteração que nunca foi gravada.
-    if (rawBody && typeof rawBody === "object" && "status" in rawBody) {
-      return NextResponse.json({ error: "Curso não tem status editável. A publicação é controlada pela administração.", code: "COURSE_STATUS_NOT_SUPPORTED" }, { status: 400 });
-    }
     const payload = parsePayload(rawBody);
     if (payload.error || !payload.data) return NextResponse.json({ error: payload.error || "Os dados do curso são inválidos.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
 
@@ -180,6 +180,9 @@ export async function POST(request: NextRequest) {
     if (!isProfessor && (courseData.isFree !== undefined || courseData.price !== undefined)) {
       const contradiction = priceFreeContradiction(courseData.isFree ?? true, courseData.price ?? 0);
       if (contradiction) return NextResponse.json({ error: contradiction, code: "COURSE_PRICE_FREE_MISMATCH" }, { status: 400 });
+    }
+    if (!isProfessor && courseData.minStudents != null && courseData.maxStudents != null && courseData.minStudents > courseData.maxStudents) {
+      return NextResponse.json({ error: "O mínimo de alunos não pode passar do máximo.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
     }
     if (isProfessor) {
       // Classificação de finalidade/plano de curso é da administração (D14).
@@ -192,12 +195,18 @@ export async function POST(request: NextRequest) {
       delete courseData.modality;
       delete courseData.syncModality;
       delete courseData.externalRedirectUrl;
+      delete courseData.status;
+      delete courseData.founderPrice;
+      delete courseData.billingPeriod;
+      delete courseData.minStudents;
+      delete courseData.maxStudents;
     }
     // Professor cria curso sem preço definido por ele, sem contexto
     // institucional nem redirecionamento externo; preço/publicação são
     // decisão da administração (a UI não pede preço — nada de zerar em
     // silêncio o valor que ele digitou).
     const courseInput = {
+      status: "draft" as const,
       ...courseData,
       ...(isProfessor
         ? {
@@ -271,9 +280,6 @@ export async function PUT(request: NextRequest) {
     }
 
     const body = await request.json();
-    if (body && typeof body === "object" && "status" in body) {
-      return NextResponse.json({ error: "Curso não tem status editável. A publicação é controlada pela administração.", code: "COURSE_STATUS_NOT_SUPPORTED" }, { status: 400 });
-    }
     const id = Number(body?.id);
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: "O ID do curso é inválido.", code: "COURSE_ID_INVALID" }, { status: 400 });
@@ -314,6 +320,11 @@ export async function PUT(request: NextRequest) {
       delete courseData.courseType;
       delete courseData.modality;
       delete courseData.syncModality;
+      delete courseData.status;
+      delete courseData.founderPrice;
+      delete courseData.billingPeriod;
+      delete courseData.minStudents;
+      delete courseData.maxStudents;
     }
     if (!isProfessor && (courseData.purpose !== undefined || courseData.espArea !== undefined || courseData.courseType !== undefined || courseData.syncModality !== undefined)) {
       // Edição parcial: finalidade × área validam juntas com o valor atual.
@@ -344,6 +355,11 @@ export async function PUT(request: NextRequest) {
           ...(courseData.syllabus.version === undefined && currentSyllabus.version ? { version: currentSyllabus.version } : {}),
         };
       }
+    }
+    if (!isProfessor) {
+      const minStudents = courseData.minStudents !== undefined ? courseData.minStudents : current.minStudents;
+      const maxStudents = courseData.maxStudents !== undefined ? courseData.maxStudents : current.maxStudents;
+      if (minStudents != null && maxStudents != null && minStudents > maxStudents) return NextResponse.json({ error: "O mínimo de alunos não pode passar do máximo.", code: "COURSE_VALIDATION_FAILED" }, { status: 400 });
     }
     const course = await updateCourse(id, courseData as unknown as Parameters<typeof updateCourse>[1]);
     if (!course[0]) {

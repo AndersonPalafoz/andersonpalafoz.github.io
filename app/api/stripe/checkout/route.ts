@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
         const key = `${kind}:${id}:${itemOfferId ?? ""}`; if (seen.has(key)) continue; seen.add(key);
         if (kind === "course") {
           const course = await db.query.courses.findFirst({ where: eq(courses.id, id) });
-          if (!course || course.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
+          if (!course || course.deletedAt || course.status !== "published") return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
           let offer: typeof courseOffers.$inferSelect | null = null;
           if (itemOfferId !== null) {
             if (!Number.isInteger(itemOfferId) || itemOfferId <= 0) return NextResponse.json({ error: "Oferta inválida." }, { status: 400 });
@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
     // local, o limite por usuário e os totais antes de liberar o acesso.
     if (courseId) {
       const course = await db.query.courses.findFirst({ where: eq(courses.id, courseId) });
-      if (course?.deletedAt) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
+      if (course?.deletedAt || (course && course.status !== "published")) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
       if (!course) return NextResponse.json({ error: "Curso não encontrado." }, { status: 404 });
       let offer: typeof courseOffers.$inferSelect | null = null;
       if (offerId !== null) {

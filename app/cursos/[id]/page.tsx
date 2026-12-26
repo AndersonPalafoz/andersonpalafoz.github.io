@@ -30,7 +30,7 @@ export async function generateMetadata({
   const { id } = await params;
   try {
     const course = await getCourseById(Number(id));
-    if (course?.title) {
+    if (course?.title && course.status === "published") {
       const description = course.description || "Curso de inglês com Anderson Palafoz.";
       const canonical = `/cursos/${course.id}`;
       return {
@@ -215,6 +215,11 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
     );
   }
 
+  const accountForStatus = user?.email ? await db.query.users.findFirst({ where: eq(users.email, user.email) }) : null;
+  const canPreviewUnpublished = accountForStatus && !accountForStatus.deletedAt && accountForStatus.approvalStatus === "approved" && (accountForStatus.role === "admin" || accountForStatus.role === "super_admin");
+  if (course.status !== "published" && !canPreviewUnpublished) {
+    return (<div className="flex min-h-screen items-center justify-center bg-muted/60 px-4 py-16 dark:bg-background"><EmptyState icon={<BookOpen size={24} aria-hidden="true" />} title="Curso não encontrado" description="Este curso pode ter sido removido ou o endereço está incorreto." action={<Link href="/cursos" className="btn-primary inline-flex min-h-12 items-center justify-center">Voltar para os cursos</Link>} className="w-full max-w-xl px-6 py-12 text-center" /></div>);
+  }
   const isExternalCourse = course.courseType === 4;
   const account = user?.email ? await db.query.users.findFirst({ where: eq(users.email, user.email) }) : null;
   const activeAccount = account && !account.deletedAt && account.approvalStatus === "approved" ? account : null;
