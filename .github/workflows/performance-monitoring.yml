@@ -53,7 +53,7 @@ jobs:
 
       - name: Upload Lighthouse and summary results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: core-web-vitals-${{ github.run_number }}
           path: performance-results/core-web-vitals.json
