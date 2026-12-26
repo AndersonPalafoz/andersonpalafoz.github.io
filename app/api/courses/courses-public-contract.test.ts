@@ -9,7 +9,7 @@ describe("public courses and waitlist contracts", () => {
     const route = read("app/api/courses/route.ts");
     const getSection = route.slice(route.indexOf("export async function GET"));
 
-    expect(getSection).toContain("where(isNull(courses.deletedAt))");
+    expect(getSection).toContain("and(isNull(courses.deletedAt), eq(courses.status, \"published\"))");
     expect(getSection).toContain(".filter(isLearnerVisibleCourse)");
     expect(getSection).toContain("{ courses: visible }");
     // Finalidade/modalidade são etiqueta pública; o plano de curso inteiro
