@@ -116,7 +116,7 @@ export default async function CursosPage() {
               { icon: School, title: "Jovens e reforço", text: "Base para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
               { icon: RefreshCcw, title: "Começar do zero", text: "Do A1 ao B2, passo a passo.", href: "/objetivos/comecar-do-zero" },
             ].map(({ icon: Icon, title, text, href }) => (
-              <Link key={title} href={href} className="surface-card interactive-card group min-h-32 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link key={title} href={href} className="surface-card interactive-card group min-h-32 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <Icon className="text-primary dark:text-brand-300" size={24} aria-hidden="true" />
                 <span className="mt-3 flex items-start justify-between gap-3 font-black text-foreground group-hover:text-primary dark:group-hover:text-brand-300">{title}<ArrowRight className="mt-0.5 shrink-0" size={18} aria-hidden="true" /></span>
                 <span className="mt-1 block text-base leading-6 text-muted-foreground">{text}</span>
@@ -156,7 +156,7 @@ export default async function CursosPage() {
               { level: "B1", title: "Conversação", text: "Opiniões, histórias e viagens." },
               { level: "B2", title: "Confiança", text: "Argumentação e trabalho." },
             ].map((item) => (
-              <article key={item.level} className="surface-card p-5">
+              <article key={item.level} className="surface-card bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white">
                 <p className="text-3xl font-black text-primary dark:text-brand-300">{item.level}</p>
                 <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
                 <p className="mt-1 text-base leading-6 text-muted-foreground">{item.text}</p>

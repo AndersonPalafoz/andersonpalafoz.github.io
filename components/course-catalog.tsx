@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpDown, Filter, Layers, Search } from "lucide-react";
 import { WishlistToggle } from "@/components/course-engagement";
@@ -15,20 +14,9 @@ import {
 } from "@/lib/course-purposes";
 import { CalendarDays, GraduationCap } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { CourseCover } from "@/components/course-cover";
 import { isCourseFree } from "@/lib/course-pricing";
 
-
-// next/image (srcset p/ o A14 — B18) só para URL local ou host da allowlist
-// do next.config; URL livre de outro host segue <img> lazy, sem quebrar.
-const OPTIMIZABLE_HOSTS = new Set([
-  "hebbkx1anhila5yf.public.blob.vercel-storage.com",
-  "img.youtube.com",
-  "lh3.googleusercontent.com",
-]);
-function isOptimizableImage(url: string) {
-  if (url.startsWith("/")) return true;
-  try { return OPTIMIZABLE_HOSTS.has(new URL(url).hostname); } catch { return false; }
-}
 
 type CatalogCourse = {
   id: number;
@@ -80,6 +68,14 @@ export function CourseCatalog({
     () => Array.from(new Set(courses.map((course) => course.category).filter(Boolean) as string[])).sort(),
     [courses],
   );
+  const priceOptions = useMemo(() => {
+    const hasFree = courses.some((course) => isCourseFree(course));
+    const hasPaid = courses.some((course) => !isCourseFree(course));
+    return hasFree && hasPaid;
+  }, [courses]);
+  const purposes = useMemo(() => Array.from(new Set(courses.map((course) => course.purpose).filter(Boolean))), [courses]);
+  const modalities = useMemo(() => Array.from(new Set(courses.map((course) => deriveDisplayModality(course)))), [courses]);
+  const hasUsefulFilters = levels.length > 1 || categories.length > 1 || priceOptions || purposes.length > 1 || modalities.length > 1;
   const purchased = useMemo(() => new Set(purchasedCourseIds), [purchasedCourseIds]);
   const enrolled = useMemo(() => new Set(enrolledCourseIds), [enrolledCourseIds]);
   const wishlist = useMemo(() => new Set(wishlistCourseIds), [wishlistCourseIds]);
@@ -108,7 +104,7 @@ export function CourseCatalog({
 
   return (
     <>
-      <div className="surface-card mb-6 p-4 sm:p-5">
+      <div className="surface-card mb-6 bg-white p-4 text-[#14213D] dark:bg-[#14213D] dark:text-white sm:p-5">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-3.5 text-muted-foreground" size={19} />
           <label htmlFor="course-search" className="sr-only">Pesquisar cursos</label>
@@ -120,9 +116,11 @@ export function CourseCatalog({
             className="field-control h-12 pl-11 pr-4"
           />
         </div>
+        {hasUsefulFilters && (
         <details className="mt-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-black text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Filter size={17} aria-hidden="true" /> Filtrar cursos</summary>
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          {levels.length > 1 && (<>
           <span className="mr-1 inline-flex items-center gap-1 text-base font-black uppercase tracking-wide text-muted-foreground"><Filter size={14} aria-hidden="true" /> Nível</span>
           {["all", ...levels].map((level) => (
             <button
@@ -135,7 +133,8 @@ export function CourseCatalog({
               {level === "all" ? "Todos" : level}
             </button>
           ))}
-          {categories.length > 0 && (
+          </>)}
+          {categories.length > 1 && (
             <>
               <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Categoria</span>
               <select
@@ -149,6 +148,7 @@ export function CourseCatalog({
               </select>
             </>
           )}
+          {priceOptions && (<>
           <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Investimento</span>
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por preço">
             {[{ id: "all", label: "Todos" }, { id: "free", label: "Gratuitos" }, { id: "paid", label: "Pagos" }].map((option) => (
@@ -163,6 +163,8 @@ export function CourseCatalog({
               </button>
             ))}
           </div>
+          </>)}
+          {purposes.length > 1 && (<>
           <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Finalidade</span>
           <select
             value={selectedPurpose}
@@ -174,6 +176,8 @@ export function CourseCatalog({
             <option value="tradicional">Inglês Tradicional</option>
             <option value="fins_especificos">Fins Específicos</option>
           </select>
+          </>)}
+          {modalities.length > 1 && (<>
           <span className="ml-2 mr-1 text-base font-black uppercase tracking-wide text-muted-foreground">Modalidade</span>
           <select
             value={selectedModality}
@@ -187,8 +191,10 @@ export function CourseCatalog({
             <option value="semipresencial">Semipresencial</option>
             <option value="presencial_com_online">Presencial com conteúdo online</option>
           </select>
+          </>)}
         </div>
         </details>
+        )}
       </div>
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -196,6 +202,7 @@ export function CourseCatalog({
           <h3 aria-live="polite" className="text-xl font-black text-foreground">
             {filteredCourses.length === courses.length ? `${courses.length} cursos` : `${filteredCourses.length} de ${courses.length} cursos`}
           </h3>
+          {courses.length > 1 && (
           <label className="flex items-center gap-2 text-base font-bold text-muted-foreground">
             <ArrowUpDown size={15} aria-hidden="true" />
             <span>Ordenar</span>
@@ -211,6 +218,7 @@ export function CourseCatalog({
               <option value="price-desc">Maior preço</option>
             </select>
           </label>
+          )}
         </div>
         {(searchQuery || selectedLevel !== "all" || selectedCategory !== "all" || selectedPrice !== "all" || selectedPurpose !== "all" || selectedModality !== "all" || sortOrder !== "recommended") && (
           <button type="button" onClick={() => { setSearchQuery(""); setSelectedLevel("all"); setSelectedCategory("all"); setSelectedPrice("all"); setSelectedPurpose("all"); setSelectedModality("all"); setSortOrder("recommended"); }} className="self-start text-base font-black uppercase tracking-wide text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:self-auto dark:text-brand-300">Limpar filtros</button>
@@ -234,19 +242,8 @@ export function CourseCatalog({
             const syncLabel = getSyncModalityLabel(course.syncModality);
             const wasPurchased = purchased.has(course.id);
             return (
-              <article key={course.id} className="surface-card interactive-card group flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-6">
-                {course.imageUrl ? (
-                  isOptimizableImage(course.imageUrl) ? (
-                    <Image src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" width={352} height={224} sizes="(max-width: 639px) 100vw, 176px" className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-28 sm:w-44" />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element -- capa com URL livre fora da allowlist do next/image
-                    <img src={course.imageUrl} alt={`Capa do curso ${course.title}`} loading="lazy" decoding="async" width={352} height={224} className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-28 sm:w-44" />
-                  )
-                ) : (
-                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-lg bg-primary text-3xl font-black text-white sm:h-28 sm:w-44 dark:bg-[#B5121B]" aria-hidden="true">
-                    {course.level}
-                  </div>
-                )}
+              <article key={course.id} className="surface-card interactive-card group flex flex-col gap-5 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white sm:flex-row sm:items-start sm:p-6">
+                <CourseCover title={course.title} level={course.level} format={DISPLAY_MODALITY_LABELS[deriveDisplayModality(course)]} category={course.category} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center rounded-lg bg-primary/10 px-2.5 py-1 text-base font-black uppercase tracking-wide text-primary dark:text-brand-300">{course.level}</span>

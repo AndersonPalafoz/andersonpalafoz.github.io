@@ -74,13 +74,14 @@ describe("auditoria público/A11Y/A14 (24/12/2026)", () => {
     expect(read("app/planos/page.tsx")).toContain("inline-touch-link");
   });
 
-  it("B16/B17/B18: menu com role/setas, capa versionada, srcset no catálogo", () => {
+  it("B16/B17/B18: menu com role/setas, capa versionada, capa própria no catálogo", () => {
     const navbar = read("components/navbar.tsx");
     expect(navbar).toContain('id="mobile-navigation" role="navigation"');
     expect(navbar).toContain("handleMenuKeyDown");
     expect(read("lib/material-covers.ts")).toContain(".jpg?v=1");
     expect(read("app/api/capas/[slug]/route.ts")).toContain("stale-while-revalidate");
-    expect(read("components/course-catalog.tsx")).toContain("isOptimizableImage");
+    expect(read("components/course-catalog.tsx")).toContain("<CourseCover");
+    expect(read("components/course-cover.tsx")).toContain("Capa própria do curso");
   });
 
   it("F9/F10/F12/F13: sidebar alinhada, fonte admin, total auditoria, asChild", () => {

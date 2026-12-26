@@ -34,7 +34,7 @@ export function CourseTypeLegend() {
       </summary>
       <div className="grid gap-3 md:grid-cols-3" aria-label="Formatos e preços">
       {FORMATS.map(({ icon: Icon, title, price, details }) => (
-        <article key={title} className="surface-card p-5">
+        <article key={title} className="surface-card bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-white dark:bg-[#B5121B]" aria-hidden="true">
               <Icon size={20} />

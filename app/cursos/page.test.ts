@@ -30,3 +30,24 @@ describe("/cursos escaneável", () => {
     expect(catalog).toContain("min-h-11");
   });
 });
+
+describe("/cursos capas, escuro e filtros reais", () => {
+  it("usa capa própria com nível, formato e alt", () => {
+    const cover = readFileSync(new URL("../../components/course-cover.tsx", import.meta.url), "utf8");
+    expect(cover).toContain("Capa própria do curso");
+    expect(cover).toContain("sem dependência de licença de terceiros");
+    expect(catalog).toContain("<CourseCover");
+  });
+
+  it("cartões têm fundo e texto explícitos no escuro", () => {
+    expect(catalog).toContain("dark:bg-[#14213D] dark:text-white");
+    expect(page).toContain("dark:bg-[#14213D] dark:text-white");
+  });
+
+  it("só mostra filtro com mais de uma opção real", () => {
+    expect(catalog).toContain("hasUsefulFilters");
+    expect(catalog).toContain("levels.length > 1");
+    expect(catalog).toContain("categories.length > 1");
+    expect(catalog).toContain("courses.length > 1");
+  });
+});

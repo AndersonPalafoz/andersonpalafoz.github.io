@@ -111,7 +111,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
   }
 
   return (
-    <div className="surface-card mb-8 p-5 sm:p-6">
+    <div className="surface-card mb-8 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white sm:p-6">
       <h2 className="text-xl font-black text-foreground">
         Qual curso combina com você?
       </h2>
@@ -217,7 +217,7 @@ export function CourseFinder({ courses }: { courses: FinderCourse[] }) {
                 {results.slice(0, 3).map((course) => (
                   <li
                     key={course.id}
-                    className="surface-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="surface-card flex flex-col gap-3 bg-white p-4 text-[#14213D] dark:bg-[#14213D] dark:text-white sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
                       <p className="font-black text-foreground">{course.title}</p>
