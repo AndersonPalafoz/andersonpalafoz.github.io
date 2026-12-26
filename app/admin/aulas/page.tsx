@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BookOpen, Plus, Video, Clock, Loader2, Upload, FileText, Headphones, ChevronUp, ChevronDown, Target, ClipboardCheck, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
+import { LifecycleActions } from "@/components/lifecycle-actions";
 
 interface Course {
   id: number;
@@ -28,6 +29,8 @@ interface Lesson {
     evidenceOfLearning: string[];
   };
   moduleTitle?: string;
+  archived?: boolean;
+  moduleArchived?: boolean;
   materialUrl?: string;
   activityCount?: number;
   completeness?: { isEmpty: boolean; missing: string[] };
@@ -113,7 +116,7 @@ function AdminAulasContent() {
         setLoadingLessons(true);
         setLessonsError(null);
         setLessons([]);
-        const res = await fetch(`/api/admin/lessons?courseId=${selectedCourseId}`);
+        const res = await fetch(`/api/admin/lessons?courseId=${selectedCourseId}&includeArchived=true`);
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Falha ao carregar aulas.");
         if (lessonsRequestRef.current !== requestId) return;
@@ -604,6 +607,9 @@ function AdminAulasContent() {
                     >
                       <Pencil size={14} /> Proposta pedagógica
                     </button>
+                    <LifecycleActions entity="lesson" id={lesson.id} label="Aula" archived={lesson.archived} onChanged={retryLessons} />
+                    <LifecycleActions entity="module" id={lesson.moduleId} label="Módulo" archived={lesson.moduleArchived} onChanged={retryLessons} />
+                    {lesson.archived && <span className="inline-flex min-h-11 items-center rounded-lg bg-warn-50 px-3 py-2 text-base font-bold text-warn-700">Aula arquivada</span>}
                     <div className="flex flex-col gap-1">
                       <button
                         type="button"

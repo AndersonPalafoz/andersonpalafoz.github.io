@@ -141,11 +141,10 @@ export async function DELETE(
       return NextResponse.json({ message: "Material movido para a lixeira." });
     }
 
-    await db.delete(materials).where(eq(materials.id, materialId));
-
-    return NextResponse.json({
-      message: "Material deleted successfully",
-    });
+    // Sem atalho definitivo: admin também arquiva primeiro; excluir do
+    // banco só pela rota principal, a partir da lixeira e com guardas.
+    await softDeleteMaterial(materialId);
+    return NextResponse.json({ message: "Material arquivado (lixeira). Restaure ou exclua definitivamente pela lixeira." });
   } catch (error) {
     console.error("Error deleting material:", error);
     return NextResponse.json(

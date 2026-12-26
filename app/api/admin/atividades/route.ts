@@ -86,7 +86,7 @@ export async function DELETE(request: NextRequest) {
     if (!existing) return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
     const access = await getAccess(existing.courseId);
     if (access.response) return access.response;
-    await db.delete(activities).where(eq(activities.id, id));
+    return NextResponse.json({ error: "Arquive a tarefa primeiro e exclua definitivamente com confirmação EXCLUIR." }, { status: 409 });
     return NextResponse.json({ success: true });
   } catch (error) { console.error("Erro ao excluir atividade:", error); return NextResponse.json({ error: "Não foi possível excluir a atividade." }, { status: 500 }); }
 }
