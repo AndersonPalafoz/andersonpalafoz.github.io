@@ -140,6 +140,29 @@ function AdminAulasContent() {
 
   const retryLessons = useCallback(() => setLessonsReload((value) => value + 1), []);
 
+  // Reconcilia com o servidor sem limpar a tela nem mostrar carregando:
+  // a lista e a lixeira já foram atualizadas na hora pela ação.
+  const refreshLessonsSilently = useCallback(async (courseId: number) => {
+    const requestId = ++lessonsRequestRef.current;
+    try {
+      const [res, trashRes] = await Promise.all([
+        fetch(`/api/admin/lessons?courseId=${courseId}`),
+        fetch(`/api/admin/lessons?courseId=${courseId}&mode=trash`),
+      ]);
+      if (lessonsRequestRef.current !== requestId) return;
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (lessonsRequestRef.current === requestId && Array.isArray(data.lessons)) setLessons(data.lessons);
+      }
+      if (trashRes.ok) {
+        const trashData = await trashRes.json().catch(() => ({}));
+        if (lessonsRequestRef.current === requestId && Array.isArray(trashData.lessons)) setTrashLessons(trashData.lessons);
+      }
+    } catch {
+      // Mantém o estado local já atualizado; a próxima carga reconcilia.
+    }
+  }, []);
+
   const runLessonAction = async (confirmImpact = false) => {
     if (!selectedCourseId || !pendingLessonAction) return;
     const { lesson, action } = pendingLessonAction;
@@ -160,8 +183,21 @@ function AdminAulasContent() {
       }
       toast.success(data.message || "Ação concluída.");
       setPendingLessonAction(null);
+      // Atualiza lista e lixeira na hora, sem recarregar a página nem
+      // limpar as aulas da tela; a reconciliação silenciosa vem depois.
+      if (action === "trash") {
+        setLessons((current) => current.filter((item) => item.id !== lesson.id));
+        setTrashLessons((current) => current.some((item) => item.id === lesson.id) ? current : [...current, lesson]);
+      } else if (action === "restore") {
+        setTrashLessons((current) => current.filter((item) => item.id !== lesson.id));
+        setLessons((current) => current.some((item) => item.id === lesson.id)
+          ? current
+          : [...current, lesson].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id - b.id));
+      } else {
+        setTrashLessons((current) => current.filter((item) => item.id !== lesson.id));
+      }
       window.dispatchEvent(new Event("trash-updated"));
-      retryLessons();
+      void refreshLessonsSilently(selectedCourseId);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível concluir a ação.");
     } finally {
