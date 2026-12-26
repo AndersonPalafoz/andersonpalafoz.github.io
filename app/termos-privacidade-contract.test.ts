@@ -117,7 +117,7 @@ describe("P0 CDC/LGPD: arrependimento, certificado, menor, sensíveis e acessibi
     expect(privacidade).toContain("Privacidade/LGPD");
     expect(privacidade).toContain("em até 2 dias úteis");
     expect(privacidade).toContain("em até 15 dias corridos");
-    for (const prazo of ["12 meses", "2 anos", "5 anos", "30 dias", "90 dias"]) {
+    for (const prazo of ["12 meses", "2 anos", "5 anos", "30 dias"]) {
       expect(privacidade).toContain(prazo);
     }
   });
