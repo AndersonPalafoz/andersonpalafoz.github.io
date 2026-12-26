@@ -453,6 +453,7 @@ export const activities = pgTable("activities", {
       subtasks?: Array<{ id: string; title: string; completed: boolean }>;
       attachments?: Array<{ id: string; name: string; url: string }>;
       order?: number;
+      assignedStudentIds?: number[];
       lessonId?: number;
       esaStage?: "engage" | "study" | "activate";
       writing?: {

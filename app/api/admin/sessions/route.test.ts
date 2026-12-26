@@ -126,7 +126,7 @@ describe("API de sessões — autorização por oferta", () => {
       offerId: 40,
       title: "Aula",
       scheduledAt: "2026-11-20T12:00:00.000Z",
-      attendanceRecords: [{ studentId: 70, status: "late" }],
+      attendanceRecords: [{ studentId: 70, status: "tarde" }],
     }));
 
     expect(response.status).toBe(400);
@@ -165,7 +165,7 @@ describe("API de sessões — autorização por oferta", () => {
     expect(payload.sessions).toEqual([{ id: 10, offerId: 40 }]);
     expect(payload.courses).toEqual([{ id: 5, title: "Turma autorizada", level: "B1" }]);
     expect(payload.students).toEqual([{ id: 70, name: "Aluno autorizado", email: "student@example.com" }]);
-    expect(payload.attendances).toEqual([{ id: 1, sessionId: 10, studentId: 70 }]);
+    expect(payload.attendances).toEqual([{ id: 1, sessionId: 10, studentId: 70, status: undefined, notes: null }]);
     expect(mocks.queryCalls[1].where).toBeDefined();
   });
 });

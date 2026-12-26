@@ -35,6 +35,8 @@ interface Activity {
   order?: number;
   subtasks?: SubTask[] | null;
   attachments?: Attachment[] | null;
+  assignedStudentId?: number | null;
+  assignedStudentIds?: number[];
   course: {
     id: number;
     title: string;
@@ -80,6 +82,7 @@ export default function TeacherTasksPage() {
   const [activitiesList, setActivitiesList] = useState<Activity[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [offers, setOffers] = useState<CourseOffer[]>([]);
+  const [students, setStudents] = useState<Array<{ id: number; name: string | null; email: string | null }>>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -119,6 +122,7 @@ export default function TeacherTasksPage() {
     type: "assignment",
     dueDate: "",
     tag: "Gramática",
+    assignedStudentId: "",
   });
 
   const fetchData = useCallback(async () => {
@@ -156,6 +160,7 @@ export default function TeacherTasksPage() {
           attachments: Array.isArray(a.attachments) ? a.attachments : null,
         }));
         setActivitiesList(list);
+        setStudents(Array.isArray(actJson.students) ? actJson.students : []);
         const initialExpanded: Record<number, boolean> = {};
         list.forEach((a: Activity) => { initialExpanded[a.id] = true; });
         setExpandedCards(initialExpanded);
@@ -244,7 +249,7 @@ export default function TeacherTasksPage() {
       if (!res.ok) throw new Error(data.error || "Falha ao criar tarefa.");
 
       toast.success("Tarefa com checklist e anexos criada com sucesso!");
-      setFormData({ title: "", description: "", courseId: "", type: "assignment", dueDate: "", tag: "Gramática" });
+      setFormData({ title: "", description: "", courseId: "", type: "assignment", dueDate: "", tag: "Gramática", assignedStudentId: "" });
       setFormSubtasks([]);
       setFormAttachments([]);
       setShowForm(false);
@@ -295,6 +300,7 @@ export default function TeacherTasksPage() {
           tag: activity.tag,
           subtasks: (activity.subtasks || []).map((item) => ({ ...item, id: `${Date.now()}-${item.id}`, completed: false })),
           attachments: activity.attachments || [],
+          assignedStudentId: activity.assignedStudentId ?? undefined,
         }),
       });
       if (!res.ok) throw new Error("Falha ao duplicar tarefa");
@@ -580,6 +586,15 @@ export default function TeacherTasksPage() {
               </div>
 
               <div>
+                <label htmlFor="task-recipient" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Destinatário</label>
+                <select id="task-recipient" value={formData.assignedStudentId} disabled={!offerId && !classId} onChange={(e) => setFormData({ ...formData, assignedStudentId: e.target.value })} className="w-full h-11 px-4 rounded-lg border text-base outline-none bg-muted/60 border-border dark:bg-stone-800 dark:text-white disabled:opacity-60">
+                  <option value="">Turma toda</option>
+                  {students.map((student) => <option key={student.id} value={student.id}>Só {student.name || student.email || `aluno ${student.id}`}</option>)}
+                </select>
+                <p className="mt-1 text-base text-muted-foreground">{offerId || classId ? "Aluno específico só vê a própria tarefa; os colegas não veem." : "Selecione uma turma/oferta para atribuir a um aluno específico."}</p>
+              </div>
+
+              <div>
                 <label htmlFor="task-course" className="block text-base font-semibold uppercase text-muted-foreground mb-1">Curso Vinculado *</label>
                   <select
                     id="task-course"
@@ -822,6 +837,7 @@ export default function TeacherTasksPage() {
                           <span className={`break-words px-3 py-1 rounded-lg text-base font-bold border ${tagObj.color}`}>
                             {act.tag}
                           </span>
+                          {act.assignedStudentId ? <span className="rounded-lg border border-primary/30 bg-primary/5 px-2 py-1 text-base font-bold text-primary">Individual · {students.find((student) => student.id === act.assignedStudentId)?.name || "aluno específico"}</span> : null}
                           {act.course && (
                             <span className="break-words px-2.5 py-1 rounded-lg text-base font-bold bg-muted dark:bg-muted text-foreground dark:text-muted-foreground">
                               {act.course.title}

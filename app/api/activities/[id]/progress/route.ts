@@ -8,6 +8,7 @@ import { activities, courses, eventLogs, userActivityProgress } from "@/drizzle/
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { hasCourseProgressAccess } from "@/lib/course-access";
 import { awardEligibleMedals } from "@/lib/medal-evaluate";
+import { activityVisibleToStudent } from "@/lib/task-metadata";
 
 function activityIdFrom(params: { id: string }) {
   const value = Number(params.id);
@@ -29,7 +30,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
   if (!user) return NextResponse.json({ completed: false, authenticated: false });
 
   const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
-  if (!activity || !["listening", "speaking"].includes(activity.type)) return NextResponse.json({ error: "Atividade de Listening ou Speaking não encontrada." }, { status: 404 });
+  if (!activity || !["listening", "speaking"].includes(activity.type) || (user.role === "user" && !activityVisibleToStudent(activity.metadata, user.id))) return NextResponse.json({ error: "Atividade de Listening ou Speaking não encontrada." }, { status: 404 });
   const progress = await db.query.userActivityProgress.findFirst({
     where: and(eq(userActivityProgress.userId, user.id), eq(userActivityProgress.activityId, activityId)),
   });
@@ -44,7 +45,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
 
   const activity = await db.query.activities.findFirst({ where: eq(activities.id, activityId) });
-  if (!activity || !["listening", "speaking"].includes(activity.type)) return NextResponse.json({ error: "Atividade de Listening ou Speaking não encontrada." }, { status: 404 });
+  if (!activity || !["listening", "speaking"].includes(activity.type) || (user.role === "user" && !activityVisibleToStudent(activity.metadata, user.id))) return NextResponse.json({ error: "Atividade de Listening ou Speaking não encontrada." }, { status: 404 });
   const course = await db.query.courses.findFirst({ where: eq(courses.id, activity.courseId) });
   if (!(await hasCourseProgressAccess(user, course))) {
     return NextResponse.json({ error: "Matricule-se no curso para registrar progresso." }, { status: 403 });
