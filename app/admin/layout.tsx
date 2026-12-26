@@ -28,9 +28,8 @@ export default async function AdminLayout({
   const role = dbUser?.role as StoredRole | undefined;
   const isAuthorized = decision.allowed && canAccessAdminPortal({ email, role });
   if (!session?.user) redirect("/login?callbackUrl=/admin");
-  if (!isAuthorized) {
-    redirect(decision.redirectTo);
-  }
+  if (!decision.allowed) redirect(decision.redirectTo);
+  if (!isAuthorized) redirect("/");
   const actualRole = getEffectiveRole({ email, role });
   const canPreviewRoles = isSuperadmin({ email, role });
 

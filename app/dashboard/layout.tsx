@@ -19,7 +19,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const decision = decideLayoutAccess("dashboard", Boolean(session?.user), dbUser);
   const approvalStatus = dbUser?.approvalStatus;
   if (!session?.user) redirect("/login?callbackUrl=/dashboard");
-  if (!decision.allowed || approvalStatus === "rejected") redirect(decision.redirectTo);
+  if (!decision.allowed) redirect(decision.redirectTo);
+  if (approvalStatus === "rejected") redirect("/acesso-negado?reason=blocked");
   const actualRole = getEffectiveRole({ email, role: dbUser?.role as StoredRole | undefined });
 
   return <RolePreviewProvider actualRole={actualRole} enabled={isSuperadmin({ email, role: dbUser?.role as StoredRole | undefined })}><DashboardShell initialAvatarUrl={session.user.avatarUrl || session.user.image || null}>{children}</DashboardShell></RolePreviewProvider>;

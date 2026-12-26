@@ -19,7 +19,8 @@ export default async function ProfessorLayout({ children }: { children: React.Re
   const decision = decideLayoutAccess("professor", Boolean(session?.user), dbUser);
   const role = dbUser?.role as StoredRole | undefined;
   if (!session?.user) redirect("/login?callbackUrl=/professor");
-  if (!decision.allowed || !canAccessProfessorPortal({ email, role })) redirect(decision.redirectTo);
+  if (!decision.allowed) redirect(decision.redirectTo);
+  if (!canAccessProfessorPortal({ email, role })) redirect("/");
   const actualRole = getEffectiveRole({ email, role });
   const canPreviewRoles = isSuperadmin({ email, role });
 
