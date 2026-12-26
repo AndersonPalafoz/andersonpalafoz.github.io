@@ -13,7 +13,6 @@ import {
   tombstoneOpenId,
   uniqueStorageTargets,
 } from "./lgpd-policy";
-// @ts-expect-error script .mjs sem tipos
 import { decryptBuffer, encryptBuffer } from "../scripts/backup-encrypted.mjs";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
