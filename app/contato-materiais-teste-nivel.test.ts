@@ -25,8 +25,8 @@ describe("contato, materiais e teste de nível — regras do Anderson", () => {
   });
 
   it("experimental gratuita online guiada, sem terças/sábados nem horário prometido", () => {
-    expect(trialForm).toContain("Aula experimental gratuita");
-    expect(trialForm).toContain("sempre online e dura cerca de 30 minutos");
+    expect(read("app/aula-experimental/page.tsx")).toContain("Aula experimental gratuita");
+    expect(trialForm).toContain("Sempre online, cerca de 30 minutos");
     expect(trialForm).toContain("Prévia da mensagem");
     expect(trialForm).toContain("Nenhum horário é reservado automaticamente");
     expect(trialForm).toContain("Terças e sábados não entram");

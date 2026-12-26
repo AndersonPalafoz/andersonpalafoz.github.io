@@ -86,7 +86,7 @@ Cinco frases, dois minutos, com a sua vida de verdade. Quem faz isso toda semana
 
 Preparei o **Workbook Past Simple: conte sua história em inglês** (nível A1–A2), que está na [página de materiais](/materiais): teoria curta, 20 verbos essenciais, seis exercícios, uma leitura sobre um dia em Salvador e gabarito completo para você corrigir sozinho, no seu ritmo.
 
-E se você quer treinar falando, com correção na hora, [agende uma aula experimental](/contato#experimental) e a gente conversa sobre o seu objetivo — sem compromisso de fechar pacote. Quer ser meu aluno? Fale comigo.`,
+E se você quer treinar falando, com correção na hora, [agende uma aula experimental](/aula-experimental) e a gente conversa sobre o seu objetivo — sem compromisso de fechar pacote. Quer ser meu aluno? Fale comigo.`,
     category: "Gramática prática",
     level: "A1-A2",
     readingTime: 5,

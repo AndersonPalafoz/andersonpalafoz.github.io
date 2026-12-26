@@ -97,14 +97,10 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
 
   return (
     <div className="surface-card p-6 sm:p-8 lg:p-10">
-      <div className="mb-8">
-        <p className="section-kicker mb-2">
-          Formulário de contato
-        </p>
+      <div className="mb-7">
+        <p className="section-kicker mb-2">Formulário curto</p>
         <h2 className="text-3xl font-bold text-foreground dark:text-foreground">Envie uma mensagem</h2>
-              <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">
-          Conta com calma o que você precisa: objetivo, nível aproximado e, se for sobre aula, os dias que funcionam para você (terças e sábados não entram). A mensagem chega direto para mim.
-        </p>
+        <p className="mt-2 text-base leading-7 text-muted-foreground">Direto para mim. Respondo em até 24 horas úteis.</p>
               {courseContext && (
                 <p className="mt-4 rounded-lg bg-primary/5 p-4 text-base leading-6 text-brand-800 dark:bg-primary/15 dark:text-brand-200" role="note">
                   Esta mensagem está contextualizada para o curso <strong>{courseContext.courseName}</strong>. Você poderá revisar tudo antes de enviar.
@@ -190,12 +186,12 @@ export function ContactForm({ onMailto, courseContext }: ContactFormProps) {
             defaultValue={courseContext?.initialMessage ?? ""}
             required
             minLength={10}
-            rows={6}
+            rows={4}
             disabled={isSubmitting}
             className="w-full resize-y rounded-lg border border-border bg-white dark:border-border dark:bg-background px-4 py-3 text-base leading-7 text-foreground dark:text-foreground outline-none transition placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 dark:disabled:bg-muted"
           />
           {fieldErrors.message && <p id="contact-message-error" className="mt-2 text-base font-semibold text-brand-800 dark:text-brand-200">{fieldErrors.message}</p>}
-          <p id="contact-message-hint" className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Mínimo de 10 caracteres. Uso seus dados só para responder este contato, conforme a <a href="/politica-privacidade" className="font-semibold underline underline-offset-4">política de privacidade</a>.</p>
+          <p id="contact-message-hint" className="mt-2 text-base text-muted-foreground dark:text-muted-foreground">Uso seus dados só para responder, conforme a <a href="/politica-privacidade" className="font-semibold underline underline-offset-4">política de privacidade</a>.</p>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
