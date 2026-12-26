@@ -1,14 +1,20 @@
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { verifyPassword } from "./password";
+import { verifyPasswordOrDummy } from "./password";
 import { db } from "./db";
 import { eventLogs, users } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { getAuthSecret } from "./auth-secret";
-import { allowLimitedRequest, getRequestIp } from "./contact-rate-limit";
+import { allowLimitedRequest, getRequestIp, getLimitedRequestCount } from "./contact-rate-limit";
 import { ensureSuperAdminRole } from "./super-admin-schema";
 import { getSessionVersion, isSessionVersionCurrent } from "./session-version";
+import {
+  decideGoogleMerge,
+  getEmailVerifiedAt,
+  invalidatePrecreatedPasswordOnGoogleMerge,
+  markEmailVerified,
+} from "./email-verification";
 
 // Nenhum access token do Google vive no JWT da sessão (integrações do
 // Google Workspace removidas em 24/12/2026). Refresh token nunca é guardado.
@@ -56,10 +62,24 @@ export const authOptions: NextAuthOptions = {
 
         const ip = getRequestIp(request.headers || {});
         if (!(await allowLimitedRequest("login-ip", ip, 30))) return null;
-        if (!(await allowLimitedRequest("login-email", email, 10))) return null;
+        // Lockout conta só FALHAS por e-mail: login correto não consome o
+        // limite (antes, sucesso também contava e ajudava a trancar a
+        // vítima). A consulta não consome; a falha é registrada abaixo.
+        const priorFailures = await getLimitedRequestCount("login-email-failures", email);
+        if (priorFailures >= 10) return null;
 
         const existingUser = await db.query.users.findFirst({ where: eq(users.email, email) });
-        if (!existingUser || existingUser.deletedAt || !verifyPassword(password, existingUser.passwordHash)) return null;
+        // scrypt roda mesmo sem conta/sem senha (hash fictício): o tempo
+        // de resposta não enumera e-mails cadastrados.
+        const passwordOk = verifyPasswordOrDummy(password, existingUser?.passwordHash);
+        if (!existingUser || existingUser.deletedAt || !passwordOk) {
+          await allowLimitedRequest("login-email-failures", email, 10).catch(() => false);
+          // Atraso progressivo por falha acumulada (teto de 1s): força
+          // bruta fica lenta sem punir o primeiro erro de digitação.
+          const delayMs = Math.min(priorFailures, 10) * 100;
+          if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
+          return null;
+        }
         return { id: String(existingUser.id), email: existingUser.email || email, name: existingUser.name || email, image: existingUser.avatarUrl || undefined };
       },
     }),
@@ -89,7 +109,7 @@ export const authOptions: NextAuthOptions = {
           // Nova conta criada sem nenhuma matrícula ou progresso automático (vazia por padrão).
           // Papel de admin NUNCA é concedido aqui: só seed explícito no banco ou
           // ação de super-admin existente pode atribuir o papel "admin".
-          await db
+          const [created] = await db
             .insert(users)
             .values({
               openId: account?.providerAccountId || "",
@@ -101,6 +121,28 @@ export const authOptions: NextAuthOptions = {
               avatarUrl: user.image || null,
             })
             .returning();
+          // Login Google com e-mail verificado já prova o controle do
+          // e-mail; registrar é best-effort (loginMethod google também
+          // conta como provado nas regras de lib/email-verification.ts).
+          if (created?.id) {
+            await markEmailVerified(db, created.id).catch((error) =>
+              console.error("Não foi possível registrar e-mail verificado:", error),
+            );
+          }
+        } else if (account?.provider === "google") {
+          // Pré-sequestro: conta de senha criada sem provar o e-mail NÃO
+          // funde silenciosamente com o Google do dono. A senha pré-criada
+          // (que pode ser do atacante) é invalidada, as sessões caem e a
+          // pessoa define uma senha nova já autenticada, se quiser.
+          const emailVerifiedAt = await getEmailVerifiedAt(existingUser.id);
+          const decision = decideGoogleMerge({ ...existingUser, emailVerifiedAt });
+          if (decision === "invalidate-precreated-password") {
+            await invalidatePrecreatedPasswordOnGoogleMerge(existingUser.id);
+          } else if (!emailVerifiedAt) {
+            await markEmailVerified(db, existingUser.id).catch((error) =>
+              console.error("Não foi possível registrar e-mail verificado:", error),
+            );
+          }
         }
 
 

@@ -2,6 +2,7 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthSecret } from "@/lib/auth-secret";
+import { checkCsrf } from "@/lib/csrf";
 
 // O papel vem do token JWT, que o callback `jwt` preenche exclusivamente a
 // partir do banco. O e-mail, sozinho, NUNCA concede acesso: a concessão de
@@ -18,6 +19,25 @@ function hasProfessorRole(role: unknown) {
 }
 
 export async function proxy(request: NextRequest) {
+  // CSRF: mutações /api exigem origem do próprio site e Content-Type de
+  // API conhecida (exceções: webhook Stripe assinado, cron autenticado,
+  // NextAuth e relatório CSP — ver lib/csrf.ts).
+  const csrf = checkCsrf({
+    method: request.method,
+    pathname: request.nextUrl.pathname,
+    requestOrigin: request.nextUrl.origin,
+    origin: request.headers.get("origin"),
+    secFetchSite: request.headers.get("sec-fetch-site"),
+    contentType: request.headers.get("content-type"),
+    contentLength: request.headers.get("content-length"),
+  });
+  if (!csrf.ok) {
+    return NextResponse.json(
+      { error: csrf.error },
+      { status: csrf.status, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
   const token = await getToken({
     req: request,
     secret: getAuthSecret(),

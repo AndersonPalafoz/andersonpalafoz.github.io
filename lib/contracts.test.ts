@@ -41,8 +41,16 @@ describe("contratos — autorização da cópia individual", () => {
     expect(canAccessContractCopy({ viewerId: 8, viewerRole: "user", ownerId: 7 })).toBe(false);
   });
 
-  it("professor e admin acessam, prévia aluno não", () => {
-    expect(canAccessContractCopy({ viewerId: 1, viewerRole: "professor", ownerId: 7 })).toBe(true);
+  it("professor só acessa contrato de curso gerenciado; admin é global; prévia aluno não", () => {
+    // Papel de professor sozinho NÃO libera contrato de aluno alheio.
+    expect(canAccessContractCopy({ viewerId: 1, viewerRole: "professor", ownerId: 7 })).toBe(false);
+    expect(
+      canAccessContractCopy({ viewerId: 1, viewerRole: "professor", ownerId: 7, courseId: 10, managedCourseIds: [11] }),
+    ).toBe(false);
+    expect(
+      canAccessContractCopy({ viewerId: 1, viewerRole: "professor", ownerId: 7, courseId: 10, managedCourseIds: [10] }),
+    ).toBe(true);
+    expect(canAccessContractCopy({ viewerId: 1, viewerRole: "admin", ownerId: 7 })).toBe(true);
     expect(canAccessContractCopy({ viewerId: 1, viewerRole: "super_admin", ownerId: 7 })).toBe(true);
     expect(
       canAccessContractCopy({

@@ -148,9 +148,36 @@ export const userSecurityState = pgTable("user_security_state", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   sessionVersion: integer("session_version").notNull().default(0),
+  /**
+   * Quando o controle do e-mail foi provado (migração 0105; runtime também
+   * garante a coluna em lib/email-verification.ts). Nulo = conta de senha
+   * criada sem provar o e-mail: não pode ser aprovada sem confirmação
+   * explícita da administração, não aceita convite de professor e, se o
+   * dono entrar com Google verificado, a senha pré-criada é invalidada
+   * (pré-sequestro de conta, auditoria de 26/12/2026).
+   */
+  emailVerifiedAt: timestamp("email_verified_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 export type UserSecurityState = typeof userSecurityState.$inferSelect;
+
+/**
+ * Tokens de verificação de e-mail (migração 0105; runtime também garante a
+ * tabela em lib/email-verification.ts). Mesmo padrão do reset de senha:
+ * só o SHA-256 é guardado, expira, uso único e emissão nova invalida os
+ * anteriores.
+ */
+export const emailVerificationTokens = pgTable("email_verification_tokens", {
+  id: serial("id").primaryKey(),
+  userId: integer("userId")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: varchar("tokenHash", { length: 128 }).notNull().unique(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  usedAt: timestamp("usedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type EmailVerificationToken = typeof emailVerificationTokens.$inferSelect;
 
 /**
  * Courses table - Cursos disponíveis na plataforma

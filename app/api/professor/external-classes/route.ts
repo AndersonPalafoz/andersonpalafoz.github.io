@@ -1,6 +1,6 @@
 import { isAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
-import { requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { canManageCourseOffer, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import {
   externalClasses,
@@ -305,7 +305,14 @@ export async function POST(request: NextRequest) {
         where: and(eq(courseOffers.id, resolvedOfferId), isNull(courseOffers.deletedAt)),
       });
       if (!linkedOffer) return NextResponse.json({ error: "Oferta não encontrada ou arquivada." }, { status: 404 });
-      if (body.classId && linkedOffer.sourceExternalClassId && Number(body.classId) !== linkedOffer.sourceExternalClassId) {
+      // offerId informado exige gestão da oferta (fail closed): gerenciar
+      // uma turma externa não autoriza gravar chamada/notas numa oferta
+      // alheia — inclusive oferta sem turma de origem
+      // (sourceExternalClassId nulo), que antes passava junto com a turma.
+      if (!(await canManageCourseOffer(session, resolvedOfferId))) {
+        return NextResponse.json({ error: "Acesso negado a esta oferta." }, { status: 403 });
+      }
+      if (body.classId && linkedOffer.sourceExternalClassId !== Number(body.classId)) {
         return NextResponse.json({ error: "A oferta e a turma informadas não correspondem." }, { status: 409 });
       }
       if (!body.classId && linkedOffer.sourceExternalClassId) resolvedContextClassId = linkedOffer.sourceExternalClassId;

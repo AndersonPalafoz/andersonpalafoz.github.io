@@ -63,7 +63,9 @@ export default function CadastroPage() {
       const login = await signIn("credentials", { email, password, redirect: false, callbackUrl: "/cadastro" });
       if (login?.error) throw new Error("Conta criada. Entre pela página de login para continuar.");
       await update();
-      setMessage("Conta criada. Agora solicite o acesso de aluno para eu liberar sua área.");
+      setMessage(data.verificationDispatched
+        ? "Conta criada. Enviamos um link para confirmar seu e-mail — confirme para eu poder aprovar seu acesso. Depois, solicite o acesso de aluno."
+        : "Conta criada. Para eu aprovar seu acesso, confirme seu e-mail pelo link enviado ou entre com o Google usando o mesmo e-mail. Depois, solicite o acesso de aluno.");
     } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível criar a conta."); } finally { setSaving(false); }
   };
 

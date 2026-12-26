@@ -4,7 +4,13 @@ import { courseOffers, courseOfferStudents, externalStudents, users } from "@/dr
 import { mirrorEnrollmentStatus, normalizeEnrollmentStatus } from "@/lib/enrollment-sync";
 import { ensureEnrollmentCancelledStatus } from "@/lib/enrollment-status-schema";
 import { db } from "@/lib/db";
-import { canManageCourseOffer, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import { canManageCourseOffer, canManageExternalClass, requireTeacherOrAdmin } from "@/lib/admin-auth";
+import {
+  canLinkExternalStudentToOffer,
+  isLinkableStudentAccount,
+  linkIdentityMatches,
+  normalizeOfferStudentStatus,
+} from "@/lib/student-link-validation";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -46,8 +52,54 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const linkedExternalStudent = externalStudentId ? await db.query.externalStudents.findFirst({ where: eq(externalStudents.id, externalStudentId) }) : undefined;
   if (userId && !linkedUser) return NextResponse.json({ error: "Usuário não encontrado." }, { status: 404 });
   if (externalStudentId && !linkedExternalStudent) return NextResponse.json({ error: "Aluno externo não encontrado." }, { status: 404 });
+
+  // Validação do alvo (auditoria 26/12/2026): gerenciar a oferta não
+  // autoriza vincular conta/aluno externo arbitrários.
+  if (linkedUser && !isLinkableStudentAccount(linkedUser)) {
+    return NextResponse.json({ error: "Só é possível vincular uma conta de aluno aprovada e ativa." }, { status: 400 });
+  }
+  const offer = await db.query.courseOffers.findFirst({ where: eq(courseOffers.id, offerId) });
+  if (!offer) return NextResponse.json({ error: "Oferta não encontrada." }, { status: 404 });
+  if (linkedExternalStudent) {
+    const managesStudentClass =
+      linkedExternalStudent.externalClassId === offer.sourceExternalClassId
+        ? true
+        : await canManageExternalClass(session, linkedExternalStudent.externalClassId);
+    if (!canLinkExternalStudentToOffer({
+      externalStudentClassId: linkedExternalStudent.externalClassId,
+      offerSourceExternalClassId: offer.sourceExternalClassId,
+      managesExternalStudentClass: managesStudentClass,
+    })) {
+      return NextResponse.json({ error: "Aluno externo não encontrado." }, { status: 404 });
+    }
+    // Conta e aluno externo informados juntos precisam ser a mesma pessoa.
+    if (linkedUser && linkedExternalStudent.userId && linkedExternalStudent.userId !== linkedUser.id) {
+      return NextResponse.json({ error: "A conta informada não corresponde a este aluno externo." }, { status: 400 });
+    }
+  }
+  const providedName = typeof body.name === "string" ? body.name.trim() : "";
+  const providedEmail = typeof body.email === "string" ? body.email.trim() : "";
+  if (linkedUser && !linkIdentityMatches({
+    providedName: providedName || null,
+    providedEmail: providedEmail || null,
+    targetNames: [linkedUser.name, linkedUser.socialName],
+    targetEmail: linkedUser.email,
+  })) {
+    return NextResponse.json({ error: "Nome ou e-mail não correspondem à conta informada." }, { status: 400 });
+  }
+  if (linkedExternalStudent && !linkIdentityMatches({
+    providedName: providedName || null,
+    providedEmail: providedEmail || null,
+    targetNames: [linkedExternalStudent.name, linkedExternalStudent.socialName],
+    targetEmail: linkedExternalStudent.email,
+  })) {
+    return NextResponse.json({ error: "Nome ou e-mail não correspondem ao aluno externo informado." }, { status: 400 });
+  }
+  const status = body.status === undefined ? "active" : normalizeOfferStudentStatus(body.status);
+  if (!status) return NextResponse.json({ error: "Status de matrícula inválido." }, { status: 400 });
+
   const name = String(body.name ?? linkedExternalStudent?.name ?? linkedUser?.name ?? "").trim();
-  if (!name) return NextResponse.json({ error: "O nome do aluno é obrigatório." }, { status: 400 });
+  if (!name || name.length > 180) return NextResponse.json({ error: "O nome do aluno é obrigatório." }, { status: 400 });
   const [student] = await db.insert(courseOfferStudents).values({
     offerId,
     userId,
@@ -56,7 +108,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     socialName: body.socialName ? String(body.socialName).trim() : linkedExternalStudent?.socialName ?? null,
     email: body.email ? String(body.email).trim() : linkedExternalStudent?.email ?? linkedUser?.email ?? null,
     studentIdNumber: body.studentIdNumber ? String(body.studentIdNumber).trim() : linkedExternalStudent?.studentIdNumber ?? null,
-    status: body.status ? String(body.status) : "active",
+    status,
     notes: body.notes ? String(body.notes).trim() : null,
   }).onConflictDoNothing().returning();
   if (!student) return NextResponse.json({ error: "Aluno já está matriculado nesta oferta." }, { status: 409 });
@@ -73,6 +125,20 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const studentId = Number(body.studentId);
   if (!Number.isInteger(studentId) || studentId <= 0) return NextResponse.json({ error: "studentId inválido." }, { status: 400 });
   const payload = Object.fromEntries(Object.entries(body).filter(([key]) => ["status", "notes", "name", "socialName", "email", "studentIdNumber"].includes(key)));
+  // Status fora da allowlist não é gravado como texto livre; campos de
+  // texto têm tipo e teto conferidos antes de ir ao banco.
+  if (payload.status !== undefined) {
+    const normalizedStatus = normalizeOfferStudentStatus(payload.status);
+    if (!normalizedStatus) return NextResponse.json({ error: "Status de matrícula inválido." }, { status: 400 });
+    payload.status = normalizedStatus;
+  }
+  const FIELD_CAPS = { name: 180, socialName: 160, email: 320, studentIdNumber: 64, notes: 2000 } as const;
+  for (const [field, cap] of Object.entries(FIELD_CAPS)) {
+    const value = payload[field];
+    if (value !== undefined && value !== null && (typeof value !== "string" || value.length > cap)) {
+      return NextResponse.json({ error: `Campo ${field} inválido.` }, { status: 400 });
+    }
+  }
   const syncStatus = normalizeEnrollmentStatus(payload.status);
   if (syncStatus === "cancelled") await ensureEnrollmentCancelledStatus();
   const student = await db.transaction(async (tx) => {

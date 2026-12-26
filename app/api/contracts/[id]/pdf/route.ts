@@ -5,6 +5,7 @@ import { buildStudentContractCopyPdf } from "@/lib/contract-pdf";
 import { getContractCopy, templateKeyForModality } from "@/lib/contracts-server";
 import { isStudentPreview } from "@/lib/role-preview-server";
 import { parseNumericRouteId } from "@/lib/route-id";
+import { getTeacherManagedCourseIds } from "@/lib/course-access";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,12 @@ export async function GET(
 
   const copy = await getContractCopy(enrollmentId);
   const preview = await isStudentPreview();
-  // Cópia de outro aluno responde 404: não confirma existência nem permite enumeração.
+  // Professor só baixa contrato de curso que gerencia (mesmo predicado da
+  // listagem); cópia fora de escopo responde 404, sem confirmar existência.
+  const managedCourseIds =
+    !preview && auth.user.role === "professor" && copy && copy.ownerId !== auth.user.id
+      ? await getTeacherManagedCourseIds(auth.user.id)
+      : [];
   if (
     !copy ||
     !canAccessContractCopy({
@@ -29,6 +35,8 @@ export async function GET(
       viewerRole: auth.user.role,
       ownerId: copy.ownerId,
       previewStudent: preview,
+      courseId: copy.courseId,
+      managedCourseIds,
     })
   ) {
     return NextResponse.json({ error: "Não encontrado." }, { status: 404 });

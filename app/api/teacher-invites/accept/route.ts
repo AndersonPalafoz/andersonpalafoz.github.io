@@ -8,6 +8,10 @@ import { readLimitedJsonObject, stringField } from "@/lib/api-body";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import {
+  getEmailVerifiedAt,
+  isAccountEmailVerified,
+} from "@/lib/email-verification";
+import {
   TEACHER_INVITE_TOKEN_PATTERN,
   ensureTeacherInviteSchema,
   hashTeacherInviteToken,
@@ -53,6 +57,16 @@ export async function POST(request: Request) {
     const user = await db.query.users.findFirst({ where: eq(users.email, sessionEmail) });
     if (!user || user.deletedAt) {
       return NextResponse.json({ error: "Conta não encontrada para este e-mail.", code: "login_required" }, { status: 401, headers: NO_STORE });
+    }
+    // Pré-sequestro: conta de senha sem e-mail verificado não aceita
+    // convite — quem criou a senha pode não ser o dono do e-mail. Entrar
+    // com Google (que invalida a senha pré-criada) ou confirmar o link
+    // enviado ao e-mail libera o aceite.
+    if (!isAccountEmailVerified(user, await getEmailVerifiedAt(user.id))) {
+      return NextResponse.json(
+        { error: "Confirme seu e-mail antes de aceitar o convite: use o link enviado ao seu e-mail ou entre com o Google usando o e-mail convidado.", code: "email_unverified" },
+        { status: 403, headers: NO_STORE },
+      );
     }
     if (user.mustChangePassword) {
       return NextResponse.json({ error: "Defina sua senha pessoal em Primeiro acesso antes de aceitar o convite." }, { status: 403, headers: NO_STORE });

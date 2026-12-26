@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { requireApprovedUser } from "@/lib/admin-auth";
 import { CONTRACT_TEMPLATES, CONTRACT_VERSION, isTeacherRole } from "@/lib/contracts";
-import { listAllContractCopies, listStudentContractCopies } from "@/lib/contracts-server";
+import {
+  listAllContractCopies,
+  listManagedContractCopies,
+  listStudentContractCopies,
+} from "@/lib/contracts-server";
+import { getTeacherManagedCourseIds } from "@/lib/course-access";
+import { isAdminRole } from "@/lib/role-capabilities";
 import { isStudentPreview } from "@/lib/role-preview-server";
 
 export const dynamic = "force-dynamic";
@@ -15,9 +21,16 @@ export async function GET() {
   }
   const preview = await isStudentPreview();
   const teacher = !preview && isTeacherRole(auth.user.role);
-  const copies = teacher
-    ? await listAllContractCopies()
-    : await listStudentContractCopies(auth.user.id);
+  // Escopo: admin/superadmin global; professor só nos cursos que gerencia
+  // por vínculo explícito (+ os próprios); aluno só os próprios.
+  const copies = !teacher
+    ? await listStudentContractCopies(auth.user.id)
+    : isAdminRole(auth.user.role)
+      ? await listAllContractCopies()
+      : await listManagedContractCopies(
+          auth.user.id,
+          await getTeacherManagedCourseIds(auth.user.id),
+        );
 
   return NextResponse.json(
     {
