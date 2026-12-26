@@ -160,18 +160,18 @@ describe("fase 3 — blog nível, feedback e drill", () => {
 });
 
 describe("fase 3 — teste de nível com leitura e revisão", () => {
-  it("14 perguntas, 2 mini-textos, todas com explicação/tema/link", () => {
-    expect(LEVEL_TEST_QUESTIONS).toHaveLength(14);
+  it("banco adaptativo A1–C1, todas com explicação/tema/link", () => {
+    expect(LEVEL_TEST_QUESTIONS).toHaveLength(40);
     const passages = new Set(
       LEVEL_TEST_QUESTIONS.map((q) => q.passage).filter(Boolean),
     );
-    expect(passages.size).toBe(2);
+    expect(passages.size).toBe(10);
     for (const q of LEVEL_TEST_QUESTIONS) {
       expect(q.explanation.length).toBeGreaterThan(10);
       expect(q.topic.length).toBeGreaterThan(3);
       expect(q.reviewHref.startsWith("/")).toBe(true);
     }
-    expect(levelForScore(14, 14).level).toBe("B2");
-    expect(levelForScore(0, 14).level).toBe("A1");
+    expect(levelForScore(16, 16).level).toBe("B2");
+    expect(levelForScore(0, 16).level).toBe("A1");
   });
 });

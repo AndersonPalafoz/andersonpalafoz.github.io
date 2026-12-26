@@ -11,6 +11,7 @@ const trialForm = read("components/trial-request-form.tsx");
 const materiais = read("app/materiais/page.tsx");
 const materialDetail = read("app/materiais/[id]/page.tsx");
 const vitrine = read("components/materiais-vitrine.tsx");
+const catalogoVitrine = read("lib/materiais-vitrine-catalogo.ts");
 const teste = read("app/teste-de-nivel/page.tsx");
 const quiz = read("components/level-test-quiz.tsx");
 const levelTest = read("lib/level-test.ts");
@@ -42,11 +43,11 @@ describe("contato, materiais e teste de nível — regras do Anderson", () => {
   });
 
   it("materiais: capas e preços da vitrine intactos, superadmin só pelo botão existente", () => {
-    expect(vitrine.match(/^ {4}capa: /gm)).toHaveLength(10);
+    expect(catalogoVitrine.match(/^ {4}capa: /gm)).toHaveLength(10);
     expect(vitrine).toContain("SuperAdminMaterialPreviewButton");
-    expect(vitrine).toContain('preco: "R$ 19,90"');
-    expect(vitrine).toContain('preco: "R$ 29,90"');
-    expect(vitrine).toContain('preco: "R$ 24,90"');
+    expect(catalogoVitrine).toContain('preco: "R$ 19,90"');
+    expect(catalogoVitrine).toContain('preco: "R$ 29,90"');
+    expect(catalogoVitrine).toContain('preco: "R$ 24,90"');
     // Retry precisa forçar nova busca mesmo já estando na página 1.
     expect(materiais).toContain("setRetryCount");
     expect(materiais).toContain("retryCount]);");

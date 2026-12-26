@@ -9,7 +9,8 @@ import {
   externalClassAttendance,
 } from "@/drizzle/schema";
 import { and, eq, isNull, or } from "drizzle-orm";
-import { countAttendanceStatuses } from "@/lib/attendance-rule";
+import { attendanceRuleLabel, countAttendanceStatuses } from "@/lib/attendance-rule";
+import { getExcusedAttendancePolicy } from "@/lib/attendance-policy-server";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -97,8 +98,7 @@ export async function GET() {
         .from(externalClassAttendance)
         .where(eq(externalClassAttendance.externalClassId, cls.id));
 
-      // Frequência pela regra única (lib/attendance-rule): justificado
-      // conta como falta (decisão de Anderson em 22/12/2026).
+      // Frequência pela regra única, com a política desta turma.
       const statuses: unknown[] = [];
       attendanceRows.forEach(att => {
         try {
@@ -108,7 +108,8 @@ export async function GET() {
           // ignora falha de parse
         }
       });
-      const rates = countAttendanceStatuses(statuses);
+      const excusedPolicy = await getExcusedAttendancePolicy("externalClass", cls.id);
+      const rates = countAttendanceStatuses(statuses, excusedPolicy);
       const totalClasses = rates.total;
       const presentCount = rates.present + rates.late;
       const attendanceRate = rates.attendancePercent;
@@ -120,8 +121,13 @@ export async function GET() {
         materials,
         attendanceStats: {
           totalClasses,
+          countedClasses: rates.countedTotal,
           presentCount,
+          excusedCount: rates.excused,
           attendanceRate,
+          absenceRate: rates.absencePercent,
+          excusedPolicy,
+          excusedPolicyLabel: attendanceRuleLabel(excusedPolicy),
         },
       });
     }

@@ -9,6 +9,7 @@ import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { calculateCourseGrade } from "@/lib/course-grading";
 import { formatAcademicStatus, getAcademicStatus, normalizeExternalGrade, summarizeStudentAttendance } from "@/lib/external-academic-summary";
 import { BookOpen, Award, CheckSquare, ArrowRight } from "lucide-react";
+import { getExcusedAttendancePolicies } from "@/lib/attendance-policy-server";
 import { Button } from "@/components/ui/button";
 import { WeeklyGoalsWidget } from "./metas-semanais";
 import { WeeklyProgressChart } from "@/components/weekly-progress-chart";
@@ -70,11 +71,12 @@ export default async function DashboardPage() {
           const classes = await db.query.externalClasses.findMany({ where: inArray(externalClasses.id, classIds) });
           const gradeRows = await db.query.externalClassGrades.findMany({ where: inArray(externalClassGrades.studentId, externalRecords.map((student) => student.id)) });
           const attendanceRows = await db.query.externalClassAttendance.findMany({ where: inArray(externalClassAttendance.externalClassId, classIds) });
+          const classPolicies = await getExcusedAttendancePolicies("externalClass", classIds);
           externalAcademic = classes.map((externalClass) => {
             const records = externalRecords.filter((student) => student.externalClassId === externalClass.id);
             const grades = gradeRows.filter((grade) => records.some((student) => student.id === grade.studentId));
             const result = calculateCourseGrade({ hasUnits: externalClass.hasUnits, unitCount: externalClass.unitCount, gradingScope: externalClass.gradingScope, passingAverage: externalClass.passingAverage, unitPassingAverages: externalClass.unitPassingAverages }, grades.map((grade) => ({ score: normalizeExternalGrade(grade.score, grade.maxScore), unit: grade.unitNumber })));
-            const attendanceSummary = summarizeStudentAttendance(attendanceRows.filter((record) => record.externalClassId === externalClass.id), records[0]?.id || 0, externalClass.startDate ? new Date(externalClass.startDate).toISOString().slice(0, 10) : null, externalClass.endDate ? new Date(externalClass.endDate).toISOString().slice(0, 10) : null);
+            const attendanceSummary = summarizeStudentAttendance(attendanceRows.filter((record) => record.externalClassId === externalClass.id), records[0]?.id || 0, externalClass.startDate ? new Date(externalClass.startDate).toISOString().slice(0, 10) : null, externalClass.endDate ? new Date(externalClass.endDate).toISOString().slice(0, 10) : null, classPolicies.get(externalClass.id));
             return { className: externalClass.className, courseName: externalClass.courseName, hasUnits: Boolean(externalClass.hasUnits), unitCount: result.units.length || 1, gradingScope: result.scope, passingAverage: result.passingAverage, status: getAcademicStatus(result, attendanceSummary, externalClass.maxAbsencePercent), attendanceRate: attendanceSummary.attendanceRate, absent: attendanceSummary.absent, totalClasses: attendanceSummary.totalClasses, gradeCount: grades.length, units: result.units.map((unit) => ({ number: unit.unit, average: unit.average, minimum: unit.passingAverage, ratio: unit.average === null ? 0 : Math.min(100, (unit.average / 10) * 100) })) };
           });
         }

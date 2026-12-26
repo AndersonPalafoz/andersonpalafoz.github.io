@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { getTeacherManagedCourseIds } from "@/lib/course-access";
 import { db } from "@/lib/db";
-import { courses, externalClasses, materials } from "@/drizzle/schema";
-import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
+import { courses, externalClasses, lessons, materials, modules } from "@/drizzle/schema";
+import { and, count, eq, inArray, isNotNull, lt } from "drizzle-orm";
+import { isLessonTrashContainer } from "@/lib/lesson-module-trash";
 
 /**
  * Contadores da lixeira com o mesmo escopo das listagens: administração
@@ -28,6 +29,8 @@ export async function GET() {
     let trashCoursesCount = 0;
     let trashClassesCount = 0;
     let trashMaterialsCount = 0;
+    let trashModulesCount = 0;
+    let trashLessonsCount = 0;
 
     if (isGlobal) {
       const [courseRows, classRows, materialRows] = await Promise.all([
@@ -38,6 +41,11 @@ export async function GET() {
       trashCoursesCount = courseRows[0]?.total ?? 0;
       trashClassesCount = classRows[0]?.total ?? 0;
       trashMaterialsCount = materialRows[0]?.total ?? 0;
+      const trashModuleRows = await db.select().from(modules).where(lt(modules.courseId, 0));
+      trashModulesCount = trashModuleRows.filter((row) => !isLessonTrashContainer(row)).length;
+      trashLessonsCount = trashModuleRows.length
+        ? (await db.select({ total: count() }).from(lessons).where(inArray(lessons.moduleId, trashModuleRows.map((row) => row.id))))[0]?.total ?? 0
+        : 0;
     } else {
       const teacherId = admin.user.id;
       if (!teacherId) {
@@ -63,10 +71,18 @@ export async function GET() {
       trashCoursesCount = courseRows[0]?.total ?? 0;
       trashClassesCount = classRows[0]?.total ?? 0;
       trashMaterialsCount = materialRows[0]?.total ?? 0;
+      const trashCourseIds = managedCourseIds.map((id) => -id);
+      const trashModuleRows = trashCourseIds.length
+        ? await db.select().from(modules).where(inArray(modules.courseId, trashCourseIds))
+        : [];
+      trashModulesCount = trashModuleRows.filter((row) => !isLessonTrashContainer(row)).length;
+      trashLessonsCount = trashModuleRows.length
+        ? (await db.select({ total: count() }).from(lessons).where(inArray(lessons.moduleId, trashModuleRows.map((row) => row.id))))[0]?.total ?? 0
+        : 0;
     }
 
-    const totalTrash = trashCoursesCount + trashClassesCount + trashMaterialsCount;
-    return NextResponse.json({ total: totalTrash, courses: trashCoursesCount, classes: trashClassesCount, materials: trashMaterialsCount });
+    const totalTrash = trashCoursesCount + trashClassesCount + trashMaterialsCount + trashModulesCount + trashLessonsCount;
+    return NextResponse.json({ total: totalTrash, courses: trashCoursesCount, classes: trashClassesCount, materials: trashMaterialsCount, modules: trashModulesCount, lessons: trashLessonsCount });
   } catch (error) {
     console.error("Erro ao computar contagem da lixeira:", error);
     // Erro não é zero: a tela mostra "—"/tentar novamente, nunca finge
