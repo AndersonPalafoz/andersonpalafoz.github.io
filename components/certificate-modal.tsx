@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Award, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { CERTIFICATE_DISCLAIMER } from "@/lib/consent-guardrails";
 
 interface CertificateModalProps {
   courseId: number;
@@ -57,6 +58,7 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
   }
 
   return (
+    <div className="space-y-2">
     <Button
       type="button"
       onClick={downloadCertificate}
@@ -76,5 +78,7 @@ export function CertificateModal({ courseId, courseName, percentage }: Certifica
       )}
       {completed ? "Baixar certificado (PDF)" : `Certificado após concluir (${percentage}%)`}
     </Button>
+    <p className="max-w-sm text-sm leading-6 text-muted-foreground">{CERTIFICATE_DISCLAIMER}</p>
+    </div>
   );
 }
