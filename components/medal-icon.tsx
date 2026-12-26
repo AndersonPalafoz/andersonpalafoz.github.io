@@ -3,6 +3,8 @@ import {
   AudioLines, Award, BookOpen, Brain, CalendarCheck2, Compass, Crown, Ear,
   Feather, Flag, Flame, GraduationCap, Handshake, Languages, Map, MessagesSquare,
   Mic, Mountain, Music, PenLine, RefreshCcw, Rocket, Sparkles, Star, Target,
+  BadgeCheck, BookMarked, CalendarDays, Footprints, Gem, Library, Lightbulb,
+  MessagesSquare as Chat, NotebookPen, Route, Sprout, Sunrise, TrendingUp,
   Trophy, Zap, type LucideIcon,
 } from "lucide-react";
 
@@ -40,6 +42,20 @@ const GLYPH_BY_CODE: Record<string, LucideIcon> = {
   "mente-afiada": Zap,
   "participacao-destacada": Star,
   "colaborador-da-turma": Handshake,
+  "dez-aulas": Footprints,
+  "vinte-e-cinco-aulas": Route,
+  "quase-la": TrendingUp,
+  "leitor-assiduo": BookMarked,
+  "tesouro-de-palavras": Library,
+  "escritor-em-ritmo": NotebookPen,
+  "tres-dias-seguidos": Sunrise,
+  "duas-semanas-de-ritmo": CalendarDays,
+  "sessenta-dias-de-constancia": Trophy,
+  "precisao-maxima": Gem,
+  "coragem-para-falar": Chat,
+  "ideia-brilhante": Lightbulb,
+  "presenca-exemplar": BadgeCheck,
+  "superacao": Sprout,
 };
 
 const GLYPH_BY_CATEGORY: Record<string, LucideIcon> = {

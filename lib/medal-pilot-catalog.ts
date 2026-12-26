@@ -268,6 +268,21 @@ export const PILOT_MEDALS: readonly PilotMedalDefinition[] = [
     tier: "prata",
     trigger: "manual",
   },
+  // ── Novas conquistas (26/12/2026) ───────────────────────────────────────
+  { code:"dez-aulas", title:"Dez Aulas", description:"Dez aulas concluídas: a jornada ganhou ritmo.", icon:"👣", category:"achievement", requirement:"Concluir dez aulas com progresso persistido.", tier:"bronze", trigger:"automatic" },
+  { code:"vinte-e-cinco-aulas", title:"Vinte e Cinco Aulas", description:"Vinte e cinco aulas concluídas, sem atalho.", icon:"🛣️", category:"achievement", requirement:"Concluir vinte e cinco aulas com progresso persistido.", tier:"prata", trigger:"automatic" },
+  { code:"quase-la", title:"Quase Lá", description:"Três quartos de um curso percorridos: a linha de chegada apareceu.", icon:"📈", category:"achievement", requirement:"Concluir pelo menos 75% das aulas de um mesmo curso.", tier:"prata", trigger:"automatic" },
+  { code:"leitor-assiduo", title:"Leitor Assíduo", description:"Dez leituras em inglês concluídas com compreensão registrada.", icon:"🔖", category:"academic", requirement:"Concluir atividades de reading em dez atividades diferentes.", tier:"ouro", trigger:"automatic", skill:"reading" },
+  { code:"tesouro-de-palavras", title:"Tesouro de Palavras", description:"Repertório lexical construído atividade a atividade.", icon:"📚", category:"academic", requirement:"Concluir quinze atividades de vocabulário diferentes — ou reconhecimento do professor, com justificativa registrada.", tier:"ouro", trigger:"automatic", skill:"vocabulary" },
+  { code:"escritor-em-ritmo", title:"Escritor em Ritmo", description:"Dez textos entregues: escrever virou prática, não evento.", icon:"🗒️", category:"academic", requirement:"Entregar textos em dez atividades de writing diferentes.", tier:"ouro", trigger:"automatic", skill:"writing" },
+  { code:"tres-dias-seguidos", title:"Três Dias Seguidos", description:"O hábito começa pequeno: três dias de estudo em sequência.", icon:"🌅", category:"streak", requirement:"Manter uma sequência de estudos registrada por pelo menos três dias.", tier:"bronze", trigger:"automatic" },
+  { code:"duas-semanas-de-ritmo", title:"Duas Semanas de Ritmo", description:"Quatorze dias seguidos estudando inglês.", icon:"🗓️", category:"streak", requirement:"Manter uma sequência de estudos registrada por pelo menos quatorze dias.", tier:"prata", trigger:"automatic" },
+  { code:"sessenta-dias-de-constancia", title:"Sessenta Dias de Constância", description:"Dois meses de sequência: constância de verdade.", icon:"🏆", category:"streak", requirement:"Manter uma sequência de estudos registrada por pelo menos sessenta dias.", tier:"ouro", trigger:"automatic" },
+  { code:"precisao-maxima", title:"Precisão Máxima", description:"Dez quizzes com nota alta: precisão repetida, não sorte.", icon:"💎", category:"mastery", requirement:"Concluir dez quizzes diferentes com nota de pelo menos 80.", tier:"ouro", trigger:"automatic" },
+  { code:"coragem-para-falar", title:"Coragem para Falar", description:"Reconhece quem se arrisca a falar inglês mesmo com medo de errar.", icon:"💬", category:"manual", requirement:"Concessão manual por administrador ou professor com justificativa registrada.", tier:"bronze", trigger:"manual" },
+  { code:"ideia-brilhante", title:"Ideia Brilhante", description:"Reconhece uma ideia criativa que enriqueceu a aula.", icon:"💡", category:"manual", requirement:"Concessão manual por administrador ou professor com justificativa registrada.", tier:"prata", trigger:"manual" },
+  { code:"presenca-exemplar", title:"Presença Exemplar", description:"Reconhece pontualidade e presença que inspiram a turma.", icon:"✅", category:"manual", requirement:"Concessão manual por administrador ou professor com justificativa registrada.", tier:"prata", trigger:"manual" },
+  { code:"superacao", title:"Superação", description:"Reconhece quem venceu uma dificuldade real e continuou.", icon:"🌱", category:"manual", requirement:"Concessão manual por administrador ou professor com justificativa registrada.", tier:"ouro", trigger:"manual" },
 ] as const;
 
 export function getPilotMedal(code: string) {
