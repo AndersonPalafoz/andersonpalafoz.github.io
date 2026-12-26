@@ -24,11 +24,11 @@ describe("auditoria público/A11Y/A14 (24/12/2026)", () => {
     expect(read("components/homepage-experience.tsx")).not.toContain("site-cookie-consent");
   });
 
-  it("B6: /cursos sem force-dynamic e numeração em ordem", () => {
+  it("B6: /cursos sem force-dynamic e catálogo cedo (26/12/2026)", () => {
     const cursos = read("app/cursos/page.tsx");
     expect(cursos).not.toContain("force-dynamic");
-    expect(cursos.indexOf("1 · Comece")).toBeLessThan(cursos.indexOf("2 · Trilhas"));
-    expect(cursos.indexOf("2 · Trilhas")).toBeLessThan(cursos.indexOf("3 · Formatos"));
+    expect(cursos.indexOf('id="formatos"')).toBeLessThan(cursos.indexOf("Objetivo e método"));
+    expect(cursos.indexOf("Objetivo e método")).toBeLessThan(cursos.indexOf('id="trilhas"'));
   });
 
   it("B7/B8: logo sem quality 100 e ilhas logadas em dynamic()", () => {
