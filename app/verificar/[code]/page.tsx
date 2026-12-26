@@ -176,7 +176,7 @@ export default async function PublicVerifyCertificatePage({ params }: Props) {
               </div>
             </div>
             <div className="flex flex-col items-start gap-3 sm:items-end">
-              <p className="text-base text-muted-foreground dark:text-muted-foreground">Documento digital verificável pelo código de autenticidade.</p>
+              <p className="text-base text-muted-foreground dark:text-muted-foreground">Documento digital verificável pelo código de autenticidade. Certificado de conclusão de curso livre: não é certificação oficial de proficiência nem diploma reconhecido pelo MEC.</p>
               {downloadUrl && (
               <a
                 href={downloadUrl}
