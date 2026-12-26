@@ -7,6 +7,7 @@ import { users } from "@/drizzle/schema";
 import { hashPassword, isPasswordAcceptable } from "@/lib/password";
 import { allowLimitedRequest, getRequestIp } from "@/lib/contact-rate-limit";
 import { readLimitedJsonObject, stringField } from "@/lib/api-body";
+import { validateAcceptanceDeclarations } from "@/lib/consent-guardrails";
 
 // E-mail administrativo reservado: nunca pode ser cadastrado por aqui.
 // O cadastro com ele retorna 409, igual a e-mail já existente (sem revelar o motivo).
@@ -20,6 +21,12 @@ export async function POST(request: Request) {
 
     const parsed = await readLimitedJsonObject(request, 8192);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    // P0 CDC/LGPD: conta não nasce sem aceite dos termos/privacidade e
+    // declaração de maioridade ou de responsável legal pelo menor. A
+    // persistência da prova depende do gate de schema documentado em
+    // docs/p0-cdc-lgpd-gates-20261226.md (sem coluna hoje).
+    const acceptanceError = validateAcceptanceDeclarations(parsed.value);
+    if (acceptanceError) return NextResponse.json(acceptanceError, { status: 400 });
     const name = stringField(parsed.value, "name").trim();
     const email = stringField(parsed.value, "email").trim().toLowerCase();
     const password = stringField(parsed.value, "password");

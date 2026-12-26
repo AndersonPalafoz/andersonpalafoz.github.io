@@ -84,6 +84,16 @@ const LABELS: Record<AutomaticMedalCode, (counts: MedalCounts, target: number) =
     capped(c.streakDays, t, "dias", `${Math.min(c.streakDays, t)} de ${t} dias de sequência`),
   "constancia-de-um-mes": (c, t) =>
     capped(c.streakDays, t, "dias", `${Math.min(c.streakDays, t)} de ${t} dias de sequência`),
+  "dez-aulas": (c, t) => capped(c.completedLessons, t, "aulas", `${Math.min(c.completedLessons, t)} de ${t} aulas concluídas`),
+  "vinte-e-cinco-aulas": (c, t) => capped(c.completedLessons, t, "aulas", `${Math.min(c.completedLessons, t)} de ${t} aulas concluídas`),
+  "quase-la": (c, t) => percentProgress(c.bestCoursePercent, t),
+  "leitor-assiduo": (c, t) => capped(c.distinctReadingActivities, t, "leituras", `${Math.min(c.distinctReadingActivities, t)} de ${t} leituras concluídas`),
+  "tesouro-de-palavras": (c, t) => capped(c.distinctVocabularyActivities, t, "atividades", `${Math.min(c.distinctVocabularyActivities, t)} de ${t} atividades de vocabulário`),
+  "escritor-em-ritmo": (c, t) => capped(c.distinctWritingActivities, t, "textos", `${Math.min(c.distinctWritingActivities, t)} de ${t} textos em atividades diferentes`),
+  "tres-dias-seguidos": (c, t) => capped(c.streakDays, t, "dias", `${Math.min(c.streakDays, t)} de ${t} dias de sequência`),
+  "duas-semanas-de-ritmo": (c, t) => capped(c.streakDays, t, "dias", `${Math.min(c.streakDays, t)} de ${t} dias de sequência`),
+  "sessenta-dias-de-constancia": (c, t) => capped(c.streakDays, t, "dias", `${Math.min(c.streakDays, t)} de ${t} dias de sequência`),
+  "precisao-maxima": (c, t) => capped(c.distinctQuizActivities, t, "quizzes", `${Math.min(c.distinctQuizActivities, t)} de ${t} quizzes com nota 80+`),
 };
 
 function percentProgress(bestCoursePercent: number, target: number): MedalProgress {
