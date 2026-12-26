@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { articles } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { isStaticBlogSlug } from "@/lib/blog-admin-posts";
+import { parseBlogPayload, publicationStatus } from "@/lib/blog-admin-editor";
 
 // PUT /api/admin/blog/[id] - Editar postagem
 export async function PUT(
@@ -21,15 +22,13 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const { title, slug, content, category, readingTime } = body;
+    const parsed = parseBlogPayload(body);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+    const { title, slug, content, category, readingTime } = parsed.value;
     const { id } = await params;
     const postId = parseInt(id);
-
-    if (!title || !slug || !content) {
-      return NextResponse.json(
-        { error: "Preencha título, slug e conteúdo do artigo." },
-        { status: 400 }
-      );
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Artigo não encontrado." }, { status: 404 });
     }
 
     // Verificar se post existe
@@ -69,16 +68,17 @@ export async function PUT(
         title,
         slug,
         content,
-        category: category || null,
-        readingTime: readingTime || 5,
+        category,
+        readingTime,
+        ...(parsed.value.published !== undefined ? { published: parsed.value.published } : {}),
         updatedAt: new Date(),
       })
       .where(eq(articles.id, postId))
       .returning();
 
     return NextResponse.json({
-      message: "Artigo atualizado com sucesso.",
-      post: updatedPost[0],
+      message: parsed.value.published === null ? "Artigo salvo como rascunho." : "Artigo atualizado com sucesso.",
+      post: { ...updatedPost[0], source: "database", status: publicationStatus(updatedPost[0].published), isStaticSlug: isStaticBlogSlug(updatedPost[0].slug) },
     });
   } catch (error) {
     console.error("Error updating blog post:", error);
@@ -106,6 +106,7 @@ export async function DELETE(
 
     const { id } = await params;
     const postId = parseInt(id);
+    if (!Number.isInteger(postId) || postId <= 0) return NextResponse.json({ error: "Artigo não encontrado." }, { status: 404 });
 
     // Verificar se post existe
     const existingPost = await db.query.articles.findFirst({
