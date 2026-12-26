@@ -21,7 +21,7 @@ import { PageHeader } from "@/components/page-header";
 import { TrackedWhatsAppLink } from "@/components/tracked-whatsapp-link";
 import { unstable_cache } from "next/cache";
 
-export const metadata = publicMetadata({ title: "Cursos de Inglês | Anderson Palafoz", description: "Trilhas de inglês do A1 ao B2 com Anderson Palafoz: conversação, trabalho, viagem e reforço, online ou presencial em Salvador.", path: "/cursos" });
+export const metadata = publicMetadata({ title: "Cursos de Inglês | Anderson Palafoz", description: "Trilhas de inglês do básico ao intermediário com Anderson Palafoz: conversação, trabalho, viagem e reforço, online ou presencial em Salvador.", path: "/cursos" });
 
 const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2", "Básico", "Intermediário", "Avançado"];
 
@@ -89,9 +89,9 @@ export default async function CursosPage() {
       <section className="on-brand bg-[#0B1F3A] px-4 py-8 md:px-8 md:py-10 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <PageHeader
-            kicker="Cursos · A1 ao B2"
-            title={<>Inglês para o seu <span className="text-[#FCA5A5]">próximo passo.</span></>}
-            lede="Escolha objetivo e formato. Nível confirmado na experimental gratuita de cerca de 30 minutos."
+            kicker="Cursos · Básico ao Intermediário"
+            title={<>Inglês para o mundo, <span className="text-[#FCA5A5]">do seu jeito brasileiro.</span></>}
+            lede="Você não precisa imitar americano nem britânico. Aqui você aprende inglês global para ser entendido em qualquer país, falando o seu inglês brasileiro com confiança."
           />
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link href="#formatos" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2">Ver cursos, formatos e preços <ArrowRight size={18} aria-hidden="true" /></Link>
@@ -168,12 +168,13 @@ export default async function CursosPage() {
         <div className="mx-auto max-w-7xl">
           <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Objetivo e método</p>
           <h2 id="objetivo-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Para onde você quer ir?</h2>
+          <p className="mt-2 max-w-3xl text-base leading-6 text-muted-foreground">Inglês é língua global: você aprende a se comunicar com pessoas de muitos países e sotaques, sem ficar preso a um único país.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: BriefcaseBusiness, title: "Trabalho e entrevista", text: "Reuniões, mensagens e entrevista.", href: "/objetivos/trabalho-e-entrevista" },
               { icon: Plane, title: "Viagem e conversação", text: "Conversar sem travar.", href: "/objetivos/viagem-e-conversacao" },
               { icon: School, title: "Jovens e reforço", text: "Base para acompanhar a escola.", href: "/objetivos/jovens-e-reforco-escolar" },
-              { icon: RefreshCcw, title: "Começar do zero", text: "Do A1 ao B2, passo a passo.", href: "/objetivos/comecar-do-zero" },
+              { icon: RefreshCcw, title: "Começar do zero", text: "Do básico ao intermediário, passo a passo.", href: "/objetivos/comecar-do-zero" },
             ].map(({ icon: Icon, title, text, href }) => (
               <Link key={title} href={href} className="surface-card interactive-card group min-h-28 bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <Icon className="text-primary dark:text-brand-300" size={24} aria-hidden="true" />
@@ -203,20 +204,21 @@ export default async function CursosPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Níveis</p>
-              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do A1 ao B2, um passo de cada vez</h2>
+              <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do básico ao intermediário, um passo de cada vez</h2>
               <p className="mt-2 text-base text-muted-foreground">A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo.</p>
             </div>
             <span className="flex flex-wrap gap-x-5"><Link href="/niveis" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Entender os níveis</Link><Link href="/salvador" className="inline-flex min-h-11 items-center font-black text-primary hover:underline dark:text-brand-300">Presencial em Salvador</Link></span>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { level: "A1", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
-              { level: "A2", title: "Autonomia básica", text: "Passado, planos e dia a dia." },
-              { level: "B1", title: "Conversação", text: "Opiniões, histórias e viagens." },
-              { level: "B2", title: "Confiança", text: "Argumentação e trabalho." },
+              { level: "A1", name: "Básico 1", title: "Primeiros passos", text: "Apresentações, rotina e pedidos." },
+              { level: "A2", name: "Básico 2", title: "Autonomia básica", text: "Passado, planos e dia a dia." },
+              { level: "B1", name: "Intermediário", title: "Conversação", text: "Opiniões, histórias e viagens." },
+              { level: "B2", name: "Intermediário Superior", title: "Confiança", text: "Argumentação e trabalho." },
             ].map((item) => (
               <article key={item.level} className="surface-card bg-white p-5 text-[#14213D] dark:bg-[#14213D] dark:text-white">
-                <p className="text-3xl font-black text-primary dark:text-brand-300">{item.level}</p>
+                <p className="text-3xl font-black text-primary dark:text-brand-300">{item.name}</p>
+                <p className="mt-1 text-base font-bold text-muted-foreground">CEFR {item.level}</p>
                 <h3 className="mt-2 font-black text-foreground">{item.title}</h3>
                 <p className="mt-1 text-base leading-6 text-muted-foreground">{item.text}</p>
               </article>

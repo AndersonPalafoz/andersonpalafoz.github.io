@@ -229,7 +229,7 @@ export function Navbar() {
   // sem texto nem link de login/logado antes da resposta.
   const sessionPlaceholder = (className: string) => (
     <span role="status" aria-busy="true" aria-label="Verificando sua sessão" className={`shrink-0 rounded-lg bg-muted motion-safe:animate-pulse ${className}`}>
-      <span className="sr-only">Verificando sua sessão…</span>
+      <span className="flex h-full items-center justify-center px-2 text-base font-bold text-muted-foreground">Entrando…</span>
     </span>
   );
 

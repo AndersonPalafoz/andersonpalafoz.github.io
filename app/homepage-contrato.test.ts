@@ -30,7 +30,7 @@ describe("contrato da home (regras do Anderson)", () => {
   it("voz concreta: UFBA, Salvador, A1–B2 e frase da bio", () => {
     expect(home).toContain("licenciado pela UFBA");
     expect(home).toContain("em Salvador");
-    expect(home).toContain("do A1 ao B2");
+    expect(home).toContain("do básico ao intermediário");
     expect(home).toContain("Quer ser meu aluno? Fale comigo!");
   });
 

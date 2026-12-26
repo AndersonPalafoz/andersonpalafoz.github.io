@@ -20,7 +20,7 @@ describe("seo/schema público", () => {
   });
 
   it("Service mantém só os preços já publicados, sem avaliação inventada", () => {
-    const service = englishLessonsServiceSchema({ name: "Aulas", description: "A1 ao B2", path: "/salvador" });
+    const service = englishLessonsServiceSchema({ name: "Aulas", description: "básico ao intermediário", path: "/salvador" });
     expect(service.makesOffer.map((offer) => offer.price)).toEqual(["75.00", "100.00", "450.00"]);
     expect(service.makesOffer.every((offer) => offer.priceCurrency === "BRL")).toBe(true);
     const serialized = JSON.stringify(service);

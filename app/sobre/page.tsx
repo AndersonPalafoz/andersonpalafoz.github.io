@@ -19,7 +19,7 @@ import { PageHeader } from "@/components/page-header";
 export const metadata = publicMetadata({
   title: "Sobre Anderson Bacelar Palafoz | Professor de Inglês em Salvador",
   description:
-    "Anderson Bacelar Palafoz, professor de inglês licenciado em Letras com Inglês pela UFBA, em Salvador: SIMAL, MegaWorks, aulas próprias do A1 ao B2, Lattes e LinkedIn.",
+    "Anderson Bacelar Palafoz, professor de inglês licenciado em Letras com Inglês pela UFBA, em Salvador: SIMAL, MegaWorks, aulas próprias do básico ao intermediário, Lattes e LinkedIn.",
   path: "/sobre",
 });
 
@@ -159,7 +159,7 @@ export default function SobrePage() {
                 }
               />
               <p className="max-w-2xl rounded-lg border border-border dark:border-border bg-muted dark:bg-card px-4 py-3 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
-                As aulas são organizadas do <strong>A1 ao B2</strong>; a biblioteca de materiais pode avançar até os níveis <strong>C1 e C2</strong>, conforme o objetivo de estudo.
+                As aulas são organizadas do <strong>básico ao intermediário</strong>; a biblioteca de materiais pode avançar até os níveis <strong>C1 e C2</strong>, conforme o objetivo de estudo.
               </p>
             </div>
 

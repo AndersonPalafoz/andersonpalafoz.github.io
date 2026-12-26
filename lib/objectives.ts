@@ -31,9 +31,9 @@ export const OBJECTIVES: Objective[] = [
     path: "/objetivos/trabalho-e-entrevista",
     metadataTitle: "Inglês para trabalho e entrevista | Anderson Palafoz",
     metadataDescription:
-      "Aulas de inglês para trabalho e entrevista com Anderson Palafoz, em Salvador e online: apresentação, reuniões e mensagens no seu nível, do A1 ao B2. Experimental online gratuita.",
+      "Aulas de inglês para trabalho e entrevista com Anderson Palafoz, em Salvador e online: apresentação, reuniões e mensagens no seu nível, do básico ao intermediário. Experimental online gratuita.",
     heading: "Inglês para trabalho e entrevista",
-    lede: "Você pratica as situações do seu trabalho em inglês — apresentar-se, participar de reuniões, escrever mensagens e responder numa entrevista — no seu nível atual, do A1 ao B2.",
+    lede: "Você pratica as situações do seu trabalho em inglês — apresentar-se, participar de reuniões, escrever mensagens e responder numa entrevista — no seu nível atual, do básico ao intermediário.",
     situations: [
       "Apresentar você e o seu trabalho com clareza",
       "Responder às perguntas mais comuns de uma entrevista",
@@ -54,7 +54,7 @@ export const OBJECTIVES: Objective[] = [
       {
         question: "Preciso já falar inglês para começar?",
         answer:
-          "Não. As aulas vão do A1 ao B2 e começam do seu nível atual. O teste gratuito de nível e a aula experimental online de cerca de 30 minutos mostram de onde partir.",
+          "Não. As aulas vão do básico ao intermediário e começam do seu nível atual. O teste gratuito de nível e a aula experimental online de cerca de 30 minutos mostram de onde partir.",
       },
       {
         question: "A aula é focada só em entrevista?",
@@ -74,9 +74,9 @@ export const OBJECTIVES: Objective[] = [
     path: "/objetivos/viagem-e-conversacao",
     metadataTitle: "Inglês para viagem e conversação | Anderson Palafoz",
     metadataDescription:
-      "Aulas de inglês para viagem e conversação com Anderson Palafoz, em Salvador e online: situações reais para viajar e conversar, do A1 ao B2. Experimental online gratuita.",
+      "Aulas de inglês para viagem e conversação com Anderson Palafoz, em Salvador e online: situações reais para viajar e conversar, do básico ao intermediário. Experimental online gratuita.",
     heading: "Inglês para viagem e conversação",
-    lede: "Você pratica as situações de uma viagem e da conversa do dia a dia em inglês — pedir informações, resolver imprevistos e conversar com mais segurança — no seu nível atual, do A1 ao B2.",
+    lede: "Você pratica as situações de uma viagem e da conversa do dia a dia em inglês — pedir informações, resolver imprevistos e conversar com mais segurança — no seu nível atual, do básico ao intermediário.",
     situations: [
       "Pedir informações e entender as respostas",
       "Resolver situações em hotel, restaurante e transporte",
@@ -117,9 +117,9 @@ export const OBJECTIVES: Objective[] = [
     path: "/objetivos/jovens-e-reforco-escolar",
     metadataTitle: "Inglês para jovens e reforço escolar | Anderson Palafoz",
     metadataDescription:
-      "Aulas de inglês para jovens e reforço escolar com Anderson Palafoz, em Salvador e online: base sólida do A1 ao B2, com acompanhamento de perto. Experimental online gratuita.",
+      "Aulas de inglês para jovens e reforço escolar com Anderson Palafoz, em Salvador e online: base sólida do básico ao intermediário, com acompanhamento de perto. Experimental online gratuita.",
     heading: "Inglês para jovens e reforço escolar",
-    lede: "Aulas para jovens construírem uma base sólida em inglês e acompanharem a escola com mais segurança — vocabulário, gramática e fala trabalhados em contexto, do A1 ao B2, com acompanhamento de perto.",
+    lede: "Aulas para jovens construírem uma base sólida em inglês e acompanharem a escola com mais segurança — vocabulário, gramática e fala trabalhados em contexto, do básico ao intermediário, com acompanhamento de perto.",
     situations: [
       "Entender o conteúdo de inglês da escola com mais segurança",
       "Organizar vocabulário e gramática que ficaram confusos",
@@ -130,7 +130,7 @@ export const OBJECTIVES: Objective[] = [
       "Explicação clara do conteúdo, em contexto e com exemplos do dia a dia",
       "Prática guiada em aula, com correção na hora e revisão do que foi estudado",
       "Fala e escuta em toda aula, para o inglês não ficar só no papel",
-      "Acompanhamento de perto do progresso, nível a nível, do A1 ao B2",
+      "Acompanhamento de perto do progresso, nível a nível, do básico ao intermediário",
     ],
     formatNote:
       "Na aula individual, o ritmo segue o aluno e as dificuldades dele na escola. Na turma online, jovens do mesmo nível estudam juntos, com rotina fixa de 2 aulas por semana. Para aluno menor de 18 anos, a matrícula e o pagamento são feitos ou autorizados pelo responsável legal, que acompanha horários, faltas e progresso.",
@@ -158,9 +158,9 @@ export const OBJECTIVES: Objective[] = [
     slug: "comecar-do-zero",
     label: "Começar do zero",
     path: "/objetivos/comecar-do-zero",
-    metadataTitle: "Inglês do zero, do A1 ao B2 | Anderson Palafoz",
+    metadataTitle: "Inglês do zero, do básico ao intermediário | Anderson Palafoz",
     metadataDescription:
-      "Comece inglês do zero com Anderson Palafoz, em Salvador e online: fundamentos organizados nível a nível, do A1 ao B2, com material digital incluído. Experimental online gratuita.",
+      "Comece inglês do zero com Anderson Palafoz, em Salvador e online: fundamentos organizados nível a nível, do básico ao intermediário, com material digital incluído. Experimental online gratuita.",
     heading: "Começar inglês do zero",
     lede: "Se você nunca estudou inglês — ou estudou há muito tempo e quer retomar — as aulas organizam os fundamentos desde o A1 e avançam nível a nível até o B2, sem pular etapas e sem repetir o que você já sabe.",
     situations: [

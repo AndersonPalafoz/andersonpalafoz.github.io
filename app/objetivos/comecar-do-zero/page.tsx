@@ -4,7 +4,7 @@ import { ObjectivePage } from "@/components/objective-page";
 import { LearningImagePilot } from "@/components/learning-image-pilot";
 
 export const metadata = publicMetadata({
-  title: "Inglês do zero, do A1 ao B2 | Anderson Palafoz",
+  title: "Inglês do zero, do básico ao intermediário | Anderson Palafoz",
   description: "Comece inglês do zero — ou retome depois de anos — com Anderson Palafoz, em Salvador e online: frases do dia a dia desde o A1, nível a nível até o B2, material digital incluído e sem promessa de prazo. Experimental online gratuita.",
   path: "/objetivos/comecar-do-zero",
 });
