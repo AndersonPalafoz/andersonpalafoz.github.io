@@ -3,6 +3,7 @@ import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { db } from "@/lib/db";
 import { isStripePurchaseGrant } from "@/lib/manual-access";
+import { ensureEnrollmentCancelledStatus } from "@/lib/enrollment-status-schema";
 import {
   adminAuditLogs,
   courseOffers,
@@ -84,6 +85,7 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
       }
     }
 
+    await ensureEnrollmentCancelledStatus();
     const enrollmentCancelled = await db.transaction(async (tx) => {
       await tx.delete(manualAccessGrants).where(eq(manualAccessGrants.id, grantId));
 

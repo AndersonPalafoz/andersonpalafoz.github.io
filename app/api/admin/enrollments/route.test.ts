@@ -18,6 +18,9 @@ vi.mock("@/lib/admin-audit", () => ({
   logAdminActivity: vi.fn(async () => undefined),
 }));
 vi.mock("@/lib/enrollment-sync", () => ({ mirrorOfferStudentStatus: vi.fn(async () => undefined) }));
+vi.mock("@/lib/enrollment-status-schema", () => ({
+  ensureEnrollmentCancelledStatus: vi.fn(async () => true),
+}));
 vi.mock("@/lib/db", () => ({
   db: {
     query: {
