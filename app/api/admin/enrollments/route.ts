@@ -6,6 +6,7 @@ import { courses, enrollments, users } from "@/drizzle/schema";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
 import { requireSuperAdmin } from "@/lib/admin-auth";
 import { mirrorOfferStudentStatus } from "@/lib/enrollment-sync";
+import { ensureEnrollmentCancelledStatus } from "@/lib/enrollment-status-schema";
 
 
 function parsePositiveInteger(value: unknown) {
@@ -96,6 +97,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Acesso restrito ao super-admin." }, { status: 403 });
     }
 
+    // Enum de produção pode não ter 'cancelled' (migração 0013 não
+    // aplicada): garante antes de comparar/gravar esse status.
+    await ensureEnrollmentCancelledStatus();
     const body = await request.json();
     const userId = parsePositiveInteger(body?.userId);
     const courseId = parsePositiveInteger(body?.courseId);
@@ -202,6 +206,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ enrollment: row[0].enrollment, message: "Aluno já estava desvinculado deste curso." });
     }
 
+    // Fora da transação de propósito: ALTER TYPE ... ADD VALUE não pode
+    // rodar na mesma transação que usa o valor novo.
+    await ensureEnrollmentCancelledStatus();
     const cancelled = await db.transaction(async (tx) => {
       const rows = await tx.update(enrollments)
         .set({ status: "cancelled" })
