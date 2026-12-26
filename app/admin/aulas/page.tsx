@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BookOpen, Plus, Video, Clock, Loader2, Upload, FileText, Headphones, ChevronUp, ChevronDown, Target, ClipboardCheck, Pencil, X, Trash2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
+import { useModalA11y } from "@/components/use-modal-a11y";
 
 interface Course {
   id: number;
@@ -70,6 +71,8 @@ function AdminAulasContent() {
   const [trashLessons, setTrashLessons] = useState<Lesson[]>([]);
   const [pendingLessonAction, setPendingLessonAction] = useState<{ lesson: Lesson; action: "trash" | "restore" | "permanent"; impactMessage?: string } | null>(null);
   const [deletingLesson, setDeletingLesson] = useState(false);
+  const lessonActionRef = useModalA11y(Boolean(pendingLessonAction), () => { if (!deletingLesson) setPendingLessonAction(null); });
+  const pedagogyRef = useModalA11y<HTMLFormElement>(Boolean(editingPedagogy), () => { if (!savingPedagogy) setEditingPedagogy(null); });
   const lessonsPagination = useListPagination(lessons.map((lesson, index) => ({ lesson, index })), 20, [selectedCourseId]);
 
   useEffect(() => {
@@ -725,8 +728,8 @@ function AdminAulasContent() {
         </section>
 
         {pendingLessonAction && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingLesson) setPendingLessonAction(null); }}>
-            <div role="alertdialog" aria-modal="true" aria-labelledby="lesson-delete-title" className="w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-2xl dark:bg-card sm:rounded-2xl">
+          <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingLesson) setPendingLessonAction(null); }}>
+            <div ref={lessonActionRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="lesson-delete-title" className="modal-panel w-full max-w-lg rounded-lg bg-card p-6 text-card-foreground shadow-2xl outline-none">
               <h2 id="lesson-delete-title" className="text-xl font-black text-foreground">{pendingLessonAction.action === "trash" ? "Mover aula para a lixeira?" : pendingLessonAction.action === "restore" ? "Restaurar aula?" : "Excluir aula definitivamente?"}</h2>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
                 {pendingLessonAction.impactMessage || (pendingLessonAction.action === "trash"
@@ -745,15 +748,17 @@ function AdminAulasContent() {
 
         {editingPedagogy && (
           <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+            className="modal-overlay" role="presentation"
             onMouseDown={(event) => { if (event.target === event.currentTarget && !savingPedagogy) setEditingPedagogy(null); }}
           >
           <form
+            ref={pedagogyRef}
+            tabIndex={-1}
             onSubmit={savePedagogy}
             role="dialog"
             aria-modal="true"
             aria-labelledby="pedagogy-editor-title"
-            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-primary/25 bg-white p-5 shadow-2xl dark:border-primary/30 dark:bg-card sm:rounded-2xl sm:p-6"
+            className="modal-panel w-full max-w-3xl rounded-lg border border-border bg-card p-5 text-card-foreground shadow-2xl outline-none sm:p-6"
           >
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>

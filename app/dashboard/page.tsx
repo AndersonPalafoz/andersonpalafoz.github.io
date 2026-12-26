@@ -98,6 +98,7 @@ export default async function DashboardPage() {
         }) : null,
       })),
   );
+  const cursosHistorico = learnerEnrollments.filter((enrollment) => enrollment.status !== "active");
   const atividadesPendentes = atividades.filter((activity) => activity.status !== "completed");
   const primeiroNome = session?.user?.name?.split(" ")[0] || "aluno(a)";
   const hoje = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Bahia" }).format(new Date());
@@ -175,7 +176,7 @@ export default async function DashboardPage() {
 
       <FreeEnrichmentCard />
 
-      <section aria-label="Resumo acadêmico" className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <section aria-label="Resumo acadêmico" className="grid min-w-0 grid-cols-1 gap-3 min-[560px]:grid-cols-3 min-[560px]:gap-4">
         {metrics.map(({ label, value, icon: Icon, href, action, tone }) => (
           <Link key={label} href={href} className="metric-card interactive-card block min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2" aria-label={`${label}: ${value}. ${action}`}>
             <div className="flex items-start justify-between gap-4">
@@ -188,7 +189,7 @@ export default async function DashboardPage() {
         ))}
       </section>
 
-      {externalAcademic.length > 0 && <section aria-label="Médias acadêmicas por unidade" className="space-y-4"><div><span className="muted-label">Acompanhamento acadêmico</span><h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">Médias por unidade</h2><p className="mt-1 text-sm text-muted-foreground">Veja sua média atual comparada ao mínimo exigido em cada unidade.</p></div><div className="grid gap-5 lg:grid-cols-2">{externalAcademic.map((course) => <article key={`${course.className}-${course.courseName}`} className="surface-card rounded-lg p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="break-words text-lg font-black leading-snug text-foreground">{course.courseName}</h3><p className="mt-1 text-xs font-semibold text-muted-foreground">{course.className} · {course.gradingScope === "unit" ? "Aprovação por unidade" : "Média geral"}</p></div><div className="flex max-w-full flex-col items-end gap-1"><span className={`max-w-full break-words rounded-lg px-2.5 py-1 text-right text-base font-black uppercase tracking-wide ${course.status === "approved" ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : course.status === "failed" ? "bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300" : "bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300"}`}>{formatAcademicStatus(course.status)}</span><span className="text-base font-bold text-muted-foreground">Mínimo {course.passingAverage.toFixed(1)}</span></div></div><div className="mt-5 grid grid-cols-1 gap-2 min-[480px]:grid-cols-3 [&>*]:min-w-0 [&_p]:break-words"><div className="rounded-lg bg-muted/50 p-3"><p className="text-base font-bold uppercase text-muted-foreground">Frequência</p><p className="mt-1 text-sm font-black text-foreground">{course.attendanceRate === null ? "—" : `${course.attendanceRate}%`}</p></div><div className="rounded-lg bg-muted/50 p-3"><p className="text-base font-bold uppercase text-muted-foreground">Faltas</p><p className="mt-1 text-sm font-black text-foreground">{course.absent}</p></div><div className="rounded-lg bg-muted/50 p-3"><p className="text-base font-bold uppercase text-muted-foreground">Avaliações</p><p className="mt-1 text-sm font-black text-foreground">{course.gradeCount}</p></div></div><div className="mt-5 space-y-4">{course.units.map((unit) => { const passed = unit.average !== null && unit.average >= unit.minimum; const progress = unit.average === null ? 0 : Math.min(100, Math.max(0, (unit.average / 10) * 100)); return <div key={unit.number}><div className="mb-1.5 flex items-center justify-between gap-3 text-xs font-bold"><span className="text-foreground">Unidade {unit.number}</span><span className={passed ? "text-success-700 dark:text-success-300" : unit.average === null ? "text-muted-foreground" : "text-warn-700 dark:text-warn-300"}>{unit.average === null ? "Sem notas" : `${unit.average.toFixed(1)} / 10 · mínimo ${unit.minimum.toFixed(1)}`}</span></div><div className="h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`Média da unidade ${unit.number}`} aria-valuemin={0} aria-valuemax={10} aria-valuenow={unit.average ?? 0}><div className={`h-full rounded-full transition-all ${passed ? "bg-success-500" : unit.average === null ? "bg-muted dark:bg-muted" : "bg-warn-500"}`} style={{ width: `${progress}%` }} /></div></div>; })}</div></article>)}</div></section>}
+      {externalAcademic.length > 0 && <section aria-label="Médias acadêmicas por unidade" className="space-y-4"><div><span className="muted-label">Acompanhamento acadêmico</span><h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">Médias por unidade</h2><p className="mt-1 text-sm text-muted-foreground">Veja sua média atual comparada ao mínimo exigido em cada unidade.</p></div><div className="grid gap-5 xl:grid-cols-2">{externalAcademic.map((course) => <article key={`${course.className}-${course.courseName}`} className="surface-card rounded-lg p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="break-words text-lg font-black leading-snug text-foreground">{course.courseName}</h3><p className="mt-1 text-xs font-semibold text-muted-foreground">{course.className} · {course.gradingScope === "unit" ? "Aprovação por unidade" : "Média geral"}</p></div><div className="flex max-w-full flex-col items-end gap-1"><span className={`max-w-full break-words rounded-lg px-2.5 py-1 text-right text-base font-black uppercase tracking-wide ${course.status === "approved" ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : course.status === "failed" ? "bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300" : "bg-warn-50 text-warn-700 dark:bg-warn-950/40 dark:text-warn-300"}`}>{formatAcademicStatus(course.status)}</span><span className="text-base font-bold text-muted-foreground">Mínimo {course.passingAverage.toFixed(1)}</span></div></div><div className="mt-5 grid grid-cols-1 gap-2 min-[480px]:grid-cols-3 [&>*]:min-w-0 [&_p]:break-words"><div className="rounded-lg bg-muted/50 p-3"><p className="text-base font-bold uppercase text-muted-foreground">Frequência</p><p className="mt-1 text-sm font-black text-foreground">{course.attendanceRate === null ? "—" : `${course.attendanceRate}%`}</p></div><div className="rounded-lg bg-muted/50 p-3"><p className="text-base font-bold uppercase text-muted-foreground">Faltas</p><p className="mt-1 text-sm font-black text-foreground">{course.absent}</p></div><div className="rounded-lg bg-muted/50 p-3"><p className="text-base font-bold uppercase text-muted-foreground">Avaliações</p><p className="mt-1 text-sm font-black text-foreground">{course.gradeCount}</p></div></div><div className="mt-5 space-y-4">{course.units.map((unit) => { const passed = unit.average !== null && unit.average >= unit.minimum; const progress = unit.average === null ? 0 : Math.min(100, Math.max(0, (unit.average / 10) * 100)); return <div key={unit.number}><div className="mb-1.5 flex items-center justify-between gap-3 text-xs font-bold"><span className="text-foreground">Unidade {unit.number}</span><span className={passed ? "text-success-700 dark:text-success-300" : unit.average === null ? "text-muted-foreground" : "text-warn-700 dark:text-warn-300"}>{unit.average === null ? "Sem notas" : `${unit.average.toFixed(1)} / 10 · mínimo ${unit.minimum.toFixed(1)}`}</span></div><div className="h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`Média da unidade ${unit.number}`} aria-valuemin={0} aria-valuemax={10} aria-valuenow={unit.average ?? 0}><div className={`h-full rounded-full transition-all ${passed ? "bg-success-500" : unit.average === null ? "bg-muted dark:bg-muted" : "bg-warn-500"}`} style={{ width: `${progress}%` }} /></div></div>; })}</div></article>)}</div></section>}
 
       {/* Widget de Metas Semanais */}
       <WeeklyGoalsWidget />
@@ -215,12 +216,12 @@ export default async function DashboardPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             {cursosAtivos.map((enrollment, index) => {
               const percentage = Math.min(100, Math.max(0, enrollment.resume?.percentage ?? enrollment.progress ?? 0));
               const courseHref = enrollment.resume?.lesson ? `/cursos/${enrollment.course?.id}/aulas/${enrollment.resume.lesson.id}` : `/cursos/${enrollment.course?.id}`;
               return (
-                <article key={enrollment.id} className={`surface-card interactive-card overflow-hidden rounded-lg p-5 sm:p-6 ${index === 0 ? "dashboard-feature-card lg:col-span-2" : ""}`}>
+                <article key={enrollment.id} className={`surface-card interactive-card overflow-hidden rounded-lg p-5 sm:p-6 ${index === 0 ? "dashboard-feature-card xl:col-span-2" : ""}`}>
                   {index === 0 && <div className="mb-4 flex items-center justify-between gap-3"><span className="section-kicker">Seu próximo passo</span><span className="rounded-lg bg-success-50 px-2.5 py-1 text-base font-black uppercase tracking-wide text-success-700 dark:bg-success-950/40 dark:text-success-300">Recomendado</span></div>}
                   <div className="flex items-start gap-4">
                     {/* eslint-disable-next-line @next/next/no-img-element -- capa de curso com URL livre cadastrada, fora da allowlist do next/image */}
@@ -243,31 +244,24 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      {/* Seção de Histórico de Cursos Acessados e Progresso de Conclusão */}
-      <section className="space-y-4 pt-4 border-t border-border/70">
+      {/* Histórico só do que não está ativo: curso ativo já aparece em Continuar aprendendo, sem duplicar. */}
+      {cursosHistorico.length > 0 && <section className="space-y-4 pt-4 border-t border-border/70">
         <div>
           <span className="muted-label">Registro acadêmico</span>
-          <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">Histórico de cursos acessados e progresso</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Linha do tempo completa de todos os cursos em que você se matriculou ou teve acesso.</p>
+          <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">Cursos concluídos e histórico</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Cursos que não estão mais ativos. Os ativos ficam em Continuar aprendendo, sem repetir aqui.</p>
         </div>
 
-        {learnerEnrollments.length === 0 ? (
-          <div className="empty-state p-6 text-center sm:p-8">
-            <h3 className="text-lg font-black text-foreground">Nenhum curso no seu histórico ainda</h3>
-            <p className="mx-auto mt-2 max-w-md text-base leading-6 text-muted-foreground">Quando você se matricular, o curso e o seu progresso aparecem aqui.</p>
-            <Button asChild className="mt-5 min-h-11 w-full text-base sm:w-auto"><Link href="/cursos">Explorar cursos <ArrowRight size={17} aria-hidden="true" /></Link></Button>
-          </div>
-        ) : (
           <div className="surface-card overflow-hidden rounded-lg">
-            <div className="space-y-3 p-4 lg:hidden">
-              {learnerEnrollments.map((enr) => {
+            <div className="space-y-3 p-4 xl:hidden">
+              {cursosHistorico.map((enr) => {
                 const pct = Math.min(100, Math.max(0, enr.progress ?? 0));
                 const isCompleted = pct >= 100 || enr.status === "completed";
                 const formattedDate = enr.enrolledAt ? new Date(enr.enrolledAt).toLocaleDateString("pt-BR") : "—";
-                return <article key={enr.id} className="rounded-lg border border-border/70 bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-black text-foreground">{enr.course?.title || `Curso #${enr.courseId}`}</p><p className="mt-1 text-xs font-semibold uppercase text-muted-foreground">{enr.course?.level || "Geral"} · Matrícula em {formattedDate}</p></div><span className={`max-w-full break-words rounded-lg px-2.5 py-1 text-base font-black uppercase tracking-wide ${isCompleted ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : "bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300"}`}>{isCompleted ? "Concluído" : "Em andamento"}</span></div><div className="mt-4"><div className="flex justify-between text-xs font-bold text-muted-foreground"><span>Progresso</span><span className="text-primary">{pct}%</span></div><div role="progressbar" aria-label={`Progresso de ${enr.course?.title || `Curso ${enr.courseId}`}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div></div><Button asChild variant="outline" className="mt-4 min-h-11 w-full"><Link href={`/cursos/${enr.courseId}${enr.offerIds?.[0] ? `?offerId=${enr.offerIds[0]}` : ""}`}>Acessar curso</Link></Button></article>;
+                return <article key={enr.id} className="rounded-lg border border-border/70 bg-background p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="break-words font-black text-foreground">{enr.course?.title || `Curso #${enr.courseId}`}</p><p className="mt-1 text-xs font-semibold uppercase text-muted-foreground">{enr.course?.level || "Geral"} · Matrícula em {formattedDate}</p></div><span className={`max-w-full break-words rounded-lg px-2.5 py-1 text-base font-black uppercase tracking-wide ${isCompleted ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : "bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300"}`}>{isCompleted ? "Concluído" : "Não ativo"}</span></div><div className="mt-4"><div className="flex justify-between text-xs font-bold text-muted-foreground"><span>Progresso</span><span className="text-primary">{pct}%</span></div><div role="progressbar" aria-label={`Progresso de ${enr.course?.title || `Curso ${enr.courseId}`}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div></div><Button asChild variant="outline" className="mt-4 min-h-11 w-full"><Link href={`/cursos/${enr.courseId}${enr.offerIds?.[0] ? `?offerId=${enr.offerIds[0]}` : ""}`}>Acessar curso</Link></Button></article>;
               })}
             </div>
-            <div className="hidden overflow-x-auto lg:block">
+            <div className="hidden overflow-x-auto xl:block">
               <table className="dashboard-history-table w-full text-left text-sm">
                 <thead className="bg-muted/55 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
@@ -279,7 +273,7 @@ export default async function DashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
-                  {learnerEnrollments.map((enr) => {
+                  {cursosHistorico.map((enr) => {
                     const pct = Math.min(100, Math.max(0, enr.progress ?? 0));
                     const isCompleted = pct >= 100 || enr.status === "completed";
                     const formattedDate = enr.enrolledAt ? new Date(enr.enrolledAt).toLocaleDateString("pt-BR") : "—";
@@ -292,7 +286,7 @@ export default async function DashboardPage() {
                         <td data-label="Data de matrícula" className="px-5 py-4 text-xs font-semibold text-muted-foreground">{formattedDate}</td>
                         <td data-label="Status" className="px-5 py-4">
                           <span className={`inline-flex rounded-lg px-2.5 py-1 text-base font-black uppercase tracking-wide ${isCompleted ? "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-300" : "bg-primary/5 text-primary dark:bg-primary/15 dark:text-brand-300"}`}>
-                            {isCompleted ? "Concluído" : "Em andamento"}
+                            {isCompleted ? "Concluído" : "Não ativo"}
                           </span>
                         </td>
                         <td data-label="Progresso" className="px-5 py-4">
@@ -317,8 +311,7 @@ export default async function DashboardPage() {
               </table>
             </div>
           </div>
-        )}
-      </section>
+      </section>}
     </div>
   );
 }

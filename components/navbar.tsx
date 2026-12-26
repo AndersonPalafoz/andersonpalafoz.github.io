@@ -242,7 +242,7 @@ export function Navbar() {
         </aside>
       )}
 
-      {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className={`fixed inset-0 top-[5rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] ${session ? "min-[1440px]:hidden" : "xl:hidden"}`} />}
+      {isOpen && <button type="button" tabIndex={-1} aria-label="Fechar menu de navegação" onClick={() => setIsOpen(false)} className={`fixed inset-0 top-[5rem] z-40 cursor-default bg-[#262626]/25 backdrop-blur-[1px] xl:hidden`} />}
       <nav aria-label="Navegação principal" className={`fixed left-0 right-0 top-0 z-50 w-full border-b-2 border-[#B5121B] bg-white/95 backdrop-blur transition-shadow duration-300 dark:border-[#404040] dark:bg-[#262626]/95 ${scrolled ? "shadow-[0_8px_24px_rgba(38,38,38,0.12)]" : "shadow-none"}`}>
         <div className="mx-auto w-full max-w-[96rem] px-2 min-[380px]:px-3 sm:px-6 lg:px-8">
           <div className="flex min-h-[5rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
@@ -255,7 +255,7 @@ export function Navbar() {
                 sizes="(max-width: 379px) 118px, (max-width: 639px) 150px, (max-width: 1279px) 168px, 188px"
                 quality={85}
                 priority
-                className="h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[188px] dark:hidden"
+                className="h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[150px] 2xl:w-[188px] dark:hidden"
               />
               <Image
                 src={BRAND_ASSETS.compactOutline}
@@ -265,15 +265,15 @@ export function Navbar() {
                 height={200}
                 sizes="(max-width: 379px) 118px, (max-width: 639px) 150px, (max-width: 1279px) 168px, 188px"
                 quality={85}
-                                className="hidden h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[188px] dark:block"
+                                className="hidden h-auto w-[118px] object-contain min-[380px]:w-[150px] sm:w-[168px] xl:w-[150px] 2xl:w-[188px] dark:block"
               />
             </Link>
 
-            <div className={`hidden shrink-0 items-center gap-0.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-1`}>
+            <div className={`hidden shrink-0 items-center gap-0.5 xl:flex 2xl:gap-1`}>
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}
             </div>
 
-            <div className={`hidden shrink-0 items-center gap-1.5 ${session ? "min-[1440px]:flex" : "xl:flex"} 2xl:gap-2`}>
+            <div className={`hidden shrink-0 items-center gap-1.5 xl:flex 2xl:gap-2`}>
               {/* Dropdown de Temas (Claro, Escuro, Sistema, Alto Contraste) */}
               <div className="relative" ref={themeDropdownRef}>
                 <button
@@ -393,7 +393,7 @@ export function Navbar() {
               </>}
             </div>
 
-            <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}><CartLink />
+            <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden`}><CartLink />
               {showSessionPlaceholder ? sessionPlaceholder("inline-flex h-11 w-11 min-[480px]:w-28") : (
                 <Link href={session ? "/dashboard" : "/login"} className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-base font-black text-white shadow-sm shadow-primary/20 transition hover:bg-[#A81E1E] sm:px-4">
                   {session ? <LayoutDashboard size={16} /> : <LogIn size={16} />}
@@ -429,7 +429,7 @@ export function Navbar() {
             </div>
           </div>
 
-          {isOpen && <div id="mobile-navigation" role="navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 ${session ? "min-[1440px]:hidden" : "xl:hidden"}`}>
+          {isOpen && <div id="mobile-navigation" role="navigation" aria-label="Menu de navegação" className={`my-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#E5E7EB] bg-white px-2 py-3 shadow-[0_18px_40px_rgba(38,38,38,0.16)] dark:border-[#404040] dark:bg-[#262626] sm:px-3 sm:py-4 xl:hidden`}>
             {session && <Link href="/dashboard" onClick={() => setIsOpen(false)} className="mb-3 flex min-h-12 items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-base font-black text-white shadow-sm shadow-primary/20"><span className="flex items-center gap-2"><LayoutDashboard size={18} /> Minha Área</span><span className="text-base font-bold text-brand-100">Painel</span></Link>}
             <div className="grid gap-1 min-[560px]:grid-cols-2">
               {navLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={linkClass(link.href)} onClick={() => setIsOpen(false)}>{link.href === "/" && <Home size={17} aria-hidden="true" />}{link.label}</Link>)}

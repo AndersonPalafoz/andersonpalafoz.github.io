@@ -16,6 +16,9 @@ import { MaterialLoginLock } from "@/components/material-login-lock";
 import { EmptyState } from "@/components/empty-state";
 import { parseNumericRouteId } from "@/lib/route-id";
 import { AddToCartButton } from "@/components/add-to-cart-button";
+import { MaterialPdfPreview } from "@/components/material-pdf-preview";
+import { MATERIAIS_VITRINE } from "@/lib/materiais-vitrine-catalogo";
+import { redirect } from "next/navigation";
 
 export async function generateMetadata({
   params,
@@ -64,8 +67,10 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
   // material pago não aparece no HTML de quem tem acesso.
   const accessibleFileUrl = canAccessMaterial && material?.fileUrl ? material.fileUrl : null;
   const previewUrl = accessibleFileUrl && material
-    ? materialDownloadPath(material.id, user?.id ?? null)
+    ? materialDownloadPath(material.id, user?.id ?? null, "preview")
     : null;
+  const vitrineItem = material ? MATERIAIS_VITRINE.find((item) => item.titulo === material.title) : null;
+  if (!isAuthenticated && material?.isPublic && !material.deletedAt && vitrineItem) redirect(`/materiais/vitrine/${vitrineItem.slug}`);
   const userId = Number(session?.user?.id);
   const savedMaterialIds = material && Number.isInteger(userId) && userId > 0
     ? await getSavedMaterialIds(userId, [material.id])
@@ -119,26 +124,10 @@ async function MaterialDetail({ materialId }: { materialId: number }) {
             <p className="break-words text-lg leading-relaxed text-muted-foreground dark:text-muted-foreground">{material.description}</p>
           )}
 
-          <div className="flex items-center gap-2 text-muted-foreground text-base dark:text-muted-foreground">
-            <Download size={16} aria-hidden="true" className="text-primary dark:text-brand-300" />
-            <span>{material.downloads} downloads</span>
-          </div>
+          {material.downloads > 0 && <div className="flex items-center gap-2 text-muted-foreground text-base dark:text-muted-foreground"><Download size={16} aria-hidden="true" className="text-primary dark:text-brand-300" /><span>{material.downloads} {material.downloads === 1 ? "download" : "downloads"}</span></div>}
 
           <div className="space-y-5 pt-4">
-            {previewUrl && accessibleFileUrl && (/\.pdf(?:$|[?#])/i.test(accessibleFileUrl) || accessibleFileUrl.includes('drive.google.com')) && (
-              <section className="surface-card overflow-hidden" aria-label="Visualizador do PDF">
-                <div className="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-3 text-base font-bold text-foreground dark:border-border dark:bg-background dark:text-muted-foreground">
-                  <FileText size={18} aria-hidden="true" className="text-primary dark:text-brand-300" />
-                  Leitura prévia do PDF
-                </div>
-                <iframe
-src={previewUrl}
-          title={`Visualização de ${material.title}`}
-                  className="h-[min(70vh,720px)] w-full bg-muted dark:bg-card"
-                  loading="lazy"
-                />
-              </section>
-            )}
+            {previewUrl && accessibleFileUrl && (/\.pdf(?:$|[?#])/i.test(accessibleFileUrl) || accessibleFileUrl.includes('drive.google.com')) && <MaterialPdfPreview previewUrl={previewUrl} title={material.title} coverUrl={vitrineItem?.capa} />}
             {accessibleFileUrl && /\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(accessibleFileUrl) && (
               <section className="overflow-hidden rounded-lg border border-border bg-muted/60 p-4 shadow-sm" aria-label="Visualizador da imagem">
                 <div className="mb-3 flex items-center gap-2 text-base font-bold text-foreground"><ImageIcon size={18} aria-hidden="true" className="text-primary dark:text-brand-300" />Pré-visualização da imagem</div>

@@ -12,7 +12,7 @@ export const metadata = publicMetadata({
 export default function PraticarGramaticaPage() {
   return (
     <div className="w-full bg-background px-4 py-12 sm:py-16 md:px-8 lg:px-16">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-5xl">
         <p className="section-kicker mb-3">Praticar · poucos minutos</p>
         <h1 className="break-words text-3xl font-black tracking-tight text-[#0B1F3A] dark:text-foreground sm:text-4xl">
           Gramática em frases curtas, com correção na hora.

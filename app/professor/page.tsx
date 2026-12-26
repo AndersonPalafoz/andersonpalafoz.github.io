@@ -81,7 +81,7 @@ export default async function TeacherDashboardPage() {
           </div>
           <div className="relative z-[1] min-w-0 rounded-lg border border-border bg-card p-4 shadow-sm dark:border-border">
             <p className="text-base font-black uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground">Organize por área</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            <div className="mt-3 grid gap-2 min-[560px]:grid-cols-3">
               <Link href="/professor/cursos" className="group rounded-lg border border-border bg-muted/60 dark:border-border dark:bg-background p-3 transition hover:border-primary/25 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B]">
                 <span className="text-base font-black text-foreground dark:text-foreground">Cursos</span>
                 <span className="mt-1 block break-words text-base leading-6 text-muted-foreground dark:text-muted-foreground">Criar, editar e publicar conteúdo</span>
@@ -150,7 +150,7 @@ export default async function TeacherDashboardPage() {
         />
 
         {/* Seções de Conteúdo Recente */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           {/* Lista de Cursos com Paginação e Ações Rápidas */}
           <ProfessorCoursesList initialCourses={allCourses.map((course) => ({
             id: course.id,
@@ -184,7 +184,7 @@ export default async function TeacherDashboardPage() {
                       <p className="break-words text-base text-muted-foreground dark:text-muted-foreground">{material.category} • Nível {material.level}</p>
                     </div>
                     <span className="shrink-0 self-start rounded-lg bg-muted px-3 py-1.5 text-base font-semibold text-foreground dark:text-foreground sm:self-center">
-                      {material.downloads} downloads
+                      {material.downloads > 0 ? `${material.downloads} downloads` : "Material em PDF"}
                     </span>
                   </div>
                 ))
@@ -209,7 +209,7 @@ export default async function TeacherDashboardPage() {
               action={<Link href="/professor/alunos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-base font-black text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2">Ver solicitações de alunos <ArrowRight size={16} aria-hidden="true" /></Link>}
             />
           )}
-          {data.recentStudents.length > 0 && <div className="space-y-3 lg:hidden">
+          {data.recentStudents.length > 0 && <div className="space-y-3 xl:hidden">
             {data.recentStudents.map((student) => (
               <article key={student.id} className="rounded-lg border border-border dark:border-border bg-background p-4 shadow-sm">
                 <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-black text-primary dark:border-border dark:bg-card dark:text-brand-300">{(student.name || student.email || "?").slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="break-words font-bold text-foreground dark:text-foreground">{student.name || "Aluno sem nome"}</p><p className="break-words text-base text-muted-foreground [overflow-wrap:anywhere] dark:text-muted-foreground">{student.email}</p></div><span className="shrink-0 rounded-lg bg-primary/5 px-2 py-1 text-base font-black text-primary">{roleLabel(student.role)}</span></div>
@@ -217,7 +217,7 @@ export default async function TeacherDashboardPage() {
               </article>
             ))}
           </div>}
-          {data.recentStudents.length > 0 && <div className="hidden overflow-x-auto lg:block">
+          {data.recentStudents.length > 0 && <div className="hidden overflow-x-auto xl:block">
             <table className="w-full text-left text-sm text-muted-foreground dark:text-muted-foreground">
               <caption className="sr-only">Alunos ativos recentes: nome, e-mail, função e último acesso</caption>
               <thead className="border-b border-border dark:border-border text-xs uppercase text-muted-foreground dark:text-muted-foreground font-semibold">

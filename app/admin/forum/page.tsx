@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Check, CheckCircle2, Edit3, Loader2, Search, Shield, Trash2, XCircle } from "lucide-react";
 import { ListPagination, useListPagination } from "@/components/list-pagination";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useModalA11y } from "@/components/use-modal-a11y";
 
 type ForumStatus = "pending" | "approved" | "rejected" | "resolved";
 
@@ -103,6 +104,7 @@ export default function AdminForumModerationPage() {
   }
 
   const [pendingRejectId, setPendingRejectId] = useState<number | null>(null);
+  const rejectRef = useModalA11y(pendingRejectId !== null, () => setPendingRejectId(null));
   async function rejectPost(postId: number) {
     try {
       setSavingId(postId);
@@ -210,7 +212,7 @@ export default function AdminForumModerationPage() {
         </div>
       )}
       <ConfirmDialog open={pendingReplyId !== null} title="Ocultar resposta?" description="A resposta sai do fórum e a ação fica registrada na auditoria." confirmLabel="Ocultar resposta" onCancel={() => setPendingReplyId(null)} onConfirm={async () => { const replyId = pendingReplyId; setPendingReplyId(null); if (replyId === null) return; const r = await fetch(`/api/admin/forum?replyId=${replyId}`, { method: "DELETE" }); if (r.ok) { setNotice("Resposta ocultada e registrada."); await loadPosts(); } else setError("Não foi possível ocultar a resposta."); }} />
-      {pendingRejectId !== null && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="reject-title"><div className="w-full max-w-md rounded-lg bg-background p-6 space-y-4"><h2 id="reject-title" className="text-xl font-black text-foreground">Rejeitar tópico</h2><label className="block text-base font-bold text-foreground">Motivo obrigatório<textarea value={rejectReason} onChange={(e)=>setRejectReason(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground" placeholder="Ex.: contém telefone/contato externo" /></label><div className="flex gap-3 justify-end"><button type="button" onClick={()=>setPendingRejectId(null)} className="min-h-11 rounded-lg border border-border px-4 text-base font-bold text-foreground">Cancelar</button><button type="button" disabled={!rejectReason.trim()} onClick={()=>{const id=pendingRejectId; setPendingRejectId(null); if(id!==null) void rejectPost(id);}} className="min-h-11 rounded-lg bg-primary px-4 text-base font-bold text-white disabled:opacity-50">Rejeitar</button></div></div></div>}
+      {pendingRejectId !== null && <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPendingRejectId(null); }}><div ref={rejectRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="reject-title" className="modal-panel w-full max-w-md rounded-lg border border-border bg-card p-6 space-y-4 text-card-foreground shadow-2xl outline-none"><h2 id="reject-title" className="text-xl font-black text-foreground">Rejeitar tópico</h2><label className="block text-base font-bold text-foreground">Motivo obrigatório<textarea value={rejectReason} onChange={(e)=>setRejectReason(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground" placeholder="Ex.: contém telefone/contato externo" /></label><div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={()=>setPendingRejectId(null)} className="min-h-11 rounded-lg border border-border px-4 text-base font-bold text-foreground">Cancelar</button><button type="button" disabled={!rejectReason.trim()} onClick={()=>{const id=pendingRejectId; setPendingRejectId(null); if(id!==null) void rejectPost(id);}} className="min-h-11 rounded-lg bg-primary px-4 text-base font-bold text-white disabled:opacity-50">Rejeitar</button></div></div></div>}
     </div>
   );
 }

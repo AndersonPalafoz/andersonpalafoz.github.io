@@ -54,7 +54,7 @@ export default function FaqPage() {
     <div className="min-h-screen bg-white text-foreground dark:bg-background dark:text-foreground">
       <Script id="faq-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }} />
       <section className="public-hero px-4 py-10 sm:px-6 sm:py-12 md:px-8 lg:px-16 lg:py-14">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-6xl">
           <PageHeader
             kicker="Perguntas frequentes"
             title="Respostas diretas, sem letra miúda"
@@ -70,14 +70,14 @@ export default function FaqPage() {
       </section>
 
       <section className="px-4 py-10 sm:px-6 sm:py-12 md:px-8 lg:px-16 lg:py-14">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-6xl">
           <FaqBrowser items={faqItems} />
           <p className="mt-8 text-base leading-6 text-muted-foreground">Preços completos em <Link href="/planos" className="font-bold text-primary hover:underline dark:text-brand-300">planos e preços</Link>; condições em <Link href="/termos" className="font-bold text-primary hover:underline dark:text-brand-300">termos e condições</Link>.</p>
         </div>
       </section>
 
       <section className="border-t border-border on-brand bg-primary px-4 py-10 sm:py-12 text-white dark:border-border sm:px-6 lg:px-16 dark:bg-[#B5121B]">
-        <div className="mx-auto flex max-w-4xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-base font-black uppercase tracking-[0.16em] text-white">Próximo passo</p>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Não encontrou a resposta?</h2>

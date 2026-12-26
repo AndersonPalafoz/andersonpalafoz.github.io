@@ -56,7 +56,7 @@ export function MateriaisVitrine({ items = MATERIAIS_VITRINE }: { items?: Materi
                 </TrackedWhatsAppLink>
               ) : (
                 <a
-                  href={m.href}
+                  href={`/api/materiais-vitrine/${m.slug}/download`}
                   download
                   aria-label={`Baixar grátis: ${m.titulo} (PDF${m.tamanhoArquivo ? `, ${m.tamanhoArquivo}` : ""})`}
                   className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-2.5 text-base font-semibold text-white transition hover:bg-[#8F0E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5121B] focus-visible:ring-offset-2"

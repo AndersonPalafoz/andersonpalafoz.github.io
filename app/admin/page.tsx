@@ -275,7 +275,7 @@ export default function AdminDashboardPage() {
               <h2 className="text-base font-black uppercase tracking-[0.08em] text-foreground">Ações frequentes</h2>
               <span className="hidden text-base text-muted-foreground sm:block">Atalhos do dia a dia</span>
             </div>
-            <div className="mt-3 grid min-w-0 auto-rows-fr gap-4 md:grid-cols-3">
+            <div className="mt-3 grid min-w-0 auto-rows-fr gap-4 lg:grid-cols-3">
               {quickActionGroups.map((group) => (
                 <section key={group.title} aria-label={group.title} className="flex min-w-0 flex-col">
                   <h3 className="mb-2 flex items-center gap-2 text-base font-black text-[#0B1F3A] dark:text-blue-200">
