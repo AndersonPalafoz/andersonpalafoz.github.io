@@ -52,7 +52,7 @@ describe("planos e preços", () => {
   it("harmoniza a experimental e publica a frequência recomendada da turma", () => {
     expect(planosPage).toContain("cerca de 30 minutos");
     expect(planosPage).toContain("2 aulas por semana");
-    expect(planosPage).toContain("Turma só online, com 4 a 8 alunos");
+    expect(planosPage).toContain("Turma só online, por videochamada no WhatsApp ou no Google Meet, com 4 a 8 alunos");
   });
 
   it("está ligada no menu, no rodapé e no sitemap", () => {
