@@ -5,6 +5,7 @@ import { getLessonPedagogy, withLessonPedagogy } from "@/lib/lesson-pedagogy";
 import { assessLessonContent } from "@/lib/lesson-content";
 import { activities, courses, lessons, materials, modules } from "@/drizzle/schema";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { getArchivedIds } from "@/lib/lifecycle-archive";
 
 export async function POST(request: NextRequest) {
   try {
@@ -182,7 +183,11 @@ export async function GET(request: NextRequest) {
     const courseId = Number(new URL(request.url).searchParams.get("courseId"));
     if (!Number.isInteger(courseId) || courseId <= 0) return NextResponse.json({ error: "courseId é obrigatório" }, { status: 400 });
 
-    const courseModules = await db.query.modules.findMany({ where: eq(modules.courseId, courseId), orderBy: asc(modules.order) });
+    const includeArchived = new URL(request.url).searchParams.get("includeArchived") === "true";
+    const [archivedModules, archivedLessons] = await Promise.all([getArchivedIds("module"), getArchivedIds("lesson")]);
+    const courseModules = (await db.query.modules.findMany({ where: eq(modules.courseId, courseId), orderBy: asc(modules.order) }))
+      .map((mod) => ({ ...mod, archived: archivedModules.has(mod.id) }))
+      .filter((mod) => includeArchived || !mod.archived);
     const allLessons = [];
     for (const mod of courseModules) {
       const modLessons = await db.query.lessons.findMany({ where: eq(lessons.moduleId, mod.id), orderBy: asc(lessons.order) });
@@ -195,7 +200,8 @@ export async function GET(request: NextRequest) {
           activities: linkedActivities,
           materialCount: linkedMaterials.filter((material) => !material.deletedAt).length,
         });
-        allLessons.push({ ...lesson, pedagogy: getLessonPedagogy(lesson.content), moduleId: mod.id, moduleTitle: mod.title, materials: linkedMaterials, materialUrl: linkedMaterials[0]?.fileUrl || null, activityCount: linkedActivities.length, completeness });
+        if (!includeArchived && archivedLessons.has(lesson.id)) continue;
+        allLessons.push({ ...lesson, archived: archivedLessons.has(lesson.id), pedagogy: getLessonPedagogy(lesson.content), moduleId: mod.id, moduleTitle: mod.title, moduleArchived: mod.archived, materials: linkedMaterials, materialUrl: linkedMaterials[0]?.fileUrl || null, activityCount: linkedActivities.length, completeness });
       }
     }
     return NextResponse.json({ lessons: allLessons, modules: courseModules });

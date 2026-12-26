@@ -548,10 +548,13 @@ export async function createSpeakingAttempt(
 
 // Modules and Lessons helpers
 export async function getModulesByCourse(courseId: number) {
-  return await db.query.modules.findMany({
+  const rows = await db.query.modules.findMany({
     where: eq(schema.modules.courseId, courseId),
     orderBy: schema.modules.order,
   });
+  const { getArchivedIds } = await import("@/lib/lifecycle-archive");
+  const archived = await getArchivedIds("module");
+  return rows.filter((row) => !archived.has(row.id));
 }
 
 export async function getModuleById(id: number) {
@@ -561,10 +564,13 @@ export async function getModuleById(id: number) {
 }
 
 export async function getLessonsByModule(moduleId: number) {
-  return await db.query.lessons.findMany({
+  const rows = await db.query.lessons.findMany({
     where: eq(schema.lessons.moduleId, moduleId),
     orderBy: schema.lessons.order,
   });
+  const { getArchivedIds } = await import("@/lib/lifecycle-archive");
+  const archived = await getArchivedIds("lesson");
+  return rows.filter((row) => !archived.has(row.id));
 }
 
 export async function getLessonById(id: number) {
@@ -1325,17 +1331,22 @@ export async function getCoursePurchases(userId: number) {
 }
 
 export async function getResumeLesson(userId: number, courseId: number) {
-  const courseModules = await db.query.modules.findMany({
+  const { getArchivedIds } = await import("@/lib/lifecycle-archive");
+  const [archivedModules, archivedLessons] = await Promise.all([
+    getArchivedIds("module"),
+    getArchivedIds("lesson"),
+  ]);
+  const courseModules = (await db.query.modules.findMany({
     where: eq(schema.modules.courseId, courseId),
     orderBy: asc(schema.modules.order),
-  });
+  })).filter((courseModule) => !archivedModules.has(courseModule.id));
   const lessonRows = [] as Array<typeof schema.lessons.$inferSelect>;
   for (const courseModule of courseModules) {
     const moduleLessons = await db.query.lessons.findMany({
       where: eq(schema.lessons.moduleId, courseModule.id),
       orderBy: asc(schema.lessons.order),
     });
-    lessonRows.push(...moduleLessons);
+    lessonRows.push(...moduleLessons.filter((lesson) => !archivedLessons.has(lesson.id)));
   }
   if (lessonRows.length === 0) return null;
   const lessonIds = lessonRows.map(lesson => lesson.id);

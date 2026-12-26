@@ -9,6 +9,7 @@ import { sanitizeAssessmentHtml } from "@/lib/sanitize-assessment-html";
 import { parseEsaStage } from "@/lib/esa";
 import { parseWritingPromptConfig } from "@/lib/writing";
 import { assessmentDescriptionHasContent, isPositiveInt, parseActivityPayload } from "@/lib/avaliacoes-chamada";
+import { getArchivedIds } from "@/lib/lifecycle-archive";
 
 type ActivityBody = {
   id?: number;
@@ -45,7 +46,7 @@ async function validateCourseAndLesson(courseId: number, lessonId: number | null
   return null;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const session = await requireTeacherOrAdmin();
   if (!session) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
 
@@ -78,7 +79,13 @@ export async function GET() {
       ? query.where(inArray(activities.courseId, managedCourseIds)).orderBy(desc(activities.createdAt))
       : query.orderBy(desc(activities.createdAt)));
 
-    return NextResponse.json({ activities: rows });
+    const includeArchived = new URL(request.url).searchParams.get("includeArchived") === "true";
+    const archived = await getArchivedIds("activity");
+    return NextResponse.json({
+      activities: rows
+        .map((row) => ({ ...row, archived: archived.has(row.id) }))
+        .filter((row) => includeArchived || !row.archived),
+    });
   } catch (error) {
     console.error("Erro ao carregar avaliações:", error);
     return NextResponse.json({ error: "Não foi possível carregar as avaliações." }, { status: 500 });
@@ -204,23 +211,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Você não possui permissão para excluir esta atividade." }, { status: 403 });
     }
 
-    // Entrega/progresso de aluno não some em silêncio: userActivityProgress
-    // não tem FK para activities, então excluir deixaria órfãos invisíveis.
-    const [submission] = await db
-      .select({ id: userActivityProgress.id })
-      .from(userActivityProgress)
-      .where(eq(userActivityProgress.activityId, id))
-      .limit(1);
-    if (submission) {
-      return NextResponse.json(
-        { error: "Esta avaliação já tem entrega ou progresso de aluno e não pode ser excluída. Edite o enunciado ou o prazo, se precisar corrigir." },
-        { status: 409 },
-      );
-    }
-
-    const deleted = await db.delete(activities).where(eq(activities.id, id)).returning({ id: activities.id });
-    if (!deleted.length) return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
-    return NextResponse.json({ ok: true, deleted: deleted[0].id });
+    return NextResponse.json(
+      { error: "Arquive a avaliação primeiro e exclua definitivamente pela ação de ciclo de vida, com confirmação EXCLUIR." },
+      { status: 409 },
+    );
   } catch (error) {
     console.error("Erro ao excluir avaliação:", error);
     return NextResponse.json({ error: "Não foi possível excluir a avaliação." }, { status: 500 });

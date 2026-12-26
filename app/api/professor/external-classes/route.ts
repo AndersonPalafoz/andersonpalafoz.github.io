@@ -1,4 +1,4 @@
-import { isAdminRole } from "@/lib/role-capabilities";
+import { isAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -14,10 +14,13 @@ import {
   users,
   notifications,
   courseOffers,
+  adminActivityLogs,
+  gradeReviewRequests,
 } from "@/drizzle/schema";
 import { eq, desc, and, or, isNull, isNotNull, inArray, sql } from "drizzle-orm";
 import { normalizeGradeInput } from "@/lib/course-grading";
 import { validateCourseOfferDuration } from "@/lib/course-offer-duration";
+import { getArchivedIds } from "@/lib/lifecycle-archive";
 
 type ExternalClassesDbError = Error & {
   code?: string;
@@ -195,7 +198,16 @@ export async function GET(request: NextRequest) {
         FROM legacy_external_class_attendance_archive
         WHERE "externalClassId" = ${cls.id} OR (${linkedOffer?.id ?? null} IS NOT NULL AND "offerId" = ${linkedOffer?.id ?? null})
       `).catch(() => [] as Array<Record<string, unknown>>);
-      const attendance = [...normalizedOfferAttendance, ...legacyAttendance.map(normalizeAttendanceRow), ...archivedAttendance.map((row) => ({ ...row, externalClassId: cls.id }))].filter((row, index, rows) => rows.findIndex((candidate) => (candidate as unknown as { date: string }).date === (row as unknown as { date: string }).date) === index);
+      const [archivedExternalAttendance, archivedOfferAttendance, archivedGradeIds] = await Promise.all([
+        getArchivedIds("external_attendance"),
+        getArchivedIds("offer_attendance"),
+        getArchivedIds("grade"),
+      ]);
+      const attendance = [
+        ...normalizedOfferAttendance.map((row) => ({ ...row, lifecycleEntity: "offer_attendance" as const, archived: archivedOfferAttendance.has(row.id) })),
+        ...legacyAttendance.map(normalizeAttendanceRow).map((row) => ({ ...row, lifecycleEntity: "external_attendance" as const, archived: archivedExternalAttendance.has(row.id) })),
+        ...archivedAttendance.map((row) => ({ ...row, externalClassId: cls.id, lifecycleEntity: null, archived: true })),
+      ].filter((row, index, rows) => rows.findIndex((candidate) => (candidate as unknown as { date: string }).date === (row as unknown as { date: string }).date) === index);
       const rawGrades = await db.select().from(externalClassGrades).where(or(eq(externalClassGrades.externalClassId, cls.id), linkedOffer ? eq(externalClassGrades.offerId, linkedOffer.id) : eq(externalClassGrades.externalClassId, cls.id))).orderBy(desc(externalClassGrades.updatedAt));
       const archivedGrades = await db.execute(sql`
         SELECT id, "externalClassId", "studentId", "offerId", "courseOfferStudentId", "assessmentTitle", "assessmentType", "assessmentVersion", "assessmentComponent", score, "maxScore", "assessmentDate", "unit_number" AS "unitNumber", feedback, "createdAt", "updatedAt"
@@ -207,7 +219,9 @@ export async function GET(request: NextRequest) {
         externalClassId: cls.id,
         studentId: Number(grade.studentId || (grade.courseOfferStudentId ? offerStudents.find((student) => student.id === Number(grade.courseOfferStudentId))?.externalStudentId || 0 : 0)),
       })).filter((grade) => students.some((student) => student.id === grade.studentId));
-      const grades = normalizedGrades.filter((grade, index, rows) => rows.findIndex((candidate) => (candidate as { id: number }).id === (grade as { id: number }).id) === index);
+      const grades = normalizedGrades
+        .map((grade) => ({ ...grade, archived: archivedGradeIds.has(Number((grade as { id: number }).id)) }))
+        .filter((grade, index, rows) => rows.findIndex((candidate) => (candidate as { id: number }).id === (grade as { id: number }).id) === index);
       const materials = await db.select().from(externalClassMaterials).where(eq(externalClassMaterials.externalClassId, cls.id)).orderBy(desc(externalClassMaterials.createdAt));
       
       const totalStudents = students.length;
@@ -940,12 +954,35 @@ export async function POST(request: NextRequest) {
       if (!canManageClass(existingClass.id, existingClass.teacherId)) {
         return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
       }
-
-      await db.delete(externalStudents).where(eq(externalStudents.externalClassId, Number(classId)));
-      await db.delete(externalClassAttendance).where(eq(externalClassAttendance.externalClassId, Number(classId)));
-      await db.delete(externalClassGrades).where(eq(externalClassGrades.externalClassId, Number(classId)));
-      await db.delete(externalClassMaterials).where(eq(externalClassMaterials.externalClassId, Number(classId)));
-      await db.delete(externalClasses).where(eq(externalClasses.id, Number(classId)));
+      if (!existingClass.deletedAt) {
+        return NextResponse.json({ error: "Arquive a turma primeiro. A exclusão definitiva só sai do arquivado." }, { status: 409 });
+      }
+      if (!isSuperadmin({ email: session.user.email, role: session.user.role as StoredRole })) {
+        return NextResponse.json({ error: "A exclusão definitiva do banco é exclusiva do superadministrador." }, { status: 403 });
+      }
+      if (body.confirmText !== "EXCLUIR") {
+        return NextResponse.json({ error: "Digite EXCLUIR para confirmar a exclusão definitiva do banco." }, { status: 400 });
+      }
+      await db.transaction(async (tx) => {
+        const grades = await tx.select({ id: externalClassGrades.id }).from(externalClassGrades).where(eq(externalClassGrades.externalClassId, Number(classId)));
+        if (grades.length) await tx.delete(gradeReviewRequests).where(inArray(gradeReviewRequests.gradeId, grades.map((row) => row.id)));
+        await tx.delete(externalClassGrades).where(eq(externalClassGrades.externalClassId, Number(classId)));
+        await tx.delete(externalClassAttendance).where(eq(externalClassAttendance.externalClassId, Number(classId)));
+        await tx.delete(externalClassMaterials).where(eq(externalClassMaterials.externalClassId, Number(classId)));
+        await tx.delete(externalStudents).where(eq(externalStudents.externalClassId, Number(classId)));
+        await tx.delete(externalClassTeacherAssignments).where(eq(externalClassTeacherAssignments.externalClassId, Number(classId)));
+        await tx.update(courseOffers).set({ sourceExternalClassId: null }).where(eq(courseOffers.sourceExternalClassId, Number(classId)));
+        await tx.delete(externalClasses).where(eq(externalClasses.id, Number(classId)));
+        await tx.insert(adminActivityLogs).values({
+          userId: teacher.id,
+          userEmail: session.user.email,
+          userName: session.user.name,
+          action: "permanent_delete",
+          targetType: "external_class",
+          targetIds: String(classId),
+          details: `Turma externa ${classId} excluída definitivamente do banco, com dependentes em cascata.`,
+        });
+      });
 
       return NextResponse.json({ success: true, message: "Turma externa excluída permanentemente." });
     }
@@ -1242,8 +1279,7 @@ export async function POST(request: NextRequest) {
       if (existingClass && !canManageClass(existingClass.id, existingClass.teacherId)) {
         return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
       }
-      await db.delete(externalClassGrades).where(eq(externalClassGrades.id, Number(gradeId)));
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ error: "Arquive a nota primeiro e exclua definitivamente com confirmação EXCLUIR." }, { status: 409 });
     }
 
     // Ações de Materiais (Materials)
