@@ -489,32 +489,32 @@ export default function DashboardLayout({
             id="dashboard-mobile-navigation"
             className={`dashboard-sidebar ${sidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full"} md:visible md:translate-x-0 fixed md:sticky md:top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[92vw] shrink-0 flex-col overflow-x-clip shadow-sm transition-transform lg:w-80`}
       >
-        <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" aria-label="Anderson Palafoz — voltar à página inicial">
-          <span className="brand-logo shrink-0 p-1"><Image src={BRAND_ASSETS.iconOutline} alt="" width={528} height={493} sizes="52px" quality={100} className="h-11 w-11 object-contain" /></span>
+        <Link href="/" onClick={() => setSidebarOpen(false)} className="flex shrink-0 items-center gap-2.5 border-b border-white/10 px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" aria-label="Anderson Palafoz — voltar à página inicial">
+          <span className="brand-logo shrink-0 p-1"><Image src={BRAND_ASSETS.iconOutline} alt="" width={528} height={493} sizes="52px" quality={100} className="h-9 w-9 object-contain" /></span>
           <span className="min-w-0">
-            <span className="block break-words text-lg font-black leading-tight tracking-tight text-white">Anderson Palafoz</span>
-            <span className="block text-base font-semibold leading-snug text-white/85">Professor de Inglês</span>
+            <span className="block break-words text-base font-black leading-tight tracking-tight text-white">Anderson Palafoz</span>
+            <span className="block text-base font-semibold leading-tight text-white/85 [@media(max-height:640px)]:hidden">Professor de Inglês</span>
           </span>
         </Link>
-        <div className="mx-3 mt-3 flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-3.5">
+        <div className="mx-3 mt-2 flex shrink-0 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.06] p-2.5">
           <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleAvatarChange} />
-          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-primary text-white font-semibold shadow-sm transition hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
+          <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} aria-label="Alterar foto de perfil" title="Clique para alterar sua foto" className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-primary text-white font-semibold shadow-sm transition hover:ring-4 hover:ring-brand-100 disabled:cursor-wait disabled:opacity-70">
             {/* eslint-disable-next-line @next/next/no-img-element -- avatar do usuário com origem livre (upload/Google) e fallback onError próprio */}
             {displayedAvatarUrl ? <><img src={displayedAvatarUrl} alt={`Foto de perfil de ${session?.user?.name || "usuário"}`} width={56} height={56} loading="lazy" fetchPriority="low" decoding="async" className={`h-full w-full object-cover transition-opacity duration-200 ${avatarLoading ? "opacity-0" : "opacity-100"}`} onLoad={() => setAvatarLoading(false)} onError={() => { cacheAvatarUrl(session?.user?.email, null); setAvatarLoadFailed(true); setAvatarLoading(false); }} />{avatarLoading && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" />}</> : avatarLoading ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-border dark:bg-muted" /> : <span aria-hidden="true">{getInitials(session?.user?.name)}</span>}
             {avatarUploading && <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-base">...</span>}
           </button>
           <div className="min-w-0 flex-1">
             <p className="break-words text-base font-bold leading-snug text-white" title={session?.user?.name || undefined}>{session?.user?.name || "Aluno"}</p>
-            <p className="break-all text-base leading-snug text-white/80" title={session?.user?.email || undefined}>{session?.user?.email}</p>
-            <span className={`mt-2 inline-flex max-w-full items-center break-words rounded-md px-2.5 py-1 text-left text-base font-black uppercase leading-tight tracking-wide ${roleBadgeColor}`}>
+            <p className="break-words text-base leading-tight text-white/80 [overflow-wrap:anywhere]" title={session?.user?.email || undefined}>{session?.user?.email ? <>{session.user.email.split("@")[0]}@<wbr />{session.user.email.split("@").slice(1).join("@")}</> : null}</p>
+            <span className={`mt-1 inline-flex max-w-full items-center break-words rounded-md px-2 py-0.5 text-left text-base font-black uppercase leading-tight tracking-wide ${roleBadgeColor}`}>
               {shortRoleLabel}
             </span>
           </div>
         </div>
 
-        {actualRole === "superadmin" && <div className="px-3 pt-3"><RolePreviewToolbar /></div>}
+        {actualRole === "superadmin" && <div className="shrink-0 px-3 pt-2"><RolePreviewToolbar /></div>}
 
-        <nav className="min-w-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-3 py-4 [scrollbar-gutter:stable]">
+        <nav className="min-h-0 min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-3 py-2 [scrollbar-gutter:stable]" aria-label="Menu da área protegida">
           {orderedSections.map((section) => (
             <section key={section.label} className="space-y-1.5" aria-label={section.label}>
               <div className="flex items-center justify-between px-3">
@@ -532,7 +532,7 @@ export default function DashboardLayout({
                 const showWishlistBadge = item.href === "/dashboard/desejos" && wishlistCount > 0;
                 return (
                   <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)} aria-current={active ? "page" : undefined}>
-                    <div className={`flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3.5 py-2.5 text-base font-semibold leading-snug transition-colors ${active ? "bg-primary text-white shadow-md" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
+                    <div className={`flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-3 py-2 text-base font-semibold leading-snug transition-colors ${active ? "bg-primary text-white shadow-md" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
                       <Icon size={19} aria-hidden="true" className={`shrink-0 ${item.href === "/dashboard/desejos" && wishlistPulse ? "animate-pulse" : ""}`} />
                       <span className="min-w-0 flex-1 break-words">{item.label}</span>
                       {showWishlistBadge && <span aria-label={`${wishlistCount} curso(s) salvo(s)`} className={`min-w-7 min-h-7 px-1.5 py-0.5 rounded-full bg-primary text-white text-base font-black inline-flex items-center justify-center ${wishlistPulse ? "animate-bounce" : ""}`}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
@@ -554,7 +554,7 @@ export default function DashboardLayout({
               const active = isActive(item.href);
               return (
                 <Link key={`public-${item.href}`} href={item.href} onClick={() => setSidebarOpen(false)} aria-current={active ? "page" : undefined}>
-                  <div className={`flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3.5 py-2.5 text-base font-semibold leading-snug transition-colors ${active ? "bg-primary text-white shadow-md" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
+                  <div className={`flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-3 py-2 text-base font-semibold leading-snug transition-colors ${active ? "bg-primary text-white shadow-md" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>
                     <Icon size={19} aria-hidden="true" className="shrink-0" />
                     <span className="min-w-0 flex-1 break-words">{item.label}</span>
                   </div>
@@ -564,20 +564,20 @@ export default function DashboardLayout({
           </section>
         </nav>
 
-        <div className="space-y-1 border-t border-white/10 p-3">
+        <div className="grid shrink-0 grid-cols-2 gap-1 border-t border-white/10 p-2">
           <Link
             href="/"
             onClick={() => setSidebarOpen(false)}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-base font-semibold text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-base font-semibold text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Home size={19} aria-hidden="true" />
             Ver site
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-base font-semibold text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-base font-semibold text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <LogOut size={19} />
+            <LogOut size={19} aria-hidden="true" />
             Sair
           </button>
         </div>
