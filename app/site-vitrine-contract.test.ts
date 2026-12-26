@@ -26,7 +26,7 @@ describe("vitrine pública sem promessa vazia", () => {
 
   it("explica certificado, pagamento e remarcação com as regras aprovadas", () => {
     const faq = read("app/faq/page.tsx");
-    expect(faq).toContain("não é certificação oficial");
+    expect(faq).toContain("não é diploma nem certificado oficial de proficiência");
     expect(faq).toContain("2 aulas por semana");
     expect(faq).toContain("mensalidade vence no dia 10");
     expect(faq).toContain("5 dias de carência");

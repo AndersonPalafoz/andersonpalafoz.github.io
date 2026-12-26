@@ -53,10 +53,10 @@ export default async function ContatoPage({ searchParams }: ContactPageProps) {
         courseId: course.id,
         courseName: course.title,
         courseType: normalizedType,
-        initialSubject: normalizedType === 5 ? "Agendamento de aula presencial" : "Aulas particulares personalizadas",
+        initialSubject: normalizedType === 5 ? "Agendamento de aula presencial" : "Aulas particulares",
         initialMessage: normalizedType === 5
           ? `Olá, Anderson. Tenho interesse em agendar uma aula presencial relacionada ao curso \"${course.title}\" (ID ${course.id}). Gostaria de saber sobre disponibilidade, local e próximos passos.`
-          : `Olá, Anderson. Tenho interesse em um percurso particular personalizado relacionado ao curso \"${course.title}\" (ID ${course.id}). Gostaria de conversar sobre meu objetivo, nível e disponibilidade.`,
+          : `Olá, Anderson. Tenho interesse em aulas particulares para o meu objetivo, relacionadas ao curso \"${course.title}\" (ID ${course.id}). Gostaria de conversar sobre meu objetivo, nível e disponibilidade.`,
       };
     }
   }

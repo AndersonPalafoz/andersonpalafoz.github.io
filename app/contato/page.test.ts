@@ -33,7 +33,7 @@ describe("contact page contract", () => {
     expect(pageSource).toContain("getCourseById");
     expect(pageSource).toContain("courseContext");
     expect(pageSource).toContain("Agendamento de aula presencial");
-    expect(pageSource).toContain("Aulas particulares personalizadas");
+    expect(pageSource).toContain("Aulas particulares");
     expect(formSource).toContain("courseContext?.initialSubject");
     expect(formSource).toContain("courseContext?.initialMessage");
   });
