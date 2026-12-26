@@ -239,7 +239,7 @@ export async function DELETE(request: NextRequest) {
     if (!existing) return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
     const access = await authorizeExistingActivity(session, existing, { offerId: params.get("offerId"), classId: params.get("classId") });
     if (access.response) return access.response;
-    await db.delete(activities).where(eq(activities.id, activityId));
+    return NextResponse.json({ error: "Arquive a tarefa primeiro e exclua definitivamente com confirmação EXCLUIR." }, { status: 409 });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Erro ao excluir tarefa:", error);
