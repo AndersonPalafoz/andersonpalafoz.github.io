@@ -155,7 +155,7 @@
       },
       "listening": {"questions": [
         {"id": "q1", "prompt": "What was Carlos doing when the rain started?", "options": ["Cooking dinner", "Walking home", "Sleeping"], "correctIndex": 1, "explanation": "I was walking home when the rain started."},
-        {"id": "q2", "prompt": "Did Carlos have an umbrella?", "options": ["Yes", "No", "He bought one"], "correctIndex": 1, "explanation": "Ele responde No e os sapatos molharam."},
+        {"id": "q2", "prompt": "Did Carlos have an umbrella?", "options": ["Yes", "No", "He bought one"], "correctIndex": 1, "explanation": "Carlos diz: No. While I was running to the bus stop, my shoes got wet."},
         {"id": "q3", "prompt": "What happened at Ana's house?", "options": ["The phone rang", "The lights went out", "It started to rain inside"], "correctIndex": 1, "explanation": "The lights went out twice."}
       ]},
       "reading": {"text": "Last night, Dona Rita was watching the news when she heard a noise in the kitchen. Her cat was sitting on the table and eating her cake!\n\nWhile she was cleaning the kitchen, her son arrived with a new cake. They laughed together. It was a funny end to a long day.", "questions": [

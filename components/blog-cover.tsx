@@ -27,7 +27,7 @@ const CURATED_MOTIFS: Record<string, CoverMotif> = {
 const VARIANTS = [
   { bg: "#0B1F3A", fg: "#FFFFFF", accent: "#FCA5A5", chip: "#B5121B" },
   { bg: "#B5121B", fg: "#FFFFFF", accent: "#FFFFFF", chip: "#0B1F3A" },
-  { bg: "#FFFFFF", fg: "#0B1F3A", accent: "#B5121B", chip: "#0B1F3A" },
+  { bg: "#F4F6FA", fg: "#0B1F3A", accent: "#B5121B", chip: "#0B1F3A" },
   { bg: "#12325E", fg: "#FFFFFF", accent: "#FCA5A5", chip: "#B5121B" },
 ] as const;
 
@@ -73,7 +73,7 @@ export function BlogCover({
   return (
     <div
       aria-hidden="true"
-      className={`relative isolate flex aspect-[16/10] w-full flex-col justify-between overflow-hidden ${className}`}
+      className={`relative isolate flex aspect-[16/10] w-full flex-col justify-between overflow-hidden ring-1 ring-inset ring-[#0B1F3A]/15 dark:ring-white/20 ${className}`}
       style={{ backgroundColor: variant.bg, color: variant.fg }}
     >
       {/* Régua dupla da marca + balão de fala da logo, em CSS puro. */}

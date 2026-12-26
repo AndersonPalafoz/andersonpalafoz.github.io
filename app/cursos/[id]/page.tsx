@@ -339,7 +339,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
             )}
             {(courseType.id === 3 || courseType.id === 5) && (
               <Link href={`/contato?curso=${course.id}`} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white dark:bg-black/20 px-4 py-3 text-base font-black shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2">
-                {courseType.id === 5 ? "Entrar em contato para agendar" : "Solicitar um percurso personalizado"} <ExternalLink size={16} aria-hidden="true" />
+                {courseType.id === 5 ? "Entrar em contato para agendar" : "Falar comigo sobre este curso"} <ExternalLink size={16} aria-hidden="true" />
               </Link>
             )}
           </section>
@@ -393,6 +393,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
             </div>
           </div>
 
+          {driveLinks.length > 0 && (
           <section
             aria-labelledby="google-drive-materials-title"
             className="relative overflow-hidden rounded-lg border border-brand-100 dark:border-border bg-brand-50 dark:bg-muted/30 p-5 shadow-sm sm:p-7"
@@ -415,8 +416,7 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
               </span>
             </div>
 
-            {driveLinks.length > 0 ? (
-              <ul className="relative mt-6 grid gap-3 sm:grid-cols-2" aria-label="Links de materiais do Google Drive">
+            <ul className="relative mt-6 grid gap-3 sm:grid-cols-2" aria-label="Links de materiais do Google Drive">
                 {driveLinks.map((link, index) => (
                   <li key={link}>
                     <a
@@ -439,13 +439,9 @@ async function CourseDetail({ courseId, offerId }: { courseId: number; offerId?:
                     </a>
                   </li>
                 ))}
-              </ul>
-            ) : (
-              <div className="relative mt-6 rounded-lg border border-dashed border-brand-100 dark:border-border bg-card/70 dark:bg-card/30 px-4 py-5 text-base text-muted-foreground dark:text-muted-foreground">
-                Nenhum material do Google Drive está vinculado a este curso no momento.
-              </div>
-            )}
+            </ul>
           </section>
+          )}
 
           <div className="pt-4 pb-2 flex flex-col sm:flex-row items-center gap-4">
             <EnrollButton

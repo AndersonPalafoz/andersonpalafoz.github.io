@@ -138,7 +138,7 @@ const sections: Section[] = [
   {
     title: "18. Autoria, fontes e uso de ferramentas de IA",
     paragraphs: [
-      "Os materiais deste site são selecionados, organizados e revisados por Anderson Palafoz, que responde editorial e pedagogicamente pelo conteúdo publicado. Ferramentas digitais, incluindo inteligência artificial, podem apoiar tarefas de produção (rascunhos, variações de exercícios, ilustrações de estudo, áudios de prática com voz sintética indicada no material), sempre com revisão humana antes da publicação ou entrega.",
+      "Os materiais deste site são selecionados, organizados e revisados por Anderson Palafoz, que responde editorial e pedagogicamente pelo conteúdo publicado. Ferramentas digitais, incluindo inteligência artificial, podem apoiar tarefas de produção (rascunhos, variações de exercícios, ilustrações de estudo, gravações humanas e materiais licenciados creditados no próprio material), sempre com revisão humana antes da publicação ou entrega.",
       "Obra de terceiro só é usada quando própria, de domínio público ou licenciada, com registro de fonte, autor e licença e crédito quando devido. A página Autoria, fontes e uso de IA (/autoria-e-ia) detalha o processo e o canal para contestar qualquer conteúdo, com verificação e resposta em até 10 dias úteis. Trabalhos de alunos não são usados para treinar modelos de IA.",
     ],
   },

@@ -26,7 +26,7 @@ describe("public course types experience", () => {
 
   it("uses dedicated CTAs for personalized and in-person courses", () => {
     const source = fs.readFileSync(detailPath, "utf8");
-    expect(source).toContain("Solicitar um percurso personalizado");
+    expect(source).toContain("Falar comigo sobre este curso");
     expect(source).toContain("Entrar em contato para agendar");
     expect(source).toContain("/contato?curso=");
   });
