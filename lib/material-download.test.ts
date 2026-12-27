@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchMaterialBytes,
   fetchMaterialRemote,
+  fetchPublicMaterialPdf,
   isAllowedMaterialRemoteUrl,
+  parsePublicMaterialPdfPath,
   readResponseBytesCapped,
   safeMaterialContentType,
 } from "./material-download";
@@ -41,6 +43,45 @@ describe("allowlist de origem de material", () => {
     expect(isAllowedMaterialRemoteUrl("https://user:pass@drive.google.com/a.pdf")).toBe(false);
     expect(isAllowedMaterialRemoteUrl("https://drive.google.com:8443/a.pdf")).toBe(false);
     expect(isAllowedMaterialRemoteUrl("não é url")).toBe(false);
+  });
+});
+
+describe("PDF público local da vitrine", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("aceita só caminho simples /materiais/<arquivo>.pdf", () => {
+    expect(parsePublicMaterialPdfPath("/materiais/guia-de-sobrevivencia-em-ingles-a1.pdf")).toBe(
+      "guia-de-sobrevivencia-em-ingles-a1.pdf",
+    );
+    for (const raw of [
+      "/materiais/../segredo.pdf",
+      "/materiais/subpasta/guia.pdf",
+      "/materiais/guia.pdf?download=1",
+      "//evil.example.com/guia.pdf",
+      "https://andersonpalafoz.vercel.app/materiais/guia.pdf",
+      "/outra-pasta/guia.pdf",
+      "/materiais/guia.html",
+    ]) {
+      expect(parsePublicMaterialPdfPath(raw), raw).toBeNull();
+    }
+  });
+
+  it("busca só na origem canônica fixa e não segue redirect", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response("PDF", { status: 200, headers: { "content-type": "application/pdf" } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await fetchPublicMaterialPdf("/materiais/guia.pdf");
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://andersonpalafoz.vercel.app/materiais/guia.pdf",
+      expect.objectContaining({ redirect: "manual" }),
+    );
+
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(null, { status: 302, headers: { location: "https://169.254.169.254/latest/meta-data" } }),
+    ));
+    await expect(fetchPublicMaterialPdf("/materiais/guia.pdf")).rejects.toThrow(/redirecionou/);
   });
 });
 
