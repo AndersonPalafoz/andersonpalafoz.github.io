@@ -12,18 +12,19 @@ describe("planos e preços", () => {
     expect(planosPage).toContain("Individual online");
     expect(planosPage).toContain("R$ 75");
     expect(planosPage).toContain("R$ 280");
-    expect(planosPage).toContain("R$ 540");
+    expect(planosPage).toContain("R$ 520");
+    expect(planosPage).toContain("R$ 400/aluno/mês enquanto matriculado");
     expect(planosPage).toContain("Individual presencial");
     expect(planosPage).toContain("R$ 100");
     expect(planosPage).toContain("R$ 370");
-    expect(planosPage).toContain("R$ 740");
+    expect(planosPage).toContain("R$ 700");
     expect(planosPage).toContain("Turma online");
     expect(planosPage).toContain("R$ 450");
   });
 
   it("deixa as regras claras para o aluno", () => {
     expect(planosPage).toContain("no mínimo 4 alunos");
-    expect(planosPage).toContain("No máximo 8 alunos por turma");
+    expect(planosPage).toContain("No máximo 6 alunos por turma");
     expect(planosPage).toContain("sempre na residência do aluno");
     expect(planosPage).toContain("Material digital incluído");
     expect(planosPage).toContain("R$ 5 por aula");
@@ -52,7 +53,7 @@ describe("planos e preços", () => {
   it("harmoniza a experimental e publica a frequência recomendada da turma", () => {
     expect(planosPage).toContain("cerca de 30 minutos");
     expect(planosPage).toContain("2 aulas por semana");
-    expect(planosPage).toContain("Turma só online, por videochamada no WhatsApp ou no Google Meet, com 4 a 8 alunos");
+    expect(planosPage).toContain("Turma só online, por videochamada no WhatsApp ou no Google Meet, com 4 a 6 alunos");
   });
 
   it("está ligada no menu, no rodapé e no sitemap", () => {
