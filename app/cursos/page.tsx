@@ -109,9 +109,9 @@ export default async function CursosPage() {
       <section id="formatos" className="scroll-mt-24 border-t border-border bg-muted/60 px-4 py-8 dark:bg-background md:px-8 lg:px-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6">
-            <span className="section-kicker">{cursos.length > 0 ? "Cursos, formatos e preços" : "Formatos e trilhas"}</span>
+            <span className="section-kicker">Disponível agora</span>
             <h2 className="mt-2 text-3xl font-black text-foreground md:text-4xl">
-              Escolha como estudar
+              Cursos abertos, formatos e preços
             </h2>
           </div>
 
@@ -184,11 +184,11 @@ export default async function CursosPage() {
             ))}
           </div>
 
-          <div className="mt-8 grid gap-3 md:grid-cols-3" aria-label="Método ESA">
+          <div className="mt-8 grid gap-3 md:grid-cols-3" aria-label="Como a aula funciona">
             {[
-              { icon: Lightbulb, title: "Engage", text: "Tema ligado à sua realidade." },
-              { icon: BookOpen, title: "Study", text: "Vocabulário e gramática em contexto, com correção." },
-              { icon: Mic2, title: "Activate", text: "Fala e escrita em situações reais." },
+              { icon: Lightbulb, title: "1. Entrar no tema", text: "Tema ligado à sua realidade." },
+              { icon: BookOpen, title: "2. Estudar com correção", text: "Vocabulário e gramática em contexto, com correção." },
+              { icon: Mic2, title: "3. Usar de verdade", text: "Fala e escrita em situações reais." },
             ].map(({ icon: Icon, title, text }, index) => (
               <div key={title} className="flex gap-3 rounded-lg border border-border bg-card p-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-black text-primary dark:text-brand-300">{index + 1}</span>
@@ -203,7 +203,7 @@ export default async function CursosPage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Níveis</p>
+              <p className="text-base font-black uppercase tracking-[0.16em] text-primary dark:text-brand-300">Caminho de níveis</p>
               <h2 id="trilhas-title" className="mt-2 text-3xl font-black tracking-tight text-foreground md:text-4xl">Do básico ao intermediário, um passo de cada vez</h2>
               <p className="mt-2 text-base text-muted-foreground">A biblioteca de materiais pode avançar até C1 e C2, conforme o objetivo.</p>
             </div>
