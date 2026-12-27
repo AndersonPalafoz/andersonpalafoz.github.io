@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { getUserByEmail, updateUserProfile } from "@/lib/db";
-import { uploadAvatar } from "@/lib/avatar";
+import { AVATAR_MAX_BYTES, deleteAvatarObject, deletePreviousAvatar, uploadAvatar } from "@/lib/avatar";
+import { readLimitedFormData, readLimitedJsonObject } from "@/lib/api-body";
 import { UploadValidationError } from "@/lib/upload-content";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
 import { decideCpfUpdate } from "@/lib/gates-evidencia-2fa-leaderboard-cpf";
@@ -81,7 +82,11 @@ export async function PUT(request: Request) {
     const contentType = request.headers.get("content-type") ?? "";
 
     if (contentType.includes("multipart/form-data")) {
-      const formData = await request.formData();
+      const parsedForm = await readLimitedFormData(request, AVATAR_MAX_BYTES + 512 * 1024, {
+        tooLarge: "A foto deve ter no máximo 2 MB.",
+      });
+      if (!parsedForm.ok) return NextResponse.json({ error: parsedForm.error }, { status: parsedForm.status });
+      const formData = parsedForm.formData;
       const file = formData.get("file");
 
       if (!(file instanceof File)) {
@@ -97,19 +102,32 @@ export async function PUT(request: Request) {
         );
       }
 
+      const previousAvatarUrl = currentUser.avatarUrl;
       const uploaded = await uploadAvatar(currentUser.id, file);
       const updated = await updateUserProfile(currentUser.id, {
         avatarUrl: uploaded.url,
+      }).catch(async (error) => {
+        // Banco falhou: não deixa o objeto novo órfão no bucket.
+        await deleteAvatarObject(uploaded.objectPath).catch(() => undefined);
+        throw error;
       });
 
-      if (!updated[0]) return NextResponse.json({ error: "Falha ao atualizar perfil" }, { status: 500 });
+      if (!updated[0]) {
+        await deleteAvatarObject(uploaded.objectPath).catch(() => undefined);
+        return NextResponse.json({ error: "Falha ao atualizar perfil" }, { status: 500 });
+      }
+      // Foto antiga sai do bucket: trocar a foto apaga o objeto anterior.
+      await deletePreviousAvatar(previousAvatarUrl, currentUser.id, uploaded.objectPath);
       return NextResponse.json({ success: true, user: serializeProfileUser(updated[0]) });
     }
 
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json({ error: "Informe os dados do perfil para atualizar." }, { status: 400 });
+    const parsedBody = await readLimitedJsonObject(request, 16 * 1024, {
+      invalid: "Informe os dados do perfil para atualizar.",
+    });
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
     }
+    const body = parsedBody.value;
 
     const update: {
       avatarUrl?: string | null;
@@ -171,6 +189,10 @@ export async function PUT(request: Request) {
     const updated = await updateUserProfile(currentUser.id, update);
 
     if (!updated[0]) return NextResponse.json({ error: "Falha ao atualizar perfil" }, { status: 500 });
+    if (update.avatarUrl === null) {
+      // Remover a foto apaga o objeto do bucket, não só o campo no banco.
+      await deletePreviousAvatar(currentUser.avatarUrl, currentUser.id);
+    }
     return NextResponse.json({ success: true, user: serializeProfileUser(updated[0]) });
   } catch (error) {
     if (error instanceof UploadValidationError) return NextResponse.json({ error: error.message }, { status: error.status });

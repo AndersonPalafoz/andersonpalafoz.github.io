@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { readValidatedUpload, UploadValidationError } from "@/lib/upload-content";
 import { contentHashName, STORAGE_QUOTAS } from "@/lib/storage-policy";
+import { stripImageMetadata } from "@/lib/image-metadata";
 
 export const MEDIA_IMAGE_BUCKET = "educational-images";
 export const MEDIA_IMAGE_MAX_BYTES = STORAGE_QUOTAS.imageBytes;
@@ -22,8 +23,18 @@ function getSupabaseAdmin() {
 }
 
 async function ensureBucket(supabase: ReturnType<typeof getSupabaseAdmin>) {
-  const { data } = await supabase.storage.getBucket(MEDIA_IMAGE_BUCKET);
-  if (data) return;
+  const { data, error: getError } = await supabase.storage.getBucket(MEDIA_IMAGE_BUCKET);
+  if (getError && getError.status !== 404 && !/bucket not found/i.test(getError.message)) {
+    throw getError;
+  }
+  if (data) {
+    // Imagem educacional é pública por desenho (capa/ilustração exibida
+    // direto da URL); flag diferente da esperada falha fechado.
+    if (!data.public) {
+      throw new Error("O bucket de imagens educacionais não está com a visibilidade esperada.");
+    }
+    return;
+  }
   const { error } = await supabase.storage.createBucket(MEDIA_IMAGE_BUCKET, {
     public: true,
     allowedMimeTypes: [...MEDIA_IMAGE_MIME_TYPES],
@@ -35,7 +46,9 @@ async function ensureBucket(supabase: ReturnType<typeof getSupabaseAdmin>) {
 export async function uploadEducationalImage(ownerId: number, file: File, context: "course" | "material" | "assessment") {
   const validation = validateMediaImage({ mimeType: file.type, size: file.size });
   if (!validation.valid) throw new UploadValidationError(validation.error, file.size > MEDIA_IMAGE_MAX_BYTES ? 413 : 400);
-  const bytes = await readValidatedUpload(file, file.type);
+  const rawBytes = await readValidatedUpload(file, file.type);
+  // EXIF/GPS fora também da imagem educacional (foto de celular do professor).
+  const bytes = stripImageMetadata(rawBytes, file.type);
   const supabase = getSupabaseAdmin();
   await ensureBucket(supabase);
   const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1] || "bin";

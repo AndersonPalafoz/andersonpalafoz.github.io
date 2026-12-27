@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { mediaAssets, users } from "@/drizzle/schema";
 import { requireAdmin, requireTeacherOrAdmin } from "@/lib/admin-auth";
 import { isAdminRole } from "@/lib/role-capabilities";
-import { uploadEducationalImage, MEDIA_IMAGE_BUCKET } from "@/lib/media-image";
+import { uploadEducationalImage, MEDIA_IMAGE_BUCKET, MEDIA_IMAGE_MAX_BYTES } from "@/lib/media-image";
+import { readLimitedFormData } from "@/lib/api-body";
 import { createClient } from "@supabase/supabase-js";
 import { getMediaPaginationMeta, parseMediaListQuery } from "@/lib/media-pagination";
 import { UploadValidationError } from "@/lib/upload-content";
@@ -111,7 +112,9 @@ export async function POST(request: NextRequest) {
     }
     if (!(await allowLimitedRequest("admin-media-upload-user", String(user.id), 30))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
-    const formData = await request.formData();
+    const parsedForm = await readLimitedFormData(request, MEDIA_IMAGE_MAX_BYTES + 512 * 1024);
+    if (!parsedForm.ok) return NextResponse.json({ error: parsedForm.error }, { status: parsedForm.status });
+    const formData = parsedForm.formData;
     const file = formData.get("file");
     const tag = String(formData.get("tag") || "Geral").trim().slice(0, 64);
     const type = String(formData.get("type") || "image").trim().slice(0, 64);

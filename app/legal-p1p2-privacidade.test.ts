@@ -66,7 +66,7 @@ describe("P1/P2 LGPD, menores, acessibilidade e autorais", () => {
   it("idoso hipervulnerável, exportação exata com reautenticação", () => {
     expect(privacidade).toContain("Pessoa idosa tem atenção reforçada");
     expect(privacidade).toContain("hipervulnerável");
-    expect(privacidade).toContain("arquivo JSON com exatamente estes dados");
+    expect(privacidade).toContain("arquivo JSON com os dados da sua conta");
     expect(privacidade).toContain("exportar exige reautenticação recente");
     expect(privacidade).toContain("sessão aberta sozinha não baixa o arquivo");
   });

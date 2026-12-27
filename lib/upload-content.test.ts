@@ -14,7 +14,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
 import { matchesUploadContent, UploadValidationError } from "@/lib/upload-content";
 import { uploadAvatar, AVATAR_MAX_BYTES } from "@/lib/avatar";
 import { uploadEducationalImage } from "@/lib/media-image";
-import { getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
+import { createSignedCertificateUrl, getLearningAudioObjectPath, uploadLearningAudio } from "@/lib/learning-storage";
 
 const signatures: [string, number[]][] = [
   ["image/jpeg", [0xff, 0xd8, 0xff, 0xe0]],
@@ -40,7 +40,11 @@ describe("verificação de conteúdo em uploads", () => {
     vi.clearAllMocks();
     vi.stubEnv("SUPABASE_URL", "https://storage.example.com");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-only");
-    mocks.getBucket.mockResolvedValue({ data: { public: false } });
+    // Avatar/imagem educacional são públicos por desenho; áudio é privado.
+    mocks.getBucket.mockImplementation(async (bucket: string) => ({
+      data: { public: bucket === "profile-avatars" || bucket === "educational-images" },
+      error: null,
+    }));
     mocks.from.mockReturnValue({ upload: mocks.upload, getPublicUrl: mocks.getPublicUrl });
     mocks.upload.mockResolvedValue({ error: null });
     mocks.getPublicUrl.mockReturnValue({ data: { publicUrl: "https://storage.example.com/file" } });
@@ -109,6 +113,18 @@ describe("verificação de conteúdo em uploads", () => {
     expect(mocks.upload).not.toHaveBeenCalled();
   });
 
+
+  it("recusa avatar/imagem se o bucket público esperado estiver privado (fail-closed)", async () => {
+    mocks.getBucket.mockResolvedValue({ data: { public: false }, error: null });
+    await expect(uploadAvatar(1, file(signatures[1][1], "foto.png", "image/png"))).rejects.toThrow("visibilidade esperada");
+    await expect(uploadEducationalImage(1, file(signatures[1][1], "imagem.png", "image/png"), "assessment")).rejects.toThrow("visibilidade esperada");
+    expect(mocks.upload).not.toHaveBeenCalled();
+  });
+
+  it("recusa signed-certificates público (fail-closed em todos os privados)", async () => {
+    mocks.getBucket.mockResolvedValue({ data: { public: true }, error: null });
+    await expect(createSignedCertificateUrl("users/7/cert.pdf")).rejects.toThrow("precisa ser privado");
+  });
 
   it("rejeita arquivo acima do limite antes de ler os bytes ou acessar armazenamento", async () => {
     const oversized = file(new Uint8Array(AVATAR_MAX_BYTES + 1), "foto.png", "image/png");

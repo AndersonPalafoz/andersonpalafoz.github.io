@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # Dependências do site (pnpm): PRs semanais agrupados, sem custo.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  # Actions fixadas por SHA: o Dependabot propõe o SHA novo com a versão.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5

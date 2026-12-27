@@ -12,11 +12,17 @@ export const MATERIAL_DOWNLOAD_TOKEN_TTL_MS = 5 * 60 * 1000;
 export const MATERIAL_PREVIEW_TOKEN_TTL_MS = 60 * 60 * 1000;
 export type MaterialTokenPurpose = "download" | "preview";
 
+export type MaterialDownloadScope = "material" | "portal";
+
 type TokenPayload = {
   materialId: number;
   userId: number | null;
   expiresAt: number;
   purpose?: MaterialTokenPurpose;
+  // Escopo separa os namespaces de ID: material da biblioteca e material
+  // de turma externa (portal) têm tabelas/IDs independentes — token de um
+  // nunca baixa o outro. Token antigo sem escopo vale só como "material".
+  scope?: MaterialDownloadScope;
 };
 
 function sign(payload: string) {
@@ -29,13 +35,19 @@ export function createMaterialDownloadToken(
   materialId: number,
   userId: number | null,
   now = Date.now(),
-  purpose: MaterialTokenPurpose = "download",
+  purposeOrScope: MaterialTokenPurpose | MaterialDownloadScope = "download",
+  scope: MaterialDownloadScope = "material",
 ): string {
+  const purpose: MaterialTokenPurpose =
+    purposeOrScope === "preview" || purposeOrScope === "download" ? purposeOrScope : "download";
+  const effectiveScope: MaterialDownloadScope =
+    purposeOrScope === "portal" || purposeOrScope === "material" ? purposeOrScope : scope;
   const payload: TokenPayload = {
     materialId,
     userId,
     expiresAt: now + (purpose === "preview" ? MATERIAL_PREVIEW_TOKEN_TTL_MS : MATERIAL_DOWNLOAD_TOKEN_TTL_MS),
     purpose,
+    scope: effectiveScope,
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
   return `${encoded}.${sign(encoded)}`;
@@ -45,6 +57,7 @@ export function verifyMaterialDownloadToken(
   token: string | null | undefined,
   materialId: number,
   now = Date.now(),
+  scope: MaterialDownloadScope = "material",
 ): TokenPayload | null {
   if (!token) return null;
   const [encoded, signature, ...rest] = token.split(".");
@@ -60,6 +73,7 @@ export function verifyMaterialDownloadToken(
       Buffer.from(encoded, "base64url").toString("utf8"),
     ) as TokenPayload;
     if (payload.materialId !== materialId) return null;
+    if ((payload.scope ?? "material") !== scope) return null;
     if (!Number.isFinite(payload.expiresAt) || payload.expiresAt < now) return null;
     return payload;
   } catch {
@@ -70,4 +84,9 @@ export function verifyMaterialDownloadToken(
 export function materialDownloadPath(materialId: number, userId: number | null, purpose: MaterialTokenPurpose = "download") {
   const token = createMaterialDownloadToken(materialId, userId, Date.now(), purpose);
   return `/api/materials/${materialId}/download/file?token=${encodeURIComponent(token)}`;
+}
+
+export function portalMaterialDownloadPath(materialId: number, userId: number) {
+  const token = createMaterialDownloadToken(materialId, userId, Date.now(), "portal");
+  return `/api/aluno/portal/materials/${materialId}/download/file?token=${encodeURIComponent(token)}`;
 }

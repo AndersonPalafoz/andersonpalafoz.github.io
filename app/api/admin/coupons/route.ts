@@ -5,6 +5,7 @@ import { coupons } from "@/drizzle/schema";
 import { getStripe } from "@/lib/stripe";
 import { requireSuperAdminUser } from "@/lib/superadmin-user";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
+import { readLimitedJsonObject } from "@/lib/api-body";
 
 export async function GET(request: NextRequest) {
   try {
@@ -52,7 +53,9 @@ export async function POST(request: NextRequest) {
     const user = await requireSuperAdminUser();
     if (!user) return NextResponse.json({ error: "Acesso restrito ao superadministrador." }, { status: 403 });
 
-    const body = await request.json();
+    const parsedBody = await readLimitedJsonObject(request, 8192);
+    if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+    const body = parsedBody.value;
     const code = String(body.code || "").trim().toUpperCase();
     const percentOff = body.percentOff === "" || body.percentOff == null ? null : Number(body.percentOff);
     const amountOff = body.amountOff === "" || body.amountOff == null ? null : Number(body.amountOff);

@@ -1,7 +1,7 @@
 import { SUPER_ADMIN_EMAIL, isAdminRole, isSuperAdminRole, isSuperadmin, type StoredRole } from "@/lib/role-capabilities";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { deleteUserPermanently } from "@/lib/db";
+import { deleteUserWithStorage } from "@/lib/lgpd-server";
 import { users, courseOfferStudents } from "@/drizzle/schema";
 import { and, desc, eq, ilike, isNull, ne, not, or } from "drizzle-orm";
 import { ADMIN_AUDIT_ACTIONS, logAdminActivity } from "@/lib/admin-audit";
@@ -12,6 +12,7 @@ import {
   getEmailVerifiedAtMap,
   isAccountEmailVerified,
 } from "@/lib/email-verification";
+import { bumpSessionVersion } from "@/lib/session-version";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -127,6 +128,26 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Administradores só podem gerenciar alunos e professores." }, { status: 403, headers: NO_STORE });
     }
 
+    if (body.action === "revoke-sessions") {
+      // Revogação administrativa: derruba todos os JWTs do usuário
+      // (token roubado/aparelho perdido) sem trocar a senha dele.
+      if (isProtectedAccount && !hasGlobalGovernance) {
+        return NextResponse.json({ error: "Somente o superadministrador pode revogar as sessões da conta principal." }, { status: 403, headers: NO_STORE });
+      }
+      const version = await bumpSessionVersion(userId);
+      if (!version) {
+        return NextResponse.json({ error: "Não foi possível revogar as sessões agora. Tente novamente." }, { status: 502, headers: NO_STORE });
+      }
+      await logAdminActivity({
+        adminEmail: session.user?.email ?? SUPER_ADMIN_EMAIL,
+        action: ADMIN_AUDIT_ACTIONS.REVOKE_SESSIONS,
+        targetName: targetUser.name,
+        targetEmail: targetUser.email,
+        details: "Sessões revogadas pela administração; novo login exigido em todos os aparelhos.",
+      });
+      return NextResponse.json({ message: "Sessões revogadas. O usuário precisará entrar novamente." }, { headers: NO_STORE });
+    }
+
     if (body.action === "restore") {
       if (isProtectedAccount) {
         return NextResponse.json({ error: "A conta principal não precisa de recuperação." }, { status: 400, headers: NO_STORE });
@@ -230,6 +251,15 @@ export async function PUT(request: NextRequest) {
       .where(eq(users.id, userId))
       .returning();
 
+    // Papel/status mudou: JWT antigo carrega claims velhas — derruba as
+    // sessões para o novo estado valer de imediato em todas as telas.
+    if (
+      (body.role !== undefined && body.role !== targetUser.role) ||
+      (body.approvalStatus !== undefined && body.approvalStatus !== targetUser.approvalStatus)
+    ) {
+      await bumpSessionVersion(userId);
+    }
+
     const auditEmail = session.user?.email ?? SUPER_ADMIN_EMAIL;
     if (body.role !== undefined && body.role !== targetUser.role) {
       await logAdminActivity({
@@ -301,22 +331,35 @@ export async function DELETE(request: NextRequest) {
         );
       }
 
+      let deletion;
       try {
-        await deleteUserPermanently(userId);
+        deletion = await deleteUserWithStorage(userId);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Não foi possível excluir o usuário definitivamente.";
         return NextResponse.json({ error: message }, { status: 409, headers: NO_STORE });
       }
 
+      // Auditoria pós-exclusão já nasce anonimizada: registrar nome/e-mail
+      // aqui recriaria o dado que a exclusão acabou de apagar.
+      const retainedTotal =
+        deletion.retained.certificates + deletion.retained.purchases + deletion.retained.manualPayments;
       await logAdminActivity({
         adminEmail: session.user?.email ?? SUPER_ADMIN_EMAIL,
         action: ADMIN_AUDIT_ACTIONS.PERMANENT_DELETE,
-        targetName: targetUser.name,
-        targetEmail: targetUser.email,
-        details: "Conta e dados pessoais excluídos definitivamente pelo super-admin.",
+        targetName: null,
+        targetEmail: null,
+        details: deletion.tombstone
+          ? `Conta excluída e anonimizada; retenção legal mínima de ${retainedTotal} registro(s) (certificado/pagamento) até o prazo de 5 anos. Arquivos removidos: ${deletion.storage.removed}; em fila de remoção: ${deletion.storage.queued}.`
+          : `Conta e dados pessoais excluídos definitivamente. Arquivos removidos: ${deletion.storage.removed}; em fila de remoção: ${deletion.storage.queued}.`,
       });
 
-      return NextResponse.json({ message: "Usuário excluído definitivamente." }, { headers: NO_STORE });
+      return NextResponse.json({
+        message: deletion.tombstone
+          ? "Usuário excluído e anonimizado. Registro mínimo de certificado/pagamento retido pelo prazo legal de 5 anos."
+          : "Usuário excluído definitivamente.",
+        retained: deletion.retained,
+        storage: deletion.storage,
+      }, { headers: NO_STORE });
     }
 
     const deletedUser = await db
@@ -324,6 +367,8 @@ export async function DELETE(request: NextRequest) {
       .set({ deletedAt: new Date(), updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
+
+    await bumpSessionVersion(userId);
 
     await logAdminActivity({
       adminEmail: session.user?.email ?? SUPER_ADMIN_EMAIL,

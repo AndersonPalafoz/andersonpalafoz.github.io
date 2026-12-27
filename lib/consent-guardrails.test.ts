@@ -58,7 +58,7 @@ describe("guardrails P0 CDC/LGPD sem migração", () => {
     expect(route.indexOf("validateAcceptanceDeclarations(body)")).toBeLessThan(
       route.indexOf("stripe.checkout.sessions.create"),
     );
-    expect(route.match(/checkoutAcceptanceMetadata\(\)/g)).toHaveLength(2);
+    expect(route.match(/checkoutAcceptanceMetadata\(attempt\.windowStart\)/g)).toHaveLength(3);
     expect(route.match(/PRICE_CHANGED_ERROR/g)?.length).toBeGreaterThanOrEqual(2);
   });
 

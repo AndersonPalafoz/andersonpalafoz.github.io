@@ -5,6 +5,8 @@ import { uploadEducationalImage } from "@/lib/media-image";
 import { uploadLearningAudio } from "@/lib/learning-storage";
 import { UploadValidationError } from "@/lib/upload-content";
 import { allowLimitedRequest } from "@/lib/contact-rate-limit";
+import { readLimitedFormData } from "@/lib/api-body";
+import { LEARNING_AUDIO_MAX_BYTES } from "@/lib/learning-storage";
 
 export async function POST(req: Request) {
   try {
@@ -14,7 +16,9 @@ export async function POST(req: Request) {
     }
     if (!(await allowLimitedRequest("upload-user", String(session.user.id ?? session.user.email), 30))) return NextResponse.json({ error: "Muitas solicitações em pouco tempo. Tente novamente mais tarde." }, { status: 429 });
 
-    const formData = await req.formData();
+    const parsedForm = await readLimitedFormData(req, LEARNING_AUDIO_MAX_BYTES + 512 * 1024);
+    if (!parsedForm.ok) return NextResponse.json({ error: parsedForm.error }, { status: parsedForm.status });
+    const formData = parsedForm.formData;
     const file = formData.get("file");
     const context = String(formData.get("context") || "assessment-image");
     if (!(file instanceof File)) return NextResponse.json({ error: "Nenhum arquivo enviado" }, { status: 400 });
