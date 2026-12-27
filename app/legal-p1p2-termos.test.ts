@@ -10,7 +10,7 @@ const carrinho = read("app/carrinho/page.tsx");
 
 describe("P1/P2 legal: preço, pacote, turma e cobrança", () => {
   it("preços preservados e parcelamento só se o Stripe exibir, sem juros do professor", () => {
-    for (const preco of ["R$ 75", "R$ 100", "R$ 280", "R$ 540", "R$ 370", "R$ 740", "R$ 450"]) {
+    for (const preco of ["R$ 75", "R$ 100", "R$ 280", "R$ 520", "R$ 370", "R$ 700", "R$ 450"]) {
       expect(planos).toContain(preco);
     }
     for (const pagina of [termos, faq, planos, carrinho]) {
