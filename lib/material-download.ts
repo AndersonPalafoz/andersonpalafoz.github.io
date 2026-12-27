@@ -64,6 +64,47 @@ export function isAllowedMaterialRemoteUrl(rawUrl: string) {
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 /**
+ * PDF gratuito já publicado em `public/materiais/` é gravado no banco como
+ * caminho local (`/materiais/<arquivo>.pdf`), não como URL remota. Ele não
+ * entra na allowlist remota nem afrouxa o SSRF: só nome simples de PDF,
+ * sem subpasta, travessia, query ou host embutido.
+ */
+export function parsePublicMaterialPdfPath(rawUrl: string): string | null {
+  const match = rawUrl.match(/^\/materiais\/([a-z0-9][a-z0-9._-]*\.pdf)$/);
+  const fileName = match?.[1];
+  if (!fileName || fileName.includes("..")) return null;
+  return fileName;
+}
+
+const PUBLIC_MATERIAL_ORIGIN = "https://andersonpalafoz.vercel.app";
+
+/**
+ * Busca o PDF público somente na origem canônica fixa do site. O caminho
+ * vem do parser estrito acima e redirect não é seguido: nem o valor do
+ * banco nem um redirect podem transformar a prévia em SSRF.
+ */
+export async function fetchPublicMaterialPdf(
+  rawUrl: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const fileName = parsePublicMaterialPdfPath(rawUrl);
+  if (!fileName) {
+    throw new Error("A origem deste material não é autorizada para download pelo site.");
+  }
+  const response = await fetch(
+    `${PUBLIC_MATERIAL_ORIGIN}/materiais/${encodeURIComponent(fileName)}`,
+    { ...init, redirect: "manual" },
+  );
+  if (REDIRECT_STATUSES.has(response.status)) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new Error("O arquivo público redirecionou sem destino válido.");
+  }
+  return response;
+}
+
+
+
+/**
  * Fetch com redirect MANUAL: cada salto é resolvido e revalidado contra a
  * allowlist antes de ser seguido. `redirect: "follow"` validava só a URL
  * inicial — um 302 da origem permitida podia apontar para qualquer host.

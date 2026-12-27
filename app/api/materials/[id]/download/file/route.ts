@@ -6,8 +6,10 @@ import { verifyMaterialDownloadToken } from "@/lib/material-download-token";
 import {
   capResponseBody,
   fetchMaterialRemote,
+  fetchPublicMaterialPdf,
   isAllowedMaterialRemoteUrl,
   MATERIAL_PROXY_MAX_BYTES,
+  parsePublicMaterialPdfPath,
   safeMaterialContentType,
 } from "@/lib/material-download";
 import { createSignedCourseMediaUrl, parseCourseMediaRef } from "@/lib/course-media-storage";
@@ -59,7 +61,7 @@ export async function GET(
         { status: 404 },
       );
     }
-  } else if (!isAllowedMaterialRemoteUrl(material.fileUrl)) {
+  } else if (!parsePublicMaterialPdfPath(material.fileUrl) && !isAllowedMaterialRemoteUrl(material.fileUrl)) {
     return NextResponse.json(
       { error: "A origem deste material não é autorizada para download pelo site." },
       { status: 502 },
@@ -71,10 +73,13 @@ export async function GET(
   try {
     // Redirect manual revalidado salto a salto: a origem permitida não
     // pode redirecionar o proxy para host arbitrário (SSRF).
-    upstream = await fetchMaterialRemote(upstreamUrl, {
+    const fetchInit = {
       headers: range ? { Range: range } : undefined,
       signal: AbortSignal.timeout(30_000),
-    });
+    };
+    upstream = parsePublicMaterialPdfPath(upstreamUrl)
+      ? await fetchPublicMaterialPdf(upstreamUrl, fetchInit)
+      : await fetchMaterialRemote(upstreamUrl, fetchInit);
   } catch {
     return NextResponse.json(
       { error: "Não foi possível buscar o arquivo agora. Tente novamente." },

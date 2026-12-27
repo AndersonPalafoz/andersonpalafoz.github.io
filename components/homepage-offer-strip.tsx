@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 const offers = [
   { title: "Individual online", detail: "Aula ao vivo, no seu ritmo, com material digital incluído." },
   { title: "Individual presencial", detail: "Na residência do aluno, em Salvador." },
-  { title: "Turma online", detail: "Até 8 alunos, 2 aulas por semana." },
+  { title: "Turma online", detail: "Até 6 alunos, 2 aulas por semana." },
 ];
 
 export function HomepageOfferStrip() {

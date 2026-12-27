@@ -68,7 +68,7 @@ export default function PlanosPage() {
               <div className="mb-8 mt-6 space-y-2 border-t border-border pt-6 text-base">
                 <p className="font-bold text-foreground dark:text-foreground">Pacotes — quanto mais aulas, menor o preço:</p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 280</strong> <span className="line-through">R$ 300</span></p>
-                <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 540</strong> <span className="line-through">R$ 600</span></p>
+                <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 520</strong> <span className="line-through">R$ 600</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">Validade: 4 aulas em 90 dias; 8 aulas em 180 dias. Vencido o prazo, as aulas não dadas viram crédito proporcional — nunca perda total.</p>
               </div>
               <TrackedWhatsAppLink href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual online.")} placement="planos-card" action="individual-online" className="btn-primary mt-auto min-h-12 w-full">
@@ -98,7 +98,7 @@ export default function PlanosPage() {
               <div className="mb-8 mt-6 space-y-2 border-t border-border pt-6 text-base">
                 <p className="font-bold text-foreground dark:text-foreground">Pacotes — quanto mais aulas, menor o preço:</p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">4 aulas — <strong className="text-foreground dark:text-foreground">R$ 370</strong> <span className="line-through">R$ 400</span></p>
-                <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 740</strong> <span className="line-through">R$ 800</span></p>
+                <p className="leading-6 text-muted-foreground dark:text-muted-foreground">8 aulas — <strong className="text-foreground dark:text-foreground">R$ 700</strong> <span className="line-through">R$ 800</span></p>
                 <p className="leading-6 text-muted-foreground dark:text-muted-foreground">Validade: 4 aulas em 90 dias; 8 aulas em 180 dias. Vencido o prazo, as aulas não dadas viram crédito proporcional — nunca perda total.</p>
               </div>
               <TrackedWhatsAppLink href={buildWhatsAppUrl("Olá, Anderson!\n\nQuero saber mais sobre a aula individual presencial. Meu bairro é: ")} placement="planos-card" action="individual-presencial" className="btn-primary mt-auto min-h-12 w-full">
@@ -121,15 +121,15 @@ export default function PlanosPage() {
                 <span className="text-muted-foreground dark:text-muted-foreground"> /aluno/mês</span>
               </p>
               <p className="mt-2 text-base font-bold leading-6 text-foreground dark:text-foreground">
-                2 aulas por semana, no mínimo 8 aulas por mês — sai a R$ 56,25/hora, contra R$ 75/hora no individual online.
+                2 aulas por semana, no mínimo 8 aulas por mês — sai a R$ 56,25/hora, contra R$ 75/hora no individual online. Turma fundadora: R$ 400/aluno/mês enquanto matriculado.
               </p>
               <p className="mt-2 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
-                Turma só online, por videochamada no WhatsApp ou no Google Meet, com 4 a 8 alunos, 2 aulas por semana de 1 hora. Se feriado, calendário ou cancelamento do professor deixar o mês com menos de 8 aulas oferecidas, a aula que faltar é reposta ou abatida proporcionalmente da mensalidade seguinte. Dias e horário fixos de cada turma são confirmados antes da matrícula.
+                Turma só online, por videochamada no WhatsApp ou no Google Meet, com 4 a 6 alunos, 2 aulas por semana de 1 hora. Se feriado, calendário ou cancelamento do professor deixar o mês com menos de 8 aulas oferecidas, a aula que faltar é reposta ou abatida proporcionalmente da mensalidade seguinte. Dias e horário fixos de cada turma são confirmados antes da matrícula.
               </p>
               <ul className="mb-8 mt-6 space-y-3 text-base leading-6 text-muted-foreground dark:text-muted-foreground">
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />Aula de 1 hora, em turma só online</li>
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />2 aulas por semana, dias fixos — nos meus cursos próprios, não atendo terças e sábados</li>
-                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />No máximo 8 alunos por turma</li>
+                <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />No máximo 6 alunos por turma</li>
                 <li className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />A turma só abre com no mínimo 4 alunos</li>
                 {includedItems.map(({ icon: Icon, text }) => (
                   <li key={text} className="flex items-start gap-2"><Icon size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />{text}</li>
@@ -166,9 +166,9 @@ export default function PlanosPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {[
-                  ["Preço", "R$ 75/hora; pacotes de 4 por R$ 280 e de 8 por R$ 540", "R$ 100/hora; pacotes de 4 por R$ 370 e de 8 por R$ 740", "R$ 450/aluno/mês (2 aulas/semana, mínimo de 8 aulas/mês = R$ 56,25/hora)"],
+                  ["Preço", "R$ 75/hora; pacotes de 4 por R$ 280 e de 8 por R$ 520", "R$ 100/hora; pacotes de 4 por R$ 370 e de 8 por R$ 700", "R$ 450/aluno/mês; turma fundadora R$ 400/aluno/mês enquanto matriculado (2 aulas/semana, mínimo de 8 aulas/mês)"],
                   ["Onde", "Online, de onde você estiver", "Na residência do aluno, em Salvador", "Online, em turma"],
-                  ["Quem participa", "Só você e eu", "Só você e eu", "De 4 a 8 alunos do mesmo nível"],
+                  ["Quem participa", "Só você e eu", "Só você e eu", "De 4 a 6 alunos do mesmo nível"],
                   ["Rotina", "Dias e horários a combinar", "Dias e horários a combinar", "2 aulas por semana de 1 hora, dias fixos"],
                   ["Ideal para", "Objetivo específico e ritmo próprio", "Quem prefere aula presencial em casa", "Quem aprende bem em grupo e quer rotina fixa"],
                 ].map(([criterion, online, presencial, turma]) => (
@@ -215,7 +215,7 @@ export default function PlanosPage() {
           <ul className="mt-8 max-w-3xl space-y-0 divide-y divide-border border-y border-border">
             {[
               { icon: Clock, text: "A aula padrão dura 1 hora. Os dias e horários a gente combina — nos meus cursos próprios, não atendo terças e sábados." },
-              { icon: Users, text: "A turma é só online, por videochamada no WhatsApp ou no Google Meet, 2 aulas por semana de 1 hora, e só abre com no mínimo 4 alunos. No máximo 8 por turma. A mensalidade cobre no mínimo 8 aulas por mês: se feriado, calendário ou cancelamento do professor deixar o mês com menos de 8 aulas oferecidas, a aula que faltar é reposta em data combinada ou abatida proporcionalmente da mensalidade seguinte." },
+              { icon: Users, text: "A turma é só online, por videochamada no WhatsApp ou no Google Meet, 2 aulas por semana de 1 hora, e só abre com no mínimo 4 alunos. No máximo 6 por turma. A mensalidade cobre no mínimo 8 aulas por mês: se feriado, calendário ou cancelamento do professor deixar o mês com menos de 8 aulas oferecidas, a aula que faltar é reposta em data combinada ou abatida proporcionalmente da mensalidade seguinte." },
               { icon: Home, text: "O presencial é só individual, na residência do aluno, em Salvador, com endereço usado só para a aula e não divulgado. Para endereços com deslocamento maior, combinamos antes de fechar — em geral, mínimo de 2 aulas seguidas no mesmo dia. Bairro e condições são confirmados no WhatsApp antes de qualquer pagamento. Para menor de idade, um responsável ou adulto autorizado fica no local durante toda a aula; se houver risco à segurança de qualquer dos lados, a aula é interrompida e remarcada sem contar como falta." },
               { icon: FileText, text: "O material digital está incluído em todos os planos. Se preferir impresso, o adicional é de R$ 5 por aula." },
               { icon: MessageCircle, text: "Você escolhe como pagar: Pix ou cartão de crédito, pelo preço total exibido antes de confirmar. Parcelamento só se a página de pagamento do Stripe exibir essa opção, sem juros cobrados pelo professor (o banco emissor do cartão pode cobrar encargos próprios). Sem renovação automática e sem Pix Automático, salvo aceite separado e cancelável. Pacotes são pagos antes de começar; na turma, a mensalidade vence no dia 10, com lembrete pelo WhatsApp e 5 dias de carência, sem multa nem juros de mora; depois da carência, as aulas ficam pausadas até regularizar, sem dupla cobrança pelo período pausado." },

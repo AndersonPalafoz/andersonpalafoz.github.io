@@ -18,7 +18,7 @@ const FORMATS = [
     title: "Turma online",
     price: "R$ 450 por aluno/mês",
     details: [
-      "Só online · 4 a 8 alunos · 2 aulas por semana",
+      "Só online · 4 a 6 alunos · 2 aulas por semana",
       "Cerca de 8h/mês = R$ 56,25/hora",
       "Dias e horário confirmados antes da matrícula",
     ],

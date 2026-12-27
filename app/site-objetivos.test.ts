@@ -47,7 +47,7 @@ describe("páginas próprias por objetivo", () => {
     expect(component).toContain('price: "R$ 75"');
     expect(component).toContain('price: "R$ 100"');
     expect(component).toContain('price: "R$ 450"');
-    expect(component).toContain("no máximo 8 alunos");
+    expect(component).toContain("no máximo 6 alunos");
     expect(component).toContain("cerca de 30 minutos");
     expect(component).toContain("não é certificação oficial de proficiência");
     expect(component).toContain("não atendo terças e sábados");

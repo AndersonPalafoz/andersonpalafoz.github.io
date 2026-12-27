@@ -45,8 +45,8 @@ Aprovação de um item não aprova os próximos.
       batem com `/faq`, `/termos`, `/niveis` e `/salvador`. Divergência é
       reportada a ele; a rotina nunca "corrige" preço por conta própria.
       Referência atual publicada: individual online R$ 75/hora (4 aulas
-      R$ 280; 8 aulas R$ 540), individual presencial em Salvador R$ 100/hora
-      (4 aulas R$ 370; 8 aulas R$ 740), turma online R$ 450/mês. Se o site
+      R$ 280; 8 aulas R$ 520), individual presencial em Salvador R$ 100/hora
+      (4 aulas R$ 370; 8 aulas R$ 700), turma online R$ 450/mês. Se o site
       mostrar outro valor, vale o que está no site e a divergência é
       reportada — esta lista não é fonte para mudar preço.
 - [ ] SEO básico: título e descrição presentes nas páginas públicas,

@@ -108,7 +108,7 @@ export function englishLessonsServiceSchema({ name, description, path }: { name:
     makesOffer: [
       { "@type": "Offer", name: "Aula individual online de inglês (1 hora)", price: "75.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
       { "@type": "Offer", name: "Aula individual presencial de inglês em Salvador (1 hora)", price: "100.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-      { "@type": "Offer", name: "Turma online de inglês (mensalidade, máximo 8 alunos)", price: "450.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
+      { "@type": "Offer", name: "Turma online de inglês (mensalidade, máximo 6 alunos)", price: "450.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
     ],
   };
 }

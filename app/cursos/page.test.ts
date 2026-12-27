@@ -9,7 +9,7 @@ const catalog = readFileSync(new URL("../../components/course-catalog.tsx", impo
 describe("/cursos escaneável", () => {
   it("mantém preço da turma inequívoco e condições essenciais", () => {
     expect(legend).toContain("R$ 450 por aluno/mês");
-    expect(legend).toContain("4 a 8 alunos");
+    expect(legend).toContain("4 a 6 alunos");
     expect(legend).toContain("2 aulas por semana");
     expect(legend).toContain("R$ 56,25/hora");
     expect(legend).toContain("confirmados antes da matrícula");
