@@ -32,7 +32,7 @@ const faq = [
   {
     question: "Existe turma presencial?",
     answer:
-      "Não. A turma é só online, com 2 aulas por semana de 1 hora e no máximo 8 alunos do mesmo nível. O presencial é somente individual.",
+      "Não. A turma é só online, com 2 aulas por semana de 1 hora e no máximo 6 alunos do mesmo nível. O presencial é somente individual.",
   },
   {
     question: "Quais dias você atende?",
@@ -126,7 +126,7 @@ export default function SalvadorPage() {
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Na residência do aluno, em Salvador</li>
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Só você e eu, no seu ritmo e objetivo</li>
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Bairro e deslocamento confirmados antes de fechar</li>
-                <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Pacotes: 4 aulas por R$ 370; 8 aulas por R$ 740</li>
+                <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Pacotes: 4 aulas por R$ 370; 8 aulas por R$ 700</li>
               </ul>
               <TrackedWhatsAppLink href={presencialUrl} placement="salvador" action="individual-presencial" className="btn-primary mt-auto min-h-12 w-full">
                 <MessageCircle size={18} aria-hidden="true" /> Informar meu bairro
@@ -142,7 +142,7 @@ export default function SalvadorPage() {
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Online, de onde você estiver</li>
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Conteúdo pelo seu objetivo e nível</li>
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Material digital incluído</li>
-                <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Pacotes: 4 aulas por R$ 280; 8 aulas por R$ 540</li>
+                <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Pacotes: 4 aulas por R$ 280; 8 aulas por R$ 520</li>
               </ul>
               <Link href="/planos" className="btn-secondary mt-auto min-h-12 w-full">Ver planos completos</Link>
             </article>
@@ -156,7 +156,7 @@ export default function SalvadorPage() {
               <ul className="mt-6 space-y-3 text-base leading-6 text-muted-foreground">
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Turma só online, sem deslocamento</li>
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />2 aulas por semana de 1 hora, dias fixos</li>
-                <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />No máximo 8 alunos do mesmo nível</li>
+                <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />No máximo 6 alunos do mesmo nível</li>
                 <li className="flex items-start gap-2"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary dark:text-brand-300" />Rotina fixa para manter constância</li>
               </ul>
               <Link href="/cursos" className="btn-secondary mt-auto min-h-12 w-full">Ver cursos e trilhas</Link>
