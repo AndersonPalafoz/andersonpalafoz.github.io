@@ -104,7 +104,8 @@ describe("P0 CDC/LGPD: arrependimento, certificado, menor, sensíveis e acessibi
       expect(pagina).toContain("consentimento");
       expect(pagina).toContain("separado");
     }
-    expect(termos).toContain("sair dele a qualquer momento (opt-out)");
+    expect(termos).toContain("ranking entre alunos está atualmente desligado");
+    expect(termos).toContain("saída a qualquer momento (opt-out)");
     expect(privacidade).toContain("ranking entre alunos está atualmente desligado");
   });
 
