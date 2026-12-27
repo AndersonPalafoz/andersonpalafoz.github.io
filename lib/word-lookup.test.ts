@@ -3,6 +3,7 @@ import {
   clearWordLookupCache,
   lookupWord,
   normalizeWord,
+  parseConceptNetResponse,
   parseDatamuseResponse,
   parseDictionaryResponse,
   parseWiktionaryResponse,
@@ -82,6 +83,14 @@ describe("palavra clicável", () => {
     expect(first?.synonyms).toEqual(["past"]);
     expect(first?.antonyms).toEqual(["tomorrow"]);
     expect(first?.credit).toContain("CC BY-SA");
+    expect(first?.credit).toContain("ConceptNet");
+    expect(first?.credit).toContain("OpenDictionary");
+    // Datamuse respondeu e dicionário respondeu: nenhuma reserva é chamada.
+    const urls = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      (call) => String(call[0]),
+    );
+    expect(urls.some((url) => url.includes("conceptnet"))).toBe(false);
+    expect(urls.some((url) => url.includes("opendictionary"))).toBe(false);
     const calls = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls.length;
     const second = await lookupWord("Yesterday", { fetchImpl });
     expect(second).toBe(first);
@@ -132,6 +141,134 @@ describe("palavra clicável", () => {
     const result = await lookupWord("yesterday", { fetchImpl });
     expect(result?.meanings).toHaveLength(1);
     expect(result?.antonyms).toEqual(["tomorrow"]);
+  });
+
+  it("reserva ConceptNet: Datamuse 401 (chave exigida) e sinônimos/antônimos respondem", async () => {
+    const conceptNetSynonyms = {
+      edges: [
+        {
+          start: { "@id": "/c/en/happy", label: "happy", language: "en" },
+          end: { "@id": "/c/en/glad", label: "glad", language: "en" },
+          rel: { "@id": "/r/Synonym" },
+          weight: 2,
+        },
+        {
+          // Relação simétrica: palavra consultada pode estar em end.
+          start: { "@id": "/c/en/joyful", label: "joyful", language: "en" },
+          end: { "@id": "/c/en/happy", label: "happy", language: "en" },
+          rel: { "@id": "/r/Synonym" },
+          weight: 1,
+        },
+        {
+          start: { "@id": "/c/en/happy", label: "happy", language: "en" },
+          end: { "@id": "/c/en/glad", label: "Glad", language: "en" },
+          rel: { "@id": "/r/Synonym" },
+          weight: 3,
+        },
+        {
+          start: { "@id": "/c/en/happy", label: "happy", language: "en" },
+          end: { "@id": "/c/pt/feliz", label: "feliz", language: "pt" },
+          rel: { "@id": "/r/Synonym" },
+          weight: 4,
+        },
+      ],
+    };
+    const conceptNetAntonyms = {
+      edges: [
+        {
+          start: { "@id": "/c/en/happy", label: "happy", language: "en" },
+          end: { "@id": "/c/en/sad", label: "sad", language: "en" },
+          rel: { "@id": "/r/Antonym" },
+          weight: 2,
+        },
+      ],
+    };
+    expect(parseConceptNetResponse(conceptNetSynonyms, "happy")).toEqual([
+      "glad",
+      "joyful",
+    ]);
+    expect(parseConceptNetResponse(null, "happy")).toEqual([]);
+
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (url.includes("datamuse")) {
+        return { ok: false, status: 401, json: async () => ({}) } as Response;
+      }
+      if (url.includes("conceptnet") && url.includes("Synonym")) {
+        return { ok: true, status: 200, json: async () => conceptNetSynonyms } as Response;
+      }
+      if (url.includes("conceptnet") && url.includes("Antonym")) {
+        return { ok: true, status: 200, json: async () => conceptNetAntonyms } as Response;
+      }
+      if (url.includes("dictionaryapi")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              word: "happy",
+              meanings: [
+                {
+                  partOfSpeech: "adjective",
+                  definitions: [{ definition: "Feeling pleasure." }],
+                  synonyms: [],
+                  antonyms: [],
+                },
+              ],
+            },
+          ],
+        } as Response;
+      }
+      return { ok: false, status: 404, json: async () => ({}) } as Response;
+    }) as unknown as typeof fetch;
+
+    const result = await lookupWord("happy", { fetchImpl });
+    expect(result?.meanings).toHaveLength(1);
+    expect(result?.synonyms).toEqual(["glad", "joyful"]);
+    expect(result?.antonyms).toEqual(["sad"]);
+    expect(result?.credit).toContain("ConceptNet (CC BY-SA 4.0)");
+  });
+
+  it("reserva OpenDictionary v2: mesmo formato, com sinônimos/antônimos do significado", async () => {
+    const openDictionaryPayload = [
+      {
+        word: "happy",
+        phonetic: "/ˈhæpi/",
+        phonetics: [{ text: "/ˈhæpi/", audio: "" }],
+        meanings: [
+          {
+            partOfSpeech: "adjective",
+            definitions: [
+              {
+                definition: "Feeling or showing pleasure.",
+                example: "I am happy today.",
+              },
+            ],
+            synonyms: ["glad", "joyful"],
+            antonyms: ["sad"],
+          },
+        ],
+      },
+    ];
+    const fetchImpl = fakeFetch({
+      dictionaryapi: null,
+      opendictionary: openDictionaryPayload,
+      rel_syn: [],
+      rel_ant: [],
+    });
+    const result = await lookupWord("happy", { fetchImpl });
+    expect(result?.phonetic).toBe("/ˈhæpi/");
+    expect(result?.meanings[0].definitions[0].example).toContain("happy");
+    expect(result?.synonyms).toEqual(["glad", "joyful"]);
+    expect(result?.antonyms).toEqual(["sad"]);
+    expect(result?.credit).toContain("OpenDictionary");
+    const urls = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      (call) => String(call[0]),
+    );
+    expect(
+      urls.some((url) =>
+        url.includes("api.opendictionary.dev/api/v2/entries/en/happy"),
+      ),
+    ).toBe(true);
   });
 
   it("retorna null quando nenhuma fonte traz nada", async () => {
