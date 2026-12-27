@@ -102,8 +102,9 @@ describe("site P0 trust contract", () => {
     expect(read("components/materiais-capas-guias.ts")).toContain("Capas editoriais da marca");
   });
 
-  it("empty course catalog is presented as formats and tracks", () => {
-    expect(read("app/cursos/page.tsx")).toContain("Formatos e trilhas");
+  it("course catalog separates available courses from the level path", () => {
+    expect(read("app/cursos/page.tsx")).toContain("Disponível agora");
+    expect(read("app/cursos/page.tsx")).toContain("Caminho de níveis");
     expect(read("components/course-finder.tsx")).toContain("Comece pela trilha do seu nível");
   });
 
