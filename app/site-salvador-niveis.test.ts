@@ -37,7 +37,7 @@ describe("páginas Salvador e níveis", () => {
     expect(salvador).toContain("R$ 100");
     expect(salvador).toContain("R$ 75");
     expect(salvador).toContain("R$ 450");
-    expect(salvador).toContain("no máximo 8 alunos");
+    expect(salvador).toContain("no máximo 6 alunos");
     expect(salvador).toContain("não atendo terças e sábados");
     expect(salvador).toContain("experimental é online, gratuita e dura cerca de 30 minutos");
     expect(salvador).toContain('placement="salvador"');
