@@ -48,7 +48,7 @@ export const CONTRACT_TEMPLATES: ContractTemplate[] = [
     key: "turma-online",
     title: "Turma online mensal",
     summary: "Turma online de 4 a 6 alunos, 2 aulas por semana de 1 hora, mensalidade por aluno.",
-    priceReference: "R$ 450 por aluno/mês · turma fundadora R$ 400/aluno/mês enquanto matriculado · cerca de 8h/mês · material digital incluído",
+    priceReference: "R$ 450 por aluno/mês · turma fundadora R$ 400/aluno/mês enquanto matriculado · cerca de 8h/mês = R$ 56,25/hora · material digital incluído",
     clauses: [
       "Formato: turma online de 4 a 6 alunos, 2 aulas por semana de 1 hora (cerca de 8 horas por mês). A mensalidade é por aluno e já considera o calendário do mês.",
       "Pagamento: mensalidade com vencimento no dia 10 e 5 dias de carência, por Pix ou cartão. Após a carência, as aulas ficam pausadas até a regularização.",
