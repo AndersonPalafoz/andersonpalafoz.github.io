@@ -41,7 +41,7 @@ export function ObjectivePage({ objective }: { objective: Objective }) {
         makesOffer: [
           { "@type": "Offer", name: "Aula individual online de inglês (1 hora)", price: "75.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
           { "@type": "Offer", name: "Aula individual presencial de inglês em Salvador (1 hora)", price: "100.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
-          { "@type": "Offer", name: "Turma online de inglês (mensalidade, máximo 8 alunos)", price: "450.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
+          { "@type": "Offer", name: "Turma online de inglês (mensalidade, máximo 6 alunos)", price: "450.00", priceCurrency: "BRL", url: `${SITE_URL}/planos` },
         ],
       },
       {
@@ -134,7 +134,7 @@ export function ObjectivePage({ objective }: { objective: Objective }) {
             {[
               { name: "Individual online", price: "R$ 75", unit: "/hora", text: "Aula de 1 hora, só você e eu, online de onde você estiver. Dias e horários a combinar." },
               { name: "Individual presencial", price: "R$ 100", unit: "/hora", text: "Aula de 1 hora na residência do aluno, em Salvador. Bairro e deslocamento confirmados antes de fechar." },
-              { name: "Turma online", price: "R$ 450", unit: "/aluno/mês", text: "Turma só online, 2 aulas por semana de 1 hora (cerca de 8h/mês = R$ 56,25/hora), com no máximo 8 alunos do mesmo nível." },
+              { name: "Turma online", price: "R$ 450", unit: "/aluno/mês", text: "Turma só online, 2 aulas por semana de 1 hora (cerca de 8h/mês = R$ 56,25/hora), com no máximo 6 alunos do mesmo nível." },
             ].map((format) => (
               <article key={format.name} className="surface-card p-6 sm:p-8">
                 <h3 className="text-base font-black uppercase tracking-[0.08em] text-primary dark:text-brand-300">{format.name}</h3>
