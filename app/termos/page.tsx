@@ -65,14 +65,14 @@ const sections: Section[] = [
   {
     title: "7. Materiais e prazo de entrega do PDF pago",
     paragraphs: [
-      "O material digital das aulas está incluído; impresso tem adicional de R$ 5 por aula. Materiais avulsos pagos da vitrine são pedidos pelo WhatsApp: eu envio o link de pagamento e, após a confirmação do pagamento, entrego o PDF por e-mail em até 1 dia útil. Se a entrega falhar ou o arquivo vier com defeito, fale comigo pelo WhatsApp ou e-mail: reenvio o arquivo ou, se não for possível entregar, devolvo o valor pago por esse material.",
+      "O material digital das aulas está incluído; impresso tem adicional de R$ 5 por aula. Materiais avulsos pagos da vitrine podem ser comprados pelo carrinho do site, com pagamento seguro processado pelo Stripe (Pix ou cartão, conforme as opções exibidas no checkout), ou pedidos pelo WhatsApp quando o item ainda não estiver disponível no carrinho. Confirmado o pagamento, entrego o PDF por e-mail ou libero o acesso na área do aluno em até 1 dia útil. Se a entrega falhar ou o arquivo vier com defeito, fale comigo pelo WhatsApp ou e-mail: reenvio o arquivo ou, se não for possível entregar, devolvo o valor pago por esse material.",
     ],
   },
   {
     title: "8. Conta e área do aluno",
     paragraphs: [
       "O acesso à área do aluno é liberado após a matrícula e a análise do pedido de conta; contas novas podem ficar aguardando aprovação. A conta é pessoal e intransferível: não compartilhe sua senha nem empreste seu acesso. Você é responsável pelo que for feito com a sua conta; se suspeitar de uso indevido, avise imediatamente e troque a senha.",
-      "Na área do aluno você pode acompanhar progresso, enviar atividades de Writing e gravações de Speaking, ver medalhas e pontos e exportar uma cópia dos seus dados no seu perfil. Medalhas, pontos e posição em ranking são recursos de motivação do curso: não têm valor em dinheiro, não podem ser trocados por desconto e podem ser corrigidos se houver erro ou uso indevido. O nome, os pontos e as medalhas podem aparecer no ranking visível apenas para alunos aprovados dos mesmos cursos. Participar do ranking é opcional: você pode sair dele a qualquer momento (opt-out), pelo perfil ou pedindo pelo WhatsApp ou e-mail, sem perder pontos, medalhas, acesso ou qualquer outro benefício do curso; ao sair, seu nome deixa de ser exibido no ranking. Para aluno menor de idade, o ranking só é ativado com autorização específica do responsável legal, que também pode pedir a saída a qualquer momento (seção 16).",
+      "Na área do aluno você pode acompanhar progresso, enviar atividades de Writing e gravações de Speaking, ver medalhas e pontos e exportar uma cópia dos seus dados no seu perfil. Medalhas e pontos são recursos de motivação do curso: não têm valor em dinheiro, não podem ser trocados por desconto e podem ser corrigidos se houver erro ou uso indevido. O ranking entre alunos está atualmente desligado e nenhum nome é exibido em ranking. Se ele for ativado no futuro, será opcional, visível apenas para alunos aprovados dos mesmos cursos, com saída a qualquer momento (opt-out) pelo perfil ou por WhatsApp/e-mail, sem perda de pontos, medalhas ou acesso; para menor de idade, só com autorização específica do responsável legal (seção 16).",
     ],
   },
   {
@@ -165,7 +165,7 @@ const sections: Section[] = [
   {
     title: "20. Mudanças nestes termos e contato",
     paragraphs: [
-      "Estes termos podem ser atualizados para refletir mudanças reais do serviço. Mudança que afete preço, validade ou reembolso de algo já contratado não vale para trás: continua valendo a regra vigente na sua compra. A versão atual fica sempre nesta página, com a data de atualização no topo.",
+      "Estes termos podem ser atualizados para refletir mudanças reais do serviço. Mudança que afete preço, validade ou reembolso de algo já contratado não vale para trás: continua valendo a regra vigente na sua compra. A versão atual fica sempre nesta página, com número de versão e data de atualização no topo.",
       "Dúvidas sobre estes termos: WhatsApp ou e-mail " + CONTACT_EMAIL + ". Veja também a Política de Privacidade para saber como seus dados são tratados.",
     ],
   },
@@ -177,7 +177,7 @@ export default function TermosPage() {
       <div className="mx-auto max-w-6xl space-y-10">
         <div>
           <Link href="/" className="mb-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline dark:text-brand-300"><ArrowLeft size={16} /> Voltar para a página inicial</Link>
-          <PageHeader kicker="Transparência" title="Termos e condições" lede="Anderson Palafoz — Professor de Inglês. Última atualização: 26 de dezembro de 2026. Em linguagem direta, sem letra miúda escondida." />
+          <PageHeader kicker="Transparência" title="Termos e condições" lede="Anderson Palafoz — Professor de Inglês. Versão 1.1 — última atualização: 27 de dezembro de 2026. Em linguagem direta, sem letra miúda escondida." />
         </div>
         <div className="surface-card p-6 sm:p-10">
           <div className="space-y-8">

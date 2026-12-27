@@ -80,8 +80,8 @@ describe("auditoria restante Admin/Stripe/UX (24/12/2026)", () => {
   });
 
   it("FAQ/Termos no fluxo real da vitrine e navy do certificado", () => {
-    expect(read("app/faq/page.tsx")).toContain("pede o material pelo WhatsApp");
-    expect(read("app/termos/page.tsx")).toContain("pedidos pelo WhatsApp");
+    expect(read("app/faq/page.tsx")).toContain("comprar pelo carrinho do site");
+    expect(read("app/termos/page.tsx")).toContain("comprados pelo carrinho do site");
     expect(read("app/termos/page.tsx")).toContain("em até 1 dia útil");
     expect(read("lib/certificate-pdf.ts")).toContain("rgb(11 / 255, 31 / 255, 58 / 255)");
   });

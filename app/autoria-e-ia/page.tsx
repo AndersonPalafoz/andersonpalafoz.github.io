@@ -37,6 +37,7 @@ const sections: Section[] = [
     title: "3. Fontes, citações e direitos de terceiros",
     paragraphs: [
       "Quando uso obra de terceiro — imagem, áudio, vídeo, texto ou trecho de livro —, uso apenas material próprio, de domínio público, com licença que permite o uso ou por link/embed oficial da página da fonte. Mantenho registro de autor, fonte, licença/termos e tarefa pedagógica; o crédito aparece junto do material. Arquivo de terceiro acessado por link não é baixado, copiado, reupado, redistribuído nem vendido por mim.",
+      "Créditos específicos de recursos do site: perguntas de quiz de cultura geral podem vir do Open Trivia Database, sob licença CC BY-SA 4.0, com crédito exibido junto do recurso; a consulta de palavra clicável pode usar Free Dictionary API, OpenDictionary, Datamuse e ConceptNet, com os créditos exibidos na própria consulta. Imagens e mídias de terceiros usadas em materiais trazem autor, fonte e licença junto do item ou no registro interno de mídia, conforme o caso.",
       "Citações curtas para fins de estudo seguem os limites da Lei de Direitos Autorais (Lei nº 9.610/1998), com indicação da fonte. Nomes de livros, editoras e exames citados neste site pertencem aos seus titulares e são mencionados apenas para referência; não há endosso dessas instituições ao meu trabalho, salvo quando dito expressamente.",
     ],
   },
@@ -75,7 +76,7 @@ export default function AutoriaEIAPage() {
       <div className="mx-auto max-w-4xl space-y-10">
         <div>
           <Link href="/" className="mb-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary hover:underline dark:text-brand-300"><ArrowLeft size={16} /> Voltar para a página inicial</Link>
-          <PageHeader kicker="Transparência" title="Autoria, fontes e uso de IA" lede="Anderson Palafoz — Professor de Inglês. Última atualização: 26 de dezembro de 2026. Como os materiais são criados, revisados e creditados — e como contestar qualquer conteúdo." />
+          <PageHeader kicker="Transparência" title="Autoria, fontes e uso de IA" lede="Anderson Palafoz — Professor de Inglês. Última atualização: 27 de dezembro de 2026. Como os materiais são criados, revisados e creditados — e como contestar qualquer conteúdo." />
         </div>
         <div className="surface-card p-6 sm:p-10">
           <div className="space-y-8">

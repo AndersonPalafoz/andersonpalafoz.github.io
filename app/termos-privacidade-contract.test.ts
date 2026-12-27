@@ -105,7 +105,7 @@ describe("P0 CDC/LGPD: arrependimento, certificado, menor, sensíveis e acessibi
       expect(pagina).toContain("separado");
     }
     expect(termos).toContain("sair dele a qualquer momento (opt-out)");
-    expect(privacidade).toContain("sair do ranking a qualquer momento (opt-out)");
+    expect(privacidade).toContain("ranking entre alunos está atualmente desligado");
   });
 
   it("LGPD: sensíveis art. 11, retenção por categoria, canal rotulado e prazos de direitos", () => {
