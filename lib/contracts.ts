@@ -26,7 +26,7 @@ export const CONTRACT_TEMPLATES: ContractTemplate[] = [
     key: "individual-online",
     title: "Aulas individuais online — avulsa e pacotes",
     summary: "Aula individual por videochamada, avulsa ou em pacote, com material digital incluído.",
-    priceReference: "R$ 75/hora · pacote de 4 aulas R$ 280 · pacote de 8 aulas R$ 540",
+    priceReference: "R$ 75/hora · pacote de 4 aulas R$ 280 · pacote de 8 aulas R$ 520",
     clauses: [
       "Formato: aula individual online de 1 hora, em dias e horários combinados. Nos cursos próprios não há atendimento às terças e sábados.",
       "Pagamento: pacotes são pagos antes de começar, por Pix ou cartão. O valor final é o confirmado na contratação, já com qualquer condição especial registrada na sua cópia.",
@@ -37,7 +37,7 @@ export const CONTRACT_TEMPLATES: ContractTemplate[] = [
     key: "presencial",
     title: "Aulas presenciais na residência do aluno",
     summary: "Aula individual presencial em Salvador, na residência do aluno, com condições combinadas antes.",
-    priceReference: "R$ 100/hora · pacote de 4 aulas R$ 370 · pacote de 8 aulas R$ 740",
+    priceReference: "R$ 100/hora · pacote de 4 aulas R$ 370 · pacote de 8 aulas R$ 700",
     clauses: [
       "Formato: aula individual presencial de 1 hora na residência do aluno em Salvador. Bairro, endereço e viabilidade são confirmados antes de qualquer pagamento; para deslocamento maior pode valer o mínimo de 2 aulas seguidas, combinado antes.",
       "Pagamento: pacotes são pagos antes de começar, por Pix ou cartão. O valor final é o confirmado na contratação, já com qualquer condição especial registrada na sua cópia.",
@@ -47,10 +47,10 @@ export const CONTRACT_TEMPLATES: ContractTemplate[] = [
   {
     key: "turma-online",
     title: "Turma online mensal",
-    summary: "Turma online de 4 a 8 alunos, 2 aulas por semana de 1 hora, mensalidade por aluno.",
-    priceReference: "R$ 450 por aluno/mês · cerca de 8h/mês = R$ 56,25/hora · material digital incluído",
+    summary: "Turma online de 4 a 6 alunos, 2 aulas por semana de 1 hora, mensalidade por aluno.",
+    priceReference: "R$ 450 por aluno/mês · turma fundadora R$ 400/aluno/mês enquanto matriculado · cerca de 8h/mês · material digital incluído",
     clauses: [
-      "Formato: turma online de 4 a 8 alunos, 2 aulas por semana de 1 hora (cerca de 8 horas por mês). A mensalidade é por aluno e já considera o calendário do mês.",
+      "Formato: turma online de 4 a 6 alunos, 2 aulas por semana de 1 hora (cerca de 8 horas por mês). A mensalidade é por aluno e já considera o calendário do mês.",
       "Pagamento: mensalidade com vencimento no dia 10 e 5 dias de carência, por Pix ou cartão. Após a carência, as aulas ficam pausadas até a regularização.",
       "Faltas na turma: a aula da turma acontece no horário marcado; falta individual não gera aula de reposição automática, salvo acordo expresso.",
       ...commonClauses,
