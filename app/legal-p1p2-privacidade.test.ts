@@ -40,6 +40,7 @@ describe("P1/P2 LGPD, menores, acessibilidade e autorais", () => {
   it("videochamada, dicionário só com a palavra e Resend somente quando ativo", () => {
     expect(privacidade).toContain("videochamada de aula online pelo WhatsApp ou pelo Google Meet");
     expect(privacidade).toContain("OpenDictionary, ao DictionaryAPI ou ao Datamuse");
+    expect(privacidade).toContain("reserva quando o Datamuse não responde, ao ConceptNet");
     expect(privacidade).toContain("o conteúdo enviado é somente a palavra consultada");
     expect(privacidade).toContain("somente quando o envio automático estiver ativo");
     expect(privacidade).toContain("nenhum dado é enviado ao Resend");
