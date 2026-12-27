@@ -72,6 +72,20 @@ export function HomepageExperience({ heroTitle, heroEyebrow, heroSubtitle }: { h
         </section>
       </Reveal>
 
+      <Reveal>
+        <section aria-labelledby="homepage-demo-title" className="border-y border-border bg-muted/50 px-5 py-10 dark:bg-card/40 sm:px-8 lg:px-12">
+          <div className="mx-auto max-w-7xl">
+            <p className="section-kicker mb-3">Veja o método</p>
+            <h2 id="homepage-demo-title" className="text-3xl font-black tracking-tight text-[#0B1F3A] dark:text-[#F3F4F6] sm:text-4xl">Você tenta, eu corrijo, você fala de novo.</h2>
+            <ol className="mt-8 grid gap-4 md:grid-cols-3">
+              <li className="surface-card p-5"><span className="font-black text-primary dark:text-brand-300">1 · Sua tentativa</span><p lang="en" className="mt-3 text-lg font-bold">“Yesterday I go to work by bus.”</p><p className="mt-2 text-base leading-6 text-muted-foreground">Você fala do seu dia, sem medo de errar.</p></li>
+              <li className="surface-card p-5"><span className="font-black text-primary dark:text-brand-300">2 · Correção curta</span><p className="mt-3 text-lg font-bold">Yesterday pede passado: <span lang="en">go → went</span>.</p><p className="mt-2 text-base leading-6 text-muted-foreground">Uma explicação direta, ligada à sua frase.</p></li>
+              <li className="surface-card p-5"><span className="font-black text-primary dark:text-brand-300">3 · Nova frase sua</span><p lang="en" className="mt-3 text-lg font-bold">“Yesterday I went to work by bus.”</p><p className="mt-2 text-base leading-6 text-muted-foreground">Você usa na hora e guarda pelo uso.</p></li>
+            </ol>
+          </div>
+        </section>
+      </Reveal>
+
       {/* Bloco 5 — aula experimental */}
       <Reveal>
         <section aria-labelledby="homepage-trial-title" className="on-brand bg-[#B5121B] text-white">

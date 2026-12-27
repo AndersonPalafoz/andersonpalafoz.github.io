@@ -108,7 +108,7 @@ export type DisplayModality =
   | "externo";
 
 export const DISPLAY_MODALITY_LABELS: Record<DisplayModality, string> = {
-  ead_pleno: "EAD pleno",
+  ead_pleno: "Online no seu ritmo",
   ead_assistido: "EAD assistido",
   semipresencial: "Semipresencial",
   presencial_com_online: "Presencial com conteúdo online",

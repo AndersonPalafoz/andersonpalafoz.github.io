@@ -51,6 +51,9 @@
     "components/materiais-capas.ts",
     "components/materiais-capas-20261214.ts",
     "components/materiais-capas-guias.ts",
-    ".next/dev"
+    ".next/dev",
+    "e2e",
+    "playwright.config.ts",
+    "test-results"
   ]
 }

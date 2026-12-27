@@ -152,9 +152,23 @@ export default function PlanosPage() {
             <h2 id="comparativo-title" className="mt-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">Qual formato combina com você?</h2>
             <p className="mt-4 leading-7 text-muted-foreground">Os três formatos têm o mesmo professor, material digital incluído e acompanhamento de perto. O que muda é onde a aula acontece, quantas pessoas participam e como a rotina se organiza.</p>
           </div>
-          <p className="mt-8 text-base font-semibold text-muted-foreground lg:hidden">Deslize para o lado para ver todos os formatos. A primeira coluna fica fixa.</p>
-          <div className="mt-3 overflow-x-auto rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:mt-8" tabIndex={0} role="region" aria-label="Tabela comparativa de formatos — role horizontalmente para ver todas as colunas">
-            <table className="w-full min-w-[720px] border-collapse text-left text-base leading-6">
+          <div className="mt-8 grid gap-4 lg:hidden">
+            {[
+              { name: "Individual online", price: "R$ 75/hora", details: ["Pacotes: 4 por R$ 280 · 8 por R$ 520", "Online, de onde você estiver", "Só você e eu, dias a combinar", "Ideal para objetivo específico e ritmo próprio"] },
+              { name: "Individual presencial", price: "R$ 100/hora", details: ["Pacotes: 4 por R$ 370 · 8 por R$ 700", "Na residência do aluno, em Salvador", "Só você e eu, dias a combinar", "Ideal para quem prefere aula presencial em casa"] },
+              { name: "Turma online", price: "R$ 450/aluno/mês", details: ["Turma fundadora: R$ 400/aluno/mês enquanto matriculado", "Online, com 4 a 6 alunos do mesmo nível", "2 aulas por semana de 1 hora, dias fixos", "Ideal para rotina fixa e aprendizagem em grupo"] },
+            ].map((format) => (
+              <article key={format.name} className="surface-card p-5">
+                <h3 className="text-xl font-black text-foreground">{format.name}</h3>
+                <p className="mt-2 text-2xl font-black text-primary dark:text-brand-300">{format.price}</p>
+                <ul className="mt-4 space-y-2 text-base leading-6 text-muted-foreground">
+                  {format.details.map((detail) => <li key={detail} className="flex items-start gap-2"><Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-primary dark:text-brand-300" />{detail}</li>)}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8 hidden overflow-x-auto rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:block" tabIndex={0} role="region" aria-label="Tabela comparativa de formatos">
+            <table className="w-full border-collapse text-left text-base leading-6">
               <caption className="sr-only">Comparativo entre individual online, individual presencial e turma online</caption>
               <thead>
                 <tr className="bg-muted/60 dark:bg-card">

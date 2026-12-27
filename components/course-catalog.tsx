@@ -185,7 +185,7 @@ export function CourseCatalog({
             className="filter-select w-auto"
           >
             <option value="all">Todas</option>
-            <option value="ead_pleno">EAD pleno</option>
+            <option value="ead_pleno">Online no seu ritmo</option>
             <option value="ead_assistido">EAD assistido</option>
             <option value="semipresencial">Semipresencial</option>
             <option value="presencial_com_online">Presencial com conteúdo online</option>
@@ -199,7 +199,7 @@ export function CourseCatalog({
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <h3 aria-live="polite" className="text-xl font-black text-foreground">
-            {filteredCourses.length === courses.length ? `${courses.length} cursos` : `${filteredCourses.length} de ${courses.length} cursos`}
+            {filteredCourses.length === courses.length ? `${courses.length} ${courses.length === 1 ? "curso" : "cursos"}` : `${filteredCourses.length} de ${courses.length} ${courses.length === 1 ? "curso" : "cursos"}`}
           </h3>
           {courses.length > 1 && (
           <label className="flex items-center gap-2 text-base font-bold text-muted-foreground">
